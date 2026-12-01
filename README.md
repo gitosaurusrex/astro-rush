@@ -19,7 +19,7 @@
 
 Somewhere past the asteroid belt floats **the Bastion**, a walled fortress run by a thinking machine called **the Warden**. Its ray turrets hum. Its force fields crackle. Its Darts circle in the dark.
 
-You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun that only fires straight ahead. Good luck, cadet.
+You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun that only fires straight ahead. Shields never recharge on their own, so every repair cell counts. Good luck, cadet.
 
 **Astro Rush** looks like a board game laid out on the kitchen table: a printed board, glossy plastic pieces on clear flight stands, and a six-sided die deciding every shot. The twist is **altitude**. Every piece hovers at one of four flight levels, and the level you pick decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
@@ -35,7 +35,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a square and it plots the flight: fuel, hazards and who can shoot you there.
 - **A scanner for every piece.** Click any turret, Dart, fuel pod or the Warden itself and a sweeping scanner beam lights it up, while the Navicomputer shows a spinning 3D thumbnail with its range, odds and hits left.
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Click the target or hit Fire.
-- **Level 0: the cadet run.** An eight-step guided flight teaches altitude, aiming, force-field gates and refuelling. Skip it any time.
+- **Level 0: the cadet run.** A 20-step guided course puts you in every situation a voyage throws at you: a dogfight, burning fuel down to the last drop and winning it back, threading a force-field gate, flying into an ambush, patching your shields and outranging a turret. A turning chevron marks the one square each lesson wants you on. Skip it any time.
 - **A fresh fortress every voyage.** Gate positions, turret placement and Dart altitudes are reshuffled each game.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
 - **No install, no build step.** One HTML file. Works on laptops and phones.
@@ -63,10 +63,10 @@ Every turn has three steps:
 |---|---|---|
 | **3** Ceiling | Every ground piece | Ion towers (4+); force fields cap every wall |
 | **2** High | Ion towers, the inner wall | Turrets (6+), ion towers (4+) |
-| **1** Low | Turrets, fuel pods, scanner dishes | Turrets (5+), ion towers (5+) |
+| **1** Low | Turrets, fuel pods, repair cells, scanner dishes | Turrets (5+), ion towers (5+) |
 | **0** Deck | Nothing, but it's the only level where your ray gun reaches the ground | Turrets (4+) |
 
-Fuel costs 1 per move, +1 to climb and +1 for a 3-row burn. Zap fuel pods from the deck to top up. To win, hit the Warden's core while it glows at your level. Run out of shields or fuel and the voyage is over.
+Fuel costs 1 per move, +1 to climb and +1 for a 3-row burn. Zap fuel pods from the deck to top up, and repair cells to win back a shield. To win, hit the Warden's core while it glows at your level. Run out of shields or fuel and the voyage is over.
 
 The full flight manual is under **Rules** in the game.
 
