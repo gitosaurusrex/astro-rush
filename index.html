@@ -745,7 +745,7 @@ function defaultGuide(){const s=S.ship;
    lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at level ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at level ${s.alt}.`:
    lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at level ${lz.e.core}, you're at ${s.alt}.`:`Nothing at level ${s.alt} in column ${COLS[s.x]} for 4 rows. End the turn.`;
   return{k:'Fire phase',t,b}}
- if(S.phase==='over')return{k:'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:'Start a new game from the header, or fly the same fortress again.'};
+ if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:'Start a new game from the header, or fly the same fortress again.'};
  return{k:'Bastion responds',t:'Fortress turn',b:'Watch the dice tray: each enemy shot rolls one die.'}}
 function renderGuide(){if(!S)return;let g=null,k='Navicomputer';
  if(tipKey)g=tipFor(tipKey);
