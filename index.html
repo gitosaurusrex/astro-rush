@@ -43,9 +43,9 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .hbtns{margin-left:auto;display:flex;gap:8px}
 #stage{position:relative;overflow:hidden;background:#24170f;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
-.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .zoom button{min-width:44px;background:rgba(20,26,32,.88)}
-.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(16,20,25,.94);border:1px solid var(--edge);border-left:4px solid var(--orange);padding:8px 14px;border-radius:8px;font:600 16px "Chakra Petch",sans-serif;max-width:calc(100% - 200px);pointer-events:none;transition:opacity .3s}
+.toast{position:absolute;right:14px;top:14px;max-width:min(380px,calc(100% - 28px));background:rgba(16,20,25,.94);border:1px solid var(--edge);border-left:4px solid var(--orange);padding:8px 14px;border-radius:8px;font:600 16px "Chakra Petch",sans-serif;max-width:calc(100% - 200px);pointer-events:none;transition:opacity .3s}
 .toast[data-off]{opacity:0}
 .coach{position:absolute;left:14px;top:14px;width:min(340px,calc(100% - 28px));background:rgba(17,22,28,.95);border:1px solid #3a4756;border-top:4px solid var(--cyan);border-radius:12px;padding:12px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .coach .ct{font:600 13px "Chakra Petch",sans-serif;color:var(--cyan);letter-spacing:.03em}
@@ -99,14 +99,43 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .lg{display:flex;align-items:center;gap:6px;font:600 13.5px "Chakra Petch",sans-serif;color:var(--dim);padding:3px 4px;border-radius:6px;cursor:help}
 .lg i{width:14px;height:14px;border-radius:3px;flex:none}
 .guide{border-left:4px solid var(--cyan);min-height:128px}
-.guide{position:relative}
-.gwrap{display:flex;gap:12px;align-items:flex-start}
-.gwrap>div:last-child{flex:1;min-width:0}
-.thumb{flex:none;position:relative;width:104px;height:104px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 62%,#1f4352 0,#122029 45%,#0b1015 75%);border:1px solid #2f5566;box-shadow:0 0 0 1px rgba(85,216,255,.12) inset,0 0 18px rgba(85,216,255,.12)}
-.thumb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.thumb::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
-.unscan{position:absolute;right:8px;top:8px;min-height:30px;width:30px;padding:0;border-radius:8px;font-size:18px;line-height:1;color:var(--dim);background:transparent;border-color:transparent}
-.unscan:hover:not(:disabled){color:#fff;background:#2c3641}
+.ucard{position:absolute;left:14px;bottom:14px;width:min(480px,calc(100% - 110px));display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:10px 12px 10px 10px;background:rgba(13,18,24,.94);border:1px solid #33414e;border-top:3px solid var(--cyan);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.uport{position:relative;width:118px;height:118px;padding:0;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 62%,#1f4352 0,#122029 45%,#0b1015 75%);border:1px solid #2f5566;cursor:pointer}
+.uport:hover:not(:disabled){border-color:var(--cyan);background:radial-gradient(circle at 50% 62%,#25536a 0,#132631 45%,#0b1015 75%)}
+.uport canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.uport::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+.uport span{position:absolute;left:0;right:0;bottom:0;padding:3px 0;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.06em;color:#b9e9f7;background:rgba(5,12,16,.7)}
+.uhead{display:flex;align-items:flex-start;gap:8px}
+.uid{min-width:0;flex:1}
+.uname{font:400 17px/1.15 "Zen Dots",sans-serif;color:#fff}
+.usub{font:600 13px "Chakra Petch",sans-serif;color:var(--dim);margin-top:2px}
+.ucoord{font:700 15px "Chakra Petch",sans-serif;color:var(--cyan);border:1px solid #2f5566;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.uclose{min-height:28px;width:28px;padding:0;border:0;background:transparent;color:var(--dim);font-size:19px;line-height:1}
+.uclose:hover:not(:disabled){color:#fff;background:#2c3641}
+.uvitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 6px;padding:6px 0;border-block:1px solid #26313b}
+.uvitals div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ul{font:600 12.5px "Chakra Petch",sans-serif;letter-spacing:.04em;color:#8b97a4}
+.uvitals b{font:700 15px "Chakra Petch",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uvitals .dim,.cells .dim{color:#4f5b67}
+.upip{display:inline-block;width:11px;height:11px;margin-right:3px;border-radius:2px;background:var(--red);vertical-align:-1px}
+.upip.off{background:#3a2328}
+.ustrip{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:6px;margin-top:3px}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.cells i{font:700 14px/1 "Chakra Petch",sans-serif;font-style:normal;text-align:center;padding:4px 0;border-radius:5px;background:#161d24;color:#4f5b67}
+.cells i.h{background:transparent;padding:0 0 1px;font-size:12.5px;color:#8b97a4}
+.cells i.h.me{color:var(--cyan)}
+.cells i.me:not(.h){box-shadow:inset 0 0 0 1px rgba(85,216,255,.55)}
+.cells i.red{background:rgba(255,77,90,.18);color:#ff8790}
+.cells i.pink{background:rgba(255,59,107,.16);color:#ff7aa0}
+.cells i.now{background:#ff3b6b;color:#1b0610}
+.uchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.uchips:empty{display:none}
+.chip{font:700 12px "Chakra Petch",sans-serif;letter-spacing:.05em;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+.chip.red{color:#ff8790;border-color:rgba(255,77,90,.55);background:rgba(255,77,90,.1)}
+.chip.pink{color:#ff7aa0;border-color:rgba(255,59,107,.55);background:rgba(255,59,107,.1)}
+.chip.cyan{color:#8fe6ff;border-color:rgba(85,216,255,.5);background:rgba(85,216,255,.08)}
+.chip.green{color:#8ff0b6;border-color:rgba(87,217,138,.5);background:rgba(87,217,138,.08)}
+.chip.yellow{color:#ffd97a;border-color:rgba(244,197,52,.5);background:rgba(244,197,52,.08)}
 .guide .gt{font:400 18px/1.2 "Zen Dots",sans-serif;color:#fff;margin:2px 0 4px}
 .guide .gb{font-size:15px;color:#d3dbe3}
 .guide .gb p{margin:0 0 6px}
@@ -155,8 +184,17 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
  #panel{border-left:0;padding-left:max(16px,env(safe-area-inset-left,0px))}
  .top h1{font-size:24px}
  .hbtns button{padding:8px 10px}
- .toast{max-width:calc(100% - 32px);bottom:70px}
- .coach{top:8px;left:8px;width:calc(100% - 16px);padding:8px 12px}
+ .toast{top:auto;bottom:auto;left:8px;right:8px;top:8px;max-width:none}
+ .coach{top:54px;left:8px;width:calc(100% - 16px);padding:8px 12px}
+ .ucard{left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px}
+ .uport{width:64px;height:64px}
+ .uport span,.usub{display:none}
+ .uname{font-size:15px}
+ .uvitals{margin:5px 0 3px;padding:4px 0;gap:4px}
+ .uvitals b{font-size:14px}
+ .ustrip{grid-template-columns:66px minmax(0,1fr)}
+ .zoom{top:8px;right:8px;bottom:auto;flex-direction:row}
+ .zoom button{min-height:38px;padding:6px 10px}
  .coach p{font-size:14px;line-height:1.35}
  .coach h3{font-size:16px}
  .coach .bar{display:none}
@@ -175,6 +213,22 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
 <main id="stage">
  <canvas id="cv" aria-label="3D game board"></canvas>
  <div class="coach" id="coach" hidden></div>
+ <div class="ucard" id="ucard" hidden aria-live="polite">
+  <button class="uport" id="uport" data-tip="u-port" aria-label="Center the camera on this piece"><canvas id="thumbCv" width="236" height="236"></canvas><span>CENTER</span></button>
+  <div>
+   <div class="uhead"><div class="uid"><div class="uname" id="uName"></div><div class="usub" id="uSub"></div></div><span class="ucoord" id="uCoord" data-tip="u-coord"></span><button class="uclose" id="uClose" aria-label="Stop scanning">×</button></div>
+   <div class="uvitals">
+    <div data-tip="u-hits"><span class="ul">Hits</span><b id="uHits"></b></div>
+    <div data-tip="u-level"><span class="ul">Level</span><b id="uLevel"></b></div>
+    <div data-tip="u-reach"><span class="ul">Reach</span><b id="uReach"></b></div>
+    <div data-tip="u-reward"><span class="ul">Reward</span><b id="uReward"></b></div>
+   </div>
+   <div class="ustrip"><span></span><span class="cells" id="uHead"></span></div>
+   <div class="ustrip" data-tip="u-its"><span class="ul" id="uItsL">Its fire</span><span class="cells" id="uIts"></span></div>
+   <div class="ustrip" data-tip="u-your"><span class="ul" id="uYourL">Your fire</span><span class="cells" id="uYour"></span></div>
+   <div class="uchips" id="uChips"></div>
+  </div>
+ </div>
  <div class="toast" id="toast" data-off></div>
  <div class="zoom"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button></div>
 </main>
@@ -208,7 +262,7 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
   </div>
  </section>
 
- <section class="card guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><button class="unscan" id="unscan" aria-label="Stop scanning" hidden>×</button><div class="gwrap"><div class="thumb" id="thumb" hidden><canvas id="thumbCv" width="208" height="208"></canvas></div><div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></div></div></section>
+ <section class="card guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></section>
 
  <section class="card dice" data-tip="dice">
   <div class="die" id="die"></div>
@@ -586,13 +640,6 @@ function tile(x,y,c,op,h=.012,geo=tileGeo){const m=new THREE.Mesh(geo,geo===tile
 function beamMesh(a,b,r,m){const d=new THREE.Vector3().subVectors(b,a);const len=d.length();const o=new THREE.Mesh(G('bcyl',()=>new THREE.CylinderGeometry(1,1,1,10,1,true)),m);o.scale.set(r,len,r);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
 const SC={ok:0x57d98a,zap:0xf4c534,crash:0xff4d5a};
 const RAY=0xff3b6b;
-/* cadet-run waypoint: a downward double chevron that slowly turns */
-function makeChevron(){const g=new THREE.Group();const sh=new THREE.Shape();sh.moveTo(-.3,.2);sh.lineTo(-.15,.2);sh.lineTo(0,.05);sh.lineTo(.15,.2);sh.lineTo(.3,.2);sh.lineTo(0,-.14);sh.closePath();
- const geo=G('chev',()=>new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelThickness:.015,bevelSize:.012,bevelSegments:2}).translate(0,0,-.03));
- const mk=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthTest:false,depthWrite:false,toneMapped:false});
- const a=new THREE.Mesh(geo,mk(0x55d8ff,1));a.renderOrder=23;const b=new THREE.Mesh(geo,mk(0x55d8ff,.45));b.position.y=.2;b.scale.setScalar(.8);b.renderOrder=23;
- const back=new THREE.Mesh(geo,mk(0x04141c,.55));back.scale.setScalar(1.18);back.position.y=-.01;back.renderOrder=22;g.add(back,a,b);const x=new THREE.Group();x.add(back.clone(),a.clone(),b.clone());x.rotation.y=Math.PI/2;g.add(x);g.scale.setScalar(1.7);return g}
-/* target reticle: a segmented ring with four inward spikes and an open center, drawn on top of everything */
 function makeReticle(){const g=new THREE.Group();
  const mk=(col,op)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
  const fg=mk(RAY,1),sh=mk(0x14000a,.6);
@@ -609,7 +656,6 @@ function updateOverlays(t){
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
-  if(tal&&S.phase==='move'&&!busy){const c=makeChevron();c.position.copy(wp(tal.x+.5,tal.y+.5,tal.a+1.7));c.userData.y0=c.position.y;ovG.add(c);ovPulse.push({m:c,k:'chev'})}
   for(const o of hoverOpts){const on=hover&&hover.x===o.x&&hover.y===o.y;
    if(tal!==null&&!(tal&&o.x===tal.x&&o.y===tal.y)){tile(o.x,o.y,0x8a96a3,.07);tile(o.x,o.y,0x8a96a3,.28,.014,frameGeo);continue}tile(o.x,o.y,SC[o.status],on?.5:.2);tile(o.x,o.y,SC[o.status],on?1:.8,.014,frameGeo);if(o.th.length){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
   const g=ghostOpt();
@@ -625,8 +671,9 @@ function updateOverlays(t){
    const r=new THREE.Mesh(G('selring',()=>new THREE.RingGeometry(.4,.47,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(sx,.025,-sy);if(se&&se.type==='warden')r.scale.setScalar(3.4);ovG.add(r);ovPulse.push({m:r,k:'sel'})}
   {const gg=se&&(se.type==='turret'||se.type==='flak')?se:null;
    if(gg)for(let y=gg.y-2;y<=gg.y+2;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(x<0||y<0||x>=W||y>=L)continue;tile(x,y,0xff4d5a,.18,.01)}}
-  const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.42,.5,40).rotateX(-Math.PI/2)),om(0x55d8ff,.95));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'})}}
- for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;if(p.k==='chev'){p.m.rotation.y=t*1.1;p.m.position.y=p.m.userData.y0+.07*Math.sin(t*3)}if(p.k==='reticle'){p.m.quaternion.copy(camera.quaternion);p.m.scale.setScalar(p.m.userData.base*(1+.07*Math.sin(t*6)));for(const r of p.m.userData.rings)r.rotation.z=t*.9}}}
+  const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.4,.5,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'});
+   if(S.tut&&S.phase==='move'&&!busy&&tutAllowedMove()){const d=new THREE.Mesh(G('cdisc',()=>new THREE.CircleGeometry(.4,48).rotateX(-Math.PI/2)),om(0x55d8ff,.22));d.position.set(cm[0],.028,-cm[1]);ovG.add(d)}}}
+ for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;if(p.k==='reticle'){p.m.quaternion.copy(camera.quaternion);p.m.scale.setScalar(p.m.userData.base*(1+.07*Math.sin(t*6)));for(const r of p.m.userData.rings)r.rotation.z=t*.9}}}
 function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;const al=S.tut?tutAllowedMove():null;if(al===false||(al&&(hover.x!==al.x||hover.y!==al.y)))return null;return hoverOpts.find(o=>o.x===hover.x&&o.y===hover.y)||null}
 
 /* ---- fx ---- */
@@ -677,7 +724,7 @@ function updateScan(t){if(!sel)return;
  selBox.setFromObject(g);selBox.getCenter(scanMat.uniforms.uCenter.value);scanMat.uniforms.uSize.value=Math.max(.25,selBox.getSize(selV).length()*.5);scanMat.uniforms.uTime.value=t}
 /* thumbnail: the scanned piece on its own little turntable */
 let thumbR=null,thumbScene=null,thumbCam=null,thumbPivot=null,thumbKey='';
-function initThumb(){thumbR=new THREE.WebGLRenderer({canvas:$('thumbCv'),antialias:true,alpha:true});thumbR.setPixelRatio(1);thumbR.setSize(208,208,false);thumbR.toneMapping=THREE.ACESFilmicToneMapping;
+function initThumb(){thumbR=new THREE.WebGLRenderer({canvas:$('thumbCv'),antialias:true,alpha:true});thumbR.setPixelRatio(1);thumbR.setSize(236,236,false);thumbR.toneMapping=THREE.ACESFilmicToneMapping;
  thumbScene=new THREE.Scene();
  const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(20,10,20),new THREE.MeshBasicMaterial({color:0x26303a,side:THREE.BackSide})));
  const lamp=(x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
@@ -685,7 +732,7 @@ function initThumb(){thumbR=new THREE.WebGLRenderer({canvas:$('thumbCv'),antiali
  const pm=new THREE.PMREMGenerator(thumbR);thumbScene.environment=pm.fromScene(es,.04).texture;pm.dispose();
  thumbScene.add(new THREE.HemisphereLight(0xe2ebff,0x2a2030,.8));const k=new THREE.DirectionalLight(0xfff1de,2.4);k.position.set(-3,5,4);thumbScene.add(k);const r=new THREE.DirectionalLight(0x55d8ff,1.6);r.position.set(4,2,-4);thumbScene.add(r);
  thumbCam=new THREE.PerspectiveCamera(28,1,.05,60)}
-function updateThumb(t){if(!sel||$('thumb').hidden)return;if(!thumbR)initThumb();
+function updateThumb(t){if(!sel||$('ucard').hidden)return;if(!thumbR)initThumb();
  const en=selEnt();const key=sel.ship?'ship':en.type+(en.type==='warden'?en.core+':'+en.hp:en.type==='flak'?en.hp:'');
  if(key!==thumbKey){thumbKey=key;if(thumbPivot)thumbScene.remove(thumbPivot);
   const obj=sel.ship?buildShip():{fighter:buildDart,missile:buildMissile,turret:buildTurret,flak:buildFlak,fuel:buildFuel,repair:buildRepair,radar:buildRadar,warden:buildWarden}[en.type]();
@@ -695,13 +742,54 @@ function updateThumb(t){if(!sel||$('thumb').hidden)return;if(!thumbR)initThumb()
   obj.position.sub(c);thumbPivot=new THREE.Group();thumbPivot.add(obj);thumbScene.add(thumbPivot);
   thumbCam.position.set(1,.8,1).normalize().multiplyScalar(sz*1.9);thumbCam.lookAt(0,0,0)}
  thumbPivot.rotation.y=t*.7;thumbR.render(thumbScene,thumbCam)}
-function scanInfo(){const s=S.ship;
- if(sel.ship)return{t:`Your Skiff · ${cn(s.x,s.y)}`,b:`<p>Flying at level ${s.alt}, with ${s.hull} of 4 shields and ${s.fuel} fuel.</p><p>Its ray gun fires straight down column ${COLS[s.x]} for 4 rows, at level ${s.alt} only.</p>`};
- const e=selEnt();const pi=pieceInfo(e);let extra='';
- if(S.phase==='fire'&&!busy){const lz=laser();if(lz.k==='ent'&&lz.e.id===e.id)extra=`<p class="ok">Lined up: click it again, or press Fire, to shoot (${lz.need}+).</p>`}
- if(S.phase==='move'&&!busy&&e.type!=='warden'&&hoverOpts.some(o=>o.x===e.x&&o.y===e.y))extra='<p class="ok">Its square is in reach: click it again to fly there.</p>';
- return{t:pi.t,b:`<p>${pi.b}</p>${extra}`}}
-$('unscan').onclick=()=>setSel(null);
+function scanInfo(){const d=unitData();return{t:d.name,b:`<p>${esc(d.tactic)}</p>`}}
+/* ---- unit card: the same slots, in the same places, for every piece ---- */
+const ZONE=z=>z==='T'?'Cadet course':z==='C'?"Warden's vault":'Sector '+z;
+const TACTICS={
+ turret:'Outrange it: fire from 3–4 rows out in its column at level 0, where its 2-square reach can\'t follow. Or fly over it at level 3.',
+ flak:'It can\'t touch the deck. Hit it from level 0 or 1, ideally from 3–4 rows out.',
+ radar:'Zap it early from level 0: every gun in its sector gets 1 worse at hitting you.',
+ fuel:'Worth a detour once your gauge turns orange. Line up from level 0.',
+ repair:'Shields never recharge on their own. Line up from level 0 to win one back.',
+ fighter:'Change level to slip it, or match its level and shoot first.',
+ missile:'Shoot it down at its level, or change level so it overshoots.',
+ warden:'Watch the glowing tier: line up at the core\'s level and fire. Don\'t park right in front of it.'};
+function unitData(){const s=S.ship;
+ if(sel.ship){const its=[3,2,1,0].map(a=>{const n=threats(s.x,s.y,a).length;return n?{v:String(n),c:'red'}:{v:'0'}});
+  return{name:'Your Skiff',sub:'Your ship',coord:cn(s.x,s.y),hits:null,level:null,reach:'4 rows',reward:null,itsL:'Guns on you',its,yourL:'Your fire',your:[0,0,0,0].map(()=>({v:'—'})),chips:[],
+   tactic:`Your ray fires straight down column ${COLS[s.x]} for 4 rows, at your own level only. The Guns on you row counts the turrets and ion towers that can reach this square at each level.`}}
+ const e=selEnt(),sp=SPEC[e.type],r=S.radar[e.zone]?1:0,lz=laser(),lined=lz.k==='ent'&&lz.e===e;
+ const its=[3,2,1,0].map(a=>{let n=null;
+  if(e.type==='turret')n=4+a+r;else if(e.type==='flak')n=a>=1?(a===1?5:4)+r:null;
+  else if(e.type==='fighter'&&!e.script)n=a===e.alt?4:null;else if(e.type==='missile')n=a===e.alt?3:null;else if(e.type==='warden')n=5;
+  return n&&n<=6?{v:n+'+',c:'red'}:{v:'—'}});
+ const canHit=a=>e.type==='warden'?a===e.core:sp.air?a===e.alt:a<sp.h;
+ const your=[3,2,1,0].map(a=>!canHit(a)?{v:'—'}:lined&&a===s.alt?{v:lz.need+'+',c:'now'}:{v:'●',c:'pink'});
+ const sub={turret:'Ground gun · '+ZONE(e.zone),flak:'Ground gun · '+ZONE(e.zone),radar:'Spotter · '+ZONE(e.zone),fuel:'Supply',repair:'Supply',fighter:e.script?'Robot fighter · practice':'Robot fighter',missile:'Warden weapon',warden:'Fortress core'}[e.type];
+ const level=e.type==='warden'?'0–2':e.type==='flak'?'0–1':sp.air?String(e.alt):'0';
+ const reach={turret:'2 squares',flak:'2 squares',fighter:'3 rows ahead',missile:'3 sq / turn',warden:'Rockets'}[e.type]||null;
+ const reward=e.type==='fuel'?'+4 fuel':e.type==='repair'?'+1 shield':'+'+sp.pts.toLocaleString();
+ const chips=[];
+ if(lined)chips.push({t:`LINED UP · ${lz.need}+`,c:'pink'});
+ if((e.type==='turret'||e.type==='flak')&&threats(s.x,s.y,s.alt).some(q=>q.e===e))chips.push({t:"YOU'RE IN ITS REACH",c:'red'});
+ if(e.type==='warden')chips.push({t:`CORE AT LEVEL ${e.core}`,c:'pink'},{t:'PULSE ONLY RIGHT IN FRONT',c:'red'});
+ if((e.type==='turret'||e.type==='flak')&&r)chips.push({t:'SCANNER DOWN · −1 TO HIT',c:'green'});
+ if(e.type==='radar')chips.push({t:`AIMS ${ZONE(e.zone).toUpperCase()} GUNS`,c:'yellow'});
+ if(S.phase==='move'&&!busy&&e.type!=='warden'&&hoverOpts.some(o=>o.x===e.x&&o.y===e.y))chips.push({t:'IN RANGE · CLICK AGAIN TO FLY',c:'cyan'});
+ return{name:sp.name,sub,coord:e.type==='warden'?cn(e.x,e.y)+'–'+cn(e.x+2,e.y+2):cn(e.x,e.y),hits:[e.hp,sp.hp],level,reach,reward,itsL:'Its fire',its,yourL:'Your fire',your,chips,tactic:TACTICS[e.type]}}
+function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt())){card.hidden=true;return}
+ const d=unitData(),me=S.ship.alt,dash='<span class="dim">—</span>';card.hidden=false;
+ $('uName').textContent=d.name;$('uSub').textContent=d.sub;$('uCoord').textContent=d.coord;
+ $('uHits').innerHTML=d.hits?Array.from({length:d.hits[1]},(_,i)=>`<i class="upip${i<d.hits[0]?'':' off'}"></i>`).join(''):dash;
+ for(const[id,v]of[['uLevel',d.level],['uReach',d.reach],['uReward',d.reward]]){const el=$(id);if(v==null)el.innerHTML=dash;else el.textContent=v}
+ $('uHead').innerHTML=[3,2,1,0].map(a=>`<i class="h${a===me?' me':''}">L${a}</i>`).join('');
+ const row=arr=>arr.map((c,i)=>`<i class="${c.c||''}${3-i===me?' me':''}">${esc(c.v)}</i>`).join('');
+ $('uItsL').textContent=d.itsL;$('uIts').innerHTML=row(d.its);$('uYourL').textContent=d.yourL;$('uYour').innerHTML=row(d.your);
+ $('uChips').innerHTML=d.chips.map(c=>`<span class="chip ${c.c}">${esc(c.t)}</span>`).join('')}
+$('uClose').onclick=()=>setSel(null);
+$('uport').onclick=()=>{if(!sel)return;const sp=RP.get('ship');let x,y;
+ if(sel.ship){x=sp.x;y=sp.y}else{const e=selEnt();if(!e)return;const p=RP.get(e.id);x=e.type==='warden'?e.x+1.5:p?p.x:e.x+.5;y=e.type==='warden'?e.y+1.5:p?p.y:e.y+.5}
+ pan.set(x-(sp.x+.2),0,(sp.y+3.6)-y)};
 
 /* ---- camera ---- */
 let shake=0,flashT=0;
@@ -762,7 +850,7 @@ function setPlanTo(a){if(busy||S.phase!=='move')return;const c=S.ship.alt;if(a<M
  S.plan=a;refresh()}
 function tryFly(o){const al=S.tut?tutAllowedMove():null;
  if(al===false){toast('Cadet run: follow the coach card first');return false}
- if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the chevron');return false}
+ if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the ringed square');return false}
  if(al&&S.plan!==al.a){toast(`Cadet run: set level ${al.a} on the altimeter first`);return false}
  doMove(o);return true}
 new ResizeObserver(()=>{const r=stage.getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);renderer.setSize(cw,ch,false)}).observe(stage);
@@ -832,6 +920,14 @@ function tipFor(k){const s=S.ship;
  case'lg-zap':return{t:'Amber square',b:'You can get there, but the path crosses a force field or rams a Dart. Each costs 1 shield point.'};
  case'lg-crash':return{t:'Red square',b:'Something on the way blocks your planned level. You\'d crash, lose 2 shield points and stop short. Change level first.'};
  case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that square at your planned level. Click a turret or ion tower on the board to scan it and see its reach.'};
+ case'u-port':return{t:'Center on it',b:'Click the portrait to swing the camera onto this piece. Press C to come back to your Skiff.'};
+ case'u-coord':return{t:'Coordinate',b:'Column letter and row number, as printed along the board\'s edges.'};
+ case'u-hits':return{t:'Hits',b:'How many ray hits it takes to destroy. Filled squares are hits left.'};
+ case'u-level':return{t:'Level',b:'The flight levels this piece occupies. You fly over a ground piece at any level above its top.'};
+ case'u-reach':return{t:'Reach',b:sel&&sel.ship?`Your ray covers 4 rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
+ case'u-reward':return{t:'Reward',b:'What destroying it is worth. Fuel pods and repair cells also score 100 points.'};
+ case'u-its':return sel&&sel.ship?{t:'Guns on you',b:'How many turrets and ion towers can fire at your current square at each flight level. Pick a level with a 0 to stay out of their reach. The outlined column is your current level.'}:{t:'Its fire',b:'The roll it needs to hit you at each flight level. A dash means it can\'t reach that level. The outlined column is your current level.'};
+ case'u-your':return{t:'Your fire',b:'The levels your ray can hit it from. When you\'re lined up, the cell at your level shows the roll you need.'};
  case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
  case'dice':return{t:'Dice tray',b:'Every shot, yours or the Bastion\'s, is one six-sided die. The last roll stays here with what it needed.'};
@@ -867,33 +963,33 @@ function renderGuide(){if(!S)return;let g=null,k='Navicomputer',scan=false;
  if(tipKey)g=tipFor(tipKey);
  const se=selEnt(),onSel=hover&&se&&covers(se,hover.x,hover.y);
  const prev=S.phase==='move'&&ghostOpt()&&!onSel;
- if(!g&&!prev&&sel&&(sel.ship||se)){g=scanInfo();k='Scanner';scan=true}
+ if(!g&&!prev&&sel&&(sel.ship||se)){g=scanInfo();k='Tactics';scan=true}
  if(!g){const d=defaultGuide();g=d;k=d.k}
- $('thumb').hidden=!scan;$('unscan').hidden=!sel;
- $('gk').textContent=k;$('gt').textContent=g.t;$('gb').innerHTML=g.b.startsWith('<')?g.b:`<p>${g.b}</p>`;
+
+ renderUnitCard();$('gk').textContent=k;$('gt').textContent=g.t;$('gb').innerHTML=g.b.startsWith('<')?g.b:`<p>${g.b}</p>`;
  updateReadout()}
 
 /* ================= Level 0 cadet run ================= */
 const TUT=[
- {kind:'info',t:'Welcome aboard, cadet',mark:'ship',b:'This course flies you through every situation a real voyage throws at you. Each time, a cyan chevron marks the one square the lesson wants you on. Practice rays can\'t destroy your Skiff, but they can still dent it.'},
+ {kind:'info',t:'Welcome aboard, cadet',mark:'ship',b:'This course flies you through every situation a real voyage throws at you. Each time, a pulsing cyan ring marks the one square the lesson wants you on. Click the square itself. Practice rays can\'t destroy your Skiff, but they can still dent it.'},
  {kind:'scan',target:'ship',hl:'.status',t:'Check your instruments',b:'Click your Skiff to scan it. Up top, Shields read 4: every hit costs 1. Fuel reads 9: every move costs at least 1. Run out of either in a real voyage and it\'s over.'},
- {kind:'move',at:[4,2,2],t:'Your first move',b:'The lit squares show your Skiff\'s range this turn, but only the chevron counts on this course. Hover it to see a ghost of your ship and the fuel cost, then click it.'},
+ {kind:'move',at:[4,2,2],t:'Your first move',b:'The lit squares show your Skiff\'s range this turn, but only the ringed square counts on this course. Hover it to see a ghost of your ship and the fuel cost, then click it.'},
  {kind:'end',hl:'#hold',t:'The fire step',b:'After every move you get one shot. Nothing is lined up, so press End turn and let the Bastion respond.'},
  {kind:'scan',target:'dart',enter:'dart',t:'Bogey ahead',b:'A Dart just dropped in at level 3. Click it to scan it. Darts hunt by matching your level, and fire when they\'re level with you and close ahead.'},
- {kind:'move',at:[5,3,3],t:'Climb and line up',b:'Your ray gun fires straight down your own column, only at your own level, up to 4 rows. Click level 3 on the altimeter to climb (climbing costs 1 extra fuel), then fly to the chevron in the Dart\'s column.'},
- {kind:'fire',target:'dart',hl:'#fire',t:'Fire!',b:'Locked on at range 2: you need 3 or more on one die. Press Fire ray, or click the Dart.',retry:'Missed! Practice Darts hold still, so hover in place: click the chevron on your own square, then fire again. Hovering still costs 1 fuel.'},
- {kind:'move',at:[5,6,2],t:'Burn for the wall',b:'Dive to level 2 (diving is free), then make a 3-row burn to the chevron. Burns cover ground fast but cost 1 extra fuel. Watch the fuel gauge.'},
+ {kind:'move',at:[5,3,3],t:'Climb and line up',b:'Your ray gun fires straight down your own column, only at your own level, up to 4 rows. Click level 3 on the altimeter to climb (climbing costs 1 extra fuel), then fly to the ringed square in the Dart\'s column.'},
+ {kind:'fire',target:'dart',hl:'#fire',t:'Fire!',b:'Locked on at range 2: you need 3 or more on one die. Press Fire ray, or click the Dart.',retry:'Missed! Practice Darts hold still, so hover in place: click your own ringed square (or your Skiff), then fire again. Hovering still costs 1 fuel.'},
+ {kind:'move',at:[5,6,2],t:'Burn for the wall',b:'Dive to level 2 (diving is free), then make a 3-row burn to the ringed square. Burns cover ground fast but cost 1 extra fuel. Watch the fuel gauge.'},
  {kind:'move',at:[4,8,1],t:'Thread the gate',b:()=>`Fuel is down to ${S.ship.fuel} and the gauge has turned orange. Ahead, force fields seal the gate at levels 2 and 3. Dive to level 1, then fly into the gate. Red squares would be a crash.`},
- {kind:'move',at:[4,10,1],t:'Into the red',b:'See the red ring on the chevron? It means a turret can reach that square. This course is sending you in anyway, so you know what an ambush feels like.'},
+ {kind:'move',at:[4,10,1],t:'Into the red',b:'See the small red ring inside the cyan one? It means a turret can reach that square. This course is sending you in anyway, so you know what an ambush feels like.'},
  {kind:'ambush',hl:'#hold',t:'Something\'s out there',b:'Your scanners are twitching. Press End turn and brace yourself.'},
  {kind:'info',mark:'ship',t:'Shields hit',b:'That hurt. You parked on a red ring, and a Dart dropped in level with you. To dodge next time: stay off red rings, and change level when a Dart matches yours. Homing rockets near the Warden hunt the same way. Shields never recharge on their own, but repair cells restore them. First, though, your fuel.'},
- {kind:'move',at:[6,12,0],t:'Running on fumes',b:()=>`This move leaves you ${Math.max(1,S.ship.fuel-1)} fuel. Dive to level 0, the deck: the only level where your ray gun reaches ground pieces. Fly to the chevron, lined up on the fuel pod.`},
- {kind:'fire',target:'pod',hl:'#fire',t:'Refuel',b:'Zap the fuel pod for +4 fuel. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on the chevron and fire again. If your tank runs dry, the course lends you emergency fuel; a real voyage would end.'},
- {kind:'move',at:[7,13,0],t:'Patch the shields',b:'Tanks topped up. Now the repair cell: zapping one restores 1 shield. Fly to the chevron, lined up on it.'},
- {kind:'fire',target:'repair',hl:'#fire',t:'Repair',b:'Zap the repair cell to win back the shield the ambush cost you. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on the chevron and fire again.'},
+ {kind:'move',at:[6,12,0],t:'Running on fumes',b:()=>`This move leaves you ${Math.max(1,S.ship.fuel-1)} fuel. Dive to level 0, the deck: the only level where your ray gun reaches ground pieces. Fly to the ringed square, lined up on the fuel pod.`},
+ {kind:'fire',target:'pod',hl:'#fire',t:'Refuel',b:'Zap the fuel pod for +4 fuel. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on your ringed square and fire again. If your tank runs dry, the course lends you emergency fuel; a real voyage would end.'},
+ {kind:'move',at:[7,13,0],t:'Patch the shields',b:'Tanks topped up. Now the repair cell: zapping one restores 1 shield. Fly to the ringed square, lined up on it.'},
+ {kind:'fire',target:'repair',hl:'#fire',t:'Repair',b:'Zap the repair cell to win back the shield the ambush cost you. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on your ringed square and fire again.'},
  {kind:'scan',target:'turret2',t:'Size up the turret',b:'Last lesson: a ray turret. Click it to scan it. The red zone around it is its reach: 2 squares in every direction. Ion towers work the same way, but they reach the high levels instead of the deck.'},
- {kind:'move',at:[6,14,0],t:'Outrange it',b:'Your ray reaches 4 rows; the turret reaches 2. The chevron is 3 rows out in its column: close enough for you, too far for it. No red ring means no return fire.'},
- {kind:'fire',target:'turret2',hl:'#fire',t:'Take it out',b:'Range 3: you need 4 or more. It can\'t touch you here.',retry:'Missed! Hover in place on the chevron and fire again. It still can\'t reach you.'},
+ {kind:'move',at:[6,14,0],t:'Outrange it',b:'Your ray reaches 4 rows; the turret reaches 2. The ringed square is 3 rows out in its column: close enough for you, too far for it. No red ring means no return fire.'},
+ {kind:'fire',target:'turret2',hl:'#fire',t:'Take it out',b:'Range 3: you need 4 or more. It can\'t touch you here.',retry:'Missed! Hover in place on your ringed square and fire again. It still can\'t reach you.'},
  {kind:'move',at:[6,16,0],t:'Cross the line',b:'Turret down. Fly to the checkered finish line.'}];
 let tutSnap=null,hlEl=null;
 function tutStep(){return S&&S.tut&&S.tut.i<TUT.length?TUT[S.tut.i]:null}
@@ -905,6 +1001,7 @@ function tutAllowedMove(){const st=tutStep();if(!st)return null;
  return false}
 function coachMark(){const st=tutStep();if(!st)return null;
  if(st.kind==='move')return[st.at[0]+.5,st.at[1]+.5];
+ if(st.kind==='fire'&&S.phase==='move')return[S.ship.x+.5,S.ship.y+.5];
  const tg=st.mark==='ship'?'ship':tutTarget(st);if(tg==='ship')return[S.ship.x+.5,S.ship.y+.5];
  return tg?[tg.x+.5,tg.y+.5]:null}
 function tutDone(st){

@@ -33,9 +33,9 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **A real 3D tabletop.** Built with three.js: soft shadows, glossy plastic, glowing force fields and a warm lamp over a walnut table.
 - **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die, and the dice tray shows exactly what it needed.
 - **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a square and it plots the flight: fuel, hazards and who can shoot you there.
-- **A scanner for every piece.** Click any turret, Dart, fuel pod or the Warden itself and a sweeping scanner beam lights it up, while the Navicomputer shows a spinning 3D thumbnail with its range, odds and hits left.
+- **A scanner for every piece.** Click any turret, Dart, fuel pod or the Warden itself and a sweeping scanner beam lights it up. A unit card docks at the bottom-left with a spinning 3D portrait and the same fixed slots for every piece: coordinate, hits, levels, reach and reward, plus two level strips showing what it needs to hit you at each level and which levels you can hit it from. Click the portrait to center the camera on it.
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Click the target or hit Fire.
-- **Level 0: the cadet run.** A 20-step guided course puts you in every situation a voyage throws at you: a dogfight, burning fuel down to the last drop and winning it back, threading a force-field gate, flying into an ambush, patching your shields and outranging a turret. A turning chevron marks the one square each lesson wants you on. Skip it any time.
+- **Level 0: the cadet run.** A 20-step guided course puts you in every situation a voyage throws at you: a dogfight, burning fuel down to the last drop and winning it back, threading a force-field gate, flying into an ambush, patching your shields and outranging a turret. A pulsing ring marks the one square each lesson wants you on. Skip it any time.
 - **A fresh fortress every voyage.** Gate positions, turret placement and Dart altitudes are reshuffled each game.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
 - **No install, no build step.** One HTML file. Works on laptops and phones.
@@ -44,7 +44,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 
 | Scanning an ion tower | Locked on to the Warden |
 |---|---|
-| ![An ion tower glowing under the scanner beam, its reach shaded red on the board, and the Navicomputer card showing its 3D thumbnail and stats](assets/screenshot-scanner.png) | ![The Skiff lined up on the Warden's pyramid with a pink-red targeting reticle on its glowing core tier](assets/screenshot-reticle.png) |
+| ![An ion tower glowing under the scanner beam, its reach shaded red on the board, and the unit card at the bottom-left showing its portrait, vitals and level strips](assets/screenshot-scanner.png) | ![The Skiff lined up on the Warden's pyramid with a pink-red targeting reticle on its glowing core tier](assets/screenshot-reticle.png) |
 
 | Plotting a course through Sector A | Level 0: the cadet run |
 |---|---|
@@ -76,7 +76,7 @@ The full flight manual is under **Rules** in the game.
 |---|---|---|
 | Plan a level | Click the altimeter | `0`–`3`, `↑` `↓` |
 | Fly | Click a lit square (tap twice on touch) | |
-| Scan a piece | Click it (click again to fly to its square) | `Esc` to stop scanning |
+| Scan a piece | Click it (click again to fly to its square; click its portrait to center on it) | `Esc` to stop scanning |
 | Fire | **Fire ray**, or click the lined-up target | `F` |
 | End turn | **End turn / Hold fire** | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
