@@ -1,0 +1,124 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Astro Rush: a chrome title over a striped synthwave sun, the Skiff firing ray beams at the Bastion's force-field gate" width="100%">
+</p>
+
+<p align="center">
+  <b>Breach the Bastion. Switch off the Warden.</b><br>
+  A retro sci-fi tabletop game in glorious 3D that plays right in your browser.
+</p>
+
+---
+
+## 🕹️ Insert coin
+
+Somewhere past the asteroid belt floats **the Bastion**, a walled fortress run by a thinking machine called **the Warden**. Its ray turrets hum. Its force fields crackle. Its Darts circle in the dark.
+
+You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun that only fires straight ahead. Good luck, cadet.
+
+**Astro Rush** looks like a board game laid out on the kitchen table: a printed board, glossy plastic pieces on clear flight stands, and a six-sided die deciding every shot. The twist is **altitude**. Every piece hovers at one of four flight levels, and the level you pick decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
+
+<p align="center">
+  <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion as a Dart explodes against the sunset" width="420">
+</p>
+
+## ✨ Features
+
+- **Four flight levels, one big decision.** Skim the deck to zap turrets and fuel pods, or climb out of reach and leave them shooting at your shadow.
+- **A real 3D tabletop.** Built with three.js: soft shadows, glossy plastic, glowing force fields and a warm lamp over a walnut table.
+- **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die, and the dice tray shows exactly what it needed.
+- **A Navicomputer that explains everything.** Hover any button, square or piece and it tells you what it does, what it costs and what the odds are.
+- **Level 0: the cadet run.** An eight-step guided flight teaches altitude, aiming, force-field gates and refuelling. Skip it any time.
+- **A fresh fortress every voyage.** Gate positions, turret placement and Dart altitudes are reshuffled each game.
+- **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
+- **No install, no build step.** One HTML file. Works on laptops and phones.
+
+## 📸 Screenshots
+
+| Plotting a course through Sector A | Face to face with the Warden |
+|---|---|
+| ![The Skiff over Sector A with lit squares, a ghost preview and turret range rings](assets/screenshot-sector.png) | ![The Skiff lined up on the Warden's glowing pyramid in its vault](assets/screenshot-warden.png) |
+
+![The cadet run: coach box, altimeter and Navicomputer explaining level 1](assets/screenshot-cadet.png)
+
+## 🚀 How to play
+
+Every turn has three steps:
+
+1. **Move.** Pick a level on the altimeter (one step up or down), then click a lit square up to 3 rows ahead.
+   🟩 clear flight · 🟨 crosses a force field or rams a Dart · 🟥 you'd crash · ⭕ a turret can reach you there.
+2. **Fire.** Your ray gun shoots straight down your column for 4 rows, at your own level only. Roll 3+ at close range, 4+ further out.
+3. **The Bastion responds.** Darts close in, turrets and ion towers in range roll to hit, and once you reach the vault the Warden starts lobbing homing rockets.
+
+| Flight level | What it clears | Watch out for |
+|---|---|---|
+| **3** Ceiling | Every ground piece | Ion towers (4+); force fields cap every wall |
+| **2** High | Ion towers, the inner wall | Turrets (6+), ion towers (4+) |
+| **1** Low | Turrets, fuel pods, scanner dishes | Turrets (5+), ion towers (5+) |
+| **0** Deck | Nothing, but it's the only level where your ray gun reaches the ground | Turrets (4+) |
+
+Fuel costs 1 per move, +1 to climb and +1 for a 3-row burn. Zap fuel pods from the deck to top up. To win, hit the Warden's core while it glows at your level. Run out of shields or fuel and the voyage is over.
+
+The full flight manual is under **Rules** in the game.
+
+### ⌨️ Controls
+
+| Action | Mouse / touch | Keyboard |
+|---|---|---|
+| Plan a level | Click the altimeter | `0`–`3`, `↑` `↓` |
+| Fly | Click a lit square (tap twice on touch) | |
+| Fire | **Fire ray**, or click the target | `F` |
+| End turn | **End turn / Hold fire** | `Space` |
+| Look around | Drag the board, wheel to zoom | `C` to re-center |
+
+## 🛠️ Run it locally
+
+It's a single static page, so any web server works:
+
+```bash
+npx serve .
+```
+
+or
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open the address it prints. Opening `index.html` straight from disk also works in most browsers.
+
+Astro Rush loads three.js (r158) from jsDelivr and its fonts (Zen Dots, Chakra Petch, Barlow) from Google Fonts, so it needs an internet connection the first time.
+
+## 🌐 Deploy it
+
+It's static files with no build step.
+
+- **Vercel:** import the repo, set the framework preset to **Other**, leave the build command empty, and deploy.
+- **Render:** create a **Static Site** from the repo, leave the build command empty, and set the publish directory to `.`.
+- **GitHub Pages:** Settings → Pages → deploy from the `main` branch, root folder.
+
+## 🎨 The cover art
+
+The box cover and banner are rendered with three.js using the game's own piece models: the Skiff, the Darts, the Warden, walls, turrets and force fields. The chrome lettering, striped sun and neon grid are drawn on top.
+
+To re-render them, serve the repo and open:
+
+- `tools/cover.html?w=1200&h=1600` for the box cover
+- `tools/cover.html?w=1600&h=640` for the banner
+
+The finished image appears on the page; right-click it to save.
+
+## 📁 What's inside
+
+```
+index.html          the whole game
+assets/             cover art, banner and screenshots
+tools/cover.html    three.js cover-art generator
+```
+
+## 🙏 Credits
+
+Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Not affiliated with or endorsed by Sega.
+
+Built with [three.js](https://threejs.org/). Fonts: [Zen Dots](https://fonts.google.com/specimen/Zen+Dots), [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) and [Barlow](https://fonts.google.com/specimen/Barlow) from Google Fonts.
+
+<p align="center"><i>Game over? Never. Insert another coin.</i> 🪙</p>

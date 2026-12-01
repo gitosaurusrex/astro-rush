@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Astro Rush: a retro sci-fi tabletop game in 3D. Fly your Skiff over the Bastion's walls, juggle altitude and fuel, and roll dice to switch off the Warden.">
+<meta name="theme-color" content="#1a120c">
+<meta property="og:title" content="Astro Rush">
+<meta property="og:description" content="Breach the Bastion. Switch off the Warden. A retro sci-fi tabletop game that plays in your browser.">
+<meta property="og:image" content="assets/banner.png">
+<title>Astro Rush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<style>
+/* VOICE occasion: a boxed retro-future space game laid out on the kitchen table
+   IDEA the box contents: printed cardboard board, glossy plastic minis on clear flight stands, a pilot card, a die
+   PICTURE the 3D board under a warm lamp, real shadows, pieces lit like painted plastic
+   COLOUR walnut table, gunmetal pilot card, signal orange, energy cyan, shield red, fuel yellow
+   TYPE Zen Dots display (MICR-style computer lettering) + Chakra Petch labels + Barlow text
+   LAYOUT laptop: board fills the left, pilot card 360px right; phone: board 58svh, card below */
+:root{color-scheme:dark;--bg:#1a120c;--card:#1c2229;--card2:#242c35;--edge:#36414d;--ink:#eef2f5;--dim:#a7b2be;--orange:#ff7a1a;--cyan:#55d8ff;--red:#ff4d5a;--yellow:#f4c534;--green:#57d98a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
+button{font:600 15px/1 "Chakra Petch",sans-serif;letter-spacing:.02em;color:var(--ink);background:var(--card2);border:1px solid var(--edge);border-radius:8px;padding:10px 14px;min-height:42px;cursor:pointer}
+button:hover:not(:disabled){border-color:#5b6b7c;background:#2c3641}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:disabled{opacity:.38;cursor:default}
+button.primary{background:var(--orange);border-color:var(--orange);color:#1b0f05}
+button.primary:hover:not(:disabled){background:#ff8f3d}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));background:linear-gradient(#11161b,#161c22);border-bottom:2px solid var(--orange)}
+.top h1{margin:0;font:400 28px/1 "Zen Dots",sans-serif;color:#fff}
+.top h1 span{color:var(--orange)}
+.voyage{font:600 15px "Chakra Petch",sans-serif;color:var(--dim)}
+.voyage b{color:var(--orange);font-weight:700}
+.hbtns{margin-left:auto;display:flex;gap:8px}
+#stage{position:relative;overflow:hidden;background:#24170f;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{min-width:44px;background:rgba(20,26,32,.88)}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(16,20,25,.94);border:1px solid var(--edge);border-left:4px solid var(--orange);padding:8px 14px;border-radius:8px;font:600 16px "Chakra Petch",sans-serif;max-width:calc(100% - 200px);pointer-events:none;transition:opacity .3s}
+.toast[data-off]{opacity:0}
+.coach{position:absolute;left:14px;top:14px;width:min(340px,calc(100% - 28px));background:rgba(17,22,28,.95);border:1px solid #3a4756;border-top:4px solid var(--cyan);border-radius:12px;padding:12px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.coach .ct{font:600 13px "Chakra Petch",sans-serif;color:var(--cyan);letter-spacing:.03em}
+.coach h3{margin:2px 0 4px;font:400 19px/1.15 "Zen Dots",sans-serif}
+.coach p{margin:0;font-size:15px;color:#d8e0e7}
+.coach .cb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.coach .cb button{min-height:36px;padding:8px 12px}
+.coach .bar{height:4px;background:#26303a;border-radius:2px;margin-top:8px;overflow:hidden}
+.coach .bar i{display:block;height:100%;background:var(--cyan)}
+#panel>*{flex:none}
+#panel{overflow-y:auto;background:#12171c;border-left:1px solid #2a333d;padding:12px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) 14px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.lbl{font:600 13px "Chakra Petch",sans-serif;color:var(--dim);letter-spacing:.03em}
+.status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end}
+.score{font:400 32px/1.05 "Zen Dots",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.turn{text-align:right}.turn b{display:block;font:400 24px/1 "Zen Dots",sans-serif;color:var(--orange)}
+.meter{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:8px;padding:2px 4px;margin:0 -4px}
+.meter .v{font:700 16px "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.pips{display:flex;gap:5px}
+.pips i{width:22px;height:20px;background:var(--red);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);clip-path:polygon(50% 0,100% 22%,100% 62%,50% 100%,0 62%,0 22%)}
+.pips i.off{background:#3a2328}
+.track{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px}
+.track i{height:18px;border-radius:2px;background:#2f2a18}
+.track i.on{background:var(--yellow)}.track i.low{background:#ff9a2e}
+.track i:nth-child(5n){margin-right:2px}
+[data-tip]:hover{background-color:rgba(85,216,255,.05)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
+.step{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border-radius:8px;font:600 15px "Chakra Petch",sans-serif;color:#7d8996;background:#161b21;border:1px solid #2a333d}
+.step b{font:400 14px "Zen Dots",sans-serif}
+.step.on{color:#1b0f05;background:var(--orange);border-color:var(--orange)}
+.step.done{color:var(--dim)}
+.controls{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px}
+.altim{position:relative;display:grid;gap:5px;padding-left:16px}
+.altim::before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:4px;border-radius:2px;background:linear-gradient(#9fd8ff55,#9fd8ff22)}
+.lvl{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;padding:6px 10px;font:400 22px "Zen Dots",sans-serif;color:#8d99a6;background:#161b21}
+.lvl::before{content:"";position:absolute;left:-15px;top:50%;width:10px;height:2px;background:#9fd8ff66}
+.lvl .me{width:26px;height:16px;opacity:0}
+.lvl.cur{color:var(--ink);border-color:#5b6b7c}
+.lvl.cur .me{opacity:1}
+.lvl.plan{background:#11414f;border-color:var(--cyan);color:#fff;box-shadow:0 0 0 1px var(--cyan) inset}
+.lvl.plan::after{content:"";position:absolute;right:-7px;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:var(--cyan)}
+.lvl:disabled{opacity:.33}
+.lvl.cur:disabled{opacity:1}
+.acts{display:flex;flex-direction:column;gap:8px}
+.readout{background:#161b21;border:1px solid #2a333d;border-radius:8px;padding:7px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.readout b{font:400 22px "Zen Dots",sans-serif;color:var(--yellow)}
+.readout b.red{color:var(--red)}.readout b.grn{color:var(--green)}
+.acts button{width:100%}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.lg{display:flex;align-items:center;gap:6px;font:600 13.5px "Chakra Petch",sans-serif;color:var(--dim);padding:3px 4px;border-radius:6px;cursor:help}
+.lg i{width:14px;height:14px;border-radius:3px;flex:none}
+.guide{border-left:4px solid var(--cyan);min-height:128px}
+.guide .gt{font:400 18px/1.2 "Zen Dots",sans-serif;color:#fff;margin:2px 0 4px}
+.guide .gb{font-size:15px;color:#d3dbe3}
+.guide .gb p{margin:0 0 6px}
+.guide .gb ol,.guide .gb ul{margin:4px 0 6px;padding-left:20px}
+.guide .gb li{margin:2px 0}
+.guide .ok{color:var(--green)}.guide .warn{color:var(--yellow)}.guide .bad{color:var(--red)}
+.dice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.die{width:54px;height:54px;border-radius:11px;background:linear-gradient(145deg,#fbfbf7,#d9d6cc);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.4);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:2px}
+.die i{border-radius:50%;margin:2px}
+.die i.on{background:#b3181f;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.die.spin{animation:wob .11s linear infinite}
+@keyframes wob{0%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}100%{transform:rotate(-9deg)}}
+#dieOut{font-size:15px;margin-top:2px}
+#dieOut .good{color:var(--green);font-weight:600}#dieOut .bad{color:var(--red);font-weight:600}
+details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;color:var(--dim);letter-spacing:.03em}
+.log ol{list-style:none;margin:6px 0 0;padding:0;max-height:200px;overflow-y:auto;font-size:14px}
+.log li{padding:4px 0;border-bottom:1px solid #252d36;color:#c4ccd5}
+.log li.good{color:#9ff0bf}.log li.bad{color:#ffa0a7}.log li.sys{color:var(--orange)}
+.log li small{color:#6f7b88;margin-right:6px;font-variant-numeric:tabular-nums}
+.pulse{animation:pulse 1.4s ease-in-out infinite;border-radius:10px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(85,216,255,0)}50%{box-shadow:0 0 0 4px rgba(85,216,255,.75)}}
+.ovl{position:fixed;inset:0;background:rgba(5,7,10,.72);display:grid;place-items:center;padding:16px;z-index:10}
+.modal{background:var(--card);border:1px solid var(--edge);border-top:4px solid var(--orange);border-radius:14px;max-width:620px;width:100%;max-height:calc(100% - 32px);overflow-y:auto;padding:22px clamp(16px,4vw,28px)}
+.modal h2{margin:0 0 8px;font:400 30px/1.1 "Zen Dots",sans-serif}
+.modal h3{margin:16px 0 4px;font:700 18px "Chakra Petch",sans-serif;color:var(--orange)}
+.modal p,.modal li{color:#d3dbe3;font-size:15.5px}
+.modal ul{padding-left:20px;margin:4px 0}
+.modal .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.modal p.credit{margin:16px 0 0;padding-top:10px;border-top:1px solid #2d3742;font-size:13.5px;font-style:italic;color:var(--dim)}
+.modal table{border-collapse:collapse;width:100%;font-size:14.5px}
+.modal td{text-align:left;padding:5px 6px;border-bottom:1px solid #2d3742}
+.modal td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.modal label{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--dim);font-size:15px}
+.modal input[type=checkbox]{width:18px;height:18px;accent-color:var(--orange)}
+.choice{display:grid;gap:8px;margin-top:14px}
+.choice button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;text-align:left;align-items:center;padding:12px 14px;min-height:60px}
+.choice button b{font:400 28px "Zen Dots",sans-serif;color:var(--orange);text-align:center}
+.choice button span{font:500 15px/1.35 Barlow,sans-serif;color:#d3dbe3}
+.choice button span strong{display:block;font:700 17px "Chakra Petch",sans-serif;color:#fff}
+.big{font:400 44px/1 "Zen Dots",sans-serif;color:var(--yellow)}
+.err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--dim)}
+@media (max-width:860px){
+ html,body{height:auto}
+ body{display:block;overflow:auto}
+ #stage{height:58svh;min-height:340px}
+ #panel{border-left:0;padding-left:max(16px,env(safe-area-inset-left,0px))}
+ .top h1{font-size:24px}
+ .hbtns button{padding:8px 10px}
+ .toast{max-width:calc(100% - 32px);bottom:70px}
+ .coach{top:8px;left:8px;width:calc(100% - 16px);padding:8px 12px}
+ .coach p{font-size:14px;line-height:1.35}
+ .coach h3{font-size:16px}
+ .coach .bar{display:none}
+ .coach .cb{margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){.die.spin,.pulse{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>Astro <span>Rush</span></h1>
+ <div class="voyage" id="voyageLbl">Level 1 · Solo voyage</div>
+ <div class="hbtns"><button id="rulesBtn" data-tip="rules">Rules</button><button id="newBtn" data-tip="new">New game</button></div>
+</header>
+
+<main id="stage">
+ <canvas id="cv" aria-label="3D game board"></canvas>
+ <div class="coach" id="coach" hidden></div>
+ <div class="toast" id="toast" data-off></div>
+ <div class="zoom"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button></div>
+</main>
+
+<aside id="panel">
+ <section class="card status">
+  <div data-tip="score"><div class="lbl" id="pilotName">Score</div><div class="score" id="score">0</div></div>
+  <div class="turn" data-tip="turn"><span class="lbl">Turn</span><b id="turn">1</b></div>
+  <div class="meter" data-tip="hull"><span class="lbl">Shields</span><div id="hull" class="pips"></div><span class="v" id="hullN">4/4</span></div>
+  <div class="meter" data-tip="fuel"><span class="lbl">Fuel</span><div id="fuel" class="track"></div><span class="v" id="fuelN">16</span></div>
+ </section>
+
+ <section class="card steps" id="steps">
+  <div class="step" data-tip="step-move" data-s="move"><b>1</b>Move</div>
+  <div class="step" data-tip="step-fire" data-s="fire"><b>2</b>Fire</div>
+  <div class="step" data-tip="step-enemy" data-s="enemy"><b>3</b>Bastion</div>
+ </section>
+
+ <section class="card controls">
+  <div class="altim" id="altim" role="radiogroup" aria-label="Flight level"></div>
+  <div class="acts">
+   <div class="readout" data-tip="cost"><span class="lbl" id="roL">Fuel this move</span><b id="roV">−1</b></div>
+   <button id="fire" class="primary" data-tip="fire">Fire ray</button>
+   <button id="hold" data-tip="hold">End turn</button>
+   <div class="legend">
+    <span class="lg" data-tip="lg-ok"><i style="background:#57d98a"></i>Clear</span>
+    <span class="lg" data-tip="lg-zap"><i style="background:#f4c534"></i>Hazard</span>
+    <span class="lg" data-tip="lg-crash"><i style="background:#ff4d5a"></i>Crash</span>
+    <span class="lg" data-tip="lg-gun"><i style="border:2px solid #ff4d5a;border-radius:50%"></i>In range</span>
+   </div>
+  </div>
+ </section>
+
+ <section class="card guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></section>
+
+ <section class="card dice" data-tip="dice">
+  <div class="die" id="die"></div>
+  <div><div class="lbl" id="dieLbl">Dice tray</div><div id="dieOut">Every shot is a six-sided die roll.</div></div>
+ </section>
+
+ <details class="card log" open><summary>Ship's log</summary><ol id="log"></ol></details>
+</aside>
+
+<div class="ovl" id="ovl" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<template id="rulesTpl">
+ <h2>Flight manual</h2>
+ <p>Somewhere past the asteroid belt floats the Bastion, a walled fortress run by a thinking machine called the Warden. Pilot your Skiff through its three walls and switch the Warden off for good. Every piece hovers at one of four flight levels, and your level decides what you can fly over and what your ray gun can reach.</p>
+ <h3>Flight levels</h3>
+ <ul>
+  <li><b>Level 0</b> skims the deck plating. Only from here can your ray gun reach turrets, fuel pods and scanner dishes.</li>
+  <li><b>Level 1</b> clears turrets, fuel pods and scanner dishes. Your ray gun can hit ion towers.</li>
+  <li><b>Level 2</b> clears ion towers and the inner wall.</li>
+  <li><b>Level 3</b> is the ceiling. Turrets can't reach you up here, but ion towers can, and a force field caps every wall.</li>
+ </ul>
+ <p>The notches on each clear flight stand show its level; the stand's base marks the square it's over.</p>
+ <h3>Your turn</h3>
+ <ul>
+  <li><b>1. Move.</b> Change level by up to one, then advance 1–3 rows, drifting up to one column per row. In the Warden's vault you may also hover in place or sidestep.</li>
+  <li><b>Fuel:</b> 1 per turn, +1 to climb, +1 for a 3-row burn. Zapping a fuel pod refills 4 (max 20).</li>
+  <li><b>Crash:</b> flying into a wall or ground piece at a level it blocks costs 2 shield points, and you stop short.</li>
+  <li><b>Force fields:</b> crossing a glowing beam costs 1 shield point. Each wall gate leaves only some levels open.</li>
+  <li><b>2. Fire</b> (optional). Your ray gun shoots straight down your column for 4 rows at your own level and hits the first thing there. Roll 3+ at range 1–2, 4+ at range 3–4. Walls and force fields block the ray.</li>
+ </ul>
+ <h3>3. The Bastion responds</h3>
+ <ul>
+  <li><b>Darts</b> are robot fighters. They close 2 rows a turn, matching your level one step at a time. Within 3 rows ahead, one column either side and level with you, they fire on 4+.</li>
+  <li><b>Ray turrets</b> cover 2 squares in every direction: 4+ at level 0, 5+ at level 1, 6+ at level 2, nothing at level 3.</li>
+  <li><b>Ion towers</b> (2 hits to destroy) cover 2 squares: no shot at level 0, 5+ at level 1, 4+ at levels 2–3.</li>
+  <li><b>Scanner dishes:</b> zap a sector's dish and its turrets and ion towers need 1 more to hit.</li>
+  <li><b>The Warden</b> takes 3 hits. Each turn its core glows at level 0, 1 or 2, and only rays at that level count. It launches homing rockets at the core's level; they move 3 squares toward you and hit on 3+ if they reach you. Park right in front of it and it lets off a shock pulse (5+).</li>
+ </ul>
+ <h3>Winning and scoring</h3>
+ <p>Run out of shields or fuel and the voyage is over. Points: Dart 100, fuel pod 100, ray turret 150, ion tower 250, scanner dish 300, homing rocket 50, the Warden 2,000. Switching off the Warden also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
+ <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega.</p>
+ <div class="btns"><button class="primary" data-close>Back to the board</button></div>
+</template>
+
+<script>
+{
+if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
+else{
+const W=9,L=36,MAXROW=31,LV=.45;
+const COLS='ABCDEFGHI';
+const cn=(x,y)=>COLS[x]+(y+1);
+const SPEC={
+ fighter:{hp:1,pts:100,name:'Dart',air:true},
+ missile:{hp:1,pts:50,name:'Homing rocket',air:true},
+ turret:{hp:1,h:1,pts:150,name:'Ray turret'},
+ fuel:{hp:1,h:1,pts:100,name:'Fuel pod'},
+ radar:{hp:1,h:1,pts:300,name:'Scanner dish'},
+ flak:{hp:2,h:2,pts:250,name:'Ion tower'},
+ warden:{hp:3,h:3,pts:2000,name:'The Warden'}};
+const PH={turret:.44,fuel:.4,radar:.2,flak:.88,warden:1.38};
+const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ================= layout ================= */
+function rng(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const B=a=>a.reduce((m,v)=>m|1<<v,0);
+function blankCells(){const cells=[];for(let y=0;y<L;y++){const row=[];for(let x=0;x<W;x++)row.push({w:0,f:0});cells.push(row)}return cells}
+function outerWall(cells,g1){for(let x=0;x<W;x++){const c=cells[8][x];if(x>=g1&&x<g1+3)c.f=B([2,3]);else{c.w=3;c.f=B([3])}}}
+function makeLayout(seed){
+ const R=rng(seed),ri=n=>Math.floor(R()*n);
+ const cells=blankCells();
+ outerWall(cells,2+ri(3));
+ const left=R()<.5;
+ for(let x=0;x<W;x++){const c=cells[18][x];const gap=left?x<2:x>6;if(gap)c.f=B([0,3]);else{c.w=2;c.f=B([3])}}
+ const open=[0,1,2];for(let i=2;i>0;i--){const j=ri(i+1);[open[i],open[j]]=[open[j],open[i]]}
+ for(let x=0;x<W;x++){const c=cells[28][x];if(x>=3&&x<=5)c.f=B([0,1,2,3].filter(a=>a!==open[x-3]));else{c.w=3;c.f=B([3])}}
+ const ents=[];let id=1;const occ=new Set();
+ const add=o=>{o.id=id++;o.hp=SPEC[o.type].hp;o.alive=true;ents.push(o);return o};
+ const put=(type,y0,y1,extra)=>{for(let t=0;t<400;t++){const x=ri(W),y=y0+ri(y1-y0+1),k=x+','+y;if(occ.has(k))continue;occ.add(k);return add({type,x,y,...extra})}};
+ for(let i=0;i<4;i++)put('fighter',3,7,{alt:ri(4)});
+ const sector=(z,y0,y1,n)=>{put('radar',y0+3,y1,{zone:z});for(let i=0;i<n.k;i++)put('flak',y0+1,y1,{zone:z});for(let i=0;i<n.t;i++)put('turret',y0,y1,{zone:z});for(let i=0;i<n.f;i++)put('fuel',y0,y1,{zone:z})};
+ sector('A',10,17,{t:3,k:1,f:3});
+ sector('B',20,27,{t:4,k:2,f:3});
+ add({type:'turret',x:0,y:30,zone:'C'});add({type:'turret',x:8,y:30,zone:'C'});
+ add({type:'warden',x:3,y:32,core:1});
+ return{cells,ents,nextId:id};
+}
+function makeTraining(){
+ const cells=blankCells();outerWall(cells,3);
+ const ents=[];let id=1;const add=o=>{o.id=id++;o.hp=SPEC[o.type].hp;o.alive=true;ents.push(o);return o};
+ add({type:'fighter',x:4,y:5,alt:2,drone:true});
+ add({type:'fuel',x:3,y:11,zone:'T'});add({type:'fuel',x:5,y:12,zone:'T'});
+ add({type:'radar',x:1,y:13,zone:'T'});
+ add({type:'turret',x:6,y:14,zone:'T'});
+ return{cells,ents,nextId:id};
+}
+
+/* ================= state ================= */
+let S=null,STABLE=null,busy=false;
+function fresh(mode,seed,pilots,pilot,results){
+ const lay=mode==='train'?makeTraining():makeLayout(seed);
+ return{mode,seed,cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull:4,fuel:16},score:0,turn:1,phase:'move',plan:2,radar:{},log:[],kills:{},pilots,pilot,results,won:false,tut:mode==='train'?{i:0,y:0,turn:1}:null};
+}
+const mark=()=>{try{STABLE=JSON.stringify(S)}catch(e){}};
+const covers=(e,x,y)=>e.type==='warden'?(x>=e.x&&x<e.x+3&&y>=e.y&&y<e.y+3):(e.x===x&&e.y===y);
+const blocksAlt=(e,a)=>SPEC[e.type].air?e.alt===a:a<SPEC[e.type].h;
+const at=(x,y)=>S.ents.filter(e=>e.alive&&covers(e,x,y));
+const isAir=e=>!!SPEC[e.type].air;
+const warden=()=>S.ents.find(e=>e.type==='warden');
+function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue;const d=Math.max(Math.abs(e.x-x),Math.abs(e.y-y));const r=S.radar[e.zone]?1:0;
+ if(e.type==='turret'&&d<=2){const n=4+a+r;if(n<=6)out.push({e,need:n})}
+ if(e.type==='flak'&&d<=2&&a>=1){const n=(a===1?5:4)+r;if(n<=6)out.push({e,need:n})}}
+ return out}
+function pathTo(sx,sy,tx,ty){const p=[];let x=sx,y=sy;const n=Math.max(ty-sy,Math.abs(tx-sx));for(let i=0;i<n;i++){if(y<ty)y++;if(x!==tx)x+=Math.sign(tx-x);p.push([x,y])}return p}
+function scan(path,a){const ev=[];for(const[x,y]of path){const c=S.cells[y][x];
+ if(c.w>a){ev.push({k:'crash',x,y,what:'the wall'});break}
+ const g=at(x,y).find(e=>!isAir(e)&&blocksAlt(e,a));if(g){ev.push({k:'crash',x,y,what:'the '+SPEC[g.type].name.toLowerCase().replace(/^the /,'')});break}
+ const air=at(x,y).find(e=>isAir(e)&&e.alt===a);if(air)ev.push({k:'ram',x,y,what:SPEC[air.type].name});
+ if(c.f>>a&1)ev.push({k:'zap',x,y})}
+ return ev}
+function options(){const s=S.ship,o=[];const minF=s.y>=29?0:1;
+ for(let f=minF;f<=3;f++){const ty=s.y+f;if(ty>MAXROW)continue;const m=f===0?1:f;
+  for(let dx=-m;dx<=m;dx++){const tx=s.x+dx;if(tx<0||tx>=W)continue;
+   const path=pathTo(s.x,s.y,tx,ty),ev=scan(path,S.plan);const crash=ev.find(e=>e.k==='crash');
+   o.push({x:tx,y:ty,f,path,ev,status:crash?'crash':ev.some(e=>e.k==='zap'||e.k==='ram')?'zap':'ok',th:crash?[]:threats(tx,ty,S.plan)})}}
+ return o}
+const costOf=f=>1+(S.plan>S.ship.alt?1:0)+(f===3?1:0);
+function laser(){const s=S.ship;for(let r=1;r<=4;r++){const y=s.y+r;if(y>=L)break;const c=S.cells[y][s.x];
+ if(c.w>s.alt)return{k:'wall',r,y};
+ const es=at(s.x,y).filter(e=>blocksAlt(e,s.alt));
+ if(es.length){const e=es[0];if(e.type==='warden'&&e.core!==s.alt)return{k:'armor',r,y,e};return{k:'ent',r,y,e,need:r<=2?3:4}}
+ if(c.f>>s.alt&1)return{k:'fence',r,y}}
+ return{k:'none',r:4,y:Math.min(L-1,s.y+4)}}
+
+/* ================= three.js scene ================= */
+const cv=$('cv'),stage=$('stage');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x140d08);
+const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,300);
+const CAMDIR=new THREE.Vector3(1,1.25,1).normalize();
+let cw=800,ch=600,zoomMul=1;
+const camT=new THREE.Vector3(),pan=new THREE.Vector3();
+(function env(){const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(30,14,30),new THREE.MeshBasicMaterial({color:0x2b231d,side:THREE.BackSide})));
+ const lamp=(w,h,x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+ lamp(10,4,-5,6.8,3,0xfff0d8,4);lamp(6,5,9,4,-9,0xbcd6ff,1.6);lamp(14,2,0,1.5,14.8,0xffcf9c,1.2);lamp(5,5,-12,3,-6,0xffffff,1);
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.035).texture;pm.dispose()})();
+scene.add(new THREE.HemisphereLight(0xe2ebff,0x3b2a1b,.7));
+const sun=new THREE.DirectionalLight(0xfff1de,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:70});sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.shadow.radius=3;
+scene.add(sun,sun.target);
+const fill=new THREE.DirectionalLight(0x9fc4ff,.45);fill.position.set(8,6,10);scene.add(fill);
+
+const GC=new Map();const G=(k,f)=>{let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g};
+const MC=new Map();
+const plastic=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.38,metalness:0,clearcoat:.6,clearcoatRoughness:.28,...o});
+const mat=(k,c,o)=>{let m=MC.get(k);if(!m){m=plastic(c,o);MC.set(k,m)}return m};
+const metal=(k,c,r=.45)=>{let m=MC.get(k);if(!m){m=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.65});MC.set(k,m)}return m};
+const glow=(k,c,op=1,add=true)=>{let m=MC.get(k);if(!m){m=new THREE.MeshBasicMaterial({color:c,transparent:op<1||add,opacity:op,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,toneMapped:false});MC.set(k,m)}return m};
+const clear=new THREE.MeshPhysicalMaterial({color:0xdff3ff,roughness:.05,metalness:0,transparent:true,opacity:.32,clearcoat:1,depthWrite:false});
+function rrShape(w,d,r){const s=new THREE.Shape(),x=w/2,y=d/2;r=Math.min(r,x,y);s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);return s}
+function rbox(w,h,d,b=.03,cr=.05){return G(`rb${w}|${h}|${d}|${b}|${cr}`,()=>{const g=new THREE.ExtrudeGeometry(rrShape(w-2*b,d-2*b,cr),{depth:Math.max(.002,h-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5});g.rotateX(-Math.PI/2);g.translate(0,b,0);return g})}
+function mesh(geo,m,x=0,y=0,z=0,parent){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;if(parent)parent.add(o);return o}
+const wp=(x,y,z)=>new THREE.Vector3(x,z*LV,-y);
+
+/* ---- textures ---- */
+function canvasTex(cnv,rep){const t=new THREE.CanvasTexture(cnv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep)}return t}
+const woodTex=(()=>{const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');const R=rng(5);
+ g.fillStyle='#3c2716';g.fillRect(0,0,1024,1024);
+ for(let p=0;p<8;p++){g.fillStyle=p%2?'rgba(0,0,0,.08)':'rgba(255,190,120,.04)';g.fillRect(0,p*128,1024,128)}
+ for(let i=0;i<420;i++){const y=R()*1024;g.strokeStyle=`rgba(${R()<.55?'15,8,3':'255,200,150'},${.04+R()*.1})`;g.lineWidth=.6+R()*1.8;g.beginPath();g.moveTo(0,y);for(let x=0;x<=1024;x+=32)g.lineTo(x,y+Math.sin(x*.006+i*.7)*5+Math.sin(x*.02+i)*1.2);g.stroke()}
+ return canvasTex(c,9)})();
+const hazTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=32;const g=c.getContext('2d');g.fillStyle='#f4c534';g.fillRect(0,0,256,32);g.fillStyle='#16161a';for(let x=-32;x<288;x+=32){g.beginPath();g.moveTo(x,32);g.lineTo(x+16,32);g.lineTo(x+32,0);g.lineTo(x+16,0);g.fill()}const t=canvasTex(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(2,1);return t})();
+const fenceTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(85,216,255,0)');gr.addColorStop(.5,'rgba(85,216,255,.22)');gr.addColorStop(1,'rgba(85,216,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,128);
+ for(const y of[30,64,98]){g.fillStyle='rgba(190,245,255,.95)';g.fillRect(0,y-2,64,4);g.fillStyle='rgba(120,230,255,.35)';g.fillRect(0,y-6,64,12)}const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t})();
+const fenceMat=new THREE.MeshBasicMaterial({map:fenceTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+
+/* ---- table & board ---- */
+const table=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({map:woodTex,roughness:.55,metalness:0}));table.rotation.x=-Math.PI/2;table.position.set(4.5,-.12,-18);table.receiveShadow=true;scene.add(table);
+const BX0=-.75,BX1=W+.75,BY0=-1.4,BY1=L+.6,THK=.12;
+let boardMesh=null;
+function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0;const cnv=document.createElement('canvas');cnv.width=Math.round(bw*PPC);cnv.height=Math.round(bl*PPC);const c=cnv.getContext('2d');
+ const X=x=>(x-BX0)*PPC,Y=y=>(BY1-y)*PPC;const R=rng((S.seed|0)*7+3);const train=S.mode==='train';
+ c.fillStyle='#14191f';c.fillRect(0,0,cnv.width,cnv.height);
+ c.strokeStyle='#ff7a1a';c.lineWidth=4;c.strokeRect(X(BX0+.14),Y(BY1-.14),(bw-.28)*PPC,(bl-.28)*PPC);
+ for(let y=0;y<L;y++)for(let x=0;x<W;x++){const odd=(x+y)&1;let col;
+  if(train&&y>=18)col=odd?'#22272c':'#252a30';
+  else if(y<8)col=odd?'#17245a':'#14204f';
+  else if(y>=29)col=odd?'#2e2740':'#352c4a';
+  else if(y===8||y===18||y===28)col='#474c4b';
+  else col=odd?'#5a6561':'#626d69';
+  const px=X(x),py=Y(y+1);c.fillStyle=col;c.fillRect(px,py,PPC,PPC);
+  if(y>=8&&!(train&&y>=18)){c.fillStyle='rgba(255,255,255,.07)';c.fillRect(px,py,PPC,3);c.fillRect(px,py,3,PPC);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(px,py+PPC-3,PPC,3);c.fillRect(px+PPC-3,py,3,PPC)}
+  if(y>=9&&y<29&&y!==18&&y!==28&&!(train&&y>=18)){c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=2;c.strokeRect(px+12,py+12,PPC-24,PPC-24);c.strokeStyle='rgba(255,255,255,.08)';c.strokeRect(px+14,py+14,PPC-28,PPC-28);
+   for(const[u,v]of[[9,9],[PPC-9,9],[PPC-9,PPC-9],[9,PPC-9]]){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(px+u+1,py+v+1,3.2,0,7);c.fill();c.fillStyle='#9aa6a2';c.beginPath();c.arc(px+u,py+v,3,0,7);c.fill()}}
+ }
+ c.save();c.beginPath();c.rect(X(0),Y(8),W*PPC,8*PPC);c.clip();
+ const ng=c.createRadialGradient(X(3),Y(4.6),10,X(3),Y(4.6),PPC*5);ng.addColorStop(0,'rgba(150,95,230,.5)');ng.addColorStop(1,'rgba(150,95,230,0)');c.fillStyle=ng;c.fillRect(X(0),Y(8),W*PPC,8*PPC);
+ const ng2=c.createRadialGradient(X(7),Y(2),10,X(7),Y(2),PPC*3);ng2.addColorStop(0,'rgba(60,170,230,.35)');ng2.addColorStop(1,'rgba(60,170,230,0)');c.fillStyle=ng2;c.fillRect(X(0),Y(8),W*PPC,8*PPC);
+ for(let i=0;i<420;i++){const s=R();c.fillStyle=s>.94?'#ffe9a8':`rgba(255,255,255,${.3+s*.6})`;c.beginPath();c.arc(X(R()*W),Y(R()*8),s>.94?2.6:.8+s*1.2,0,7);c.fill()}
+ c.restore();
+ if(!train){c.save();c.beginPath();c.rect(X(0),Y(L),W*PPC,(L-29)*PPC);c.clip();c.strokeStyle='rgba(255,79,216,.22)';c.lineWidth=4;for(let r=1.9;r<7;r+=.9){c.beginPath();c.arc(X(4.5),Y(33.5),r*PPC,0,7);c.stroke()}c.restore()}
+ c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=2;
+ for(let x=0;x<=W;x++){c.beginPath();c.moveTo(X(x),Y(0));c.lineTo(X(x),Y(L));c.stroke()}
+ for(let y=0;y<=L;y++){c.beginPath();c.moveTo(X(0),Y(y));c.lineTo(X(W),Y(y));c.stroke()}
+ const walls=train?[7]:[7,17,27];
+ for(const r of walls){const y0=Y(r+1),h=.2*PPC;c.save();c.beginPath();c.rect(X(0),y0,W*PPC,h);c.clip();c.fillStyle='#f4c534';c.fillRect(X(0),y0,W*PPC,h);c.fillStyle='#16161a';for(let x=X(0)-40;x<X(W)+40;x+=28){c.beginPath();c.moveTo(x,y0+h);c.lineTo(x+14,y0+h);c.lineTo(x+28,y0);c.lineTo(x+14,y0);c.fill()}c.restore()}
+ if(train){const y0=Y(17);for(let i=0;i<W*4;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)&1?'#f2f2f2':'#1a1a1a';c.fillRect(X(0)+i*PPC/4,y0-PPC*.5+j*PPC/4,PPC/4,PPC/4)}
+  c.fillStyle='rgba(255,255,255,.12)';c.font='54px "Zen Dots"';c.textAlign='center';c.textBaseline='middle';for(let r=20;r<L;r+=5)c.fillText('END OF COURSE',X(4.5),Y(r))}
+ c.strokeStyle='rgba(255,122,26,.9)';c.lineWidth=5;c.beginPath();c.arc(X(4.5),Y(.5),PPC*.4,0,7);c.stroke();c.lineWidth=3;c.beginPath();c.arc(X(4.5),Y(.5),PPC*.26,0,7);c.stroke();
+ c.fillStyle='#d2d9e0';c.font='36px "Zen Dots"';c.textAlign='center';c.textBaseline='middle';
+ for(let y=0;y<L;y++){c.save();c.translate(X(W+.38),Y(y+.5));c.rotate(-Math.PI/2);c.fillText(String(y+1),0,0);c.restore()}
+ c.fillStyle='#ff7a1a';c.font='40px "Zen Dots"';
+ for(let x=0;x<W;x++)c.fillText(COLS[x],X(x+.5),Y(-.62));
+ c.font='26px "Zen Dots"';c.fillStyle='#8f9aa6';c.textAlign='left';
+ const zones=train?[[0,'DEEP SPACE'],[8,'OUTER WALL'],[9,'CADET COURSE'],[16,'FINISH']]:[[0,'DEEP SPACE'],[8,'OUTER WALL'],[9,'SECTOR A'],[18,'INNER WALL'],[19,'SECTOR B'],[28,'CORE GATE'],[29,"WARDEN'S VAULT"]];
+ for(const[r,t]of zones){c.save();c.translate(X(-.4),Y(r+.1));c.rotate(-Math.PI/2);c.fillText(t,0,0);c.restore()}
+ c.font='30px "Zen Dots"';c.fillStyle='#ff7a1a';c.textAlign='center';c.fillText('ASTRO RUSH',X(4.5),Y(-1.08));
+ return cnv}
+function buildBoard(){if(!S)return;if(boardMesh){scene.remove(boardMesh);boardMesh.material[2].map.dispose();boardMesh.material[2].dispose();boardMesh.geometry.dispose()}
+ const top=new THREE.MeshStandardMaterial({map:canvasTex(drawBoardCanvas()),roughness:.72,metalness:0});
+ const side=new THREE.MeshStandardMaterial({color:0x2c241d,roughness:.9});
+ boardMesh=new THREE.Mesh(new THREE.BoxGeometry(BX1-BX0,THK,BY1-BY0),[side,side,top,side,side,side]);
+ boardMesh.position.set((BX0+BX1)/2,-THK/2,-(BY0+BY1)/2);boardMesh.receiveShadow=true;boardMesh.castShadow=true;scene.add(boardMesh)}
+
+/* ---- static pieces: walls & force fields ---- */
+const staticG=new THREE.Group();scene.add(staticG);
+function buildStatic(){staticG.clear();
+ for(let y=0;y<L;y++)for(let x=0;x<W;x++){const c=S.cells[y][x];const cx=x+.5,cz=-(y+.5);
+  if(c.w){const m=y===8?mat('wallA',0xb2aa92):y===18?mat('wallB',0x8d9b95):mat('wallC',0x7a6b97);
+   for(let i=0;i<c.w;i++)mesh(rbox(.95,LV-.018,.82,.03,.05),m,cx,i*LV+.009,cz,staticG);
+   mesh(rbox(.3,.13,.5,.025,.04),m,cx-.25,c.w*LV,cz,staticG);mesh(rbox(.3,.13,.5,.025,.04),m,cx+.25,c.w*LV,cz,staticG);
+   mesh(G('wstripe',()=>new THREE.BoxGeometry(.952,.04,.02)),mat('wallTrim',0x2b2f35),cx,LV*.5,cz+.415,staticG)}
+  if(c.f){for(let a=0;a<4;a++){if(!(c.f>>a&1))continue;const p=new THREE.Mesh(G('fplane',()=>new THREE.PlaneGeometry(1,LV*.8)),fenceMat);p.position.set(cx,(a+.5)*LV,cz);staticG.add(p)}
+   const row=S.cells[y];
+   const post=bx=>{const pg=new THREE.Group();pg.position.set(bx,0,cz);mesh(G('post',()=>new THREE.CylinderGeometry(.055,.07,4*LV+.1,16).translate(0,2*LV+.05,0)),metal('postM',0x3a4553,.35),0,0,0,pg);mesh(G('postBase',()=>new THREE.CylinderGeometry(.1,.12,.08,16).translate(0,.04,0)),metal('postM',0x3a4553,.35),0,0,0,pg);const cap=new THREE.Mesh(G('cap',()=>new THREE.SphereGeometry(.07,16,10)),glow('capG',0x8ff0ff,1,false));cap.position.y=4*LV+.14;pg.add(cap);staticG.add(pg)};
+   if(x===0||row[x-1].f!==c.f)post(x);if(x===W-1||row[x+1].f!==c.f)post(x+1)}}}
+
+/* ---- piece builders ---- */
+function setShadow(g){g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}
+function buildShip(){const g=new THREE.Group();
+ const white=mat('shipW',0xe9edf2),red=mat('shipR',0xd8392f),dark=metal('shipD',0x30353d,.4),glass=mat('glass',0x5fd9ff,{roughness:.04,clearcoat:1,emissive:0x0b3646});
+ const wing=new THREE.Shape();wing.moveTo(0,.47);wing.lineTo(.47,-.27);wing.lineTo(.38,-.33);wing.lineTo(-.38,-.33);wing.lineTo(-.47,-.27);wing.closePath();
+ const wg=G('wing',()=>new THREE.ExtrudeGeometry(wing,{depth:.025,bevelEnabled:true,bevelThickness:.014,bevelSize:.014,bevelSegments:2}).rotateX(-Math.PI/2).translate(0,.014,0));mesh(wg,white,0,0,0,g);
+ const tipS=s=>{const t=new THREE.Shape();t.moveTo(s*.3,-.16);t.lineTo(s*.47,-.27);t.lineTo(s*.38,-.33);t.lineTo(s*.27,-.33);t.closePath();return t};
+ for(const s of[-1,1])mesh(G('tip'+s,()=>new THREE.ExtrudeGeometry(tipS(s),{depth:.008,bevelEnabled:false}).rotateX(-Math.PI/2)),red,0,.054,0,g);
+ const body=mesh(G('fus',()=>new THREE.CapsuleGeometry(.075,.5,8,20)),red,0,.075,.02,g);body.rotation.x=Math.PI/2;body.scale.set(1,1,.72);
+ const can=mesh(G('canopy',()=>new THREE.SphereGeometry(.07,20,14)),glass,0,.12,-.1,g);can.scale.set(.9,.7,2);
+ const fin=new THREE.Shape();fin.moveTo(.33,0);fin.lineTo(.1,0);fin.lineTo(.24,.25);fin.lineTo(.34,.25);fin.closePath();
+ const fg=G('fin',()=>new THREE.ExtrudeGeometry(fin,{depth:.018,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1}).rotateY(-Math.PI/2));
+ mesh(fg,red,-.18,.05,0,g);mesh(fg,red,.2,.05,0,g);
+ const eng=[];for(const s of[-1,1]){mesh(G('nozz',()=>new THREE.CylinderGeometry(.04,.048,.1,16).rotateX(Math.PI/2)),dark,s*.07,.07,.33,g);const gl=new THREE.Mesh(G('flame',()=>new THREE.ConeGeometry(.034,.16,12).rotateX(-Math.PI/2)),glow('flameG',0xffa13a,.9));gl.position.set(s*.07,.07,.44);g.add(gl);eng.push(gl)}
+ g.userData.eng=eng;setShadow(g);eng.forEach(e=>e.castShadow=false);return g}
+function buildDart(){const g=new THREE.Group();const green=mat('dartG',0x4f9d48),dk=mat('dartD',0x2b6531),eye=mat('dartE',0xff4a3a,{emissive:0xc21a10,emissiveIntensity:1.2});
+ mesh(G('dhex',()=>new THREE.CylinderGeometry(.19,.22,.09,6)),green,0,.045,0,g);
+ mesh(G('dring',()=>new THREE.CylinderGeometry(.12,.15,.05,6)),dk,0,.11,0,g);
+ for(const s of[-1,1]){const p=mesh(rbox(.08,.07,.52,.02,.03),dk,s*.27,.01,.06,g);p.rotation.y=s*.16;mesh(G('dtip',()=>new THREE.ConeGeometry(.04,.1,8).rotateX(Math.PI/2)),green,s*.31,.045,.35,g)}
+ mesh(G('deye',()=>new THREE.SphereGeometry(.065,16,12)),eye,0,.14,.05,g);return setShadow(g)}
+function buildMissile(){const g=new THREE.Group();const o=mat('misO',0xe8702a),r=mat('misR',0xc42b22),d=metal('misD',0x3a3f46);
+ const prof=[[0,0],[.06,.02],[.065,.12],[.065,.44],[.05,.52],[.02,.6],[0,.62]].map(p=>new THREE.Vector2(p[0],p[1]));
+ mesh(G('misB',()=>new THREE.LatheGeometry(prof,20).translate(0,-.3,0).rotateX(Math.PI/2)),o,0,.07,0,g);
+ mesh(G('misT',()=>new THREE.CylinderGeometry(.066,.066,.06,20).rotateX(Math.PI/2)),r,0,.07,.18,g);
+ for(let k=0;k<4;k++){const f=mesh(G('misF',()=>new THREE.BoxGeometry(.01,.12,.1)),d,Math.sin(k*Math.PI/2)*.08,.07+Math.cos(k*Math.PI/2)*.08,-.24,g);f.rotation.z=-k*Math.PI/2}
+ const fl=new THREE.Mesh(G('mflame',()=>new THREE.ConeGeometry(.045,.18,12).rotateX(Math.PI/2)),glow('flameG',0xffa13a,.9));fl.position.set(0,.07,-.38);g.add(fl);
+ setShadow(g);fl.castShadow=false;return g}
+function buildTurret(){const g=new THREE.Group();const olive=mat('tOl',0x2f8f88),olive2=mat('tOl2',0xdfe8e4),base=metal('tBase',0x5d636b,.5),dk=metal('tDk',0x23272b,.35);
+ mesh(G('tb',()=>new THREE.CylinderGeometry(.38,.42,.1,6)),base,0,.05,0,g);
+ mesh(G('tb2',()=>new THREE.CylinderGeometry(.3,.34,.05,6)),base,0,.125,0,g);
+ const aim=new THREE.Group();aim.position.y=.15;g.add(aim);
+ mesh(G('tbody',()=>new THREE.CylinderGeometry(.22,.25,.14,28)),olive,0,.07,0,aim);
+ mesh(G('tdome',()=>new THREE.SphereGeometry(.22,28,14,0,Math.PI*2,0,Math.PI/2)),olive2,0,.14,0,aim);
+ mesh(G('tbar',()=>new THREE.CylinderGeometry(.032,.04,.48,14).rotateX(Math.PI/2)),dk,0,.2,.3,aim);
+ mesh(G('tmz',()=>new THREE.CylinderGeometry(.05,.05,.07,14).rotateX(Math.PI/2)),dk,0,.2,.54,aim);
+ mesh(G('thatch',()=>new THREE.CylinderGeometry(.07,.07,.03,16)),olive,-.06,.33,-.05,aim);
+ g.userData.aim=aim;return setShadow(g)}
+function buildFlak(){const g=new THREE.Group();const gray=mat('fGr',0x77799c),dk=metal('fDk',0x23272b,.35),top=mat('fTop',0x3a3e46);
+ mesh(G('ftow',()=>new THREE.CylinderGeometry(.3,.43,.66,4,1).rotateY(Math.PI/4).translate(0,.33,0)),gray,0,0,0,g);
+ const band=new THREE.Mesh(G('fband',()=>new THREE.CylinderGeometry(.33,.345,.09,4,1,true).rotateY(Math.PI/4)),new THREE.MeshStandardMaterial({map:hazTex,roughness:.5}));band.position.y=.5;g.add(band);
+ mesh(rbox(.62,.08,.62,.02,.04),top,0,.66,0,g);
+ const aim=new THREE.Group();aim.position.y=.74;g.add(aim);
+ mesh(G('fcup',()=>new THREE.CylinderGeometry(.16,.19,.1,20)),gray,0,.05,0,aim);
+ const bars=new THREE.Group();bars.position.y=.1;bars.rotation.x=-.55;aim.add(bars);
+ for(const[ox,oy]of[[-.05,0],[.05,0],[-.05,.08],[.05,.08]])mesh(G('fbar',()=>new THREE.CylinderGeometry(.022,.026,.34,10).rotateX(Math.PI/2).translate(0,0,.15)),dk,ox,oy,0,bars);
+ g.userData.aim=aim;setShadow(g);const pips=hpPips(2,1.12);g.add(pips);g.userData.pips=pips;return g}
+function buildFuel(){const g=new THREE.Group();const y=mat('fuY',0xe2b53a),dk=mat('fuD',0x6b5214);
+ const prof=[[0,0],[.2,0],[.215,.015],[.215,.1],[.203,.115],[.215,.13],[.215,.27],[.203,.285],[.215,.3],[.215,.385],[.2,.4],[.04,.4],[0,.4]].map(p=>new THREE.Vector2(p[0],p[1]));
+ mesh(G('drum',()=>new THREE.LatheGeometry(prof,36)),y,0,0,0,g);
+ mesh(G('dband',()=>new THREE.CylinderGeometry(.218,.218,.035,36,1,true)),dk,0,.2,0,g);
+ mesh(G('dcap',()=>new THREE.CylinderGeometry(.05,.055,.04,16)),dk,.09,.415,-.05,g);
+ mesh(G('dcap2',()=>new THREE.CylinderGeometry(.03,.03,.03,12)),dk,-.09,.41,.07,g);
+ return setShadow(g)}
+function buildRadar(){const g=new THREE.Group();const gray=metal('rGr',0x5d6672,.5),wh=mat('rWh',0xe7ecf0,{side:THREE.DoubleSide}),org=mat('rOr',0xff7a1a,{emissive:0x6a2600});
+ mesh(rbox(.46,.14,.46,.025,.05),gray,0,0,0,g);
+ mesh(G('rmast',()=>new THREE.CylinderGeometry(.035,.045,.32,12)),gray,0,.3,0,g);
+ const spin=new THREE.Group();spin.position.y=.5;g.add(spin);
+ const prof=[];for(let i=0;i<=10;i++){const r=i/10*.27;prof.push(new THREE.Vector2(r,r*r*1.9))}
+ mesh(G('rdish',()=>new THREE.LatheGeometry(prof,32).rotateX(Math.PI/2)),wh,0,0,-.04,spin);
+ mesh(G('rfeed',()=>new THREE.CylinderGeometry(.012,.012,.2,8).rotateX(Math.PI/2)),gray,0,0,.07,spin);
+ mesh(G('rhorn',()=>new THREE.SphereGeometry(.035,12,8)),org,0,0,.17,spin);
+ g.userData.spin=spin;return setShadow(g)}
+function hpPips(n,y){const g=new THREE.Group();g.position.y=y;for(let i=0;i<n;i++){const p=new THREE.Mesh(G('pip',()=>new THREE.OctahedronGeometry(.06)),glow('pipOn',0xff4d5a,1,false));p.position.x=(i-(n-1)/2)*.16;g.add(p)}return g}
+function buildWarden(){const g=new THREE.Group();const tiers=[];
+ for(let i=0;i<3;i++){const hw=1.42-i*.37;const m=plastic(0x3f3659,{roughness:.3,emissive:0xff3fd0,emissiveIntensity:0});
+  mesh(G('wt'+i,()=>new THREE.CylinderGeometry(hw*Math.SQRT2*.9,hw*Math.SQRT2,LV-.02,4,1).rotateY(Math.PI/4)),m,0,i*LV+LV/2,0,g);tiers.push(m);
+  for(let k=-1;k<=1;k++){mesh(G('vent',()=>new THREE.BoxGeometry(.2,.13,.03)),mat('vent',0x17131f),k*hw*.55,i*LV+LV/2,hw*.95+.005,g)}}
+ mesh(G('weye',()=>new THREE.BoxGeometry(.5,.07,.04)),glow('weyeG',0xff5a3a,1,false),0,2.5*LV,.69,g);
+ mesh(G('wdome',()=>new THREE.SphereGeometry(.42,32,16,0,Math.PI*2,0,Math.PI/2)),mat('wdome',0x231d31,{roughness:.2}),0,3*LV-.01,0,g);
+ const orb=new THREE.Mesh(G('worb',()=>new THREE.SphereGeometry(.13,24,16)),glow('worbG',0xff8cef,1,false));orb.position.y=3*LV+.47;g.add(orb);
+ const halo=new THREE.Mesh(G('whalo',()=>new THREE.SphereGeometry(.24,24,16)),glow('whaloG',0xff4fd8,.35));halo.position.y=orb.position.y;g.add(halo);
+ const pl=new THREE.PointLight(0xff4fd8,1.6,3,2);pl.position.y=3*LV+.6;g.add(pl);
+ setShadow(g);halo.castShadow=false;orb.castShadow=false;
+ const pips=hpPips(3,3*LV+.95);g.add(pips);
+ g.userData={tiers,pips,halo};return g}
+function makeStand(col){const g=new THREE.Group();
+ const rod=new THREE.Mesh(G('rod',()=>new THREE.CylinderGeometry(.022,.022,1,12).translate(0,.5,0)),clear);
+ const base=new THREE.Mesh(G('sbase',()=>new THREE.CylinderGeometry(.21,.24,.035,36)),clear);
+ const collar=new THREE.Mesh(G('collar',()=>new THREE.CylinderGeometry(.045,.045,.05,16)),mat('collar'+col,col));
+ const notches=[1,2,3].map(()=>{const n=new THREE.Mesh(G('notch',()=>new THREE.TorusGeometry(.034,.009,6,18).rotateX(Math.PI/2)),glow('notchM',0xd9f3ff,.7,false));g.add(n);return n});
+ g.add(rod,base,collar);return{g,rod,base,collar,notches}}
+function surfaceAt(x,y){const cx=Math.floor(x),cy=Math.floor(y);if(cx<0||cy<0||cx>=W||cy>=L)return 0;const c=S.cells[cy][cx];let h=c.w?c.w*LV+.13:0;for(const e of at(cx,cy))if(!isAir(e))h=Math.max(h,PH[e.type]);return h}
+function placeStand(st,x,y,zl){const top=zl*LV-.02,bot=surfaceAt(x,y);st.g.position.set(x,0,-y);st.base.position.y=bot+.018;st.rod.position.y=bot+.03;st.rod.scale.y=Math.max(.01,top-bot-.03);st.collar.position.y=top-.03;
+ st.notches.forEach((n,i)=>{const h=(i+1)*LV;n.visible=h>bot+.05&&h<top-.06;n.position.y=h})}
+
+/* ---- dynamic objects ---- */
+const dynG=new THREE.Group();scene.add(dynG);
+const EM=new Map();
+let shipG=null,shipStand=null,ghostG=null,ghostStand=null;
+function initDynamic(){dynG.clear();EM.clear();
+ shipG=buildShip();shipStand=makeStand(0xff7a1a);dynG.add(shipG,shipStand.g);
+ ghostG=buildShip();ghostG.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.4;o.material.depthWrite=false;o.castShadow=false}});
+ ghostStand=makeStand(0xff7a1a);ghostStand.g.traverse(o=>{if(o.isMesh)o.castShadow=false});dynG.add(ghostG,ghostStand.g);ghostG.visible=ghostStand.g.visible=false}
+function entMesh(e){const b={fighter:buildDart,missile:buildMissile,turret:buildTurret,flak:buildFlak,fuel:buildFuel,radar:buildRadar,warden:buildWarden}[e.type];const g=b();g.traverse(o=>o.userData.ent=e.id);
+ const rec={g};if(isAir(e)){rec.stand=makeStand(e.type==='fighter'?0x4f9d48:0xe8702a);dynG.add(rec.stand.g)}
+ if(e.type==='warden')g.position.set(e.x+1.5,0,-(e.y+1.5));else if(!isAir(e)){g.position.set(e.x+.5,0,-(e.y+.5));g.rotation.y=e.type==='fuel'||e.type==='radar'?(e.id*1.7)%6:0}
+ dynG.add(g);EM.set(e.id,rec);return rec}
+function syncScene(t){const sp=RP.get('ship');
+ for(const e of S.ents){let rec=EM.get(e.id);
+  if(!e.alive){if(rec){dynG.remove(rec.g);if(rec.stand)dynG.remove(rec.stand.g);EM.delete(e.id)}continue}
+  if(!rec)rec=entMesh(e);const g=rec.g,u=g.userData;
+  if(isAir(e)){const p=RP.get(e.id)||{x:e.x+.5,y:e.y+.5,z:e.alt+.45};g.position.copy(wp(p.x,p.y,p.z-.2));placeStand(rec.stand,p.x,p.y,p.z-.2);
+   if(e.type==='fighter')g.rotation.y=Math.sin(t*1.3+e.id)*.12;else g.rotation.y=Math.atan2(sp.x-p.x,p.y-sp.y)}
+  if(u.aim){const dx=sp.x-(e.x+.5),dz=(e.y+.5)-sp.y;u.aim.rotation.y=Math.atan2(dx,dz)}
+  if(u.spin)u.spin.rotation.y=t*1.3+e.id;
+  if(u.pips)u.pips.children.forEach((p,i)=>{p.visible=i<e.hp;p.rotation.y=t*2});
+  if(u.tiers){const pulse=.5+.5*Math.sin(t*5);u.tiers.forEach((m,i)=>m.emissiveIntensity=i===e.core?.22+.38*pulse:0);u.halo.scale.setScalar(1+.15*Math.sin(t*4))}}
+ const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
+ shipG.position.copy(wp(sp.x,sp.y,sp.z-.2));placeStand(shipStand,sp.x,sp.y,sp.z-.2);shipG.visible=!fl;
+ for(const f of shipG.userData.eng)f.scale.z=.8+Math.random()*.5;
+ const go=ghostOpt();ghostG.visible=ghostStand.g.visible=!!go;
+ if(go){ghostG.position.copy(wp(go.x+.5,go.y+.5,S.plan+.25));placeStand(ghostStand,go.x+.5,go.y+.5,S.plan+.25)}
+ fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6}
+
+/* ---- overlays ---- */
+const ovG=new THREE.Group();scene.add(ovG);let ovKey='',ovPulse=[];
+const OM=new Map();const om=(c,op)=>{const k=c+'|'+op;let m=OM.get(k);if(!m){m=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});OM.set(k,m)}return m};
+const tileGeo=new THREE.PlaneGeometry(.84,.84).rotateX(-Math.PI/2);
+const frameGeo=(()=>{const s=rrShape(.92,.92,.08);s.holes.push(new THREE.Path(rrShape(.8,.8,.05).getPoints()));return new THREE.ShapeGeometry(s).rotateX(-Math.PI/2)})();
+const ringGeo=new THREE.RingGeometry(.17,.23,32).rotateX(-Math.PI/2);
+const dotGeo=new THREE.CircleGeometry(.045,12).rotateX(-Math.PI/2);
+const markGeo=new THREE.OctahedronGeometry(.08);
+function tile(x,y,c,op,h=.012,geo=tileGeo){const m=new THREE.Mesh(geo,geo===tileGeo&&op<1?new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,toneMapped:false}):om(c,op));m.position.set(x+.5,h,-(y+.5));m.renderOrder=2;ovG.add(m);return m}
+function beamMesh(a,b,r,m){const d=new THREE.Vector3().subVectors(b,a);const len=d.length();const o=new THREE.Mesh(G('bcyl',()=>new THREE.CylinderGeometry(1,1,1,10,1,true)),m);o.scale.set(r,len,r);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+const SC={ok:0x57d98a,zap:0xf4c534,crash:0xff4d5a};
+let hoverOpts=[];
+function clearOv(){ovG.traverse(o=>{if(o.isMesh&&o.material&&![...OM.values()].includes(o.material)&&o.geometry===tileGeo)o.material.dispose()});ovG.clear()}
+function updateOverlays(t){
+ const key=[S.phase,S.plan,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,S.ents.filter(e=>e.alive).length,S.tut?S.tut.i:''].join('|');
+ if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];
+  hoverOpts=S.phase==='move'&&!busy?options():[];
+  for(const o of hoverOpts){const on=hover&&hover.x===o.x&&hover.y===o.y;tile(o.x,o.y,SC[o.status],on?.5:.2);tile(o.x,o.y,SC[o.status],on?1:.8,.014,frameGeo);if(o.th.length){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
+  const g=ghostOpt();
+  if(g){const s=S.ship;const pts=[[s.x+.5,s.y+.5],...g.path.map(([x,y])=>[x+.5,y+.5])];
+   for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]];for(let k=.25;k<1.01;k+=.25){const d=new THREE.Mesh(dotGeo,om(0xffffff,.9));d.position.set(a[0]+(b[0]-a[0])*k,.02,-(a[1]+(b[1]-a[1])*k));ovG.add(d)}}
+   for(const ev of g.ev){const m=new THREE.Mesh(markGeo,om(ev.k==='crash'?0xff4d5a:0xf4c534,1));m.position.copy(wp(ev.x+.5,ev.y+.5,S.plan+.5));m.scale.set(1.3,1.3,1.3);ovG.add(m);ovPulse.push({m,k:'spin'})}}
+  if(S.phase==='fire'&&!busy){const s=S.ship,lz=laser();
+   for(let r=1;r<=4;r++){const y=s.y+r;if(y>=L)break;tile(s.x,y,0xff5a7a,.45,.014,frameGeo)}
+   const endY=lz.k==='none'?Math.min(L,s.y+5):lz.y+(lz.k==='ent'||lz.k==='armor'?.5:.1);
+   ovG.add(beamMesh(wp(s.x+.5,s.y+.95,s.alt+.27),wp(s.x+.5,endY,s.alt+.27),.012,om(lz.k==='ent'?0xff5a7a:0xffffff,lz.k==='ent'?.8:.35)));
+   if(lz.k==='ent'){const m=tile(s.x,lz.y,0xff4d5a,.4,.012);ovPulse.push({m,k:'op'})}}
+  if(hover){const gg=at(hover.x,hover.y).find(e=>e.type==='turret'||e.type==='flak');
+   if(gg)for(let y=gg.y-2;y<=gg.y+2;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(x<0||y<0||x>=W||y>=L)continue;tile(x,y,0xff4d5a,.18,.01)}}
+  const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.42,.5,40).rotateX(-Math.PI/2)),om(0x55d8ff,.95));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'})}}
+ for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}}}
+function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;return hoverOpts.find(o=>o.x===hover.x&&o.y===hover.y)||null}
+
+/* ---- fx ---- */
+const FX=[];
+function addMat(col){return new THREE.MeshBasicMaterial({color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})}
+function boom(x,y,z,col=0xff8a2a){const g=new THREE.Group();g.position.copy(wp(x,y,z));
+ const m1=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),addMat(col));
+ const m2=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),addMat(0xfff2c8));g.add(m1,m2);
+ const sparks=[];for(let i=0;i<14;i++){const s=new THREE.Mesh(G('spark',()=>new THREE.BoxGeometry(.035,.035,.035)),m2.material);const v=new THREE.Vector3(Math.random()-.5,Math.random()*.8,Math.random()-.5).normalize().multiplyScalar(1.5+Math.random()*1.5);g.add(s);sparks.push({s,v})}
+ const light=new THREE.PointLight(col,8,3,1.5);g.add(light);
+ scene.add(g);FX.push({g,t0:performance.now(),d:650,k:'boom',m1,m2,sparks,light,mats:[m1.material,m2.material]})}
+function beam(a,b,col){const m=addMat(col);const g=new THREE.Group();g.add(beamMesh(wp(...a),wp(...b),.035,m));const cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,toneMapped:false});g.add(beamMesh(wp(...a),wp(...b),.012,cm));scene.add(g);FX.push({g,t0:performance.now(),d:450,k:'beam',mats:[m,cm]})}
+function zap(x,y,z){const g=new THREE.Group();g.position.copy(wp(x,y,z));const m=addMat(0x8ff0ff);g.add(new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),m));scene.add(g);FX.push({g,t0:performance.now(),d:450,k:'zap',mats:[m]})}
+function updateFx(now){for(let i=FX.length-1;i>=0;i--){const f=FX[i],k=(now-f.t0)/f.d;
+ if(k>=1){scene.remove(f.g);f.mats.forEach(m=>m.dispose());FX.splice(i,1);continue}
+ if(f.k==='boom'){f.m1.scale.setScalar(1+k*3);f.m1.material.opacity=1-k;f.m2.scale.setScalar(.6+k*1.4);f.m2.material.opacity=(1-k)*.9;f.light.intensity=8*(1-k);for(const s of f.sparks){s.s.position.copy(s.v).multiplyScalar(k*.5);s.s.position.y-=k*k*.3}}
+ else if(f.k==='zap'){f.g.scale.setScalar(1+k*2.5);f.mats[0].opacity=1-k}
+ else f.mats.forEach(m=>m.opacity=1-k*k)}}
+
+/* ---- camera ---- */
+let shake=0,flashT=0;
+function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y+3.6)+pan.z;camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
+ const aspect=cw/ch;const halfH=Math.max(5.0,4.2/aspect)/zoomMul;camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
+ shake*=.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
+ camera.position.set(camT.x+CAMDIR.x*50+sx,CAMDIR.y*50,camT.z+CAMDIR.z*50+sz);camera.lookAt(camT.x+sx,0,camT.z+sz);
+ sun.position.set(camT.x-9,15,camT.z+4);sun.target.position.set(camT.x,0,camT.z)}
+
+/* ================= animation ================= */
+const RP=new Map();const tweens=[];
+function syncRP(){RP.clear();const s=S.ship;RP.set('ship',{x:s.x+.5,y:s.y+.5,z:s.alt+.45});for(const e of S.ents)if(isAir(e)&&e.alive)RP.set(e.id,{x:e.x+.5,y:e.y+.5,z:e.alt+.45})}
+function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj},to,t0:performance.now(),ms,res})})}
+function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
+let frameErr=0;
+function frame(now){try{stepTweens(now);const t=now/1000;if(S){updateCamera();syncScene(t);updateOverlays(t);updateFx(now)}renderer.render(scene,camera)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+
+/* ================= input ================= */
+let hover=null,tapSel=null,drag=null,hoverEnt=null;
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
+function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera)}
+function cellAt(e){setRay(e);if(!ray.ray.intersectPlane(gplane,hitP))return null;const x=Math.floor(hitP.x),y=Math.floor(-hitP.z);return x>=0&&x<W&&y>=0&&y<L?{x,y}:null}
+function entAt(e){setRay(e);const hits=ray.intersectObjects([...EM.values()].map(r=>r.g),true);for(const h of hits){const id=h.object.userData.ent;const en=S.ents.find(q=>q.id===id);if(en&&en.alive)return en}return null}
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{
+ if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>8){drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
+   const mvx=-dx*wpp*.7071-dy*wpp/sinE*.7071,mvz=dx*wpp*.7071-dy*wpp/sinE*.7071;pan.x+=mvx;pan.z+=mvz;camT.x+=mvx;camT.z+=mvz;drag.x=e.clientX;drag.y=e.clientY;return}}
+ if(e.pointerType==='mouse'){hover=cellAt(e);hoverEnt=entAt(e);renderGuide()}});
+cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;const cell=cellAt(e);hoverEnt=entAt(e);if(!cell){renderGuide();return}
+ if(S.phase==='move'&&!busy){const o=hoverOpts.find(q=>q.x===cell.x&&q.y===cell.y);
+  if(e.pointerType==='mouse'){if(o)doMove(o)}
+  else{if(o&&tapSel&&tapSel.x===cell.x&&tapSel.y===cell.y){tapSel=null;doMove(o)}else{tapSel=cell;hover=cell;renderGuide()}}}
+ else{hover=cell;renderGuide();if(S.phase==='fire'){const lz=laser();if(lz.k==='ent'&&cell.x===S.ship.x&&cell.y===lz.y)doFire()}}});
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;hoverEnt=null;renderGuide()}});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomMul=Math.max(.55,Math.min(2.6,zoomMul*Math.exp(-e.deltaY*.0012)))},{passive:false});
+$('zIn').onclick=()=>zoomMul=Math.min(2.6,zoomMul*1.2);
+$('zOut').onclick=()=>zoomMul=Math.max(.55,zoomMul/1.2);
+$('zC').onclick=()=>{pan.set(0,0,0)};
+$('fire').onclick=()=>doFire();$('hold').onclick=()=>doHold();
+$('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)setPlanTo(+b.dataset.l)});
+document.addEventListener('keydown',e=>{if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
+ if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
+ if(k==='arrowup'||k==='w'){e.preventDefault();setPlanTo(S.plan+1)}else if(k==='arrowdown'||k==='s'){e.preventDefault();setPlanTo(S.plan-1)}
+ else if(k>='0'&&k<='3'){setPlanTo(+k)}
+ else if(k==='f'){doFire()}else if(k===' '||k==='h'||k==='enter'){if(S.phase==='fire'){e.preventDefault();doHold()}}
+ else if(k==='c'){pan.set(0,0,0)}});
+function setPlanTo(a){if(busy||S.phase!=='move')return;const c=S.ship.alt;if(a<Math.max(0,c-1)||a>Math.min(3,c+1))return;S.plan=a;refresh()}
+new ResizeObserver(()=>{const r=stage.getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);renderer.setSize(cw,ch,false)}).observe(stage);
+
+/* ================= panel UI ================= */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function face(n){$('die').innerHTML=Array.from({length:9},(_,i)=>`<i${PIPS[n].includes(i)?' class="on"':''}></i>`).join('')}
+async function roll(label,need,mine){$('dieLbl').textContent=label;const out=$('dieOut');out.textContent=need?`needs ${need}+`:'';const d=$('die');d.classList.add('spin');
+ for(let i=0;i<6;i++){face(1+Math.floor(Math.random()*6));await wait(55)}
+ const v=1+Math.floor(Math.random()*6);face(v);d.classList.remove('spin');
+ if(need){const ok=v>=need;out.innerHTML=`needs ${need}+ · rolled <b>${v}</b> · <span class="${ok===!!mine?'good':'bad'}">${ok?'hit':'miss'}</span>`}else out.innerHTML=`rolled <b>${v}</b>`;
+ await wait(480);return v}
+function log(m,c=''){S.log.unshift({m,c,t:S.turn});if(S.log.length>80)S.log.length=80;renderLog()}
+function renderLog(){$('log').innerHTML=S.log.slice(0,60).map(l=>`<li class="${l.c}"><small>T${l.t}</small>${esc(l.m)}</li>`).join('')}
+let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.removeAttribute('data-off');clearTimeout(toastT);toastT=setTimeout(()=>t.setAttribute('data-off',''),2800)}
+const touchy=matchMedia('(pointer:coarse)').matches;
+const SHIPSVG='<svg class="me" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8 L24 2 L19 8 L24 14 Z" fill="#ff7a1a"/><path d="M8 8 L22 5 L22 11 Z" fill="#fff"/></svg>';
+function refresh(){if(!S)return;const s=S.ship;
+ $('score').textContent=S.score.toLocaleString();$('turn').textContent=S.turn;
+ $('pilotName').textContent=S.pilots>1?`Pilot ${S.pilot+1} score`:'Score';
+ $('voyageLbl').innerHTML=S.mode==='train'?'<b>Level 0</b> · Cadet run':S.pilots>1?`<b>Level 1</b> · Shared console, pilot ${S.pilot+1} of 2`:'<b>Level 1</b> · Solo voyage';
+ $('hull').innerHTML=Array.from({length:4},(_,i)=>`<i${i<s.hull?'':' class="off"'}></i>`).join('');$('hullN').textContent=`${s.hull}/4`;
+ $('fuelN').textContent=s.fuel;$('fuel').innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<s.fuel?(s.fuel<=4?'low':'on'):''}"></i>`).join('');
+ const ph=S.phase==='anim'?'enemy':S.phase;const order=['move','fire','enemy'];
+ document.querySelectorAll('.step').forEach(el=>{const i=order.indexOf(el.dataset.s),j=order.indexOf(ph);el.classList.toggle('on',i===j);el.classList.toggle('done',j>i)});
+ const cur=s.alt,pl=S.phase==='move'?S.plan:s.alt,mv=S.phase==='move'&&!busy;
+ const focusL=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.l:null;
+ $('altim').innerHTML=[3,2,1,0].map(a=>{const reach=a>=Math.max(0,cur-1)&&a<=Math.min(3,cur+1);return`<button class="lvl ${a===cur?'cur':''} ${a===pl&&mv?'plan':''}" data-l="${a}" data-tip="lvl${a}" role="radio" aria-checked="${a===pl}" ${!mv||!reach?'disabled':''} aria-label="Level ${a}">${a}${SHIPSVG}</button>`}).join('');
+ if(focusL!=null){const b=$('altim').querySelector(`[data-l="${focusL}"]`);if(b&&!b.disabled)b.focus()}
+ const fi=S.phase==='fire'&&!busy,lz=fi?laser():null;
+ $('fire').disabled=!(fi&&lz.k==='ent');$('hold').disabled=!fi;$('hold').textContent=fi&&lz.k==='ent'?'Hold fire':'End turn';
+ updateReadout();tutTick();renderGuide()}
+function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const fi=S.phase==='fire'&&!busy,lz=fi?laser():null;
+ if(S.phase==='move'&&!busy){const g=ghostOpt();const c=g?costOf(g.f):costOf(2);roL.textContent=g?`Fuel to ${cn(g.x,g.y)}`:'Fuel this move';roV.textContent='−'+c;roV.className=c>=s.fuel?'red':''}
+ else if(fi&&lz.k==='ent'){roL.textContent='Ray needs';roV.textContent=lz.need+'+';roV.className='grn'}
+ else{roL.textContent=fi?'No target':'Fortress turn';roV.textContent='—';roV.className=''}}
+
+/* ---- the briefing panel: hover a control to read about it ---- */
+let tipKey=null;
+document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');const k=el?el.dataset.tip:null;if(k!==tipKey){tipKey=k;renderGuide()}});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&el.matches(':focus-visible')){tipKey=el.dataset.tip;renderGuide()}});
+const LVLS=[
+ {n:'Deck',b:'Skims the deck plating. The only level where your ray gun reaches turrets, fuel pods and scanner dishes. Turrets hit you on 4+ here, but ion towers can\'t reach you.'},
+ {n:'Low',b:'Clears turrets, fuel pods and scanner dishes, but not ion towers or walls. Your ray gun can hit ion towers. Turrets and ion towers both hit on 5+.'},
+ {n:'High',b:'Clears every ground piece and the inner wall. Turrets only hit on 6+, ion towers on 4+. Your ray gun only finds Darts, rockets and the Warden\'s core.'},
+ {n:'Ceiling',b:'Out of turret range, but ion towers still hit on 4+. Force fields cap every wall, so you can never cross a wall up here.'}];
+function tipFor(k){const s=S.ship;
+ if(k&&k.startsWith('lvl')){const a=+k.slice(3);const L_=LVLS[a];let x,cls='ok';
+  if(a===s.alt)x='Your Skiff is flying here now.';else if(Math.abs(a-s.alt)>1){x='Out of reach this turn: you can change only one level per move.';cls='bad'}else x=a>s.alt?'Click to plan a climb. Climbing costs 1 extra fuel.':'Click to plan a dive. Diving is free.';
+  if(S.phase!=='move'&&a!==s.alt){x='Levels can be changed during the move step.';cls='warn'}
+  return{t:`Level ${a} · ${L_.n}`,b:`<p>${L_.b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
+ switch(k){
+ case'score':return{t:'Score',b:'Points for every piece you destroy: Dart 100, fuel pod 100, turret 150, ion tower 250, scanner dish 300, rocket 50, the Warden 2,000. Destroying the Warden adds 25 per fuel and 150 per shield point left.'};
+ case'turn':return{t:'Turn counter',b:'Each turn is Move, then Fire, then the Bastion responds. There is no turn limit: fuel is your clock.'};
+ case'hull':return{t:'Shields',b:`${s.hull} of 4 left. A crash costs 2; turret fire, force fields, rams and rockets cost 1 each. At zero the voyage ends.${S.mode==='train'?' On the cadet run your shields never drop below 1.':''}`};
+ case'fuel':return{t:'Fuel',b:`${s.fuel} of 20 left. Every move costs 1, a climb costs 1 more and a 3-row burn costs 1 more. Shoot a fuel pod from level 0 for +4. At zero your Skiff drops out of the sky.`};
+ case'step-move':return{t:'Step 1 · Move',b:'Pick a level on the altimeter (one up or down from where you are), then click a lit square on the board, up to 3 rows ahead.'};
+ case'step-fire':return{t:'Step 2 · Fire',b:'Your ray gun fires straight ahead in your own column for 4 rows, and only at your own level. Fire if something is lined up, or end the turn.'};
+ case'step-enemy':return{t:'Step 3 · Bastion',b:'The fortress moves and shoots: Darts close in, turrets and ion towers in range roll to hit, and the Warden fires rockets. Each roll shows in the dice tray.'};
+ case'cost':return S.phase==='fire'?{t:'Ray gun odds',b:'Roll this or higher on one die to hit. Range 1–2 needs 3+, range 3–4 needs 4+.'}:{t:'Fuel cost',b:'What the move you\'re previewing will burn: 1 per move, +1 to climb a level, +1 for a 3-row burn. Hover a lit square to see its cost.'};
+ case'fire':{const lz=S.phase==='fire'&&!busy?laser():null;return{t:'Fire ray',b:lz&&lz.k==='ent'?`Lined up on the ${esc(SPEC[lz.e.type].name)} at ${cn(s.x,lz.y)}, range ${lz.r}: needs ${lz.need}+. Shortcut: F.`:'Lights up when something sits in your column, at your level, within 4 rows, with no wall or force field in the way. Shortcut: F.'}}
+ case'hold':return{t:S.phase==='fire'&&!busy&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let the Bastion respond. Shortcut: Space.'};
+ case'lg-ok':return{t:'Green square',b:'A clear flight path at your planned level.'};
+ case'lg-zap':return{t:'Amber square',b:'You can get there, but the path crosses a force field or rams a Dart. Each costs 1 shield point.'};
+ case'lg-crash':return{t:'Red square',b:'Something on the way blocks your planned level. You\'d crash, lose 2 shield points and stop short. Change level first.'};
+ case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that square at your planned level. Hover a turret on the board to see its reach.'};
+ case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around.'};
+ case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
+ case'dice':return{t:'Dice tray',b:'Every shot, yours or the Bastion\'s, is one six-sided die. The last roll stays here with what it needed.'};
+ case'rules':return{t:'Rules',b:'The full rules sheet: flight levels, turn order, every enemy piece and scoring.'};
+ case'new':return{t:'New game',b:'Start the Level 0 cadet run, a solo Level 1 voyage, or a two-pilot hot-seat game on a freshly laid-out fortress.'};
+ }return null}
+function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
+ const d={turret:`Reaches 2 squares in every direction. Hits level 0 on ${4+r}+, level 1 on ${5+r}+, level 2 ${r?'never':'on 6+'}, level 3 never. Destroy it from level 0.`,
+  flak:`${e.hp} hit${e.hp>1?'s':''} left. Reaches 2 squares. Can't hit level 0; level 1 on ${5+r}+, levels 2–3 on ${4+r}+. Your ray gun hits it from level 0 or 1.`,
+  fuel:'Shoot it from level 0 for +4 fuel and 100 points.',radar:`Spots for ${e.zone==='T'?'the cadet course':'Sector '+e.zone}. Destroy it from level 0 and those turrets need 1 more to hit.`,
+  warden:`${e.hp} hit${e.hp>1?'s':''} left. Its core glows at level ${e.core}: only rays at that level count, needing 3+ or 4+ by range.`,
+  fighter:e.drone?`A practice target at level ${e.alt}. It holds still and never fires. Line up in its column at its level and shoot.`:`Flying at level ${e.alt}. Each turn it closes 2 rows and steps one level toward you. Level with you and within 3 rows ahead, it fires on 4+.`,
+  missile:`Flying at level ${e.alt}. Moves 3 squares toward you each turn and hits on 3+ if it reaches your square at your level.`}[e.type];
+ return{t:`${n} · ${cn(e.x,e.y)}`,b:esc(d)}}
+function defaultGuide(){const s=S.ship;
+ if(S.phase==='move'&&!busy){const g=ghostOpt();
+  if(g){const c=costOf(g.f),items=[`Fuel: <b>−${c}</b>${c>=s.fuel?' <span class="bad">(your last fuel)</span>':''}`];
+   const cr=g.ev.find(e=>e.k==='crash');if(cr)items.push(`<span class="bad">Crash into ${esc(cr.what)} at ${cn(cr.x,cr.y)}: −2 shields, and you stop short.</span>`);
+   const z=g.ev.filter(e=>e.k==='zap').length;if(z)items.push(`<span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`);
+   const rm=g.ev.find(e=>e.k==='ram');if(rm)items.push(`<span class="warn">Rams a ${esc(rm.what)}: −1 shield, and it's destroyed.</span>`);
+   if(!cr&&!z&&!rm)items.push('<span class="ok">Clear flight path.</span>');
+   items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that square at this level.');
+   return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at level ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
+  return{k:'Your move',t:`At ${cn(s.x,s.y)}, level ${s.alt}`,b:`<ol><li>Choose a level on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}.</li><li>${touchy?'Tap a lit square to preview, tap again to fly.':'Hover a lit square to preview, click to fly.'}</li></ol><p>Hover any control or piece for details.</p>`}}
+ if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
+  const b=lz.k==='ent'?`In your column at ${cn(s.x,lz.y)}, range ${lz.r}, level ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target.`:
+   lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at level ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at level ${s.alt}.`:
+   lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at level ${lz.e.core}, you're at ${s.alt}.`:`Nothing at level ${s.alt} in column ${COLS[s.x]} for 4 rows. End the turn.`;
+  return{k:'Fire phase',t,b}}
+ if(S.phase==='over')return{k:'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:'Start a new game from the header, or fly the same fortress again.'};
+ return{k:'Bastion responds',t:'Fortress turn',b:'Watch the dice tray: each enemy shot rolls one die.'}}
+function renderGuide(){if(!S)return;let g=null,k='Navicomputer';
+ if(tipKey)g=tipFor(tipKey);
+ const prev=S.phase==='move'&&ghostOpt();
+ if(!g&&hoverEnt&&!prev){g=pieceInfo(hoverEnt);k='Sensor readout'}
+ if(!g&&hover&&!prev){const e=at(hover.x,hover.y)[0];if(e){g=pieceInfo(e);k='Sensor readout'}}
+ if(!g){const d=defaultGuide();g=d;k=d.k}
+ $('gk').textContent=k;$('gt').textContent=g.t;$('gb').innerHTML=g.b.startsWith('<')?g.b:`<p>${g.b}</p>`;
+ updateReadout()}
+
+/* ================= Level 0 cadet run ================= */
+const TUT=[
+ {t:'Welcome aboard, cadet',b:'This is your Skiff on its clear flight stand. The notches on the rod and the lit number on the altimeter both say it\'s cruising at level 2 of 4. Practice rays can\'t hurt you, so relax.',next:true,hl:'#altim',mark:()=>[S.ship.x+.5,S.ship.y+.5]},
+ {t:'Make a move',b:'Lit squares show where your Skiff can reach this turn. Hover one to see a ghost of your ship there, then click it. On a touch screen, tap twice.',done:()=>S.ship.y>S.tut.y,mark:()=>[4.5,2.5]},
+ {t:'The fire phase',b:'After every move you get a shot. Nothing is lined up yet, so press End turn and see how the Bastion responds.',hl:'#hold',done:()=>S.turn>S.tut.turn},
+ {t:'Zap the practice target',b:'A practice Dart hovers at level 2 in column E. Your ray gun shoots straight down your own column, only at your own level, up to 4 rows. Line up in column E at level 2, then press Fire.',hl:'#fire',done:()=>{const d=S.ents.find(e=>e.drone);return!d||!d.alive},mark:()=>{const d=S.ents.find(e=>e.drone&&e.alive);return d?[d.x+.5,d.y+.5]:null}},
+ {t:'Dive for the gate',b:'The outer wall\'s gate (columns D–F) is sealed by force fields at levels 2 and 3. Click level 1 on the altimeter to plan a dive, then fly through the gate. Red squares would be a crash.',hl:'#altim',done:()=>S.ship.y>=9,mark:()=>[4.5,8.5]},
+ {t:'Refuel',b:'Fuel pods refill 4 fuel, and only a ray from level 0 reaches things on the deck. Dive to level 0, line up in a pod\'s column and fire.',hl:'#altim',done:()=>(S.kills.fuel||0)>=1||!S.ents.some(e=>e.type==='fuel'&&e.alive&&e.y>S.ship.y),mark:()=>{const d=S.ents.find(e=>e.type==='fuel'&&e.alive&&e.y>S.ship.y);return d?[d.x+.5,d.y+.5]:null}},
+ {t:'Mind the turrets',b:'Ray turrets zap anything within 2 squares, and the lower you fly the easier you are to hit. Hover the turret to see its reach; red rings on lit squares mark turret fire. Shoot it from level 0, or fly past.',done:()=>{const g=S.ents.find(e=>e.type==='turret');return!g.alive||S.ship.y>=g.y+2},mark:()=>{const g=S.ents.find(e=>e.type==='turret'&&e.alive);return g?[g.x+.5,g.y+.5]:null}},
+ {t:'Reach the finish',b:'Fly to the checkered finish line on row 17 to finish the cadet run.',done:()=>S.ship.y>=16,mark:()=>[S.ship.x+.5,16.5]}];
+function tutStep(){return S&&S.tut&&S.tut.i<TUT.length?TUT[S.tut.i]:null}
+function coachMark(){const st=tutStep();return st&&st.mark?st.mark():null}
+let hlEl=null;
+function tutAdvance(){S.tut.i++;S.tut.y=S.ship.y;S.tut.turn=S.turn}
+function tutTick(){const box=$('coach');const st=tutStep();
+ if(hlEl){hlEl.classList.remove('pulse');hlEl=null}
+ if(!st||S.phase==='over'){box.hidden=true;return}
+ const d=S.ents.find(e=>e.drone&&e.alive);
+ if(d&&S.tut.i===3&&!busy&&d.y<=S.ship.y){if(S.ship.y+3<=7){d.y=S.ship.y+3;d.x=S.ship.x;RP.set(d.id,{x:d.x+.5,y:d.y+.5,z:d.alt+.45})}else d.alive=false}
+ if(st.done&&!busy&&st.done()){tutAdvance();if(S.tut.i>=TUT.length){box.hidden=true;finishTraining();return}return tutTick()}
+ box.hidden=false;
+ box.innerHTML=`<div class="ct">Level 0 cadet run · step ${S.tut.i+1} of ${TUT.length}</div><h3>${esc(st.t)}</h3><p>${esc(st.b)}</p><div class="bar"><i style="width:${S.tut.i/TUT.length*100}%"></i></div><div class="cb">${st.next?'<button class="primary" data-tnext>Got it</button>':''}<button data-tskip>Skip cadet run</button></div>`;
+ if(st.hl&&!busy){hlEl=document.querySelector(st.hl);if(hlEl)hlEl.classList.add('pulse')}}
+$('coach').addEventListener('click',e=>{if(e.target.closest('[data-tnext]')){tutAdvance();refresh()}if(e.target.closest('[data-tskip]'))newGame(1)});
+function finishTraining(){S.phase='over';mark();
+ openModal(`<h2>Cadet run complete</h2><p>You can read the altimeter, line up a ray, thread a force field gate and refuel. You\'ve earned your wings. Level 1 adds the rest:</p><ul><li><b>Darts that hunt you</b> and fire when level with you.</li><li><b>Ion towers</b> that reach the upper levels.</li><li><b>Scanner dishes</b> that sharpen the turrets' aim until you zap them.</li><li><b>The Warden</b>, whose core shifts level every turn.</li></ul><div class="btns"><button class="primary" data-solo>Fly Level 1</button><button data-train>Fly it again</button></div>`)}
+
+/* ================= turn sequence ================= */
+function kill(e,award){e.alive=false;RP.delete(e.id);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
+ if(e.type==='fuel'){const before=S.ship.fuel;S.ship.fuel=Math.min(20,S.ship.fuel+4);log(`Fuel pod destroyed: +${sp.pts}, fuel +${S.ship.fuel-before}`,'good')}
+ else if(e.type==='radar'){S.radar[e.zone]=true;log(`Scanner dish down: +${sp.pts}. Its turrets now need 1 more.`,'good')}
+ else if(e.type==='warden'){S.won=true;log('The Warden collapses! +2,000','good')}
+ else log(`${sp.name} destroyed: +${sp.pts}`,'good')}
+function damage(n,why){const s=S.ship;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450}
+async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='anim';hover=null;tapSel=null;refresh();
+ const s=S.ship,c=costOf(o.f),sp=RP.get('ship');s.fuel=Math.max(0,s.fuel-c);
+ log(`${o.f?`Advance ${o.f}`:o.x===s.x?'Hold position':'Sidestep'} to ${cn(o.x,o.y)} at level ${S.plan} (fuel −${c})`);
+ if(S.plan!==s.alt){await tween(sp,{z:S.plan+.45},260);s.alt=S.plan}
+ refresh();
+ for(const[x,y]of o.path){const cell=S.cells[y][x];
+  const g=cell.w>s.alt?null:at(x,y).find(e=>!isAir(e)&&blocksAlt(e,s.alt));
+  if(cell.w>s.alt||g){await tween(sp,{x:(s.x+x)/2+.5,y:(s.y+y)/2+.5},140);boom((s.x+x)/2+.5,(s.y+y)/2+.5,s.alt+.45);
+   damage(2,`Crashed into ${g?'the '+SPEC[g.type].name.toLowerCase().replace(/^the /,''):'the wall'} at ${cn(x,y)}`);
+   if(g&&g.type!=='warden'){g.hp--;if(g.hp<=0)kill(g,false)}
+   await tween(sp,{x:s.x+.5,y:s.y+.5},200);break}
+  await tween(sp,{x:x+.5,y:y+.5},190);s.x=x;s.y=y;
+  const air=at(x,y).find(e=>isAir(e)&&e.alt===s.alt);
+  if(air){boom(x+.5,y+.5,s.alt+.45);damage(1,`Rammed a ${SPEC[air.type].name}`);kill(air,true)}
+  if(cell.f>>s.alt&1){zap(x+.5,y+.5,s.alt+.45);damage(1,`Force field at ${cn(x,y)}`)}
+  if(s.hull<=0)break}
+ if(S.mode==='train'&&s.fuel<4){s.fuel=4;log('Cadet run: tanks topped up to 4','sys')}
+ refresh();if(checkEnd())return;
+ S.phase='fire';busy=false;mark();refresh()}
+async function doFire(){if(busy||S.phase!=='fire')return;const lz=laser();if(lz.k!=='ent')return;busy=true;S.phase='anim';refresh();
+ const s=S.ship,e=lz.e,ty=e.type==='warden'?e.y+.1:lz.y+.5;
+ beam([s.x+.5,s.y+.9,s.alt+.27],[s.x+.5,ty,s.alt+.27],0xff3b6b);
+ const v=await roll(`Ray gun at ${SPEC[e.type].name}, ${cn(s.x,lz.y)}`,lz.need,true);
+ if(v>=lz.need){e.hp--;boom(s.x+.5,ty,s.alt+.3,0xff5a8a);if(e.hp<=0){if(e.type==='warden')boom(e.x+1.5,e.y+1.5,1.5,0xff4fd8);kill(e,true)}else log(`${SPEC[e.type].name} hit, ${e.hp} left`,'good')}
+ else log('The ray misses');
+ refresh();if(checkEnd())return;
+ await enemyPhase()}
+async function doHold(){if(busy||S.phase!=='fire')return;busy=true;S.phase='anim';refresh();await enemyPhase()}
+const step=(a,b)=>a+Math.sign(b-a);
+async function enemyPhase(){const s=S.ship;
+ for(const f of S.ents.filter(e=>e.alive&&e.type==='fighter'&&!e.drone&&e.y-s.y<=8)){
+  const p=RP.get(f.id);
+  for(let i=0;i<2&&f.alive;i++){const nx=step(f.x,s.x),ny=f.y-1,na=step(f.alt,s.alt);
+   await tween(p,{x:nx+.5,y:ny+.5,z:na+.45},180);f.x=nx;f.y=ny;f.alt=na;
+   if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);damage(1,'A Dart rams you');kill(f,true)}}
+  if(!f.alive){if(s.hull<=0)break;continue}
+  if(f.y<s.y){f.alive=false;RP.delete(f.id);log('A Dart streaks past and is gone');continue}
+  if(f.alt===s.alt&&f.y-s.y<=3&&Math.abs(f.x-s.x)<=1){beam([f.x+.5,f.y+.2,f.alt+.3],[s.x+.5,s.y+.5,s.alt+.3],0x7dff7a);
+   const v=await roll(`Dart at ${cn(f.x,f.y)} fires`,4,false);if(v>=4){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Dart fire hits you')}else log('Dart fire misses');if(s.hull<=0)break}}
+ if(checkEnd())return;
+ for(const{e,need}of threats(s.x,s.y,s.alt)){
+  beam([e.x+.5,e.y+.5,e.type==='flak'?1.95:.75],[s.x+.5,s.y+.5,s.alt+.3],e.type==='flak'?0xffd34a:0xffae5a);
+  const v=await roll(`${SPEC[e.type].name} at ${cn(e.x,e.y)} fires`,need,false);
+  if(v>=need){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,`${SPEC[e.type].name} at ${cn(e.x,e.y)} hits you`)}else log(`${SPEC[e.type].name} at ${cn(e.x,e.y)} misses`);
+  if(s.hull<=0)break}
+ if(checkEnd())return;
+ const wd=warden();
+ if(wd&&wd.alive&&s.y>=24){
+  for(const m of S.ents.filter(e=>e.alive&&e.type==='missile')){const p=RP.get(m.id);
+   for(let i=0;i<3&&m.alive;i++){const nx=step(m.x,s.x),ny=step(m.y,s.y),na=step(m.alt,s.alt);const c=S.cells[ny][nx];
+    await tween(p,{x:nx+.5,y:ny+.5,z:na+.45},160);m.x=nx;m.y=ny;m.alt=na;
+    if(c.w>na||(c.f>>na&1)){boom(nx+.5,ny+.5,na+.45);kill(m,false);log('A homing rocket detonates on the defenses');break}
+    if(nx===s.x&&ny===s.y&&na===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);kill(m,false);const v=await roll('Homing rocket strikes',3,false);if(v>=3)damage(1,'Homing rocket hits you');else log('The homing rocket glances off');break}}
+   if(m.alive&&m.y<s.y){kill(m,false);log('A homing rocket overshoots')}
+   if(s.hull<=0)break}
+  if(checkEnd())return;
+  const v=await roll('Warden core shifts',0);wd.core=v<=2?0:v<=4?1:2;log(`The Warden's core glows at level ${wd.core}`,'sys');
+  const live=S.ents.filter(e=>e.alive&&e.type==='missile').length;
+  if(s.y===31&&s.x>=2&&s.x<=6){beam([4.5,32.5,3.2],[s.x+.5,s.y+.5,s.alt+.3],0xff4fd8);const r=await roll('Warden shock pulse',5,false);if(r>=5)damage(1,'The shock pulse hits you');else log('The shock pulse misses')}
+  else if(s.y>=27&&live<2){const mx=Math.max(3,Math.min(5,s.x));const m={type:'missile',x:mx,y:31,alt:wd.core,id:S.nextId++,hp:1,alive:true};S.ents.push(m);
+   const p={x:4.5,y:33.5,z:3.6};RP.set(m.id,p);await tween(p,{x:mx+.5,y:31.5,z:m.alt+.45},360);log(`A homing rocket launches at ${cn(mx,31)}, level ${m.alt}`,'bad')}}
+ if(checkEnd())return;
+ S.turn++;S.phase='move';S.plan=s.alt;busy=false;mark();refresh();
+ if(s.fuel<=3&&S.mode!=='train')toast(`Fuel low: ${s.fuel} left. Shoot a fuel pod from level 0.`)}
+function checkEnd(){const s=S.ship;
+ if(S.won){endVoyage(true,'The Warden is destroyed.');return true}
+ if(S.mode==='train')return false;
+ if(s.hull<=0){endVoyage(false,'Your Skiff was blasted out of the sky.');return true}
+ if(s.fuel<=0){endVoyage(false,'Out of fuel: your Skiff drifts down to the deck.');return true}
+ return false}
+function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.ship;
+ if(won){bonus=s.fuel*25+s.hull*150;S.score+=bonus}
+ S.results[S.pilot]={score:S.score,won,reason,turns:S.turn};
+ log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');if(!won)boom(s.x+.5,s.y+.5,s.alt+.45,0xff4d5a);
+ mark();refresh();setTimeout(()=>showEnd(won,reason,bonus),800)}
+
+/* ================= modals ================= */
+function openModal(html){const md=$('modal');md.innerHTML=html;$('ovl').hidden=false;md.scrollTop=0;const b=md.querySelector('button');if(b)b.focus({preventScroll:true})}
+function closeModal(){$('ovl').hidden=true}
+$('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over')closeModal();const b=e.target.closest('button');if(!b)return;
+ const skip=$('modal').querySelector('#noTrain');if(skip&&skip.checked)store.set('astroRush.skipTraining','1');
+ if(b.dataset.close!==undefined)closeModal();
+ if(b.dataset.train!==undefined){closeModal();newTraining()}
+ if(b.dataset.solo!==undefined){closeModal();newGame(1)}
+ if(b.dataset.duo!==undefined){closeModal();newGame(2)}
+ if(b.dataset.next!==undefined){closeModal();startVoyage('voyage',S.seed,S.pilots,1,S.results)}
+ if(b.dataset.again!==undefined){closeModal();startVoyage('voyage',S.seed,S.pilots,0,[])}});
+$('rulesBtn').onclick=()=>openModal($('rulesTpl').innerHTML);
+const CHOICES=`<div class="choice"><button data-train><b>0</b><span><strong>Cadet run</strong>A short guided flight: flight levels, the ray gun, force field gates and refuelling.</span></button><button data-solo><b>1</b><span><strong>Solo voyage</strong>The whole fortress: three walls, two turret sectors and the Warden.</span></button><button data-duo><b>1</b><span><strong>Two pilots, one console</strong>Both fly the same fortress in turn; the higher score wins.</span></button></div>`;
+$('newBtn').onclick=()=>openModal(`<h2>New game</h2><p>Each Level 1 game lays out a fresh fortress: gate positions, turret placement and Dart altitudes all change.</p>${CHOICES}<div class="btns"><button data-close>Cancel</button></div>`);
+function welcome(){openModal(`<h2>Welcome to Astro Rush</h2><p>A walled fortress drifts at the edge of the star charts, guarded by a thinking machine called the Warden. Fly your Skiff through its walls, where altitude decides what you can fly over and what you can zap. New pilots should start with Level 0, a short guided cadet run.</p>${CHOICES}<label><input type="checkbox" id="noTrain"> Skip this and go straight to Level 1 next time</label><p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega.</p>`)}
+function showEnd(won,reason,bonus){const k=S.kills;const rows=Object.keys(SPEC).filter(t=>k[t]).map(t=>`<tr><td>${SPEC[t].name} × ${k[t]}</td><td class="n">${(k[t]*SPEC[t].pts).toLocaleString()}</td></tr>`).join('');
+ const bonusRow=won?`<tr><td>Bonus: ${S.ship.fuel} fuel, ${S.ship.hull} shields left</td><td class="n">${bonus.toLocaleString()}</td></tr>`:'';
+ let tail='';
+ if(S.pilots>1&&S.pilot===0)tail=`<p>Pilot 2 flies the same fortress next and has to beat <b>${S.score.toLocaleString()}</b>.</p><div class="btns"><button class="primary" data-next>Pilot 2, take the controls</button><button data-solo>Quit to solo</button></div>`;
+ else if(S.pilots>1){const[a,b]=S.results;const w=a.score===b.score?'Dead heat.':a.score>b.score?'Pilot 1 wins.':'Pilot 2 wins.';
+  tail=`<h3>${w}</h3><table><tr><td>Pilot 1 ${a.won?'(Warden down)':''}</td><td class="n">${a.score.toLocaleString()}</td></tr><tr><td>Pilot 2 ${b.won?'(Warden down)':''}</td><td class="n">${b.score.toLocaleString()}</td></tr></table><div class="btns"><button class="primary" data-duo>New fortress</button><button data-again>Rematch, same fortress</button></div>`}
+ else tail=`<div class="btns"><button class="primary" data-solo>New fortress</button><button data-again>Same fortress again</button><button data-close>Look at the board</button></div>`;
+ openModal(`<h2>${won?'Fortress cracked':'Lost in space'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p><div class="big">${S.score.toLocaleString()}</div><table>${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table>${tail}`)}
+
+/* ================= boot ================= */
+function resetView(){busy=false;tweens.length=0;FX.forEach(f=>scene.remove(f.g));FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();face(6);ovKey='';hover=null;hoverEnt=null}
+function startVoyage(mode,seed,pilots,pilot,results){S=fresh(mode,seed,pilots,pilot,results);resetView();
+ log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
+ mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick a level, then a square`:'Pick a level, then a square to fly to')}
+function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
+function newTraining(){startVoyage('train',1,1,0,[])}
+function start(data){const saved=data&&data.S;
+ if(saved&&saved.cells){S=saved;if(S.mode==='sortie')S.mode='voyage';if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
+ else if(store.get('astroRush.skipTraining')||store.get('bastion.skipTraining'))newGame(1);
+ else{newTraining();welcome()}
+ requestAnimationFrame(frame)}
+try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
+window.__astroRush={get S(){return S},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+}
+</script>
+</body>
+</html>
