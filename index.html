@@ -827,10 +827,12 @@ cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return
   setSel(sameSel(pk)?null:pk);tapSel=null;return}
  if(!cell){setSel(null);return}
  if(S.phase==='move'&&!busy){const o=hoverOpts.find(q=>q.x===cell.x&&q.y===cell.y);
-  if(!o){setSel(null);return}
+  if(!o){setSel(pieceAt(cell));return}
   if(e.pointerType==='mouse')tryFly(o);
   else{if(tapSel&&tapSel.x===cell.x&&tapSel.y===cell.y){tapSel=null;tryFly(o)}else{tapSel=cell;hover=cell;renderGuide()}}}
- else{if(S.phase==='fire'){const lz=laser();if(lz.k==='ent'&&cell.x===S.ship.x&&cell.y===lz.y){doFire();return}}setSel(null)}});
+ else{if(S.phase==='fire'){const lz=laser();if(lz.k==='ent'&&cell.x===S.ship.x&&cell.y===lz.y){doFire();return}}setSel(pieceAt(cell))}});
+/* clicking a square scans whatever stands on it (your Skiff first), so the ring under a piece works too */
+function pieceAt(c){if(S.ship.x===c.x&&S.ship.y===c.y)return{ship:true};const e=at(c.x,c.y)[0];return e?{id:e.id}:null}
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;renderGuide()}});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomMul=Math.max(.55,Math.min(2.6,zoomMul*Math.exp(-e.deltaY*.0012)))},{passive:false});
 $('zIn').onclick=()=>zoomMul=Math.min(2.6,zoomMul*1.2);
@@ -972,7 +974,7 @@ function renderGuide(){if(!S)return;let g=null,k='Navicomputer',scan=false;
 /* ================= Level 0 cadet run ================= */
 const TUT=[
  {kind:'info',t:'Welcome aboard, cadet',mark:'ship',b:'This course flies you through every situation a real voyage throws at you. Each time, a pulsing cyan ring marks the one square the lesson wants you on. Click the square itself. Practice rays can\'t destroy your Skiff, but they can still dent it.'},
- {kind:'scan',target:'ship',hl:'.status',t:'Check your instruments',b:'Click your Skiff to scan it. Up top, Shields read 4: every hit costs 1. Fuel reads 9: every move costs at least 1. Run out of either in a real voyage and it\'s over.'},
+ {kind:'scan',target:'ship',hl:'.status',t:'Check your instruments',b:'Click your Skiff (or the ringed square under it) to scan it: its card pops up at the bottom-left. Up top, Shields read 4: every hit costs 1. Fuel reads 9: every move costs at least 1. Run out of either in a real voyage and it\'s over.'},
  {kind:'move',at:[4,2,2],t:'Your first move',b:'The lit squares show your Skiff\'s range this turn, but only the ringed square counts on this course. Hover it to see a ghost of your ship and the fuel cost, then click it.'},
  {kind:'end',hl:'#hold',t:'The fire step',b:'After every move you get one shot. Nothing is lined up, so press End turn and let the Bastion respond.'},
  {kind:'scan',target:'dart',enter:'dart',t:'Bogey ahead',b:'A Dart just dropped in at level 3. Click it to scan it. Darts hunt by matching your level, and fire when they\'re level with you and close ahead.'},
