@@ -560,7 +560,7 @@ function syncScene(t){const sp=RP.get('ship');
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  shipG.position.copy(wp(sp.x,sp.y,sp.z-.2));placeStand(shipStand,sp.x,sp.y,sp.z-.2);shipG.visible=!fl;
  for(const f of shipG.userData.eng)f.scale.z=.8+Math.random()*.5;
- const go=ghostOpt();ghostG.visible=ghostStand.g.visible=!!go;
+ const go=S.phase==='move'?ghostOpt():null;ghostG.visible=ghostStand.g.visible=!!go;
  if(go){ghostG.position.copy(wp(go.x+.5,go.y+.5,S.plan+.25));placeStand(ghostStand,go.x+.5,go.y+.5,S.plan+.25)}
  fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6}
 
@@ -575,6 +575,17 @@ const markGeo=new THREE.OctahedronGeometry(.08);
 function tile(x,y,c,op,h=.012,geo=tileGeo){const m=new THREE.Mesh(geo,geo===tileGeo&&op<1?new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,toneMapped:false}):om(c,op));m.position.set(x+.5,h,-(y+.5));m.renderOrder=2;ovG.add(m);return m}
 function beamMesh(a,b,r,m){const d=new THREE.Vector3().subVectors(b,a);const len=d.length();const o=new THREE.Mesh(G('bcyl',()=>new THREE.CylinderGeometry(1,1,1,10,1,true)),m);o.scale.set(r,len,r);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
 const SC={ok:0x57d98a,zap:0xf4c534,crash:0xff4d5a};
+const RAY=0xff3b6b;
+/* target reticle: a segmented ring with four inward spikes and an open center, drawn on top of everything */
+function makeReticle(){const g=new THREE.Group();
+ const mk=(col,op)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
+ const fg=mk(RAY,1),sh=mk(0x14000a,.6);
+ const ringGeo=G('retRing',()=>{const parts=[];for(let k=0;k<4;k++)parts.push(new THREE.RingGeometry(.8,1,24,1,Math.PI/4+k*Math.PI/2-Math.PI*.17,Math.PI*.34));return parts});
+ const spikeGeo=G('retSpike',()=>{const sh_=new THREE.Shape();sh_.moveTo(-.13,1.22);sh_.lineTo(.13,1.22);sh_.lineTo(0,.52);sh_.closePath();return new THREE.ShapeGeometry(sh_)});
+ const layer=(m,z,sc,ro)=>{const ring=new THREE.Group();for(const gg of ringGeo){const o=new THREE.Mesh(gg,m);o.renderOrder=ro;ring.add(o)}
+  const spikes=new THREE.Group();for(let k=0;k<4;k++){const o=new THREE.Mesh(spikeGeo,m);o.rotation.z=k*Math.PI/2;o.renderOrder=ro;spikes.add(o)}
+  const l=new THREE.Group();l.add(ring,spikes);l.position.z=z;l.scale.setScalar(sc);l.userData.ring=ring;return l};
+ const back=layer(sh,-.001,1.12,20),front=layer(fg,0,1,21);g.add(back,front);g.userData.rings=[back.userData.ring,front.userData.ring];return g}
 let hoverOpts=[];
 function clearOv(){ovG.traverse(o=>{if(o.isMesh&&o.material&&![...OM.values()].includes(o.material)&&o.geometry===tileGeo)o.material.dispose()});ovG.clear()}
 function updateOverlays(t){
@@ -587,16 +598,16 @@ function updateOverlays(t){
    for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]];for(let k=.25;k<1.01;k+=.25){const d=new THREE.Mesh(dotGeo,om(0xffffff,.9));d.position.set(a[0]+(b[0]-a[0])*k,.02,-(a[1]+(b[1]-a[1])*k));ovG.add(d)}}
    for(const ev of g.ev){const m=new THREE.Mesh(markGeo,om(ev.k==='crash'?0xff4d5a:0xf4c534,1));m.position.copy(wp(ev.x+.5,ev.y+.5,S.plan+.5));m.scale.set(1.3,1.3,1.3);ovG.add(m);ovPulse.push({m,k:'spin'})}}
   if(S.phase==='fire'&&!busy){const s=S.ship,lz=laser();
-   for(let r=1;r<=4;r++){const y=s.y+r;if(y>=L)break;tile(s.x,y,0xff5a7a,.45,.014,frameGeo)}
+   for(let r=1;r<=4;r++){const y=s.y+r;if(y>=L)break;tile(s.x,y,RAY,.4,.014,frameGeo)}
    const endY=lz.k==='none'?Math.min(L,s.y+5):lz.y+(lz.k==='ent'||lz.k==='armor'?.5:.1);
-   ovG.add(beamMesh(wp(s.x+.5,s.y+.95,s.alt+.27),wp(s.x+.5,endY,s.alt+.27),.012,om(lz.k==='ent'?0xff5a7a:0xffffff,lz.k==='ent'?.8:.35)));
-   if(lz.k==='ent'){const m=tile(s.x,lz.y,0xff4d5a,.4,.012);ovPulse.push({m,k:'op'})}}
+   ovG.add(beamMesh(wp(s.x+.5,s.y+.95,s.alt+.27),wp(s.x+.5,endY,s.alt+.27),.012,om(lz.k==='ent'?RAY:0xffffff,lz.k==='ent'?.75:.35)));
+   if(lz.k==='ent'){const r=makeReticle();const ty=lz.e.type==='warden'?lz.e.y+.05:lz.y+.5;r.position.copy(wp(s.x+.5,ty,s.alt+.45));r.userData.base=lz.e.type==='warden'?.5:.36;ovG.add(r);ovPulse.push({m:r,k:'reticle'})}}
   const se=selEnt();if(se||(sel&&sel.ship)){const sx=se?(se.type==='warden'?se.x+1.5:se.x+.5):S.ship.x+.5,sy=se?(se.type==='warden'?se.y+1.5:se.y+.5):S.ship.y+.5;
    const r=new THREE.Mesh(G('selring',()=>new THREE.RingGeometry(.4,.47,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(sx,.025,-sy);if(se&&se.type==='warden')r.scale.setScalar(3.4);ovG.add(r);ovPulse.push({m:r,k:'sel'})}
   {const gg=se&&(se.type==='turret'||se.type==='flak')?se:null;
    if(gg)for(let y=gg.y-2;y<=gg.y+2;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(x<0||y<0||x>=W||y>=L)continue;tile(x,y,0xff4d5a,.18,.01)}}
   const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.42,.5,40).rotateX(-Math.PI/2)),om(0x55d8ff,.95));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'})}}
- for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8}}
+ for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;if(p.k==='reticle'){p.m.quaternion.copy(camera.quaternion);p.m.scale.setScalar(p.m.userData.base*(1+.07*Math.sin(t*6)));for(const r of p.m.userData.rings)r.rotation.z=t*.9}}}
 function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;return hoverOpts.find(o=>o.x===hover.x&&o.y===hover.y)||null}
 
 /* ---- fx ---- */
@@ -816,7 +827,7 @@ function defaultGuide(){const s=S.ship;
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at level ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
   return{k:'Your move',t:`At ${cn(s.x,s.y)}, level ${s.alt}`,b:`<ol><li>Choose a level on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}.</li><li>${touchy?'Tap a lit square to preview, tap again to fly.':'Hover a lit square to preview, click to fly.'}</li></ol><p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
-  const b=lz.k==='ent'?`In your column at ${cn(s.x,lz.y)}, range ${lz.r}, level ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target.`:
+  const b=lz.k==='ent'?`In your column at ${cn(s.x,lz.y)}, range ${lz.r}, level ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target under the reticle.`:
    lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at level ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at level ${s.alt}.`:
    lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at level ${lz.e.core}, you're at ${s.alt}.`:`Nothing at level ${s.alt} in column ${COLS[s.x]} for 4 rows. End the turn.`;
   return{k:'Fire phase',t,b}}
@@ -887,7 +898,7 @@ async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='ani
  S.phase='fire';busy=false;mark();refresh()}
 async function doFire(){if(busy||S.phase!=='fire')return;const lz=laser();if(lz.k!=='ent')return;busy=true;S.phase='anim';refresh();
  const s=S.ship,e=lz.e,ty=e.type==='warden'?e.y+.1:lz.y+.5;
- beam([s.x+.5,s.y+.9,s.alt+.27],[s.x+.5,ty,s.alt+.27],0xff3b6b);
+ beam([s.x+.5,s.y+.9,s.alt+.27],[s.x+.5,ty,s.alt+.27],RAY);
  const v=await roll(`Ray gun at ${SPEC[e.type].name}, ${cn(s.x,lz.y)}`,lz.need,true);
  if(v>=lz.need){e.hp--;boom(s.x+.5,ty,s.alt+.3,0xff5a8a);if(e.hp<=0){if(e.type==='warden')boom(e.x+1.5,e.y+1.5,1.5,0xff4fd8);kill(e,true)}else log(`${SPEC[e.type].name} hit, ${e.hp} left`,'good')}
  else log('The ray misses');
