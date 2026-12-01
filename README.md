@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Breach the Bastion. Switch off the Warden.</b><br>
+  <b>Breach the Bastion. Shut down the Warden.</b><br>
   A retro sci-fi tabletop game in glorious 3D that plays right in your browser.
 </p>
 
@@ -28,6 +28,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die, and the dice tray shows exactly what it needed.
 - **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a square and it plots the flight: fuel, hazards and who can shoot you there.
 - **A scanner for every piece.** Click any turret, Dart, fuel pod or the Warden itself and a sweeping scanner beam lights it up, while the Navicomputer shows a spinning 3D thumbnail with its range, odds and hits left.
+- **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Click the target or hit Fire.
 - **Level 0: the cadet run.** An eight-step guided flight teaches altitude, aiming, force-field gates and refuelling. Skip it any time.
 - **A fresh fortress every voyage.** Gate positions, turret placement and Dart altitudes are reshuffled each game.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
@@ -35,11 +36,13 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 
 ## 📸 Screenshots
 
-| Plotting a course through Sector A | Face to face with the Warden |
+| Scanning an ion tower | Locked on to the Warden |
 |---|---|
-| ![The Skiff over Sector A with lit squares, a ghost preview and turret range rings](assets/screenshot-sector.png) | ![The Skiff lined up on the Warden's glowing pyramid in its vault](assets/screenshot-warden.png) |
+| ![An ion tower glowing under the scanner beam, its reach shaded red on the board, and the Navicomputer card showing its 3D thumbnail and stats](assets/screenshot-scanner.png) | ![The Skiff lined up on the Warden's pyramid with a pink-red targeting reticle on its glowing core tier](assets/screenshot-reticle.png) |
 
-![The cadet run: coach box, altimeter and Navicomputer explaining level 1](assets/screenshot-cadet.png)
+| Plotting a course through Sector A | Level 0: the cadet run |
+|---|---|
+| ![The Skiff over Sector A with lit squares, a ghost preview and turret range rings](assets/screenshot-sector.png) | ![The cadet run's coach box, the altimeter and the Navicomputer explaining level 1](assets/screenshot-cadet.png) |
 
 ## 🚀 How to play
 
