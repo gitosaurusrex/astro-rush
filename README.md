@@ -7,6 +7,12 @@
   A retro sci-fi tabletop game in glorious 3D that plays right in your browser.
 </p>
 
+<h3 align="center">
+  🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
+</h3>
+
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones.</sub></p>
+
 ---
 
 ## 🕹️ Insert coin
