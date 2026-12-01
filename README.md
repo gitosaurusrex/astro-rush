@@ -26,7 +26,8 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **Four flight levels, one big decision.** Skim the deck to zap turrets and fuel pods, or climb out of reach and leave them shooting at your shadow.
 - **A real 3D tabletop.** Built with three.js: soft shadows, glossy plastic, glowing force fields and a warm lamp over a walnut table.
 - **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die, and the dice tray shows exactly what it needed.
-- **A Navicomputer that explains everything.** Hover any button, square or piece and it tells you what it does, what it costs and what the odds are.
+- **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a square and it plots the flight: fuel, hazards and who can shoot you there.
+- **A scanner for every piece.** Click any turret, Dart, fuel pod or the Warden itself and a sweeping scanner beam lights it up, while the Navicomputer shows a spinning 3D thumbnail with its range, odds and hits left.
 - **Level 0: the cadet run.** An eight-step guided flight teaches altitude, aiming, force-field gates and refuelling. Skip it any time.
 - **A fresh fortress every voyage.** Gate positions, turret placement and Dart altitudes are reshuffled each game.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
@@ -66,7 +67,8 @@ The full flight manual is under **Rules** in the game.
 |---|---|---|
 | Plan a level | Click the altimeter | `0`–`3`, `↑` `↓` |
 | Fly | Click a lit square (tap twice on touch) | |
-| Fire | **Fire ray**, or click the target | `F` |
+| Scan a piece | Click it (click again to fly to its square) | `Esc` to stop scanning |
+| Fire | **Fire ray**, or click the lined-up target | `F` |
 | End turn | **End turn / Hold fire** | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
 

@@ -98,6 +98,14 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .lg{display:flex;align-items:center;gap:6px;font:600 13.5px "Chakra Petch",sans-serif;color:var(--dim);padding:3px 4px;border-radius:6px;cursor:help}
 .lg i{width:14px;height:14px;border-radius:3px;flex:none}
 .guide{border-left:4px solid var(--cyan);min-height:128px}
+.guide{position:relative}
+.gwrap{display:flex;gap:12px;align-items:flex-start}
+.gwrap>div:last-child{flex:1;min-width:0}
+.thumb{flex:none;position:relative;width:104px;height:104px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 62%,#1f4352 0,#122029 45%,#0b1015 75%);border:1px solid #2f5566;box-shadow:0 0 0 1px rgba(85,216,255,.12) inset,0 0 18px rgba(85,216,255,.12)}
+.thumb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.thumb::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+.unscan{position:absolute;right:8px;top:8px;min-height:30px;width:30px;padding:0;border-radius:8px;font-size:18px;line-height:1;color:var(--dim);background:transparent;border-color:transparent}
+.unscan:hover:not(:disabled){color:#fff;background:#2c3641}
 .guide .gt{font:400 18px/1.2 "Zen Dots",sans-serif;color:#fff;margin:2px 0 4px}
 .guide .gb{font-size:15px;color:#d3dbe3}
 .guide .gb p{margin:0 0 6px}
@@ -199,7 +207,7 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
   </div>
  </section>
 
- <section class="card guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></section>
+ <section class="card guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><button class="unscan" id="unscan" aria-label="Stop scanning" hidden>×</button><div class="gwrap"><div class="thumb" id="thumb" hidden><canvas id="thumbCv" width="208" height="208"></canvas></div><div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></div></div></section>
 
  <section class="card dice" data-tip="dice">
   <div class="die" id="die"></div>
@@ -570,7 +578,7 @@ const SC={ok:0x57d98a,zap:0xf4c534,crash:0xff4d5a};
 let hoverOpts=[];
 function clearOv(){ovG.traverse(o=>{if(o.isMesh&&o.material&&![...OM.values()].includes(o.material)&&o.geometry===tileGeo)o.material.dispose()});ovG.clear()}
 function updateOverlays(t){
- const key=[S.phase,S.plan,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,S.ents.filter(e=>e.alive).length,S.tut?S.tut.i:''].join('|');
+ const key=[S.phase,S.plan,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.tut?S.tut.i:''].join('|');
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];
   hoverOpts=S.phase==='move'&&!busy?options():[];
   for(const o of hoverOpts){const on=hover&&hover.x===o.x&&hover.y===o.y;tile(o.x,o.y,SC[o.status],on?.5:.2);tile(o.x,o.y,SC[o.status],on?1:.8,.014,frameGeo);if(o.th.length){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
@@ -583,10 +591,12 @@ function updateOverlays(t){
    const endY=lz.k==='none'?Math.min(L,s.y+5):lz.y+(lz.k==='ent'||lz.k==='armor'?.5:.1);
    ovG.add(beamMesh(wp(s.x+.5,s.y+.95,s.alt+.27),wp(s.x+.5,endY,s.alt+.27),.012,om(lz.k==='ent'?0xff5a7a:0xffffff,lz.k==='ent'?.8:.35)));
    if(lz.k==='ent'){const m=tile(s.x,lz.y,0xff4d5a,.4,.012);ovPulse.push({m,k:'op'})}}
-  if(hover){const gg=at(hover.x,hover.y).find(e=>e.type==='turret'||e.type==='flak');
+  const se=selEnt();if(se||(sel&&sel.ship)){const sx=se?(se.type==='warden'?se.x+1.5:se.x+.5):S.ship.x+.5,sy=se?(se.type==='warden'?se.y+1.5:se.y+.5):S.ship.y+.5;
+   const r=new THREE.Mesh(G('selring',()=>new THREE.RingGeometry(.4,.47,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(sx,.025,-sy);if(se&&se.type==='warden')r.scale.setScalar(3.4);ovG.add(r);ovPulse.push({m:r,k:'sel'})}
+  {const gg=se&&(se.type==='turret'||se.type==='flak')?se:null;
    if(gg)for(let y=gg.y-2;y<=gg.y+2;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(x<0||y<0||x>=W||y>=L)continue;tile(x,y,0xff4d5a,.18,.01)}}
   const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.42,.5,40).rotateX(-Math.PI/2)),om(0x55d8ff,.95));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'})}}
- for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}}}
+ for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8}}
 function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;return hoverOpts.find(o=>o.x===hover.x&&o.y===hover.y)||null}
 
 /* ---- fx ---- */
@@ -606,6 +616,63 @@ function updateFx(now){for(let i=FX.length-1;i>=0;i--){const f=FX[i],k=(now-f.t0
  else if(f.k==='zap'){f.g.scale.setScalar(1+k*2.5);f.mats[0].opacity=1-k}
  else f.mats.forEach(m=>m.opacity=1-k*k)}}
 
+/* ---- scanner: selection highlight shader ---- */
+let sel=null;
+const scanMat=new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uCenter:{value:new THREE.Vector3()},uSize:{value:1}},
+ vertexShader:`varying vec3 vW;varying vec3 vN;
+void main(){vec4 w=modelMatrix*vec4(position+normal*0.004,1.0);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uTime;uniform vec3 uCenter;uniform float uSize;varying vec3 vW;varying vec3 vN;
+void main(){
+ float a=dot(vW-uCenter,normalize(vec3(1.0,0.45,-1.0)))/uSize;
+ float s=sin(uTime*2.4)*1.15;
+ float band=exp(-pow((a-s)*5.0,2.0));
+ float trail=exp(-pow((a-s)*1.5,2.0))*0.28;
+ vec3 c=mix(vec3(0.33,0.85,1.0),vec3(1.0,0.3,0.82),clamp(a*0.5+0.5,0.0,1.0));
+ float fr=pow(1.0-abs(dot(normalize(vN),normalize(cameraPosition-vW))),2.5);
+ float lines=0.7+0.3*step(0.5,fract(vW.y*36.0));
+ gl_FragColor=vec4(c*(band*1.6+trail+fr*0.45+0.06)*lines,1.0);
+}`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+let scanFx=[];const selBox=new THREE.Box3(),selV=new THREE.Vector3();
+const selEnt=()=>sel&&!sel.ship?S.ents.find(q=>q.id===sel.id&&q.alive)||null:null;
+const selGroup=()=>sel?(sel.ship?shipG:(EM.get(sel.id)||{}).g):null;
+function clearScanFx(){for(const m of scanFx)if(m.parent)m.parent.remove(m);scanFx=[]}
+function buildScanFx(){clearScanFx();const g=selGroup();if(!g)return;const list=[];
+ g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.transparent&&o.material.toneMapped!==false)list.push(o)});
+ for(const o of list){const m=new THREE.Mesh(o.geometry,scanMat);m.renderOrder=5;o.add(m);scanFx.push(m)}}
+function setSel(x){sel=x;buildScanFx();thumbKey='';ovKey='';renderGuide()}
+const sameSel=x=>!!(sel&&x&&(sel.ship?x.ship:sel.id===x.id));
+function updateScan(t){if(!sel)return;
+ if(!sel.ship&&!selEnt()){setSel(null);return}
+ const g=selGroup();if(!g)return;if(!scanFx.length||scanFx[0].parent&&!g.getObjectById(scanFx[0].parent.id))buildScanFx();
+ selBox.setFromObject(g);selBox.getCenter(scanMat.uniforms.uCenter.value);scanMat.uniforms.uSize.value=Math.max(.25,selBox.getSize(selV).length()*.5);scanMat.uniforms.uTime.value=t}
+/* thumbnail: the scanned piece on its own little turntable */
+let thumbR=null,thumbScene=null,thumbCam=null,thumbPivot=null,thumbKey='';
+function initThumb(){thumbR=new THREE.WebGLRenderer({canvas:$('thumbCv'),antialias:true,alpha:true});thumbR.setPixelRatio(1);thumbR.setSize(208,208,false);thumbR.toneMapping=THREE.ACESFilmicToneMapping;
+ thumbScene=new THREE.Scene();
+ const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(20,10,20),new THREE.MeshBasicMaterial({color:0x26303a,side:THREE.BackSide})));
+ const lamp=(x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+ lamp(-4,5,3,0xfff2e0,3.5);lamp(5,2,-5,0x55d8ff,2.5);lamp(0,-3,6,0xff4fd8,1);
+ const pm=new THREE.PMREMGenerator(thumbR);thumbScene.environment=pm.fromScene(es,.04).texture;pm.dispose();
+ thumbScene.add(new THREE.HemisphereLight(0xe2ebff,0x2a2030,.8));const k=new THREE.DirectionalLight(0xfff1de,2.4);k.position.set(-3,5,4);thumbScene.add(k);const r=new THREE.DirectionalLight(0x55d8ff,1.6);r.position.set(4,2,-4);thumbScene.add(r);
+ thumbCam=new THREE.PerspectiveCamera(28,1,.05,60)}
+function updateThumb(t){if(!sel||$('thumb').hidden)return;if(!thumbR)initThumb();
+ const en=selEnt();const key=sel.ship?'ship':en.type+(en.type==='warden'?en.core+':'+en.hp:en.type==='flak'?en.hp:'');
+ if(key!==thumbKey){thumbKey=key;if(thumbPivot)thumbScene.remove(thumbPivot);
+  const obj=sel.ship?buildShip():{fighter:buildDart,missile:buildMissile,turret:buildTurret,flak:buildFlak,fuel:buildFuel,radar:buildRadar,warden:buildWarden}[en.type]();
+  const u=obj.userData;if(u.tiers)u.tiers.forEach((m,i)=>m.emissiveIntensity=i===en.core?.6:0);
+  if(u.pips)u.pips.children.forEach((p,i)=>p.visible=i<en.hp);
+  const b=new THREE.Box3().setFromObject(obj),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()).length();
+  obj.position.sub(c);thumbPivot=new THREE.Group();thumbPivot.add(obj);thumbScene.add(thumbPivot);
+  thumbCam.position.set(1,.8,1).normalize().multiplyScalar(sz*1.9);thumbCam.lookAt(0,0,0)}
+ thumbPivot.rotation.y=t*.7;thumbR.render(thumbScene,thumbCam)}
+function scanInfo(){const s=S.ship;
+ if(sel.ship)return{t:`Your Skiff · ${cn(s.x,s.y)}`,b:`<p>Flying at level ${s.alt}, with ${s.hull} of 4 shields and ${s.fuel} fuel.</p><p>Its ray gun fires straight down column ${COLS[s.x]} for 4 rows, at level ${s.alt} only.</p>`};
+ const e=selEnt();const pi=pieceInfo(e);let extra='';
+ if(S.phase==='fire'&&!busy){const lz=laser();if(lz.k==='ent'&&lz.e.id===e.id)extra=`<p class="ok">Lined up: click it again, or press Fire, to shoot (${lz.need}+).</p>`}
+ if(S.phase==='move'&&!busy&&e.type!=='warden'&&hoverOpts.some(o=>o.x===e.x&&o.y===e.y))extra='<p class="ok">Its square is in reach: click it again to fly there.</p>';
+ return{t:pi.t,b:`<p>${pi.b}</p>${extra}`}}
+$('unscan').onclick=()=>setSel(null);
+
 /* ---- camera ---- */
 let shake=0,flashT=0;
 function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y+3.6)+pan.z;camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
@@ -620,25 +687,32 @@ function syncRP(){RP.clear();const s=S.ship;RP.set('ship',{x:s.x+.5,y:s.y+.5,z:s
 function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj},to,t0:performance.now(),ms,res})})}
 function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
-function frame(now){try{stepTweens(now);const t=now/1000;if(S){updateCamera();syncScene(t);updateOverlays(t);updateFx(now)}renderer.render(scene,camera)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{stepTweens(now);const t=now/1000;if(S){updateCamera();syncScene(t);updateOverlays(t);updateScan(t);updateFx(now)}renderer.render(scene,camera);if(S)updateThumb(t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
-let hover=null,tapSel=null,drag=null,hoverEnt=null;
+let hover=null,tapSel=null,drag=null;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera)}
 function cellAt(e){setRay(e);if(!ray.ray.intersectPlane(gplane,hitP))return null;const x=Math.floor(hitP.x),y=Math.floor(-hitP.z);return x>=0&&x<W&&y>=0&&y<L?{x,y}:null}
-function entAt(e){setRay(e);const hits=ray.intersectObjects([...EM.values()].map(r=>r.g),true);for(const h of hits){const id=h.object.userData.ent;const en=S.ents.find(q=>q.id===id);if(en&&en.alive)return en}return null}
+function pick(e){setRay(e);const objs=[...EM.values()].map(r=>r.g);if(shipG)objs.push(shipG);const hits=ray.intersectObjects(objs,true);for(const h of hits){let o=h.object;while(o&&o!==shipG&&o.userData.ent===undefined)o=o.parent;if(!o)continue;if(o===shipG)return{ship:true};const en=S.ents.find(q=>q.id===o.userData.ent);if(en&&en.alive)return{id:en.id}}return null}
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{
  if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>8){drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
    const mvx=-dx*wpp*.7071-dy*wpp/sinE*.7071,mvz=dx*wpp*.7071-dy*wpp/sinE*.7071;pan.x+=mvx;pan.z+=mvz;camT.x+=mvx;camT.z+=mvz;drag.x=e.clientX;drag.y=e.clientY;return}}
- if(e.pointerType==='mouse'){hover=cellAt(e);hoverEnt=entAt(e);renderGuide()}});
-cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;const cell=cellAt(e);hoverEnt=entAt(e);if(!cell){renderGuide();return}
+ if(e.pointerType==='mouse'){hover=cellAt(e);const pk=pick(e);cv.style.cursor=pk||(S.phase==='move'&&hover&&hoverOpts.some(o=>o.x===hover.x&&o.y===hover.y))?'pointer':'crosshair';renderGuide()}});
+cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;const cell=cellAt(e);const pk=pick(e);
+ if(pk){// clicking a piece scans it; in the fire step, clicking the lined-up target confirms the shot
+  const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
+  if(en&&S.phase==='fire'&&!busy){const lz=laser();if(lz.k==='ent'&&lz.e.id===en.id){if(!sameSel(pk))setSel(pk);doFire();return}}
+  if(en&&sameSel(pk)&&S.phase==='move'&&!busy){const o=hoverOpts.find(q=>q.x===en.x&&q.y===en.y);if(o){doMove(o);return}}
+  setSel(sameSel(pk)?null:pk);tapSel=null;return}
+ if(!cell){setSel(null);return}
  if(S.phase==='move'&&!busy){const o=hoverOpts.find(q=>q.x===cell.x&&q.y===cell.y);
-  if(e.pointerType==='mouse'){if(o)doMove(o)}
-  else{if(o&&tapSel&&tapSel.x===cell.x&&tapSel.y===cell.y){tapSel=null;doMove(o)}else{tapSel=cell;hover=cell;renderGuide()}}}
- else{hover=cell;renderGuide();if(S.phase==='fire'){const lz=laser();if(lz.k==='ent'&&cell.x===S.ship.x&&cell.y===lz.y)doFire()}}});
-cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;hoverEnt=null;renderGuide()}});
+  if(!o){setSel(null);return}
+  if(e.pointerType==='mouse')doMove(o);
+  else{if(tapSel&&tapSel.x===cell.x&&tapSel.y===cell.y){tapSel=null;doMove(o)}else{tapSel=cell;hover=cell;renderGuide()}}}
+ else{if(S.phase==='fire'){const lz=laser();if(lz.k==='ent'&&cell.x===S.ship.x&&cell.y===lz.y){doFire();return}}setSel(null)}});
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;renderGuide()}});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomMul=Math.max(.55,Math.min(2.6,zoomMul*Math.exp(-e.deltaY*.0012)))},{passive:false});
 $('zIn').onclick=()=>zoomMul=Math.min(2.6,zoomMul*1.2);
 $('zOut').onclick=()=>zoomMul=Math.max(.55,zoomMul/1.2);
@@ -646,6 +720,7 @@ $('zC').onclick=()=>{pan.set(0,0,0)};
 $('fire').onclick=()=>doFire();$('hold').onclick=()=>doHold();
 $('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)setPlanTo(+b.dataset.l)});
 document.addEventListener('keydown',e=>{if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
+ if(e.key==='Escape'&&sel){setSel(null);return}
  if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
  if(k==='arrowup'||k==='w'){e.preventDefault();setPlanTo(S.plan+1)}else if(k==='arrowdown'||k==='s'){e.preventDefault();setPlanTo(S.plan-1)}
  else if(k>='0'&&k<='3'){setPlanTo(+k)}
@@ -715,7 +790,7 @@ function tipFor(k){const s=S.ship;
  case'lg-ok':return{t:'Green square',b:'A clear flight path at your planned level.'};
  case'lg-zap':return{t:'Amber square',b:'You can get there, but the path crosses a force field or rams a Dart. Each costs 1 shield point.'};
  case'lg-crash':return{t:'Red square',b:'Something on the way blocks your planned level. You\'d crash, lose 2 shield points and stop short. Change level first.'};
- case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that square at your planned level. Hover a turret on the board to see its reach.'};
+ case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that square at your planned level. Click a turret or ion tower on the board to scan it and see its reach.'};
  case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
  case'dice':return{t:'Dice tray',b:'Every shot, yours or the Bastion\'s, is one six-sided die. The last roll stays here with what it needed.'};
@@ -739,7 +814,7 @@ function defaultGuide(){const s=S.ship;
    if(!cr&&!z&&!rm)items.push('<span class="ok">Clear flight path.</span>');
    items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that square at this level.');
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at level ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
-  return{k:'Your move',t:`At ${cn(s.x,s.y)}, level ${s.alt}`,b:`<ol><li>Choose a level on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}.</li><li>${touchy?'Tap a lit square to preview, tap again to fly.':'Hover a lit square to preview, click to fly.'}</li></ol><p>Hover any control or piece for details.</p>`}}
+  return{k:'Your move',t:`At ${cn(s.x,s.y)}, level ${s.alt}`,b:`<ol><li>Choose a level on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}.</li><li>${touchy?'Tap a lit square to preview, tap again to fly.':'Hover a lit square to preview, click to fly.'}</li></ol><p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
   const b=lz.k==='ent'?`In your column at ${cn(s.x,lz.y)}, range ${lz.r}, level ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target.`:
    lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at level ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at level ${s.alt}.`:
@@ -747,12 +822,13 @@ function defaultGuide(){const s=S.ship;
   return{k:'Fire phase',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:'Start a new game from the header, or fly the same fortress again.'};
  return{k:'Bastion responds',t:'Fortress turn',b:'Watch the dice tray: each enemy shot rolls one die.'}}
-function renderGuide(){if(!S)return;let g=null,k='Navicomputer';
+function renderGuide(){if(!S)return;let g=null,k='Navicomputer',scan=false;
  if(tipKey)g=tipFor(tipKey);
- const prev=S.phase==='move'&&ghostOpt();
- if(!g&&hoverEnt&&!prev){g=pieceInfo(hoverEnt);k='Sensor readout'}
- if(!g&&hover&&!prev){const e=at(hover.x,hover.y)[0];if(e){g=pieceInfo(e);k='Sensor readout'}}
+ const se=selEnt(),onSel=hover&&se&&covers(se,hover.x,hover.y);
+ const prev=S.phase==='move'&&ghostOpt()&&!onSel;
+ if(!g&&!prev&&sel&&(sel.ship||se)){g=scanInfo();k='Scanner';scan=true}
  if(!g){const d=defaultGuide();g=d;k=d.k}
+ $('thumb').hidden=!scan;$('unscan').hidden=!sel;
  $('gk').textContent=k;$('gt').textContent=g.t;$('gb').innerHTML=g.b.startsWith('<')?g.b:`<p>${g.b}</p>`;
  updateReadout()}
 
@@ -760,11 +836,11 @@ function renderGuide(){if(!S)return;let g=null,k='Navicomputer';
 const TUT=[
  {t:'Welcome aboard, cadet',b:'This is your Skiff on its clear flight stand. The notches on the rod and the lit number on the altimeter both say it\'s cruising at level 2 of 4. Practice rays can\'t hurt you, so relax.',next:true,hl:'#altim',mark:()=>[S.ship.x+.5,S.ship.y+.5]},
  {t:'Make a move',b:'Lit squares show where your Skiff can reach this turn. Hover one to see a ghost of your ship there, then click it. On a touch screen, tap twice.',done:()=>S.ship.y>S.tut.y,mark:()=>[4.5,2.5]},
- {t:'The fire phase',b:'After every move you get a shot. Nothing is lined up yet, so press End turn and see how the Bastion responds.',hl:'#hold',done:()=>S.turn>S.tut.turn},
+ {t:'The fire phase',b:'After every move you get a shot. Nothing is lined up yet, so press End turn and watch the Bastion\'s defenses respond.',hl:'#hold',done:()=>S.turn>S.tut.turn},
  {t:'Zap the practice target',b:'A practice Dart hovers at level 2 in column E. Your ray gun shoots straight down your own column, only at your own level, up to 4 rows. Line up in column E at level 2, then press Fire.',hl:'#fire',done:()=>{const d=S.ents.find(e=>e.drone);return!d||!d.alive},mark:()=>{const d=S.ents.find(e=>e.drone&&e.alive);return d?[d.x+.5,d.y+.5]:null}},
  {t:'Dive for the gate',b:'The outer wall\'s gate (columns D–F) is sealed by force fields at levels 2 and 3. Click level 1 on the altimeter to plan a dive, then fly through the gate. Red squares would be a crash.',hl:'#altim',done:()=>S.ship.y>=9,mark:()=>[4.5,8.5]},
  {t:'Refuel',b:'Fuel pods refill 4 fuel, and only a ray from level 0 reaches things on the deck. Dive to level 0, line up in a pod\'s column and fire.',hl:'#altim',done:()=>(S.kills.fuel||0)>=1||!S.ents.some(e=>e.type==='fuel'&&e.alive&&e.y>S.ship.y),mark:()=>{const d=S.ents.find(e=>e.type==='fuel'&&e.alive&&e.y>S.ship.y);return d?[d.x+.5,d.y+.5]:null}},
- {t:'Mind the turrets',b:'Ray turrets zap anything within 2 squares, and the lower you fly the easier you are to hit. Hover the turret to see its reach; red rings on lit squares mark turret fire. Shoot it from level 0, or fly past.',done:()=>{const g=S.ents.find(e=>e.type==='turret');return!g.alive||S.ship.y>=g.y+2},mark:()=>{const g=S.ents.find(e=>e.type==='turret'&&e.alive);return g?[g.x+.5,g.y+.5]:null}},
+ {t:'Mind the turrets',b:'Ray turrets zap anything within 2 squares, and the lower you fly the easier you are to hit. Click the turret to scan it and see its reach; red rings on lit squares mark turret fire. Shoot it from level 0, or fly past.',done:()=>{const g=S.ents.find(e=>e.type==='turret');return!g.alive||S.ship.y>=g.y+2},mark:()=>{const g=S.ents.find(e=>e.type==='turret'&&e.alive);return g?[g.x+.5,g.y+.5]:null}},
  {t:'Reach the finish',b:'Fly to the checkered finish line on row 17 to finish the cadet run.',done:()=>S.ship.y>=16,mark:()=>[S.ship.x+.5,16.5]}];
 function tutStep(){return S&&S.tut&&S.tut.i<TUT.length?TUT[S.tut.i]:null}
 function coachMark(){const st=tutStep();return st&&st.mark?st.mark():null}
@@ -891,7 +967,7 @@ function showEnd(won,reason,bonus){const k=S.kills;const rows=Object.keys(SPEC).
  openModal(`<h2>${won?'Fortress cracked':'Lost in space'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p><div class="big">${S.score.toLocaleString()}</div><table>${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table>${tail}`)}
 
 /* ================= boot ================= */
-function resetView(){busy=false;tweens.length=0;FX.forEach(f=>scene.remove(f.g));FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();face(6);ovKey='';hover=null;hoverEnt=null}
+function resetView(){sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>scene.remove(f.g));FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();face(6);ovKey='';hover=null}
 function startVoyage(mode,seed,pilots,pilot,results){S=fresh(mode,seed,pilots,pilot,results);resetView();
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick a level, then a square`:'Pick a level, then a square to fly to')}
@@ -904,7 +980,7 @@ function start(data){const saved=data&&data.S;
  requestAnimationFrame(frame)}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
-window.__astroRush={get S(){return S},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
+window.__astroRush={get S(){return S},get sel(){return sel},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 }
