@@ -196,6 +196,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 .glLost{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(11,4,24,.92);text-align:center}
 .glLost b{font:400 20px "Zen Dots",sans-serif}
 .glLost p{color:#e2d9f7;margin:8px 0 14px}
+.glLost .glGpu{font-size:13px;color:#9d8dc4;margin:14px 0 0}
 .zoom button{background:rgba(22,9,48,.9)}
 .toast{background:rgba(20,8,44,.95);border-color:#4a2c86;border-left-color:var(--pink)}
 .coach{background:rgba(20,8,44,.94);border-color:#4a2c86;border-top-color:var(--cyan);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(58,216,255,.12)}
@@ -296,7 +297,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
   </div>
  </div>
  <div class="toast" id="toast" data-off></div>
- <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. It usually comes back by itself in a moment.</p><button class="primary" id="glReload">Reload the game</button></div></div>
+ <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
  <div class="zoom"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button></div>
 </main>
 
@@ -470,10 +471,14 @@ function laser(){const s=S.ship;for(let r=1;r<=4;r++){const y=s.y+r;if(y>=L)brea
 
 /* ================= three.js scene ================= */
 const cv=$('cv'),stage=$('stage');
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-const lowPower=matchMedia('(pointer:coarse)').matches;
-renderer.setPixelRatio(Math.min(lowPower?1.5:2,window.devicePixelRatio||1));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+/* Graphics profiles. Phones get a lighter one; "lite" (after the browser has dropped the 3D view once, or ?lite)
+   is lighter still. ?full clears the remembered lite setting. */
+if(/[?&]full\b/.test(location.search))store.set('astroRush.lite','');
+const LITE=/[?&]lite\b/.test(location.search)||store.get('astroRush.lite')==='1';
+const lowPower=LITE||matchMedia('(pointer:coarse)').matches;
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!lowPower,powerPreference:lowPower?'default':'high-performance'});
+renderer.setPixelRatio(Math.min(LITE?1:lowPower?1.25:2,window.devicePixelRatio||1));
+renderer.shadowMap.enabled=!lowPower;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0418);
 const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,300);
@@ -483,9 +488,10 @@ const camT=new THREE.Vector3(),pan=new THREE.Vector3();
 (function env(){const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(30,14,30),new THREE.MeshBasicMaterial({color:0x1a0b2e,side:THREE.BackSide})));
  const lamp=(w,h,x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
  lamp(10,4,-5,6.8,3,0xffe6f6,3.2);lamp(8,4,9,3,-9,0x3ad8ff,2.8);lamp(14,2,0,1.5,14.8,0xff8a3d,1.8);lamp(6,6,-12,3,-6,0xff4fd8,2.6);
+ if(LITE){scene.add(new THREE.AmbientLight(0xd8c8ff,.9));return}
  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.035).texture;pm.dispose()})();
 scene.add(new THREE.HemisphereLight(0xc9b4ff,0x2a0a40,.6));
-const sun=new THREE.DirectionalLight(0xffe3f6,2.2);sun.castShadow=true;sun.shadow.mapSize.set(lowPower?1024:2048,lowPower?1024:2048);
+const sun=new THREE.DirectionalLight(0xffe3f6,2.2);sun.castShadow=!lowPower;sun.shadow.mapSize.set(lowPower?1024:2048,lowPower?1024:2048);
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:70});sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.shadow.radius=3;
 scene.add(sun,sun.target);
 const fill=new THREE.DirectionalLight(0x3ad8ff,1.1);fill.position.set(10,5,6);scene.add(fill);
@@ -493,8 +499,8 @@ const rim=new THREE.DirectionalLight(0xff4fd8,1.5);scene.add(rim,rim.target);
 
 const GC=new Map();const G=(k,f)=>{let g=GC.get(k);if(!g){g=f();GC.set(k,g)}return g};
 const MC=new Map();
-const chrome=(k,c)=>{let m=MC.get(k);if(!m){m=new THREE.MeshPhysicalMaterial({color:c,roughness:.26,metalness:.8,clearcoat:.5,clearcoatRoughness:.2});MC.set(k,m)}return m};
-const plastic=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.38,metalness:0,clearcoat:.6,clearcoatRoughness:.28,...o});
+const chrome=(k,c)=>{let m=MC.get(k);if(!m){m=lowPower?new THREE.MeshStandardMaterial({color:c,roughness:.3,metalness:LITE?.3:.75}):new THREE.MeshPhysicalMaterial({color:c,roughness:.26,metalness:.8,clearcoat:.5,clearcoatRoughness:.2});MC.set(k,m)}return m};
+const plastic=(c,o={})=>lowPower?new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:0,...o}):new THREE.MeshPhysicalMaterial({color:c,roughness:.38,metalness:0,clearcoat:.6,clearcoatRoughness:.28,...o});
 const mat=(k,c,o)=>{let m=MC.get(k);if(!m){m=plastic(c,o);MC.set(k,m)}return m};
 const metal=(k,c,r=.45)=>{let m=MC.get(k);if(!m){m=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.65});MC.set(k,m)}return m};
 const glow=(k,c,op=1,add=true)=>{let m=MC.get(k);if(!m){m=new THREE.MeshBasicMaterial({color:c,transparent:op<1||add,opacity:op,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,toneMapped:false});MC.set(k,m)}return m};
@@ -695,7 +701,7 @@ const EM=new Map();
 let shipG=null,shipStand=null,ghostG=null,ghostStand=null;
 function initDynamic(){dynG.clear();EM.clear();
  shipG=buildShip();shipStand=makeStand(0xff4fd8);dynG.add(shipG,shipStand.g);
- ghostG=buildShip();ghostG.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.4;o.material.depthWrite=false;o.castShadow=false}});
+ ghostG=buildShip();{const holo=new THREE.MeshBasicMaterial({color:0xffc6ec,transparent:true,opacity:.42,depthWrite:false,toneMapped:false});ghostG.traverse(o=>{if(o.isMesh){o.material=holo;o.castShadow=false}})}
  ghostStand=makeStand(0xff4fd8);ghostStand.g.traverse(o=>{if(o.isMesh)o.castShadow=false});dynG.add(ghostG,ghostStand.g);ghostG.visible=ghostStand.g.visible=false}
 function entMesh(e){const b={fighter:buildDart,missile:buildMissile,turret:buildTurret,flak:buildFlak,fuel:buildFuel,repair:buildRepair,radar:buildRadar,warden:buildWarden}[e.type];const g=b();g.traverse(o=>o.userData.ent=e.id);
  const rec={g};if(isAir(e)){rec.stand=makeStand(e.type==='fighter'?0x39ff8a:0xff8a3d);dynG.add(rec.stand.g)}
@@ -771,8 +777,8 @@ function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;const al=S.tut
 const FX=[];
 /* Adding or removing a light makes three.js recompile every lit material, which can freeze the
    browser for a moment. So the scene keeps a fixed set of lights and effects only dim and move them. */
-const fxLights=[0,1,2].map(()=>{const l=new THREE.PointLight(0xff8a2a,0,3,1.5);l.userData.free=true;scene.add(l);return l});
-const wardenLight=new THREE.PointLight(0xff4fd8,0,3,2);scene.add(wardenLight);
+const fxLights=lowPower?[]:[0,1,2].map(()=>{const l=new THREE.PointLight(0xff8a2a,0,3,1.5);l.userData.free=true;scene.add(l);return l});
+const wardenLight=new THREE.PointLight(0xff4fd8,0,3,2);if(!lowPower)scene.add(wardenLight);
 function addMat(col){return new THREE.MeshBasicMaterial({color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})}
 function boom(x,y,z,col=0xff8a2a){const g=new THREE.Group();g.position.copy(wp(x,y,z));
  const m1=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),addMat(col));
@@ -835,8 +841,8 @@ function initThumb(){thumbR=$('thumbCv').getContext('2d');
  const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(20,10,20),new THREE.MeshBasicMaterial({color:0x1a0b2e,side:THREE.BackSide})));
  const lamp=(x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
  lamp(-4,5,3,0xfff2e0,3.5);lamp(5,2,-5,0x55d8ff,2.5);lamp(0,-3,6,0xff4fd8,1);
- const pm=new THREE.PMREMGenerator(renderer);thumbScene.environment=pm.fromScene(es,.04).texture;pm.dispose();
- thumbScene.add(new THREE.HemisphereLight(0xe2ebff,0x2a2030,.8));const k=new THREE.DirectionalLight(0xfff1de,2.4);k.position.set(-3,5,4);thumbScene.add(k);const r=new THREE.DirectionalLight(0x55d8ff,1.6);r.position.set(4,2,-4);thumbScene.add(r);
+ if(!LITE){const pm=new THREE.PMREMGenerator(renderer);thumbScene.environment=pm.fromScene(es,.04).texture;pm.dispose();}
+ thumbScene.add(new THREE.HemisphereLight(0xe2ebff,0x2a2030,.8));const k=new THREE.DirectionalLight(0xfff1de,2.4);k.position.set(-3,5,4);thumbScene.add(k);const r=new THREE.DirectionalLight(0x55d8ff,1.6);r.position.set(4,2,-4);thumbScene.add(r);const r2=new THREE.DirectionalLight(0xff4fd8,.8);r2.position.set(0,3,-6);thumbScene.add(r2);if(LITE)thumbScene.add(new THREE.AmbientLight(0xd8c8ff,.9));
  thumbCam=new THREE.PerspectiveCamera(28,1,.05,60)}
 function updateThumb(t){if(!sel||$('ucard').hidden)return;if(!thumbR)initThumb();
  const en=selEnt();const key=sel.ship?'ship':en.type+(en.type==='warden'?en.core+':'+en.hp:en.type==='flak'?en.hp:'');
@@ -847,7 +853,8 @@ function updateThumb(t){if(!sel||$('ucard').hidden)return;if(!thumbR)initThumb()
   const b=new THREE.Box3().setFromObject(obj),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()).length();
   obj.position.sub(c);thumbPivot=new THREE.Group();thumbPivot.add(obj);thumbScene.add(thumbPivot);
   thumbCam.position.set(1,.8,1).normalize().multiplyScalar(sz*1.9);thumbCam.lookAt(0,0,0)}
- thumbPivot.rotation.y=t*.7;const pr=renderer.getPixelRatio(),N=236,vp=N/pr;if(cv.width<N||cv.height<N)return;
+ if(lowPower){if(thumbPivot.userData.done)return;thumbPivot.userData.done=true;thumbPivot.rotation.y=.6}else thumbPivot.rotation.y=t*.7;
+ const pr=renderer.getPixelRatio(),N=236,vp=N/pr;if(cv.width<N||cv.height<N)return;
  renderer.setScissorTest(true);renderer.setViewport(0,0,vp,vp);renderer.setScissor(0,0,vp,vp);renderer.render(thumbScene,thumbCam);
  thumbR.drawImage(cv,0,cv.height-N,N,N,0,0,N,N);renderer.setScissorTest(false);renderer.setViewport(0,0,cw,ch)}
 function scanInfo(){const d=unitData();return{t:d.name,b:`<p>${esc(d.tactic)}</p>`}}
@@ -966,7 +973,8 @@ function tryFly(o){const al=S.tut?tutAllowedMove():null;
  if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the ringed square');return false}
  if(al&&S.plan!==al.a){toast(`Cadet run: set level ${al.a} on the altimeter first`);return false}
  doMove(o);return true}
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('glLost').hidden=false},false);
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!LITE)store.set('astroRush.lite','1');$('glLost').hidden=false},false);
+{let gpu='unknown';try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}$('glGpu').textContent='GPU: '+gpu+(LITE?' · lite graphics on':lowPower?' · phone graphics':'')}
 cv.addEventListener('webglcontextrestored',()=>{$('glLost').hidden=true;ovKey='';thumbKey=''},false);
 $('glReload').onclick=()=>location.reload();
 new ResizeObserver(()=>{const r=stage.getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);renderer.setSize(cw,ch,false);buildSky()}).observe(stage);
@@ -1279,7 +1287,10 @@ function startVoyage(mode,seed,pilots,pilot,results){S=fresh(mode,seed,pilots,pi
  mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick a level, then a square`:'Pick a level, then a square to fly to')}
 function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
-function warmUp(){try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);renderer.compile(scene,camera);
+function warmUp(){try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
+ const gv=ghostG&&ghostG.visible;if(ghostG){ghostG.visible=true;ghostStand.g.visible=true}
+ const sm=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),scanMat);scene.add(sm);const rt=makeReticle();scene.add(rt);
+ renderer.compile(scene,camera);scene.remove(sm,rt);if(ghostG){ghostG.visible=gv;ghostStand.g.visible=gv}
  FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}}
 function start(data){const saved=data&&data.S;
  if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
@@ -1288,7 +1299,7 @@ function start(data){const saved=data&&data.S;
  warmUp();requestAnimationFrame(frame)}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
-window.__astroRush={pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
+window.__astroRush={programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 }
