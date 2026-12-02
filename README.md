@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.9.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.10.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -32,6 +32,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **Four altitudes, one big decision.** Skim the deck to zap turrets and fuel pods, or climb out of reach and leave them shooting at your shadow.
 - **Outrun in real 3D.** Built with three.js: a glowing glass deck floating over a fading neon grid under a starry synthwave sky, chrome pieces in magenta and cyan light, holo tethers that show each piece's altitude, and a faint CRT scanline glow.
 - **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die. The roll pops up on the board right where the shot lands, then HIT or MISS drifts up as it fades. The ship's log keeps every roll and what it needed.
+- **Salvage from the wreckage.** Destroyed Darts, turrets, ion towers and scanner dishes sometimes leave a canister floating over their square: cyan for a shield, orange for fuel, magenta for a short-lived perk such as Overcharge or a Deflector. Scan it to see what's inside, then decide whether it's worth the detour. Running low makes them likelier, and brings supplies instead of perks.
 - **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a square and it plots the flight: fuel cost and hazards like crashes and force fields. Who can shoot you there is yours to work out (the cadet run points it out while you learn).
 - **A scanner for every piece.** Click any turret, Dart, fuel pod or the Warden itself and a sweeping scanner beam lights it up. A unit card docks at the bottom-left with a spinning 3D portrait, its bounty, an HP bar, altitude and range, and a hit table showing the roll it needs to hit you at each altitude. Note lines flag bonuses, effects and, in red, any piece that can hit you this turn. Click the portrait to center the camera on it.
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Click the target or hit Fire.
@@ -66,7 +67,7 @@ Every turn has three steps:
 | **1** Low | Turrets, fuel pods, repair cells, scanner dishes | Turrets (5+), ion towers (5+) |
 | **0** Deck | Nothing, but it's the only altitude where your ray gun reaches the ground | Turrets (4+) |
 
-Fuel costs 1 per move, +1 to climb and +1 for a 3-row burn. Zap fuel pods from the deck to top up, and repair cells to win back a shield. To win, hit the Warden's core while it glows at your altitude. Run out of shields or fuel and the voyage is over.
+Fuel costs 1 per move, +1 to climb and +1 for a 3-row burn. Zap fuel pods from the deck to top up, and repair cells to win back a shield. Wrecks sometimes leave a salvage canister: fly through its square at any altitude within 2 turns to collect it. To win, hit the Warden's core while it glows at your altitude. Run out of shields or fuel and the voyage is over.
 
 The full flight manual is under **Rules** in the game.
 
@@ -125,6 +126,7 @@ index.html          the whole game
 CHANGELOG.md        what changed in each version
 assets/             cover art, banner and screenshots
 tools/cover.html    three.js cover-art generator
+design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/sun/         on-hold concept drafts and work log for an in-game sun
 ```
 

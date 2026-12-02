@@ -2,6 +2,21 @@
 
 All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
 
+## [0.10.0] - 2026-12-02
+
+### Added
+- **Salvage.** A destroyed Dart, ray turret, ion tower or scanner dish sometimes leaves a salvage canister: a 3D capsule bobbing at mid-height over its square, banded cyan (+1 shield), orange (+3 fuel) or magenta (a perk). Fly through its square at any altitude within 2 moves to collect it. The odds rise after each kill without a drop and when you're low on shields or fuel; homing rockets and the Warden never drop. The full model lives in `design/salvage/SALVAGE.md`.
+- **Perks**, 3 turns each, one at a time: Overcharge (ray range 6), Targeting lock (+1 to your rolls), Deflector (absorbs the next enemy hit), Cold burn (3-row burns cost no extra fuel) and Ghost signal (turrets and ion towers need 1 more).
+- Canisters can be scanned: the unit card shows a SALVAGE tag in the canister's colour, what dropped it, the turns left and exactly what's inside.
+- A Perk row in the status card while a perk is active, a matching note on the Skiff's card, a course-plotter line when a flight picks up a canister, and log lines for every drop, pickup, expiry and perk ending.
+- A Salvage section in the rules.
+
+### Changed
+- Cadet run: hovering in place to retry a missed shot no longer costs fuel.
+
+### Fixed
+- The "Cadet run complete" screen showed stray backslashes (`You\'ve earned your wings`).
+
 ## [0.9.0] - 2026-12-02
 
 The first numbered release: a complete, playable game, still open to balance tuning before 1.0.
@@ -33,4 +48,5 @@ The first numbered release: a complete, playable game, still open to balance tun
 - Touch play throughout; on narrow screens the cadet coach card and unit card dock below the board.
 - A lighter graphics profile on phones, shaders compiled up front, and an automatic "lite graphics" fallback if the browser resets the 3D view.
 
+[0.10.0]: https://github.com/gitosaurusrex/astro-rush/releases/tag/v0.10.0
 [0.9.0]: https://github.com/gitosaurusrex/astro-rush/releases/tag/v0.9.0

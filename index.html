@@ -275,6 +275,18 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  .coach .bar{display:none}
  .coach .cb{margin-top:6px}
 }
+/* salvage: kind-coloured tag, contents notes, expiry/turn pips, the status card's perk row */
+.utag.k-perk{background:var(--magenta);color:#2a0626;box-shadow:0 0 12px rgba(255,79,216,.45)}
+.utag.k-shield{background:var(--cyan);color:#03202b;box-shadow:0 0 12px rgba(58,216,255,.45)}
+.utag.k-fuel{background:var(--orange);color:#2a1000;box-shadow:0 0 12px rgba(255,138,61,.45)}
+.unote.mag{color:#ffb8f2;border-color:var(--magenta);background:rgba(255,79,216,.1)}
+.unote.fuel{color:#ffe0b8;border-color:var(--orange);background:rgba(255,138,61,.08)}
+.uexp{display:inline-flex;gap:3px;margin-left:5px;vertical-align:-1px}.uexp i{width:11px;height:9px;background:var(--magenta)}.uexp i.e{background:#3a1a40}
+.uexp.k-shield i{background:var(--cyan)}.uexp.k-fuel i{background:var(--orange)}.uexp.k-shield i.e,.uexp.k-fuel i.e{background:#2a1a40}
+.perk{display:flex;align-items:center;gap:8px;padding:3px 8px;min-height:24px;background:rgba(255,79,216,.1);border:1px solid rgba(255,79,216,.45);box-shadow:0 0 10px rgba(255,79,216,.15)}
+.perk b{font:700 13px "Chakra Petch",sans-serif;color:#ffb8f2;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.perk .uexp{margin-left:0}
+.perk .pl{font:600 12px "Chakra Petch",sans-serif;color:#cfc3ea;margin-left:auto;white-space:nowrap}
 /* custom cursors: one pointer everywhere, set on <html> and inherited */
 button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 .scur{position:absolute;left:0;top:0;width:32px;height:32px;z-index:4;pointer-events:none;display:none}
@@ -320,6 +332,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <div class="turn" data-tip="turn"><span class="lbl">Turn</span><b id="turn">1</b></div>
   <div class="meter" data-tip="hull"><span class="lbl">Shields</span><div id="hull" class="sbar"></div></div>
   <div class="meter" data-tip="fuel"><span class="lbl">Fuel</span><div id="fuel" class="fbar"></div></div>
+  <div class="meter" id="perkRow" data-tip="perk" hidden><span class="lbl">Perk</span><div class="perk"><b id="perkName"></b><span class="uexp" id="perkPips"></span><span class="pl" id="perkLeft"></span></div></div>
  </section>
 
  <section class="card steps" id="steps">
@@ -379,6 +392,13 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <li><b>Scanner dishes:</b> zap a sector's dish and its turrets and ion towers need 1 more to hit.</li>
   <li><b>The Warden</b> takes 3 hits. Each turn its core glows at ALT 0, 1 or 2, and only rays at that altitude count. It launches homing rockets at the core's altitude; they move 3 squares toward you and hit on 3+ if they reach you. Park right in front of it and it lets off a shock pulse (5+).</li>
  </ul>
+ <h3>Salvage</h3>
+ <ul>
+  <li>A destroyed Dart, turret, ion tower or scanner dish sometimes leaves a <b>salvage canister</b> floating over its square. The longer you go without one, the likelier the next.</li>
+  <li>Its band shows what's inside: <b>cyan</b> +1 shield, <b>orange</b> +3 fuel, <b>magenta</b> a perk. Scan it for the details. Running low on shields or fuel makes drops likelier, and they bring supplies instead of perks.</li>
+  <li>Fly through its square at any altitude within 2 turns to collect it. It never blocks your ray or your flight, and nothing can destroy it.</li>
+  <li><b>Perks</b> last 3 turns, one at a time: Overcharge (ray range 6), Targeting lock (+1 to your rolls), Deflector (absorbs the next enemy hit), Cold burn (3-row burns cost no extra fuel) and Ghost signal (turrets and ion towers need 1 more to hit you).</li>
+ </ul>
  <h3>Winning and scoring</h3>
  <p>Run out of shields or fuel and the voyage is over. Points: Dart 100, fuel pod 100, repair cell 100, ray turret 150, ion tower 250, scanner dish 300, homing rocket 50, the Warden 2,000. Switching off the Warden also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
  <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>
@@ -389,7 +409,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.9.0';
+const VERSION='0.10.0';
 const W=9,L=36,MAXROW=31,LV=.45;
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
@@ -403,6 +423,28 @@ const SPEC={
  repair:{hp:1,h:1,pts:100,name:'Repair cell'},
  warden:{hp:3,h:3,pts:2000,name:'The Warden'}};
 const PH={turret:.44,fuel:.4,repair:.38,radar:.2,flak:.88,warden:1.38};
+/* Salvage drops. Every number here mirrors design/salvage/SALVAGE.md: change the doc first, then this. */
+const SALVAGE={
+ base:{fighter:20,turret:20,radar:30,flak:35},   // % per kill (fighter = Dart); anything not listed never drops
+ lowBonus:15,pityStep:10,cap:100,                 // %
+ low:{shields:1,fuel:4},                          // at or below either = low
+ lifetime:2,maxOnBoard:2,                         // moves to collect it, canisters at once
+ supply:{shield:1,fuel:3},
+ perkTurns:3,
+ perks:['overcharge','lock','deflector','coldburn','ghost'],
+ overchargeRange:6,lockBonus:1,ghostPenalty:1};
+const PERKS={
+ overcharge:{n:'Overcharge',d:'ray range 6 rows',long:'Your ray reaches 6 rows instead of 4, needing 3+ for the first 3 rows and 4+ beyond.'},
+ lock:{n:'Targeting lock',d:'+1 to your rolls',long:'+1 to your attack rolls: every shot needs 1 less, and a 1 still misses.'},
+ deflector:{n:'Deflector',d:'absorbs the next hit',long:'The next enemy shot that hits you is absorbed. Crashes and force fields still hurt.'},
+ coldburn:{n:'Cold burn',d:'3-row burns cost no extra fuel',long:'3-row burns cost no extra fuel.'},
+ ghost:{n:'Ghost signal',d:'turrets and ion towers need +1',long:'Turrets and ion towers need 1 more to hit you.'}};
+const SALV_COL={shield:0x3ad8ff,fuel:0xff8a3d,perk:0xff4fd8};
+const SALV_NAME={shield:'Shield',fuel:'Fuel',perk:'Perk'};
+const perkOn=k=>!!(S&&S.perk&&S.perk.k===k);
+const rayRange=()=>perkOn('overcharge')?SALVAGE.overchargeRange:4;
+const pipsHTML=(n,tot)=>Array.from({length:tot},(_,i)=>`<i class="${i<n?'':'e'}"></i>`).join('');
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -446,7 +488,7 @@ function makeTraining(){
 let S=null,STABLE=null,busy=false;
 function fresh(mode,seed,pilots,pilot,results){
  const lay=mode==='train'?makeTraining():makeLayout(seed);
- return{mode,seed,cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull:4,fuel:mode==='train'?9:16},score:0,turn:1,phase:'move',plan:2,radar:{},log:[],kills:{},pilots,pilot,results,won:false,tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
+ return{mode,seed,cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull:4,fuel:mode==='train'?9:16},score:0,turn:1,phase:'move',plan:2,radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
 }
 const mark=()=>{try{STABLE=JSON.stringify(S)}catch(e){}};
 const covers=(e,x,y)=>e.type==='warden'?(x>=e.x&&x<e.x+3&&y>=e.y&&y<e.y+3):(e.x===x&&e.y===y);
@@ -454,7 +496,7 @@ const blocksAlt=(e,a)=>SPEC[e.type].air?e.alt===a:a<SPEC[e.type].h;
 const at=(x,y)=>S.ents.filter(e=>e.alive&&covers(e,x,y));
 const isAir=e=>!!SPEC[e.type].air;
 const warden=()=>S.ents.find(e=>e.type==='warden');
-function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue;const d=Math.max(Math.abs(e.x-x),Math.abs(e.y-y));const r=S.radar[e.zone]?1:0;
+function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue;const d=Math.max(Math.abs(e.x-x),Math.abs(e.y-y));const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')?SALVAGE.ghostPenalty:0);
  if(e.type==='turret'&&d<=2){const n=4+a+r;if(n<=6)out.push({e,need:n})}
  if(e.type==='flak'&&d<=2&&a>=1){const n=(a===1?5:4)+r;if(n<=6)out.push({e,need:n})}}
  return out}
@@ -471,13 +513,14 @@ function options(){const s=S.ship,o=[];const al=S.tut?tutAllowedMove():null;cons
    const path=pathTo(s.x,s.y,tx,ty),ev=scan(path,S.plan);const crash=ev.find(e=>e.k==='crash');
    o.push({x:tx,y:ty,f,path,ev,status:crash?'crash':ev.some(e=>e.k==='zap'||e.k==='ram')?'zap':'ok',th:crash?[]:threats(tx,ty,S.plan)})}}
  return o}
-const costOf=f=>1+(S.plan>S.ship.alt?1:0)+(f===3?1:0);
-function laser(){const s=S.ship;for(let r=1;r<=4;r++){const y=s.y+r;if(y>=L)break;const c=S.cells[y][s.x];
+/* cadet-run retries (hovering in place to fire again) are free */
+const costOf=f=>S.tut&&f===0?0:1+(S.plan>S.ship.alt?1:0)+(f===3&&!perkOn('coldburn')?1:0);
+function laser(){const s=S.ship,R=rayRange();for(let r=1;r<=R;r++){const y=s.y+r;if(y>=L)break;const c=S.cells[y][s.x];
  if(c.w>s.alt)return{k:'wall',r,y};
  const es=at(s.x,y).filter(e=>blocksAlt(e,s.alt));
- if(es.length){const e=es[0];if(e.type==='warden'&&e.core!==s.alt)return{k:'armor',r,y,e};return{k:'ent',r,y,e,need:r<=2?3:4}}
+ if(es.length){const e=es[0];if(e.type==='warden'&&e.core!==s.alt)return{k:'armor',r,y,e};let need=r<=(R>4?3:2)?3:4;if(perkOn('lock'))need=Math.max(2,need-SALVAGE.lockBonus);return{k:'ent',r,y,e,need}}
  if(c.f>>s.alt&1)return{k:'fence',r,y}}
- return{k:'none',r:4,y:Math.min(L-1,s.y+4)}}
+ return{k:'none',r:R,y:Math.min(L-1,s.y+R)}}
 
 /* ================= three.js scene ================= */
 const cv=$('cv'),stage=$('stage');
@@ -691,6 +734,21 @@ function buildWarden(){const g=new THREE.Group();const tiers=[];
  setShadow(g);halo.castShadow=false;orb.castShadow=false;
  const pips=hpPips(3,3*LV+.95);g.add(pips);
  g.userData={tiers,pips,halo};return g}
+/* salvage canister: a white capsule banded in its contents' colour, inside a tilted holo ring.
+   It floats free over its square; a pad on the deck and a faint full-height column mark the square. */
+function buildCanister(kind){const g=new THREE.Group(),col=SALV_COL[kind];
+ const body=new THREE.Group();g.add(body);
+ mesh(G('canBody',()=>new THREE.CapsuleGeometry(.12,.2,8,24)),mat('canW',0xf6f2ff),0,0,0,body);
+ for(const s of[-1,1])mesh(G('canRim',()=>new THREE.TorusGeometry(.122,.013,8,32).rotateX(Math.PI/2)),chrome('canC',0x3a3068),0,s*.075,0,body);
+ const band=new THREE.Mesh(G('canBand',()=>new THREE.CylinderGeometry(.127,.127,.085,32,1,true)),glow('canB'+kind,col,1,false));body.add(band);
+ const halo=new THREE.Mesh(G('canHalo',()=>new THREE.TorusGeometry(.24,.009,6,56).rotateX(Math.PI/2)),glow('canH'+kind,col,.75));halo.rotation.z=.42;body.add(halo);
+ const aura=new THREE.Mesh(G('canAura',()=>new THREE.SphereGeometry(.3,20,14)),glow('canA'+kind,col,.16));g.add(aura);
+ setShadow(g);band.castShadow=false;halo.castShadow=false;aura.castShadow=false;g.userData={body,band,halo,aura};return g}
+function buildSalvMarker(col){const g=new THREE.Group();
+ const pad=new THREE.Mesh(G('spad',()=>new THREE.RingGeometry(.2,.26,40).rotateX(-Math.PI/2)),glow('spr'+col,col,.8));pad.position.y=.02;
+ const dot=new THREE.Mesh(G('spadd',()=>new THREE.CircleGeometry(.2,40).rotateX(-Math.PI/2)),glow('spd'+col,col,.16));dot.position.y=.019;
+ const column=new THREE.Mesh(G('scol',()=>new THREE.CylinderGeometry(.2,.2,4*LV,24,1,true).translate(0,2*LV,0)),glow('scl'+col,col,.06));
+ g.add(pad,dot,column);return g}
 function makeStand(col){const g=new THREE.Group();
  const rod=new THREE.Group();
  rod.add(new THREE.Mesh(G('tcore',()=>new THREE.CylinderGeometry(.011,.011,1,8).translate(0,.5,0)),glow('tc'+col,col,.9)));
@@ -707,9 +765,9 @@ function placeStand(st,x,y,zl){const top=zl*LV-.02,bot=surfaceAt(x,y);st.g.posit
 
 /* ---- dynamic objects ---- */
 const dynG=new THREE.Group();scene.add(dynG);
-const EM=new Map();
+const EM=new Map(),CM=new Map();
 let shipG=null,shipStand=null,ghostG=null,ghostStand=null;
-function initDynamic(){dynG.clear();EM.clear();
+function initDynamic(){dynG.clear();EM.clear();CM.clear();
  shipG=buildShip();shipStand=makeStand(0xff4fd8);dynG.add(shipG,shipStand.g);
  ghostG=buildShip();{const holo=new THREE.MeshBasicMaterial({color:0xffc6ec,transparent:true,opacity:.42,depthWrite:false,toneMapped:false});ghostG.traverse(o=>{if(o.isMesh){o.material=holo;o.castShadow=false}})}
  ghostStand=makeStand(0xff4fd8);ghostStand.g.traverse(o=>{if(o.isMesh)o.castShadow=false});dynG.add(ghostG,ghostStand.g);ghostG.visible=ghostStand.g.visible=false}
@@ -733,7 +791,15 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
  for(const f of shipG.userData.eng)f.scale.z=.8+Math.random()*.5;
  const go=S.phase==='move'?ghostOpt():null;ghostG.visible=ghostStand.g.visible=!!go;
  if(go){ghostG.position.copy(wp(go.x+.5,go.y+.5,S.plan+.25));placeStand(ghostStand,go.x+.5,go.y+.5,S.plan+.25)}
- fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6}
+ fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6;
+ /* salvage canisters bob around mid-height (between ALT 1 and 2), turning slowly; the band flickers on the last turn */
+ for(const[id,rec]of CM)if(!S.salv.some(c=>c.id===id)){dynG.remove(rec.g,rec.mk);CM.delete(id)}
+ for(const c of S.salv){let rec=CM.get(c.id);
+  if(!rec){const g=buildCanister(c.kind);g.traverse(o=>o.userData.salv=c.id);const mk=buildSalvMarker(SALV_COL[c.kind]);mk.position.set(c.x+.5,0,-(c.y+.5));dynG.add(g,mk);rec={g,mk,t0:now};CM.set(c.id,rec)}
+  const u=rec.g.userData,k=Math.min(1,(now-rec.t0)/500),sc=1-Math.pow(1-k,3);
+  const a=1.5+.3*Math.sin(t*1.6+c.id*1.3);rec.g.position.set(c.x+.5,(a+.3)*LV,-(c.y+.5));rec.g.scale.setScalar(1.22*sc);u.aura.scale.setScalar(1+.12*Math.sin(t*3.2+c.id));
+  u.body.rotation.y=t*.9+c.id;u.body.rotation.z=.18*Math.sin(t*1.1+c.id);
+  u.band.visible=c.left>1||((now/120|0)%3)!==0}}
 
 /* ---- overlays ---- */
 const ovG=new THREE.Group();scene.add(ovG);let ovKey='',ovPulse=[];
@@ -759,7 +825,7 @@ function makeReticle(){const g=new THREE.Group();
 let hoverOpts=[];
 function clearOv(){ovG.traverse(o=>{if(o.isMesh&&o.material&&![...OM.values()].includes(o.material)&&o.geometry===tileGeo)o.material.dispose()});ovG.clear()}
 function updateOverlays(t){
- const key=[S.phase,S.plan,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.tut?S.tut.i:''].join('|');
+ const key=[S.phase,S.plan,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:''].join('|');
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
@@ -770,11 +836,11 @@ function updateOverlays(t){
    for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]];for(let k=.25;k<1.01;k+=.25){const d=new THREE.Mesh(dotGeo,om(0xffffff,.9));d.position.set(a[0]+(b[0]-a[0])*k,.02,-(a[1]+(b[1]-a[1])*k));ovG.add(d)}}
    for(const ev of g.ev){const m=new THREE.Mesh(markGeo,om(ev.k==='crash'?0xff4d5a:0xf4c534,1));m.position.copy(wp(ev.x+.5,ev.y+.5,S.plan+.5));m.scale.set(1.3,1.3,1.3);ovG.add(m);ovPulse.push({m,k:'spin'})}}
   if(S.phase==='fire'&&!busy){const s=S.ship,lz=laser();
-   for(let r=1;r<=4;r++){const y=s.y+r;if(y>=L)break;tile(s.x,y,RAY,.4,.014,frameGeo)}
-   const endY=lz.k==='none'?Math.min(L,s.y+5):lz.y+(lz.k==='ent'||lz.k==='armor'?.5:.1);
+   for(let r=1;r<=rayRange();r++){const y=s.y+r;if(y>=L)break;tile(s.x,y,RAY,.4,.014,frameGeo)}
+   const endY=lz.k==='none'?Math.min(L,s.y+rayRange()+1):lz.y+(lz.k==='ent'||lz.k==='armor'?.5:.1);
    ovG.add(beamMesh(wp(s.x+.5,s.y+.95,s.alt+.27),wp(s.x+.5,endY,s.alt+.27),.012,om(lz.k==='ent'?RAY:0xffffff,lz.k==='ent'?.75:.35)));
    if(lz.k==='ent'){const r=makeReticle();const ty=lz.e.type==='warden'?lz.e.y+.05:lz.y+.5;r.position.copy(wp(s.x+.5,ty,s.alt+.45));r.userData.base=lz.e.type==='warden'?.5:.36;ovG.add(r);ovPulse.push({m:r,k:'reticle'})}}
-  const se=selEnt();if(se||(sel&&sel.ship)){const sx=se?(se.type==='warden'?se.x+1.5:se.x+.5):S.ship.x+.5,sy=se?(se.type==='warden'?se.y+1.5:se.y+.5):S.ship.y+.5;
+  const se=selEnt(),ss=selSalv();if(se||ss||(sel&&sel.ship)){const sx=se?(se.type==='warden'?se.x+1.5:se.x+.5):ss?ss.x+.5:S.ship.x+.5,sy=se?(se.type==='warden'?se.y+1.5:se.y+.5):ss?ss.y+.5:S.ship.y+.5;
    const r=new THREE.Mesh(G('selring',()=>new THREE.RingGeometry(.4,.47,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(sx,.025,-sy);if(se&&se.type==='warden')r.scale.setScalar(3.4);ovG.add(r);ovPulse.push({m:r,k:'sel'})}
   {const gg=se&&(se.type==='turret'||se.type==='flak')?se:null;
    if(gg)for(let y=gg.y-2;y<=gg.y+2;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(x<0||y<0||x>=W||y>=L)continue;tile(x,y,0xff4d5a,.18,.01)}}
@@ -830,16 +896,17 @@ void main(){
  gl_FragColor=vec4(c*(band*1.6+trail+fr*0.45+0.06)*lines,1.0);
 }`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
 let scanFx=[];const selBox=new THREE.Box3(),selV=new THREE.Vector3();
-const selEnt=()=>sel&&!sel.ship?S.ents.find(q=>q.id===sel.id&&q.alive)||null:null;
-const selGroup=()=>sel?(sel.ship?shipG:(EM.get(sel.id)||{}).g):null;
+const selEnt=()=>sel&&!sel.ship&&sel.salv==null?S.ents.find(q=>q.id===sel.id&&q.alive)||null:null;
+const selSalv=()=>sel&&sel.salv!=null?S.salv.find(c=>c.id===sel.salv)||null:null;
+const selGroup=()=>sel?(sel.ship?shipG:sel.salv!=null?(CM.get(sel.salv)||{}).g:(EM.get(sel.id)||{}).g):null;
 function clearScanFx(){for(const m of scanFx)if(m.parent)m.parent.remove(m);scanFx=[]}
 function buildScanFx(){clearScanFx();const g=selGroup();if(!g)return;const list=[];
  g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.transparent&&o.material.toneMapped!==false)list.push(o)});
  for(const o of list){const m=new THREE.Mesh(o.geometry,scanMat);m.renderOrder=5;o.add(m);scanFx.push(m)}}
 function setSel(x){sel=x;if(typeof updateCursor==='function')updateCursor();buildScanFx();thumbKey='';ovKey='';if(S&&S.tut){refresh();return}renderGuide()}
-const sameSel=x=>!!(sel&&x&&(sel.ship?x.ship:sel.id===x.id));
+const sameSel=x=>!!(sel&&x&&(sel.ship?x.ship:sel.salv!=null?x.salv===sel.salv:!x.ship&&x.salv==null&&sel.id===x.id));
 function updateScan(t){if(!sel)return;
- if(!sel.ship&&!selEnt()){setSel(null);return}
+ if(!sel.ship&&!selEnt()&&!selSalv()){setSel(null);return}
  const g=selGroup();if(!g)return;if(!scanFx.length||scanFx[0].parent&&!g.getObjectById(scanFx[0].parent.id))buildScanFx();
  selBox.setFromObject(g);selBox.getCenter(scanMat.uniforms.uCenter.value);scanMat.uniforms.uSize.value=Math.max(.25,selBox.getSize(selV).length()*.5);scanMat.uniforms.uTime.value=t}
 /* thumbnail: the scanned piece on its own little turntable */
@@ -855,9 +922,9 @@ function initThumb(){thumbR=$('thumbCv').getContext('2d');
  thumbScene.add(new THREE.HemisphereLight(0xe2ebff,0x2a2030,.8));const k=new THREE.DirectionalLight(0xfff1de,2.4);k.position.set(-3,5,4);thumbScene.add(k);const r=new THREE.DirectionalLight(0x55d8ff,1.6);r.position.set(4,2,-4);thumbScene.add(r);const r2=new THREE.DirectionalLight(0xff4fd8,.8);r2.position.set(0,3,-6);thumbScene.add(r2);if(LITE)thumbScene.add(new THREE.AmbientLight(0xd8c8ff,.9));
  thumbCam=new THREE.PerspectiveCamera(28,1,.05,60)}
 function updateThumb(t){if(!sel||$('ucard').hidden)return;if(!thumbR)initThumb();
- const en=selEnt();const key=sel.ship?'ship':en.type+(en.type==='warden'?en.core+':'+en.hp:en.type==='flak'?en.hp:'');
+ const en=selEnt(),sv=selSalv();if(!sel.ship&&!en&&!sv)return;const key=sel.ship?'ship':sv?'salv'+sv.kind:en.type+(en.type==='warden'?en.core+':'+en.hp:en.type==='flak'?en.hp:'');
  if(key!==thumbKey){thumbKey=key;if(thumbPivot)thumbScene.remove(thumbPivot);
-  const obj=sel.ship?buildShip():{fighter:buildDart,missile:buildMissile,turret:buildTurret,flak:buildFlak,fuel:buildFuel,repair:buildRepair,radar:buildRadar,warden:buildWarden}[en.type]();
+  const obj=sel.ship?buildShip():sv?buildCanister(sv.kind):{fighter:buildDart,missile:buildMissile,turret:buildTurret,flak:buildFlak,fuel:buildFuel,repair:buildRepair,radar:buildRadar,warden:buildWarden}[en.type]();
   const u=obj.userData;if(u.tiers)u.tiers.forEach((m,i)=>m.emissiveIntensity=i===en.core?.6:0);
   if(u.pips)u.pips.children.forEach((p,i)=>p.visible=i<en.hp);
   const b=new THREE.Box3().setFromObject(obj),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()).length();
@@ -881,7 +948,7 @@ const TACTICS={
  warden:'Watch the glowing tier: line up at the core\'s altitude and fire. Don\'t park right in front of it.'};
 function rangeOf(e){return{turret:'2 squares',flak:'2 squares',fighter:e.script?null:'3 ahead',missile:'3 / turn',warden:'Rockets'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots) */
-function hitRow(e){const r=S.radar[e.zone]?1:0,cap=n=>n&&n<=6?n+'+':null;
+function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='turret'||e.type==='flak')?SALVAGE.ghostPenalty:0),cap=n=>n&&n<=6?n+'+':null;
  if(e.type==='turret')return[3,2,1,0].map(a=>cap(4+a+r));
  if(e.type==='flak')return[3,2,1,0].map(a=>a>=1?cap((a===1?5:4)+r):null);
  if(e.type==='fighter')return e.script?null:[3,2,1,0].map(a=>Math.abs(a-e.alt)<=2?'4+':null);
@@ -900,8 +967,16 @@ function isThreat(e){const s=S.ship;
  return false}
 function unitData(){const s=S.ship;
  if(sel.ship){const notes=[];if(s.hull<2)notes.push(['amber','Warning: shields low']);if(s.fuel<5)notes.push(['amber','Warning: fuel low']);
-  return{name:'Your Skiff',sub:'Your ship',coord:cn(s.x,s.y),tag:'',hp:null,meta:[['RANGE','4 rows','u-range']],row:null,notes,
-   tactic:`Your ray fires straight down column ${COLS[s.x]} for 4 rows, at your own altitude only.`}}
+  if(S.perk){const P=PERKS[S.perk.k];notes.push(['mag',`Perk: ${P.n} · ${P.d} · ${plural(S.perk.left,'turn')}`])}
+  return{name:'Your Skiff',sub:'Your ship',coord:cn(s.x,s.y),tag:'',hp:null,meta:[['RANGE',rayRange()+' rows','u-range']],row:null,notes,
+   tactic:`Your ray fires straight down column ${COLS[s.x]} for ${rayRange()} rows, at your own altitude only.`}}
+ const sv=selSalv();
+ if(sv){const src=SPEC[sv.src].name.toLowerCase(),P=sv.perk?PERKS[sv.perk]:null;
+  const has=sv.kind==='shield'?`+${SALVAGE.supply.shield} shield`:sv.kind==='fuel'?`+${SALVAGE.supply.fuel} fuel`:`${P.n} · ${P.d} for ${SALVAGE.perkTurns} turns`;
+  return{name:'Salvage canister',sub:`${SALV_NAME[sv.kind]} · dropped by ${/^[aeiou]/.test(src)?'an':'a'} ${src}`,coord:cn(sv.x,sv.y),tag:'SALVAGE',tagCls:'k-'+sv.kind,hp:null,
+   meta:[['ALT','any','u-salt'],['EXPIRES',`${plural(sv.left,'turn')}<span class="uexp k-${sv.kind}">${pipsHTML(sv.left,SALVAGE.lifetime)}</span>`,'u-exp',true]],row:null,
+   notes:[[{shield:'cyan',fuel:'fuel',perk:'mag'}[sv.kind],'Contains: '+has]],
+   tactic:'Fly through its square at any altitude before it expires to collect it. It never blocks your ray or your flight, and nothing can destroy it.'}}
  const e=selEnt(),sp=SPEC[e.type];
  const sub={turret:'Ground gun · '+ZONE(e.zone),flak:'Ground gun · '+ZONE(e.zone),radar:'Spotter · '+ZONE(e.zone),fuel:'Supply',repair:'Supply',fighter:e.script?'Robot fighter · practice':'Robot fighter',missile:'Warden weapon',warden:'Fortress core'}[e.type];
  const alt=e.type==='warden'?'0–2':e.type==='flak'?'0–1':sp.air?String(e.alt):'0';
@@ -914,17 +989,17 @@ function unitData(){const s=S.ship;
  if(e.type==='radar')notes.push(['cyan',`Effect: sharpens ${e.zone==='T'?'the cadet course\'s':ZONE(e.zone)+'\'s'} guns`]);
  if(e.type==='warden')notes.push(['cyan',`Core: glowing at ALT ${e.core}`]);
  return{name:sp.name,sub,coord:e.type==='warden'?cn(e.x,e.y)+'–'+cn(e.x+2,e.y+2):cn(e.x,e.y),tag,hp:[e.hp,sp.hp],meta,row:hitRow(e),notes,tactic:TACTICS[e.type]}}
-function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt())){card.hidden=true;return}
+function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt()||selSalv())){card.hidden=true;return}
  const d=unitData();card.hidden=false;
- $('uName').textContent=d.name;$('uSub').textContent=d.sub;$('uCoord').textContent=d.coord;$('uTag').innerHTML=d.tag;
+ $('uName').textContent=d.name;$('uSub').textContent=d.sub;$('uCoord').textContent=d.coord;$('uTag').innerHTML=d.tag;$('uTag').className='utag'+(d.tagCls?' '+d.tagCls:'');
  $('uHp').innerHTML=d.hp?Array.from({length:d.hp[1]},(_,i)=>`<i class="${i<d.hp[0]?'':'e'}"></i>`).join(''):'';
- $('uMeta').innerHTML=d.meta.map(([k,v,t])=>`<span data-tip="${t}">${k} <b>${esc(v)}</b></span>`).join('');
+ $('uMeta').innerHTML=d.meta.map(([k,v,t,h])=>`<span data-tip="${t}">${k} <b>${h?v:esc(v)}</b></span>`).join('');
  $('uHit').innerHTML=d.row?`<span></span>${[3,2,1,0].map(a=>`<span class="h">ALT ${a}</span>`).join('')}<span class="rl">HITS YOU ON</span>${d.row.map(v=>`<span class="cl ${v?'':'s'}">${v||'SAFE'}</span>`).join('')}`:'';
  $('uNotes').innerHTML=d.notes.map(([c,t])=>`<div class="unote ${c}">${esc(t)}</div>`).join('')}
 $('ucard').addEventListener('click',e=>{if(performance.now()-lastBoardTap<400){e.stopPropagation();e.preventDefault()}},true);
 $('uClose').onclick=()=>setSel(null);
 $('uport').onclick=()=>{if(!sel)return;const sp=RP.get('ship');let x,y;
- if(sel.ship){x=sp.x;y=sp.y}else{const e=selEnt();if(!e)return;const p=RP.get(e.id);x=e.type==='warden'?e.x+1.5:p?p.x:e.x+.5;y=e.type==='warden'?e.y+1.5:p?p.y:e.y+.5}
+ if(sel.ship){x=sp.x;y=sp.y}else if(selSalv()){const c=selSalv();x=c.x+.5;y=c.y+.5}else{const e=selEnt();if(!e)return;const p=RP.get(e.id);x=e.type==='warden'?e.x+1.5:p?p.x:e.x+.5;y=e.type==='warden'?e.y+1.5:p?p.y:e.y+.5}
  pan.set(x-(sp.x+.2),0,(sp.y+3.6)-y)};
 
 /* ---- camera ---- */
@@ -949,7 +1024,7 @@ let hover=null,tapSel=null,drag=null;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera)}
 function cellAt(e){setRay(e);if(!ray.ray.intersectPlane(gplane,hitP))return null;const x=Math.floor(hitP.x),y=Math.floor(-hitP.z);return x>=0&&x<W&&y>=0&&y<L?{x,y}:null}
-function pick(e){setRay(e);const objs=[...EM.values()].map(r=>r.g);if(shipG)objs.push(shipG);const hits=ray.intersectObjects(objs,true);for(const h of hits){let o=h.object;while(o&&o!==shipG&&o.userData.ent===undefined)o=o.parent;if(!o)continue;if(o===shipG)return{ship:true};const en=S.ents.find(q=>q.id===o.userData.ent);if(en&&en.alive)return{id:en.id}}return null}
+function pick(e){setRay(e);const objs=[...EM.values()].map(r=>r.g);for(const r of CM.values())objs.push(r.g);if(shipG)objs.push(shipG);const hits=ray.intersectObjects(objs,true);for(const h of hits){let o=h.object;while(o&&o!==shipG&&o.userData.ent===undefined&&o.userData.salv===undefined)o=o.parent;if(!o)continue;if(o===shipG)return{ship:true};if(o.userData.salv!==undefined){if(S.salv.some(c=>c.id===o.userData.salv))return{salv:o.userData.salv};continue}const en=S.ents.find(q=>q.id===o.userData.ent);if(en&&en.alive)return{id:en.id}}return null}
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{
  if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>8){drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
@@ -973,7 +1048,8 @@ function clickAction(ev){if(!S)return'none';const cell=cellAt(ev),pk=pick(ev);
  if(pk){const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y&&hoverOpts.some(q=>q.x===al.x&&q.y===al.y))return'fly'}
   if(en&&S.phase==='fire'&&!busy){const lz=laser();if(lz.k==='ent'&&lz.e.id===en.id)return'fire'}
-  if(en&&sameSel(pk)&&S.phase==='move'&&!busy&&hoverOpts.some(q=>q.x===en.x&&q.y===en.y))return'fly';
+  const tg=en||(pk.salv!=null?S.salv.find(c=>c.id===pk.salv):null);
+  if(tg&&sameSel(pk)&&S.phase==='move'&&!busy&&hoverOpts.some(q=>q.x===tg.x&&q.y===tg.y))return'fly';
   return sameSel(pk)?'unscan':'scan'}
  if(!cell)return'none';
  if(S.phase==='move'&&!busy){if(hoverOpts.some(q=>q.x===cell.x&&q.y===cell.y))return'fly';return pieceAt(cell)?'scan':'none'}
@@ -992,7 +1068,8 @@ cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;
   const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y){const o=hoverOpts.find(q=>q.x===al.x&&q.y===al.y);if(o){tryFly(o);return}}}
   if(en&&S.phase==='fire'&&!busy){const lz=laser();if(lz.k==='ent'&&lz.e.id===en.id){if(!sameSel(pk))setSel(pk);doFire();return}}
-  if(en&&sameSel(pk)&&S.phase==='move'&&!busy){const o=hoverOpts.find(q=>q.x===en.x&&q.y===en.y);if(o){tryFly(o);return}}
+  const tg=en||(pk.salv!=null?S.salv.find(c=>c.id===pk.salv):null);
+  if(tg&&sameSel(pk)&&S.phase==='move'&&!busy){const o=hoverOpts.find(q=>q.x===tg.x&&q.y===tg.y);if(o){tryFly(o);return}}
   setSel(sameSel(pk)?null:pk);tapSel=null;return}
  if(!cell){setSel(null);return}
  if(S.phase==='move'&&!busy){const o=hoverOpts.find(q=>q.x===cell.x&&q.y===cell.y);
@@ -1001,7 +1078,7 @@ cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;
   else{if(tapSel&&tapSel.x===cell.x&&tapSel.y===cell.y){tapSel=null;tryFly(o)}else{tapSel=cell;hover=cell;renderGuide()}}}
  else{if(S.phase==='fire'){const lz=laser();if(lz.k==='ent'&&cell.x===S.ship.x&&cell.y===lz.y){doFire();return}}setSel(pieceAt(cell))}});
 /* clicking a square scans whatever stands on it (your Skiff first), so the ring under a piece works too */
-function pieceAt(c){if(S.ship.x===c.x&&S.ship.y===c.y)return{ship:true};const e=at(c.x,c.y)[0];return e?{id:e.id}:null}
+function pieceAt(c){if(S.ship.x===c.x&&S.ship.y===c.y)return{ship:true};const e=at(c.x,c.y)[0];if(e)return{id:e.id};const sv=S.salv.find(q=>q.x===c.x&&q.y===c.y);return sv?{salv:sv.id}:null}
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;renderGuide()}});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomMul=Math.max(.55,Math.min(2.6,zoomMul*Math.exp(-e.deltaY*.0012)))},{passive:false});
 $('zIn').onclick=()=>zoomMul=Math.min(2.6,zoomMul*1.2);
@@ -1062,6 +1139,7 @@ function refresh(){if(!S)return;const s=S.ship;
  $('voyageLbl').innerHTML=S.mode==='train'?'<b>Level 0</b> · Cadet run':S.pilots>1?`<b>Level 1</b> · Shared console, pilot ${S.pilot+1} of 2`:'<b>Level 1</b> · Solo voyage';
  $('hull').innerHTML=Array.from({length:4},(_,i)=>`<i class="${i<s.hull?'on':''}"></i>`).join('');
  const fb=$('fuel');fb.classList.toggle('low',s.fuel<=4);fb.innerHTML=[0,1,2,3].map(g=>`<span>${Array.from({length:5},(_,k)=>`<i class="${g*5+k<s.fuel?'on':''}"></i>`).join('')}</span>`).join('');
+ $('perkRow').hidden=!S.perk;if(S.perk){const P=PERKS[S.perk.k];$('perkName').textContent=P.n;$('perkPips').innerHTML=pipsHTML(S.perk.left,SALVAGE.perkTurns);$('perkLeft').textContent=plural(S.perk.left,'turn')+' left'}
  const ph=S.phase==='anim'?'enemy':S.phase;const order=['move','fire','enemy'];
  document.querySelectorAll('.step').forEach(el=>{const i=order.indexOf(el.dataset.s),j=order.indexOf(ph);el.classList.toggle('on',i===j);el.classList.toggle('done',j>i)});
  const cur=s.alt,pl=S.phase==='move'?S.plan:s.alt,mv=S.phase==='move'&&!busy;
@@ -1111,10 +1189,13 @@ function tipFor(k){const s=S.ship;
  case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that square at your planned altitude. Click a turret or ion tower on the board to scan it and see its reach.'};
  case'u-port':return{t:'Center on it',b:'Click the portrait to swing the camera onto this piece. Press C to come back to your Skiff.'};
  case'u-coord':return{t:'Coordinate',b:'Column letter and row number, as printed along the board\'s edges.'};
- case'u-tag':return{t:'Bounty',b:'What destroying it is worth. Supplies show what they give you instead.'};
+ case'u-tag':return selSalv()?{t:'Salvage',b:'Its colour shows what\'s inside: cyan a shield, orange fuel, magenta a perk. The note below says exactly what.'}:{t:'Bounty',b:'What destroying it is worth. Supplies show what they give you instead.'};
+ case'u-salt':return{t:'Altitude',b:'Salvage floats free of the deck: fly through its square at any altitude to collect it.'};
+ case'u-exp':return{t:'Expires',b:'Moves left to collect it. Its band flickers on its last turn.'};
+ case'perk':{if(!S.perk)return null;const P=PERKS[S.perk.k];return{t:'Perk · '+P.n,b:`${P.long} ${plural(S.perk.left,'turn')} left, counting this one. One perk at a time: collecting another replaces it.`}}
  case'u-hp':return{t:'HP',b:'Hit points: how many ray hits it takes to destroy. Empty segments are hits already landed.'};
  case'u-alt':return{t:'Altitude',b:'The altitudes this piece occupies. You fly over a ground piece at any altitude above its top.'};
- case'u-range':return{t:'Range',b:sel&&sel.ship?`Your ray covers 4 rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
+ case'u-range':return{t:'Range',b:sel&&sel.ship?`Your ray covers ${rayRange()} rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
  case'u-hit':return{t:'Hits you on',b:'The roll this piece needs to hit you at each altitude. SAFE means it can\'t reach that altitude. Where you are now is for you to judge.'};
  case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
@@ -1136,21 +1217,23 @@ function defaultGuide(){const s=S.ship;
    const z=g.ev.filter(e=>e.k==='zap').length;if(z)items.push(`<span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`);
    const rm=g.ev.find(e=>e.k==='ram');if(rm)items.push(`<span class="warn">Rams a ${esc(rm.what)}: −1 shield, and it's destroyed.</span>`);
    if(!cr&&!z&&!rm)items.push('<span class="ok">Clear flight path.</span>');
+   {const upto=cr?g.path.findIndex(([x,y])=>x===cr.x&&y===cr.y):g.path.length;
+    for(const c of S.salv)if(g.path.slice(0,upto).some(([x,y])=>x===c.x&&y===c.y))items.push(`<span class="ok">Picks up the salvage canister at ${cn(c.x,c.y)}.</span>`)}
    if(S.mode==='train')items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that square at this altitude.');
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at ALT ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
   return{k:'Your move',t:`At ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}.</li><li>${touchy?'Tap a lit square to preview, tap again to fly.':'Hover a lit square to preview, click to fly.'}</li></ol><p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
   const b=lz.k==='ent'?`In your column at ${cn(s.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target under the reticle.`:
    lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
-   lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at ALT ${lz.e.core}, you're at ${s.alt}.`:`Nothing at ALT ${s.alt} in column ${COLS[s.x]} for 4 rows. End the turn.`;
+   lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at ALT ${lz.e.core}, you're at ${s.alt}.`:`Nothing at ALT ${s.alt} in column ${COLS[s.x]} for ${rayRange()} rows. End the turn.`;
   return{k:'Fire phase',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:'Start a new game from the header, or fly the same fortress again.'};
  return{k:'Bastion responds',t:'Fortress turn',b:'Each enemy shot rolls one die; the roll pops up where it lands.'}}
 function renderGuide(){if(!S)return;let g=null,k='Navicomputer',scan=false;
  if(tipKey)g=tipFor(tipKey);
- const se=selEnt(),onSel=hover&&se&&covers(se,hover.x,hover.y);
+ const se=selEnt(),ss=selSalv(),onSel=hover&&(se&&covers(se,hover.x,hover.y)||ss&&ss.x===hover.x&&ss.y===hover.y);
  const prev=S.phase==='move'&&ghostOpt()&&!onSel;
- if(!g&&!prev&&sel&&(sel.ship||se)){g=scanInfo();k='Tactics';scan=true}
+ if(!g&&!prev&&sel&&(sel.ship||se||ss)){g=scanInfo();k='Tactics';scan=true}
  if(!g){const d=defaultGuide();g=d;k=d.k}
 
  renderUnitCard();$('gk').textContent=k;$('gt').textContent=g.t;$('gb').innerHTML=g.b.startsWith('<')?g.b:`<p>${g.b}</p>`;
@@ -1164,14 +1247,14 @@ const TUT=[
  {kind:'end',hl:'#hold',t:'The fire step',b:'After every move you get one shot. Nothing is lined up, so press End turn and let the Bastion respond.'},
  {kind:'scan',target:'dart',enter:'dart',t:'Bogey ahead',b:'A Dart just dropped in at ALT 3. Click it to scan it. Darts hunt by matching your altitude, and fire when they\'re at your altitude and close ahead.'},
  {kind:'move',at:[5,3,3],t:'Climb and line up',b:'Your ray gun fires straight down your own column, only at your own altitude, up to 4 rows. Click ALT 3 on the altimeter to climb (climbing costs 1 extra fuel), then fly to the ringed square in the Dart\'s column.'},
- {kind:'fire',target:'dart',hl:'#fire',t:'Fire!',b:'Locked on at range 2: you need 3 or more on one die. Press Fire ray, or click the Dart.',retry:'Missed! Practice Darts hold still, so hover in place: click your own ringed square (or your Skiff), then fire again. Hovering still costs 1 fuel.'},
+ {kind:'fire',target:'dart',hl:'#fire',t:'Fire!',b:'Locked on at range 2: you need 3 or more on one die. Press Fire ray, or click the Dart.',retry:'Missed! Practice Darts hold still, so hover in place: click your own ringed square (or your Skiff), then fire again. On the cadet run, hovering to retry is free.'},
  {kind:'move',at:[5,6,2],t:'Burn for the wall',b:'Dive to ALT 2 (diving is free), then make a 3-row burn to the ringed square. Burns cover ground fast but cost 1 extra fuel. Watch the fuel gauge.'},
  {kind:'move',at:[4,8,1],t:'Thread the gate',b:()=>`Fuel is down to ${S.ship.fuel} and the gauge has turned orange. Ahead, force fields seal the gate at ALT 2 and 3. Dive to ALT 1, then fly into the gate. Red squares would be a crash.`},
  {kind:'move',at:[4,10,1],t:'Into the red',b:'See the small red ring inside the cyan one? It means a turret can reach that square. This course is sending you in anyway, so you know what an ambush feels like.'},
  {kind:'ambush',hl:'#hold',t:'Something\'s out there',b:'Your scanners are twitching. Press End turn and brace yourself.'},
  {kind:'info',mark:'ship',t:'Shields hit',b:'That hurt. You parked on a red ring, and a Dart dropped in at your altitude. To dodge next time: stay off red rings, and change altitude when a Dart matches yours. Homing rockets near the Warden hunt the same way. Shields never recharge on their own, but repair cells restore them. First, though, your fuel.'},
  {kind:'move',at:[6,12,0],t:'Running on fumes',b:()=>`This move leaves you ${Math.max(1,S.ship.fuel-1)} fuel. Dive to ALT 0, the deck: the only altitude where your ray gun reaches ground pieces. Fly to the ringed square, lined up on the fuel pod.`},
- {kind:'fire',target:'pod',hl:'#fire',t:'Refuel',b:'Zap the fuel pod for +4 fuel. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on your ringed square and fire again. If your tank runs dry, the course lends you emergency fuel; a real voyage would end.'},
+ {kind:'fire',target:'pod',hl:'#fire',t:'Refuel',b:'Zap the fuel pod for +4 fuel. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on your ringed square and fire again. Retries are free on the cadet run; in a real voyage every hover costs fuel.'},
  {kind:'move',at:[7,13,0],t:'Patch the shields',b:'Tanks topped up. Now the repair cell: zapping one restores 1 shield. Fly to the ringed square, lined up on it.'},
  {kind:'fire',target:'repair',hl:'#fire',t:'Repair',b:'Zap the repair cell to win back the shield the ambush cost you. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on your ringed square and fire again.'},
  {kind:'scan',target:'turret2',t:'Size up the turret',b:'Last lesson: a ray turret. Click it to scan it. The red zone around it is its reach: 2 squares in every direction. Ion towers work the same way, but they reach the high altitudes instead of the deck.'},
@@ -1225,7 +1308,7 @@ $('coach').addEventListener('click',e=>{
   sel=null;clearScanFx();tweens.length=0;syncRP();ovKey='';tutSnap=keep;S.tut.entered=S.tut.i;mark();refresh();toast('Step restarted')}
  if(e.target.closest('[data-tskip]'))newGame(1)});
 function finishTraining(){S.phase='over';mark();
- openModal(`<h2>Cadet run complete</h2><p>You lined up a shot, burned fuel and won it back, threaded a force field gate, survived an ambush, patched your shields and outranged a turret. You\\'ve earned your wings. In Level 1 the same lessons carry over, but there are no red rings: scan the guns and read their range yourself.</p><ul><li><b>Darts hunt in packs</b>, and homing rockets near the Warden hunt the same way: change altitude to slip them.</li><li><b>Ion towers</b> are turrets for the high altitudes: they can\\'t touch the deck.</li><li><b>Scanner dishes</b> sharpen nearby guns\\' aim until you zap them.</li><li><b>The Warden\\'s core</b> changes altitude every turn: line up at its altitude, just like the Dart.</li><li><b>Fuel pods and repair cells</b> are scattered through every sector.</li></ul><div class="btns"><button class="primary" data-solo>Fly Level 1</button><button data-train>Fly it again</button></div>`)}
+ openModal(`<h2>Cadet run complete</h2><p>You lined up a shot, burned fuel and won it back, threaded a force field gate, survived an ambush, patched your shields and outranged a turret. You've earned your wings. In Level 1 the same lessons carry over, but there are no red rings: scan the guns and read their range yourself.</p><ul><li><b>Darts hunt in packs</b>, and homing rockets near the Warden hunt the same way: change altitude to slip them.</li><li><b>Ion towers</b> are turrets for the high altitudes: they can't touch the deck.</li><li><b>Scanner dishes</b> sharpen nearby guns' aim until you zap them.</li><li><b>The Warden's core</b> changes altitude every turn: line up at its altitude, just like the Dart.</li><li><b>Fuel pods and repair cells</b> are scattered through every sector.</li><li><b>Salvage canisters</b> sometimes float up from wrecks: fly through one at any altitude for a shield, fuel or a short-lived perk.</li></ul><div class="btns"><button class="primary" data-solo>Fly Level 1</button><button data-train>Fly it again</button></div>`)}
 
 /* ================= turn sequence ================= */
 function kill(e,award){e.alive=false;RP.delete(e.id);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
@@ -1233,11 +1316,33 @@ function kill(e,award){e.alive=false;RP.delete(e.id);if(!award)return;const sp=S
  else if(e.type==='repair'){const before=S.ship.hull;S.ship.hull=Math.min(4,S.ship.hull+1);log(`Repair cell zapped: +${sp.pts}, shields +${S.ship.hull-before}`,'good')}
  else if(e.type==='radar'){S.radar[e.zone]=true;log(`Scanner dish down: +${sp.pts}. Its turrets now need 1 more.`,'good')}
  else if(e.type==='warden'){S.won=true;log('The Warden collapses! +2,000','good')}
- else log(`${sp.name} destroyed: +${sp.pts}`,'good');refresh()}
-function damage(n,why){const s=S.ship;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
+ else log(`${sp.name} destroyed: +${sp.pts}`,'good');rollSalvage(e);refresh()}
+/* ---- salvage: see SALVAGE above and design/salvage/SALVAGE.md ---- */
+const isLow=()=>S.ship.hull<=SALVAGE.low.shields||S.ship.fuel<=SALVAGE.low.fuel;
+function dropChance(type){const b=SALVAGE.base[type];return b==null?0:Math.min(SALVAGE.cap,b+(isLow()?SALVAGE.lowBonus:0)+S.pity*SALVAGE.pityStep)}
+function rollSalvage(e){if(S.mode==='train'||SALVAGE.base[e.type]==null)return;
+ if(S.salv.length>=SALVAGE.maxOnBoard||S.salv.some(c=>c.x===e.x&&c.y===e.y))return;   // no drop, and not a dry kill either
+ if(Math.random()*100>=dropChance(e.type)){S.pity++;return}
+ S.pity=0;const s=S.ship;let kind='perk',perk=null;
+ if(isLow())kind=s.hull/4<=s.fuel/20?'shield':'fuel';
+ else perk=SALVAGE.perks[Math.floor(Math.random()*SALVAGE.perks.length)];
+ const c={id:S.nextId++,x:e.x,y:e.y,kind,perk,src:e.type,born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);
+ log(`Salvage dropped at ${cn(c.x,c.y)}: ${kind} canister, ${plural(c.left,'turn')}`);toast(`Salvage dropped at ${cn(c.x,c.y)}`);
+ if(s.x===c.x&&s.y===c.y)collect(c)}
+function collect(c){const s=S.ship;S.salv=S.salv.filter(q=>q!==c);zap(s.x+.5,s.y+.5,s.alt+.45);
+ if(c.kind==='shield'){const b=s.hull;s.hull=Math.min(4,s.hull+SALVAGE.supply.shield);log(`Salvage collected: shields +${s.hull-b}`,'good')}
+ else if(c.kind==='fuel'){const b=s.fuel;s.fuel=Math.min(20,s.fuel+SALVAGE.supply.fuel);log(`Salvage collected: fuel +${s.fuel-b}`,'good')}
+ else{const old=S.perk,P=PERKS[c.perk];S.perk={k:c.perk,left:SALVAGE.perkTurns};
+  log(`Salvage collected: ${P.n}, ${plural(SALVAGE.perkTurns,'turn')}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`)}
+ if(sel&&sel.salv===c.id)setSel(null);ovKey='';refresh()}
+/* end of the Bastion's turn: canisters dropped before this turn age by one move, and the perk by one turn */
+function salvageTick(){for(const c of[...S.salv]){if(c.born>=S.turn)continue;c.left--;if(c.left<=0){S.salv=S.salv.filter(q=>q!==c);log(`Salvage at ${cn(c.x,c.y)} expired`)}}
+ if(S.perk){S.perk.left--;if(S.perk.left<=0){log(`${PERKS[S.perk.k].n} wears off`);S.perk=null}}}
+/* hit=true for enemy fire and rams; a Deflector perk absorbs one of those (not crashes or force fields) */
+function damage(n,why,hit){const s=S.ship;if(hit&&perkOn('deflector')){S.perk=null;zap(s.x+.5,s.y+.5,s.alt+.45);log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
 async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='anim';hover=null;tapSel=null;refresh();
  const s=S.ship,c=costOf(o.f),sp=RP.get('ship');s.fuel=Math.max(0,s.fuel-c);
- log(`${o.f?`Advance ${o.f}`:o.x===s.x?'Hold position':'Sidestep'} to ${cn(o.x,o.y)} at ALT ${S.plan} (fuel −${c})`);
+ log(`${o.f?`Advance ${o.f}`:o.x===s.x?'Hold position':'Sidestep'} to ${cn(o.x,o.y)} at ALT ${S.plan} (${c?`fuel −${c}`:'free on the cadet run'})`);
  if(S.plan!==s.alt){await tween(sp,{z:S.plan+.45},260);s.alt=S.plan}
  refresh();
  for(const[x,y]of o.path){const cell=S.cells[y][x];
@@ -1250,6 +1355,7 @@ async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='ani
   const air=at(x,y).find(e=>isAir(e)&&e.alt===s.alt);
   if(air){boom(x+.5,y+.5,s.alt+.45);damage(1,`Rammed a ${SPEC[air.type].name}`);kill(air,true)}
   if(cell.f>>s.alt&1){zap(x+.5,y+.5,s.alt+.45);damage(1,`Force field at ${cn(x,y)}`)}
+  if(s.hull>0){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)collect(sv)}
   if(s.hull<=0)break}
  if(S.mode==='train'&&s.fuel<1){s.fuel=1;log('Cadet run: emergency reserve. In a real voyage, an empty tank ends the run.','sys');toast('Empty tank! The course lends you 1 emergency fuel.')}
  refresh();if(checkEnd())return;
@@ -1271,22 +1377,22 @@ async function enemyPhase(){const s=S.ship;
   const d={type:'fighter',x:s.x,y:Math.min(L-1,s.y+2),alt:s.alt,id:S.nextId++,hp:1,alive:true,script:true};S.ents.push(d);
   const p={x:d.x+.5,y:d.y+2.5,z:7};RP.set(d.id,p);await tween(p,{x:d.x+.5,y:d.y+.5,z:d.alt+.45},600);
   beam([d.x+.5,d.y+.2,d.alt+.3],[s.x+.5,s.y+.5,s.alt+.3],0x7dff7a);
-  await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Ambush! A Dart drops in at your altitude and hits');
+  await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Ambush! A Dart drops in at your altitude and hits',true);
   await tween(p,{x:d.x+2.5,y:d.y-3,z:7},650);d.alive=false;RP.delete(d.id);log('The Dart streaks off into the dark')}
  for(const f of S.ents.filter(e=>e.alive&&e.type==='fighter'&&!e.script&&!e.drone&&e.y-s.y<=8)){
   const p=RP.get(f.id);
   for(let i=0;i<2&&f.alive;i++){const nx=step(f.x,s.x),ny=f.y-1,na=step(f.alt,s.alt);
    await tween(p,{x:nx+.5,y:ny+.5,z:na+.45},180);f.x=nx;f.y=ny;f.alt=na;
-   if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);damage(1,'A Dart rams you');kill(f,true)}}
+   if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);damage(1,'A Dart rams you',true);kill(f,true)}}
   if(!f.alive){if(s.hull<=0)break;continue}
   if(f.y<s.y){f.alive=false;RP.delete(f.id);log('A Dart streaks past and is gone');continue}
   if(f.alt===s.alt&&f.y-s.y<=3&&Math.abs(f.x-s.x)<=1){beam([f.x+.5,f.y+.2,f.alt+.3],[s.x+.5,s.y+.5,s.alt+.3],0x7dff7a);
-   const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Dart fire hits you')}else log('Dart fire misses');if(s.hull<=0)break}}
+   const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Dart fire hits you',true)}else log('Dart fire misses');if(s.hull<=0)break}}
  if(checkEnd())return;
  for(const{e,need}of threats(s.x,s.y,s.alt)){
   beam([e.x+.5,e.y+.5,e.type==='flak'?1.95:.75],[s.x+.5,s.y+.5,s.alt+.3],e.type==='flak'?0xffd34a:0xffae5a);
   const v=await roll(`${SPEC[e.type].name} fires`,need,false);
-  if(v>=need){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,`${SPEC[e.type].name} at ${cn(e.x,e.y)} hits you`)}else log(`${SPEC[e.type].name} at ${cn(e.x,e.y)} misses`);
+  if(v>=need){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,`${SPEC[e.type].name} at ${cn(e.x,e.y)} hits you`,true)}else log(`${SPEC[e.type].name} at ${cn(e.x,e.y)} misses`);
   if(s.hull<=0)break}
  if(checkEnd())return;
  const wd=warden();
@@ -1295,16 +1401,17 @@ async function enemyPhase(){const s=S.ship;
    for(let i=0;i<3&&m.alive;i++){const nx=step(m.x,s.x),ny=step(m.y,s.y),na=step(m.alt,s.alt);const c=S.cells[ny][nx];
     await tween(p,{x:nx+.5,y:ny+.5,z:na+.45},160);m.x=nx;m.y=ny;m.alt=na;
     if(c.w>na||(c.f>>na&1)){boom(nx+.5,ny+.5,na+.45);kill(m,false);log('A homing rocket detonates on the defenses');break}
-    if(nx===s.x&&ny===s.y&&na===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);kill(m,false);const v=await roll('Homing rocket strikes',3,false);if(v>=3)damage(1,'Homing rocket hits you');else log('The homing rocket glances off');break}}
+    if(nx===s.x&&ny===s.y&&na===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);kill(m,false);const v=await roll('Homing rocket strikes',3,false);if(v>=3)damage(1,'Homing rocket hits you',true);else log('The homing rocket glances off');break}}
    if(m.alive&&m.y<s.y){kill(m,false);log('A homing rocket overshoots')}
    if(s.hull<=0)break}
   if(checkEnd())return;
   const v=await roll('Warden core shifts',0,false,{at:[wd.x+1.5,wd.y+1.5,3.6],word:v=>'CORE → L'+(v<=2?0:v<=4?1:2)});wd.core=v<=2?0:v<=4?1:2;log(`The Warden's core glows at ALT ${wd.core}`,'sys');
   const live=S.ents.filter(e=>e.alive&&e.type==='missile').length;
-  if(s.y===31&&s.x>=2&&s.x<=6){beam([4.5,32.5,3.2],[s.x+.5,s.y+.5,s.alt+.3],0xff4fd8);const r=await roll('Warden shock pulse',5,false);if(r>=5)damage(1,'The shock pulse hits you');else log('The shock pulse misses')}
+  if(s.y===31&&s.x>=2&&s.x<=6){beam([4.5,32.5,3.2],[s.x+.5,s.y+.5,s.alt+.3],0xff4fd8);const r=await roll('Warden shock pulse',5,false);if(r>=5)damage(1,'The shock pulse hits you',true);else log('The shock pulse misses')}
   else if(s.y>=27&&live<2){const mx=Math.max(3,Math.min(5,s.x));const m={type:'missile',x:mx,y:31,alt:wd.core,id:S.nextId++,hp:1,alive:true};S.ents.push(m);
    const p={x:4.5,y:33.5,z:3.6};RP.set(m.id,p);await tween(p,{x:mx+.5,y:31.5,z:m.alt+.45},360);log(`A homing rocket launches at ${cn(mx,31)}, ALT ${m.alt}`,'bad')}}
  if(checkEnd())return;
+ salvageTick();
  S.turn++;S.phase='move';S.plan=s.alt;busy=false;mark();refresh();
  if(s.fuel<=3&&!S.tut)toast(`Fuel low: ${s.fuel} left. Shoot a fuel pod from ALT 0.`)}
 function checkEnd(){const s=S.ship;
@@ -1352,17 +1459,18 @@ function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
 function warmUp(){try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
  const gv=ghostG&&ghostG.visible;if(ghostG){ghostG.visible=true;ghostStand.g.visible=true}
- const sm=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),scanMat);scene.add(sm);const rt=makeReticle();scene.add(rt);
- renderer.compile(scene,camera);scene.remove(sm,rt);if(ghostG){ghostG.visible=gv;ghostStand.g.visible=gv}
+ const sm=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),scanMat);scene.add(sm);const rt=makeReticle();scene.add(rt);const ca=buildCanister('perk'),cm=buildSalvMarker(SALV_COL.perk);ca.position.z=-5;scene.add(ca,cm);
+ renderer.compile(scene,camera);scene.remove(sm,rt,ca,cm);if(ghostG){ghostG.visible=gv;ghostStand.g.visible=gv}
  FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}}
 function start(data){const saved=data&&data.S;
- if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
+ if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
  else if(store.get('astroRush.skipTraining')||store.get('bastion.skipTraining'))newGame(1);
  else{newTraining();welcome()}
  warmUp();requestAnimationFrame(frame)}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
-window.__astroRush={programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
+window.__astroRush={programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
+ dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 }
