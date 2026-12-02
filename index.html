@@ -25,6 +25,8 @@
 :root{color-scheme:dark;--bg:#1a120c;--card:#1c2229;--card2:#242c35;--edge:#36414d;--ink:#eef2f5;--dim:#a7b2be;--orange:#ff7a1a;--cyan:#55d8ff;--red:#ff4d5a;--yellow:#f4c534;--green:#57d98a}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+*,*::before,*::after{border-radius:0!important}
+.die i{border-radius:50%!important}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
@@ -544,9 +546,7 @@ const fenceTex=(()=>{const c=document.createElement('canvas');c.width=64;c.heigh
 const fenceMat=new THREE.MeshBasicMaterial({map:fenceTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
 
 /* ---- table & board ---- */
-const BX0=-.75,BX1=W+.75,BY0=-1.4,BY1=L+.6,THK=.2;
-/* the board's rim glows in the box art's sunset stripes */
-const rimTex=(()=>{const c=document.createElement('canvas');c.width=8;c.height=64;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#ffd23a');gr.addColorStop(.33,'#ff8a3d');gr.addColorStop(.66,'#ff3ea5');gr.addColorStop(1,'#8a5cff');g.fillStyle=gr;g.fillRect(0,0,8,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const BX0=-.75,BX1=W+.75,BY0=-1.4,BY1=L+.6;
 let boardMesh=null;
 function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*PPC),Ht=Math.round(bl*PPC);
  const mk=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Ht;return[c,c.getContext('2d')]};
@@ -583,17 +583,19 @@ function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*P
   for(let y=0;y<L;y++){c.save();c.translate(X(W+.38),Y(y+.5));c.rotate(-Math.PI/2);c.fillText(String(y+1),0,0);c.restore()}
   c.fillStyle='#ff8a3d';c.font='40px "Zen Dots"';for(let x=0;x<W;x++)c.fillText(COLS[x],X(x+.5),Y(-.62));
   c.font='26px "Zen Dots"';c.fillStyle='#ffb3e6';c.textAlign='left';
-  const zones=train?[[0,'DEEP SPACE'],[8,'OUTER WALL'],[9,'CADET COURSE'],[16,'FINISH']]:[[0,'DEEP SPACE'],[8,'OUTER WALL'],[9,'SECTOR A'],[18,'INNER WALL'],[19,'SECTOR B'],[28,'CORE GATE'],[29,"WARDEN'S VAULT"]];
-  for(const[r,t]of zones){c.save();c.translate(X(-.4),Y(r+.1));c.rotate(-Math.PI/2);c.fillText(t,0,0);c.restore()}
+  const zones=train?[[0,7,'DEEP SPACE'],[8,8,'OUTER WALL'],[9,15,'CADET COURSE'],[16,17,'FINISH']]:[[0,7,'DEEP SPACE'],[8,8,'OUTER WALL'],[9,17,'SECTOR A'],[18,18,'INNER WALL'],[19,27,'SECTOR B'],[28,28,'CORE GATE'],[29,35,"WARDEN'S VAULT"]];
+  c.textAlign='center';c.textBaseline='middle';
+  for(const[r0,r1,t]of zones){if(r0===r1){c.save();c.globalAlpha=.45;c.fillRect(X(-.62),Y(r0+.85),X(-.18)-X(-.62),Y(r0+.15)-Y(r0+.85));c.restore();continue}
+   const room=(r1-r0+1)*PPC-18;c.font='26px "Zen Dots"';const fs=Math.min(26,26*room/c.measureText(t).width);c.font=fs.toFixed(1)+'px "Zen Dots"';
+   c.save();c.translate(X(-.4),Y((r0+r1+1)/2));c.rotate(-Math.PI/2);c.fillText(t,0,0);c.restore();
+   if(r0>0){c.fillRect(X(-.66),Y(r0)-1.5,X(-.14)-X(-.66),3)}}
   c.font='30px "Zen Dots"';const tg=c.createLinearGradient(X(3),0,X(6),0);tg.addColorStop(0,'#ffd23a');tg.addColorStop(.5,'#ff8a3d');tg.addColorStop(1,'#ff3ea5');c.fillStyle=tg;c.textAlign='center';c.fillText('ASTRO RUSH',X(4.5),Y(-1.08))});
  return{base:bc,glow:gc}}
-function buildBoard(){if(!S)return;if(boardMesh){scene.remove(boardMesh);const t=boardMesh.material[2];t.map.dispose();t.emissiveMap.dispose();t.dispose();boardMesh.geometry.dispose()}
+function buildBoard(){if(!S)return;if(boardMesh){scene.remove(boardMesh);const t=boardMesh.material;t.map.dispose();t.emissiveMap.dispose();t.dispose();boardMesh.geometry.dispose()}
  const cv2=drawBoardCanvas();
  const top=new THREE.MeshStandardMaterial({map:canvasTex(cv2.base),emissiveMap:canvasTex(cv2.glow),emissive:0xffffff,emissiveIntensity:1.05,roughness:.3,metalness:.35});
- const side=new THREE.MeshStandardMaterial({color:0x120626,roughness:.4,metalness:.5});
- const rimM=new THREE.MeshBasicMaterial({map:rimTex,toneMapped:false});
- boardMesh=new THREE.Mesh(new THREE.BoxGeometry(BX1-BX0,THK,BY1-BY0),[rimM,side,top,side,rimM,side]);
- boardMesh.position.set((BX0+BX1)/2,-THK/2,-(BY0+BY1)/2);boardMesh.receiveShadow=true;boardMesh.castShadow=true;scene.add(boardMesh)}
+ boardMesh=new THREE.Mesh(new THREE.PlaneGeometry(BX1-BX0,BY1-BY0).rotateX(-Math.PI/2),top);
+ boardMesh.position.set((BX0+BX1)/2,0,-(BY0+BY1)/2);boardMesh.receiveShadow=true;scene.add(boardMesh)}
 
 /* ---- static pieces: walls & force fields ---- */
 const staticG=new THREE.Group();scene.add(staticG);
