@@ -585,7 +585,7 @@ function buildWarden(){const g=new THREE.Group();const tiers=[];
  mesh(G('wdome',()=>new THREE.SphereGeometry(.42,32,16,0,Math.PI*2,0,Math.PI/2)),mat('wdome',0x231d31,{roughness:.2}),0,3*LV-.01,0,g);
  const orb=new THREE.Mesh(G('worb',()=>new THREE.SphereGeometry(.13,24,16)),glow('worbG',0xff8cef,1,false));orb.position.y=3*LV+.47;g.add(orb);
  const halo=new THREE.Mesh(G('whalo',()=>new THREE.SphereGeometry(.24,24,16)),glow('whaloG',0xff4fd8,.35));halo.position.y=orb.position.y;g.add(halo);
- const pl=new THREE.PointLight(0xff4fd8,1.6,3,2);pl.position.y=3*LV+.6;g.add(pl);
+
  setShadow(g);halo.castShadow=false;orb.castShadow=false;
  const pips=hpPips(3,3*LV+.95);g.add(pips);
  g.userData={tiers,pips,halo};return g}
@@ -611,7 +611,7 @@ function entMesh(e){const b={fighter:buildDart,missile:buildMissile,turret:build
  const rec={g};if(isAir(e)){rec.stand=makeStand(e.type==='fighter'?0x4f9d48:0xe8702a);dynG.add(rec.stand.g)}
  if(e.type==='warden')g.position.set(e.x+1.5,0,-(e.y+1.5));else if(!isAir(e)){g.position.set(e.x+.5,0,-(e.y+.5));g.rotation.y=e.type==='fuel'||e.type==='radar'||e.type==='repair'?(e.id*1.7)%6:0}
  dynG.add(g);EM.set(e.id,rec);return rec}
-function syncScene(t){const sp=RP.get('ship');
+function syncScene(t){const sp=RP.get('ship');let wl=0;
  for(const e of S.ents){let rec=EM.get(e.id);
   if(!e.alive){if(rec){dynG.remove(rec.g);if(rec.stand)dynG.remove(rec.stand.g);EM.delete(e.id)}continue}
   if(!rec)rec=entMesh(e);const g=rec.g,u=g.userData;
@@ -620,7 +620,8 @@ function syncScene(t){const sp=RP.get('ship');
   if(u.aim){const dx=sp.x-(e.x+.5),dz=(e.y+.5)-sp.y;u.aim.rotation.y=Math.atan2(dx,dz)}
   if(u.spin)u.spin.rotation.y=t*1.3+e.id;
   if(u.pips)u.pips.children.forEach((p,i)=>{p.visible=i<e.hp;p.rotation.y=t*2});
-  if(u.tiers){const pulse=.5+.5*Math.sin(t*5);u.tiers.forEach((m,i)=>m.emissiveIntensity=i===e.core?.22+.38*pulse:0);u.halo.scale.setScalar(1+.15*Math.sin(t*4))}}
+  if(u.tiers){wl=1.6;wardenLight.position.set(g.position.x,3*LV+.6,g.position.z);const pulse=.5+.5*Math.sin(t*5);u.tiers.forEach((m,i)=>m.emissiveIntensity=i===e.core?.22+.38*pulse:0);u.halo.scale.setScalar(1+.15*Math.sin(t*4))}}
+ wardenLight.intensity=wl;
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  shipG.position.copy(wp(sp.x,sp.y,sp.z-.2));placeStand(shipStand,sp.x,sp.y,sp.z-.2);shipG.visible=!fl;
  for(const f of shipG.userData.eng)f.scale.z=.8+Math.random()*.5;
@@ -678,20 +679,33 @@ function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;const al=S.tut
 
 /* ---- fx ---- */
 const FX=[];
+/* Adding or removing a light makes three.js recompile every lit material, which can freeze the
+   browser for a moment. So the scene keeps a fixed set of lights and effects only dim and move them. */
+const fxLights=[0,1,2].map(()=>{const l=new THREE.PointLight(0xff8a2a,0,3,1.5);l.userData.free=true;scene.add(l);return l});
+const wardenLight=new THREE.PointLight(0xff4fd8,0,3,2);scene.add(wardenLight);
 function addMat(col){return new THREE.MeshBasicMaterial({color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})}
 function boom(x,y,z,col=0xff8a2a){const g=new THREE.Group();g.position.copy(wp(x,y,z));
  const m1=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),addMat(col));
  const m2=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),addMat(0xfff2c8));g.add(m1,m2);
  const sparks=[];for(let i=0;i<14;i++){const s=new THREE.Mesh(G('spark',()=>new THREE.BoxGeometry(.035,.035,.035)),m2.material);const v=new THREE.Vector3(Math.random()-.5,Math.random()*.8,Math.random()-.5).normalize().multiplyScalar(1.5+Math.random()*1.5);g.add(s);sparks.push({s,v})}
- const light=new THREE.PointLight(col,8,3,1.5);g.add(light);
- scene.add(g);FX.push({g,t0:performance.now(),d:650,k:'boom',m1,m2,sparks,light,mats:[m1.material,m2.material]})}
-function beam(a,b,col){const m=addMat(col);const g=new THREE.Group();g.add(beamMesh(wp(...a),wp(...b),.035,m));const cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,toneMapped:false});g.add(beamMesh(wp(...a),wp(...b),.012,cm));scene.add(g);FX.push({g,t0:performance.now(),d:450,k:'beam',mats:[m,cm]})}
-function zap(x,y,z){const g=new THREE.Group();g.position.copy(wp(x,y,z));const m=addMat(0x8ff0ff);g.add(new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),m));scene.add(g);FX.push({g,t0:performance.now(),d:450,k:'zap',mats:[m]})}
-function updateFx(now){for(let i=FX.length-1;i>=0;i--){const f=FX[i],k=(now-f.t0)/f.d;
- if(k>=1){scene.remove(f.g);f.mats.forEach(m=>m.dispose());FX.splice(i,1);continue}
- if(f.k==='boom'){f.m1.scale.setScalar(1+k*3);f.m1.material.opacity=1-k;f.m2.scale.setScalar(.6+k*1.4);f.m2.material.opacity=(1-k)*.9;f.light.intensity=8*(1-k);for(const s of f.sparks){s.s.position.copy(s.v).multiplyScalar(k*.5);s.s.position.y-=k*k*.3}}
+ const light=fxLights.find(l=>l.userData.free)||null;if(light){light.userData.free=false;light.color.set(col);light.position.copy(g.position);light.intensity=8}
+ scene.add(g);FX.push({g,age:0,d:650,k:'boom',m1,m2,sparks,light,mats:[m1.material,m2.material]})}
+/* A shot: solid ray-coloured core, white-hot centre, soft glow, muzzle and impact flashes.
+   Drawn on top of the scene so a hull or the target's own model can't hide it. */
+function beam(a,b,col){const A=wp(...a),Bv=wp(...b),g=new THREE.Group();
+ const top=(c,add)=>new THREE.MeshBasicMaterial({color:c,transparent:true,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthTest:false,depthWrite:false,toneMapped:false});
+ const glowM=top(col,true),colM=top(col,false),coreM=top(0xffffff,false);
+ const parts=[[beamMesh(A,Bv,.08,glowM),24],[beamMesh(A,Bv,.032,colM),25],[beamMesh(A,Bv,.013,coreM),26]];
+ for(const ep of[A,Bv]){const f=new THREE.Mesh(G('bflash',()=>new THREE.SphereGeometry(.1,16,12)),glowM);f.position.copy(ep);parts.push([f,24]);
+  const c=new THREE.Mesh(G('bflashc',()=>new THREE.SphereGeometry(.045,12,10)),coreM);c.position.copy(ep);parts.push([c,26])}
+ for(const[o,r]of parts){o.renderOrder=r;g.add(o)}
+ scene.add(g);FX.push({g,age:0,d:560,k:'beam',mats:[glowM,colM,coreM]})}
+function zap(x,y,z){const g=new THREE.Group();g.position.copy(wp(x,y,z));const m=addMat(0x8ff0ff);g.add(new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),m));scene.add(g);FX.push({g,age:0,d:450,k:'zap',mats:[m]})}
+function updateFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.age+=dt;const k=f.age/f.d;
+ if(k>=1){scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}FX.splice(i,1);continue}
+ if(f.k==='boom'){f.m1.scale.setScalar(1+k*3);f.m1.material.opacity=1-k;f.m2.scale.setScalar(.6+k*1.4);f.m2.material.opacity=(1-k)*.9;if(f.light)f.light.intensity=8*(1-k);for(const s of f.sparks){s.s.position.copy(s.v).multiplyScalar(k*.5);s.s.position.y-=k*k*.3}}
  else if(f.k==='zap'){f.g.scale.setScalar(1+k*2.5);f.mats[0].opacity=1-k}
- else f.mats.forEach(m=>m.opacity=1-k*k)}}
+ else{const o=1-k*k;f.mats.forEach((m,i)=>m.opacity=i===0?o*.7:o)}}}
 
 /* ---- scanner: selection highlight shader ---- */
 let sel=null;
@@ -805,7 +819,8 @@ function syncRP(){RP.clear();const s=S.ship;RP.set('ship',{x:s.x+.5,y:s.y+.5,z:s
 function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj},to,t0:performance.now(),ms,res})})}
 function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
-function frame(now){try{stepTweens(now);const t=now/1000;if(S){updateCamera();syncScene(t);updateOverlays(t);updateScan(t);updateFx(now)}renderer.render(scene,camera);if(S)updateThumb(t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+let lastFrame=0;
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(S){updateCamera();syncScene(t);updateOverlays(t);updateScan(t);updateFx(dt)}renderer.render(scene,camera);if(S)updateThumb(t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -1155,20 +1170,22 @@ function showEnd(won,reason,bonus){const k=S.kills;const rows=Object.keys(SPEC).
  openModal(`<h2>${won?'Fortress cracked':'Lost in space'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p><div class="big">${S.score.toLocaleString()}</div><table>${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table>${tail}`)}
 
 /* ================= boot ================= */
-function resetView(){tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>scene.remove(f.g));FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();face(6);ovKey='';hover=null}
+function resetView(){tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();face(6);ovKey='';hover=null}
 function startVoyage(mode,seed,pilots,pilot,results){S=fresh(mode,seed,pilots,pilot,results);resetView();
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick a level, then a square`:'Pick a level, then a square to fly to')}
 function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
+function warmUp(){try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);renderer.compile(scene,camera);
+ FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}}
 function start(data){const saved=data&&data.S;
  if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
  else if(store.get('astroRush.skipTraining')||store.get('bastion.skipTraining'))newGame(1);
  else{newTraining();welcome()}
- requestAnimationFrame(frame)}
+ warmUp();requestAnimationFrame(frame)}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
-window.__astroRush={get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
+window.__astroRush={fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 }
