@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Breach the Bastion. Shut down the Warden.</b><br>
-  A retro sci-fi tabletop game in glorious 3D that plays right in your browser.
+  An outrun space game in glorious neon 3D that plays right in your browser.
 </p>
 
 <h3 align="center">
@@ -21,7 +21,7 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress run b
 
 You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun that only fires straight ahead. Shields never recharge on their own, so every repair cell counts. Good luck, cadet.
 
-**Astro Rush** looks like a board game laid out on the kitchen table: a printed board, glossy plastic pieces on clear flight stands, and a six-sided die deciding every shot. The twist is **altitude**. Every piece hovers at one of four flight levels, and the level you pick decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
+**Astro Rush** plays like a board game beamed into a synthwave sunset: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot. The twist is **altitude**. Every piece hovers at one of four flight levels, and the level you pick decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
 <p align="center">
   <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion as a Dart explodes against the sunset" width="420">
@@ -30,7 +30,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 ## ✨ Features
 
 - **Four flight levels, one big decision.** Skim the deck to zap turrets and fuel pods, or climb out of reach and leave them shooting at your shadow.
-- **A real 3D tabletop.** Built with three.js: soft shadows, glossy plastic, glowing force fields and a warm lamp over a walnut table.
+- **Outrun in real 3D.** Built with three.js: a glowing glass deck over a fading neon grid, a striped sunset sun, chrome pieces in magenta and cyan light, holo tethers that show each piece's flight level, and a faint CRT scanline glow.
 - **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die, and the dice tray shows exactly what it needed.
 - **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a square and it plots the flight: fuel, hazards and who can shoot you there.
 - **A scanner for every piece.** Click any turret, Dart, fuel pod or the Warden itself and a sweeping scanner beam lights it up. A unit card docks at the bottom-left with a spinning 3D portrait and the same fixed slots for every piece: coordinate, hits, levels, reach and reward, plus two level strips showing what it needs to hit you at each level and which levels you can hit it from. Click the portrait to center the camera on it.
