@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones.</sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.9.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -122,6 +122,7 @@ The finished image appears on the page; right-click it to save.
 
 ```
 index.html          the whole game
+CHANGELOG.md        what changed in each version
 assets/             cover art, banner and screenshots
 tools/cover.html    three.js cover-art generator
 design/sun/         on-hold concept drafts and work log for an in-game sun

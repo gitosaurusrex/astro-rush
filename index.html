@@ -179,6 +179,7 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
 .modal p,.modal li{color:#d3dbe3;font-size:15.5px}
 .modal ul{padding-left:20px;margin:4px 0}
 .modal .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.modal p.credit .ver{font-style:normal;font-weight:600;color:#b9a9dc;white-space:nowrap}
 .modal p.credit{margin:16px 0 0;padding-top:10px;border-top:1px solid #2d3742;font-size:13.5px;font-style:italic;color:var(--dim)}
 .modal table{border-collapse:collapse;width:100%;font-size:14.5px}
 .modal td{text-align:left;padding:5px 6px;border-bottom:1px solid #2d3742}
@@ -380,7 +381,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>Winning and scoring</h3>
  <p>Run out of shields or fuel and the voyage is over. Points: Dart 100, fuel pod 100, repair cell 100, ray turret 150, ion tower 250, scanner dish 300, homing rocket 50, the Warden 2,000. Switching off the Warden also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
- <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega.</p>
+ <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
 </template>
 
@@ -388,6 +389,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
+const VERSION='0.9.0';
 const W=9,L=36,MAXROW=31,LV=.45;
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
@@ -1304,7 +1306,7 @@ function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.s
  mark();refresh();setTimeout(()=>showEnd(won,reason,bonus),800)}
 
 /* ================= modals ================= */
-function openModal(html){const md=$('modal');md.innerHTML=html;$('ovl').hidden=false;md.scrollTop=0;const b=md.querySelector('button');if(b)b.focus({preventScroll:true})}
+function openModal(html){const md=$('modal');md.innerHTML=html;md.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);$('ovl').hidden=false;md.scrollTop=0;const b=md.querySelector('button');if(b)b.focus({preventScroll:true})}
 function closeModal(){$('ovl').hidden=true}
 $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over')closeModal();const b=e.target.closest('button');if(!b)return;
  const skip=$('modal').querySelector('#noTrain');if(skip&&skip.checked)store.set('astroRush.skipTraining','1');
@@ -1317,7 +1319,7 @@ $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over
 $('rulesBtn').onclick=()=>openModal($('rulesTpl').innerHTML);
 const CHOICES=`<div class="choice"><button data-train><b>0</b><span><strong>Cadet run</strong>A guided course through every situation: dogfights, fuel, force field gates, an ambush, repairs and turrets.</span></button><button data-solo><b>1</b><span><strong>Solo voyage</strong>The whole fortress: three walls, two turret sectors and the Warden.</span></button><button data-duo><b>1</b><span><strong>Two pilots, one console</strong>Both fly the same fortress in turn; the higher score wins.</span></button></div>`;
 $('newBtn').onclick=()=>openModal(`<h2>New game</h2><p>Each Level 1 game lays out a fresh fortress: gate positions, turret placement and Dart altitudes all change.</p>${CHOICES}<div class="btns"><button data-close>Cancel</button></div>`);
-function welcome(){openModal(`<h2>Welcome to Astro Rush</h2><p>A walled fortress drifts at the edge of the star charts, guarded by a thinking machine called the Warden. Fly your Skiff through its walls, where altitude decides what you can fly over and what you can zap. New pilots should start with Level 0, a short guided cadet run.</p>${CHOICES}<label><input type="checkbox" id="noTrain"> Skip this and go straight to Level 1 next time</label><p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega.</p>`)}
+function welcome(){openModal(`<h2>Welcome to Astro Rush</h2><p>A walled fortress drifts at the edge of the star charts, guarded by a thinking machine called the Warden. Fly your Skiff through its walls, where altitude decides what you can fly over and what you can zap. New pilots should start with Level 0, a short guided cadet run.</p>${CHOICES}<label><input type="checkbox" id="noTrain"> Skip this and go straight to Level 1 next time</label><p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>`)}
 function showEnd(won,reason,bonus){const k=S.kills;const rows=Object.keys(SPEC).filter(t=>k[t]).map(t=>`<tr><td>${SPEC[t].name} × ${k[t]}</td><td class="n">${(k[t]*SPEC[t].pts).toLocaleString()}</td></tr>`).join('');
  const bonusRow=won?`<tr><td>Bonus: ${S.ship.fuel} fuel, ${S.ship.hull} shields left</td><td class="n">${bonus.toLocaleString()}</td></tr>`:'';
  let tail='';

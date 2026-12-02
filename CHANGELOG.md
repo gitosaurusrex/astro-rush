@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
+
+## [0.9.0] - 2026-12-02
+
+The first numbered release: a complete, playable game, still open to balance tuning before 1.0.
+
+### The game
+- A turn-based 3D board game in the browser: fly the Skiff through the Bastion's three walls and shut down the Warden.
+- Four altitudes decide what you can fly over, what your ray gun can reach and how easily you're hit.
+- Each turn: move (change altitude by one, advance 1–3 rows), fire straight down your column, then the Bastion responds.
+- Every shot is one six-sided die roll, shown as a badge on the board where it lands; HIT or MISS drifts up as it fades, and the ship's log keeps every roll.
+- Enemies and pieces: Darts, ray turrets, ion towers, scanner dishes, homing rockets and the Warden, whose core shifts altitude every turn.
+- Supplies: fuel pods (+4 fuel) and repair cells (+1 shield), zapped from ALT 0.
+- A fresh fortress layout every voyage; two pilots can share one console and fly the same fortress.
+
+### Level 0: the cadet run
+- A 20-step guided course that puts you in every situation: a dogfight, burning fuel and winning it back, a force-field gate, an ambush, repairs and outranging a turret.
+- Each lesson marks one square with a pulsing ring; the cadet run also rings squares a gun can reach. Level 1 drops those threat hints.
+
+### Interface
+- Click any piece to scan it: a sweeping scanner effect on its model and a unit card with a 3D portrait, bounty, HP bar, altitude, range, a hit table by altitude, and notes for bonuses, effects, threats and warnings.
+- Navicomputer tips for every control, a course plotter for moves, a lock-on reticle for shots, and a ship's log.
+- Segmented shield and fuel gauges.
+- Custom cursors: a delta-wing pointer, a move cross skewed to the board while panning, and an animated tile scan while scanning.
+
+### Look
+- Outrun with a hint of vaporwave: a flat neon glass deck floating in a synthwave void, chrome pieces on holo tethers, and magenta and cyan light.
+- Box art and banner rendered with three.js from the game's own models.
+
+### Phones
+- Touch play throughout; on narrow screens the cadet coach card and unit card dock below the board.
+- A lighter graphics profile on phones, shaders compiled up front, and an automatic "lite graphics" fallback if the browser resets the 3D view.
+
+[0.9.0]: https://github.com/gitosaurusrex/astro-rush/releases/tag/v0.9.0
