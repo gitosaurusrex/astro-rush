@@ -504,9 +504,6 @@ const skyCv=document.createElement('canvas');
 function buildSky(){const w=Math.max(2,Math.min(1600,cw|0)),h=Math.max(2,Math.min(1200,ch|0));skyCv.width=w;skyCv.height=h;const c=skyCv.getContext('2d');const R=rng(11);
  const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#070214');gr.addColorStop(.45,'#1b0638');gr.addColorStop(.8,'#3d0b55');gr.addColorStop(1,'#5e1262');c.fillStyle=gr;c.fillRect(0,0,w,h);
  for(let i=0;i<w*h/2600;i++){const y=R()*h*.85,s=R();c.fillStyle=`rgba(255,255,255,${(.2+s*.7)*(1-y/h)})`;c.beginPath();c.arc(R()*w,y,s>.97?1.8:.5+s*.8,0,7);c.fill()}
- const r=Math.min(w,h)*.16,sx=w*.17,sy=h*.2;
- c.save();c.shadowColor='#ff4fb0';c.shadowBlur=r*.6;const sg=c.createLinearGradient(0,sy-r,0,sy+r);sg.addColorStop(0,'#fff27a');sg.addColorStop(.45,'#ffa24a');sg.addColorStop(1,'#ff2f8e');c.fillStyle=sg;c.beginPath();c.arc(sx,sy,r,0,7);c.fill();c.restore();
- c.save();c.globalCompositeOperation='destination-out';for(let k=0;k<8;k++){const t=k/8,y=sy+r*.05+t*r*.95,hh=2+t*t*r*.12;c.fillRect(sx-r-2,y,r*2+4,hh)}c.restore();
  c.strokeStyle='rgba(255,180,230,.07)';c.lineWidth=1;for(let y=h*.55;y<h;y+=Math.max(6,h*.025)){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
  /* a texture's GPU storage keeps its first size, so a resized sky needs a fresh texture */
  const old=scene.background;const t=new THREE.CanvasTexture(skyCv);t.colorSpace=THREE.SRGBColorSpace;scene.background=t;if(old&&old.isTexture)old.dispose()}

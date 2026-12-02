@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Zen+Dots&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0b0418}canvas{display:block}</style></head><body><canvas id="c" width="1800" height="800"></canvas>
+<script>
+(async()=>{await document.fonts.load('700 20px "Chakra Petch"');await document.fonts.load('20px "Zen Dots"');
+const cv=document.getElementById('c'),g=cv.getContext('2d');g.fillStyle='#0b0418';g.fillRect(0,0,1800,800);
+const label=(t,x,y,col='#e2d9f7',sz=17,al='left',w=700)=>{g.font=`700 ${sz}px "Chakra Petch"`;g.fillStyle=col;g.textAlign=al;g.textBaseline='top';
+ const words=t.split(' ');let line='',yy=y;for(const wd of words){const tt=line?line+' '+wd:wd;if(g.measureText(tt).width>w&&line){g.fillText(line,x,yy);line=wd;yy+=sz*1.3}else line=tt}g.fillText(line,x,yy);return yy+sz*1.3};
+const title=(t,x,y)=>{g.font='20px "Zen Dots"';g.fillStyle='#ff8a3d';g.textAlign='left';g.textBaseline='top';g.fillText(t,x,y)};
+// a whole sun: full disc, horizontal gaps across its lower half, thickest at the bottom
+function drawSun(ctx,R,glow=true){ctx.save();const gr=ctx.createLinearGradient(0,-R,0,R);gr.addColorStop(0,'#fff27a');gr.addColorStop(.5,'#ffa24a');gr.addColorStop(1,'#ff2f8e');
+ if(glow){ctx.shadowColor='#ff4fb0';ctx.shadowBlur=40}ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();ctx.restore();
+ ctx.save();ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.clip();ctx.globalCompositeOperation='destination-out';
+ let y=R;for(let i=0;i<10;i++){const gap=R*(.11-.0095*i),bar=R*(.035+.004*i);ctx.fillRect(-R-2,y-gap,2*R+4,gap);y-=gap+bar}ctx.restore()}
+
+// ===== panel 1: the sprite =====
+title('1 · The sprite: ten cuts',30,24);
+g.save();g.translate(250,300);drawSun(g,175);g.restore();
+g.strokeStyle='#9feaff';g.lineWidth=1.5;g.beginPath();g.moveTo(450,262);g.lineTo(450,475);g.stroke();g.setLineDash([4,4]);g.strokeStyle='rgba(255,255,255,.5)';g.beginPath();g.moveTo(60,300);g.lineTo(440,300);g.stroke();g.setLineDash([]);
+label('ten cuts, thickest at the bottom; the top two sit above the middle',460,250,'#9feaff',14,'left',90);
+label('The whole disc, flat 2D. Two extra cuts carry the pattern past the midline (dashed).',30,520,'#e2d9f7',17,'left',470);
+
+// ===== panel 2: cross-section, looking down the length of the board =====
+const P2=560;title('2 · Side view, looking along the board',P2,24);
+g.save();g.translate(P2+250,300);const U=15; // world units → px; x right, y up
+const X=x=>x*U,Y=y=>-y*U;
+// sun plane: x=-4, centre at y=-4.06, radius 7
+const PX=-4,RR=9,CY=-4.06+RR/3;
+g.fillStyle='#ffa24a';g.shadowColor='#ff4fb0';g.shadowBlur=16;g.fillRect(X(PX)-4,Y(CY+RR),8,2*RR*U);g.shadowBlur=0;
+g.fillStyle='rgba(255,47,142,.9)';g.fillRect(X(PX)-4,Y(-4.06),8,(-4.06-(CY-RR))*U);
+label('sun plane, 3 squares out from column A, sunk by a third',X(PX)-195,Y(CY+RR)-40,'#ffd23a',14,'left',190);
+// deck (translucent glass slab)
+g.fillStyle='rgba(58,216,255,.18)';g.fillRect(X(-.75),Y(.1),X(10.5),.3*U);g.strokeStyle='#ff4fd8';g.lineWidth=2;g.strokeRect(X(-.75),Y(.1),X(10.5),.3*U);
+label('translucent glass deck',X(2.6),Y(.1)-26,'#ff7ab8',14);label('col A',X(-.75)-8,Y(-.4)+2,'#ff8a3d',12);label('col I',X(9),Y(-.4)+2,'#ff8a3d',12);
+// camera sight lines in this cross-section climb 1.25 per square toward the camera (+x)
+const k=1.25,len=11;const ray=(ty,col)=>{g.strokeStyle=col;g.setLineDash([6,5]);g.lineWidth=1.6;g.beginPath();g.moveTo(X(PX),Y(ty));g.lineTo(X(PX+len),Y(ty+k*len));g.stroke();g.setLineDash([])};
+ray(CY+5,'rgba(159,234,255,.75)');ray(-4.06,'rgba(255,255,255,.9)');ray(-8.2,'rgba(255,122,184,.9)');
+g.fillStyle='#9feaff';const cx=X(PX+len)+6,cy=Y(CY+k*len)+4;g.fillRect(cx-6,cy-9,26,18);g.beginPath();g.moveTo(cx-6,cy-9);g.lineTo(cx-22,cy-18);g.lineTo(cx-22,cy+18);g.lineTo(cx-6,cy+9);g.fill();
+label('camera',cx+24,cy-8,'#9feaff',13);
+label('top two-thirds: clear sky above the edge',X(PX)-150,Y(CY+4.2),'#9feaff',13,'left',140);
+label('the line just over the board edge meets the sun one third of the way up',X(1.2),Y(-1.2),'#ffffff',13,'left',200);
+label('bottom third: seen through the glass deck',X(PX)-150,Y(-6.6),'#ff7ab8',13,'left',140);
+g.restore();
+label('Bigger (radius 9 squares) and still 3 squares out from column A. Sunk only a third: two-thirds of the sun stands in open space above the board edge.',P2,650,'#e2d9f7',17,'left',520);
+
+// ===== panel 3: in game, with the game's real camera =====
+const P3=1130;title('3 · In game',P3,24);
+const LV=.45,CAM=[1,1.25,1],n=Math.hypot(...CAM),d=CAM.map(v=>-v/n),r=[1/Math.SQRT2,0,-1/Math.SQRT2];
+let u=[r[1]*d[2]-r[2]*d[1],r[2]*d[0]-r[0]*d[2],r[0]*d[1]-r[1]*d[0]];const un=Math.hypot(...u);u=u.map(v=>v/un);
+const shipRow=11,cam=[4.7,0,-(shipRow+3.6)],S=23,ox=P3+420,oy=410;
+const pr=(x,y,z)=>{const q=[x-cam[0],y-cam[1],z-cam[2]];return[ox+S*(q[0]*r[0]+q[1]*r[1]+q[2]*r[2]),oy-S*(q[0]*u[0]+q[1]*u[1]+q[2]*u[2])]};
+g.save();g.beginPath();g.rect(P3,60,640,600);g.clip();
+const px=-4,zc=cam[2]+1.5,Rw=9,cy0=-4.06+3;
+const toS=(sx,sy)=>pr(px,cy0+sy,zc+sx);const o0=toS(0,0),ex=toS(1,0),ey=toS(0,-1);
+g.save();g.setTransform(ex[0]-o0[0],ex[1]-o0[1],ey[0]-o0[0],ey[1]-o0[1],o0[0],o0[1]);drawSun(g,Rw,false);g.restore();
+// translucent deck over the sun's lower half
+const B=[[-.75,-1.4],[9.75,-1.4],[9.75,36.6],[-.75,36.6]].map(([x,yr])=>pr(x,0,-yr));
+g.fillStyle='rgba(26,18,54,.72)';g.beginPath();B.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();
+g.strokeStyle='rgba(255,79,216,.45)';g.lineWidth=1;for(let x=0;x<=9;x++){const a=pr(x,0,1.4),b=pr(x,0,-36.6);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+for(let yr=-1;yr<=36;yr++){const a=pr(0,0,-yr),b=pr(9,0,-yr);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+const fr=g.createLinearGradient(...B[0],...B[2]);fr.addColorStop(0,'#ffd23a');fr.addColorStop(.5,'#ff3ea5');fr.addColorStop(1,'#8a5cff');g.strokeStyle=fr;g.lineWidth=3;g.beginPath();B.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.stroke();
+const sp=pr(4.5,(2+.45)*LV,-(shipRow+.5)),sg=pr(4.5,0,-(shipRow+.5));g.strokeStyle='#ff4fd8';g.lineWidth=2;g.beginPath();g.moveTo(...sg);g.lineTo(...sp);g.stroke();
+g.fillStyle='#fff';g.beginPath();g.moveTo(sp[0]+12,sp[1]-8);g.lineTo(sp[0]-12,sp[1]-2);g.lineTo(sp[0]-2,sp[1]+10);g.closePath();g.fill();
+g.restore();g.strokeStyle='#3d2670';g.lineWidth=1;g.strokeRect(P3,60,640,600);
+label('top two-thirds float in open space beyond column A',P3+20,72,'#ffd23a',14,'left',220);
+label('bottom third glows through the glass deck',P3+330,600,'#ff7ab8',14,'left',260);
+label('The board and pieces stay in front; the glass deck lets some of the sun’s glow through.',P3,672,'#e2d9f7',17,'left',620);
+window.__done=true})();
+</script></body></html>

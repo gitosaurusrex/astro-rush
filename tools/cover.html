@@ -141,10 +141,14 @@ const sky=document.createElement('canvas');sky.width=WD;sky.height=HT;{const c=s
  c.fillStyle=g;c.fillRect(0,0,WD,horizonY+2);c.fillStyle='#1a0630';c.fillRect(0,horizonY,WD,HT);
  const R=rng(7);for(let i=0;i<(wide?260:340);i++){const y=R()*horizonY*.8,s=R();c.fillStyle=`rgba(255,255,255,${.25+s*.75*(1-y/horizonY)})`;c.beginPath();c.arc(R()*WD,y,s>.96?2.2:.6+s,0,7);c.fill()}
  // striped retro sun
- const sx=wide?WD*.62:WD*.5,sr=wide?HT*.42:WD*.36;c.save();c.beginPath();c.rect(0,0,WD,horizonY);c.clip();
- const sg=c.createLinearGradient(0,horizonY-sr,0,horizonY);sg.addColorStop(0,'#fff27a');sg.addColorStop(.5,'#ffa24a');sg.addColorStop(1,'#ff2f8e');
- c.shadowColor='#ff4fb0';c.shadowBlur=80;c.fillStyle=sg;c.beginPath();c.arc(sx,horizonY,sr,Math.PI,0);c.fill();c.shadowBlur=0;
- c.globalCompositeOperation='destination-out';for(let k=0;k<9;k++){const t=k/9,y=horizonY-sr*.55+t*sr*.55,h=2+t*t*sr*.07;c.fillRect(sx-sr,y,sr*2,h)}c.restore();
+ // the sun is painted on its own layer and its cuts stay inside the disc, so they never reach the sky beside it
+ const sx=wide?WD*.62:WD*.5,sr=wide?HT*.42:WD*.36;
+ const sunL=document.createElement('canvas');sunL.width=WD;sunL.height=HT;const s2=sunL.getContext('2d');
+ const sg=s2.createLinearGradient(0,horizonY-sr,0,horizonY);sg.addColorStop(0,'#fff27a');sg.addColorStop(.5,'#ffa24a');sg.addColorStop(1,'#ff2f8e');
+ s2.shadowColor='#ff4fb0';s2.shadowBlur=80;s2.fillStyle=sg;s2.beginPath();s2.arc(sx,horizonY,sr,Math.PI,0);s2.fill();s2.shadowBlur=0;
+ s2.save();s2.beginPath();s2.arc(sx,horizonY,sr,Math.PI,0);s2.closePath();s2.clip();s2.globalCompositeOperation='destination-out';
+ for(let k=0;k<9;k++){const t=k/9,y=horizonY-sr*.55+t*sr*.55,h=2+t*t*sr*.07;s2.fillRect(sx-sr,y,sr*2,h)}s2.restore();
+ c.save();c.beginPath();c.rect(0,0,WD,horizonY);c.clip();c.drawImage(sunL,0,0);c.restore();
  // distant mountains
  c.fillStyle='#14052a';c.beginPath();c.moveTo(0,horizonY);for(let x=0;x<=WD;x+=WD/40){const h=(Math.sin(x*.011)+Math.sin(x*.027+2))*.5+1;c.lineTo(x,horizonY-h*HT*.035)}c.lineTo(WD,horizonY);c.fill();
  c.strokeStyle='rgba(255,90,220,.7)';c.lineWidth=2;c.beginPath();for(let x=0;x<=WD;x+=WD/40){const h=(Math.sin(x*.011)+Math.sin(x*.027+2))*.5+1;x?c.lineTo(x,horizonY-h*HT*.035):c.moveTo(x,horizonY-h*HT*.035)}c.stroke()}

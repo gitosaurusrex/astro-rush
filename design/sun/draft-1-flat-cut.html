@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Zen+Dots&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0b0418}canvas{display:block}</style></head><body><canvas id="c" width="1800" height="780"></canvas>
+<script>
+(async()=>{await document.fonts.load('700 20px "Chakra Petch"');await document.fonts.load('20px "Zen Dots"');
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+g.fillStyle='#0b0418';g.fillRect(0,0,1800,780);
+const label=(t,x,y,col='#e2d9f7',sz=17,al='left',w=700)=>{g.font=`700 ${sz}px "Chakra Petch"`;g.fillStyle=col;g.textAlign=al;g.textBaseline='top';
+ const words=t.split(' ');let line='',yy=y;for(const wd of words){const tt=line?line+' '+wd:wd;if(g.measureText(tt).width>w&&line){g.fillText(line,x,yy);line=wd;yy+=sz*1.3}else line=tt}g.fillText(line,x,yy);return yy+sz*1.3};
+const title=(t,x,y)=>{g.font='20px "Zen Dots"';g.fillStyle='#ff8a3d';g.textAlign='left';g.textBaseline='top';g.fillText(t,x,y)};
+// --- sun sprite drawing in its own 2D space: centre (0,0), radius R, clipped at y=clipY (positive down), stripes thicker toward the bottom
+function sunPath(ctx,R,clip){ctx.beginPath();const a=Math.asin(Math.min(1,clip/R));ctx.arc(0,0,R,Math.PI-a,a+2*Math.PI,false);ctx.closePath()}
+function drawSun(ctx,R,clip,glow=true){ctx.save();
+ const gr=ctx.createLinearGradient(0,-R,0,clip);gr.addColorStop(0,'#fff27a');gr.addColorStop(.5,'#ffa24a');gr.addColorStop(1,'#ff2f8e');
+ if(glow){ctx.shadowColor='#ff4fb0';ctx.shadowBlur=40}ctx.fillStyle=gr;sunPath(ctx,R,clip);ctx.fill();ctx.restore();
+ // stripes: gaps cut from the bottom up, thickest at the bottom
+ ctx.save();sunPath(ctx,R,clip);ctx.clip();ctx.fillStyle='#0b0418';
+ let y=clip,k=0;const n=7;for(let i=0;i<n;i++){const t=1-i/n,gap=R*(.02+.07*t*t),bar=R*(.07+.05*(1-t));y-=bar;ctx.fillRect(-R-2,y-gap,2*R+4,gap);y-=gap}
+ ctx.restore()}
+
+// ================= panel 1: the sprite, face-on =================
+title('1 · The sprite, face-on',30,24);
+g.save();g.translate(250,330);drawSun(g,170,95);g.restore();
+g.strokeStyle='#ff4fd8';g.setLineDash([6,5]);g.lineWidth=1.5;g.beginPath();g.moveTo(60,425);g.lineTo(440,425);g.stroke();g.setLineDash([]);
+label('bottom edge clipped flat',300,432,'#ffb3e6',15,'left',200);
+g.strokeStyle='#9feaff';g.lineWidth=1.5;g.beginPath();g.moveTo(450,300);g.lineTo(450,425);g.stroke();
+label('cut lines get thicker toward the bottom',460,300,'#9feaff',14,'left',80);
+label('A flat 2D sun (a plain image, no 3D shading), much larger than today, with the classic horizontal cuts across its lower half.',30,560,'#e2d9f7',17,'left',470);
+
+// ================= panel 2: seen from above =================
+const P2x=560;title('2 · Seen from above',P2x,24);
+g.save();g.translate(P2x+210,110);
+// board strip (top-down): x right, rows up
+g.fillStyle='#1e153d';g.fillRect(0,0,150,470);g.strokeStyle='#ff4fd8';g.lineWidth=2;g.strokeRect(0,0,150,470);
+for(let i=1;i<9;i++){g.strokeStyle='rgba(255,79,216,.25)';g.lineWidth=1;g.beginPath();g.moveTo(i*150/9,0);g.lineTo(i*150/9,470);g.stroke()}
+label('BOARD',75,8,'#ffb3e6',14,'center');label('col A',8,448,'#ff8a3d',13);label('col I',112,448,'#ff8a3d',13);
+// sun plane on the left edge
+g.fillStyle='#ffa24a';g.fillRect(-14,120,8,230);g.shadowColor='#ff4fb0';g.shadowBlur=14;g.fillRect(-14,120,8,230);g.shadowBlur=0;
+label('sun plane (seen edge-on), standing upright along the left edge',-215,200,'#ffd23a',15,'left',165);
+// ship + camera
+g.fillStyle='#fff';g.beginPath();g.moveTo(75,300);g.lineTo(65,322);g.lineTo(85,322);g.closePath();g.fill();label('Skiff',92,304,'#fff',13);
+g.strokeStyle='#3ad8ff';g.lineWidth=2;g.beginPath();g.moveTo(75,330);g.lineTo(75,400);g.stroke();g.beginPath();g.moveTo(68,340);g.lineTo(75,330);g.lineTo(82,340);g.stroke();
+label('Skiff advances',18,355,'#3ad8ff',13,'left',50);
+// camera
+g.fillStyle='#9feaff';g.fillRect(230,505,26,18);g.beginPath();g.moveTo(230,505);g.lineTo(212,493);g.lineTo(212,535);g.lineTo(230,523);g.fill();
+g.strokeStyle='rgba(159,234,255,.5)';g.setLineDash([5,5]);g.beginPath();g.moveTo(215,500);g.lineTo(110,330);g.stroke();g.setLineDash([]);
+label('camera: looks in from the lower right and follows the Skiff',60,452,'#9feaff',13,'left',150);
+// follow bracket
+g.strokeStyle='#ffd23a';g.lineWidth=2;g.beginPath();g.moveTo(-26,120);g.lineTo(-34,120);g.lineTo(-34,350);g.lineTo(-26,350);g.stroke();
+g.restore();
+label('The plane slides along the left edge with the camera, so the sun stays put on screen while the board scrolls past.',P2x,690,'#e2d9f7',17,'left',520);
+
+// ================= panel 3: in game (projected with the game's real camera) =================
+const P3x=1130;title('3 · In game',P3x,24);
+const LV=.45,CAM=[1,1.25,1],n=Math.hypot(...CAM),d=CAM.map(v=>-v/n);
+const r=[1/Math.SQRT2,0,-1/Math.SQRT2];let u=[r[1]*d[2]-r[2]*d[1],r[2]*d[0]-r[0]*d[2],r[0]*d[1]-r[1]*d[0]];const un=Math.hypot(...u);u=u.map(v=>v/un);
+const shipRow=11,cam=[4.7,0,-(shipRow+3.6)],S=36,ox=P3x+380,oy=430;
+const pr=(x,y,z)=>{const q=[x-cam[0],y-cam[1],z-cam[2]];return[ox+S*(q[0]*r[0]+q[1]*r[1]+q[2]*r[2]),oy-S*(q[0]*u[0]+q[1]*u[1]+q[2]*u[2])]};
+g.save();g.beginPath();g.rect(P3x,60,640,600);g.clip();
+// void grid hint
+g.strokeStyle='rgba(138,92,255,.18)';g.lineWidth=1;for(let k=-20;k<=30;k+=2){let a=pr(k,-1.6,-60),b=pr(k,-1.6,20);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();a=pr(-40,-1.6,-k*1.5);b=pr(40,-1.6,-k*1.5);}
+// sun plane at x=-1.3, spanning z around the camera, y from -1.6 up
+const px=-1.3,zc=cam[2]+1,Rw=5.2,base=-0.6;
+const toS=(sx,sy)=>pr(px,base+sy,zc+sx); // sprite coords: sx along the edge, sy up
+// draw the sun onto the plane with an affine transform: sprite x→ +z along the edge, sprite y (down) → -y
+const o0=toS(0,0),ex=toS(1,0),ey=toS(0,-1);
+g.save();g.setTransform(ex[0]-o0[0],ex[1]-o0[1],ey[0]-o0[0],ey[1]-o0[1],o0[0],o0[1]);
+const cen=Rw*.55;g.translate(0,-cen);drawSun(g,Rw,cen,false);g.restore();
+// plane outline
+const c1=toS(-Rw-.5,0),c2=toS(Rw+.5,0),c3=toS(Rw+.5,2*Rw),c4=toS(-Rw-.5,2*Rw);
+g.strokeStyle='rgba(255,210,58,.55)';g.setLineDash([7,6]);g.lineWidth=1.5;g.beginPath();g.moveTo(...c1);g.lineTo(...c2);g.lineTo(...c3);g.lineTo(...c4);g.closePath();g.stroke();g.setLineDash([]);
+// board (top face + rim), drawn in front of the plane
+const B=[[-.75,-1.4],[9.75,-1.4],[9.75,36.6],[-.75,36.6]].map(([x,yr])=>pr(x,0,-yr));
+g.fillStyle='#1a1236';g.beginPath();B.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();
+g.strokeStyle='rgba(255,79,216,.35)';g.lineWidth=1;for(let x=0;x<=9;x++){const a=pr(x,0,1.4),b=pr(x,0,-36.6);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+for(let yr=-1;yr<=36;yr++){const a=pr(0,0,-yr),b=pr(9,0,-yr);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+const fr=g.createLinearGradient(...B[0],...B[2]);fr.addColorStop(0,'#ffd23a');fr.addColorStop(.5,'#ff3ea5');fr.addColorStop(1,'#8a5cff');g.strokeStyle=fr;g.lineWidth=3;g.beginPath();B.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.stroke();
+// ship
+const sp=pr(4.5,(2+.45)*LV,-(shipRow+.5)),sg=pr(4.5,0,-(shipRow+.5));g.strokeStyle='#ff4fd8';g.lineWidth=2;g.beginPath();g.moveTo(...sg);g.lineTo(...sp);g.stroke();
+g.fillStyle='#fff';g.beginPath();g.moveTo(sp[0]+12,sp[1]-8);g.lineTo(sp[0]-12,sp[1]-2);g.lineTo(sp[0]-2,sp[1]+10);g.closePath();g.fill();
+g.restore();
+g.strokeStyle='#3d2670';g.lineWidth=1;g.strokeRect(P3x,60,640,600);
+label('left edge of the board (column A)',P3x+20,610,'#ff8a3d',14,'left',260);
+label('stripes stay horizontal on the plane, so on screen they run parallel to the board edge',P3x+330,72,'#9feaff',14,'left',290);
+label('The board and its pieces always pass in front of the sun.',P3x,672,'#e2d9f7',17,'left',620);
+window.__done=true})();
+</script></body></html>
