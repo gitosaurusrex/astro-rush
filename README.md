@@ -31,7 +31,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 
 - **Four flight levels, one big decision.** Skim the deck to zap turrets and fuel pods, or climb out of reach and leave them shooting at your shadow.
 - **Outrun in real 3D.** Built with three.js: a glowing glass deck floating over a fading neon grid under a starry synthwave sky, chrome pieces in magenta and cyan light, holo tethers that show each piece's flight level, and a faint CRT scanline glow.
-- **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die, and the dice tray shows exactly what it needed.
+- **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die. The roll pops up on the board right where the shot lands, then HIT or MISS drifts up as it fades. The ship's log keeps every roll and what it needed.
 - **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a square and it plots the flight: fuel, hazards and who can shoot you there.
 - **A scanner for every piece.** Click any turret, Dart, fuel pod or the Warden itself and a sweeping scanner beam lights it up. A unit card docks at the bottom-left with a spinning 3D portrait and the same fixed slots for every piece: coordinate, hits, levels, reach and reward, plus two level strips showing what it needs to hit you at each level and which levels you can hit it from. Click the portrait to center the camera on it.
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Click the target or hit Fire.
