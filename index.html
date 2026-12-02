@@ -65,7 +65,7 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end}
 .score{font:400 32px/1.05 "Zen Dots",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .turn{text-align:right}.turn b{display:block;font:400 24px/1 "Zen Dots",sans-serif;color:var(--orange)}
-.meter{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:8px;padding:2px 4px;margin:0 -4px}
+.meter{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;border-radius:8px;padding:2px 4px;margin:0 -4px}
 .meter .v{font:700 16px "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 .pips{display:flex;gap:5px}
 .pips i{width:22px;height:20px;background:var(--red);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);clip-path:polygon(50% 0,100% 22%,100% 62%,50% 100%,0 62%,0 22%)}
@@ -74,6 +74,11 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .track i{height:18px;border-radius:2px;background:#2f2a18}
 .track i.on{background:var(--yellow)}.track i.low{background:#ff9a2e}
 .track i:nth-child(5n){margin-right:2px}
+/* segmented gauges: shields as 4 wide cells; fuel as 4 groups of 5 pips */
+.sbar,.fbar{display:flex;height:16px}
+.sbar{gap:5px}.sbar i{flex:1;background:#1d2445}.sbar i.on{background:var(--cyan);box-shadow:0 0 8px rgba(58,216,255,.55)}
+.fbar{gap:6px}.fbar span{flex:1;display:flex;gap:2px}.fbar i{flex:1;background:#2a1a40}
+.fbar i.on{background:linear-gradient(180deg,#ffd23a,#ff8a3d)}.fbar.low i.on{background:var(--red);box-shadow:0 0 6px rgba(255,77,90,.6)}
 [data-tip]:hover{background-color:rgba(85,216,255,.05)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
 .step{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border-radius:8px;font:600 15px "Chakra Petch",sans-serif;color:#7d8996;background:#161b21;border:1px solid #2a333d}
@@ -101,43 +106,37 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .lg{display:flex;align-items:center;gap:6px;font:600 13.5px "Chakra Petch",sans-serif;color:var(--dim);padding:3px 4px;border-radius:6px;cursor:help}
 .lg i{width:14px;height:14px;border-radius:3px;flex:none}
 .guide{border-left:4px solid var(--cyan);min-height:128px}
-.ucard{position:absolute;left:14px;bottom:14px;width:min(480px,calc(100% - 110px));display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:10px 12px 10px 10px;background:rgba(13,18,24,.94);border:1px solid #33414e;border-top:3px solid var(--cyan);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
-.uport{position:relative;width:118px;height:118px;padding:0;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 62%,#1f4352 0,#122029 45%,#0b1015 75%);border:1px solid #2f5566;cursor:pointer}
+.ucard{position:absolute;left:14px;bottom:14px;width:min(440px,calc(100% - 110px));display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px 12px;align-items:center;padding:16px 12px 12px;background:rgba(13,18,24,.94);border:1px solid #33414e;border-top:3px solid var(--cyan);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.uport{position:relative;width:84px;height:84px;padding:0;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 62%,#1f4352 0,#122029 45%,#0b1015 75%);border:1px solid #2f5566;cursor:pointer}
 .uport:hover:not(:disabled){border-color:var(--cyan);background:radial-gradient(circle at 50% 62%,#25536a 0,#132631 45%,#0b1015 75%)}
 .uport canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .uport::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
-.uport span{position:absolute;left:0;right:0;bottom:0;padding:3px 0;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.06em;color:#b9e9f7;background:rgba(5,12,16,.7)}
-.uhead{display:flex;align-items:flex-start;gap:8px}
-.uid{min-width:0;flex:1}
-.uname{font:400 17px/1.15 "Zen Dots",sans-serif;color:#fff}
-.usub{font:600 13px "Chakra Petch",sans-serif;color:var(--dim);margin-top:2px}
-.ucoord{font:700 15px "Chakra Petch",sans-serif;color:var(--cyan);border:1px solid #2f5566;border-radius:6px;padding:2px 8px;white-space:nowrap}
-.uclose{min-height:28px;width:28px;padding:0;border:0;background:transparent;color:var(--dim);font-size:19px;line-height:1}
+.uport span{position:absolute;left:0;right:0;bottom:0;padding:2px 0;font:600 10.5px "Chakra Petch",sans-serif;letter-spacing:.06em;color:#b9e9f7;background:rgba(5,12,16,.7)}
+/* unit card, Option B: coordinate and bounty tags hang off the top edge */
+.ucoord{position:absolute;top:-11px;left:10px;font:700 13px "Chakra Petch",sans-serif;color:var(--cyan);background:#0b0418;border:1px solid #2f5566;padding:1px 7px;white-space:nowrap}
+.utag{position:absolute;top:-11px;right:10px;font:800 11px "Chakra Petch",sans-serif;letter-spacing:.12em;padding:3px 8px;white-space:nowrap;color:#2a1800;background:var(--gold,#ffc83d);box-shadow:0 0 12px rgba(255,200,61,.45)}
+.utag b{font-size:13px;letter-spacing:.02em}
+.utag:empty{display:none}
+.ubody{min-width:0;padding-right:22px}
+.uname{font:400 16px/1.15 "Zen Dots",sans-serif;color:#fff}
+.usub{font:600 12.5px "Chakra Petch",sans-serif;color:var(--dim);margin-top:2px}
+.uhp{display:flex;gap:3px;height:8px;margin:8px 0 6px}.uhp i{width:34px;background:var(--red)}.uhp i.e{background:#3a1a2a}.uhp:empty{display:none}
+.umeta{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 12.5px "Chakra Petch",sans-serif;color:#cfc3ea}.umeta b{color:#fff}
+.uclose{position:absolute;top:12px;right:6px;min-height:26px;width:26px;padding:0;border:0;background:transparent;color:var(--dim);font-size:19px;line-height:1}
 .uclose:hover:not(:disabled){color:#fff;background:#2c3641}
-.uvitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 6px;padding:6px 0;border-block:1px solid #26313b}
-.uvitals div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ul{font:600 12.5px "Chakra Petch",sans-serif;letter-spacing:.04em;color:#8b97a4}
-.uvitals b{font:700 15px "Chakra Petch",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uvitals .dim,.cells .dim{color:#4f5b67}
-.upip{display:inline-block;width:11px;height:11px;margin-right:3px;border-radius:2px;background:var(--red);vertical-align:-1px}
-.upip.off{background:#3a2328}
-.ustrip{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:6px;margin-top:3px}
-.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.cells i{font:700 14px/1 "Chakra Petch",sans-serif;font-style:normal;text-align:center;padding:4px 0;border-radius:5px;background:#161d24;color:#4f5b67}
-.cells i.h{background:transparent;padding:0 0 1px;font-size:12.5px;color:#8b97a4}
-.cells i.h.me{color:var(--cyan)}
-.cells i.me:not(.h){box-shadow:inset 0 0 0 1px rgba(85,216,255,.55)}
-.cells i.red{background:rgba(255,77,90,.18);color:#ff8790}
-.cells i.pink{background:rgba(255,59,107,.16);color:#ff7aa0}
-.cells i.now{background:#ff3b6b;color:#1b0610}
-.uchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.uchips:empty{display:none}
-.chip{font:700 12px "Chakra Petch",sans-serif;letter-spacing:.05em;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
-.chip.red{color:#ff8790;border-color:rgba(255,77,90,.55);background:rgba(255,77,90,.1)}
-.chip.pink{color:#ff7aa0;border-color:rgba(255,59,107,.55);background:rgba(255,59,107,.1)}
-.chip.cyan{color:#8fe6ff;border-color:rgba(85,216,255,.5);background:rgba(85,216,255,.08)}
-.chip.green{color:#8ff0b6;border-color:rgba(87,217,138,.5);background:rgba(87,217,138,.08)}
-.chip.yellow{color:#ffd97a;border-color:rgba(244,197,52,.5);background:rgba(244,197,52,.08)}
+.uhit{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:3px;align-items:center}
+.uhit:empty{display:none}
+.uhit .h{font:700 10.5px "Chakra Petch",sans-serif;letter-spacing:.08em;color:#8b7bb8;text-align:center}
+.uhit .rl{font:600 10.5px "Chakra Petch",sans-serif;letter-spacing:.1em;color:#ff8790;padding-right:6px;white-space:nowrap}
+.uhit .cl{font:700 14px/1 "Chakra Petch",sans-serif;text-align:center;padding:6px 0;background:rgba(255,77,90,.16);color:#ff9ea5}
+.uhit .cl.s{background:rgba(57,255,176,.07);color:#5fdca5}
+.unotes{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}
+.unotes:empty{display:none}
+.unote{font:600 12.5px "Chakra Petch",sans-serif;padding:4px 8px;border-left:3px solid}
+.unote.gold{color:#ffe39a;border-color:#ffc83d;background:rgba(255,200,61,.08)}
+.unote.red{color:#ffb3b9;border-color:var(--red);background:rgba(255,77,90,.12)}
+.unote.cyan{color:#9feaff;border-color:var(--cyan);background:rgba(58,216,255,.08)}
+.unote.amber{color:#ffd3a1;border-color:#ff8a3d;background:rgba(255,138,61,.1)}
 .guide .gt{font:400 18px/1.2 "Zen Dots",sans-serif;color:#fff;margin:2px 0 4px}
 .guide .gb{font-size:15px;color:#d3dbe3}
 .guide .gb p{margin:0 0 6px}
@@ -242,11 +241,6 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 .uport{background:radial-gradient(circle at 50% 62%,#3a1f6e 0,#1a0c38 50%,#0b0418 80%);border-color:#5a3a9a}
 .uport:hover:not(:disabled){border-color:var(--cyan);background:radial-gradient(circle at 50% 62%,#48288a 0,#200e46 50%,#0b0418 80%)}
 .uport span{background:rgba(12,4,30,.75);color:#bdf3ff}
-.uvitals{border-color:#2e1a57}
-.ul{color:#9d8dc4}
-.cells i{background:#160b2e;color:#5c4d80}
-.cells i.h{background:transparent;color:#9d8dc4}
-.uvitals .dim,.cells .dim{color:#5c4d80}
 .die{background:linear-gradient(145deg,#fff4fb,#ffd0ea);box-shadow:inset 0 -4px 0 rgba(122,31,214,.18),0 0 16px rgba(255,79,216,.4)}
 .die i.on{background:#7a1fd6;box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
 .log li{border-bottom-color:#2a1a4a;color:#d6cbef}
@@ -267,15 +261,12 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  .hbtns button{padding:8px 10px}
  .toast{top:auto;bottom:auto;left:8px;right:8px;top:8px;max-width:none}
  .coach{top:54px;left:8px;width:calc(100% - 16px);padding:8px 12px}
- .ucard.docked{position:static;width:auto;margin:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+ .ucard.docked{position:relative;width:auto;margin:20px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
  .coach.docked{position:static;width:auto;margin:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
- .ucard{left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px}
+ .ucard{left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:64px minmax(0,1fr);gap:8px 10px;padding:16px 8px 8px}
  .uport{width:64px;height:64px}
  .uport span,.usub{display:none}
  .uname{font-size:15px}
- .uvitals{margin:5px 0 3px;padding:4px 0;gap:4px}
- .uvitals b{font-size:14px}
- .ustrip{grid-template-columns:66px minmax(0,1fr)}
  .zoom{top:8px;right:8px;bottom:auto;flex-direction:row}
  .zoom button{min-height:38px;padding:6px 10px}
  .coach p{font-size:14px;line-height:1.35}
@@ -297,20 +288,16 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  <canvas id="cv" aria-label="3D game board"></canvas>
  <div class="coach" id="coach" hidden></div>
  <div class="ucard" id="ucard" hidden aria-live="polite">
+  <span class="ucoord" id="uCoord" data-tip="u-coord"></span><span class="utag" id="uTag" data-tip="u-tag"></span>
   <button class="uport" id="uport" data-tip="u-port" aria-label="Center the camera on this piece"><canvas id="thumbCv" width="236" height="236"></canvas><span>CENTER</span></button>
-  <div>
-   <div class="uhead"><div class="uid"><div class="uname" id="uName"></div><div class="usub" id="uSub"></div></div><span class="ucoord" id="uCoord" data-tip="u-coord"></span><button class="uclose" id="uClose" aria-label="Stop scanning">×</button></div>
-   <div class="uvitals">
-    <div data-tip="u-hits"><span class="ul">Hits</span><b id="uHits"></b></div>
-    <div data-tip="u-level"><span class="ul">Level</span><b id="uLevel"></b></div>
-    <div data-tip="u-reach"><span class="ul">Reach</span><b id="uReach"></b></div>
-    <div data-tip="u-reward"><span class="ul">Reward</span><b id="uReward"></b></div>
-   </div>
-   <div class="ustrip"><span></span><span class="cells" id="uHead"></span></div>
-   <div class="ustrip" data-tip="u-its"><span class="ul" id="uItsL">Its fire</span><span class="cells" id="uIts"></span></div>
-   <div class="ustrip" data-tip="u-your"><span class="ul" id="uYourL">Your fire</span><span class="cells" id="uYour"></span></div>
-   <div class="uchips" id="uChips"></div>
+  <div class="ubody">
+   <div class="uname" id="uName"></div><div class="usub" id="uSub"></div>
+   <div class="uhp" id="uHp" data-tip="u-hp"></div>
+   <div class="umeta" id="uMeta"></div>
   </div>
+  <button class="uclose" id="uClose" aria-label="Stop scanning">×</button>
+  <div class="uhit" id="uHit" data-tip="u-hit"></div>
+  <div class="unotes" id="uNotes"></div>
  </div>
  <div class="toast" id="toast" data-off></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
@@ -321,8 +308,8 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  <section class="card status">
   <div data-tip="score"><div class="lbl" id="pilotName">Score</div><div class="score" id="score">0</div></div>
   <div class="turn" data-tip="turn"><span class="lbl">Turn</span><b id="turn">1</b></div>
-  <div class="meter" data-tip="hull"><span class="lbl">Shields</span><div id="hull" class="pips"></div><span class="v" id="hullN">4/4</span></div>
-  <div class="meter" data-tip="fuel"><span class="lbl">Fuel</span><div id="fuel" class="track"></div><span class="v" id="fuelN">16</span></div>
+  <div class="meter" data-tip="hull"><span class="lbl">Shields</span><div id="hull" class="sbar"></div></div>
+  <div class="meter" data-tip="fuel"><span class="lbl">Fuel</span><div id="fuel" class="fbar"></div></div>
  </section>
 
  <section class="card steps" id="steps">
@@ -332,7 +319,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  </section>
 
  <section class="card controls">
-  <div class="altim" id="altim" role="radiogroup" aria-label="Flight level"></div>
+  <div class="altim" id="altim" role="radiogroup" aria-label="Altitude"></div>
   <div class="acts">
    <div class="readout" data-tip="cost"><span class="lbl" id="roL">Fuel this move</span><b id="roV">−1</b></div>
    <button id="fire" class="primary" data-tip="fire">Fire ray</button>
@@ -341,7 +328,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
     <span class="lg" data-tip="lg-ok"><i style="background:#39ffb0"></i>Clear</span>
     <span class="lg" data-tip="lg-zap"><i style="background:#ffd23a"></i>Hazard</span>
     <span class="lg" data-tip="lg-crash"><i style="background:#ff4d5a"></i>Crash</span>
-    <span class="lg" data-tip="lg-gun"><i style="border:2px solid #ff4d5a;border-radius:50%"></i>In range</span>
+    <span class="lg" id="lgGun" data-tip="lg-gun"><i style="border:2px solid #ff4d5a;border-radius:50%"></i>In range</span>
    </div>
   </div>
  </section>
@@ -356,31 +343,31 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 
 <template id="rulesTpl">
  <h2>Flight manual</h2>
- <p>Somewhere past the asteroid belt floats the Bastion, a walled fortress run by a thinking machine called the Warden. Pilot your Skiff through its three walls and switch the Warden off for good. Every piece hovers at one of four flight levels, and your level decides what you can fly over and what your ray gun can reach.</p>
- <h3>Flight levels</h3>
+ <p>Somewhere past the asteroid belt floats the Bastion, a walled fortress run by a thinking machine called the Warden. Pilot your Skiff through its three walls and switch the Warden off for good. Every piece hovers at one of four altitudes, and your altitude decides what you can fly over and what your ray gun can reach.</p>
+ <h3>Altitudes</h3>
  <ul>
-  <li><b>Level 0</b> skims the deck plating. Only from here can your ray gun reach turrets, fuel pods, repair cells and scanner dishes.</li>
-  <li><b>Level 1</b> clears turrets, fuel pods, repair cells and scanner dishes. Your ray gun can hit ion towers.</li>
-  <li><b>Level 2</b> clears ion towers and the inner wall.</li>
-  <li><b>Level 3</b> is the ceiling. Turrets can't reach you up here, but ion towers can, and a force field caps every wall.</li>
+  <li><b>ALT 0</b> skims the deck plating. Only from here can your ray gun reach turrets, fuel pods, repair cells and scanner dishes.</li>
+  <li><b>ALT 1</b> clears turrets, fuel pods, repair cells and scanner dishes. Your ray gun can hit ion towers.</li>
+  <li><b>ALT 2</b> clears ion towers and the inner wall.</li>
+  <li><b>ALT 3</b> is the ceiling. Turrets can't reach you up here, but ion towers can, and a force field caps every wall.</li>
  </ul>
- <p>The glowing ticks on each holo tether show its level; the tether's pad marks the square it's over.</p>
+ <p>The glowing ticks on each holo tether show its altitude; the tether's pad marks the square it's over.</p>
  <h3>Your turn</h3>
  <ul>
-  <li><b>1. Move.</b> Change level by up to one, then advance 1–3 rows, drifting up to one column per row. In the Warden's vault you may also hover in place or sidestep.</li>
+  <li><b>1. Move.</b> Change altitude by up to one, then advance 1–3 rows, drifting up to one column per row. In the Warden's vault you may also hover in place or sidestep.</li>
   <li><b>Fuel:</b> 1 per turn, +1 to climb, +1 for a 3-row burn. Zapping a fuel pod refills 4 (max 20).</li>
-  <li><b>Shields</b> never recharge on their own. Zapping a repair cell from level 0 restores 1 (max 4); each sector has one.</li>
-  <li><b>Crash:</b> flying into a wall or ground piece at a level it blocks costs 2 shield points, and you stop short.</li>
-  <li><b>Force fields:</b> crossing a glowing beam costs 1 shield point. Each wall gate leaves only some levels open.</li>
-  <li><b>2. Fire</b> (optional). Your ray gun shoots straight down your column for 4 rows at your own level and hits the first thing there. Roll 3+ at range 1–2, 4+ at range 3–4. Walls and force fields block the ray.</li>
+  <li><b>Shields</b> never recharge on their own. Zapping a repair cell from ALT 0 restores 1 (max 4); each sector has one.</li>
+  <li><b>Crash:</b> flying into a wall or ground piece at an altitude it blocks costs 2 shield points, and you stop short.</li>
+  <li><b>Force fields:</b> crossing a glowing beam costs 1 shield point. Each wall gate leaves only some altitudes open.</li>
+  <li><b>2. Fire</b> (optional). Your ray gun shoots straight down your column for 4 rows at your own altitude and hits the first thing there. Roll 3+ at range 1–2, 4+ at range 3–4. Walls and force fields block the ray.</li>
  </ul>
  <h3>3. The Bastion responds</h3>
  <ul>
-  <li><b>Darts</b> are robot fighters. They close 2 rows a turn, matching your level one step at a time. Within 3 rows ahead, one column either side and level with you, they fire on 4+.</li>
-  <li><b>Ray turrets</b> cover 2 squares in every direction: 4+ at level 0, 5+ at level 1, 6+ at level 2, nothing at level 3.</li>
-  <li><b>Ion towers</b> (2 hits to destroy) cover 2 squares: no shot at level 0, 5+ at level 1, 4+ at levels 2–3.</li>
+  <li><b>Darts</b> are robot fighters. They close 2 rows a turn, matching your altitude one step at a time. Within 3 rows ahead, one column either side and at your altitude, they fire on 4+.</li>
+  <li><b>Ray turrets</b> cover 2 squares in every direction: 4+ at ALT 0, 5+ at ALT 1, 6+ at ALT 2, nothing at ALT 3.</li>
+  <li><b>Ion towers</b> (2 hits to destroy) cover 2 squares: no shot at ALT 0, 5+ at ALT 1, 4+ at ALT 2–3.</li>
   <li><b>Scanner dishes:</b> zap a sector's dish and its turrets and ion towers need 1 more to hit.</li>
-  <li><b>The Warden</b> takes 3 hits. Each turn its core glows at level 0, 1 or 2, and only rays at that level count. It launches homing rockets at the core's level; they move 3 squares toward you and hit on 3+ if they reach you. Park right in front of it and it lets off a shock pulse (5+).</li>
+  <li><b>The Warden</b> takes 3 hits. Each turn its core glows at ALT 0, 1 or 2, and only rays at that altitude count. It launches homing rockets at the core's altitude; they move 3 squares toward you and hit on 3+ if they reach you. Park right in front of it and it lets off a shock pulse (5+).</li>
  </ul>
  <h3>Winning and scoring</h3>
  <p>Run out of shields or fuel and the voyage is over. Points: Dart 100, fuel pod 100, repair cell 100, ray turret 150, ion tower 250, scanner dish 300, homing rocket 50, the Warden 2,000. Switching off the Warden also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
@@ -766,7 +753,7 @@ function updateOverlays(t){
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
   for(const o of hoverOpts){const on=hover&&hover.x===o.x&&hover.y===o.y;
-   if(tal!==null&&!(tal&&o.x===tal.x&&o.y===tal.y)){tile(o.x,o.y,0x8a96a3,.07);tile(o.x,o.y,0x8a96a3,.28,.014,frameGeo);continue}tile(o.x,o.y,SC[o.status],on?.5:.2);tile(o.x,o.y,SC[o.status],on?1:.8,.014,frameGeo);if(o.th.length){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
+   if(tal!==null&&!(tal&&o.x===tal.x&&o.y===tal.y)){tile(o.x,o.y,0x8a96a3,.07);tile(o.x,o.y,0x8a96a3,.28,.014,frameGeo);continue}tile(o.x,o.y,SC[o.status],on?.5:.2);tile(o.x,o.y,SC[o.status],on?1:.8,.014,frameGeo);if(o.th.length&&S.mode==='train'){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
   const g=ghostOpt();
   if(g){const s=S.ship;const pts=[[s.x+.5,s.y+.5],...g.path.map(([x,y])=>[x+.5,y+.5])];
    for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]];for(let k=.25;k<1.01;k+=.25){const d=new THREE.Mesh(dotGeo,om(0xffffff,.9));d.position.set(a[0]+(b[0]-a[0])*k,.02,-(a[1]+(b[1]-a[1])*k));ovG.add(d)}}
@@ -873,46 +860,56 @@ function scanInfo(){const d=unitData();return{t:d.name,b:`<p>${esc(d.tactic)}</p
 /* ---- unit card: the same slots, in the same places, for every piece ---- */
 const ZONE=z=>z==='T'?'Cadet course':z==='C'?"Warden's vault":'Sector '+z;
 const TACTICS={
- turret:'Outrange it: fire from 3–4 rows out in its column at level 0, where its 2-square reach can\'t follow. Or fly over it at level 3.',
- flak:'It can\'t touch the deck. Hit it from level 0 or 1, ideally from 3–4 rows out.',
- radar:'Zap it early from level 0: every gun in its sector gets 1 worse at hitting you.',
- fuel:'Worth a detour once your gauge turns orange. Line up from level 0.',
- repair:'Shields never recharge on their own. Line up from level 0 to win one back.',
- fighter:'Change level to slip it, or match its level and shoot first.',
- missile:'Shoot it down at its level, or change level so it overshoots.',
- warden:'Watch the glowing tier: line up at the core\'s level and fire. Don\'t park right in front of it.'};
+ turret:'Outrange it: fire from 3–4 rows out in its column at ALT 0, where its 2-square reach can\'t follow. Or fly over it at ALT 3.',
+ flak:'It can\'t touch the deck. Hit it from ALT 0 or 1, ideally from 3–4 rows out.',
+ radar:'Zap it early from ALT 0: every gun in its sector gets 1 worse at hitting you.',
+ fuel:'Worth a detour once your gauge turns orange. Line up from ALT 0.',
+ repair:'Shields never recharge on their own. Line up from ALT 0 to win one back.',
+ fighter:'Change altitude to slip it, or match its altitude and shoot first.',
+ missile:'Shoot it down at its altitude, or change altitude so it overshoots.',
+ warden:'Watch the glowing tier: line up at the core\'s altitude and fire. Don\'t park right in front of it.'};
+function rangeOf(e){return{turret:'2 squares',flak:'2 squares',fighter:e.script?null:'3 ahead',missile:'3 / turn',warden:'Rockets'}[e.type]||null}
+/* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots) */
+function hitRow(e){const r=S.radar[e.zone]?1:0,cap=n=>n&&n<=6?n+'+':null;
+ if(e.type==='turret')return[3,2,1,0].map(a=>cap(4+a+r));
+ if(e.type==='flak')return[3,2,1,0].map(a=>a>=1?cap((a===1?5:4)+r):null);
+ if(e.type==='fighter')return e.script?null:[3,2,1,0].map(a=>Math.abs(a-e.alt)<=2?'4+':null);
+ if(e.type==='missile')return[3,2,1,0].map(()=>'3+');
+ if(e.type==='warden')return[3,2,1,0].map(()=>'5+');
+ return null}
+/* reactive: could this piece land a hit on you where you are, if the Bastion responded now? */
+function isThreat(e){const s=S.ship;
+ if(e.type==='turret'||e.type==='flak')return threats(s.x,s.y,s.alt).some(q=>q.e===e);
+ if(e.type==='fighter'){if(e.script||e.y-s.y>8)return false;let x=e.x,y=e.y,a=e.alt;
+  for(let i=0;i<2;i++){x=step(x,s.x);y-=1;a=step(a,s.alt);if(x===s.x&&y===s.y&&a===s.alt)return true}
+  return y>=s.y&&a===s.alt&&y-s.y<=3&&Math.abs(x-s.x)<=1}
+ const wd=warden();if(!wd||!wd.alive||s.y<24)return false;
+ if(e.type==='missile'){let x=e.x,y=e.y,a=e.alt;for(let i=0;i<3;i++){x=step(x,s.x);y=step(y,s.y);a=step(a,s.alt);const c=S.cells[y]&&S.cells[y][x];if(!c||c.w>a||(c.f>>a&1))return false;if(x===s.x&&y===s.y&&a===s.alt)return true}return false}
+ if(e.type==='warden')return s.y===31&&s.x>=2&&s.x<=6;
+ return false}
 function unitData(){const s=S.ship;
- if(sel.ship){const its=[3,2,1,0].map(a=>{const n=threats(s.x,s.y,a).length;return n?{v:String(n),c:'red'}:{v:'0'}});
-  return{name:'Your Skiff',sub:'Your ship',coord:cn(s.x,s.y),hits:null,level:null,reach:'4 rows',reward:null,itsL:'Guns on you',its,yourL:'Your fire',your:[0,0,0,0].map(()=>({v:'—'})),chips:[],
-   tactic:`Your ray fires straight down column ${COLS[s.x]} for 4 rows, at your own level only. The Guns on you row counts the turrets and ion towers that can reach this square at each level.`}}
- const e=selEnt(),sp=SPEC[e.type],r=S.radar[e.zone]?1:0,lz=laser(),lined=lz.k==='ent'&&lz.e===e;
- const its=[3,2,1,0].map(a=>{let n=null;
-  if(e.type==='turret')n=4+a+r;else if(e.type==='flak')n=a>=1?(a===1?5:4)+r:null;
-  else if(e.type==='fighter'&&!e.script)n=a===e.alt?4:null;else if(e.type==='missile')n=a===e.alt?3:null;else if(e.type==='warden')n=5;
-  return n&&n<=6?{v:n+'+',c:'red'}:{v:'—'}});
- const canHit=a=>e.type==='warden'?a===e.core:sp.air?a===e.alt:a<sp.h;
- const your=[3,2,1,0].map(a=>!canHit(a)?{v:'—'}:lined&&a===s.alt?{v:lz.need+'+',c:'now'}:{v:'●',c:'pink'});
+ if(sel.ship){const notes=[];if(s.hull<2)notes.push(['amber','Warning: shields low']);if(s.fuel<5)notes.push(['amber','Warning: fuel low']);
+  return{name:'Your Skiff',sub:'Your ship',coord:cn(s.x,s.y),tag:'',hp:null,meta:[['RANGE','4 rows','u-range']],row:null,notes,
+   tactic:`Your ray fires straight down column ${COLS[s.x]} for 4 rows, at your own altitude only.`}}
+ const e=selEnt(),sp=SPEC[e.type];
  const sub={turret:'Ground gun · '+ZONE(e.zone),flak:'Ground gun · '+ZONE(e.zone),radar:'Spotter · '+ZONE(e.zone),fuel:'Supply',repair:'Supply',fighter:e.script?'Robot fighter · practice':'Robot fighter',missile:'Warden weapon',warden:'Fortress core'}[e.type];
- const level=e.type==='warden'?'0–2':e.type==='flak'?'0–1':sp.air?String(e.alt):'0';
- const reach={turret:'2 squares',flak:'2 squares',fighter:'3 rows ahead',missile:'3 sq / turn',warden:'Rockets'}[e.type]||null;
- const reward=e.type==='fuel'?'+4 fuel':e.type==='repair'?'+1 shield':'+'+sp.pts.toLocaleString();
- const chips=[];
- if(lined)chips.push({t:`LINED UP · ${lz.need}+`,c:'pink'});
- if((e.type==='turret'||e.type==='flak')&&threats(s.x,s.y,s.alt).some(q=>q.e===e))chips.push({t:"YOU'RE IN ITS REACH",c:'red'});
- if(e.type==='warden')chips.push({t:`CORE AT LEVEL ${e.core}`,c:'pink'},{t:'PULSE ONLY RIGHT IN FRONT',c:'red'});
- if((e.type==='turret'||e.type==='flak')&&r)chips.push({t:'SCANNER DOWN · −1 TO HIT',c:'green'});
- if(e.type==='radar')chips.push({t:`AIMS ${ZONE(e.zone).toUpperCase()} GUNS`,c:'yellow'});
- if(S.phase==='move'&&!busy&&e.type!=='warden'&&hoverOpts.some(o=>o.x===e.x&&o.y===e.y))chips.push({t:'IN RANGE · CLICK AGAIN TO FLY',c:'cyan'});
- return{name:sp.name,sub,coord:e.type==='warden'?cn(e.x,e.y)+'–'+cn(e.x+2,e.y+2):cn(e.x,e.y),hits:[e.hp,sp.hp],level,reach,reward,itsL:'Its fire',its,yourL:'Your fire',your,chips,tactic:TACTICS[e.type]}}
+ const alt=e.type==='warden'?'0–2':e.type==='flak'?'0–1':sp.air?String(e.alt):'0';
+ const supply=e.type==='fuel'||e.type==='repair';
+ const tag=supply?`SUPPLY <b>${e.type==='fuel'?'+4 fuel':'+1 shield'}</b>`:`BOUNTY <b>+${sp.pts.toLocaleString()}</b>`;
+ const meta=[['HP',e.hp+'/'+sp.hp,'u-hp'],['ALT',alt,'u-alt']];const rg=rangeOf(e);if(rg)meta.push(['RANGE',rg,'u-range']);
+ const notes=[];
+ if(isThreat(e))notes.push(['red','Threat: can hit you this turn']);
+ if(supply)notes.push(['gold','Bonus: +100 pts']);
+ if(e.type==='radar')notes.push(['cyan',`Effect: sharpens ${e.zone==='T'?'the cadet course\'s':ZONE(e.zone)+'\'s'} guns`]);
+ if(e.type==='warden')notes.push(['cyan',`Core: glowing at ALT ${e.core}`]);
+ return{name:sp.name,sub,coord:e.type==='warden'?cn(e.x,e.y)+'–'+cn(e.x+2,e.y+2):cn(e.x,e.y),tag,hp:[e.hp,sp.hp],meta,row:hitRow(e),notes,tactic:TACTICS[e.type]}}
 function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt())){card.hidden=true;return}
- const d=unitData(),me=S.ship.alt,dash='<span class="dim">—</span>';card.hidden=false;
- $('uName').textContent=d.name;$('uSub').textContent=d.sub;$('uCoord').textContent=d.coord;
- $('uHits').innerHTML=d.hits?Array.from({length:d.hits[1]},(_,i)=>`<i class="upip${i<d.hits[0]?'':' off'}"></i>`).join(''):dash;
- for(const[id,v]of[['uLevel',d.level],['uReach',d.reach],['uReward',d.reward]]){const el=$(id);if(v==null)el.innerHTML=dash;else el.textContent=v}
- $('uHead').innerHTML=[3,2,1,0].map(a=>`<i class="h${a===me?' me':''}">L${a}</i>`).join('');
- const row=arr=>arr.map((c,i)=>`<i class="${c.c||''}${3-i===me?' me':''}">${esc(c.v)}</i>`).join('');
- $('uItsL').textContent=d.itsL;$('uIts').innerHTML=row(d.its);$('uYourL').textContent=d.yourL;$('uYour').innerHTML=row(d.your);
- $('uChips').innerHTML=d.chips.map(c=>`<span class="chip ${c.c}">${esc(c.t)}</span>`).join('')}
+ const d=unitData();card.hidden=false;
+ $('uName').textContent=d.name;$('uSub').textContent=d.sub;$('uCoord').textContent=d.coord;$('uTag').innerHTML=d.tag;
+ $('uHp').innerHTML=d.hp?Array.from({length:d.hp[1]},(_,i)=>`<i class="${i<d.hp[0]?'':'e'}"></i>`).join(''):'';
+ $('uMeta').innerHTML=d.meta.map(([k,v,t])=>`<span data-tip="${t}">${k} <b>${esc(v)}</b></span>`).join('');
+ $('uHit').innerHTML=d.row?`<span></span>${[3,2,1,0].map(a=>`<span class="h">ALT ${a}</span>`).join('')}<span class="rl">HITS YOU ON</span>${d.row.map(v=>`<span class="cl ${v?'':'s'}">${v||'SAFE'}</span>`).join('')}`:'';
+ $('uNotes').innerHTML=d.notes.map(([c,t])=>`<div class="unote ${c}">${esc(t)}</div>`).join('')}
 $('ucard').addEventListener('click',e=>{if(performance.now()-lastBoardTap<400){e.stopPropagation();e.preventDefault()}},true);
 $('uClose').onclick=()=>setSel(null);
 $('uport').onclick=()=>{if(!sel)return;const sp=RP.get('ship');let x,y;
@@ -978,12 +975,12 @@ document.addEventListener('keydown',e=>{if(!$('ovl').hidden){if(e.key==='Escape'
  else if(k==='f'){doFire()}else if(k===' '||k==='h'||k==='enter'){if(S.phase==='fire'){e.preventDefault();doHold()}}
  else if(k==='c'){pan.set(0,0,0)}});
 function setPlanTo(a){if(busy||S.phase!=='move')return;const c=S.ship.alt;if(a<Math.max(0,c-1)||a>Math.min(3,c+1))return;
- const al=S.tut?tutAllowedMove():null;if(al===false){toast('Cadet run: follow the coach card first');return}if(al&&a!==al.a){toast(`Cadet run: this lesson needs level ${al.a}`);return}
+ const al=S.tut?tutAllowedMove():null;if(al===false){toast('Cadet run: follow the coach card first');return}if(al&&a!==al.a){toast(`Cadet run: this lesson needs ALT ${al.a}`);return}
  S.plan=a;refresh()}
 function tryFly(o){const al=S.tut?tutAllowedMove():null;
  if(al===false){toast('Cadet run: follow the coach card first');return false}
  if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the ringed square');return false}
- if(al&&S.plan!==al.a){toast(`Cadet run: set level ${al.a} on the altimeter first`);return false}
+ if(al&&S.plan!==al.a){toast(`Cadet run: set ALT ${al.a} on the altimeter first`);return false}
  doMove(o);return true}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!LITE)store.set('astroRush.lite','1');$('glLost').hidden=false},false);
 {let gpu='unknown';try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}$('glGpu').textContent='GPU: '+gpu+(LITE?' · lite graphics on':lowPower?' · phone graphics':'')}
@@ -1021,19 +1018,20 @@ function refresh(){if(!S)return;const s=S.ship;
  $('score').textContent=S.score.toLocaleString();$('turn').textContent=S.turn;
  $('pilotName').textContent=S.pilots>1?`Pilot ${S.pilot+1} score`:'Score';
  $('voyageLbl').innerHTML=S.mode==='train'?'<b>Level 0</b> · Cadet run':S.pilots>1?`<b>Level 1</b> · Shared console, pilot ${S.pilot+1} of 2`:'<b>Level 1</b> · Solo voyage';
- $('hull').innerHTML=Array.from({length:4},(_,i)=>`<i${i<s.hull?'':' class="off"'}></i>`).join('');$('hullN').textContent=`${s.hull}/4`;
- $('fuelN').textContent=s.fuel;$('fuel').innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<s.fuel?(s.fuel<=4?'low':'on'):''}"></i>`).join('');
+ $('hull').innerHTML=Array.from({length:4},(_,i)=>`<i class="${i<s.hull?'on':''}"></i>`).join('');
+ const fb=$('fuel');fb.classList.toggle('low',s.fuel<=4);fb.innerHTML=[0,1,2,3].map(g=>`<span>${Array.from({length:5},(_,k)=>`<i class="${g*5+k<s.fuel?'on':''}"></i>`).join('')}</span>`).join('');
  const ph=S.phase==='anim'?'enemy':S.phase;const order=['move','fire','enemy'];
  document.querySelectorAll('.step').forEach(el=>{const i=order.indexOf(el.dataset.s),j=order.indexOf(ph);el.classList.toggle('on',i===j);el.classList.toggle('done',j>i)});
  const cur=s.alt,pl=S.phase==='move'?S.plan:s.alt,mv=S.phase==='move'&&!busy;
  const focusL=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.l:null;
  const tal=S.tut?tutAllowedMove():null;
- $('altim').innerHTML=[3,2,1,0].map(a=>{const reach=a>=Math.max(0,cur-1)&&a<=Math.min(3,cur+1)&&(tal===null||(tal&&(a===tal.a||a===cur)));return`<button class="lvl ${a===cur?'cur':''} ${a===pl&&mv?'plan':''} ${tal&&mv&&a===tal.a&&pl!==a?'pulse':''}" data-l="${a}" data-tip="lvl${a}" role="radio" aria-checked="${a===pl}" ${!mv||!reach?'disabled':''} aria-label="Level ${a}">${a}${SHIPSVG}</button>`}).join('');
+ $('altim').innerHTML=[3,2,1,0].map(a=>{const reach=a>=Math.max(0,cur-1)&&a<=Math.min(3,cur+1)&&(tal===null||(tal&&(a===tal.a||a===cur)));return`<button class="lvl ${a===cur?'cur':''} ${a===pl&&mv?'plan':''} ${tal&&mv&&a===tal.a&&pl!==a?'pulse':''}" data-l="${a}" data-tip="lvl${a}" role="radio" aria-checked="${a===pl}" ${!mv||!reach?'disabled':''} aria-label="Altitude ${a}">${a}${SHIPSVG}</button>`}).join('');
  if(focusL!=null){const b=$('altim').querySelector(`[data-l="${focusL}"]`);if(b&&!b.disabled)b.focus()}
  const fi=S.phase==='fire'&&!busy,lz=fi?laser():null;
  let fireOK=fi&&lz.k==='ent',holdOK=fi;const tst=S.tut?tutStep():null;
  if(tst){fireOK=fireOK&&tst.kind==='fire'&&lz.e===tutTarget(tst);holdOK=holdOK&&tst.kind!=='fire'}
  $('fire').disabled=!fireOK;$('hold').disabled=!holdOK;$('hold').textContent=fi&&lz.k==='ent'?'Hold fire':'End turn';
+ $('lgGun').hidden=S.mode!=='train';
  updateReadout();tutTick();renderGuide()}
 function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const fi=S.phase==='fire'&&!busy,lz=fi?laser():null;
  if(S.phase==='move'&&!busy){const g=ghostOpt();const c=g?costOf(g.f):costOf(2);roL.textContent=g?`Fuel to ${cn(g.x,g.y)}`:'Fuel this move';roV.textContent='−'+c;roV.className=c>=s.fuel?'red':''}
@@ -1045,50 +1043,49 @@ let tipKey=null;
 document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');const k=el?el.dataset.tip:null;if(k!==tipKey){tipKey=k;renderGuide()}});
 document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&el.matches(':focus-visible')){tipKey=el.dataset.tip;renderGuide()}});
 const LVLS=[
- {n:'Deck',b:'Skims the deck plating. The only level where your ray gun reaches turrets, fuel pods, repair cells and scanner dishes. Turrets hit you on 4+ here, but ion towers can\'t reach you.'},
+ {n:'Deck',b:'Skims the deck plating. The only altitude where your ray gun reaches turrets, fuel pods, repair cells and scanner dishes. Turrets hit you on 4+ here, but ion towers can\'t reach you.'},
  {n:'Low',b:'Clears turrets, fuel pods, repair cells and scanner dishes, but not ion towers or walls. Your ray gun can hit ion towers. Turrets and ion towers both hit on 5+.'},
  {n:'High',b:'Clears every ground piece and the inner wall. Turrets only hit on 6+, ion towers on 4+. Your ray gun only finds Darts, rockets and the Warden\'s core.'},
  {n:'Ceiling',b:'Out of turret range, but ion towers still hit on 4+. Force fields cap every wall, so you can never cross a wall up here.'}];
 function tipFor(k){const s=S.ship;
  if(k&&k.startsWith('lvl')){const a=+k.slice(3);const L_=LVLS[a];let x,cls='ok';
-  if(a===s.alt)x='Your Skiff is flying here now.';else if(Math.abs(a-s.alt)>1){x='Out of reach this turn: you can change only one level per move.';cls='bad'}else x=a>s.alt?'Click to plan a climb. Climbing costs 1 extra fuel.':'Click to plan a dive. Diving is free.';
-  if(S.phase!=='move'&&a!==s.alt){x='Levels can be changed during the move step.';cls='warn'}
-  return{t:`Level ${a} · ${L_.n}`,b:`<p>${L_.b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
+  if(a===s.alt)x='Your Skiff is flying here now.';else if(Math.abs(a-s.alt)>1){x='Out of reach this turn: you can change altitude by only one per move.';cls='bad'}else x=a>s.alt?'Click to plan a climb. Climbing costs 1 extra fuel.':'Click to plan a dive. Diving is free.';
+  if(S.phase!=='move'&&a!==s.alt){x='Altitude can be changed during the move step.';cls='warn'}
+  return{t:`Altitude ${a} · ${L_.n}`,b:`<p>${L_.b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
  switch(k){
  case'score':return{t:'Score',b:'Points for every piece you destroy: Dart 100, fuel pod 100, repair cell 100, turret 150, ion tower 250, scanner dish 300, rocket 50, the Warden 2,000. Destroying the Warden adds 25 per fuel and 150 per shield point left.'};
  case'turn':return{t:'Turn counter',b:'Each turn is Move, then Fire, then the Bastion responds. There is no turn limit: fuel is your clock.'};
- case'hull':return{t:'Shields',b:`${s.hull} of 4 left. A crash costs 2; turret fire, force fields, rams and rockets cost 1 each. Shields never recharge, but zapping a repair cell from level 0 restores 1. At zero the voyage ends.${S.mode==='train'?' On the cadet run your shields never drop below 1.':''}`};
- case'fuel':return{t:'Fuel',b:`${s.fuel} of 20 left. Every move costs 1, a climb costs 1 more and a 3-row burn costs 1 more. Shoot a fuel pod from level 0 for +4. At zero your Skiff drops out of the sky.`};
- case'step-move':return{t:'Step 1 · Move',b:'Pick a level on the altimeter (one up or down from where you are), then click a lit square on the board, up to 3 rows ahead.'};
- case'step-fire':return{t:'Step 2 · Fire',b:'Your ray gun fires straight ahead in your own column for 4 rows, and only at your own level. Fire if something is lined up, or end the turn.'};
+ case'hull':return{t:'Shields',b:`${s.hull} of 4 left. A crash costs 2; turret fire, force fields, rams and rockets cost 1 each. Shields never recharge, but zapping a repair cell from ALT 0 restores 1. At zero the voyage ends.${S.mode==='train'?' On the cadet run your shields never drop below 1.':''}`};
+ case'fuel':return{t:'Fuel',b:`${s.fuel} of 20 left. Every move costs 1, a climb costs 1 more and a 3-row burn costs 1 more. Shoot a fuel pod from ALT 0 for +4. At zero your Skiff drops out of the sky.`};
+ case'step-move':return{t:'Step 1 · Move',b:'Pick an altitude on the altimeter (one up or down from where you are), then click a lit square on the board, up to 3 rows ahead.'};
+ case'step-fire':return{t:'Step 2 · Fire',b:'Your ray gun fires straight ahead in your own column for 4 rows, and only at your own altitude. Fire if something is lined up, or end the turn.'};
  case'step-enemy':return{t:'Step 3 · Bastion',b:'The fortress moves and shoots: Darts close in, turrets and ion towers in range roll to hit, and the Warden fires rockets. Each roll pops up on the board where it lands.'};
- case'cost':return S.phase==='fire'?{t:'Ray gun odds',b:'Roll this or higher on one die to hit. Range 1–2 needs 3+, range 3–4 needs 4+.'}:{t:'Fuel cost',b:'What the move you\'re previewing will burn: 1 per move, +1 to climb a level, +1 for a 3-row burn. Hover a lit square to see its cost.'};
- case'fire':{const lz=S.phase==='fire'&&!busy?laser():null;return{t:'Fire ray',b:lz&&lz.k==='ent'?`Lined up on the ${esc(SPEC[lz.e.type].name)} at ${cn(s.x,lz.y)}, range ${lz.r}: needs ${lz.need}+. Shortcut: F.`:'Lights up when something sits in your column, at your level, within 4 rows, with no wall or force field in the way. Shortcut: F.'}}
+ case'cost':return S.phase==='fire'?{t:'Ray gun odds',b:'Roll this or higher on one die to hit. Range 1–2 needs 3+, range 3–4 needs 4+.'}:{t:'Fuel cost',b:'What the move you\'re previewing will burn: 1 per move, +1 to climb, +1 for a 3-row burn. Hover a lit square to see its cost.'};
+ case'fire':{const lz=S.phase==='fire'&&!busy?laser():null;return{t:'Fire ray',b:lz&&lz.k==='ent'?`Lined up on the ${esc(SPEC[lz.e.type].name)} at ${cn(s.x,lz.y)}, range ${lz.r}: needs ${lz.need}+. Shortcut: F.`:'Lights up when something sits in your column, at your altitude, within 4 rows, with no wall or force field in the way. Shortcut: F.'}}
  case'hold':return{t:S.phase==='fire'&&!busy&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let the Bastion respond. Shortcut: Space.'};
- case'lg-ok':return{t:'Green square',b:'A clear flight path at your planned level.'};
+ case'lg-ok':return{t:'Green square',b:'A clear flight path at your planned altitude.'};
  case'lg-zap':return{t:'Amber square',b:'You can get there, but the path crosses a force field or rams a Dart. Each costs 1 shield point.'};
- case'lg-crash':return{t:'Red square',b:'Something on the way blocks your planned level. You\'d crash, lose 2 shield points and stop short. Change level first.'};
- case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that square at your planned level. Click a turret or ion tower on the board to scan it and see its reach.'};
+ case'lg-crash':return{t:'Red square',b:'Something on the way blocks your planned altitude. You\'d crash, lose 2 shield points and stop short. Change altitude first.'};
+ case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that square at your planned altitude. Click a turret or ion tower on the board to scan it and see its reach.'};
  case'u-port':return{t:'Center on it',b:'Click the portrait to swing the camera onto this piece. Press C to come back to your Skiff.'};
  case'u-coord':return{t:'Coordinate',b:'Column letter and row number, as printed along the board\'s edges.'};
- case'u-hits':return{t:'Hits',b:'How many ray hits it takes to destroy. Filled squares are hits left.'};
- case'u-level':return{t:'Level',b:'The flight levels this piece occupies. You fly over a ground piece at any level above its top.'};
- case'u-reach':return{t:'Reach',b:sel&&sel.ship?`Your ray covers 4 rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
- case'u-reward':return{t:'Reward',b:'What destroying it is worth. Fuel pods and repair cells also score 100 points.'};
- case'u-its':return sel&&sel.ship?{t:'Guns on you',b:'How many turrets and ion towers can fire at your current square at each flight level. Pick a level with a 0 to stay out of their reach. The outlined column is your current level.'}:{t:'Its fire',b:'The roll it needs to hit you at each flight level. A dash means it can\'t reach that level. The outlined column is your current level.'};
- case'u-your':return{t:'Your fire',b:'The levels your ray can hit it from. When you\'re lined up, the cell at your level shows the roll you need.'};
+ case'u-tag':return{t:'Bounty',b:'What destroying it is worth. Supplies show what they give you instead.'};
+ case'u-hp':return{t:'HP',b:'Hit points: how many ray hits it takes to destroy. Empty segments are hits already landed.'};
+ case'u-alt':return{t:'Altitude',b:'The altitudes this piece occupies. You fly over a ground piece at any altitude above its top.'};
+ case'u-range':return{t:'Range',b:sel&&sel.ship?`Your ray covers 4 rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
+ case'u-hit':return{t:'Hits you on',b:'The roll this piece needs to hit you at each altitude. SAFE means it can\'t reach that altitude. Where you are now is for you to judge.'};
  case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
- case'rules':return{t:'Rules',b:'The full rules sheet: flight levels, turn order, every enemy piece and scoring.'};
+ case'rules':return{t:'Rules',b:'The full rules sheet: altitudes, turn order, every enemy piece and scoring.'};
  case'new':return{t:'New game',b:'Start the Level 0 cadet run, a solo Level 1 voyage, or a two-pilot hot-seat game on a freshly laid-out fortress.'};
  }return null}
 function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
- const d={turret:`Reaches 2 squares in every direction. Hits level 0 on ${4+r}+, level 1 on ${5+r}+, level 2 ${r?'never':'on 6+'}, level 3 never. Destroy it from level 0.`,
-  flak:`${e.hp} hit${e.hp>1?'s':''} left. Reaches 2 squares. Can't hit level 0; level 1 on ${5+r}+, levels 2–3 on ${4+r}+. Your ray gun hits it from level 0 or 1.`,
-  fuel:'Shoot it from level 0 for +4 fuel and 100 points.',repair:'Shoot it from level 0 to restore 1 shield (up to 4), plus 100 points.',radar:`Spots for ${e.zone==='T'?'the cadet course':'Sector '+e.zone}. Destroy it from level 0 and those turrets need 1 more to hit.`,
-  warden:`${e.hp} hit${e.hp>1?'s':''} left. Its core glows at level ${e.core}: only rays at that level count, needing 3+ or 4+ by range.`,
-  fighter:e.script?`A practice Dart at level ${e.alt}. On this course it holds still until you hit it. Line up in its column at its level and shoot.`:`Flying at level ${e.alt}. Each turn it closes 2 rows and steps one level toward you. Level with you and within 3 rows ahead, it fires on 4+.`,
-  missile:`Flying at level ${e.alt}. Moves 3 squares toward you each turn and hits on 3+ if it reaches your square at your level.`}[e.type];
+ const d={turret:`Reaches 2 squares in every direction. Hits ALT 0 on ${4+r}+, ALT 1 on ${5+r}+, ALT 2 ${r?'never':'on 6+'}, ALT 3 never. Destroy it from ALT 0.`,
+  flak:`${e.hp} hit${e.hp>1?'s':''} left. Reaches 2 squares. Can't hit ALT 0; ALT 1 on ${5+r}+, ALT 2–3 on ${4+r}+. Your ray gun hits it from ALT 0 or 1.`,
+  fuel:'Shoot it from ALT 0 for +4 fuel and 100 points.',repair:'Shoot it from ALT 0 to restore 1 shield (up to 4), plus 100 points.',radar:`Spots for ${e.zone==='T'?'the cadet course':'Sector '+e.zone}. Destroy it from ALT 0 and those turrets need 1 more to hit.`,
+  warden:`${e.hp} hit${e.hp>1?'s':''} left. Its core glows at ALT ${e.core}: only rays at that altitude count, needing 3+ or 4+ by range.`,
+  fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:`Flying at ALT ${e.alt}. Each turn it closes 2 rows and climbs or dives one step toward your altitude. At your altitude and within 3 rows ahead, it fires on 4+.`,
+  missile:`Flying at ALT ${e.alt}. Moves 3 squares toward you each turn and hits on 3+ if it reaches your square at your altitude.`}[e.type];
  return{t:`${n} · ${cn(e.x,e.y)}`,b:esc(d)}}
 function defaultGuide(){const s=S.ship;
  if(S.phase==='move'&&!busy){const g=ghostOpt();
@@ -1097,13 +1094,13 @@ function defaultGuide(){const s=S.ship;
    const z=g.ev.filter(e=>e.k==='zap').length;if(z)items.push(`<span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`);
    const rm=g.ev.find(e=>e.k==='ram');if(rm)items.push(`<span class="warn">Rams a ${esc(rm.what)}: −1 shield, and it's destroyed.</span>`);
    if(!cr&&!z&&!rm)items.push('<span class="ok">Clear flight path.</span>');
-   items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that square at this level.');
-   return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at level ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
-  return{k:'Your move',t:`At ${cn(s.x,s.y)}, level ${s.alt}`,b:`<ol><li>Choose a level on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}.</li><li>${touchy?'Tap a lit square to preview, tap again to fly.':'Hover a lit square to preview, click to fly.'}</li></ol><p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
+   if(S.mode==='train')items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that square at this altitude.');
+   return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at ALT ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
+  return{k:'Your move',t:`At ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}.</li><li>${touchy?'Tap a lit square to preview, tap again to fly.':'Hover a lit square to preview, click to fly.'}</li></ol><p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
-  const b=lz.k==='ent'?`In your column at ${cn(s.x,lz.y)}, range ${lz.r}, level ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target under the reticle.`:
-   lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at level ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at level ${s.alt}.`:
-   lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at level ${lz.e.core}, you're at ${s.alt}.`:`Nothing at level ${s.alt} in column ${COLS[s.x]} for 4 rows. End the turn.`;
+  const b=lz.k==='ent'?`In your column at ${cn(s.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target under the reticle.`:
+   lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
+   lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at ALT ${lz.e.core}, you're at ${s.alt}.`:`Nothing at ALT ${s.alt} in column ${COLS[s.x]} for 4 rows. End the turn.`;
   return{k:'Fire phase',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:'Start a new game from the header, or fly the same fortress again.'};
  return{k:'Bastion responds',t:'Fortress turn',b:'Each enemy shot rolls one die; the roll pops up where it lands.'}}
@@ -1123,19 +1120,19 @@ const TUT=[
  {kind:'scan',target:'ship',hl:'.status',t:'Check your instruments',b:'Click your Skiff (or the ringed square under it) to scan it: its card pops up at the bottom-left. Up top, Shields read 4: every hit costs 1. Fuel reads 9: every move costs at least 1. Run out of either in a real voyage and it\'s over.'},
  {kind:'move',at:[4,2,2],t:'Your first move',b:'The lit squares show your Skiff\'s range this turn, but only the ringed square counts on this course. Hover it to see a ghost of your ship and the fuel cost, then click it.'},
  {kind:'end',hl:'#hold',t:'The fire step',b:'After every move you get one shot. Nothing is lined up, so press End turn and let the Bastion respond.'},
- {kind:'scan',target:'dart',enter:'dart',t:'Bogey ahead',b:'A Dart just dropped in at level 3. Click it to scan it. Darts hunt by matching your level, and fire when they\'re level with you and close ahead.'},
- {kind:'move',at:[5,3,3],t:'Climb and line up',b:'Your ray gun fires straight down your own column, only at your own level, up to 4 rows. Click level 3 on the altimeter to climb (climbing costs 1 extra fuel), then fly to the ringed square in the Dart\'s column.'},
+ {kind:'scan',target:'dart',enter:'dart',t:'Bogey ahead',b:'A Dart just dropped in at ALT 3. Click it to scan it. Darts hunt by matching your altitude, and fire when they\'re at your altitude and close ahead.'},
+ {kind:'move',at:[5,3,3],t:'Climb and line up',b:'Your ray gun fires straight down your own column, only at your own altitude, up to 4 rows. Click ALT 3 on the altimeter to climb (climbing costs 1 extra fuel), then fly to the ringed square in the Dart\'s column.'},
  {kind:'fire',target:'dart',hl:'#fire',t:'Fire!',b:'Locked on at range 2: you need 3 or more on one die. Press Fire ray, or click the Dart.',retry:'Missed! Practice Darts hold still, so hover in place: click your own ringed square (or your Skiff), then fire again. Hovering still costs 1 fuel.'},
- {kind:'move',at:[5,6,2],t:'Burn for the wall',b:'Dive to level 2 (diving is free), then make a 3-row burn to the ringed square. Burns cover ground fast but cost 1 extra fuel. Watch the fuel gauge.'},
- {kind:'move',at:[4,8,1],t:'Thread the gate',b:()=>`Fuel is down to ${S.ship.fuel} and the gauge has turned orange. Ahead, force fields seal the gate at levels 2 and 3. Dive to level 1, then fly into the gate. Red squares would be a crash.`},
+ {kind:'move',at:[5,6,2],t:'Burn for the wall',b:'Dive to ALT 2 (diving is free), then make a 3-row burn to the ringed square. Burns cover ground fast but cost 1 extra fuel. Watch the fuel gauge.'},
+ {kind:'move',at:[4,8,1],t:'Thread the gate',b:()=>`Fuel is down to ${S.ship.fuel} and the gauge has turned orange. Ahead, force fields seal the gate at ALT 2 and 3. Dive to ALT 1, then fly into the gate. Red squares would be a crash.`},
  {kind:'move',at:[4,10,1],t:'Into the red',b:'See the small red ring inside the cyan one? It means a turret can reach that square. This course is sending you in anyway, so you know what an ambush feels like.'},
  {kind:'ambush',hl:'#hold',t:'Something\'s out there',b:'Your scanners are twitching. Press End turn and brace yourself.'},
- {kind:'info',mark:'ship',t:'Shields hit',b:'That hurt. You parked on a red ring, and a Dart dropped in level with you. To dodge next time: stay off red rings, and change level when a Dart matches yours. Homing rockets near the Warden hunt the same way. Shields never recharge on their own, but repair cells restore them. First, though, your fuel.'},
- {kind:'move',at:[6,12,0],t:'Running on fumes',b:()=>`This move leaves you ${Math.max(1,S.ship.fuel-1)} fuel. Dive to level 0, the deck: the only level where your ray gun reaches ground pieces. Fly to the ringed square, lined up on the fuel pod.`},
+ {kind:'info',mark:'ship',t:'Shields hit',b:'That hurt. You parked on a red ring, and a Dart dropped in at your altitude. To dodge next time: stay off red rings, and change altitude when a Dart matches yours. Homing rockets near the Warden hunt the same way. Shields never recharge on their own, but repair cells restore them. First, though, your fuel.'},
+ {kind:'move',at:[6,12,0],t:'Running on fumes',b:()=>`This move leaves you ${Math.max(1,S.ship.fuel-1)} fuel. Dive to ALT 0, the deck: the only altitude where your ray gun reaches ground pieces. Fly to the ringed square, lined up on the fuel pod.`},
  {kind:'fire',target:'pod',hl:'#fire',t:'Refuel',b:'Zap the fuel pod for +4 fuel. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on your ringed square and fire again. If your tank runs dry, the course lends you emergency fuel; a real voyage would end.'},
  {kind:'move',at:[7,13,0],t:'Patch the shields',b:'Tanks topped up. Now the repair cell: zapping one restores 1 shield. Fly to the ringed square, lined up on it.'},
  {kind:'fire',target:'repair',hl:'#fire',t:'Repair',b:'Zap the repair cell to win back the shield the ambush cost you. Range 2: 3 or more to hit.',retry:'Missed! Hover in place on your ringed square and fire again.'},
- {kind:'scan',target:'turret2',t:'Size up the turret',b:'Last lesson: a ray turret. Click it to scan it. The red zone around it is its reach: 2 squares in every direction. Ion towers work the same way, but they reach the high levels instead of the deck.'},
+ {kind:'scan',target:'turret2',t:'Size up the turret',b:'Last lesson: a ray turret. Click it to scan it. The red zone around it is its reach: 2 squares in every direction. Ion towers work the same way, but they reach the high altitudes instead of the deck.'},
  {kind:'move',at:[6,14,0],t:'Outrange it',b:'Your ray reaches 4 rows; the turret reaches 2. The ringed square is 3 rows out in its column: close enough for you, too far for it. No red ring means no return fire.'},
  {kind:'fire',target:'turret2',hl:'#fire',t:'Take it out',b:'Range 3: you need 4 or more. It can\'t touch you here.',retry:'Missed! Hover in place on your ringed square and fire again. It still can\'t reach you.'},
  {kind:'move',at:[6,16,0],t:'Cross the line',b:'Turret down. Fly to the checkered finish line.'}];
@@ -1186,7 +1183,7 @@ $('coach').addEventListener('click',e=>{
   sel=null;clearScanFx();tweens.length=0;syncRP();ovKey='';tutSnap=keep;S.tut.entered=S.tut.i;mark();refresh();toast('Step restarted')}
  if(e.target.closest('[data-tskip]'))newGame(1)});
 function finishTraining(){S.phase='over';mark();
- openModal(`<h2>Cadet run complete</h2><p>You lined up a shot, burned fuel and won it back, threaded a force field gate, survived an ambush, patched your shields and outranged a turret. You\\'ve earned your wings. In Level 1 the same lessons carry over:</p><ul><li><b>Darts hunt in packs</b>, and homing rockets near the Warden hunt the same way: change level to slip them.</li><li><b>Ion towers</b> are turrets for the high levels: they can\\'t touch the deck.</li><li><b>Scanner dishes</b> sharpen nearby guns\\' aim until you zap them.</li><li><b>The Warden\\'s core</b> changes level every turn: line up at its level, just like the Dart.</li><li><b>Fuel pods and repair cells</b> are scattered through every sector.</li></ul><div class="btns"><button class="primary" data-solo>Fly Level 1</button><button data-train>Fly it again</button></div>`)}
+ openModal(`<h2>Cadet run complete</h2><p>You lined up a shot, burned fuel and won it back, threaded a force field gate, survived an ambush, patched your shields and outranged a turret. You\\'ve earned your wings. In Level 1 the same lessons carry over, but there are no red rings: scan the guns and read their range yourself.</p><ul><li><b>Darts hunt in packs</b>, and homing rockets near the Warden hunt the same way: change altitude to slip them.</li><li><b>Ion towers</b> are turrets for the high altitudes: they can\\'t touch the deck.</li><li><b>Scanner dishes</b> sharpen nearby guns\\' aim until you zap them.</li><li><b>The Warden\\'s core</b> changes altitude every turn: line up at its altitude, just like the Dart.</li><li><b>Fuel pods and repair cells</b> are scattered through every sector.</li></ul><div class="btns"><button class="primary" data-solo>Fly Level 1</button><button data-train>Fly it again</button></div>`)}
 
 /* ================= turn sequence ================= */
 function kill(e,award){e.alive=false;RP.delete(e.id);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
@@ -1198,7 +1195,7 @@ function kill(e,award){e.alive=false;RP.delete(e.id);if(!award)return;const sp=S
 function damage(n,why){const s=S.ship;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
 async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='anim';hover=null;tapSel=null;refresh();
  const s=S.ship,c=costOf(o.f),sp=RP.get('ship');s.fuel=Math.max(0,s.fuel-c);
- log(`${o.f?`Advance ${o.f}`:o.x===s.x?'Hold position':'Sidestep'} to ${cn(o.x,o.y)} at level ${S.plan} (fuel −${c})`);
+ log(`${o.f?`Advance ${o.f}`:o.x===s.x?'Hold position':'Sidestep'} to ${cn(o.x,o.y)} at ALT ${S.plan} (fuel −${c})`);
  if(S.plan!==s.alt){await tween(sp,{z:S.plan+.45},260);s.alt=S.plan}
  refresh();
  for(const[x,y]of o.path){const cell=S.cells[y][x];
@@ -1232,7 +1229,7 @@ async function enemyPhase(){const s=S.ship;
   const d={type:'fighter',x:s.x,y:Math.min(L-1,s.y+2),alt:s.alt,id:S.nextId++,hp:1,alive:true,script:true};S.ents.push(d);
   const p={x:d.x+.5,y:d.y+2.5,z:7};RP.set(d.id,p);await tween(p,{x:d.x+.5,y:d.y+.5,z:d.alt+.45},600);
   beam([d.x+.5,d.y+.2,d.alt+.3],[s.x+.5,s.y+.5,s.alt+.3],0x7dff7a);
-  await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Ambush! A Dart drops in level with you and hits');
+  await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Ambush! A Dart drops in at your altitude and hits');
   await tween(p,{x:d.x+2.5,y:d.y-3,z:7},650);d.alive=false;RP.delete(d.id);log('The Dart streaks off into the dark')}
  for(const f of S.ents.filter(e=>e.alive&&e.type==='fighter'&&!e.script&&!e.drone&&e.y-s.y<=8)){
   const p=RP.get(f.id);
@@ -1260,14 +1257,14 @@ async function enemyPhase(){const s=S.ship;
    if(m.alive&&m.y<s.y){kill(m,false);log('A homing rocket overshoots')}
    if(s.hull<=0)break}
   if(checkEnd())return;
-  const v=await roll('Warden core shifts',0,false,{at:[wd.x+1.5,wd.y+1.5,3.6],word:v=>'CORE → L'+(v<=2?0:v<=4?1:2)});wd.core=v<=2?0:v<=4?1:2;log(`The Warden's core glows at level ${wd.core}`,'sys');
+  const v=await roll('Warden core shifts',0,false,{at:[wd.x+1.5,wd.y+1.5,3.6],word:v=>'CORE → L'+(v<=2?0:v<=4?1:2)});wd.core=v<=2?0:v<=4?1:2;log(`The Warden's core glows at ALT ${wd.core}`,'sys');
   const live=S.ents.filter(e=>e.alive&&e.type==='missile').length;
   if(s.y===31&&s.x>=2&&s.x<=6){beam([4.5,32.5,3.2],[s.x+.5,s.y+.5,s.alt+.3],0xff4fd8);const r=await roll('Warden shock pulse',5,false);if(r>=5)damage(1,'The shock pulse hits you');else log('The shock pulse misses')}
   else if(s.y>=27&&live<2){const mx=Math.max(3,Math.min(5,s.x));const m={type:'missile',x:mx,y:31,alt:wd.core,id:S.nextId++,hp:1,alive:true};S.ents.push(m);
-   const p={x:4.5,y:33.5,z:3.6};RP.set(m.id,p);await tween(p,{x:mx+.5,y:31.5,z:m.alt+.45},360);log(`A homing rocket launches at ${cn(mx,31)}, level ${m.alt}`,'bad')}}
+   const p={x:4.5,y:33.5,z:3.6};RP.set(m.id,p);await tween(p,{x:mx+.5,y:31.5,z:m.alt+.45},360);log(`A homing rocket launches at ${cn(mx,31)}, ALT ${m.alt}`,'bad')}}
  if(checkEnd())return;
  S.turn++;S.phase='move';S.plan=s.alt;busy=false;mark();refresh();
- if(s.fuel<=3&&!S.tut)toast(`Fuel low: ${s.fuel} left. Shoot a fuel pod from level 0.`)}
+ if(s.fuel<=3&&!S.tut)toast(`Fuel low: ${s.fuel} left. Shoot a fuel pod from ALT 0.`)}
 function checkEnd(){const s=S.ship;
  if(S.won){endVoyage(true,'The Warden is destroyed.');return true}
  if(S.mode==='train')return false;
@@ -1308,7 +1305,7 @@ function showEnd(won,reason,bonus){const k=S.kills;const rows=Object.keys(SPEC).
 function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null}
 function startVoyage(mode,seed,pilots,pilot,results){S=fresh(mode,seed,pilots,pilot,results);resetView();
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
- mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick a level, then a square`:'Pick a level, then a square to fly to')}
+ mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick an altitude, then a square`:'Pick an altitude, then a square to fly to')}
 function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
 function warmUp(){try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
