@@ -274,7 +274,13 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  .coach .bar{display:none}
  .coach .cb{margin-top:6px}
 }
-@media (prefers-reduced-motion:reduce){.die.spin,.pulse{animation:none}.rollb.out .word{animation:none;opacity:0}}
+/* custom cursors: one pointer everywhere, set on <html> and inherited */
+button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
+.scur{position:absolute;left:0;top:0;width:32px;height:32px;z-index:4;pointer-events:none;display:none}
+.scur.on{display:block}
+.scur .sw{animation:scsw 1.6s ease-in-out infinite}
+@keyframes scsw{0%,100%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){.die.spin,.pulse{animation:none}.scur .sw{animation:none}.rollb.out .word{animation:none;opacity:0}}
 </style>
 </head>
 <body>
@@ -299,6 +305,9 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
   <div class="uhit" id="uHit" data-tip="u-hit"></div>
   <div class="unotes" id="uNotes"></div>
  </div>
+ <svg class="scur" id="scur" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="scg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient><clipPath id="scc"><path d="M4 16 L16 8 L28 16 L16 24 Z"/></clipPath></defs>
+  <path d="M4 16 L16 8 L28 16 L16 24 Z" fill="rgba(11,4,24,.6)" stroke="#0b0418" stroke-width="3.6" stroke-linejoin="round"/><path d="M4 16 L16 8 L28 16 L16 24 Z" fill="none" stroke="url(#scg)" stroke-width="1.6" stroke-linejoin="round"/>
+  <g clip-path="url(#scc)"><g class="sw"><rect x="14.4" y="6" width="3.2" height="20" fill="#fff" opacity=".9"/><rect x="11" y="6" width="10" height="20" fill="url(#scg)" opacity=".35"/></g></g><circle cx="16" cy="16" r="1.4" fill="#ff4fd8"/></svg>
  <div class="toast" id="toast" data-off></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
  <div class="zoom"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button></div>
@@ -825,7 +834,7 @@ function clearScanFx(){for(const m of scanFx)if(m.parent)m.parent.remove(m);scan
 function buildScanFx(){clearScanFx();const g=selGroup();if(!g)return;const list=[];
  g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.transparent&&o.material.toneMapped!==false)list.push(o)});
  for(const o of list){const m=new THREE.Mesh(o.geometry,scanMat);m.renderOrder=5;o.add(m);scanFx.push(m)}}
-function setSel(x){sel=x;buildScanFx();thumbKey='';ovKey='';if(S&&S.tut){refresh();return}renderGuide()}
+function setSel(x){sel=x;if(typeof updateCursor==='function')updateCursor();buildScanFx();thumbKey='';ovKey='';if(S&&S.tut){refresh();return}renderGuide()}
 const sameSel=x=>!!(sel&&x&&(sel.ship?x.ship:sel.id===x.id));
 function updateScan(t){if(!sel)return;
  if(!sel.ship&&!selEnt()){setSel(null);return}
@@ -943,9 +952,26 @@ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false,
 cv.addEventListener('pointermove',e=>{
  if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>8){drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
    const mvx=-dx*wpp*.7071-dy*wpp/sinE*.7071,mvz=dx*wpp*.7071-dy*wpp/sinE*.7071;pan.x+=mvx;pan.z+=mvz;camT.x+=mvx;camT.z+=mvz;drag.x=e.clientX;drag.y=e.clientY;return}}
- if(e.pointerType==='mouse'){hover=cellAt(e);const pk=pick(e);cv.style.cursor=pk||(S.phase==='move'&&hover&&hoverOpts.some(o=>o.x===hover.x&&o.y===hover.y))?'pointer':'crosshair';renderGuide()}});
+ if(e.pointerType==='mouse'){hover=cellAt(e);renderGuide()}});
 let lastBoardTap=0;
-cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;drag=null;if(!d||d.moved)return;const cell=cellAt(e);const pk=pick(e);
+/* cursors: D2 delta-wing pointer everywhere, P2 skewed move cross while dragging the board,
+   S4 animated tile scan over the board while a piece is being scanned */
+const curURL=(svg,x,y,fb)=>`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+svg+'</svg>')}") ${x} ${y}, ${fb}`;
+const CUR_DEF=curURL('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><path d="M3 3 L26 12 L15 14.5 L12.5 26 Z" fill="#0b0418" stroke="#0b0418" stroke-width="3" stroke-linejoin="round"/><path d="M3 3 L26 12 L15 14.5 L12.5 26 Z" fill="url(#g)" stroke="#eafcff" stroke-width=".9" stroke-linejoin="round"/><path d="M3 3 L15 14.5" stroke="#0b0418" stroke-width="1.2"/>',3,3,'auto');
+const CUR_PAN=(()=>{const A=33.5*Math.PI/180;let dark='',lite='';
+ for(const a of[A,-A]){const hx=Math.cos(a),hy=-Math.sin(a),px=-hy,py=hx,L=12;const ends=[[16+hx*L,16+hy*L,hx,hy],[16-hx*L,16-hy*L,-hx,-hy]];
+  dark+=`<line x1="${16-hx*L}" y1="${16-hy*L}" x2="${16+hx*L}" y2="${16+hy*L}" stroke="#0b0418" stroke-width="5" stroke-linecap="round"/>`;
+  lite+=`<line x1="${16-hx*L}" y1="${16-hy*L}" x2="${16+hx*L}" y2="${16+hy*L}" stroke="#3ad8ff" stroke-width="2.2" stroke-linecap="round"/>`;
+  for(const[sx,sy,dx,dy]of ends){const d=`M${sx} ${sy} L${sx-dx*6+px*3.6} ${sy-dy*6+py*3.6} L${sx-dx*6-px*3.6} ${sy-dy*6-py*3.6} Z`;dark+=`<path d="${d}" fill="#0b0418" stroke="#0b0418" stroke-width="2.5"/>`;lite+=`<path d="${d}" fill="#3ad8ff"/>`}}
+ return curURL(dark+lite+'<path d="M10.5 16 L16 12.4 L21.5 16 L16 19.6 Z" fill="#ff4fd8" stroke="#0b0418" stroke-width="1.2"/>',16,16,'move')})();
+document.documentElement.style.cursor=CUR_DEF;
+const scur=$('scur');let ptr=null;
+function updateCursor(){const scanning=!!(sel&&ptr&&ptr.mouse&&!(drag&&drag.moved));
+ cv.style.cursor=drag&&drag.moved?CUR_PAN:scanning?'none':'';
+ scur.classList.toggle('on',scanning);if(scanning)scur.style.transform=`translate(${ptr.x-16}px,${ptr.y-16}px)`}
+cv.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top,mouse:e.pointerType==='mouse'};updateCursor()});
+cv.addEventListener('pointerleave',()=>{ptr=null;updateCursor()});
+cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;drag=null;updateCursor();if(!d||d.moved)return;const cell=cellAt(e);const pk=pick(e);
  if(pk){// clicking a piece scans it; in the fire step, clicking the lined-up target confirms the shot
   const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y){const o=hoverOpts.find(q=>q.x===al.x&&q.y===al.y);if(o){tryFly(o);return}}}
