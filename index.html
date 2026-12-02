@@ -968,10 +968,24 @@ const CUR_PAN=(()=>{const A=33.5*Math.PI/180;let dark='',lite='';
  return curURL(dark+lite+'<path d="M10.5 16 L16 12.4 L21.5 16 L16 19.6 Z" fill="#ff4fd8" stroke="#0b0418" stroke-width="1.2"/>',16,16,'move')})();
 document.documentElement.style.cursor=CUR_DEF;
 const scur=$('scur');let ptr=null;
-function updateCursor(){const scanning=!!(sel&&ptr&&ptr.mouse&&!(drag&&drag.moved));
- cv.style.cursor=drag&&drag.moved?CUR_PAN:scanning?'none':'';
+/* What would a click here do? Mirrors the pointerup handler: 'scan', 'unscan', 'fly', 'fire' or 'none'. */
+function clickAction(ev){if(!S)return'none';const cell=cellAt(ev),pk=pick(ev);
+ if(pk){const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
+  if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y&&hoverOpts.some(q=>q.x===al.x&&q.y===al.y))return'fly'}
+  if(en&&S.phase==='fire'&&!busy){const lz=laser();if(lz.k==='ent'&&lz.e.id===en.id)return'fire'}
+  if(en&&sameSel(pk)&&S.phase==='move'&&!busy&&hoverOpts.some(q=>q.x===en.x&&q.y===en.y))return'fly';
+  return sameSel(pk)?'unscan':'scan'}
+ if(!cell)return'none';
+ if(S.phase==='move'&&!busy){if(hoverOpts.some(q=>q.x===cell.x&&q.y===cell.y))return'fly';return pieceAt(cell)?'scan':'none'}
+ if(S.phase==='fire'){const lz=laser();if(lz.k==='ent'&&cell.x===S.ship.x&&cell.y===lz.y)return'fire'}
+ return pieceAt(cell)?'scan':'none'}
+/* The scan cursor only shows where a click would scan (or un-scan) a piece; moving, firing and empty board get the pointer. */
+function updateCursor(){const panning=!!(drag&&drag.moved);
+ const act=!panning&&ptr&&ptr.mouse?clickAction({clientX:ptr.cx,clientY:ptr.cy}):'none';
+ const scanning=act==='scan'||act==='unscan';
+ cv.style.cursor=panning?CUR_PAN:scanning?'none':'';
  scur.classList.toggle('on',scanning);if(scanning)scur.style.transform=`translate(${ptr.x-16}px,${ptr.y-16}px)`}
-cv.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top,mouse:e.pointerType==='mouse'};updateCursor()});
+cv.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY,mouse:e.pointerType==='mouse'};updateCursor()});
 cv.addEventListener('pointerleave',()=>{ptr=null;updateCursor()});
 cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;drag=null;updateCursor();if(!d||d.moved)return;const cell=cellAt(e);const pk=pick(e);
  if(pk){// clicking a piece scans it; in the fire step, clicking the lined-up target confirms the shot
@@ -1060,7 +1074,7 @@ function refresh(){if(!S)return;const s=S.ship;
  if(tst){fireOK=fireOK&&tst.kind==='fire'&&lz.e===tutTarget(tst);holdOK=holdOK&&tst.kind!=='fire'}
  $('fire').disabled=!fireOK;$('hold').disabled=!holdOK;$('hold').textContent=fi&&lz.k==='ent'?'Hold fire':'End turn';
  $('lgGun').hidden=S.mode!=='train';
- updateReadout();tutTick();renderGuide()}
+ updateReadout();tutTick();renderGuide();if(typeof updateCursor==='function'&&ptr)updateCursor()}
 function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const fi=S.phase==='fire'&&!busy,lz=fi?laser():null;
  if(S.phase==='move'&&!busy){const g=ghostOpt();const c=g?costOf(g.f):costOf(2);roL.textContent=g?`Fuel to ${cn(g.x,g.y)}`:'Fuel this move';roV.textContent='−'+c;roV.className=c>=s.fuel?'red':''}
  else if(fi&&lz.k==='ent'){roL.textContent='Ray needs';roV.textContent=lz.need+'+';roV.className='grn'}
