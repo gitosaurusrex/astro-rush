@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Salvage sketch</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--cyan:#3ad8ff;--pink:#ff3ea5;--mag:#ff4fd8;--orange:#ff8a3d;--gold:#ffc83d;--red:#ff4d5a}
+body{margin:0;background:#07021a;color:#f6f0ff;font:14px Barlow,sans-serif;width:1240px;padding:20px}
+h2{font:400 18px "Zen Dots";margin:0 0 4px}.sub{font:700 13px "Chakra Petch";color:#ff8a3d;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:26px}
+.panel{background:#100624;border:1px solid #3d2670;padding:14px}
+p{color:#cfc3ea;margin:6px 0}
+.board{display:flex;gap:18px;justify-content:space-between}
+.board figure{margin:0;text-align:center;font:700 12px "Chakra Petch";color:#b9a9dc;letter-spacing:.06em}
+/* unit card, Option B */
+.card{position:relative;background:rgba(18,8,40,.95);border:1px solid #4a2c86;border-top:3px solid var(--cyan);padding:16px 12px 12px;display:grid;grid-template-columns:76px 1fr;gap:10px 12px;align-items:center;margin-top:18px}
+.coord{position:absolute;top:-11px;left:10px;font:700 13px "Chakra Petch";color:var(--cyan);background:#0b0418;border:1px solid #2f5566;padding:1px 7px}
+.tag{position:absolute;top:-11px;right:10px;font:800 11px "Chakra Petch";letter-spacing:.12em;padding:3px 8px;color:#2a0626;background:var(--mag);box-shadow:0 0 12px rgba(255,79,216,.45)}
+.port{width:76px;height:76px;background:radial-gradient(circle at 50% 62%,#3a1f6e,#1a0c38 50%,#0b0418 80%);border:1px solid #5a3a9a;display:grid;place-items:center}
+.name{font:400 15px "Zen Dots"}.cat{font:600 12.5px "Chakra Petch";color:#b9a9dc;margin-top:2px}
+.meta{display:flex;gap:14px;font:600 12.5px "Chakra Petch";color:#cfc3ea;margin-top:6px}.meta b{color:#fff}
+.note{grid-column:1/-1;font:600 12.5px "Chakra Petch";padding:4px 8px;border-left:3px solid}
+.mag{color:#ffb8f2;border-color:var(--mag);background:rgba(255,79,216,.1)}.amber{color:#ffd3a1;border-color:var(--orange);background:rgba(255,138,61,.1)}
+.exp{display:inline-flex;gap:3px;vertical-align:-2px;margin-left:4px}.exp i{width:12px;height:10px;background:var(--mag)}.exp i.e{background:#3a1a40}
+.status{background:linear-gradient(180deg,rgba(34,17,68,.92),rgba(22,11,44,.92));border:1px solid #3d2670;padding:12px 14px;margin-top:12px}
+.m{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;margin-top:8px}.lbl{font:600 13px "Chakra Petch";color:#b9a9dc}
+.sb{display:flex;gap:5px;height:14px}.sb i{flex:1;background:#1d2445}.sb i.on{background:var(--cyan);box-shadow:0 0 8px rgba(58,216,255,.5)}
+.fb{display:flex;gap:6px;height:14px}.fb span{flex:1;display:flex;gap:2px}.fb i{flex:1;background:#2a1a40}.fb i.on{background:linear-gradient(180deg,#ffd23a,#ff8a3d)}
+.perk{display:flex;align-items:center;gap:8px;padding:4px 8px;background:rgba(255,79,216,.1);border:1px solid rgba(255,79,216,.45)}
+.perk b{font:700 13px "Chakra Petch";color:#ffb8f2;letter-spacing:.04em}.perk span{font:600 12px "Chakra Petch";color:#cfc3ea;margin-left:auto}
+.log{font:14px Barlow;color:#d6cbef;margin-top:8px}.log div{padding:3px 0;border-bottom:1px solid #2a1a4a}.log small{color:#7f6fa8;margin-right:6px}
+.good{color:#9ff0bf}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="can" viewBox="0 0 120 120">
+  <path d="M10 82 L60 57 L110 82 L60 107 Z" fill="#1a1236" stroke="#ff4fd8" stroke-opacity=".35"/>
+  <ellipse cx="60" cy="82" rx="26" ry="13" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".9"/>
+  <ellipse cx="60" cy="82" rx="16" ry="8" fill="currentColor" opacity=".18"/>
+  <line x1="60" y1="82" x2="60" y2="58" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" opacity=".8"/>
+  <rect x="44" y="20" width="32" height="40" rx="0" fill="#f2ecff" stroke="#0b0418" stroke-width="2"/>
+  <ellipse cx="60" cy="20" rx="16" ry="6" fill="#ffffff" stroke="#0b0418" stroke-width="2"/>
+  <ellipse cx="60" cy="60" rx="16" ry="6" fill="#d9d0ee" stroke="#0b0418" stroke-width="2"/>
+  <rect x="44" y="34" width="32" height="10" fill="currentColor"/>
+  <rect x="44" y="34" width="32" height="10" fill="url(#glare)" opacity=".5"/>
+ </symbol>
+ <linearGradient id="glare" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<div class="grid">
+ <div class="panel">
+  <h2>1 · Salvage on the board</h2><div class="sub">left where a piece was destroyed · lasts 2 turns · fly through it at any altitude</div>
+  <div class="board">
+   <figure><svg width="150" height="150" style="color:#3ad8ff"><use href="#can"/></svg><br>SHIELD · +1</figure>
+   <figure><svg width="150" height="150" style="color:#ff8a3d"><use href="#can"/></svg><br>FUEL · +3</figure>
+   <figure><svg width="150" height="150" style="color:#ff4fd8"><use href="#can"/></svg><br>PERK · scan to see</figure>
+  </div>
+  <p>A white canister hovering over a holo pad, banded in its contents' colour: readable at a glance. It slowly bobs and turns. As it ages the band flickers, so you can see one about to expire without scanning.</p>
+  <p>Flying through its square at any altitude collects it, as part of the move. It never blocks your ray, a wall's gate or a crash check, and the Bastion can't destroy it.</p>
+ </div>
+ <div class="panel">
+  <h2>2 · Scanning a canister</h2><div class="sub">same card as every other piece</div>
+  <div class="card"><span class="coord">F14</span><span class="tag">SALVAGE</span>
+   <div class="port"><svg width="64" height="64" style="color:#ff4fd8"><use href="#can"/></svg></div>
+   <div><div class="name">Salvage canister</div><div class="cat">Perk · dropped by an ion tower</div><div class="meta"><span>ALT <b>any</b></span><span>EXPIRES <b>2 turns</b><span class="exp"><i></i><i></i></span></span></div></div>
+   <div class="note mag">Contains: Overcharge · ray range 6 rows for 3 turns</div>
+  </div>
+  <p>Cyan and orange canisters read "Contains: +1 shield" or "+3 fuel". No hit table, since it can't shoot; the expiry pips count down each turn.</p>
+ </div>
+ <div class="panel">
+  <h2>3 · An active perk</h2><div class="sub">status card and Skiff card</div>
+  <div class="status"><div class="m"><span class="lbl">Shields</span><div class="sb"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+   <div class="m"><span class="lbl">Fuel</span><div class="fb"><span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i></i></span></div></div>
+   <div class="m"><span class="lbl">Perk</span><div class="perk"><b>OVERCHARGE</b><span class="exp"><i></i><i></i><i class="e"></i></span><span>2 turns left</span></div></div></div>
+  <p>A third row appears in the status card only while a perk is active, with one pip per turn left. Your Skiff's card adds a matching note ("Perk: Overcharge · ray range 6 rows · 2 turns"), so the stat it changes is explained in place. The reticle lane on the board also stretches to 6 squares while it lasts.</p>
+ </div>
+ <div class="panel">
+  <h2>4 · In the ship's log</h2><div class="sub">every drop is on the record</div>
+  <div class="log">
+   <div><small>T6</small><span class="good">Ion tower destroyed: +250 (rolled 5, needed 4+)</span></div>
+   <div><small>T6</small>Salvage dropped at F14: perk canister, 2 turns</div>
+   <div><small>T7</small><span class="good">Salvage collected: Overcharge, 3 turns</span></div>
+   <div><small>T9</small>Overcharge wears off</div>
+   <div><small>T11</small>Salvage at C20 expired</div>
+  </div>
+  <p>One perk at a time: collecting a new one replaces the old one, and the log says so. Supplies always apply.</p>
+ </div>
+</div>
+<script>document.fonts.ready.then(()=>window.__done=1)</script>
+</body></html>
