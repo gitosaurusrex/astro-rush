@@ -585,7 +585,7 @@ function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*P
   c.font='26px "Zen Dots"';c.fillStyle='#ffb3e6';c.textAlign='left';
   const zones=train?[[0,7,'DEEP SPACE'],[8,8,'OUTER WALL'],[9,15,'CADET COURSE'],[16,17,'FINISH']]:[[0,7,'DEEP SPACE'],[8,8,'OUTER WALL'],[9,17,'SECTOR A'],[18,18,'INNER WALL'],[19,27,'SECTOR B'],[28,28,'CORE GATE'],[29,35,"WARDEN'S VAULT"]];
   c.textAlign='center';c.textBaseline='middle';
-  for(const[r0,r1,t]of zones){if(r0===r1){c.save();c.globalAlpha=.45;c.fillRect(X(-.62),Y(r0+.85),X(-.18)-X(-.62),Y(r0+.15)-Y(r0+.85));c.restore();continue}
+  for(const[r0,r1,t]of zones){if(r0===r1){c.fillRect(X(-.66),Y(r0)-1.5,X(-.14)-X(-.66),3);continue}
    const room=(r1-r0+1)*PPC-18;c.font='26px "Zen Dots"';const fs=Math.min(26,26*room/c.measureText(t).width);c.font=fs.toFixed(1)+'px "Zen Dots"';
    c.save();c.translate(X(-.4),Y((r0+r1+1)/2));c.rotate(-Math.PI/2);c.fillText(t,0,0);c.restore();
    if(r0>0){c.fillRect(X(-.66),Y(r0)-1.5,X(-.14)-X(-.66),3)}}
