@@ -193,6 +193,9 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 #stage{background:var(--bg)}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(5,0,18,.55) 100%)}
 .coach,.ucard,.zoom,.toast{z-index:2}
+.glLost{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(11,4,24,.92);text-align:center}
+.glLost b{font:400 20px "Zen Dots",sans-serif}
+.glLost p{color:#e2d9f7;margin:8px 0 14px}
 .zoom button{background:rgba(22,9,48,.9)}
 .toast{background:rgba(20,8,44,.95);border-color:#4a2c86;border-left-color:var(--pink)}
 .coach{background:rgba(20,8,44,.94);border-color:#4a2c86;border-top-color:var(--cyan);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(58,216,255,.12)}
@@ -247,6 +250,8 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  .hbtns button{padding:8px 10px}
  .toast{top:auto;bottom:auto;left:8px;right:8px;top:8px;max-width:none}
  .coach{top:54px;left:8px;width:calc(100% - 16px);padding:8px 12px}
+ .ucard.docked{position:static;width:auto;margin:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+ .coach.docked{position:static;width:auto;margin:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
  .ucard{left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px}
  .uport{width:64px;height:64px}
  .uport span,.usub{display:none}
@@ -291,6 +296,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
   </div>
  </div>
  <div class="toast" id="toast" data-off></div>
+ <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. It usually comes back by itself in a moment.</p><button class="primary" id="glReload">Reload the game</button></div></div>
  <div class="zoom"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button></div>
 </main>
 
@@ -465,7 +471,8 @@ function laser(){const s=S.ship;for(let r=1;r<=4;r++){const y=s.y+r;if(y>=L)brea
 /* ================= three.js scene ================= */
 const cv=$('cv'),stage=$('stage');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+const lowPower=matchMedia('(pointer:coarse)').matches;
+renderer.setPixelRatio(Math.min(lowPower?1.5:2,window.devicePixelRatio||1));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0418);
@@ -478,7 +485,7 @@ const camT=new THREE.Vector3(),pan=new THREE.Vector3();
  lamp(10,4,-5,6.8,3,0xffe6f6,3.2);lamp(8,4,9,3,-9,0x3ad8ff,2.8);lamp(14,2,0,1.5,14.8,0xff8a3d,1.8);lamp(6,6,-12,3,-6,0xff4fd8,2.6);
  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.035).texture;pm.dispose()})();
 scene.add(new THREE.HemisphereLight(0xc9b4ff,0x2a0a40,.6));
-const sun=new THREE.DirectionalLight(0xffe3f6,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xffe3f6,2.2);sun.castShadow=true;sun.shadow.mapSize.set(lowPower?1024:2048,lowPower?1024:2048);
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:70});sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.shadow.radius=3;
 scene.add(sun,sun.target);
 const fill=new THREE.DirectionalLight(0x3ad8ff,1.1);fill.position.set(10,5,6);scene.add(fill);
@@ -821,12 +828,14 @@ function updateScan(t){if(!sel)return;
  selBox.setFromObject(g);selBox.getCenter(scanMat.uniforms.uCenter.value);scanMat.uniforms.uSize.value=Math.max(.25,selBox.getSize(selV).length()*.5);scanMat.uniforms.uTime.value=t}
 /* thumbnail: the scanned piece on its own little turntable */
 let thumbR=null,thumbScene=null,thumbCam=null,thumbPivot=null,thumbKey='';
-function initThumb(){thumbR=new THREE.WebGLRenderer({canvas:$('thumbCv'),antialias:true,alpha:true});thumbR.setPixelRatio(1);thumbR.setSize(236,236,false);thumbR.toneMapping=THREE.ACESFilmicToneMapping;
- thumbScene=new THREE.Scene();
+/* Phones allow few WebGL contexts, so the portrait is drawn by the main renderer into a corner of the
+   board canvas just before each frame, copied into the portrait's 2D canvas, then painted over. */
+function initThumb(){thumbR=$('thumbCv').getContext('2d');
+ thumbScene=new THREE.Scene();thumbScene.background=new THREE.Color(0x1d0d3d);
  const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(20,10,20),new THREE.MeshBasicMaterial({color:0x1a0b2e,side:THREE.BackSide})));
  const lamp=(x,y,z,c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
  lamp(-4,5,3,0xfff2e0,3.5);lamp(5,2,-5,0x55d8ff,2.5);lamp(0,-3,6,0xff4fd8,1);
- const pm=new THREE.PMREMGenerator(thumbR);thumbScene.environment=pm.fromScene(es,.04).texture;pm.dispose();
+ const pm=new THREE.PMREMGenerator(renderer);thumbScene.environment=pm.fromScene(es,.04).texture;pm.dispose();
  thumbScene.add(new THREE.HemisphereLight(0xe2ebff,0x2a2030,.8));const k=new THREE.DirectionalLight(0xfff1de,2.4);k.position.set(-3,5,4);thumbScene.add(k);const r=new THREE.DirectionalLight(0x55d8ff,1.6);r.position.set(4,2,-4);thumbScene.add(r);
  thumbCam=new THREE.PerspectiveCamera(28,1,.05,60)}
 function updateThumb(t){if(!sel||$('ucard').hidden)return;if(!thumbR)initThumb();
@@ -838,7 +847,9 @@ function updateThumb(t){if(!sel||$('ucard').hidden)return;if(!thumbR)initThumb()
   const b=new THREE.Box3().setFromObject(obj),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()).length();
   obj.position.sub(c);thumbPivot=new THREE.Group();thumbPivot.add(obj);thumbScene.add(thumbPivot);
   thumbCam.position.set(1,.8,1).normalize().multiplyScalar(sz*1.9);thumbCam.lookAt(0,0,0)}
- thumbPivot.rotation.y=t*.7;thumbR.render(thumbScene,thumbCam)}
+ thumbPivot.rotation.y=t*.7;const pr=renderer.getPixelRatio(),N=236,vp=N/pr;if(cv.width<N||cv.height<N)return;
+ renderer.setScissorTest(true);renderer.setViewport(0,0,vp,vp);renderer.setScissor(0,0,vp,vp);renderer.render(thumbScene,thumbCam);
+ thumbR.drawImage(cv,0,cv.height-N,N,N,0,0,N,N);renderer.setScissorTest(false);renderer.setViewport(0,0,cw,ch)}
 function scanInfo(){const d=unitData();return{t:d.name,b:`<p>${esc(d.tactic)}</p>`}}
 /* ---- unit card: the same slots, in the same places, for every piece ---- */
 const ZONE=z=>z==='T'?'Cadet course':z==='C'?"Warden's vault":'Sector '+z;
@@ -883,6 +894,7 @@ function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt(
  const row=arr=>arr.map((c,i)=>`<i class="${c.c||''}${3-i===me?' me':''}">${esc(c.v)}</i>`).join('');
  $('uItsL').textContent=d.itsL;$('uIts').innerHTML=row(d.its);$('uYourL').textContent=d.yourL;$('uYour').innerHTML=row(d.your);
  $('uChips').innerHTML=d.chips.map(c=>`<span class="chip ${c.c}">${esc(c.t)}</span>`).join('')}
+$('ucard').addEventListener('click',e=>{if(performance.now()-lastBoardTap<400){e.stopPropagation();e.preventDefault()}},true);
 $('uClose').onclick=()=>setSel(null);
 $('uport').onclick=()=>{if(!sel)return;const sp=RP.get('ship');let x,y;
  if(sel.ship){x=sp.x;y=sp.y}else{const e=selEnt();if(!e)return;const p=RP.get(e.id);x=e.type==='warden'?e.x+1.5:p?p.x:e.x+.5;y=e.type==='warden'?e.y+1.5:p?p.y:e.y+.5}
@@ -903,7 +915,7 @@ function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj
 function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(S){updateCamera();syncScene(t);updateOverlays(t);updateScan(t);updateFx(dt)}renderer.render(scene,camera);if(S)updateThumb(t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(S){updateCamera();syncScene(t);updateOverlays(t);updateScan(t);updateFx(dt)}if(S)updateThumb(t);renderer.render(scene,camera)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -916,7 +928,8 @@ cv.addEventListener('pointermove',e=>{
  if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>8){drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
    const mvx=-dx*wpp*.7071-dy*wpp/sinE*.7071,mvz=dx*wpp*.7071-dy*wpp/sinE*.7071;pan.x+=mvx;pan.z+=mvz;camT.x+=mvx;camT.z+=mvz;drag.x=e.clientX;drag.y=e.clientY;return}}
  if(e.pointerType==='mouse'){hover=cellAt(e);const pk=pick(e);cv.style.cursor=pk||(S.phase==='move'&&hover&&hoverOpts.some(o=>o.x===hover.x&&o.y===hover.y))?'pointer':'crosshair';renderGuide()}});
-cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;const cell=cellAt(e);const pk=pick(e);
+let lastBoardTap=0;
+cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;drag=null;if(!d||d.moved)return;const cell=cellAt(e);const pk=pick(e);
  if(pk){// clicking a piece scans it; in the fire step, clicking the lined-up target confirms the shot
   const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y){const o=hoverOpts.find(q=>q.x===al.x&&q.y===al.y);if(o){tryFly(o);return}}}
@@ -953,6 +966,9 @@ function tryFly(o){const al=S.tut?tutAllowedMove():null;
  if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the ringed square');return false}
  if(al&&S.plan!==al.a){toast(`Cadet run: set level ${al.a} on the altimeter first`);return false}
  doMove(o);return true}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('glLost').hidden=false},false);
+cv.addEventListener('webglcontextrestored',()=>{$('glLost').hidden=true;ovKey='';thumbKey=''},false);
+$('glReload').onclick=()=>location.reload();
 new ResizeObserver(()=>{const r=stage.getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);renderer.setSize(cw,ch,false);buildSky()}).observe(stage);
 
 /* ================= panel UI ================= */
@@ -1128,6 +1144,10 @@ function tutTick(){const box=$('coach');const st=tutStep();
  box.hidden=false;
  box.innerHTML=`<div class="ct">Level 0 cadet run · step ${S.tut.i+1} of ${TUT.length}</div><h3>${esc(st.t)}</h3>${note}<p>${esc(body)}</p><div class="bar"><i style="width:${S.tut.i/TUT.length*100}%"></i></div><div class="cb">${st.kind==='info'?'<button class="primary" data-tnext>Got it</button>':''}${tutSnap&&st.kind!=='info'?'<button data-trestart>Restart step</button>':''}<button data-tskip>Skip cadet run</button></div>`;
  if(hl){hlEl=document.querySelector(hl);if(hlEl)hlEl.classList.add('pulse')}}
+/* On phones the coach card would sit on top of the very squares it points at, so it docks below the board. */
+{const mq=matchMedia('(max-width:860px)'),dock=()=>{const c=$('coach'),u=$('ucard');
+ if(mq.matches){if(u.parentNode===stage)stage.after(u);if(c.parentNode===stage)stage.after(c);c.classList.add('docked');u.classList.add('docked')}
+ else{if(c.parentNode!==stage)stage.insertBefore(c,$('toast'));if(u.parentNode!==stage)stage.insertBefore(u,$('toast'));c.classList.remove('docked');u.classList.remove('docked')}};dock();mq.addEventListener('change',dock)}
 $('coach').addEventListener('click',e=>{
  if(e.target.closest('[data-tnext]')){tutAdvance();ovKey='';refresh()}
  if(e.target.closest('[data-trestart]')&&tutSnap&&!busy){const keep=tutSnap;S=JSON.parse(keep);for(const[id,rec]of EM)if(!S.ents.some(q=>q.id===id&&q.alive)){dynG.remove(rec.g);if(rec.stand)dynG.remove(rec.stand.g);EM.delete(id)}
@@ -1268,7 +1288,7 @@ function start(data){const saved=data&&data.S;
  warmUp();requestAnimationFrame(frame)}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
-window.__astroRush={fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
+window.__astroRush={pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 }
