@@ -10,6 +10,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **Levels.** After a solo win, "Fly Level N" starts a fresh fortress one level up: one more Dart per level (up to 7), an extra turret in Sector B from Level 2 and in Sector A from Level 3. Score carries over, fuel is topped up to 16 and the Skiff gets one shield point back. Losing offers "Retry Level N" from that level's starting score.
 - **Fanfare hook.** `FANFARE.src` plays a music file when the banner starts, and the game fires an `astro:victory` window event (level, score, pilot) for any audio code to hook into.
 
+## [0.11.0] - 2026-12-08
+
+### Added
+- **A title screen** styled after the box art: the chrome ASTRO RUSH lettering, the striped synthwave sun, the neon grid, the Skiff firing on a Dart in front of the Bastion's force-field gate, the sunset corner stripes and the box's bottom band. The 3D scene is rendered with the game's own piece models and laid out for laptops, tablets and phones.
+- Tutorial, Start 1 Player Game and Start 2 Player Game now live on the title screen. **New game** in the header returns to it, with a Back to the board button (or `Esc`) if you change your mind.
+
+### Removed
+- The welcome and New game pop-ups with the three game choices, and the "Skip this and go straight to Level 1 next time" checkbox: the title screen now opens every visit.
+
 ## [0.10.0] - 2026-12-02
 
 ### Added
