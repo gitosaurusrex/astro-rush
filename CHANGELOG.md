@@ -2,6 +2,14 @@
 
 All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
 
+## [0.12.0] - 2026-12-08
+
+### Added
+- **Victory banner.** When the Warden falls, the board dims, light rays fan out, a winged crest assembles from flying shards, VICTORY materialises letter by letter with a gold shine, and a Continue button leads on. Click, Enter or Space skips the build-up. Honours reduced-motion settings.
+- **Post-mission debrief** after every Level 1+ voyage, win or lose: shots fired, hits, misses, accuracy, best hit streak, enemy shots taken and dodged, shields lost, closest call, deflected hits, fuel burned and recovered, salvage and perks, turns, enemies destroyed, favourite altitude and dice luck. The numbers count up one tile after another; the score breakdown folds away under the total. An "Open debrief" button in the side panel brings it back after "Look at the board".
+- **Levels.** After a solo win, "Fly Level N" starts a fresh fortress one level up: one more Dart per level (up to 7), an extra turret in Sector B from Level 2 and in Sector A from Level 3. Score carries over, fuel is topped up to 16 and the Skiff gets one shield point back. Losing offers "Retry Level N" from that level's starting score.
+- **Fanfare hook.** `FANFARE.src` plays a music file when the banner starts, and the game fires an `astro:victory` window event (level, score, pilot) for any audio code to hook into.
+
 ## [0.10.0] - 2026-12-02
 
 ### Added

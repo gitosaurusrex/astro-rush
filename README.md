@@ -38,6 +38,8 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Click the target or hit Fire.
 - **Level 0: the cadet run.** A 20-step guided course puts you in every situation a voyage throws at you: a dogfight, burning fuel down to the last drop and winning it back, threading a force-field gate, flying into an ambush, patching your shields and outranging a turret. A pulsing ring marks the one square each lesson wants you on. Skip it any time.
 - **A fresh fortress every voyage.** Gate positions, turret placement and Dart altitudes are reshuffled each game.
+- **A victory you can feel.** Switch off the Warden and a winged crest assembles while VICTORY materialises letter by letter and a gold shine sweeps across it. Continue opens a post-mission debrief whose numbers count up: shots, hits, accuracy, best hit streak, enemy shots dodged, closest call, fuel burned and recovered, salvage, favourite altitude and how kind the dice were.
+- **Endless levels.** From the debrief, fly on to Level 2 and beyond: each fortress is freshly laid out with more Darts and turrets, and your score carries over.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
 - **No install, no build step.** One HTML file. Works on laptops and phones.
 
@@ -67,7 +69,7 @@ Every turn has three steps:
 | **1** Low | Turrets, fuel pods, repair cells, scanner dishes | Turrets (5+), ion towers (5+) |
 | **0** Deck | Nothing, but it's the only altitude where your ray gun reaches the ground | Turrets (4+) |
 
-Fuel costs 1 per move, +1 to climb and +1 for a 3-row burn. Zap fuel pods from the deck to top up, and repair cells to win back a shield. Wrecks sometimes leave a salvage canister: fly through its square at any altitude within 2 turns to collect it. To win, hit the Warden's core while it glows at your altitude. Run out of shields or fuel and the voyage is over.
+Fuel costs 1 per move, +1 to climb and +1 for a 3-row burn. Zap fuel pods from the deck to top up, and repair cells to win back a shield. Wrecks sometimes leave a salvage canister: fly through its square at any altitude within 2 turns to collect it. To win, hit the Warden's core while it glows at your altitude. Then fly on to the next level, with your score carried over. Run out of shields or fuel and the voyage is over.
 
 The full flight manual is under **Rules** in the game.
 

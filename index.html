@@ -253,6 +253,51 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 .modal td,.modal p.credit{border-color:#2e1a57}
 .modal input[type=checkbox]{accent-color:var(--pink)}
 .big{color:var(--yellow);text-shadow:0 0 18px rgba(255,138,61,.55)}
+.modal.wide{max-width:780px}
+.brk{margin-top:8px}.brk summary{cursor:pointer;color:var(--dim);font:600 14px Barlow,sans-serif;padding:4px 0}
+.debrief h3{margin:14px 0 6px;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.debrief .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.debrief .dt{background:rgba(12,4,30,.55);border:1px solid #2e1a57;border-radius:8px;padding:6px 9px;display:grid;gap:2px;align-content:start}
+.debrief .dt span{font:600 12px Barlow,sans-serif;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.debrief .dt b{font:700 22px/1.1 "Chakra Petch",sans-serif;color:#fff;font-variant-numeric:tabular-nums;transition:color .3s,opacity .3s}
+.debrief .dt b.tz{opacity:.35}.debrief .dt b.tick,.big.tick{color:var(--yellow);text-shadow:0 0 10px rgba(255,210,58,.6)}
+.debrief .dt small{font-size:11.5px;color:var(--dim);line-height:1.25}
+@media (max-width:520px){.debrief .dg{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.debrief .dt{padding:5px 7px}.debrief .dt span{font-size:10.5px;letter-spacing:.03em}.debrief .dt b{font-size:18px}.debrief .dt small{font-size:10.5px}}
+/* ===== victory banner (see showVictory) ===== */
+.vic{position:fixed;inset:0;z-index:12;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse at 50% 46%,rgba(60,18,90,.35),rgba(6,2,16,.9) 70%);animation:vicDim .5s ease-out both}
+.vic[hidden]{display:none}
+.vic .vstack{position:relative;display:grid;justify-items:center;width:min(92vw,820px)}
+.vic .vrays{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,rgba(255,210,58,.13) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);animation:vicRays 1.2s .15s ease-out both,vicSpin 60s linear infinite;pointer-events:none}
+.vic .vring{position:absolute;left:50%;top:44%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:3px solid rgba(255,230,160,.9);box-shadow:0 0 40px rgba(255,138,61,.8),inset 0 0 30px rgba(255,62,165,.6);opacity:0;animation:vicRing 1s 1.05s ease-out both;pointer-events:none}
+.vic svg.vcrest{width:min(64vw,420px);height:auto;overflow:visible;filter:drop-shadow(0 0 18px rgba(255,138,61,.55))}
+.vic .vcrest .p{transform-box:fill-box;transform-origin:center;opacity:0}
+.vic .vcrest .p1{animation:vicShardL .6s .2s cubic-bezier(.2,1.3,.4,1) both}
+.vic .vcrest .p2{animation:vicShardR .6s .2s cubic-bezier(.2,1.3,.4,1) both}
+.vic .vcrest .p3{animation:vicShardT .6s .32s cubic-bezier(.2,1.3,.4,1) both}
+.vic .vcrest .p4{animation:vicShardB .55s .4s cubic-bezier(.2,1.3,.4,1) both}
+.vic .vcrest .core{transform-box:fill-box;transform-origin:center;animation:vicCore .7s .5s ease-out both}
+.vic .vword{margin:-.95em 0 0;display:flex;font:400 clamp(44px,11vw,104px)/1 "Zen Dots",sans-serif;letter-spacing:.06em;position:relative}
+.vic .vword span{display:inline-block;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 160% 0/300% 100% no-repeat,linear-gradient(180deg,#fff7d6 0,#ffd23a 38%,#ff8a3d 66%,#ff3ea5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #5a1a6e) drop-shadow(0 0 14px rgba(255,138,61,.7));opacity:0;animation:vicLetter .55s calc(.55s + var(--i)*.07s) cubic-bezier(.2,.9,.3,1.2) both,vicShine .5s calc(1.3s + var(--i)*.05s) ease-in-out both}
+.vic .vsub{margin:14px 0 0;font:700 clamp(14px,2.6vw,19px) "Chakra Petch",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#bdf3ff;text-shadow:0 0 12px rgba(58,216,255,.7);text-align:center;opacity:0;animation:vicUp .6s 1.5s ease-out both}
+.vic .vgo{margin-top:26px;min-width:200px;padding:12px 26px;font:700 18px "Chakra Petch",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#2a1356,#170a33);border:2px solid #ffd23a;border-radius:4px;box-shadow:0 0 18px rgba(255,210,58,.35),inset 0 0 12px rgba(255,138,61,.25);opacity:0;animation:vicUp .5s 2.1s ease-out both}
+.vic .vgo:hover,.vic .vgo:focus-visible{border-color:#fff;box-shadow:0 0 26px rgba(255,210,58,.7),inset 0 0 14px rgba(255,138,61,.4)}
+.vic.done *{animation-delay:0s!important;animation-duration:.01s!important}
+.vic.done .vrays{animation:vicSpin 60s linear infinite!important;opacity:1}
+.vic.out{animation:vicOut .35s ease-in both}
+@keyframes vicDim{from{opacity:0}to{opacity:1}}
+@keyframes vicOut{to{opacity:0;transform:scale(1.04)}}
+@keyframes vicRays{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes vicSpin{to{rotate:360deg}}
+@keyframes vicRing{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(3.2)}}
+@keyframes vicShardL{from{opacity:0;transform:translate(-160px,40px) rotate(-30deg)}to{opacity:1;transform:none}}
+@keyframes vicShardR{from{opacity:0;transform:translate(160px,40px) rotate(30deg)}to{opacity:1;transform:none}}
+@keyframes vicShardT{from{opacity:0;transform:translateY(-120px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes vicShardB{from{opacity:0;transform:translateY(90px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes vicCore{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
+@keyframes vicLetter{0%{opacity:0;transform:translateY(-.25em) scale(1.7);filter:blur(10px)}100%{opacity:1;transform:none}}
+@keyframes vicShine{from{background-position:160% 0,0 0}to{background-position:-60% 0,0 0}}
+@keyframes vicUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vic *{animation-duration:.01s!important;animation-delay:0s!important}.vic .vrays{animation:none;opacity:1}}
 @media (max-width:860px){
  html,body{height:auto}
  body{display:block;overflow:auto}
@@ -363,6 +408,23 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 </aside>
 
 <div class="ovl" id="ovl" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="vic" id="victory" hidden role="dialog" aria-modal="true" aria-labelledby="vicWord"><div class="vstack">
+ <div class="vrays"></div><div class="vring"></div>
+ <svg class="vcrest" viewBox="0 0 400 250" aria-hidden="true">
+  <defs><linearGradient id="vgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".45" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+   <linearGradient id="vfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1670"/><stop offset="1" stop-color="#12062a"/></linearGradient></defs>
+  <g fill="url(#vfill)" stroke="url(#vgold)" stroke-width="4" stroke-linejoin="round">
+   <path class="p p1" d="M150 92 L18 60 L52 96 L8 104 L60 128 L24 146 L150 150 Z"/>
+   <path class="p p2" d="M250 92 L382 60 L348 96 L392 104 L340 128 L376 146 L250 150 Z"/>
+   <path class="p p3" d="M200 8 L236 62 L200 50 L164 62 Z"/>
+   <path class="p p4" d="M130 176 L270 176 L248 214 L200 238 L152 214 Z"/>
+   <g class="core"><path d="M200 46 L252 76 L252 146 L200 176 L148 146 L148 76 Z"/>
+    <path d="M200 72 L226 132 L200 120 L174 132 Z" fill="url(#vgold)" stroke="none"/><circle cx="200" cy="146" r="6" fill="#3ad8ff" stroke="none"/></g>
+  </g></svg>
+ <h2 class="vword" id="vicWord" aria-label="Victory"></h2>
+ <p class="vsub" id="vicSub"></p>
+ <button class="vgo" id="vicGo" type="button">Continue</button>
+</div></div>
 
 <template id="rulesTpl">
  <h2>Flight manual</h2>
@@ -401,6 +463,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>Winning and scoring</h3>
  <p>Run out of shields or fuel and the voyage is over. Points: Dart 100, fuel pod 100, repair cell 100, ray turret 150, ion tower 250, scanner dish 300, homing rocket 50, the Warden 2,000. Switching off the Warden also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
+ <p><b>Levels.</b> Shut down the Warden solo and you can fly on to the next level: a fresh fortress with one more Dart each level (up to seven) and extra turrets from Level 2. Your score carries over, your fuel is topped up to 16 and your Skiff gets one shield point back.</p>
  <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
 </template>
@@ -409,7 +472,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.10.0';
+const VERSION='0.12.0';
 const W=9,L=36,MAXROW=31,LV=.45;
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
@@ -455,7 +518,9 @@ function rng(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=M
 const B=a=>a.reduce((m,v)=>m|1<<v,0);
 function blankCells(){const cells=[];for(let y=0;y<L;y++){const row=[];for(let x=0;x<W;x++)row.push({w:0,f:0});cells.push(row)}return cells}
 function outerWall(cells,g1){for(let x=0;x<W;x++){const c=cells[8][x];if(x>=g1&&x<g1+3)c.f=B([2,3]);else{c.w=3;c.f=B([3])}}}
-function makeLayout(seed){
+/* Level scaling: each level past 1 adds a Dart (up to 7), and from Level 2 / 3 sector B / A gain a turret. */
+const dartsFor=lv=>4+Math.min(3,lv-1);
+function makeLayout(seed,level=1){
  const R=rng(seed),ri=n=>Math.floor(R()*n);
  const cells=blankCells();
  outerWall(cells,2+ri(3));
@@ -466,10 +531,10 @@ function makeLayout(seed){
  const ents=[];let id=1;const occ=new Set();
  const add=o=>{o.id=id++;o.hp=SPEC[o.type].hp;o.alive=true;ents.push(o);return o};
  const put=(type,y0,y1,extra)=>{for(let t=0;t<400;t++){const x=ri(W),y=y0+ri(y1-y0+1),k=x+','+y;if(occ.has(k))continue;occ.add(k);return add({type,x,y,...extra})}};
- for(let i=0;i<4;i++)put('fighter',3,7,{alt:ri(4)});
+ for(let i=0;i<dartsFor(level);i++)put('fighter',3,7,{alt:ri(4)});
  const sector=(z,y0,y1,n)=>{put('radar',y0+3,y1,{zone:z});for(let i=0;i<n.k;i++)put('flak',y0+1,y1,{zone:z});for(let i=0;i<n.t;i++)put('turret',y0,y1,{zone:z});put('repair',y0,y1,{zone:z});for(let i=0;i<n.f;i++)put('fuel',y0,y1,{zone:z})};
- sector('A',10,17,{t:3,k:1,f:3});
- sector('B',20,27,{t:4,k:2,f:3});
+ sector('A',10,17,{t:3+(level>=3),k:1,f:3});
+ sector('B',20,27,{t:4+(level>=2),k:2,f:3});
  add({type:'turret',x:0,y:30,zone:'C'});add({type:'turret',x:8,y:30,zone:'C'});
  add({type:'warden',x:3,y:32,core:1});
  return{cells,ents,nextId:id};
@@ -486,9 +551,9 @@ function makeTraining(){
 
 /* ================= state ================= */
 let S=null,STABLE=null,busy=false;
-function fresh(mode,seed,pilots,pilot,results){
- const lay=mode==='train'?makeTraining():makeLayout(seed);
- return{mode,seed,cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull:4,fuel:mode==='train'?9:16},score:0,turn:1,phase:'move',plan:2,radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
+function fresh(mode,seed,pilots,pilot,results,lv){lv=lv||{};const level=lv.level||1,hull=lv.hull||4,carry=lv.score||0;
+ const lay=mode==='train'?makeTraining():makeLayout(seed,level);
+ return{mode,seed,level,start:{level,hull,score:carry},cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull,fuel:mode==='train'?9:16},score:carry,turn:1,phase:'move',plan:2,radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
 }
 const mark=()=>{try{STABLE=JSON.stringify(S)}catch(e){}};
 const covers=(e,x,y)=>e.type==='warden'?(x>=e.x&&x<e.x+3&&y>=e.y&&y<e.y+3):(e.x===x&&e.y===y);
@@ -1121,6 +1186,7 @@ async function roll(label,need,mine,opt={}){
  const pt=stagePoint(opt.at||[S.ship.x+.5,S.ship.y+.5,S.ship.alt+.45]);b.style.left=pt.x+'px';b.style.top=pt.y+'px';stage.appendChild(b);
  for(let i=0;i<6;i++){face(die,1+Math.floor(Math.random()*6));await wait(55)}
  const v=opt.force||1+Math.floor(Math.random()*6);face(die,v);die.classList.remove('spin');
+ if(S.mode!=='train'){const t=ST();if(mine){t.rsum+=v;t.rn++}else if(need){t.inc++;if(v<need)t.dodged++}}
  const w=b.querySelector('.word'),rn=b.querySelector('.rn');
  if(need){const ok=v>=need;rn.innerHTML=`needs ${need}+ · rolled <b>${v}</b>`;w.textContent=ok?'HIT':'MISS';w.className='word '+(ok?(mine?'hit':'bad'):'miss');pendingRoll=` (rolled ${v}, needed ${need}+)`}
  else{rn.innerHTML=`rolled <b>${v}</b>`;w.textContent=opt.word?opt.word(v):'';w.className='word info';pendingRoll=` (rolled ${v})`}
@@ -1128,6 +1194,8 @@ async function roll(label,need,mine,opt={}){
  await wait(520);
  b.classList.add('out');setTimeout(()=>b.remove(),1800);
  return v}
+/* mission stats for the debrief; created lazily so older saves pick them up */
+function ST(){if(!S.stats)S.stats={shots:0,hits:0,run:0,best:0,rsum:0,rn:0,inc:0,dodged:0,absorbed:0,lost:0,low:S.ship.hull,burned:0,gained:0,salv:0,perks:0,alt:[0,0,0,0]};return S.stats}
 function log(m,c=''){if(pendingRoll){m+=pendingRoll;pendingRoll=''}S.log.unshift({m,c,t:S.turn});if(S.log.length>80)S.log.length=80;renderLog()}
 function renderLog(){$('log').innerHTML=S.log.slice(0,60).map(l=>`<li class="${l.c}"><small>T${l.t}</small>${esc(l.m)}</li>`).join('')}
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.removeAttribute('data-off');clearTimeout(toastT);toastT=setTimeout(()=>t.setAttribute('data-off',''),2800)}
@@ -1136,7 +1204,7 @@ const SHIPSVG='<svg class="me" viewBox="0 0 26 16" aria-hidden="true"><path d="M
 function refresh(){if(!S)return;const s=S.ship;
  $('score').textContent=S.score.toLocaleString();$('turn').textContent=S.turn;
  $('pilotName').textContent=S.pilots>1?`Pilot ${S.pilot+1} score`:'Score';
- $('voyageLbl').innerHTML=S.mode==='train'?'<b>Level 0</b> · Cadet run':S.pilots>1?`<b>Level 1</b> · Shared console, pilot ${S.pilot+1} of 2`:'<b>Level 1</b> · Solo voyage';
+ $('voyageLbl').innerHTML=S.mode==='train'?'<b>Level 0</b> · Cadet run':S.pilots>1?`<b>Level 1</b> · Shared console, pilot ${S.pilot+1} of 2`:`<b>Level ${S.level||1}</b> · Solo voyage`;
  $('hull').innerHTML=Array.from({length:4},(_,i)=>`<i class="${i<s.hull?'on':''}"></i>`).join('');
  const fb=$('fuel');fb.classList.toggle('low',s.fuel<=4);fb.innerHTML=[0,1,2,3].map(g=>`<span>${Array.from({length:5},(_,k)=>`<i class="${g*5+k<s.fuel?'on':''}"></i>`).join('')}</span>`).join('');
  $('perkRow').hidden=!S.perk;if(S.perk){const P=PERKS[S.perk.k];$('perkName').textContent=P.n;$('perkPips').innerHTML=pipsHTML(S.perk.left,SALVAGE.perkTurns);$('perkLeft').textContent=plural(S.perk.left,'turn')+' left'}
@@ -1227,7 +1295,7 @@ function defaultGuide(){const s=S.ship;
    lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
    lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at ALT ${lz.e.core}, you're at ${s.alt}.`:`Nothing at ALT ${s.alt} in column ${COLS[s.x]} for ${rayRange()} rows. End the turn.`;
   return{k:'Fire phase',t,b}}
- if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:'Start a new game from the header, or fly the same fortress again.'};
+ if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
  return{k:'Bastion responds',t:'Fortress turn',b:'Each enemy shot rolls one die; the roll pops up where it lands.'}}
 function renderGuide(){if(!S)return;let g=null,k='Navicomputer',scan=false;
  if(tipKey)g=tipFor(tipKey);
@@ -1312,7 +1380,7 @@ function finishTraining(){S.phase='over';mark();
 
 /* ================= turn sequence ================= */
 function kill(e,award){e.alive=false;RP.delete(e.id);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
- if(e.type==='fuel'){const before=S.ship.fuel;S.ship.fuel=Math.min(20,S.ship.fuel+4);log(`Fuel pod destroyed: +${sp.pts}, fuel +${S.ship.fuel-before}`,'good')}
+ if(e.type==='fuel'){const before=S.ship.fuel;S.ship.fuel=Math.min(20,S.ship.fuel+4);ST().gained+=S.ship.fuel-before;log(`Fuel pod destroyed: +${sp.pts}, fuel +${S.ship.fuel-before}`,'good')}
  else if(e.type==='repair'){const before=S.ship.hull;S.ship.hull=Math.min(4,S.ship.hull+1);log(`Repair cell zapped: +${sp.pts}, shields +${S.ship.hull-before}`,'good')}
  else if(e.type==='radar'){S.radar[e.zone]=true;log(`Scanner dish down: +${sp.pts}. Its turrets now need 1 more.`,'good')}
  else if(e.type==='warden'){S.won=true;log('The Warden collapses! +2,000','good')}
@@ -1329,9 +1397,9 @@ function rollSalvage(e){if(S.mode==='train'||SALVAGE.base[e.type]==null)return;
  const c={id:S.nextId++,x:e.x,y:e.y,kind,perk,src:e.type,born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);
  log(`Salvage dropped at ${cn(c.x,c.y)}: ${kind} canister, ${plural(c.left,'turn')}`);toast(`Salvage dropped at ${cn(c.x,c.y)}`);
  if(s.x===c.x&&s.y===c.y)collect(c)}
-function collect(c){const s=S.ship;S.salv=S.salv.filter(q=>q!==c);zap(s.x+.5,s.y+.5,s.alt+.45);
+function collect(c){const s=S.ship;{const t=ST();t.salv++;if(c.kind==='perk')t.perks++}S.salv=S.salv.filter(q=>q!==c);zap(s.x+.5,s.y+.5,s.alt+.45);
  if(c.kind==='shield'){const b=s.hull;s.hull=Math.min(4,s.hull+SALVAGE.supply.shield);log(`Salvage collected: shields +${s.hull-b}`,'good')}
- else if(c.kind==='fuel'){const b=s.fuel;s.fuel=Math.min(20,s.fuel+SALVAGE.supply.fuel);log(`Salvage collected: fuel +${s.fuel-b}`,'good')}
+ else if(c.kind==='fuel'){const b=s.fuel;s.fuel=Math.min(20,s.fuel+SALVAGE.supply.fuel);ST().gained+=s.fuel-b;log(`Salvage collected: fuel +${s.fuel-b}`,'good')}
  else{const old=S.perk,P=PERKS[c.perk];S.perk={k:c.perk,left:SALVAGE.perkTurns};
   log(`Salvage collected: ${P.n}, ${plural(SALVAGE.perkTurns,'turn')}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`)}
  if(sel&&sel.salv===c.id)setSel(null);ovKey='';refresh()}
@@ -1339,9 +1407,9 @@ function collect(c){const s=S.ship;S.salv=S.salv.filter(q=>q!==c);zap(s.x+.5,s.y
 function salvageTick(){for(const c of[...S.salv]){if(c.born>=S.turn)continue;c.left--;if(c.left<=0){S.salv=S.salv.filter(q=>q!==c);log(`Salvage at ${cn(c.x,c.y)} expired`)}}
  if(S.perk){S.perk.left--;if(S.perk.left<=0){log(`${PERKS[S.perk.k].n} wears off`);S.perk=null}}}
 /* hit=true for enemy fire and rams; a Deflector perk absorbs one of those (not crashes or force fields) */
-function damage(n,why,hit){const s=S.ship;if(hit&&perkOn('deflector')){S.perk=null;zap(s.x+.5,s.y+.5,s.alt+.45);log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
+function damage(n,why,hit){const s=S.ship;if(hit&&perkOn('deflector')){S.perk=null;zap(s.x+.5,s.y+.5,s.alt+.45);ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull)}log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
 async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='anim';hover=null;tapSel=null;refresh();
- const s=S.ship,c=costOf(o.f),sp=RP.get('ship');s.fuel=Math.max(0,s.fuel-c);
+ const s=S.ship,c=costOf(o.f),sp=RP.get('ship');ST().burned+=Math.min(s.fuel,c);s.fuel=Math.max(0,s.fuel-c);
  log(`${o.f?`Advance ${o.f}`:o.x===s.x?'Hold position':'Sidestep'} to ${cn(o.x,o.y)} at ALT ${S.plan} (${c?`fuel −${c}`:'free on the cadet run'})`);
  if(S.plan!==s.alt){await tween(sp,{z:S.plan+.45},260);s.alt=S.plan}
  refresh();
@@ -1365,6 +1433,7 @@ async function doFire(){if(busy||S.phase!=='fire')return;const lz=laser();if(lz.
  const s=S.ship,e=lz.e,ty=e.type==='warden'?e.y+.1:lz.y+.5;
  beam([s.x+.5,s.y+.9,s.alt+.27],[s.x+.5,ty,s.alt+.27],RAY);
  const v=await roll(`Your ray at ${SPEC[e.type].name}`,lz.need,true,{at:[s.x+.5,ty,s.alt+.45]});
+ {const t=ST();t.shots++;if(v>=lz.need){t.hits++;t.run++;t.best=Math.max(t.best,t.run)}else t.run=0}
  if(v>=lz.need){e.hp--;boom(s.x+.5,ty,s.alt+.3,0xff5a8a);if(e.hp<=0){if(e.type==='warden')boom(e.x+1.5,e.y+1.5,1.5,0xff4fd8);kill(e,true)}else log(`${SPEC[e.type].name} hit, ${e.hp} left`,'good')}
  else log('The ray misses');
  refresh();if(checkEnd())return;
@@ -1412,7 +1481,7 @@ async function enemyPhase(){const s=S.ship;
    const p={x:4.5,y:33.5,z:3.6};RP.set(m.id,p);await tween(p,{x:mx+.5,y:31.5,z:m.alt+.45},360);log(`A homing rocket launches at ${cn(mx,31)}, ALT ${m.alt}`,'bad')}}
  if(checkEnd())return;
  salvageTick();
- S.turn++;S.phase='move';S.plan=s.alt;busy=false;mark();refresh();
+ ST().alt[s.alt]++;S.turn++;S.phase='move';S.plan=s.alt;busy=false;mark();refresh();
  if(s.fuel<=3&&!S.tut)toast(`Fuel low: ${s.fuel} left. Shoot a fuel pod from ALT 0.`)}
 function checkEnd(){const s=S.ship;
  if(S.won){endVoyage(true,'The Warden is destroyed.');return true}
@@ -1424,10 +1493,32 @@ function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.s
  if(won){bonus=s.fuel*25+s.hull*150;S.score+=bonus}
  S.results[S.pilot]={score:S.score,won,reason,turns:S.turn};
  log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');if(!won)boom(s.x+.5,s.y+.5,s.alt+.45,0xff4d5a);
- mark();refresh();setTimeout(()=>showEnd(won,reason,bonus),800)}
+ mark();refresh();setTimeout(()=>won?showVictory(()=>showEnd(won,reason,bonus)):showEnd(won,reason,bonus),won?1100:800)}
+
+/* ================= victory banner =================
+ After the Warden falls: a winged crest assembles, VICTORY materialises letter by letter, a gold shine sweeps it,
+ then Continue leads to the debrief (showEnd). Click, Enter or Space at any time skips the build-up.
+ FANFARE is the music hook: set FANFARE.src to a file (e.g. 'assets/audio/victory-fanfare.mp3') and it plays as the
+ banner starts. Any other audio code can instead listen for the 'astro:victory' window event (detail: level, score, pilot). */
+const FANFARE={src:'',volume:.8};
+let fanfareEl=null;
+function playFanfare(){try{window.dispatchEvent(new CustomEvent('astro:victory',{detail:{level:S.level||1,score:S.score,pilot:S.pilot}}))}catch(e){}
+ if(!FANFARE.src)return;try{stopFanfare();fanfareEl=new Audio(FANFARE.src);fanfareEl.volume=FANFARE.volume;const p=fanfareEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function stopFanfare(){if(!fanfareEl)return;const a=fanfareEl;fanfareEl=null;let v=a.volume;const t=setInterval(()=>{v-=.08;if(v<=0){clearInterval(t);a.pause()}else a.volume=v},40)}
+let vicNext=null,vicTimer=0;
+function showVictory(next){const v=$('victory');vicNext=next;
+ $('vicWord').innerHTML=[...'VICTORY'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
+ $('vicSub').textContent=S.pilots>1?`Pilot ${S.pilot+1} · The Warden is offline`:`Level ${S.level||1} cleared · The Warden is offline`;
+ v.classList.remove('done','out');v.hidden=false;void v.offsetWidth;playFanfare();
+ clearTimeout(vicTimer);vicTimer=setTimeout(()=>{v.classList.add('done');$('vicGo').focus({preventScroll:true})},2700)}
+function victoryContinue(){const v=$('victory');if(v.hidden)return;
+ if(!v.classList.contains('done')){clearTimeout(vicTimer);v.classList.add('done');$('vicGo').focus({preventScroll:true});return}
+ v.classList.add('out');setTimeout(()=>{v.hidden=true;v.classList.remove('out');const n=vicNext;vicNext=null;if(n)n()},330)}
+$('victory').addEventListener('click',e=>{if(e.target.closest('#vicGo')&&$('victory').classList.contains('done'))e.stopPropagation();victoryContinue()});
+document.addEventListener('keydown',e=>{if($('victory').hidden)return;if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();victoryContinue()}},true);
 
 /* ================= modals ================= */
-function openModal(html){const md=$('modal');md.innerHTML=html;md.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);$('ovl').hidden=false;md.scrollTop=0;const b=md.querySelector('button');if(b)b.focus({preventScroll:true})}
+function openModal(html){const md=$('modal');md.classList.remove('wide');md.innerHTML=html;md.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);$('ovl').hidden=false;md.scrollTop=0;const b=md.querySelector('button');if(b)b.focus({preventScroll:true})}
 function closeModal(){$('ovl').hidden=true}
 $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over')closeModal();const b=e.target.closest('button');if(!b)return;
  const skip=$('modal').querySelector('#noTrain');if(skip&&skip.checked)store.set('astroRush.skipTraining','1');
@@ -1436,24 +1527,49 @@ $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over
  if(b.dataset.solo!==undefined){closeModal();newGame(1)}
  if(b.dataset.duo!==undefined){closeModal();newGame(2)}
  if(b.dataset.next!==undefined){closeModal();startVoyage('voyage',S.seed,S.pilots,1,S.results)}
- if(b.dataset.again!==undefined){closeModal();startVoyage('voyage',S.seed,S.pilots,0,[])}});
+ if(b.dataset.again!==undefined){closeModal();startVoyage('voyage',S.seed,S.pilots,0,[],S.pilots>1?null:S.start)}
+ if(b.dataset.nextlvl!==undefined){closeModal();nextLevel()}});
+/* Next level: a fresh fortress one level up. Score carries over, fuel is topped up to 16 and the Skiff gets one shield point back (max 4). */
+function nextLevel(){const lv=(S.level||1)+1;startVoyage('voyage',(Math.random()*2**31)|0,1,0,[],{level:lv,score:S.score,hull:Math.min(4,S.ship.hull+1)})}
 $('rulesBtn').onclick=()=>openModal($('rulesTpl').innerHTML);
 const CHOICES=`<div class="choice"><button data-train><b>0</b><span><strong>Cadet run</strong>A guided course through every situation: dogfights, fuel, force field gates, an ambush, repairs and turrets.</span></button><button data-solo><b>1</b><span><strong>Solo voyage</strong>The whole fortress: three walls, two turret sectors and the Warden.</span></button><button data-duo><b>1</b><span><strong>Two pilots, one console</strong>Both fly the same fortress in turn; the higher score wins.</span></button></div>`;
 $('newBtn').onclick=()=>openModal(`<h2>New game</h2><p>Each Level 1 game lays out a fresh fortress: gate positions, turret placement and Dart altitudes all change.</p>${CHOICES}<div class="btns"><button data-close>Cancel</button></div>`);
 function welcome(){openModal(`<h2>Welcome to Astro Rush</h2><p>A walled fortress drifts at the edge of the star charts, guarded by a thinking machine called the Warden. Fly your Skiff through its walls, where altitude decides what you can fly over and what you can zap. New pilots should start with Level 0, a short guided cadet run.</p>${CHOICES}<label><input type="checkbox" id="noTrain"> Skip this and go straight to Level 1 next time</label><p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>`)}
-function showEnd(won,reason,bonus){const k=S.kills;const rows=Object.keys(SPEC).filter(t=>k[t]).map(t=>`<tr><td>${SPEC[t].name} × ${k[t]}</td><td class="n">${(k[t]*SPEC[t].pts).toLocaleString()}</td></tr>`).join('');
+/* Post-mission debrief: stat tiles whose numbers count up one after another (see tallyUp). */
+const ALTN=['the deck (ALT 0)','ALT 1','ALT 2','top cover (ALT 3)'];
+function debriefHtml(){const t=ST(),k=S.kills,n=(v,suf='')=>`<b data-count="${v}" data-suf="${suf}">${v}${suf}</b>`;
+ const acc=t.shots?Math.round(t.hits/t.shots*100):0,kills=Object.keys(k).reduce((a,x)=>a+k[x],0);
+ const fav=t.alt.some(v=>v)?ALTN[t.alt.indexOf(Math.max(...t.alt))]:'none yet';
+ const luck=t.rn?(t.rsum/t.rn):0,ld=luck-3.5,lw=!t.rn?'no rolls':ld>=.5?'the dice loved you':ld<=-.5?'the dice hated you':'right on the odds';
+ const tile=(lbl,val,sub='')=>`<div class="dt"><span>${lbl}</span>${val}${sub?`<small>${sub}</small>`:''}</div>`;
+ return`<div class="debrief">
+ <h3>Gunnery</h3><div class="dg">${tile('Shots fired',n(t.shots))}${tile('Hits',n(t.hits))}${tile('Misses',n(t.shots-t.hits))}${tile('Accuracy',n(acc,'%'))}${tile('Best hit streak',n(t.best))}</div>
+ <h3>Survival</h3><div class="dg">${tile('Enemy shots',n(t.inc))}${tile('Dodged',n(t.dodged))}${tile('Shields lost',n(t.lost))}${tile('Closest call',n(t.low),'shields at the lowest')}${t.absorbed?tile('Deflected',n(t.absorbed)):''}</div>
+ <h3>Logistics</h3><div class="dg">${tile('Fuel burned',n(t.burned))}${tile('Fuel recovered',n(t.gained))}${tile('Salvage grabbed',n(t.salv))}${tile('Perks used',n(t.perks))}</div>
+ <h3>Flight</h3><div class="dg">${tile('Turns',n(S.turn))}${tile('Enemies destroyed',n(kills))}${tile('Favourite altitude',`<b>${fav}</b>`)}${tile('Dice luck',t.rn?`<b>${luck.toFixed(1)}</b>`:'<b>–</b>',`avg roll vs 3.5: ${lw}`)}</div>
+ <h3>Score</h3></div>`}
+function tallyUp(root){const els=[...root.querySelectorAll('[data-count]')],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(rm)return;els.forEach(e=>{e.textContent='0'+e.dataset.suf;e.classList.add('tz')});
+ els.forEach((e,i)=>setTimeout(()=>{const to=+e.dataset.count,suf=e.dataset.suf,t0=performance.now(),d=Math.min(900,300+to*25);e.classList.remove('tz');e.classList.add('tick');
+  const f=now=>{const p=Math.max(0,Math.min(1,(now-t0)/d)),v=Math.round(to*(1-Math.pow(1-p,3)));e.textContent=v.toLocaleString()+suf;if(p<1&&e.isConnected)requestAnimationFrame(f);else e.classList.remove('tick')};requestAnimationFrame(f)},150+i*110))}
+let lastEnd=null;
+document.addEventListener('click',e=>{if(!e.target.closest('[data-debrief]')||!S||S.phase!=='over')return;const r=S.results[S.pilot]||{};lastEnd?showEnd(...lastEnd):showEnd(S.won,r.reason||'',S.won?S.ship.fuel*25+S.ship.hull*150:0)});
+function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;const rows=Object.keys(SPEC).filter(t=>k[t]).map(t=>`<tr><td>${SPEC[t].name} × ${k[t]}</td><td class="n">${(k[t]*SPEC[t].pts).toLocaleString()}</td></tr>`).join('');
  const bonusRow=won?`<tr><td>Bonus: ${S.ship.fuel} fuel, ${S.ship.hull} shields left</td><td class="n">${bonus.toLocaleString()}</td></tr>`:'';
  let tail='';
  if(S.pilots>1&&S.pilot===0)tail=`<p>Pilot 2 flies the same fortress next and has to beat <b>${S.score.toLocaleString()}</b>.</p><div class="btns"><button class="primary" data-next>Pilot 2, take the controls</button><button data-solo>Quit to solo</button></div>`;
  else if(S.pilots>1){const[a,b]=S.results;const w=a.score===b.score?'Dead heat.':a.score>b.score?'Pilot 1 wins.':'Pilot 2 wins.';
   tail=`<h3>${w}</h3><table><tr><td>Pilot 1 ${a.won?'(Warden down)':''}</td><td class="n">${a.score.toLocaleString()}</td></tr><tr><td>Pilot 2 ${b.won?'(Warden down)':''}</td><td class="n">${b.score.toLocaleString()}</td></tr></table><div class="btns"><button class="primary" data-duo>New fortress</button><button data-again>Rematch, same fortress</button></div>`}
- else tail=`<div class="btns"><button class="primary" data-solo>New fortress</button><button data-again>Same fortress again</button><button data-close>Look at the board</button></div>`;
- openModal(`<h2>${won?'Fortress cracked':'Lost in space'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p><div class="big">${S.score.toLocaleString()}</div><table>${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table>${tail}`)}
+ else if(won){const lv=S.level||1,nx=lv+1;
+  tail=`<h3>Next: Level ${nx}</h3><p>A fresh fortress with ${dartsFor(nx)} Darts${nx===2?' and an extra turret in Sector B':nx>=3?' and an extra turret in each sector':''}. Your score carries over, your fuel is topped up to 16 and your Skiff gets 1 shield point back (${Math.min(4,S.ship.hull+1)} of 4).</p><div class="btns"><button class="primary" data-nextlvl>Fly Level ${nx}</button><button data-close>Look at the board</button><button data-solo>Start over at Level 1</button></div>`}
+ else tail=`<div class="btns"><button class="primary" data-solo>New fortress</button><button data-again>${(S.level||1)>1?`Retry Level ${S.level}`:'Same fortress again'}</button><button data-close>Look at the board</button></div>`;
+ const carried=S.start&&S.start.score?`<tr><td>Carried from earlier levels</td><td class="n">${S.start.score.toLocaleString()}</td></tr>`:'';
+ openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):'Lost in space'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
 function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null}
-function startVoyage(mode,seed,pilots,pilot,results){S=fresh(mode,seed,pilots,pilot,results);resetView();
- log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
+function startVoyage(mode,seed,pilots,pilot,results,lv){stopFanfare();S=fresh(mode,seed,pilots,pilot,results,lv);resetView();const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
+ log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick an altitude, then a square`:'Pick an altitude, then a square to fly to')}
 function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
@@ -1463,7 +1579,7 @@ function warmUp(){try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
  renderer.compile(scene,camera);scene.remove(sm,rt,ca,cm);if(ghostG){ghostG.visible=gv;ghostStand.g.visible=gv}
  FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}}
 function start(data){const saved=data&&data.S;
- if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
+ if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';S.level=S.level||1;S.start=S.start||{level:S.level,hull:4,score:0};S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
  else if(store.get('astroRush.skipTraining')||store.get('bastion.skipTraining'))newGame(1);
  else{newTraining();welcome()}
  warmUp();requestAnimationFrame(frame)}
