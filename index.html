@@ -184,13 +184,6 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
 .modal table{border-collapse:collapse;width:100%;font-size:14.5px}
 .modal td{text-align:left;padding:5px 6px;border-bottom:1px solid #2d3742}
 .modal td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.modal label{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--dim);font-size:15px}
-.modal input[type=checkbox]{width:18px;height:18px;accent-color:var(--orange)}
-.choice{display:grid;gap:8px;margin-top:14px}
-.choice button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;text-align:left;align-items:center;padding:12px 14px;min-height:60px}
-.choice button b{font:400 28px "Zen Dots",sans-serif;color:var(--orange);text-align:center}
-.choice button span{font:500 15px/1.35 Barlow,sans-serif;color:#d3dbe3}
-.choice button span strong{display:block;font:700 17px "Chakra Petch",sans-serif;color:#fff}
 .big{font:400 44px/1 "Zen Dots",sans-serif;color:var(--yellow)}
 .err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--dim)}
 
@@ -248,10 +241,9 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 .log li small{color:#7f6fa8}
 .ovl{background:rgba(6,2,16,.78)}
 .modal{background:linear-gradient(180deg,#1e0d40,#140a2c);border-color:#4a2c86;border-top-color:var(--pink);box-shadow:0 0 40px rgba(255,62,165,.18)}
-.modal h3,.choice button b{color:var(--pink)}
-.modal p,.modal li,.choice button span{color:#e2d9f7}
+.modal h3{color:var(--pink)}
+.modal p,.modal li{color:#e2d9f7}
 .modal td,.modal p.credit{border-color:#2e1a57}
-.modal input[type=checkbox]{accent-color:var(--pink)}
 .big{color:var(--yellow);text-shadow:0 0 18px rgba(255,138,61,.55)}
 @media (max-width:860px){
  html,body{height:auto}
@@ -294,6 +286,31 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 .scur .sw{animation:scsw 1.6s ease-in-out infinite}
 @keyframes scsw{0%,100%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
 @media (prefers-reduced-motion:reduce){.die.spin,.pulse{animation:none}.scur .sw{animation:none}.rollb.out .word{animation:none;opacity:0}}
+/* title screen: the box art, live. The 3D scene is rendered once by the game's renderer and the lettering is painted over it */
+.title{position:fixed;inset:0;z-index:20;background:#07021a;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;--barH:clamp(46px,7.5svh,74px)}
+.title>*{position:relative}
+.title canvas{position:absolute!important;left:0;top:0;width:100%;height:100%;display:block}
+.title .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tmenu{display:flex;gap:14px;width:min(1040px,calc(100% - 32px));margin:0 auto clamp(14px,3svh,34px)}
+.tmenu button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:12px 16px;background:rgba(12,4,32,.78);border:1px solid rgba(159,244,255,.55);box-shadow:0 0 0 1px rgba(58,216,255,.15),0 0 18px rgba(58,216,255,.22),inset 0 0 18px rgba(58,216,255,.08);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:transform .12s,box-shadow .12s,background .12s}
+.tmenu button strong{font:700 clamp(16px,1.7vw,21px)/1.1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 0 10px rgba(255,47,176,.8)}
+.tmenu button span{font:600 13px/1.2 "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9ff4ff}
+.tmenu button:hover:not(:disabled),.tmenu button:focus-visible{background:rgba(34,10,70,.86);border-color:#9ff4ff;box-shadow:0 0 0 1px #3ad8ff,0 0 26px rgba(58,216,255,.5),inset 0 0 22px rgba(58,216,255,.16);transform:translateY(-2px)}
+.tmenu button.primary{background:linear-gradient(90deg,rgba(255,138,61,.94),rgba(255,62,165,.94));border-color:#ffd36e;box-shadow:0 0 24px rgba(255,62,165,.55)}
+.tmenu button.primary strong{color:#1a0420;text-shadow:none}
+.tmenu button.primary span{color:#3a0830}
+.tmenu button.primary:hover:not(:disabled),.tmenu button.primary:focus-visible{background:linear-gradient(90deg,#ffa05c,#ff5cb6);border-color:#fff1c9;box-shadow:0 0 34px rgba(255,62,165,.75)}
+.tback{position:absolute!important;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));min-height:38px;padding:8px 14px;background:rgba(12,4,32,.7);font-size:14px}
+.tcredit{margin:0;padding:14px 16px 6px;text-align:center;font:italic 500 12px/1.3 Barlow,sans-serif;color:rgba(226,217,247,.78);background:linear-gradient(rgba(8,4,22,0),rgba(8,4,22,.85))}
+.tbar{flex:none;height:var(--barH);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px max(18px,4vw) env(safe-area-inset-bottom,0px);background:rgba(8,4,22,.95);border-top:4px solid #ff7a1a;box-shadow:inset 0 5px 0 #08041a,inset 0 8px 0 #ff3a7a;font:700 clamp(13px,1.9vw,22px)/1 "Chakra Petch",sans-serif;letter-spacing:.2em}
+.tbar b{color:#ffd36e;font-weight:700}.tbar i{font-style:normal;color:#9ff4ff;text-align:right}
+@media (max-aspect-ratio:1/1){
+ .tmenu{flex-direction:column;gap:10px;width:min(420px,calc(100% - 40px))}
+ .tmenu button{min-height:56px;padding:8px 14px;gap:3px}
+ .tmenu button strong{font-size:clamp(15px,4.4vw,19px)}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){.tmenu button{min-height:52px;padding:6px 10px}.tmenu button span{display:none}.tcredit{display:none}}
+@media (prefers-reduced-motion:reduce){.tmenu button{transition:none}.tmenu button:hover:not(:disabled),.tmenu button:focus-visible{transform:none}}
 </style>
 </head>
 <body>
@@ -364,6 +381,19 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 
 <div class="ovl" id="ovl" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 
+<section class="title" id="title" hidden aria-labelledby="titleH">
+ <canvas id="titleCv" aria-hidden="true"></canvas>
+ <h1 class="sr" id="titleH">Astro Rush: breach the Bastion, shut down the Warden</h1>
+ <button class="tback" id="titleBack" data-tback hidden>Back to the board</button>
+ <nav class="tmenu" aria-label="Start a game">
+  <button data-train><strong>Tutorial</strong><span>Level 0 · guided cadet run</span></button>
+  <button class="primary" data-solo><strong>Start 1 Player Game</strong><span>Solo voyage · fresh fortress</span></button>
+  <button data-duo><strong>Start 2 Player Game</strong><span>Two pilots · one console</span></button>
+ </nav>
+ <p class="tcredit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>
+ <div class="tbar"><b>1–2 PILOTS</b><i>PLAYS IN YOUR BROWSER</i></div>
+</section>
+
 <template id="rulesTpl">
  <h2>Flight manual</h2>
  <p>Somewhere past the asteroid belt floats the Bastion, a walled fortress run by a thinking machine called the Warden. Pilot your Skiff through its three walls and switch the Warden off for good. Every piece hovers at one of four altitudes, and your altitude decides what you can fly over and what your ray gun can reach.</p>
@@ -409,7 +439,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.10.0';
+const VERSION='0.11.0';
 const W=9,L=36,MAXROW=31,LV=.45;
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
@@ -1017,7 +1047,7 @@ function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj
 function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(S){updateCamera();syncScene(t);updateOverlays(t);updateScan(t);updateFx(dt)}if(S)updateThumb(t);renderer.render(scene,camera)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();syncScene(t);updateOverlays(t);updateScan(t);updateFx(dt)}if(S)updateThumb(t);renderer.render(scene,camera)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -1086,7 +1116,7 @@ $('zOut').onclick=()=>zoomMul=Math.max(.55,zoomMul/1.2);
 $('zC').onclick=()=>{pan.set(0,0,0)};
 $('fire').onclick=()=>doFire();$('hold').onclick=()=>doHold();
 $('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)setPlanTo(+b.dataset.l)});
-document.addEventListener('keydown',e=>{if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
+document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('titleBack').hidden)hideTitle();return}if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
  if(e.key==='Escape'&&sel){setSel(null);return}
  if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
  if(k==='arrowup'||k==='w'){e.preventDefault();setPlanTo(S.plan+1)}else if(k==='arrowdown'||k==='s'){e.preventDefault();setPlanTo(S.plan-1)}
@@ -1200,7 +1230,7 @@ function tipFor(k){const s=S.ship;
  case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
  case'rules':return{t:'Rules',b:'The full rules sheet: altitudes, turn order, every enemy piece and scoring.'};
- case'new':return{t:'New game',b:'Start the Level 0 cadet run, a solo Level 1 voyage, or a two-pilot hot-seat game on a freshly laid-out fortress.'};
+ case'new':return{t:'New game',b:'Back to the title screen, to start the tutorial, a 1 player game or a 2 player game on a freshly laid-out fortress.'};
  }return null}
 function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
  const d={turret:`Reaches 2 squares in every direction. Hits ALT 0 on ${4+r}+, ALT 1 on ${5+r}+, ALT 2 ${r?'never':'on 6+'}, ALT 3 never. Destroy it from ALT 0.`,
@@ -1430,7 +1460,6 @@ function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.s
 function openModal(html){const md=$('modal');md.innerHTML=html;md.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);$('ovl').hidden=false;md.scrollTop=0;const b=md.querySelector('button');if(b)b.focus({preventScroll:true})}
 function closeModal(){$('ovl').hidden=true}
 $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over')closeModal();const b=e.target.closest('button');if(!b)return;
- const skip=$('modal').querySelector('#noTrain');if(skip&&skip.checked)store.set('astroRush.skipTraining','1');
  if(b.dataset.close!==undefined)closeModal();
  if(b.dataset.train!==undefined){closeModal();newTraining()}
  if(b.dataset.solo!==undefined){closeModal();newGame(1)}
@@ -1438,9 +1467,139 @@ $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over
  if(b.dataset.next!==undefined){closeModal();startVoyage('voyage',S.seed,S.pilots,1,S.results)}
  if(b.dataset.again!==undefined){closeModal();startVoyage('voyage',S.seed,S.pilots,0,[])}});
 $('rulesBtn').onclick=()=>openModal($('rulesTpl').innerHTML);
-const CHOICES=`<div class="choice"><button data-train><b>0</b><span><strong>Cadet run</strong>A guided course through every situation: dogfights, fuel, force field gates, an ambush, repairs and turrets.</span></button><button data-solo><b>1</b><span><strong>Solo voyage</strong>The whole fortress: three walls, two turret sectors and the Warden.</span></button><button data-duo><b>1</b><span><strong>Two pilots, one console</strong>Both fly the same fortress in turn; the higher score wins.</span></button></div>`;
-$('newBtn').onclick=()=>openModal(`<h2>New game</h2><p>Each Level 1 game lays out a fresh fortress: gate positions, turret placement and Dart altitudes all change.</p>${CHOICES}<div class="btns"><button data-close>Cancel</button></div>`);
-function welcome(){openModal(`<h2>Welcome to Astro Rush</h2><p>A walled fortress drifts at the edge of the star charts, guarded by a thinking machine called the Warden. Fly your Skiff through its walls, where altitude decides what you can fly over and what you can zap. New pilots should start with Level 0, a short guided cadet run.</p>${CHOICES}<label><input type="checkbox" id="noTrain"> Skip this and go straight to Level 1 next time</label><p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>`)}
+$('newBtn').onclick=()=>showTitle(true);
+
+/* ================= title screen ================= */
+/* The box art (tools/cover.html), live: the same scene built from the game's own pieces, rendered once by the
+   game's renderer and copied into the title canvas, with the chrome lettering painted on top. Redrawn on resize. */
+let titleOn=false,titleKey='',titleScene=null,titleRaf=0;
+const titleEl=$('title'),titleCv=$('titleCv');
+function showTitle(fromGame){if(!$('ovl').hidden)closeModal();titleOn=true;titleEl.hidden=false;$('titleBack').hidden=!fromGame;titleEl.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);titleKey='';drawTitle();
+ const b=titleEl.querySelector('.tmenu .primary');if(b)b.focus({preventScroll:true})}
+function hideTitle(){titleOn=false;titleEl.hidden=true;dropTitleScene()}
+titleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tback!==undefined){hideTitle();return}
+ if(b.dataset.train!==undefined){hideTitle();newTraining()}
+ else if(b.dataset.solo!==undefined){hideTitle();newGame(1)}
+ else if(b.dataset.duo!==undefined){hideTitle();newGame(2)}});
+new ResizeObserver(()=>{if(!titleOn)return;cancelAnimationFrame(titleRaf);titleRaf=requestAnimationFrame(drawTitle)}).observe(titleEl);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(titleOn){titleKey='';drawTitle()}});
+function dropTitleScene(){if(!titleScene)return;titleScene.own.forEach(o=>o.dispose());if(titleScene.sky)titleScene.sky.dispose();titleScene=null}
+function buildTitleScene(wide,shipX){
+ const sc=new THREE.Scene(),own=[];const keep=o=>{own.push(o);return o};
+ sc.environment=scene.environment;if(!scene.environment)sc.add(new THREE.AmbientLight(0xd8c8ff,.9));
+ sc.fog=new THREE.Fog(0x2a0838,30,120);
+ const floor=new THREE.Mesh(keep(new THREE.PlaneGeometry(500,500)),keep(new THREE.MeshStandardMaterial({color:0x12041f,roughness:.35,metalness:.3})));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+ {const pts=[];for(let x=-120;x<=120;x+=2.5)pts.push(x,.01,20,x,.01,-200);for(let z=20;z>=-200;z-=2.5)pts.push(-120,.01,z,120,.01,z);
+  const geo=keep(new THREE.BufferGeometry());geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  sc.add(new THREE.LineSegments(geo,keep(new THREE.LineBasicMaterial({color:0xff3ad0,fog:true,toneMapped:false}))))}
+ sc.add(new THREE.HemisphereLight(0xb8c8ff,0x401040,.8));
+ const key=new THREE.DirectionalLight(0xfff0e0,2.4);key.position.set(-8,12,10);key.castShadow=!lowPower;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});sc.add(key);
+ own.push({dispose:()=>key.shadow.map&&key.shadow.map.dispose()});
+ const rimL=new THREE.DirectionalLight(0xff3ad0,3.2);rimL.position.set(2,6,-20);sc.add(rimL);
+ const cyanL=new THREE.DirectionalLight(0x3ad8ff,1.6);cyanL.position.set(14,4,4);sc.add(cyanL);
+ const add=(o,x,y,z,s=1,ry=0)=>{o.position.set(x,y,z);o.scale.setScalar(s);o.rotation.y=ry;sc.add(o);return o};
+ const addMat=(col,op)=>keep(new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+ const ball=G('titleBall',()=>new THREE.SphereGeometry(1,24,16)),cyl=G('titleCyl',()=>new THREE.CylinderGeometry(1,1,1,12,1,true));
+ const glowBall=(x,y,z,r,col,op=1)=>{const m=new THREE.Mesh(ball,addMat(col,op));m.scale.setScalar(r);m.position.set(x,y,z);sc.add(m);return m};
+ const beam=(a,b,r,col)=>{const d=new THREE.Vector3().subVectors(b,a),len=d.length();for(const[rr,c,o]of[[r*3,col,.35],[r,0xffffff,1]]){const m=new THREE.Mesh(cyl,addMat(c,o));m.scale.set(rr,len,rr);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());sc.add(m)}};
+ /* the Bastion on the horizon */
+ const fz=wide?-26:-28,fx=wide?3.5:0;
+ const wd=add(buildWarden(),fx,0,fz,3.4);wd.userData.pips.visible=false;
+ glowBall(fx,3*LV*3.4+1.6,fz,1.2,0xff4fd8,.35);
+ const wallM=mat('coverWall',0x9c94b8),merl=rbox(.3,.13,.5,.025,.04),blk=rbox(.95,LV-.018,.82,.03,.05);
+ for(let i=-9;i<=9;i++){if(Math.abs(i)<=1)continue;const x=fx+i*1.9,z=fz+6;const g=new THREE.Group();
+  for(let k=0;k<3;k++)mesh(blk,wallM,0,k*LV+.009,0,g);mesh(merl,wallM,-.25,3*LV,0,g);mesh(merl,wallM,.25,3*LV,0,g);add(g,x,0,z,1.9)}
+ for(const s of[-1,1]){const px=fx+s*2.85;mesh(G('titlePost',()=>new THREE.CylinderGeometry(.11,.14,4.2,16)),chrome('postM',0x2a1f4a),px,2.1,fz+6,sc);glowBall(px,4.35,fz+6,.18,0x8ff0ff)}
+ const strip=G('titleStrip',()=>new THREE.PlaneGeometry(5.6,.07)),haze=G('titleHaze',()=>new THREE.PlaneGeometry(5.6,.5));
+ for(let k=0;k<4;k++){const y=.5+k*.9;const p=new THREE.Mesh(strip,addMat(0x9ff4ff,.9));p.position.set(fx,y,fz+6);sc.add(p);const h=new THREE.Mesh(haze,addMat(0x3ad8ff,.14));h.position.set(fx,y,fz+6);sc.add(h)}
+ const fk1=add(buildFlak(),fx-7,0,fz+10,2.2,.6),fk2=add(buildFlak(),fx+7.5,0,fz+11,2.2,-.6);fk1.userData.pips.visible=fk2.userData.pips.visible=false;
+ add(buildTurret(),fx-4,0,fz+14,2.2,.4);add(buildTurret(),fx+5,0,fz+15,2.2,-.5);add(buildRadar(),fx+10,0,fz+13,2.2,.8);
+ for(const[x,z]of[[-9,-9],[8,-7],[-6,-3]])add(buildFuel(),x+fx*.3,0,z,2);
+ /* Darts incoming, one exploding */
+ const darts=wide?[[-6.5,4.4,-9,2.2],[6.8,5.2,-12,2.2],[4.2,3.2,-5,2.2]]:[[-3.4,5.4,-9,2.4],[3.6,6.6,-13,2.2],[2.4,3.6,-4.5,2.2]];
+ darts.forEach(([x,y,z,s],i)=>{if(i===2)return;const d=add(buildDart(),x,y,z,s,Math.PI+(i?-.25:.3));d.rotation.z=i?.2:-.25});
+ const boomAt=new THREE.Vector3(darts[2][0],darts[2][1],darts[2][2]);
+ glowBall(boomAt.x,boomAt.y,boomAt.z,.8,0xff8a2a,.45);glowBall(boomAt.x,boomAt.y,boomAt.z,.42,0xffd27a,.7);glowBall(boomAt.x,boomAt.y,boomAt.z,.2,0xffffff,.9);
+ {const R=rng(3);for(let i=0;i<26;i++){const v=new THREE.Vector3(R()-.5,R()-.3,R()-.5).normalize().multiplyScalar(.8+R()*1.6);glowBall(boomAt.x+v.x,boomAt.y+v.y,boomAt.z+v.z,.05+R()*.08,R()<.5?0xffd27a:0xff5a3a)}}
+ const pl=new THREE.PointLight(0xff8a2a,30,12,1.6);pl.position.copy(boomAt);sc.add(pl);
+ /* the Skiff, banking into the run, both guns firing */
+ const ship=buildShip();ship.userData.eng.forEach(f=>f.scale.set(1.6,1.6,2.6));
+ const sp=wide?new THREE.Vector3(shipX,2.6,2.2):new THREE.Vector3(-1.3,2.9,2.4);
+ add(ship,sp.x,sp.y,sp.z,wide?1.5:1.75,wide?-.42:-.14);ship.rotation.z=wide?-.42:-.36;ship.rotation.x=.06;
+ const sl=new THREE.PointLight(0xffa13a,10,6,1.8);sl.position.set(sp.x+.2,sp.y+.5,sp.z+1.6);sc.add(sl);
+ ship.updateMatrixWorld();
+ for(const s of[-1,1]){const tip=new THREE.Vector3(s*.42,.06,-.2).applyMatrix4(ship.matrixWorld);beam(tip,boomAt,.03,0xff3b6b)}
+ {const R=rng(11);const st=G('titleStreak',()=>new THREE.PlaneGeometry(1,1));for(let i=0;i<(wide?40:46);i++){const x=(R()-.5)*(wide?26:16),y=.6+R()*7,z=4-R()*22,len=1.5+R()*4;const m=new THREE.Mesh(st,keep(new THREE.MeshBasicMaterial({color:R()<.5?0x9ff4ff:0xffffff,transparent:true,opacity:.18+R()*.3,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})));m.scale.set(.025,len,1);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);sc.add(m)}}
+ return{sc,own,wide,shipX,sky:null}}
+function drawTitle(){if(!titleOn)return;
+ const r=titleEl.getBoundingClientRect();if(r.width<2||r.height<2)return;
+ const dpr=Math.min(LITE?1:lowPower?1.5:2,window.devicePixelRatio||1),k=Math.min(dpr,2400/r.width,2400/r.height);
+ const WD=Math.round(r.width*k),HT=Math.round(r.height*k),asp=WD/HT,wide=asp>=1,fontsOk=!document.fonts||document.fonts.check('40px "Zen Dots"');
+ const key=`${WD}x${HT}|${fontsOk}`;if(key===titleKey)return;titleKey=key;
+ const shipX=wide?Math.min(-3.6,-5.2+Math.max(0,2.5-asp)*1.5):0;
+ if(!titleScene||titleScene.wide!==wide||titleScene.shipX!==shipX){dropTitleScene();titleScene=buildTitleScene(wide,shipX)}
+ const{sc}=titleScene;
+ /* camera: the cover's framing, widened for screens narrower than the box (portrait) or the banner (landscape) */
+ const fov=wide?Math.min(44,30*Math.pow(2.5/asp,.55)):Math.min(60,38*Math.pow(.75/asp,.6));
+ const cam=new THREE.PerspectiveCamera(fov,asp,.1,400);
+ if(wide){cam.position.set(0,2.9,12);cam.lookAt(0,wide&&asp<2?3.4:4.2,-12)}else{cam.position.set(0,3.2,12);cam.lookAt(0,5.6-Math.max(0,.75-asp)*8,-12)}
+ cam.updateMatrixWorld();
+ const hz=new THREE.Vector3(cam.position.x,cam.position.y,cam.position.z-1000).project(cam);const horizonY=(1-hz.y)/2*HT;
+ /* sky: gradient, stars, the striped sun and a mountain line, as on the box */
+ const sky=document.createElement('canvas');sky.width=WD;sky.height=HT;{const c=sky.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,horizonY);g.addColorStop(0,'#07021a');g.addColorStop(.45,'#2b0b52');g.addColorStop(.78,'#a1198c');g.addColorStop(.93,'#ff4f7b');g.addColorStop(1,'#ffb24a');
+  c.fillStyle=g;c.fillRect(0,0,WD,horizonY+2);c.fillStyle='#1a0630';c.fillRect(0,horizonY,WD,HT);
+  const R=rng(7);for(let i=0;i<WD*HT/5600;i++){const y=R()*horizonY*.8,s=R();c.fillStyle=`rgba(255,255,255,${.25+s*.75*(1-y/horizonY)})`;c.beginPath();c.arc(R()*WD,y,(s>.96?2.2:.6+s)*k*.8,0,7);c.fill()}
+  const sx=wide?WD*.62:WD*.5,sr=wide?Math.min(HT*.42,WD*.17):Math.min(WD*.36,HT*.27);
+  const sunL=document.createElement('canvas');sunL.width=WD;sunL.height=HT;const s2=sunL.getContext('2d');
+  const sg=s2.createLinearGradient(0,horizonY-sr,0,horizonY);sg.addColorStop(0,'#fff27a');sg.addColorStop(.5,'#ffa24a');sg.addColorStop(1,'#ff2f8e');
+  s2.shadowColor='#ff4fb0';s2.shadowBlur=80*k/2;s2.fillStyle=sg;s2.beginPath();s2.arc(sx,horizonY,sr,Math.PI,0);s2.fill();s2.shadowBlur=0;
+  s2.save();s2.beginPath();s2.arc(sx,horizonY,sr,Math.PI,0);s2.closePath();s2.clip();s2.globalCompositeOperation='destination-out';
+  for(let q=0;q<9;q++){const t=q/9,y=horizonY-sr*.55+t*sr*.55,h=2+t*t*sr*.07;s2.fillRect(sx-sr,y,sr*2,h)}s2.restore();
+  c.save();c.beginPath();c.rect(0,0,WD,horizonY);c.clip();c.drawImage(sunL,0,0);c.restore();
+  const mh=x=>horizonY-((Math.sin(x/WD*1200*.011)+Math.sin(x/WD*1200*.027+2))*.5+1)*Math.min(HT,WD*1.4)*.035;
+  c.fillStyle='#14052a';c.beginPath();c.moveTo(0,horizonY);for(let x=0;x<=WD;x+=WD/40)c.lineTo(x,mh(x));c.lineTo(WD,horizonY);c.fill();
+  c.strokeStyle='rgba(255,90,220,.7)';c.lineWidth=2*k/2+.5;c.beginPath();for(let x=0;x<=WD;x+=WD/40)x?c.lineTo(x,mh(x)):c.moveTo(x,mh(x));c.stroke()}
+ if(titleScene.sky)titleScene.sky.dispose();const skyT=new THREE.CanvasTexture(sky);skyT.colorSpace=THREE.SRGBColorSpace;sc.background=skyT;titleScene.sky=skyT;
+ /* one frame through the game's renderer, copied out before anything else draws */
+ titleCv.width=WD;titleCv.height=HT;const c=titleCv.getContext('2d');
+ const pr=renderer.getPixelRatio(),exp=renderer.toneMappingExposure;
+ try{renderer.setPixelRatio(1);renderer.setSize(WD,HT,false);renderer.toneMappingExposure=1.08;renderer.render(sc,cam);c.drawImage(cv,0,0,WD,HT)}
+ catch(e){c.drawImage(sky,0,0)}
+ finally{renderer.toneMappingExposure=exp;renderer.setPixelRatio(pr);renderer.setSize(cw,ch,false)}
+ /* lettering */
+ const vg=c.createRadialGradient(WD/2,HT*.55,Math.min(WD,HT)*.35,WD/2,HT*.55,Math.max(WD,HT)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,0,15,.65)');c.fillStyle=vg;c.fillRect(0,0,WD,HT);
+ if(!fontsOk)return;
+ const fit=(text,size,maxW)=>{c.save();c.font=`${size}px "Zen Dots"`;const w=c.measureText(text).width+size*.3;c.restore();return Math.min(size,size*maxW/w)};
+ const chromeText=(text,x,y,size)=>{c.save();c.font=`${size}px "Zen Dots"`;c.textAlign='center';c.textBaseline='alphabetic';c.translate(x,y);c.transform(1,0,-.18,1,0,0);
+  const top=-size*.78,bot=size*.04;c.lineJoin='round';c.shadowColor='#ff2fb0';c.shadowBlur=size*.35;c.strokeStyle='#ff2fb0';c.lineWidth=size*.16;c.strokeText(text,0,0);c.shadowBlur=0;
+  c.strokeStyle='#0a0726';c.lineWidth=size*.11;c.strokeText(text,0,0);
+  const g=c.createLinearGradient(0,top,0,bot);g.addColorStop(0,'#ffffff');g.addColorStop(.22,'#bdf3ff');g.addColorStop(.5,'#2a5fc9');g.addColorStop(.52,'#1a1240');g.addColorStop(.56,'#ffd36e');g.addColorStop(.8,'#ff6a3d');g.addColorStop(1,'#fff1c9');
+  c.fillStyle=g;c.fillText(text,0,0);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=Math.max(1.5,size*.012);c.strokeText(text,0,0);c.restore()};
+ const band=(cx,cy,w,h)=>{c.save();c.fillStyle='rgba(10,3,28,.62)';c.beginPath();c.roundRect(cx-w/2,cy-h/2,w,h,h/2);c.fill();c.restore()};
+ const sparkle=(x,y,r)=>{c.save();c.translate(x,y);const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();
+  c.fillStyle='#fff';for(const a of[0,Math.PI/2]){c.save();c.rotate(a);c.beginPath();c.moveTo(-r*1.6,0);c.lineTo(0,-r*.08);c.lineTo(r*1.6,0);c.lineTo(0,r*.08);c.fill();c.restore()}c.restore()};
+ const spaced=(text,x,y,px,color,spacing,align,glowC)=>{c.save();c.font=`700 ${px}px "Chakra Petch"`;c.fillStyle=color;c.textBaseline='middle';
+  const w=[...text].reduce((t,ch)=>t+c.measureText(ch).width+spacing,-spacing);let p=align==='center'?x-w/2:align==='right'?x-w:x;
+  if(glowC){c.shadowColor=glowC;c.shadowBlur=14*k/2}for(const ch of text){c.fillText(ch,p,y);p+=c.measureText(ch).width+spacing}c.restore();return w};
+ const u=Math.min(WD,HT*1.25)/1200;/* one box-art pixel */
+ /* the sunset stripes across the top-right corner */
+ c.save();c.translate(WD,0);c.rotate(Math.PI/4);['#ffd23a','#ff8a2a','#ff3a7a','#b33aff'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(-WD,(70+i*22)*u,WD*2,18*u)});c.restore();
+ const kick=Math.max(11*k,26*u);spaced('3D SPACE TABLETOP GAME',Math.max(18*k,70*u),Math.max(30*k,72*u),kick,'#9ff4ff',kick*.23,'left','#3ad8ff');
+ const tag='BREACH THE BASTION · SHUT DOWN THE WARDEN';
+ if(wide&&asp>1.25){
+  const S=fit('ASTRO RUSH',Math.round(HT*.2),WD*.8);const ty0=Math.max(HT*.25,kick*2.6+S*.82);chromeText('ASTRO RUSH',WD*.5+S*.1,ty0,S);
+  sparkle(WD*.5-S*2.55,ty0-S*.7,S*.15);
+  const tp=Math.max(12*k,Math.min(26*u,S*.14)),ty=ty0+S*.5;c.save();c.font=`700 ${tp}px "Chakra Petch"`;const tw=c.measureText(tag).width+tag.length*tp*.15;c.restore();band(WD/2,ty,tw+tp*3,tp*1.8);
+  spaced(tag,WD/2,ty+tp*.08,tp,'#ffffff',tp*.15,'center','#ff2fb0');
+ }else{
+  const S=fit('ASTRO',Math.round(WD*.2),WD*.86),y0=Math.max(HT*.15,kick*2.4+S*.8);chromeText('ASTRO',WD*.5+S*.12,y0,S);chromeText('RUSH',WD*.5+S*.06,y0+S*1.04,S*1.1);
+  sparkle(WD*.17,y0-S*.66,S*.15);sparkle(WD*.82,y0+S*.42,S*.1);
+  const ty=y0+S*1.62,tp0=Math.max(11*k,28*u);c.save();c.font=`700 ${tp0}px "Chakra Petch"`;const tw0=c.measureText(tag).width+tag.length*tp0*.14;c.restore();
+  const tp=tp0*Math.min(1,WD*.86/(tw0+tp0*2)),tw=tw0*tp/tp0;band(WD/2,ty,Math.min(WD*.94,tw+tp*2.6),tp*1.85);
+  spaced(tag,WD/2,ty+tp*.08,tp,'#ffffff',tp*.14,'center','#ff2fb0')}
+}
 function showEnd(won,reason,bonus){const k=S.kills;const rows=Object.keys(SPEC).filter(t=>k[t]).map(t=>`<tr><td>${SPEC[t].name} × ${k[t]}</td><td class="n">${(k[t]*SPEC[t].pts).toLocaleString()}</td></tr>`).join('');
  const bonusRow=won?`<tr><td>Bonus: ${S.ship.fuel} fuel, ${S.ship.hull} shields left</td><td class="n">${bonus.toLocaleString()}</td></tr>`:'';
  let tail='';
@@ -1464,8 +1623,7 @@ function warmUp(){try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
  FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}}
 function start(data){const saved=data&&data.S;
  if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
- else if(store.get('astroRush.skipTraining')||store.get('bastion.skipTraining'))newGame(1);
- else{newTraining();welcome()}
+ else{newTraining();showTitle(false)}
  warmUp();requestAnimationFrame(frame)}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});

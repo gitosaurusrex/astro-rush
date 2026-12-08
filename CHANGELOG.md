@@ -2,6 +2,15 @@
 
 All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
 
+## [0.11.0] - 2026-12-08
+
+### Added
+- **A title screen** styled after the box art: the chrome ASTRO RUSH lettering, the striped synthwave sun, the neon grid, the Skiff firing on a Dart in front of the Bastion's force-field gate, the sunset corner stripes and the box's bottom band. The 3D scene is rendered with the game's own piece models and laid out for laptops, tablets and phones.
+- Tutorial, Start 1 Player Game and Start 2 Player Game now live on the title screen. **New game** in the header returns to it, with a Back to the board button (or `Esc`) if you change your mind.
+
+### Removed
+- The welcome and New game pop-ups with the three game choices, and the "Skip this and go straight to Level 1 next time" checkbox: the title screen now opens every visit.
+
 ## [0.10.0] - 2026-12-02
 
 ### Added

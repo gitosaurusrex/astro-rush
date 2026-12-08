@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.10.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.11.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -39,9 +39,14 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **Level 0: the cadet run.** A 20-step guided course puts you in every situation a voyage throws at you: a dogfight, burning fuel down to the last drop and winning it back, threading a force-field gate, flying into an ambush, patching your shields and outranging a turret. A pulsing ring marks the one square each lesson wants you on. Skip it any time.
 - **A fresh fortress every voyage.** Gate positions, turret placement and Dart altitudes are reshuffled each game.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
+- **A title screen straight off the box.** The game opens on the box art brought to life: the chrome logo, the striped sun and the Skiff blasting a Dart at the Bastion's gate, rendered live from the game's own pieces. Pick Tutorial, Start 1 Player Game or Start 2 Player Game right there; **New game** in the header brings it back.
 - **No install, no build step.** One HTML file. Works on laptops and phones.
 
 ## 📸 Screenshots
+
+| The title screen |
+|---|
+| ![The title screen: the chrome Astro Rush logo over a striped synthwave sun, the Skiff firing at the Bastion's gate, and three buttons for Tutorial, Start 1 Player Game and Start 2 Player Game](assets/screenshot-title.png) |
 
 | Scanning an ion tower | Locked on to the Warden |
 |---|---|
