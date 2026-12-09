@@ -10,6 +10,19 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **Free look.** Hold `Ctrl` and drag the board (or right-drag, or press **Free look** by the zoom buttons) to swing a perspective camera round the board: any heading, any tilt from straight down to deck level looking up the level, and never under the board. In free look, `Ctrl`+drag or the arrow keys rotate and tilt, a plain drag pans, and the wheel or `+` / `−` zoom. On touch, one finger rotates and two fingers pan and pinch-zoom.
 - **The game pauses in free look.** A FREE LOOK · GAME PAUSED badge shows at the top of the board, the turn controls dim, and moves, shots, altitude, aim and End turn are all ignored. An enemy turn already under way freezes where it is: its tweens, effects and the timers between steps hold still and pick up where they left off. Ambient animation (wall scan lines, flicker, idle motion) keeps running. **Reset view** (the badge's button, `R`, `Esc` or `C`) flies back to the isometric camera, and play resumes once it lands.
 
+## [0.17.2] - 2026-12-09
+
+### Changed
+- **The outer wall's bands are red** instead of cyan, both the scanning lines and the cap band on top. The inner wall stays magenta.
+
+### Removed
+- The sunset stripes at the foot of each wall. The wall columns now rise straight out of the hex floor.
+
+## [0.17.1] - 2026-12-09
+
+### Changed
+- **The wall bands scan.** The neon lines round the outer (cyan) and inner (magenta) wall columns now climb the wall continuously, one per altitude level, each leaving a short fading trail below it. Every column of a wall shares the same height and clock, so each line still reads as one band right across the wall. The cap band on top stays put. With reduced motion on, the lines hold still at mid-block, as before. A clip is in `design/wall-scan/`.
+
 ## [0.17.0] - 2026-12-09
 
 Phase 2 of the hex overhaul: the thrust die, All Range Mode and OVERMIND. The story is new too: a lone Skiff flies into the Bastion to shut down OVERMIND, the supercomputer coordinating an offensive against Earth.
