@@ -2,6 +2,11 @@
 
 All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
 
+## [Unreleased]
+
+### Changed
+- **Sidestep anywhere.** The Skiff can now slide one column left or right without advancing on any row, not just in the Warden's vault. It costs fuel like any move (plus one for a climb). Fuel pods, repair cells and salvage canisters tucked behind a wall beside its gate, which the forward-only ray gun could never line up before, can now be reached. Hovering in place is still only allowed in the vault and on cadet-run retries, so the run keeps its forward push.
+
 ## [0.14.0] - 2026-12-09
 
 ### Added
