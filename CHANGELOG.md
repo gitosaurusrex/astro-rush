@@ -5,7 +5,6 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ## [Unreleased]
 
 ### Fixed
-- Restored the 0.14.0 and 0.12.0 headings in this changelog.
 - **No more unreachable fuel pods or repair cells.** A pod or cell could land just behind a wall, off to the side of its gate, where the forward-only ray gun could never line up on it. The level generator now traces every square and altitude the Skiff can reach by legal moves (without crashing or crossing a force field) and places pickups only where they can be shot from ALT 0. They are still scattered: near a wall they sit close to the gate, deeper in a sector they spread across the full width.
 
 ## [0.15.0] - 2026-12-09
