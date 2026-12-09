@@ -11,8 +11,9 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
   - Pickups and perks: fuel and shield canisters (and destroyed fuel pods and repair cells), perk canisters, a chime when salvage drops, and a fade when a perk wears off.
   - Scanner and alerts: a sweep and readout when you scan a piece, a threat warning when that piece can hit you this turn, and a low-fuel alarm.
   - Interface: title-screen option ticks and launch, altitude changes, menu buttons, and a turn-end chime.
-- **Music player** with one track per mood: title screen, levels, the Warden fight (from row 24, where it opens fire), victory and defeat. Tracks crossfade. Set each file in `MUSIC` near the top of the game script; an empty entry plays nothing. Browsers only start audio after the first click or key press.
-- **Sound and Music buttons** in the header mute each, and the choice is remembered. M toggles music.
+- **Music** from OpenGameArt.org, one track per mood, crossfading as the game moves between them: "Hella Bumps" on the title screen, "Exploration Theme" in the levels, "Rising Tension" once the Warden opens fire (row 24 on), "Victory Tune" with the victory banner and "Space" with the defeat banner. Browsers only start audio after the first click or key press.
+- **Settings panel** from the gear button in the top bar or the Settings link on the title screen: turn sound effects and music on or off and set their volumes. Choices are remembered. M toggles music in game.
+- **Credits panel** from the title screen (and the settings panel), with the full attribution and license for each track. `CREDITS.md` has the same text.
 
 ### Changed
 - The victory and defeat music hooks (`FANFARE`, `DIRGE`) are replaced by `MUSIC.victory` and `MUSIC.defeat`. The `astro:victory` and `astro:defeat` events still fire.

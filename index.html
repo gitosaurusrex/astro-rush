@@ -45,7 +45,23 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .voyage{font:600 15px "Chakra Petch",sans-serif;color:var(--dim)}
 .voyage b{color:var(--orange);font-weight:700}
 .hbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.hbtns .aud[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.hbtns .gear{width:40px;padding:0!important;display:grid;place-items:center}.gear svg{width:22px;height:22px}
+.ovl.ptop{z-index:30}
+.pmodal{max-width:520px}
+.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--edge)}
+.setrow b{font:600 17px "Chakra Petch",sans-serif;display:block}.setrow small{color:var(--dim);font-size:14px}
+.tgl{min-width:84px;min-height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;font:600 15px "Chakra Petch",sans-serif}
+.tgl::before{content:"";width:26px;height:14px;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 0 45%,transparent 45%)}
+.tgl[aria-checked=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.tgl[aria-checked=true]::before{background:linear-gradient(90deg,transparent 55%,currentColor 55%)}
+.svol{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--dim)}
+.svol input{flex:1;accent-color:var(--pink);height:32px}.svol.off{opacity:.45}
+.credl{list-style:none;padding:0;margin:8px 0 0}.credl li{padding:12px 0;border-top:1px solid var(--edge)}
+.credl .use{font:600 13px "Chakra Petch",sans-serif;color:var(--pink);display:block}.credl q{font-weight:600;color:var(--ink)}
+.credl p{margin:2px 0;color:var(--dim);font-size:14px;overflow-wrap:anywhere}.pmodal a{color:var(--cyan)}
+.tlinks{display:inline-flex;gap:4px;margin-left:10px;vertical-align:middle}
+.tlinks button{font:italic 600 12px/1 Barlow,sans-serif!important;min-height:30px;padding:0 8px!important;background:none!important;border:0!important;box-shadow:none!important;color:rgba(226,217,247,.9);text-decoration:underline;text-underline-offset:3px;letter-spacing:0!important;text-transform:none!important}
+.tlinks button:hover{color:#fff}
 #stage{position:relative;overflow:hidden;background:#24170f;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
@@ -414,7 +430,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  .tmenu button{min-height:56px;padding:8px 14px;gap:3px}
  .tmenu button strong{font-size:clamp(15px,4.4vw,19px)}
 }
-@media (max-height:520px) and (min-aspect-ratio:1/1){.tmenu button{min-height:52px;padding:6px 10px}.tmenu button span{display:none}.tcredit{display:none}}
+@media (max-height:520px) and (min-aspect-ratio:1/1){.tmenu button{min-height:52px;padding:6px 10px}.tmenu button span{display:none}.tcredit{padding-top:4px}.tct{display:none}}
 @media (prefers-reduced-motion:reduce){.tmenu button{transition:none}.tmenu button:hover:not(:disabled),.tmenu button:focus-visible{transform:none}}
 </style>
 </head>
@@ -422,7 +438,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 <header class="top">
  <h1>Astro <span>Rush</span></h1>
  <div class="voyage" id="voyageLbl">Level 1 · Solo voyage</div>
- <div class="hbtns"><button id="sfxBtn" class="aud" aria-pressed="true" title="Sound effects on">Sound</button><button id="musBtn" class="aud" aria-pressed="true" title="Music on (M)">Music</button><button id="rulesBtn" data-tip="rules">Rules</button><button id="newBtn" data-tip="new">New game</button></div>
+ <div class="hbtns"><button id="setBtn" class="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="rulesBtn" data-tip="rules">Rules</button><button id="newBtn" data-tip="new">New game</button></div>
 </header>
 
 <main id="stage">
@@ -485,6 +501,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 </aside>
 
 <div class="ovl" id="ovl" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="ovl ptop" id="pov" hidden><div class="modal pmodal" id="pmodal" role="dialog" aria-modal="true" aria-labelledby="pTitle"></div></div>
 <div class="vic" id="victory" hidden role="dialog" aria-modal="true" aria-labelledby="vicWord"><div class="vstack">
  <div class="vrays"></div><div class="vring"></div>
  <svg class="vcrest" viewBox="0 0 400 250" aria-hidden="true">
@@ -530,7 +547,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <button class="primary" data-solo><strong>Start 1 Player Game</strong><span>Solo voyage · fresh fortress</span></button>
   <button data-duo><strong>Start 2 Player Game</strong><span>Two pilots · one console</span></button>
  </nav>
- <p class="tcredit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>
+ <p class="tcredit"><span class="tct">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></span><span class="tlinks"><button data-tset>Settings</button><button data-tcred>Credits</button></span></p>
  <div class="tbar"><b>1–2 PILOTS</b><i>PLAYS IN YOUR BROWSER</i></div>
 </section>
 
@@ -651,13 +668,26 @@ const SFX={
  titleStart:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3609,"p_env_punch":0,"p_env_decay":0.3248,"p_base_freq":0.3078,"p_freq_limit":0,"p_freq_ramp":0.2239,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0.6642,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
  wardenExplosion:[[0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.35,"p_env_punch":0.7,"p_env_decay":0.6,"p_base_freq":0.1,"p_freq_limit":0,"p_freq_ramp":-0.04,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.25,"p_pha_ramp":-0.1,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[0,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0,"p_env_decay":0.5,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":-0.25,"p_freq_dramp":0,"p_vib_strength":0.3,"p_vib_speed":0.5,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":-0.05,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[180,{"wave_type":3,"p_env_attack":0.05,"p_env_sustain":0.5,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.04,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.4,"p_lpf_ramp":-0.04,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[520,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.5,"p_env_decay":0.45,"p_base_freq":0.16,"p_freq_limit":0,"p_freq_ramp":-0.08,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}]]};
 const MUSIC={
- title:  {src:'',volume:.55,loop:true},    // Hella Bumps (menu music)
- level:  {src:'',volume:.45,loop:true},    // Exploration Theme
- boss:   {src:'',volume:.5, loop:true},    // Rising Tension: once the Warden opens fire (row 24 on)
- victory:{src:'',volume:.7, loop:false},   // Space Shooter Music
- defeat: {src:'',volume:.7, loop:false}};  // Space
-const AU={ctx:null,bus:null,buf:{},sfxOn:store.get('astro.sfx')!=='0',musOn:store.get('astro.music')!=='0',mood:null,el:null,quiet:false};
-function auCtx(){if(!AU.ctx){try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A();AU.bus=AU.ctx.createGain();AU.bus.gain.value=.8;AU.bus.connect(AU.ctx.destination)}catch(e){return null}}
+ title:  {src:'assets/audio/music/title.mp3',  volume:.55,loop:true},
+ level:  {src:'assets/audio/music/level.mp3',  volume:.45,loop:true},
+ boss:   {src:'assets/audio/music/boss.mp3',   volume:.5, loop:true},   // once the Warden opens fire (row 24 on)
+ victory:{src:'assets/audio/music/victory.mp3',volume:.7, loop:false},
+ defeat: {src:'assets/audio/music/defeat.mp3', volume:.7, loop:false}};
+/* Music credits, shown by the Credits panel; CREDITS.md in the repo has the same text. Every attribution follows one
+   pattern: "Title". Music by Author (link). License (link). Each track was found on OpenGameArt.org (oga link). */
+const LICENSES={'CC0':['CC0 1.0 Universal (public domain dedication)','https://creativecommons.org/publicdomain/zero/1.0/'],
+ 'CC-BY 3.0':['Creative Commons Attribution 3.0 Unported','https://creativecommons.org/licenses/by/3.0/'],
+ 'CC-BY 4.0':['Creative Commons Attribution 4.0 International','https://creativecommons.org/licenses/by/4.0/']};
+const MUSIC_CREDITS=[
+ {use:'Title screen',title:'Hella Bumps',by:'The Cynic Project / pixelsphere.org',url:'http://pixelsphere.org',lic:'CC0',oga:'https://opengameart.org/content/hella-bumps-menu-music'},
+ {use:'Levels',title:'Exploration Theme',by:'Cleyton Kauffman',url:'https://soundcloud.com/cleytonkauffman',lic:'CC0',oga:'https://opengameart.org/content/exploration-theme'},
+ {use:"The Warden's vault",title:'Rising Tension',by:'Marcelo Fernández',url:'http://www.marcelofernandezmusic.com',lic:'CC-BY 4.0',oga:'https://opengameart.org/content/rising-tension'},
+ {use:'Victory',title:'Victory Tune',by:'Oblidivm',url:'http://oblidivmmusic.blogspot.com.es/',lic:'CC-BY 3.0',oga:'https://opengameart.org/content/space-shooter-music'},
+ {use:'Defeat',title:'Space',by:'Alexandr Zhelanov',url:'https://soundcloud.com/alexandr-zhelanov',lic:'CC-BY 3.0',oga:'https://opengameart.org/content/space-1'}];
+const volOf=k=>{const v=parseFloat(store.get(k));return isFinite(v)?Math.max(0,Math.min(1,v)):1};
+const AU={ctx:null,bus:null,buf:{},sfxOn:store.get('astro.sfx')!=='0',musOn:store.get('astro.music')!=='0',sfxVol:volOf('astro.sfxVol'),musVol:volOf('astro.musVol'),mood:null,el:null,quiet:false};
+const musLevel=()=>(MUSIC[AU.mood]?MUSIC[AU.mood].volume:.5)*AU.musVol;
+function auCtx(){if(!AU.ctx){try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A();AU.bus=AU.ctx.createGain();AU.bus.gain.value=.8*AU.sfxVol;AU.bus.connect(AU.ctx.destination)}catch(e){return null}}
  if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return AU.ctx}
 function sfxBuf(p){try{return window.jsfxr.sfxr.toWebAudio(p,AU.ctx).buffer}catch(e){return null}}
 function sfx(name,delay=0){if(!AU.sfxOn||AU.quiet||!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;
@@ -669,13 +699,15 @@ function fadeIn(a,to,ms=700){const t0=performance.now();a.volume=0;const f=()=>{
 function setMusic(mood){if(mood===AU.mood&&(AU.el||!AU.musOn))return;AU.mood=mood;
  if(AU.el){fadeOut(AU.el);AU.el=null}
  const m=MUSIC[mood];if(!AU.musOn||!m||!m.src)return;
- try{const a=new Audio(m.src);a.loop=m.loop;AU.el=a;const p=a.play();if(p&&p.then)p.then(()=>fadeIn(a,m.volume)).catch(()=>{if(AU.el===a)AU.el=null});else fadeIn(a,m.volume)}catch(e){AU.el=null}}
+ try{const a=new Audio(m.src);a.loop=m.loop;AU.el=a;const p=a.play();if(p&&p.then)p.then(()=>fadeIn(a,m.volume*AU.musVol)).catch(()=>{if(AU.el===a)AU.el=null});else fadeIn(a,m.volume*AU.musVol)}catch(e){AU.el=null}}
 /* browsers start audio only after a user gesture: unlock on the first one, and start any music that was waiting */
 function auUnlock(){auCtx();if(AU.musOn&&AU.mood&&!AU.el){const m=AU.mood;AU.mood=null;setMusic(m)}}
 addEventListener('pointerdown',auUnlock,true);addEventListener('keydown',auUnlock,true);
-function auButtons(){const s=$('sfxBtn'),m=$('musBtn');if(!s)return;
- s.setAttribute('aria-pressed',AU.sfxOn);s.title=AU.sfxOn?'Sound effects on':'Sound effects off';
- m.setAttribute('aria-pressed',AU.musOn);m.title=AU.musOn?'Music on (M)':'Music off (M)'}
+function auButtons(){const pm=$('pmodal');if(!pm)return;
+ for(const b of pm.querySelectorAll('[data-sw]')){const on=b.dataset.sw==='sfx'?AU.sfxOn:AU.musOn;b.setAttribute('aria-checked',on);b.querySelector("span").textContent=on?'On':'Off'}
+ for(const r of pm.querySelectorAll('[data-vol]')){const on=r.dataset.vol==='sfx'?AU.sfxOn:AU.musOn;r.disabled=!on;r.closest('.svol').classList.toggle('off',!on)}}
+function setVol(kind,v){v=Math.max(0,Math.min(1,v));if(kind==='sfx'){AU.sfxVol=v;store.set('astro.sfxVol',v);if(AU.bus)AU.bus.gain.value=.8*v}
+ else{AU.musVol=v;store.set('astro.musVol',v);if(AU.el)AU.el.volume=musLevel()}}
 function toggleMusic(){AU.musOn=!AU.musOn;store.set('astro.music',AU.musOn?'1':'0');if(AU.musOn){const m=AU.mood;AU.mood=null;setMusic(m)}else if(AU.el){fadeOut(AU.el,300);AU.el=null}auButtons()}
 function toggleSfx(){AU.sfxOn=!AU.sfxOn;store.set('astro.sfx',AU.sfxOn?'1':'0');auButtons();sfx('menuConfirm')}
 
@@ -1734,7 +1766,8 @@ const titleEl=$('title'),titleCv=$('titleCv');
 function showTitle(fromGame){if(!$('ovl').hidden)closeModal();titleOn=true;setMusic('title');titleEl.hidden=false;$('titleBack').hidden=!fromGame;titleEl.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);titleKey='';drawTitle();
  const b=titleEl.querySelector('.tmenu .primary');if(b)b.focus({preventScroll:true})}
 function hideTitle(){titleOn=false;titleEl.hidden=true;dropTitleScene();if(S&&S.phase!=='over')refresh();else setMusic(null)}
-titleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx(b.dataset.tback!==undefined?'menuConfirm':'titleStart');
+titleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx(b.closest('.tmenu')?'titleStart':'menuConfirm');
+ if(b.dataset.tset!==undefined){openSettings(b);return}if(b.dataset.tcred!==undefined){openCredits(b);return}
  if(b.dataset.tback!==undefined){hideTitle();return}
  if(b.dataset.train!==undefined){hideTitle();newTraining()}
  else if(b.dataset.solo!==undefined){hideTitle();newGame(1)}
@@ -1746,7 +1779,35 @@ titleEl.addEventListener('pointerover',e=>{const b=e.target.closest('.tmenu butt
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches(':focus-visible')&&t.closest('#modal button,#victory button,#defeat button'))sfx('menuMove')});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.closest('#modal')||b.id==='rulesBtn'||b.id==='newBtn'||b.id==='uClose')sfx('menuConfirm')});
-$('sfxBtn').onclick=toggleSfx;$('musBtn').onclick=toggleMusic;auButtons();
+/* ---- settings and credits panels: a second overlay above the title screen and any open modal ---- */
+let panelFrom=null;
+function openPanel(html,from){const pv=$('pov'),pm=$('pmodal');if(pv.hidden)panelFrom=from||document.activeElement;pm.innerHTML=html;pv.hidden=false;pm.scrollTop=0;auButtons();
+ const f=pm.querySelector('[data-sw],button');if(f)f.focus({preventScroll:true})}
+function closePanel(){const pv=$('pov');if(pv.hidden)return;pv.hidden=true;const f=panelFrom;panelFrom=null;if(f&&f.isConnected)f.focus({preventScroll:true})}
+const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
+ <div class="setrow"><div><b>Sound effects</b><small>Lasers, explosions, pickups, scanner and menus</small></div><button class="tgl" role="switch" data-sw="sfx" aria-checked="true" aria-label="Sound effects"><span>On</span></button>
+  <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="sfx" value="${AU.sfxVol}" aria-label="Sound effects volume"></label></div>
+ <div class="setrow"><div><b>Music</b><small>Title, level, Warden, victory and defeat tracks. Press M in game to toggle.</small></div><button class="tgl" role="switch" data-sw="music" aria-checked="true" aria-label="Music"><span>On</span></button>
+  <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="music" value="${AU.musVol}" aria-label="Music volume"></label></div>
+ <div class="btns"><button class="primary" data-pclose>Done</button><button data-credits>Credits</button></div>`;
+const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const credLink=(u,t)=>`<a href="${esc2(u)}" target="_blank" rel="noopener">${esc2(t||u)}</a>`;
+const creditsHtml=()=>`<h2 id="pTitle">Credits</h2>
+ <h3>Music</h3><ul class="credl">${MUSIC_CREDITS.map(c=>{const[ln,lu]=LICENSES[c.lic];return`<li><span class="use">${esc2(c.use)}</span>
+  <p><q>${esc2(c.title)}</q>. Music by ${esc2(c.by)} (${credLink(c.url)}). ${c.lic==='CC0'?'Dedicated to the public domain under':'Licensed under'} ${esc2(ln)} (${credLink(lu)}).</p>
+  <p>Found on ${credLink(c.oga,'OpenGameArt.org')}.</p></li>`}).join('')}</ul>
+ <h3>Sound effects</h3><p>Synthesized live in your browser with ${credLink('https://github.com/chr15m/jsfxr','jsfxr')} 1.4.1 (public domain, Unlicense).</p>
+ <h3>Code and type</h3><p>Rendered with ${credLink('https://threejs.org','three.js')} (MIT License). Fonts: Zen Dots, Chakra Petch and Barlow from ${credLink('https://fonts.google.com','Google Fonts')} (SIL Open Font License).</p>
+ <div class="btns"><button class="primary" data-pclose>Close</button><button data-settings>Settings</button></div>`;
+function openSettings(from){openPanel(settingsHtml(),from)}
+function openCredits(from){openPanel(creditsHtml(),from)}
+$('setBtn').onclick=e=>{sfx('menuConfirm');openSettings(e.currentTarget)};
+$('pov').addEventListener('click',e=>{if(e.target.id==='pov'){closePanel();return}const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sw==='sfx')toggleSfx();else if(b.dataset.sw==='music'){toggleMusic();sfx('menuConfirm')}
+ else{sfx('menuConfirm');if(b.dataset.pclose!==undefined)closePanel();else if(b.dataset.credits!==undefined)openCredits();else if(b.dataset.settings!==undefined)openSettings()}});
+$('pov').addEventListener('input',e=>{const r=e.target.closest('[data-vol]');if(r)setVol(r.dataset.vol,+r.value)});
+$('pov').addEventListener('change',e=>{const r=e.target.closest('[data-vol]');if(r&&r.dataset.vol==='sfx')sfx('menuMove')});
+document.addEventListener('keydown',e=>{if($('pov').hidden)return;if(e.key==='Escape'){e.preventDefault();closePanel()}e.stopImmediatePropagation()},true);
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return;
  if(e.key==='m'||e.key==='M')toggleMusic()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(titleOn){titleKey='';drawTitle()}});

@@ -89,6 +89,7 @@ The full flight manual is under **Rules** in the game.
 | Fire | **Fire ray**, or click the lined-up target | `F` |
 | End turn | **End turn / Hold fire** | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
+| Sound and music | ⚙️ Settings button (also on the title screen) | `M` toggles music |
 
 ## 🛠️ Run it locally
 
@@ -133,6 +134,8 @@ The finished image appears on the page; right-click it to save.
 index.html          the whole game
 CHANGELOG.md        what changed in each version
 assets/             cover art, banner and screenshots
+assets/audio/music/ the five music tracks (see CREDITS.md)
+CREDITS.md          music licenses and attributions
 tools/cover.html    three.js cover-art generator
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/sun/         on-hold concept drafts and work log for an in-game sun
@@ -141,6 +144,8 @@ design/sun/         on-hold concept drafts and work log for an in-game sun
 ## 🙏 Credits
 
 Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Not affiliated with or endorsed by Sega.
+
+Music by The Cynic Project, Cleyton Kauffman, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain).
 
 Built with [three.js](https://threejs.org/). Fonts: [Zen Dots](https://fonts.google.com/specimen/Zen+Dots), [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) and [Barlow](https://fonts.google.com/specimen/Barlow) from Google Fonts.
 
