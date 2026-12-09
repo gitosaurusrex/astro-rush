@@ -1,0 +1,34 @@
+[
+ {
+  "name": "Phase 1: hex board at parity",
+  "win": "3.3%",
+  "reachVault": "44.1%",
+  "medianTurnsToWin": 17,
+  "avgHullOnWin": "1.98",
+  "avgFuelOnWin": "2.3",
+  "losses": {
+   "fuel": "66.5%",
+   "rocket": "12.8%",
+   "turret": "10.4%",
+   "ram": "4.0%",
+   "flak": "0.9%",
+   "forcefield": "0.9%",
+   "stuck": "0.6%",
+   "dart": "0.6%"
+  },
+  "dmgPerGame": {
+   "ram": "0.88",
+   "dart": "0.83",
+   "turret": "0.78",
+   "rocket": "0.43",
+   "forcefield": "0.11",
+   "flak": "0.10",
+   "warden": "0.00"
+  },
+  "hitRate": "61%",
+  "grimTurnShare": "2.4%",
+  "onesThatHurt": "-",
+  "gensPerGame": "0.00",
+  "rerollsPerLayout": "0.02"
+ }
+]
