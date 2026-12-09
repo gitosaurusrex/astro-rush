@@ -752,6 +752,20 @@ function rng(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=M
 const B=a=>a.reduce((m,v)=>m|1<<v,0);
 function blankCells(){const cells=[];for(let y=0;y<L;y++){const row=[];for(let x=0;x<W;x++)row.push({w:0,f:0});cells.push(row)}return cells}
 function outerWall(cells,g1){for(let x=0;x<W;x++){const c=cells[8][x];if(x>=g1&&x<g1+3)c.f=B([2,3]);else{c.w=3;c.f=B([3])}}}
+/* Fuel pods and repair cells are only shot from ALT 0, straight ahead within ray range. Walk every square and
+   altitude the Skiff can reach by legal moves without crashing or crossing a force field, and return the squares
+   ("x,y") where a pickup could be lined up, so none lands where the forward-only gun can never reach it,
+   such as just behind a wall beside its gate. */
+function shootable(cells){const seen=new Set(),out=new Set(),q=[[4,0,2]];seen.add('4,0,2');
+ const clear=(x,y,a)=>{const c=cells[y][x];return c.w<=a&&!(c.f>>a&1)};
+ while(q.length){const[sx,sy,sa]=q.pop();
+  if(sa===0)for(let r=1;r<=4&&sy+r<L;r++){if(!clear(sx,sy+r,0))break;out.add(sx+','+(sy+r))}
+  for(let f=1;f<=3;f++){const ty=sy+f;if(ty>MAXROW)continue;
+   for(let dx=-f;dx<=f;dx++){const tx=sx+dx;if(tx<0||tx>=W)continue;
+    for(let a=Math.max(0,sa-1);a<=Math.min(3,sa+1);a++){const k=tx+','+ty+','+a;if(seen.has(k))continue;
+     let x=sx,y=sy,ok=true;for(let i=0;i<Math.max(f,Math.abs(dx));i++){if(y<ty)y++;if(x!==tx)x+=Math.sign(tx-x);if(!clear(x,y,a)){ok=false;break}}
+     if(ok){seen.add(k);q.push([tx,ty,a])}}}}}
+ return out}
 /* Level scaling: each level past 1 adds a Dart (up to 7), and from Level 2 / 3 sector B / A gain a turret. */
 const dartsFor=lv=>4+Math.min(3,lv-1);
 function makeLayout(seed,level=1){
@@ -764,7 +778,8 @@ function makeLayout(seed,level=1){
  for(let x=0;x<W;x++){const c=cells[28][x];if(x>=3&&x<=5)c.f=B([0,1,2,3].filter(a=>a!==open[x-3]));else{c.w=3;c.f=B([3])}}
  const ents=[];let id=1;const occ=new Set();
  const add=o=>{o.id=id++;o.hp=SPEC[o.type].hp;o.alive=true;ents.push(o);return o};
- const put=(type,y0,y1,extra)=>{for(let t=0;t<400;t++){const x=ri(W),y=y0+ri(y1-y0+1),k=x+','+y;if(occ.has(k))continue;occ.add(k);return add({type,x,y,...extra})}};
+ const canShoot=shootable(cells);
+ const put=(type,y0,y1,extra)=>{const pick=type==='fuel'||type==='repair';for(let t=0;t<400;t++){const x=ri(W),y=y0+ri(y1-y0+1),k=x+','+y;if(occ.has(k))continue;if(pick&&!canShoot.has(k))continue;occ.add(k);return add({type,x,y,...extra})}};
  for(let i=0;i<dartsFor(level);i++)put('fighter',3,7,{alt:ri(4)});
  const sector=(z,y0,y1,n)=>{put('radar',y0+3,y1,{zone:z});for(let i=0;i<n.k;i++)put('flak',y0+1,y1,{zone:z});for(let i=0;i<n.t;i++)put('turret',y0,y1,{zone:z});put('repair',y0,y1,{zone:z});for(let i=0;i<n.f;i++)put('fuel',y0,y1,{zone:z})};
  sector('A',10,17,{t:3+(level>=3),k:1,f:3});

@@ -2,6 +2,12 @@
 
 All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
 
+## [Unreleased]
+
+### Fixed
+- Restored the 0.14.0 and 0.12.0 headings in this changelog.
+- **No more unreachable fuel pods or repair cells.** A pod or cell could land just behind a wall, off to the side of its gate, where the forward-only ray gun could never line up on it. The level generator now traces every square and altitude the Skiff can reach by legal moves (without crashing or crossing a force field) and places pickups only where they can be shot from ALT 0. They are still scattered: near a wall they sit close to the gate, deeper in a sector they spread across the full width.
+
 ## [0.15.0] - 2026-12-09
 
 ### Added
@@ -9,7 +15,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **Out of fuel, the Skiff falls.** Its engine sputters, it noses over and drifts down onto the deck, landing with a puff and a dust ring, then sits dark and tilted.
 - The DEFEAT banner now fades in only after either animation has finished, instead of on a fixed timer.
 
- - 2026-12-09
+## [0.14.0] - 2026-12-09
 
 ### Added
 - **Sound effects.** The 22 effects picked on the Astro Rush soundboard, synthesized in the browser with [jsfxr](https://github.com/chr15m/jsfxr) 1.4.1 (public domain), so there are no audio files to load:
@@ -35,7 +41,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Changed
 - The loss debrief is titled "Skiff down" or "Out of fuel" instead of "Lost in space".
 
- - 2026-12-08
+## [0.12.0] - 2026-12-08
 
 ### Added
 - **Victory banner.** When the Warden falls, the board dims, light rays fan out, a winged crest assembles from flying shards, VICTORY materialises letter by letter with a gold shine, and a Continue button leads on. Click, Enter or Space skips the build-up. Honours reduced-motion settings.
