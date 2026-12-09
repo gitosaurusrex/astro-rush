@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.11.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.15.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -39,10 +39,14 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **Level 0: the cadet run.** A 20-step guided course puts you in every situation a voyage throws at you: a dogfight, burning fuel down to the last drop and winning it back, threading a force-field gate, flying into an ambush, patching your shields and outranging a turret. A pulsing ring marks the one square each lesson wants you on. Skip it any time.
 - **A fresh fortress every voyage.** Gate positions, turret placement and Dart altitudes are reshuffled each game.
 - **A victory you can feel.** Switch off the Warden and a winged crest assembles while VICTORY materialises letter by letter and a gold shine sweeps across it. Continue opens a post-mission debrief whose numbers count up: shots, hits, accuracy, best hit streak, enemy shots dodged, closest call, fuel burned and recovered, salvage, favourite altitude and how kind the dice were.
-- **A defeat that teaches.** Lose and the Warden rises behind a DEFEAT banner, its tiers lighting up, its eye opening and its beacon pulsing as vault rings ripple out. Retry the level in one click, or open the debrief's death recap: every source of damage, the final blow with its roll and a safer altitude, and how far through the fortress you got.
+- **Go down in flames.** Lose your last shield and the Skiff bursts apart: hull pops, a fireball, shockwave rings and a shower of debris that bounces across the deck. Run dry and it sputters, noses over and sinks onto the deck instead.
+- **A defeat that teaches.** Then the Warden rises behind a DEFEAT banner, its tiers lighting up, its eye opening and its beacon pulsing as vault rings ripple out. Retry the level in one click, or open the debrief's death recap: every source of damage, the final blow with its roll and a safer altitude, and how far through the fortress you got.
+- **Sound and music.** 22 retro sound effects synthesized live in the browser with jsfxr, for every shot, hit, explosion, pickup, scan and alarm. Five music tracks from OpenGameArt.org crossfade with the action: one for the title screen, one for the levels, a boss theme once the Warden opens fire, and themes for victory and defeat.
+- **Settings and credits.** The ⚙️ gear in the top bar (or Settings on the title screen) switches sound effects and music on or off and sets their volumes, and remembers your choice. Credits lists every track with its author and license.
 - **Endless levels.** From the debrief, fly on to Level 2 and beyond: each fortress is freshly laid out with more Darts and turrets, and your score carries over.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
-- **A title screen straight off the box.** The game opens on the box art brought to life: the chrome logo, the striped sun and the Skiff blasting a Dart at the Bastion's gate, rendered live from the game's own pieces. Pick Tutorial, Start 1 Player Game or Start 2 Player Game right there; **New game** in the header brings it back.
+- **A box on the table to start.** A new visit opens on the game box itself, the cover art on its lid, floating and slowly turning over a scrolling neon grid. Press any key (or tap) and the title screen fades in with its music.
+- **A title screen straight off the box.** Next comes the box art brought to life: the chrome logo, the striped sun and the Skiff blasting a Dart at the Bastion's gate, rendered live from the game's own pieces. Pick Tutorial, Start 1 Player Game or Start 2 Player Game right there, or open Settings and Credits; **New game** in the header brings it back.
 - **No install, no build step.** One HTML file. Works on laptops and phones.
 
 ## 📸 Screenshots
@@ -58,6 +62,14 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 | Plotting a course through Sector A | Level 0: the cadet run |
 |---|---|
 | ![The Skiff over Sector A with lit squares, a ghost preview and turret range rings](assets/screenshot-sector.png) | ![The cadet run's coach box, the altimeter and the Navicomputer explaining altitude 1](assets/screenshot-cadet.png) |
+
+| Victory | Defeat |
+|---|---|
+| ![The gold VICTORY banner under a winged crest with light rays fanning out, reading Level 1 cleared, The Warden is offline, with a Continue button](assets/screenshot-victory.png) | ![The DEFEAT banner with the Warden's glowing pyramid rising behind it, reading The Warden holds, Skiff down in Sector B, with Retry Level 1 and Debrief buttons](assets/screenshot-defeat.png) |
+
+| The mission debrief | The death recap |
+|---|---|
+| ![The Level 1 cleared debrief: gunnery, survival, logistics and flight stat tiles, a 6,825 score and the jump to Level 2](assets/screenshot-debrief.png) | ![The Skiff down debrief: hits taken by source, the final blow with its roll and a safer altitude, and a track of how far through the fortress the Skiff got](assets/screenshot-death-recap.png) |
 
 ## 🚀 How to play
 
@@ -83,12 +95,14 @@ The full flight manual is under **Rules** in the game.
 
 | Action | Mouse / touch | Keyboard |
 |---|---|---|
+| Open the box (start splash) | Click or tap | Any key |
 | Plan an altitude | Click the altimeter | `0`–`3`, `↑` `↓` |
 | Fly | Click a lit square (tap twice on touch) | |
 | Scan a piece | Click it (click again to fly to its square; click its portrait to center on it) | `Esc` to stop scanning |
 | Fire | **Fire ray**, or click the lined-up target | `F` |
 | End turn | **End turn / Hold fire** | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
+| Skip the victory build-up | Click | `Enter` or `Space` |
 | Sound and music | ⚙️ Settings button (also on the title screen) | `M` toggles music |
 
 ## 🛠️ Run it locally
@@ -107,7 +121,7 @@ python3 -m http.server 8000
 
 Then open the address it prints. Opening `index.html` straight from disk also works in most browsers.
 
-Astro Rush loads three.js (r158) from jsDelivr and its fonts (Zen Dots, Chakra Petch, Barlow) from Google Fonts, so it needs an internet connection the first time.
+Astro Rush loads three.js (r158) and jsfxr (1.4.1, for the sound effects) from jsDelivr and its fonts (Zen Dots, Chakra Petch, Barlow) from Google Fonts, so it needs an internet connection the first time.
 
 ## 🌐 Deploy it
 
@@ -119,7 +133,7 @@ It's static files with no build step.
 
 ## 🎨 The cover art
 
-The box cover and banner are rendered with three.js using the game's own piece models: the Skiff, the Darts, the Warden, walls, turrets and force fields. The chrome lettering, striped sun and neon grid are drawn on top.
+The box cover and banner are rendered with three.js using the game's own piece models: the Skiff, the Darts, the Warden, walls, turrets and force fields. The chrome lettering, striped sun and neon grid are drawn on top. The same cover is the lid of the box on the start splash, and the title screen recreates it live in the game.
 
 To re-render them, serve the repo and open:
 

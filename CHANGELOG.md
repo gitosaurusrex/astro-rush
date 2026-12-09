@@ -8,8 +8,9 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **The Skiff explodes when its shields hit zero.** Three quick hull pops with sparks and hits of the camera, then a fireball, a white-hot core, two shockwave rings (one across the deck) and around thirty pieces of white, red and gunmetal hull plus embers that arc out, bounce on the deck, settle and fade. The Skiff and its altitude stand vanish at the blast.
 - **Out of fuel, the Skiff falls.** Its engine sputters, it noses over and drifts down onto the deck, landing with a puff and a dust ring, then sits dark and tilted.
 - The DEFEAT banner now fades in only after either animation has finished, instead of on a fixed timer.
+- **A start splash.** A new visit opens on the game box floating over a scrolling neon grid with PRESS ANY KEY (TAP TO START on phones). Browsers keep audio silent until a click or key press, so the press that dismisses the splash also starts the title music as the title screen appears. That press never reaches a title-screen button.
 
- - 2026-12-09
+## [0.14.0] - 2026-12-09
 
 ### Added
 - **Sound effects.** The 22 effects picked on the Astro Rush soundboard, synthesized in the browser with [jsfxr](https://github.com/chr15m/jsfxr) 1.4.1 (public domain), so there are no audio files to load:
@@ -35,7 +36,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Changed
 - The loss debrief is titled "Skiff down" or "Out of fuel" instead of "Lost in space".
 
- - 2026-12-08
+## [0.12.0] - 2026-12-08
 
 ### Added
 - **Victory banner.** When the Warden falls, the board dims, light rays fan out, a winged crest assembles from flying shards, VICTORY materialises letter by letter with a gold shine, and a Continue button leads on. Click, Enter or Space skips the build-up. Honours reduced-motion settings.
