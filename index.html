@@ -432,6 +432,35 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1){.tmenu button{min-height:52px;padding:6px 10px}.tmenu button span{display:none}.tcredit{padding-top:4px}.tct{display:none}}
 @media (prefers-reduced-motion:reduce){.tmenu button{transition:none}.tmenu button:hover:not(:disabled),.tmenu button:focus-visible{transform:none}}
+/* start splash: browsers keep audio silent until a click or key press, so the first visit opens on the game box
+   floating over a scrolling neon grid; the press that dismisses it also starts the title music */
+.splash{position:fixed;inset:0;z-index:30;overflow:hidden;cursor:pointer;color:#fff;background:radial-gradient(ellipse 80% 55% at 50% 62%,#ff3ea533,transparent 70%),linear-gradient(#05010f 0%,#14052e 38%,#4a0d5e 56%,#12031f 56.2%,#0b0216 100%);perspective:900px;transition:opacity .45s ease}
+.splash.out{opacity:0;pointer-events:none}
+.splash::before{content:"";position:absolute;inset:0 0 44% 0;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 27% 8%,#fffa,transparent),radial-gradient(1.6px 1.6px at 41% 30%,#fff,transparent),radial-gradient(1px 1px at 58% 12%,#fff9,transparent),radial-gradient(1.3px 1.3px at 73% 24%,#fff,transparent),radial-gradient(1px 1px at 86% 9%,#fffb,transparent),radial-gradient(1.5px 1.5px at 93% 33%,#fff,transparent),radial-gradient(1px 1px at 6% 40%,#fff8,transparent),radial-gradient(1.2px 1.2px at 35% 46%,#fffa,transparent),radial-gradient(1px 1px at 66% 41%,#fff9,transparent);animation:spTw 3.2s ease-in-out infinite alternate}
+@keyframes spTw{from{opacity:.55}to{opacity:1}}
+.spgrid{position:absolute;left:-60%;right:-60%;top:56%;height:120%;transform-origin:50% 0;transform:rotateX(76deg);background:repeating-linear-gradient(90deg,#ff3ad0cc 0 2px,transparent 2px 70px),repeating-linear-gradient(0deg,#ff3ad0cc 0 2px,transparent 2px 70px);animation:spRun 1.1s linear infinite;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%)}
+@keyframes spRun{to{background-position:0 70px,0 70px}}
+.spkick{position:absolute;left:max(18px,4vw);top:max(18px,4svh);font:700 clamp(12px,1.6vw,18px) "Chakra Petch",sans-serif;letter-spacing:.3em;color:#9ff4ff;text-shadow:0 0 12px #3ad8ff}
+.spstage{position:absolute;left:50%;top:44%;--bh:min(56svh,88vw);--bw:calc(var(--bh)*.75);--bd:calc(var(--bh)*.13);width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);transform-style:preserve-3d;animation:spFloat 6s ease-in-out infinite}
+@keyframes spFloat{0%,100%{transform:rotateY(24deg) rotateX(6deg) translateY(0)}50%{transform:rotateY(14deg) rotateX(3deg) translateY(-2.2%)}}
+.spbox{position:absolute;inset:0;transform-style:preserve-3d}
+.spbox>i{position:absolute;display:block;backface-visibility:hidden}
+.spfront{inset:0;background:#120428 url(assets/cover.png) center/cover;transform:translateZ(calc(var(--bd)/2));box-shadow:0 0 0 1px #ffffff30 inset,0 0 60px #ff3ea566}
+.spfront::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#ffffff38 44%,#fff0 52%);animation:spShine 6s ease-in-out infinite}
+@keyframes spShine{0%,100%{opacity:.35;transform:translateX(-8%)}50%{opacity:.9;transform:translateX(8%)}}
+.spspine{top:0;left:0;width:var(--bd);height:100%;transform-origin:0 50%;transform:translateZ(calc(var(--bd)/-2)) rotateY(-90deg);background:linear-gradient(90deg,#1a0636,#2b0b52 40%,#1a0636);display:grid;place-items:center;overflow:hidden}
+.spspine b{writing-mode:vertical-rl;transform:rotate(180deg);font:400 calc(var(--bd)*.46)/1 "Zen Dots",sans-serif;letter-spacing:.06em;background:linear-gradient(90deg,#fff,#bdf3ff 30%,#2a5fc9 50%,#ffd36e 56%,#ff6a3d 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px #ff2fb0)}
+.spspine::before,.spspine::after{content:"";position:absolute;left:0;right:0;height:5%;background:linear-gradient(#ffd23a,#ff8a2a 33%,#ff3a7a 66%,#b33aff)}
+.spspine::before{top:3%}.spspine::after{bottom:3%}
+.sptop{left:0;top:0;width:100%;height:var(--bd);transform-origin:50% 0;transform:translateZ(calc(var(--bd)/-2)) rotateX(90deg);background:linear-gradient(#3a1470,#1c0838)}
+.spshadow{position:absolute;left:50%;top:calc(44% + min(56svh,88vw)/2 + 3svh);width:min(48svh,72vw);height:5svh;transform:translateX(-50%);background:radial-gradient(closest-side,#ff3ea580,transparent);filter:blur(6px)}
+.sppress{position:absolute;left:0;right:0;bottom:max(7svh,28px);display:grid;justify-items:center;gap:8px;text-align:center;pointer-events:none}
+.sppress b{font:700 clamp(18px,2.6vw,30px)/1 "Chakra Petch",sans-serif;letter-spacing:.32em;padding-left:.32em;color:#fff;text-shadow:0 0 10px #ff2fb0,0 0 26px #ff2fb0;animation:spBlink 1.1s steps(2,jump-none) infinite}
+.sppress small{font:600 clamp(11px,1.3vw,14px) "Chakra Petch",sans-serif;letter-spacing:.24em;color:#ffd36e}
+.sppress .tap{display:none}
+@media (pointer:coarse){.sppress .key{display:none}.sppress .tap{display:inline}}
+@keyframes spBlink{0%{opacity:1}100%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.splash::before,.spgrid,.spstage,.spfront::after,.sppress b{animation:none}.spstage{transform:rotateY(20deg) rotateX(5deg)}}
 </style>
 </head>
 <body>
@@ -550,6 +579,13 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <p class="tcredit"><span class="tct">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></span><span class="tlinks"><button data-tset>Settings</button><button data-tcred>Credits</button></span></p>
  <div class="tbar"><b>1–2 PILOTS</b><i>PLAYS IN YOUR BROWSER</i></div>
 </section>
+<section class="splash" id="splash" hidden aria-label="Astro Rush. Press any key or click to start">
+ <div class="spgrid"></div>
+ <div class="spkick">3D SPACE TABLETOP GAME</div>
+ <div class="spshadow"></div>
+ <div class="spstage"><div class="spbox"><i class="sptop"></i><i class="spspine"><b>ASTRO RUSH</b></i><i class="spfront"></i></div></div>
+ <div class="sppress"><b><span class="key">PRESS ANY KEY</span><span class="tap">TAP TO START</span></b><small>SOUND ON · 1–2 PILOTS</small></div>
+</section>
 
 <template id="rulesTpl">
  <h2>Flight manual</h2>
@@ -598,7 +634,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.14.0';
+const VERSION='0.15.0';
 const W=9,L=36,MAXROW=31,LV=.45;
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
@@ -1053,8 +1089,9 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(u.tiers){wl=1.6;wardenLight.position.set(g.position.x,3*LV+.6,g.position.z);const pulse=.5+.5*Math.sin(t*5);u.tiers.forEach((m,i)=>m.emissiveIntensity=i===e.core?.22+.38*pulse:0);u.halo.scale.setScalar(1+.15*Math.sin(t*4))}}
  wardenLight.intensity=wl;
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
- shipG.position.copy(wp(sp.x,sp.y,sp.z-.2));placeStand(shipStand,sp.x,sp.y,sp.z-.2);shipG.visible=!fl;
- for(const f of shipG.userData.eng)f.scale.z=.8+Math.random()*.5;
+ shipG.position.copy(wp(sp.x,sp.y,sp.z-.2));placeStand(shipStand,sp.x,sp.y,sp.z-.2);shipG.visible=!fl&&!wreck.gone;shipStand.g.visible=!wreck.gone&&!wreck.down;
+ shipG.rotation.z=wreck.roll;shipG.rotation.x=wreck.pitch;
+ for(const f of shipG.userData.eng)f.scale.z=wreck.dead?.01:wreck.sputter?(Math.random()<.45?.01:.3+Math.random()*.6):.8+Math.random()*.5;
  const go=S.phase==='move'?ghostOpt():null;ghostG.visible=ghostStand.g.visible=!!go;
  if(go){ghostG.position.copy(wp(go.x+.5,go.y+.5,S.plan+.25));placeStand(ghostStand,go.x+.5,go.y+.5,S.plan+.25)}
  fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6;
@@ -1144,6 +1181,10 @@ function updateFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.age+=dt;co
  if(k>=1){scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}FX.splice(i,1);continue}
  if(f.k==='boom'){f.m1.scale.setScalar(1+k*3);f.m1.material.opacity=1-k;f.m2.scale.setScalar(.6+k*1.4);f.m2.material.opacity=(1-k)*.9;if(f.light)f.light.intensity=8*(1-k);for(const s of f.sparks){s.s.position.copy(s.v).multiplyScalar(k*.5);s.s.position.y-=k*k*.3}}
  else if(f.k==='zap'){f.g.scale.setScalar(1+k*2.5);f.mats[0].opacity=1-k}
+ else if(f.k==='ring'){f.g.scale.setScalar(.3+k*f.r);f.mats[0].opacity=(1-k)*.9}
+ else if(f.k==='debris'){const s=dt/1000,fade=k>.8?1-(k-.8)/.2:1;f.mats.forEach(m=>m.opacity=fade);if(f.light)f.light.intensity=10*Math.max(0,1-k*4);
+  for(const d of f.parts){if(d.rest)continue;d.v.y-=9*s;d.m.position.addScaledVector(d.v,s);d.m.rotation.x+=d.w.x*s;d.m.rotation.z+=d.w.z*s;
+   if(f.g.position.y+d.m.position.y<=d.h){d.m.position.y=d.h-f.g.position.y;if(Math.abs(d.v.y)<1.2){d.rest=true}else{d.v.y*=-.35;d.v.x*=.5;d.v.z*=.5;d.w.multiplyScalar(.5)}}}}
  else{const o=1-k*k;f.mats.forEach((m,i)=>m.opacity=i===0?o*.7:o)}}}
 
 /* ---- scanner: selection highlight shader ---- */
@@ -1271,6 +1312,10 @@ $('uport').onclick=()=>{if(!sel)return;const sp=RP.get('ship');let x,y;
 
 /* ---- camera ---- */
 let shake=0,flashT=0;
+/* the Skiff's last moments: gone = blown apart, down = drifted onto the deck, sputter/dead = engine state */
+const wreck={gone:false,down:false,sputter:false,dead:false,roll:0,pitch:0};
+function resetWreck(){const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
+ Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y+3.6)+pan.z;camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
  const aspect=cw/ch;const halfH=Math.max(5.0,4.2/aspect)/zoomMul;camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
  shake*=.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
@@ -1694,12 +1739,38 @@ function checkEnd(){const s=S.ship;
  if(s.hull<=0){endVoyage(false,'Your Skiff was blasted out of the sky.');return true}
  if(s.fuel<=0){endVoyage(false,'Out of fuel: your Skiff drifts down to the deck.');return true}
  return false}
+/* ---- the Skiff's destruction (shields gone) and its dead-stick fall (fuel gone). Both resolve when the motion is over. ---- */
+function shockRing(x,y,z,col,r,d){const m=addMat(col);m.side=THREE.DoubleSide;const g=new THREE.Group();g.position.copy(wp(x,y,z));
+ const ring=new THREE.Mesh(G('shring',()=>new THREE.RingGeometry(.42,.5,48).rotateX(-Math.PI/2)),m);g.add(ring);scene.add(g);FX.push({g,age:0,d,k:'ring',r,mats:[m]})}
+function skiffDebris(x,y,z){const g=new THREE.Group();g.position.copy(wp(x,y,z));
+ const mk=(c,e)=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.2,emissive:e||0x000000,transparent:true}),mats=[mk(0xf4f0ff),mk(0xff2e63),mk(0x30353d),addMat(0xffb040)];
+ const geos=[G('dbW',()=>new THREE.BoxGeometry(.26,.03,.14)),G('dbT',()=>new THREE.TetrahedronGeometry(.1)),G('dbS',()=>new THREE.BoxGeometry(.06,.06,.06))];
+ const parts=[];for(let i=0;i<30;i++){const ember=i>=16,m=new THREE.Mesh(ember?geos[2]:geos[i%2],mats[ember?3:i%3]);if(ember)m.scale.setScalar(.6);
+  const a=Math.random()*Math.PI*2,sp=1.2+Math.random()*2.2;g.add(m);
+  parts.push({m,v:new THREE.Vector3(Math.cos(a)*sp,1.4+Math.random()*2.4,Math.sin(a)*sp),w:new THREE.Vector3((Math.random()-.5)*14,0,(Math.random()-.5)*14),h:ember?.03:.02,rest:false})}
+ const light=fxLights.find(l=>l.userData.free)||null;if(light){light.userData.free=false;light.color.set(0xffa050);light.position.copy(g.position);light.intensity=10}
+ scene.add(g);FX.push({g,age:0,d:2600,k:'debris',parts,light,mats})}
+async function skiffExplode(){const s=S.ship,sp=RP.get('ship'),x=sp.x,y=sp.y,z=sp.z;
+ for(const[i,dx,dy]of[[0,.12,-.08],[1,-.14,.06],[2,.05,.14]]){boom(x+dx,y+dy,z+(i%2?.08:-.02),i===2?0xffd34a:0xff8a2a);sfx('hullHit');shake=8+i*3;await wait(190)}
+ wreck.gone=true;shake=26;flashT=0;
+ boom(x,y,z,0xff4d5a);boom(x,y,z+.05,0xfff2c8);shockRing(x,y,z,0xffb070,4.5,700);shockRing(x,y,.03,0xff4fd8,6,900);skiffDebris(x,y,z);
+ sfx('explosion');sfx('explosion',90);
+ await wait(1500)}
+async function skiffFall(){const sp=RP.get('ship');wreck.sputter=true;sfx('lowFuel');
+ const r={roll:0,pitch:0};const t=tween(r,{roll:.35,pitch:.18},900),drop=tween(sp,{z:.2,y:sp.y+.35},1100);
+ const spin=setInterval(()=>{wreck.roll=r.roll+Math.sin(performance.now()/90)*.06;wreck.pitch=r.pitch},16);
+ await Promise.all([t,drop]);clearInterval(spin);wreck.roll=.35;wreck.pitch=.18;wreck.sputter=false;wreck.dead=true;wreck.down=true;
+ boom(sp.x,sp.y,.12,0x9a8fb8);shockRing(sp.x,sp.y,.03,0xb9a9dc,2.5,600);sfx('hullHit');shake=10;
+ await wait(700)}
 function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.ship;
  if(won){bonus=s.fuel*25+s.hull*150;S.score+=bonus}
  S.results[S.pilot]={score:S.score,won,reason,turns:S.turn};
- log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');if(!won)boom(s.x+.5,s.y+.5,s.alt+.45,0xff4d5a);
+ log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');
  if(!won&&S.start)S.start.prevBest=S.start.best||0,S.start.best=Math.max(S.start.best||0,s.y);
- mark();refresh();setTimeout(()=>won?showVictory(()=>showEnd(won,reason,bonus)):S.mode==='train'?showEnd(won,reason,bonus):showDefeat(()=>showEnd(won,reason,bonus)),won?1100:1300)}
+ mark();refresh();
+ if(won){setTimeout(()=>showVictory(()=>showEnd(won,reason,bonus)),1100);return}
+ if(S.mode==='train'){setTimeout(()=>showEnd(won,reason,bonus),800);return}
+ const me=S;(s.hull<=0?skiffExplode():skiffFall()).then(()=>{if(S===me&&S.phase==='over')setTimeout(()=>showDefeat(()=>showEnd(won,reason,bonus)),250)})}
 
 /* ================= defeat banner =================
  The counterpart to the victory banner: the board greys out, the Warden rises behind DEFEAT, its tiers light up,
@@ -1769,6 +1840,15 @@ const titleEl=$('title'),titleCv=$('titleCv');
 function showTitle(fromGame){if(!$('ovl').hidden)closeModal();titleOn=true;setMusic('title');titleEl.hidden=false;$('titleBack').hidden=!fromGame;titleEl.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);titleKey='';drawTitle();
  const b=titleEl.querySelector('.tmenu .primary');if(b)b.focus({preventScroll:true})}
 function hideTitle(){titleOn=false;titleEl.hidden=true;dropTitleScene();if(S&&S.phase!=='over')refresh();else setMusic(null)}
+/* start splash: the press that dismisses it is the gesture browsers want before playing sound, so the title music
+   (already queued by showTitle) starts with it. A click dismisses on click, not pointerdown, so it can't fall through
+   to a title button; a key's own default (and its keyup, which activates a focused button for Space) is swallowed. */
+function showSplash(){const sp=$('splash');sp.hidden=false;let done=false;
+ const go=e=>{if(done)return;if(e.type==='keydown'){if(['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();
+   const k=e.key;const up=u=>{if(u.key===k){u.preventDefault();u.stopImmediatePropagation();removeEventListener('keyup',up,true)}};addEventListener('keyup',up,true)}
+  done=true;auUnlock();removeEventListener('keydown',go,true);sp.classList.add('out');setTimeout(()=>{sp.hidden=true},500);
+  const b=titleEl.querySelector('.tmenu .primary');if(b&&titleOn)b.focus({preventScroll:true})};
+ addEventListener('keydown',go,true);sp.addEventListener('click',go,{once:true})}
 titleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx(b.closest('.tmenu')?'titleStart':'menuConfirm');
  if(b.dataset.tset!==undefined){openSettings(b);return}if(b.dataset.tcred!==undefined){openCredits(b);return}
  if(b.dataset.tback!==undefined){hideTitle();return}
@@ -1976,7 +2056,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
-function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null}
+function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick an altitude, then a square`:'Pick an altitude, then a square to fly to')}
@@ -1989,7 +2069,7 @@ function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0
  FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}AU.quiet=false}
 function start(data){const saved=data&&data.S;
  if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';S.level=S.level||1;S.start=S.start||{level:S.level,hull:4,score:0};S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
- else{newTraining();showTitle(false)}
+ else{newTraining();showTitle(false);showSplash()}
  warmUp();requestAnimationFrame(frame)}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});

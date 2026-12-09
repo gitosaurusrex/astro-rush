@@ -7,6 +7,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Changed
 - **Sidestep anywhere.** The Skiff can now slide one column left or right without advancing on any row, not just in the Warden's vault. It costs fuel like any move (plus one for a climb). Fuel pods, repair cells and salvage canisters tucked behind a wall beside its gate, which the forward-only ray gun could never line up before, can now be reached. Hovering in place is still only allowed in the vault and on cadet-run retries, so the run keeps its forward push.
 
+## [0.15.0] - 2026-12-09
+
+### Added
+- **The Skiff explodes when its shields hit zero.** Three quick hull pops with sparks and hits of the camera, then a fireball, a white-hot core, two shockwave rings (one across the deck) and around thirty pieces of white, red and gunmetal hull plus embers that arc out, bounce on the deck, settle and fade. The Skiff and its altitude stand vanish at the blast.
+- **Out of fuel, the Skiff falls.** Its engine sputters, it noses over and drifts down onto the deck, landing with a puff and a dust ring, then sits dark and tilted.
+- The DEFEAT banner now fades in only after either animation has finished, instead of on a fixed timer.
+
 ## [0.14.0] - 2026-12-09
 
 ### Added
@@ -33,7 +40,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Changed
 - The loss debrief is titled "Skiff down" or "Out of fuel" instead of "Lost in space".
 
- - 2026-12-08
+## [0.12.0] - 2026-12-08
 
 ### Added
 - **Victory banner.** When the Warden falls, the board dims, light rays fan out, a winged crest assembles from flying shards, VICTORY materialises letter by letter with a gold shine, and a Continue button leads on. Click, Enter or Space skips the build-up. Honours reduced-motion settings.
