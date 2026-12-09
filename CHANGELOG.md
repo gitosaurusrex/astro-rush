@@ -4,6 +4,23 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-09
+
+Phase 1 of the hex overhaul: the same game on a hex board, with level generation that can't build a no-win layout. Thrust dice, All Range Mode and OVERMIND come in Phase 2.
+
+### Changed
+- **The board is made of hexes.** Flat-topped hexes in 9 columns and 36 rows, with odd columns set half a row forward, so a column still runs straight up the board. Walls are hex columns with a neon band at every level, force fields are glowing hex rings, and move previews, gun reach and the ray's path are drawn as hexes.
+- **Moves are 1–3 hex steps**, each straight ahead or diagonally forward (the hex version of advancing 1–3 rows and drifting a column per row). A 3-step move is still a burn and costs 1 extra fuel. In the Warden's vault you can still hover in place, or sidestep to either back-diagonal hex.
+- **Ranges count hexes.** Ray turrets and ion towers reach 2 hexes in every direction. Darts dive 2 hexes a turn toward your column and fire from up to 3 hexes ahead within one column of yours. Homing rockets take the hex that closes on you fastest. Your ray still fires straight up your column for 4 rows with the same rolls.
+- **The vault is open.** The core gate at row 29 and the vault's rings are gone. A cyan seam marks where the Warden's approach starts, and every hex past it carries a faint six-way mark (All Range Mode arrives there in Phase 2). The death recap's track now ends at the vault and the Warden.
+- The cadet run's last lessons moved to match the hex board (the fuel pod, the repair cell and the second turret sit a little earlier), so every lesson still takes the moves its card describes.
+- Games saved by an earlier version start fresh, because their board was square.
+
+### Added
+- **No-trap level generation.** Every sector (deep space with the outer wall, Sector A, Sector B with the inner wall) now has its own seed, made from the level seed, the sector and the attempt. Sectors are built in flight order and checked against the ones already locked, seams included: every hex you can stop on has at least one safe altitude (one you can fly at where no ray turret or ion tower can shoot you), every wall gap and the vault can be reached, and every fuel pod and repair cell can be shot. A sector that fails is rerolled on its own. Turrets and ion towers are kept more than 4 hexes apart so their reach never overlaps. Hexes with a piece on them and the wall rows (which one move always carries you through) are not counted.
+- `tools/hex-sim/`: the playability simulator, updated with a Phase 1 variant that loads the game's own generator and hex helpers from `index.html`.
+- The debug hook (`window.__astroRush`) gains `hexTests()`, the hex helpers, `makeLayout`, `trapHexes` and `genStats` (layouts built and rerolls per sector).
+
 ### Fixed
 - Restored the 0.14.0 and 0.12.0 headings in this changelog.
 - **No more unreachable fuel pods or repair cells.** A pod or cell could land just behind a wall, off to the side of its gate, where the forward-only ray gun could never line up on it. The level generator now traces every square and altitude the Skiff can reach by legal moves (without crashing or crossing a force field) and places pickups only where they can be shot from ALT 0. They are still scattered: near a wall they sit close to the gate, deeper in a sector they spread across the full width.

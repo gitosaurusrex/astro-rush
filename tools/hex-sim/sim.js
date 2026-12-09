@@ -1,0 +1,391 @@
+// Astro Rush playability simulator: today's square rules vs the hex + thrust overhaul (shield-wall Warden).
+// Usage: node sim.js [runs]
+// 'Phase 1' variant (v0.16.0): hex board at parity. It loads the game's own level generator, hex helpers, Dart and
+// rocket steps from the repo's index.html (set ASTRO_INDEX to point elsewhere), and plays today's rules on hexes:
+// 1-3 forward hex steps with altitude ±1, hover/sidestep in the vault, the core-altitude Warden.
+'use strict';
+const W = 9, L = 36;
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const B = a => a.reduce((m, v) => m | 1 << v, 0);
+const SPEC = { fighter: { hp: 1, air: 1 }, missile: { hp: 1, air: 1 }, turret: { hp: 1, h: 1 }, fuel: { hp: 1, h: 1 }, radar: { hp: 1, h: 1 }, flak: { hp: 2, h: 2 }, repair: { hp: 1, h: 1 }, gen: { hp: 2, h: 1 }, warden: { hp: 3, h: 3 } };
+
+// ---------- geometry ----------
+const SQ = {
+  dist: (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)),
+};
+const NB = { even: { N: [0, 1], S: [0, -1], NE: [1, 0], SE: [1, -1], NW: [-1, 0], SW: [-1, -1] }, odd: { N: [0, 1], S: [0, -1], NE: [1, 1], SE: [1, 0], NW: [-1, 1], SW: [-1, 0] } };
+const hstep = (x, y, d) => { const v = NB[x & 1 ? 'odd' : 'even'][d]; return [x + v[0], y + v[1]]; };
+const cube = (x, y) => { const z = y - (x - (x & 1)) / 2; return [x, -x - z, z]; };
+const HX = { dist: (a, b) => { const p = cube(a.x, a.y), q = cube(b.x, b.y); return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2])); } };
+const DIR6 = ['N', 'S', 'NE', 'SE', 'NW', 'SW'], FWD = ['N', 'NE', 'NW'];
+
+// ---------- layout ----------
+function blank() { const c = []; for (let y = 0; y < L; y++) { const r = []; for (let x = 0; x < W; x++) r.push({ w: 0, f: 0 }); c.push(r); } return c; }
+function makeLayout(seed, level, hex, stats) {
+  const R = rng(seed), ri = n => Math.floor(R() * n);
+  const cells = blank();
+  const g1 = 2 + ri(3);
+  for (let x = 0; x < W; x++) { const c = cells[8][x]; if (x >= g1 && x < g1 + 3) c.f = B([2, 3]); else { c.w = 3; c.f = B([3]); } }
+  const left = R() < .5;
+  for (let x = 0; x < W; x++) { const c = cells[18][x]; const gap = left ? x < 2 : x > 6; if (gap) c.f = B([0, 3]); else { c.w = 2; c.f = B([3]); } }
+  const open = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = ri(i + 1); [open[i], open[j]] = [open[j], open[i]]; }
+  for (let x = 0; x < W; x++) { const c = cells[28][x]; if (x >= 3 && x <= 5) c.f = B([0, 1, 2, 3].filter(a => a !== open[x - 3])); else { c.w = 3; c.f = B([3]); } }
+  const ents = []; let id = 1;
+  const add = o => { o.id = id++; o.hp = SPEC[o.type].hp; o.alive = true; ents.push(o); return o; };
+  const D = hex ? HX : SQ;
+  // one sector, optionally with its own seed and a no-trap check
+  const sector = (z, y0, y1, n, rr, occ) => {
+    const r2 = n2 => Math.floor(rr() * n2);
+    const out = [];
+    const put = (type, a, b, extra) => { for (let t = 0; t < 400; t++) { const x = r2(W), y = a + r2(b - a + 1), k = x + ',' + y; if (occ.has(k)) continue; occ.add(k); const o = { type, x, y, ...extra }; out.push(o); return o; } };
+    put('radar', y0 + 3, y1, { zone: z });
+    for (let i = 0; i < n.k; i++) put('flak', y0 + 1, y1, { zone: z });
+    for (let i = 0; i < n.t; i++) put('turret', y0, y1, { zone: z });
+    put('repair', y0, y1, { zone: z });
+    for (let i = 0; i < n.f; i++) put('fuel', y0, y1, { zone: z });
+    if (hex) put('gen', y0 + 1, y1 - 1, { zone: z });
+    return out;
+  };
+  const trap = (list, y0, y1) => { // a hex covered by both a turret and an ion tower
+    const t = list.filter(e => e.type === 'turret'), k = list.filter(e => e.type === 'flak');
+    for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = 0; x < W; x++) { const p = { x, y };
+      const nt = t.filter(e => D.dist(e, p) <= 2).length, nk = k.filter(e => D.dist(e, p) <= 2).length;
+      if (stats.strictTrap ? (nt && nk) : Math.min(nt, nk) >= 2) return true; }
+    return false;
+  };
+  const darts = 4 + Math.min(3, level - 1);
+  const occ = new Set();
+  for (let i = 0; i < darts; i++) { for (let t = 0; t < 400; t++) { const x = ri(W), y = 3 + ri(5), k = x + ',' + y; if (occ.has(k)) continue; occ.add(k); add({ type: 'fighter', x, y, alt: ri(4) }); break; } }
+  const secs = [['A', 10, 17, { t: 3 + (level >= 3), k: 1, f: 3 }], ['B', 20, 27, { t: 4 + (level >= 2), k: 2, f: 3 }]];
+  for (const [z, y0, y1, n] of secs) {
+    if (hex && stats.noTrap) {
+      for (let att = 0; att < 200; att++) {
+        const occ2 = new Set(occ), list = sector(z, y0, y1, n, rng(seed * 31 + z.charCodeAt(0) * 977 + att * 7919), occ2);
+        if (!trap(list, y0, y1) || att === 199) { if (att) stats.rerolls += att; list.forEach(o => { occ.add(o.x + ',' + o.y); add(o); }); break; }
+      }
+    } else sector(z, y0, y1, n, R, occ).forEach(add);
+  }
+  if (hex) {
+    add({ type: 'turret', x: 0, y: 30, zone: 'C' }); add({ type: 'turret', x: 8, y: 30, zone: 'C' });
+    add({ type: 'gen', x: 1, y: 31, zone: 'C' });
+    add({ type: 'warden', x: 0, y: 34 }); // the wall: rows 34-35, all columns
+  } else {
+    add({ type: 'turret', x: 0, y: 30, zone: 'C' }); add({ type: 'turret', x: 8, y: 30, zone: 'C' });
+    add({ type: 'warden', x: 3, y: 32, core: 1 });
+  }
+  return { cells, ents, nextId: id };
+}
+
+// ---------- game ----------
+const SECTIONS = [[0, 1], [2, 3], [4], [5, 6], [7, 8]];
+let GAME = null;
+function game() {
+  if (GAME) return GAME;
+  const fs = require('fs'), path = require('path');
+  const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats};')({}, {}, {}, () => ({ matches: false }), () => {});
+  return GAME;
+}
+function newGame(seed, hex, opt, stats) {
+  let lay;
+  if (opt.p1) { const g = game(), before = g.genStats().rerolls; const b0 = before.space + before.A + before.B; lay = g.makeLayout(seed, 1); const r = g.genStats().rerolls; stats.rerolls += r.space + r.A + r.B - b0; }
+  else lay = makeLayout(seed, 1, hex, stats);
+  return { p1: !!opt.p1, wall: hex && !opt.p1, hex, opt, R: rng(seed ^ 0x9e3779b9), cells: lay.cells, ents: lay.ents, nextId: lay.nextId, ship: { x: 4, y: 0, alt: 2, hull: 4, fuel: 16 }, radar: {}, shields: [0, 2, 4], gensDown: 0, turn: 0, log: {} };
+}
+const d6 = G => 1 + Math.floor(G.R() * 6);
+const D_ = G => G.hex ? HX : SQ;
+const covers = (G, e, x, y) => e.type === 'warden' ? (G.wall ? y >= 34 : (x >= e.x && x < e.x + 3 && y >= e.y && y < e.y + 3)) : (e.x === x && e.y === y);
+const blocksAlt = (e, a) => SPEC[e.type].air ? e.alt === a : a < SPEC[e.type].h;
+const at = (G, x, y) => G.ents.filter(e => e.alive && covers(G, e, x, y));
+const isAir = e => !!SPEC[e.type].air;
+const warden = G => G.ents.find(e => e.type === 'warden');
+const inVault = (G, y) => y >= 29;
+const shieldCols = G => { const s = new Set(); const n = Math.max(0, 3 - G.gensDown); G.shields.slice(0, n).forEach(i => SECTIONS[i].forEach(c => s.add(c))); return s; };
+const maxRow = G => G.wall ? 32 : 31;
+
+function gunNeed(G, e, a) {
+  const r = G.radar[e.zone] ? 1 : 0;
+  if (e.type === 'turret') { const n = 4 + a + r; return n <= 6 ? n : 0; }
+  if (e.type === 'flak' && a >= 1) { const n = (a === 1 ? 5 : 4) + r; return n <= 6 ? n : 0; }
+  return 0;
+}
+const pHit = n => n ? (7 - n) / 6 : 0;
+
+// lines of Warden crossfire (hex) for current shield state and ship position
+function crossfire(G, sx) {
+  const sc = shieldCols(G), open = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(c => !sc.has(c));
+  const ports = open.slice().sort((a, b) => Math.abs(a - sx) - Math.abs(b - sx)).slice(0, G.opt.wallLines || 3);
+  const set = new Set();
+  for (const c of ports) for (const d of ['SW', 'SE']) { let p = [c, 33]; for (let i = 0; i < 12; i++) { p = hstep(p[0], p[1], d); if (p[0] < 0 || p[0] >= W || p[1] < 27) break; set.add(p[0] + ',' + p[1]); } }
+  return set;
+}
+
+// expected damage at a spot (for the bot) and the real threat list (for the enemy phase)
+function threats(G, x, y, a) {
+  const out = [], D = D_(G);
+  for (const e of G.ents) { if (!e.alive || (e.type !== 'turret' && e.type !== 'flak')) continue; if (D.dist(e, { x, y }) <= 2) { const n = gunNeed(G, e, a); if (n) out.push({ e, need: n }); } }
+  return out;
+}
+function expDamage(G, x, y, a) {
+  let d = 0;
+  for (const t of threats(G, x, y, a)) d += pHit(t.need);
+  for (const f of G.ents) { if (!f.alive || f.type !== 'fighter') continue; const dy = f.y - y; if (dy > 0 && dy <= 5 && Math.abs(f.x - x) <= 2 && Math.abs(f.alt - a) <= 1) d += 0.25; }
+  const wd = warden(G);
+  if (wd && wd.alive) {
+    if (G.wall && y >= 29) { const cf = crossfire(G, x); if (cf.has(x + ',' + y)) d += pHit(a === 3 ? 5 : 4) * 0.6; }
+    if (!G.wall && y === 31 && x >= 2 && x <= 6) d += pHit(5);
+    if (y >= 27) d += 0.2 * G.ents.filter(e => e.alive && e.type === 'missile').length;
+  }
+  return d;
+}
+
+// ray from (x,y,a) along a direction (square: N only). Returns {e,r,need} or null
+function ray(G, x, y, a, dir) {
+  const R = 4; let p = [x, y];
+  for (let r = 1; r <= R; r++) {
+    p = G.hex ? hstep(p[0], p[1], dir) : [p[0], p[1] + 1];
+    const [cx, cy] = p; if (cx < 0 || cx >= W || cy < 0 || cy >= L) return null;
+    const c = G.cells[cy][cx];
+    if (G.wall && cy === 33 && shieldCols(G).has(cx)) return { shield: true };
+    if (c.w > a) return null;
+    const es = at(G, cx, cy).filter(e => blocksAlt(e, a));
+    if (es.length) { const e = es[0]; if (e.type === 'warden') { if (G.wall) { if (shieldCols(G).has(cx)) return { shield: true }; } else if (e.core !== a) return { armor: true }; }
+      return { e, r, need: r <= 2 ? 3 : 4 }; }
+    if (c.f >> a & 1) return null;
+  }
+  return null;
+}
+function targetValue(G, e) {
+  const s = G.ship;
+  switch (e.type) {
+    case 'warden': return 12; case 'gen': return 5;
+    case 'fuel': return s.fuel <= 6 ? 6 : s.fuel <= 10 ? 3 : 1;
+    case 'repair': return s.hull < 4 ? (s.hull <= 2 ? 6 : 3) : 0.5;
+    case 'turret': case 'flak': return 2; case 'radar': return 1.5; case 'fighter': return 1.5; case 'missile': return 2;
+  } return 0;
+}
+function bestShot(G, x, y, a) {
+  const dirs = G.hex && inVault(G, y) && G.opt.allRange ? DIR6 : ['N'];
+  let best = null;
+  for (const d of dirs) { const h = ray(G, x, y, a, d); if (!h || !h.e) continue; const v = targetValue(G, h.e) * pHit(h.need); if (!best || v > best.v) best = { ...h, v, d }; }
+  return best;
+}
+
+// ---------- move options ----------
+const passable = (G, x, y, a) => { if (x < 0 || x >= W || y < 0 || y > maxRow(G)) return false; const c = G.cells[y][x]; if (c.w > a) return false; if (at(G, x, y).some(e => !isAir(e) && blocksAlt(e, a))) return false; return true; };
+function hexOptions(G, thrust) {
+  const s = G.ship, out = new Map();
+  const startK = s.x + ',' + s.y + ',' + s.alt;
+  // state: x,y,a,cost,zaps,rams,climb
+  let frontier = [{ x: s.x, y: s.y, a: s.alt, cost: 0, zap: 0, ram: 0, climb: 0, path: [] }];
+  const seen = new Map([[startK, { zap: 0, ram: 0, climb: 0 }]]);
+  out.set(startK, frontier[0]);
+  for (let step = 0; step < thrust; step++) {
+    const next = [];
+    for (const st of frontier) {
+      const moves = [];
+      const dirs = inVault(G, st.y) && G.opt.allRange ? DIR6 : FWD;
+      for (const d of dirs) { const [nx, ny] = hstep(st.x, st.y, d); moves.push([nx, ny, st.a]); }
+      if (st.a < 3) moves.push([st.x, st.y, st.a + 1]); if (st.a > 0) moves.push([st.x, st.y, st.a - 1]);
+      for (const [nx, ny, na] of moves) {
+        if (!passable(G, nx, ny, na)) continue;
+        const moved = nx !== st.x || ny !== st.y;
+        let zap = st.zap, ram = st.ram;
+        if (moved) { if (G.cells[ny][nx].f >> na & 1) zap++; if (at(G, nx, ny).some(e => isAir(e) && e.alt === na)) ram++; }
+        else { if (G.cells[ny][nx].f >> na & 1) zap++; }
+        const climb = st.climb + (na > st.a ? 1 : 0);
+        const k = nx + ',' + ny + ',' + na, pr = seen.get(k);
+        const bad = zap * 3 + ram * 2 + climb * 0.3;
+        if (pr && pr.zap * 3 + pr.ram * 2 + pr.climb * 0.3 <= bad) continue;
+        const ns = { x: nx, y: ny, a: na, cost: st.cost + 1, zap, ram, climb, path: st.path.concat([[nx, ny, na]]) };
+        seen.set(k, { zap, ram, climb }); out.set(k, ns); next.push(ns);
+      }
+    }
+    frontier = next;
+  }
+  return [...out.values()].map(o => ({ ...o, fuel: 1 + o.climb }));
+}
+// Phase 1: today's move on hexes (altitude ±1, then 1-3 forward hex steps; hover or sidestep SW/SE in the vault)
+function p1Options(G) {
+  const s = G.ship, o = [], g = game();
+  const tg = g.fwdTargets(s.x, s.y, 3);
+  if (s.y >= 29) { tg.unshift({ x: s.x, y: s.y, f: 0 }); for (const d of ['SW', 'SE']) { const [tx, ty] = g.hexStep(s.x, s.y, d); if (tx >= 0 && tx < W && ty >= 29) tg.push({ x: tx, y: ty, f: 0 }); } }
+  for (let a = Math.max(0, s.alt - 1); a <= Math.min(3, s.alt + 1); a++)
+    for (const t of tg) {
+      if (t.y > maxRow(G)) continue;
+      const raw = t.f === 0 ? (t.x === s.x && t.y === s.y ? [] : [[t.x, t.y]]) : g.fwdPath(s.x, s.y, t.x, t.y);
+      const path = raw.map(([x, y]) => [x, y, a]);
+      let ok = true, zap = 0, ram = 0;
+      for (const [px, py] of path) { if (!passable(G, px, py, a)) { ok = false; break; } if (G.cells[py][px].f >> a & 1) zap++; if (at(G, px, py).some(e => isAir(e) && e.alt === a)) ram++; }
+      if (!ok) continue;
+      o.push({ x: t.x, y: t.y, a, path, zap, ram, fuel: 1 + (a > s.alt ? 1 : 0) + (t.f === 3 ? 1 : 0), climb: a > s.alt ? 1 : 0 });
+    }
+  return o;
+}
+function sqOptions(G) {
+  const s = G.ship, o = [];
+  const minF = s.y >= 29 ? 0 : 1;
+  for (let a = Math.max(0, s.alt - 1); a <= Math.min(3, s.alt + 1); a++)
+    for (let f = minF; f <= 3; f++) {
+      const ty = s.y + f; if (ty > maxRow(G)) continue; const m = f === 0 ? 1 : f;
+      for (let dx = -m; dx <= m; dx++) {
+        const tx = s.x + dx; if (tx < 0 || tx >= W) continue;
+        const path = []; let x = s.x, y = s.y; const n = Math.max(ty - s.y, Math.abs(tx - s.x));
+        for (let i = 0; i < n; i++) { if (y < ty) y++; if (x !== tx) x += Math.sign(tx - x); path.push([x, y, a]); }
+        let ok = true, zap = 0, ram = 0;
+        for (const [px, py] of path) { if (!passable(G, px, py, a)) { ok = false; break; } if (G.cells[py][px].f >> a & 1) zap++; if (at(G, px, py).some(e => isAir(e) && e.alt === a)) ram++; }
+        if (!ok) continue;
+        o.push({ x: tx, y: ty, a, path, zap, ram, fuel: 1 + (a > s.alt ? 1 : 0) + (f === 3 ? 1 : 0), climb: a > s.alt ? 1 : 0 });
+      }
+    }
+  return o;
+}
+
+// ---------- bot ----------
+function gateTerm(G, o) {
+  // steer toward the next wall's passable spot when it is close ahead
+  for (const wr of [8, 18, 28]) {
+    if (o.y >= wr || wr - o.y > 6) continue;
+    let best = 99;
+    for (let x = 0; x < W; x++) for (let a = 0; a < 4; a++) { const c = G.cells[wr][x]; if (c.w > a || (c.f >> a & 1)) continue; const d = Math.abs(x - o.x) + Math.abs(a - o.a) * (G.hex && !G.p1 ? 0.4 : 1.6); if (d < best) best = d; }
+    return -best * 1.2 * (7 - (wr - o.y)) / 4;
+  }
+  return 0;
+}
+function vaultTerm(G, o) {
+  if (!inVault(G, o.y)) return 0;
+  const wd = warden(G); if (!wd || !wd.alive) return 0;
+  // prefer spots from which an open Warden section / core is in line
+  if (G.wall) { const sc = shieldCols(G); let best = 9; for (let x = 0; x < W; x++) if (!sc.has(x)) best = Math.min(best, Math.abs(x - o.x)); return -best * 0.4 - Math.max(0, 30 - o.y) * 0.3; }
+  return -(Math.abs(o.x - 4) * 0.3) - Math.abs(o.a - wd.core) * 0.3;
+}
+function score(G, o) {
+  const s = G.ship;
+  const hullW = s.hull <= 1 ? 4.5 : s.hull === 2 ? 3 : 2.2;
+  const fuelW = s.fuel <= 4 ? 1.5 : s.fuel <= 8 ? 0.8 : 0.35;
+  let v = 0;
+  const fy = (x, y) => G.p1 ? y + (x & 1) * 0.5 : y; // Phase 1: odd columns sit half a row forward
+  v += inVault(G, s.y) ? 0 : (fy(o.x, o.y) - fy(s.x, s.y)) * 0.75;
+  if (!inVault(G, s.y) && o.y > maxRow(G) - 3) v += 0.3;
+  v -= expDamage(G, o.x, o.y, o.a) * hullW;
+  v -= (o.zap * 1.0 + o.ram * 1.0) * hullW;
+  v -= o.fuel * fuelW;
+  const sh = bestShot(G, o.x, o.y, o.a); if (sh) v += sh.v;
+  if (s.fuel <= 12 || s.hull < 3) for (const e of G.ents) { if (!e.alive || (e.type !== 'fuel' && e.type !== 'repair')) continue; const dy = e.y - o.y; if (dy < 1 || dy > 6) continue; const want = e.type === 'fuel' ? (s.fuel <= 6 ? 2.2 : 1.2) : (s.hull <= 2 ? 1.8 : 0.8); v += want * Math.max(0, 1 - Math.abs(e.x - o.x) / 3) * (o.a === 0 ? 1 : o.a === 1 ? 0.6 : 0.3); }
+  for (const m of G.ents) if (m.alive && m.type === 'missile' && D_(G).dist(m, o) <= 3) v -= 0.5 * hullW * (Math.abs(m.alt - o.a) <= 2 ? 1 : 0.5);
+  v += gateTerm(G, o) + vaultTerm(G, o);
+  return v;
+}
+
+// ---------- turn ----------
+function dmg(G, n, src) { G.ship.hull -= n; G.log[src] = (G.log[src] || 0) + n; if (G.ship.hull <= 0 && !G.cause) G.cause = src; }
+function killE(G, e) {
+  e.alive = false; const s = G.ship;
+  if (e.type === 'fuel') s.fuel = Math.min(16, s.fuel + 4);
+  if (e.type === 'repair') s.hull = Math.min(4, s.hull + 1);
+  if (e.type === 'radar') G.radar[e.zone] = true;
+  if (e.type === 'gen') G.gensDown++;
+}
+const stepTo = (a, b) => a + Math.sign(b - a);
+function hexToward(x, y, tx, ty, dirs) { let best = [x, y], bd = HX.dist({ x, y }, { x: tx, y: ty }); for (const d of dirs) { const [nx, ny] = hstep(x, y, d); if (nx < 0 || nx >= W) continue; const dd = HX.dist({ x: nx, y: ny }, { x: tx, y: ty }); if (dd < bd) { bd = dd; best = [nx, ny]; } } return best; }
+
+function playTurn(G, st) {
+  const s = G.ship; G.turn++;
+  // move
+  let opts, roll = 0;
+  if (G.p1) opts = p1Options(G);
+  else if (G.hex) { roll = G.opt.die(G); opts = hexOptions(G, roll); }
+  else opts = sqOptions(G);
+  if (!opts.length) { st.stuck++; G.cause = G.cause || 'stuck'; s.hull = 0; return; }
+  let best = null, bs = -1e9; for (const o of opts) { const v = score(G, o); if (v > bs) { bs = v; best = o; } }
+  const eD = expDamage(G, best.x, best.y, best.a) + best.zap + best.ram;
+  if (G.hex && !G.p1 && roll === 1) { st.ones++; if (eD >= 0.5) st.badOnes++; }
+  if (eD >= 1) st.grimTurns++;
+  st.turns++;
+  s.fuel -= best.fuel; st.fuelBurn += best.fuel;
+  for (const [px, py, pa] of best.path) {
+    s.x = px; s.y = py; s.alt = pa;
+    const air = at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { dmg(G, 1, 'ram'); air.alive = false; }
+    if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
+    if (s.hull <= 0) return;
+  }
+  s.x = best.x; s.y = best.y; s.alt = best.a;
+  if (s.fuel <= 0) { G.cause = 'fuel'; s.hull = 0; return; }
+  // fire
+  const sh = bestShot(G, s.x, s.y, s.alt);
+  if (sh && sh.v > 0.05) { st.shots++; if (d6(G) >= sh.need) { st.hits++; const e = sh.e; e.hp--; if (e.hp <= 0) { killE(G, e); if (e.type === 'warden') { G.won = true; return; } } } }
+  // enemy phase
+  for (const f of G.ents.filter(e => e.alive && e.type === 'fighter' && e.y - s.y <= 8)) {
+    for (let i = 0; i < 2 && f.alive; i++) {
+      let nx, ny; if (G.p1) [nx, ny] = game().dartStep(f.x, f.y, s.x); else if (G.hex) [nx, ny] = hexToward(f.x, f.y, s.x, s.y - 3, ['S', 'SE', 'SW']); else { nx = stepTo(f.x, s.x); ny = f.y - 1; }
+      f.x = nx; f.y = ny; f.alt = stepTo(f.alt, s.alt);
+      if (f.x === s.x && f.y === s.y && f.alt === s.alt) { dmg(G, 1, 'ram'); f.alive = false; }
+    }
+    if (!f.alive) { if (s.hull <= 0) return; continue; }
+    if (G.p1 ? game().passed(f, s) : f.y < s.y) { f.alive = false; continue; }
+    const inFront = G.p1 ? game().dartFires(f, s) : G.hex ? (f.y > s.y && HX.dist(f, s) <= 3) : (f.y - s.y <= 3 && Math.abs(f.x - s.x) <= 1);
+    if (f.alt === s.alt && inFront) { if (d6(G) >= 4) dmg(G, 1, 'dart'); if (s.hull <= 0) return; }
+  }
+  for (const { e, need } of threats(G, s.x, s.y, s.alt)) { if (d6(G) >= need) dmg(G, 1, e.type); if (s.hull <= 0) return; }
+  const wd = warden(G);
+  if (wd && wd.alive && s.y >= 24) {
+    for (const m of G.ents.filter(e => e.alive && e.type === 'missile')) {
+      for (let i = 0; i < 3 && m.alive; i++) {
+        let nx, ny; if (G.p1) [nx, ny] = game().hexToward(m.x, m.y, s.x, s.y); else if (G.hex) [nx, ny] = hexToward(m.x, m.y, s.x, s.y, DIR6); else { nx = stepTo(m.x, s.x); ny = stepTo(m.y, s.y); }
+        const na = stepTo(m.alt, s.alt); m.x = nx; m.y = ny; m.alt = na;
+        const c = G.cells[ny] && G.cells[ny][nx];
+        if (!c || c.w > na || (c.f >> na & 1)) { m.alive = false; break; }
+        if (nx === s.x && ny === s.y && na === s.alt) { m.alive = false; if (d6(G) >= 3) dmg(G, 1, 'rocket'); break; }
+      }
+      if (m.alive && (G.p1 ? game().passed(m, s) : m.y < s.y)) m.alive = false;
+      if (s.hull <= 0) return;
+    }
+    const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
+    if (G.wall) {
+      const v = d6(G); const n = G.shields.length; if (v <= 2) G.shields = G.shields.map(i => (i + 4) % 5); else if (v >= 5) G.shields = G.shields.map(i => (i + 1) % 5);
+      if (s.y >= 29) { const cf = crossfire(G, s.x); if (cf.has(s.x + ',' + s.y)) { if (d6(G) >= (s.alt === 3 ? 5 : 4)) dmg(G, 1, 'warden'); if (s.hull <= 0) return; } }
+      if (s.y >= 27 && live < (G.opt.rockets || 2)) { const sc = shieldCols(G); const open = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(c => !sc.has(c)).sort((a, b) => Math.abs(a - s.x) - Math.abs(b - s.x)); G.ents.push({ type: 'missile', x: open[0], y: 33, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); }
+    } else {
+      const v = d6(G); wd.core = v <= 2 ? 0 : v <= 4 ? 1 : 2;
+      if (s.y === 31 && s.x >= 2 && s.x <= 6) { if (d6(G) >= 5) dmg(G, 1, 'warden'); }
+      else if (s.y >= 27 && live < 2) G.ents.push({ type: 'missile', x: Math.max(3, Math.min(5, s.x)), y: 31, alt: wd.core, id: G.nextId++, hp: 1, alive: true });
+    }
+  }
+}
+
+function run(n, hex, opt) {
+  const st = { strictTrap: !!opt.strict, runs: n, wins: 0, turns: 0, games: [], causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, noTrap: opt.noTrap, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [] };
+  for (let i = 0; i < n; i++) {
+    const G = newGame(1000 + i * 7, hex, opt, st);
+    while (G.ship.hull > 0 && !G.won && G.turn < 90) playTurn(G, st);
+    if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }
+    else { const c = G.turn >= 90 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
+    if (G.ship.y >= 29) st.reachVault++;
+    st.gens += G.gensDown;
+    for (const k in G.log) st.dmgBy[k] = (st.dmgBy[k] || 0) + G.log[k];
+  }
+  return st;
+}
+function report(name, st) {
+  const pct = x => (100 * x / st.runs).toFixed(1) + '%';
+  const wt = st.winTurns.sort((a, b) => a - b), med = wt.length ? wt[wt.length >> 1] : 0;
+  const out = { name, win: pct(st.wins), reachVault: pct(st.reachVault), medianTurnsToWin: med, avgHullOnWin: st.wins ? (st.hullAtEnd / st.wins).toFixed(2) : '-', avgFuelOnWin: st.wins ? (st.fuelAtEnd / st.wins).toFixed(1) : '-', losses: Object.fromEntries(Object.entries(st.causes).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, pct(v)])), dmgPerGame: Object.fromEntries(Object.entries(st.dmgBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, (v / st.runs).toFixed(2)])), hitRate: (100 * st.hits / Math.max(1, st.shots)).toFixed(0) + '%', grimTurnShare: (100 * st.grimTurns / st.turns).toFixed(1) + '%', onesThatHurt: st.ones ? (100 * st.badOnes / st.ones).toFixed(0) + '% of ' + st.ones : '-', gensPerGame: (st.gens / st.runs).toFixed(2), rerollsPerLayout: (st.rerolls / st.runs).toFixed(2) };
+  return out;
+}
+module.exports = { run, report };
+if (require.main === module) {
+  const n = +process.argv[2] || 1000;
+  const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];
+  const res = [];
+  res.push(report('Today (squares)', run(n, false, {})));
+  res.push(report('Phase 1: hex board at parity (v0.16.0 rules + generator)', run(n, true, { p1: true })));
+  res.push(report('Hex + d6 + All Range + shield wall', run(n, true, { die: d6die, allRange: true, noTrap: true })));
+  res.push(report('  same, without no-trap check', run(n, true, { die: d6die, allRange: true, noTrap: false })));
+  res.push(report('  same, strict no-trap rule (no turret+ion overlap)', run(n, true, { die: d6die, allRange: true, noTrap: true, strict: true })));
+  res.push(report('  same, smoothed die 2-5', run(n, true, { die: smooth, allRange: true, noTrap: true })));
+  res.push(report('  tuned: 1 rocket at a time', run(n, true, { die: d6die, allRange: true, noTrap: true, rockets: 1 })));
+  res.push(report('  tuned: 1 rocket, 2 crossfire lines', run(n, true, { die: d6die, allRange: true, noTrap: true, rockets: 1, wallLines: 2 })));
+  res.push(report('  no All Range Mode (forward-only in vault)', run(n, true, { die: d6die, allRange: false, noTrap: true })));
+  console.log(JSON.stringify(res, null, 1));
+}
