@@ -669,7 +669,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.17.0';
+const VERSION='0.17.1';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:2,   // OVERMIND's crossfire lines each turn (the cap is 3)
@@ -1148,13 +1148,35 @@ function buildBoard(){if(!S)return;BY1=S.mode==='train'?L+.6:L+3.4;if(boardMesh)
  boardMesh.position.set((BX0+BX1)/2,0,-(BY0+BY1)/2);boardMesh.receiveShadow=true;scene.add(boardMesh)}
 
 /* ---- static pieces: walls & force fields ---- */
+/* the wall bands: one neon line per altitude level climbs each wall, leaving a fading trail below it. Every column of a
+   wall shares the world height and the clock, so a line reads as one band right across the wall. Reduced motion
+   parks the lines at mid-block, with no trail, as they stood before. */
+const wallScanU={uTime:{value:0},uTrail:{value:1}},WALL_SCAN_SPEED=.42;
+const rmMQ=matchMedia('(prefers-reduced-motion:reduce)');
+function wallScanMat(c){return MC.get('scan'+c)||(MC.set('scan'+c,new THREE.ShaderMaterial({
+ uniforms:{uTime:wallScanU.uTime,uTrail:wallScanU.uTrail,uCol:{value:new THREE.Color(c)}},
+ transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,extensions:{derivatives:true},
+ vertexShader:`varying float vH;void main(){vec4 w=modelMatrix*vec4(position,1.0);vH=w.y;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uTime,uTrail;uniform vec3 uCol;varying float vH;
+ void main(){float lv=${LV.toFixed(3)},d=fract(uTime-vH/lv)*lv;   // how far below the nearest line above (world units)
+  float e=min(d,lv-d),aa=max(fwidth(vH),.002);
+  float core=1.0-smoothstep(.011,.011+aa,e),halo=exp(-e*e/.0008)*.22;
+  float trail=uTrail*exp(-d/.07)*.32*step(.011,d);
+  float fade=smoothstep(.0,.06,vH);                            // lines rise out of the deck
+  vec3 c=uCol*(core*1.15+halo+trail)+vec3(core*.25);
+  gl_FragColor=vec4(c*fade,1.0);
+  #include <colorspace_fragment>
+ }`})),MC.get('scan'+c))}
+function wallScan(t){const still=rmMQ.matches;wallScanU.uTrail.value=still?0:1;wallScanU.uTime.value=still?.55:t*WALL_SCAN_SPEED%1e3}
 const staticG=new THREE.Group();scene.add(staticG);
 function buildStatic(){staticG.clear();
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const c=S.cells[y][x];const cx=x+.5,cz=-hy(x,y);
   if(c.w){const m=y===8?chrome('wallA',0x5a4f86):y===18?chrome('wallB',0x4a3f78):chrome('wallC',0x5b2f78);const neon=y===8?glow('wtA',0x3ad8ff,1,false):y===18?glow('wtB',0xff4fd8,1,false):glow('wtC',0xff8a3d,1,false);
    /* a hex column per wall hex, one block per altitude level, with a neon band round each block */
    for(let i=0;i<c.w;i++)mesh(hexPrism(.645,LV-.018),m,cx,i*LV+.009,cz,staticG);
-   for(let i=0;i<=c.w;i++){const st=new THREE.Mesh(hexPrism(.652,.026,true),neon);st.position.set(cx,i<c.w?i*LV+LV*.55:c.w*LV-.03,cz);staticG.add(st)}
+   /* the cap band stays put; below it the bands scan upward (see wallScanMat) */
+   const st=new THREE.Mesh(hexPrism(.652,.026,true),neon);st.position.set(cx,c.w*LV-.03,cz);staticG.add(st);
+   const sk=new THREE.Mesh(hexPrism(.652,c.w*LV-.045,true),wallScanMat(y===8?0x3ad8ff:y===18?0xff4fd8:0xff8a3d));sk.position.set(cx,0,cz);sk.renderOrder=2;staticG.add(sk)
    mesh(hexPrism(.34,.1),m,cx,c.w*LV,cz,staticG)}
   if(c.f){for(let a=0;a<4;a++){if(!(c.f>>a&1))continue;const p=new THREE.Mesh(hexPrism(.6,LV*.8,true),fenceMat);p.position.set(cx,(a+.1)*LV,cz);staticG.add(p)}}}}
 
@@ -1620,7 +1642,7 @@ function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj
 function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();syncScene(t);updateOverlays(t);updateScan(t);updateFx(dt)}if(S)updateThumb(t);renderer.render(scene,camera)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);updateScan(t);updateFx(dt)}if(S)updateThumb(t);renderer.render(scene,camera)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;

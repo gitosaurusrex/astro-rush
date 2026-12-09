@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-09
+
+### Changed
+- **The wall bands scan.** The neon lines round the outer (cyan) and inner (magenta) wall columns now climb the wall continuously, one per altitude level, each leaving a short fading trail below it. Every column of a wall shares the same height and clock, so each line still reads as one band right across the wall. The cap band on top stays put. With reduced motion on, the lines hold still at mid-block, as before. A clip is in `design/wall-scan/`.
+
 ## [0.17.0] - 2026-12-09
 
 Phase 2 of the hex overhaul: the thrust die, All Range Mode and OVERMIND. The story is new too: a lone Skiff flies into the Bastion to shut down OVERMIND, the supercomputer coordinating an offensive against Earth.
