@@ -14,7 +14,9 @@ const want=process.argv.slice(2);const on=k=>!want.length||want.includes(k);
   await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-approach.png'})}
  if(on('reticle')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=31;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,1,3];A.syncRP();A.setAim('N');A.refresh()});
   await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-reticle.png'});await page.evaluate(()=>__astroRush.setSel(null))}
- if(on('pylon')){await page.evaluate(()=>{const A=__astroRush,S=A.S;const g=S.ents.find(e=>e.type==='gen'&&e.zone!=='C'&&e.x>=2&&e.x<=6)||S.ents.find(e=>e.type==='gen'&&e.zone!=='C');S.ship.x=g.x;S.ship.y=Math.max(0,g.y-2);S.ship.alt=0;S.plan=0;S.cf=[];A.syncRP();A.refresh()});
+ if(on('pylon')){await page.evaluate(()=>{const A=__astroRush,S=A.S;const g=S.ents.find(e=>e.type==='gen'&&e.zone!=='C'&&e.x>=2&&e.x<=6)||S.ents.find(e=>e.type==='gen'&&e.zone!=='C');S.ship.x=g.x;S.ship.y=Math.max(0,g.y-2);S.ship.alt=0;S.plan=0;S.cf=[];
+   /* nothing between the Skiff and the Pylon, so the reticle lands on it */
+   for(const e of S.ents)if(e.alive&&e!==g&&e.x===g.x&&e.y>S.ship.y&&e.y<g.y)A.kill(e);A.syncRP();A.refresh()});
   await page.waitForTimeout(6000);await page.evaluate(()=>{const A=__astroRush,g=A.S.ents.find(e=>e.type==='gen'&&e.zone!=='C'&&e.x>=2&&e.x<=6)||A.S.ents.find(e=>e.type==='gen'&&e.zone!=='C');A.setSel({id:g.id})});await page.click('#zIn');await page.click('#zIn');await page.click('button[title*="oom in"], #zin').catch(()=>{});await page.waitForTimeout(2500);await page.screenshot({path:A+'screenshot-pylon.png'});await page.evaluate(()=>__astroRush.setSel(null))}
  if(on('victory')){await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=30;S.ship.alt=1;S.plan=1;S.cf=[];S.shot=false;S.phase='move';const om=A.overmind;om.shields=[0,1];om.hp=1;A.syncRP();A.setAim('N');A.refresh();
    await new Promise(r=>setTimeout(r,2500));A.clearRolls();A.forceRolls(6);await A.doFire()});

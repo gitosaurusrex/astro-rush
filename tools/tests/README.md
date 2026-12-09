@@ -9,7 +9,7 @@ Headless Chromium checks with [Playwright](https://playwright.dev/) (`npm i play
 | `node tut.js` | Drives the cadet run through all 20 steps to "Cadet run complete". |
 | `node validate.js [n]` | The no-trap validator over 500 generated levels, in Node only (no browser). |
 | `node shots.js [names]` | Re-takes the README screenshots into `assets/`. |
-| `node cover.js` | Renders `assets/cover.png` and `assets/banner.png` from `tools/cover.html`. |
+| `node cover.js` | Renders `assets/cover.png` and `assets/banner.png` from the game's own title scene (`__astroRush.boxArt`). |
 
 The game is opened with `?debug`, which adds the test helpers (`forceRolls`, `kill`, `slideShields`) to `window.__astroRush`.
 
