@@ -2,6 +2,22 @@
 
 All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
 
+## [0.14.0] - 2026-12-09
+
+### Added
+- **Sound effects.** The 22 effects picked on the Astro Rush soundboard, synthesized in the browser with [jsfxr](https://github.com/chr15m/jsfxr) 1.4.1 (public domain), so there are no audio files to load:
+  - Weapons: your ray, an overcharged ray while the Overcharge perk is active, enemy fire from Darts, turrets, ion towers and the Warden's shock pulse, and homing rocket launches.
+  - Impacts: an explosion for every kill, a hull hit when you lose shields, a Deflector absorb, and a layered Warden explosion when it falls.
+  - Pickups and perks: fuel and shield canisters (and destroyed fuel pods and repair cells), perk canisters, a chime when salvage drops, and a fade when a perk wears off.
+  - Scanner and alerts: a sweep and readout when you scan a piece, a threat warning when that piece can hit you this turn, and a low-fuel alarm.
+  - Interface: title-screen option ticks and launch, altitude changes, menu buttons, and a turn-end chime.
+- **Music** from OpenGameArt.org, one track per mood, crossfading as the game moves between them: "Hella Bumps" on the title screen, "Exploration Theme" in the levels, "Rising Tension" once the Warden opens fire (row 24 on), "Victory Tune" with the victory banner and "Space" with the defeat banner. Browsers only start audio after the first click or key press.
+- **Settings panel** from the gear button in the top bar or the Settings link on the title screen: turn sound effects and music on or off and set their volumes. Choices are remembered. M toggles music in game.
+- **Credits panel** from the title screen (and the settings panel), with the full attribution and license for each track. `CREDITS.md` has the same text.
+
+### Changed
+- The victory and defeat music hooks (`FANFARE`, `DIRGE`) are replaced by `MUSIC.victory` and `MUSIC.defeat`. The `astro:victory` and `astro:defeat` events still fire.
+
 ## [0.13.0] - 2026-12-09
 
 ### Added
