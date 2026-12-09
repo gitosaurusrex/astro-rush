@@ -681,7 +681,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.18.1';
+const VERSION='0.18.2';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:2,   // OVERMIND's crossfire lines each turn (the cap is 3)
@@ -1735,6 +1735,7 @@ const scur=$('scur');let ptr=null;
 function clickAction(ev){if(!S||FL.on)return'none';const cell=cellAt(ev),pk=pick(ev);
  if(pk){const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y&&optAt(al.x,al.y))return'fly'}
+  if(pk.ship&&altOpt())return'fly';
   if(en&&aimAt(en))return'fire';
   const tg=en||(pk.salv!=null?S.salv.find(c=>c.id===pk.salv):null);
   if(tg&&sameSel(pk)&&S.phase==='move'&&!busy&&optAt(tg.x,tg.y))return'fly';
@@ -1755,6 +1756,8 @@ cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;
  if(pk){// clicking a piece scans it; in the fire step, clicking the lined-up target confirms the shot
   const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y){const o=optAt(al.x,al.y);if(o){tryFly(o);return}}}
+  /* the Skiff covers its own hex: with another altitude planned, clicking it climbs or dives in place */
+  if(pk.ship){const o=altOpt();if(o){tryFly(o);return}}
   if(en){const d=aimAt(en);if(d){if(!sameSel(pk))setSel(pk);if(d!==aimDir())setAim(d);else doFire();return}}
   const tg=en||(pk.salv!=null?S.salv.find(c=>c.id===pk.salv):null);
   if(tg&&sameSel(pk)&&S.phase==='move'&&!busy){const o=optAt(tg.x,tg.y);if(o){tryFly(o);return}}
@@ -1793,7 +1796,7 @@ document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('tit
  if(k==='arrowup'||k==='w'){e.preventDefault();for(let a=S.plan+1;a<=3;a++)if(planOK(a)){setPlanTo(a);break}}else if(k==='arrowdown'||k==='s'){e.preventDefault();for(let a=S.plan-1;a>=0;a--)if(planOK(a)){setPlanTo(a);break}}
  else if(k==='q'||k==='e'){const i=DIR6.indexOf(S.aim);setAim(DIR6[(i+(k==='e'?1:5))%6])}
  else if(k>='0'&&k<='3'){setPlanTo(+k)}
- else if(k==='f'){doFire()}else if(k===' '||k==='h'||k==='enter'){if(S.phase==='fire'||holdOpt()){e.preventDefault();doHold()}}
+ else if(k==='f'){doFire()}else if(k===' '||k==='h'||k==='enter'){if(S.phase==='fire'||altOpt()||holdOpt()){e.preventDefault();doHold()}}
  else if(k==='c'){pan.set(0,0,0)}});
 const planOK=a=>a>=0&&a<=3&&options().some(o=>o.a===a);
 function setPlanTo(a){if(PAUSE.on||busy||S.phase!=='move')return;if(a!==S.ship.alt&&!planOK(a))return;
@@ -1868,9 +1871,9 @@ function refresh(){if(!S)return;const s=S.ship;
  if(armOn){const live=!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire');
   aimEl.innerHTML=`<small>ALL RANGE MODE · AIM</small>`+AIMS.map(([d,ch])=>{const l=laser(d);return`<button data-aim="${d}" data-tip="aim" role="radio" aria-checked="${d===S.aim}" aria-label="Aim ${d}" class="${d===S.aim?'on':''} ${l.k==='ent'?'tg':''}" ${live?'':'disabled'}>${ch}</button>`}).join('')}
  const fi=S.phase==='fire'&&!busy,lz=fi||S.phase==='move'?laser():null;
- const hp=holdOpt();let fireOK=canFire(),holdOK=fi||!!hp;const tst=S.tut?tutStep():null;
+ const ao=altOpt(),hp=holdOpt();let fireOK=canFire(),holdOK=fi||!!ao||!!hp;const tst=S.tut?tutStep():null;
  if(tst){fireOK=fireOK&&tst.kind==='fire'&&lz&&lz.e===tutTarget(tst);holdOK=holdOK&&tst.kind!=='fire'}
- $('fire').disabled=!fireOK;$('fire').textContent=S.shot?'Shot used':'Fire ray';$('hold').disabled=!holdOK;$('hold').textContent=hp?'Hold position':fi&&!S.shot&&lz.k==='ent'?'Hold fire':'End turn';
+ $('fire').disabled=!fireOK;$('fire').textContent=S.shot?'Shot used':'Fire ray';$('hold').disabled=!holdOK;$('hold').textContent=ao?altWord(ao):hp?'Hold position':fi&&!S.shot&&lz.k==='ent'?'Hold fire':'End turn';
  $('lgGun').hidden=S.mode!=='train';
  updateReadout();tutTick();renderGuide();if(typeof updateCursor==='function'&&ptr)updateCursor()}
 function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const lz=!busy&&!S.shot&&(S.phase==='fire'||S.phase==='move')?laser():null;
@@ -1907,7 +1910,8 @@ function tipFor(k){const s=S.ship;
  case'step-enemy':return{t:'Step 3 · OVERMIND',b:'OVERMIND\'s forces move and shoot: Darts close in, turrets and ion towers in range roll to hit, and OVERMIND fires its warned crossfire, slides its shields and launches a homing rocket. Each roll pops up on the board where it lands.'};
  case'cost':return S.phase!=='move'||!ghostOpt()?{t:'Ray gun odds',b:'Roll this or higher on one die to hit. Range 1–2 needs 3+, range 3–4 needs 4+.'}:{t:'Fuel cost',b:'What the move you\'re previewing will burn: 1 per move, plus 1 for each altitude level climbed. Hover a lit hex to see its cost.'};
  case'fire':{const lz=!busy&&!S.shot?laser():null;return{t:'Fire ray',b:S.shot?'You have taken this turn\'s shot.':lz&&lz.k==='ent'?`Lined up on ${lz.e.type==='overmind'?'OVERMIND':'the '+esc(SPEC[lz.e.type].name)} at ${cn(lz.x,lz.y)}, range ${lz.r}: needs ${lz.need}+. Shortcut: F.`:'One free shot per turn, before or after you move. Lights up when something is in line, at your altitude, within 4 hexes, with no wall or force field in the way. Shortcut: F.'}}
- case'hold':return holdOpt()?{t:'Hold position',b:`All Range Mode: stay on this hex at ALT ${S.ship.alt} (fuel −1), then shoot or end the turn. Shortcut: Space.`}:{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let OVERMIND respond. Shortcut: Space.'};
+ case'hold':{const ao=altOpt();if(ao){const c=moveFuel(ao);return{t:altWord(ao),b:`Change altitude without leaving ${cn(ao.x,ao.y)}: ${plural(ao.cost,'thrust')}, fuel −${c}. Clicking your Skiff does the same. Shortcut: Space.`}}}
+  return holdOpt()?{t:'Hold position',b:`All Range Mode: stay on this hex at ALT ${S.ship.alt} (fuel −1), then shoot or end the turn. Shortcut: Space.`}:{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let OVERMIND respond. Shortcut: Space.'};
  case'lg-ok':return{t:'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust.'};
  case'lg-zap':return{t:'Amber hex',b:'You can get there, but every path crosses a force field or rams a Dart. Each costs 1 shield point.'};
  case'lg-cf':return{t:'Crossfire',b:`OVERMIND warns of its next crossfire with red hexes along each line. Anything on those hexes when OVERMIND fires, at any altitude, is hit on ${TUNE.crossfireNeed}+ (${TUNE.crossfireNeed+1}+ at ALT 3).`};
@@ -1941,6 +1945,12 @@ function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
 function rayNote(lz,s){return lz.k==='wall'?`The wall at ${cn(lz.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(lz.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
   lz.k==='shield'?`A shield covers OVERMIND's section ${SECT_NAME[lz.sec]}: your beam would be absorbed. ${arm(s.y)?'Aim at an open section, or wait for the shields to slide.':'Line up on an open section.'}`:
   lz.k==='over'?'At ALT 3 your beam passes over OVERMIND\'s wall. Drop to ALT 0–2 to hit it.':`Nothing at ALT ${s.alt} along that line for ${rayRange()} hexes.`}
+/* A wall straight ahead (within 2 hexes) that blocks the Skiff's altitude: say how high it has to climb to clear it */
+function wallNote(){const s=S.ship;if(arm(s.y))return'';
+ for(const[x,y]of hexLine(s.x,s.y,'N',2)){if(y>MAXROW)break;const c=S.cells[y][x];if(!c.w)continue;if(c.w<=s.alt)return'';
+  let a=c.w;while(a<=3&&c.f>>a&1)a++;
+  return a<=3?`<p class="warn">The wall at ${cn(x,y)} blocks ALT ${s.alt}. Climb to ALT ${a} to fly over it: pick ${a} on the altimeter, then ${touchy?'tap':'click'} a lit hex, or your Skiff to climb in place.</p>`:''}
+ return''}
 function defaultGuide(){const s=S.ship;
  if(S.phase==='roll')return{k:'Thrust',t:'Rolling the thrust die',b:'Every turn starts with one die: that much thrust to spend on hex steps and altitude levels.'};
  if(S.phase==='move'&&!busy){const g=ghostOpt();
@@ -1954,7 +1964,8 @@ function defaultGuide(){const s=S.ship;
    if(S.mode==='train')items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that hex at this altitude.');
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at ALT ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
   const lz=S.shot?null:laser(),shot=lz&&lz.k==='ent'?`<p>Your shot is ready: ${lz.e.type==='overmind'?'OVERMIND':'the '+esc(SPEC[lz.e.type].name.toLowerCase())} is lined up (${lz.need}+). Fire now or after you move.</p>`:'';
-  return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${shot}<p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
+  const ao=altOpt(),inPlace=ao?`<p class="ok">To ${ao.a>s.alt?'climb':'dive'} without moving, ${touchy?'tap':'click'} your Skiff or press ${altWord(ao)} (Space).</p>`:'';
+  return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${inPlace||wallNote()}${shot}<p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
   const b=lz.k==='ent'?`${lz.e.type==='overmind'?`OVERMIND's open section ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target under the reticle.`:rayNote(lz,s)+(arm(s.y)?' Turn the ray with the compass, or end the turn.':' End the turn.');
   return{k:arm(s.y)?'All Range Mode':'Shoot',t,b}}
@@ -2126,7 +2137,11 @@ async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
  S.phase='move';busy=false;mark();refresh()}
 /* in All Range Mode, End turn during the move step holds position (the hold costs the turn's fuel like any move) */
 const holdOpt=()=>S&&S.phase==='move'&&!busy&&arm(S.ship.y)?options().find(o=>o.cost===0)||null:null;
-async function doHold(){if(PAUSE.on||busy)return;if(S.phase==='move'){const o=holdOpt();if(o)await doMove(o);return}if(S.phase!=='fire')return;if(S.tut&&tutStep()&&tutStep().kind==='fire'){toast('Cadet run: this lesson wants you to fire');return}busy=true;S.phase='anim';refresh();await enemyPhase()}
+/* an altitude-only move: the altimeter plans another altitude and the Skiff climbs or dives without leaving its hex.
+   Its lit hex sits under the Skiff, so clicking the Skiff, the Climb/Dive button or Space makes it. */
+const altOpt=()=>{if(!S||S.phase!=='move'||busy||S.plan===S.ship.alt)return null;const s=S.ship;return options().find(o=>o.x===s.x&&o.y===s.y&&o.a===S.plan)||null};
+const altWord=o=>`${o.a>S.ship.alt?'Climb':'Dive'} to ALT ${o.a}`;
+async function doHold(){if(PAUSE.on||busy)return;if(S.phase==='move'){const a=altOpt();if(a){tryFly(a);return}const o=holdOpt();if(o)await doMove(o);return}if(S.phase!=='fire')return;if(S.tut&&tutStep()&&tutStep().kind==='fire'){toast('Cadet run: this lesson wants you to fire');return}busy=true;S.phase='anim';refresh();await enemyPhase()}
 /* OVERMIND's shields slide one section (dir -1 left, +1 right), wrapping at the ends: a shield leaving one end folds
    away and unfolds at the other */
 async function slideShields(om,dir){const old=om.shields.slice();om.shields=old.map(i=>(i+dir+5)%5);

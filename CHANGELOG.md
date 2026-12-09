@@ -4,6 +4,16 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-09
+
+### Fixed
+- **The Skiff could get stuck against the inner wall.** Low (ALT 0-1) and right up against a wall with a small roll, the only way on is to climb without leaving your hex, but that move's lit hex sits under your Skiff, so clicking it scanned the Skiff instead of climbing. Now, with another altitude picked on the altimeter, clicking your Skiff climbs (or dives) in place, the End turn button becomes **Climb to ALT n** / **Dive to ALT n**, and Space does the same.
+- The move card now warns when a wall within two hexes straight ahead blocks your altitude, and says which altitude clears it.
+
+### Added
+- `tools/tests/stuck.js`: the regression check for the stuck Skiff (click, button and Space all climb in place; clicking the Skiff with no altitude change planned still scans it).
+- `tools/tests/validate.js` now also checks that every hex and altitude the Skiff can reach still has a way on to the approach zone (no dead ends), and reports states whose only way on crosses a force field.
+
 ## [0.18.1] - 2026-12-09
 
 ### Changed

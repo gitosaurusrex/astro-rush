@@ -7,7 +7,8 @@ Headless Chromium checks with [Playwright](https://playwright.dev/) (`npm i play
 | `node accept.js` | The Phase 2 acceptance checks: a roll of 1 always has a legal move, All Range Mode switches at row 30 and aims six ways, shields slide and wrap, a Pylon removes a shield for good, 3 hits on open sections win, and Hold position works in the zone. |
 | `node bot.js solo` / `node bot.js duo` | A greedy bot plays a full 1-player voyage or a 2-pilot game. |
 | `node tut.js` | Drives the cadet run through all 20 steps to "Cadet run complete". |
-| `node validate.js [n]` | The no-trap validator over 500 generated levels, in Node only (no browser). |
+| `node validate.js [n]` | The no-trap validator over 500 generated levels, in Node only (no browser). Also checks that no reachable hex and altitude is a dead end (the approach zone can always still be reached). |
+| `node stuck.js` | The stuck-Skiff regression check (v0.18.2): pinned at ALT 0 against the inner wall with a roll of 2, clicking the Skiff, the Climb button and Space each climb in place. |
 | `node shots.js [names]` | Re-takes the README screenshots into `assets/`. |
 | `node cover.js` | Renders `assets/cover.png` and `assets/banner.png` from the game's own title scene (`__astroRush.boxArt`). |
 
