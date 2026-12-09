@@ -1,0 +1,31 @@
+// Shared Playwright helpers for the Astro Rush checks. The game loads with ?debug so the test helpers
+// (forceRolls, kill, slideShields) are on window.__astroRush.
+// Where jsDelivr is blocked (some sandboxes), set ASTRO_VENDOR to a folder holding the npm packs
+// three-0.158.0/package and jsfxr-1.4.1/package (npm pack three@0.158.0 jsfxr@1.4.1, then extract);
+// set ASTRO_NO_AUDIO=1 to skip the music files.
+const {chromium}=require('playwright');
+const path=require('path');
+const ROOT=path.resolve(__dirname,'..','..');
+const IDX='file://'+path.join(ROOT,'index.html');
+async function open(opts={}){
+  const browser=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+  const page=await browser.newPage({viewport:opts.viewport||{width:1400,height:900},deviceScaleFactor:opts.dpr||1});
+  const errors=[];
+  page.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED/.test(m.text()))errors.push(m.text())});
+  page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));
+  const V=process.env.ASTRO_VENDOR;
+  if(V){
+    await page.route('**/three.min.js',r=>r.fulfill({path:path.join(V,'three-0.158.0/package/build/three.min.js')}));
+    await page.route('**/riffwave.js',r=>r.fulfill({path:path.join(V,'jsfxr-1.4.1/package/riffwave.js')}));
+    await page.route('**/sfxr.js',r=>r.fulfill({path:path.join(V,'jsfxr-1.4.1/package/sfxr.js')}));
+  }
+  if(process.env.ASTRO_NO_AUDIO)await page.route('**/*.mp3',r=>r.abort());
+  await page.goto(IDX+(opts.q||'?debug'));
+  await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
+  return {browser,page,errors};
+}
+// dismiss the splash and start a game from the title menu: kind = solo | duo | train
+async function start(page,kind='solo'){await page.keyboard.press('Enter');await page.waitForTimeout(300);
+ await page.evaluate(k=>{document.querySelector('#title [data-'+k+']').click()},kind);
+ await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:15000});}
+module.exports={open,start,ROOT};

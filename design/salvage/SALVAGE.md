@@ -11,9 +11,9 @@ A voyage can be lost to bad dice rather than bad play: six missed shots in a row
 ## The canister
 
 - When an eligible piece is destroyed, roll for a drop. On a drop, a **salvage canister** appears on that piece's square.
-- It lasts for your **next 2 moves**. It expires at the end of the Bastion's response on the second turn after it drops, so even a kill at your ray's full range (4 rows, or 6 with Overcharge) drops within reach of two moves. Its colour band flickers on its last turn.
+- It lasts for your **next 2 moves**. It expires at the end of OVERMIND's response on the second turn after it drops, so even a kill at your ray's full range (4 rows, or 6 with Overcharge) drops within reach of two moves. Its colour band flickers on its last turn.
 - **Collect it by flying through its square** at any altitude: any square on the move's path counts, including the destination. Collection is part of the move, with no extra fuel.
-- It is not a piece: it never blocks your ray, a wall's gate or a crash check, it can't be shot, and the Bastion can't destroy it.
+- It is not a piece: it never blocks your ray, a wall's gate or a crash check, it can't be shot, and OVERMIND's forces can't destroy it.
 - It can be scanned like any piece. The card shows its tag (SALVAGE), what dropped it, ALT any, the turns left as pips, and a note with exactly what it contains.
 - It floats free of the deck, bobbing around mid-height (between ALT 1 and 2) inside a tilted holo ring, so it reads as collectable at any altitude. A pad on the deck and a faint full-height column mark its square.
 - Its colour band shows the contents at a glance: **cyan** shield, **orange** fuel, **magenta** perk.
@@ -28,7 +28,8 @@ A voyage can be lost to bad dice rather than bad play: six missed shots in a row
 | Scanner dish | 30% |
 | Ion tower | 35% |
 | Homing rocket | never |
-| The Warden | never |
+| Pylon | never |
+| OVERMIND | never |
 | Fuel pod, repair cell | never (they're already supplies) |
 
 Modifiers, added to the base chance:

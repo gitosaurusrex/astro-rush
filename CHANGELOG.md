@@ -4,6 +4,37 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-09
+
+Phase 2 of the hex overhaul: the thrust die, All Range Mode and OVERMIND. The story is new too: a lone Skiff flies into the Bastion to shut down OVERMIND, the supercomputer coordinating an offensive against Earth.
+
+### Added
+- **The thrust die.** Every turn starts with a roll of one die: that much thrust to spend. Each hex step costs 1 and each altitude level costs 1, in any order and as many levels as you like, so a roll of 1 can always climb or dive a level if it can't step. Unspent thrust is lost. The HUD shows the die and a six-segment thrust bar. The cadet run always gives 6.
+- **One free shot every turn, before or after you move.** Fire first and then fly, or fly and then fire; End turn when you're done.
+- **All Range Mode.** From row 30 (the cyan seam and the six-way hex marks Phase 1 laid down) you can step in all six directions or hold your hex, and your ray fires along any of the six hex lines. An ALL RANGE MODE banner marks the switch both ways, and a six-arrow aim pad (or `Q` / `E`) picks the line; clicking a target in line aims and fires at it.
+- **OVERMIND**, a stationary supercomputer wall across the back of the fortress (rows 35–36) that replaces the Warden. Five equal void-black blocks with racing cyan and white streaks, a red data crystal in each block's niche and a red rhombus eye on the centre pillar. The board runs on under it and its hex outlines fade onto a plain dark deck.
+  - **Shields:** three translucent cyan hex-grid shields cover three of its five sections (A–B, C–D, E, F–G, H–I) and absorb your ray. Every turn a die slides them all one section, 1–2 left, 3–4 hold, 5–6 right, wrapping round the ends. No rails: they float, fold away at one end and unfold at the other.
+  - **3 hits on open sections, from ALT 0–2,** shut it down. At ALT 3 the ray passes over the wall.
+  - **Crossfire:** each open section fires along the two diagonals that cross in front of it. Each turn OVERMIND warns of the 2 lines passing nearest you with red hexes, then fires them on its next turn: anything on them, at any altitude, is hit on 4+ (5+ at ALT 3).
+  - **One homing rocket** in flight at a time once you reach row 28, launched from the open section nearest you.
+- **Pylons**, OVERMIND's shield generators: one in Sector A, one in Sector B and one guarded in the approach zone (B32 or H32). 2 hits from ALT 0, 500 points, and each one takes the shield nearest you away for good.
+- `TUNE` in `index.html` holds the playtest constants: crossfire lines (2), live rockets (1), starting fuel (16), Pylon hits and bounty, shields (3), OVERMIND hits (3) and the crossfire roll (4+).
+- A "Nods" section in Credits and a line in the rules: OVERMIND is a nod to StarCraft's Overmind, and All Range Mode to Star Fox 64.
+- `tools/hex-sim/`: a Phase 2 variant that plays the shipped rules with the game's own generator, crossfire picker and steps (`node tools/hex-sim/sim.js 2000 p2`), and its results in `out-phase2.json`.
+- **Hold position.** In All Range Mode the End turn button becomes Hold position during the move step (Space works too): stay on your hex at the cost of the turn's fuel, then shoot or end the turn. Before, the only way to hold was clicking the rim of your own hex.
+- `tools/tests/`: the acceptance checks, play-through bots for 1 and 2 pilots, the cadet-run driver, the 500-level validator and the screenshot and cover scripts (see its README).
+- The debug hook gains the thrust search, crossfire helpers, `TUNE` and an `overmind` getter. The helpers that change the game (`forceRolls`, `kill`, `slideShields`) only load with `?debug` in the address.
+
+### Changed
+- **Fuel:** 1 per turn plus 1 for each altitude level you climb (the 3-hex burn surcharge is gone). Fuel pods refill 4, up to 20.
+- **Cold burn** is now +1 thrust for 3 turns.
+- **Moves can't crash any more:** walls and ground pieces simply block your path at the altitudes they fill, so only reachable hexes light up.
+- The Skiff flies no further than row 33; the vault, its core gate and the Warden's core-altitude roll are gone.
+- **The Warden is now OVERMIND everywhere:** the rules (rewritten for the new turn), the Navicomputer, the scanner card, the tactics notes, the ship's log, the victory and defeat lines, the death recap, the debrief and the two-pilot results.
+- **The DEFEAT emblem** is OVERMIND: its five blocks with crystals, hex-grid shields, streaked rear pillars and the red eye, drawn with the same stroke as the victory crest.
+- **The title screen, box cover and README banner** show OVERMIND behind the Bastion's gate, shields up, with the tagline BREACH THE BASTION · SHUT DOWN OVERMIND.
+- The step tabs read Move · Shoot · OVERMIND, and "The Bastion responds" is now "OVERMIND responds" (rules, Navicomputer, cadet run): the Bastion is the fortress, OVERMIND is who fights back. The legend shows Crossfire instead of Crash.
+
 ## [0.16.0] - 2026-12-09
 
 Phase 1 of the hex overhaul: the same game on a hex board, with level generation that can't build a no-win layout. Thrust dice, All Range Mode and OVERMIND come in Phase 2.

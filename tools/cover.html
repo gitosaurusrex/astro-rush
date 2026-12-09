@@ -106,18 +106,70 @@ function buildRadar(){const g=new THREE.Group();const gray=metal('rGr',0x5d6672,
  mesh(G('rhorn',()=>new THREE.SphereGeometry(.035,12,8)),org,0,0,.17,spin);
  g.userData.spin=spin;return setShadow(g)}
 function hpPips(n,y){const g=new THREE.Group();g.position.y=y;for(let i=0;i<n;i++){const p=new THREE.Mesh(G('pip',()=>new THREE.OctahedronGeometry(.06)),glow('pipOn',0xff4d5a,1,false));p.position.x=(i-(n-1)/2)*.16;g.add(p)}return g}
-function buildWarden(){const g=new THREE.Group();const tiers=[];
- for(let i=0;i<3;i++){const hw=1.42-i*.37;const m=plastic(0x3f3659,{roughness:.3,emissive:0xff3fd0,emissiveIntensity:0});
-  mesh(G('wt'+i,()=>new THREE.CylinderGeometry(hw*Math.SQRT2*.9,hw*Math.SQRT2,LV-.02,4,1).rotateY(Math.PI/4)),m,0,i*LV+LV/2,0,g);tiers.push(m);
-  for(let k=-1;k<=1;k++){mesh(G('vent',()=>new THREE.BoxGeometry(.2,.13,.03)),mat('vent',0x17131f),k*hw*.55,i*LV+LV/2,hw*.95+.005,g)}}
- mesh(G('weye',()=>new THREE.BoxGeometry(.5,.07,.04)),glow('weyeG',0xff5a3a,1,false),0,2.5*LV,.69,g);
- mesh(G('wdome',()=>new THREE.SphereGeometry(.42,32,16,0,Math.PI*2,0,Math.PI/2)),mat('wdome',0x231d31,{roughness:.2}),0,3*LV-.01,0,g);
- const orb=new THREE.Mesh(G('worb',()=>new THREE.SphereGeometry(.13,24,16)),glow('worbG',0xff8cef,1,false));orb.position.y=3*LV+.47;g.add(orb);
- const halo=new THREE.Mesh(G('whalo',()=>new THREE.SphereGeometry(.24,24,16)),glow('whaloG',0xff4fd8,.35));halo.position.y=orb.position.y;g.add(halo);
- const pl=new THREE.PointLight(0xff4fd8,1.6,3,2);pl.position.y=3*LV+.6;g.add(pl);
- setShadow(g);halo.castShadow=false;orb.castShadow=false;
- const pips=hpPips(3,3*LV+.95);g.add(pips);
- g.userData={tiers,pips,halo};return g}
+/* OVERMIND, copied from index.html (keep in step with buildOvermind there) */
+const lowPower=false,TUNE={overmindHits:3};
+function canvasTex(cnv){const t=new THREE.CanvasTexture(cnv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const SH_COL=0x3ad8ff,WALL_H=1.2;
+let etchBase=null;
+function etchCanvas(seed,density=1){const w=256,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),R=rng(seed);
+ x.fillStyle='#000';x.fillRect(0,0,w,h);const cols=[];for(let i=0;i<w*density/7;i++)cols.push(Math.floor(R()*w));
+ for(const cx of cols){let px=cx,py=0;x.strokeStyle=`rgba(70,120,170,${.18+R()*.22})`;x.lineWidth=R()>.85?2:1;x.beginPath();x.moveTo(px+.5,0);
+  while(py<h){py+=40+R()*160;x.lineTo(px+.5,py);if(R()>.8){px+=(R()>.5?1:-1)*(4+Math.floor(R()*10));x.lineTo(px+.5,py)}}x.stroke()}
+ for(let i=0;i<w*density/11;i++){const cx=cols[Math.floor(R()*cols.length)]+.5,head=R()*h,len=30+R()*150,white=R()>.5,col=white?'255,255,255':'58,216,255';
+  const g=x.createLinearGradient(0,head,0,head+len);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.15,`rgba(${col},.85)`);g.addColorStop(1,`rgba(${col},0)`);
+  x.strokeStyle=g;x.lineWidth=R()>.7?3:2;x.beginPath();x.moveTo(cx,head);x.lineTo(cx,head+len);x.stroke();x.fillStyle=white?'#fff':'rgb(58,216,255)';x.fillRect(cx-1.5,head-1,3,3)}
+ return c}
+function voidMat(seed,rx,ry,streaks){if(!etchBase)etchBase=[etchCanvas(101),etchCanvas(202),etchCanvas(303)];
+ const t=canvasTex(etchBase[seed%3]);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.offset.set((seed*.137)%1,(seed*.291)%1);
+ const o={color:0x030308,roughness:.18,metalness:.55,emissive:0xffffff,emissiveMap:t,emissiveIntensity:2.2};
+ const m=lowPower?new THREE.MeshStandardMaterial(o):new THREE.MeshPhysicalMaterial({...o,clearcoat:.8,clearcoatRoughness:.12});
+ if(streaks)streaks.push({t,v:.03+((seed*.53)%1)*.05,b:t.offset.y});return m}
+const voidTop=new THREE.MeshStandardMaterial({color:0x05050b,roughness:.55,metalness:.3});
+const voidEdge=new THREE.LineBasicMaterial({color:SH_COL,transparent:true,opacity:.55,toneMapped:false});
+function voidBox(w,h,d,x,y,z,seed,parent,streaks){const geo=new THREE.BoxGeometry(w,h,d).translate(0,h/2,0);
+ const side=voidMat(seed,Math.max(.3,w/1.2),Math.max(.3,h/2.4),streaks),sideZ=voidMat(seed+13,Math.max(.3,d/1.2),Math.max(.3,h/2.4),streaks);
+ const m=mesh(geo,[sideZ,sideZ,voidTop,voidTop,side,side],x,y,z,parent);
+ const pts=[[-w/2,h,-d/2],[w/2,h,-d/2],[w/2,h,-d/2],[w/2,h,d/2],[w/2,h,d/2],[-w/2,h,d/2],[-w/2,h,d/2],[-w/2,h,-d/2]].map(p=>new THREE.Vector3(...p));
+ m.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),voidEdge));return m}
+let honeyTex=null;
+function honeyMat(op,rx,ry){if(!honeyTex){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),R=32,hh=R*Math.sqrt(3)/2;x.strokeStyle='#fff';x.lineWidth=4;
+  for(let i=-1;i<7;i++)for(let j=-1;j<8;j++){const cx=i*R*1.5,cy=j*hh*2+(i&1)*hh;x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;x.lineTo(cx+R*.94*Math.cos(a),cy+R*.94*Math.sin(a))}x.closePath();x.stroke()}
+  const gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(.5,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,.35)');x.fillStyle=gr;x.fillRect(0,0,256,256);honeyTex=c}
+ const t=canvasTex(honeyTex);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
+ return new THREE.MeshBasicMaterial({map:t,color:SH_COL,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide})}
+/* one free-floating hex-grid shield, edged in cyan, with a hover glow on the deck */
+function buildShield(){const g=new THREE.Group(),w=1.56,h=WALL_H+.08,y0=.16;
+ const pane=new THREE.Mesh(G('shPane',()=>new THREE.PlaneGeometry(w,h)),honeyMat(.75,w*1.3,h*1.3));pane.position.set(0,y0+h/2,0);g.add(pane);
+ const f=new THREE.Mesh(G('shPane',()=>new THREE.PlaneGeometry(w,h)),glow('shF',0x1a8cff,.13));f.position.set(0,y0+h/2,.005);g.add(f);
+ const eh=G('shEh',()=>new THREE.BoxGeometry(w,.02,.03)),ev=G('shEv',()=>new THREE.BoxGeometry(.02,h,.03));
+ for(const yy of[y0,y0+h]){const e=new THREE.Mesh(eh,glow('sgE',0x8ff0ff,1,false));e.position.y=yy;g.add(e)}
+ for(const sx of[-1,1]){const e=new THREE.Mesh(ev,glow('sgE',0x8ff0ff,1,false));e.position.set(sx*w/2,y0+h/2,0);g.add(e)}
+ const pad=new THREE.Mesh(G('shPad',()=>new THREE.PlaneGeometry(w,.35).rotateX(-Math.PI/2)),glow('sPad',SH_COL,.22));pad.position.set(0,.018,.05);g.add(pad);
+ return g}
+/* a red crystal: a faceted octahedron of radius r, stretched by (sx,sy,sz), with a glowing core */
+function redGem(parent,x,y,z,r,sx,sy,sz,rot=.6){const k=r/.22,o=G('gemO',()=>new THREE.OctahedronGeometry(.22,0));
+ const core=new THREE.Mesh(o,mat('gemC',0x5a0010,{emissive:0xd0001c,emissiveIntensity:1.3,roughness:.08,flatShading:true}));core.scale.set(k*sx,k*sy,k*sz);core.position.set(x,y,z);core.rotation.y=rot;parent.add(core);
+ const inner=new THREE.Mesh(o,glow('gemIn',0xff1030,.85));inner.scale.set(k*.68*sx,k*.68*sy,k*.68*sz);inner.position.set(x,y,z+.03);inner.rotation.y=rot;parent.add(inner);return core}
+function buildOvermind(){const g=new THREE.Group(),streaks=[],blocks=[],ZF=1,BW=1.5,BG=.25;
+ for(let i=0;i<5;i++){const cx=BG+BW/2+i*(BW+BG)-4.5,b=new THREE.Group();b.position.x=cx;g.add(b);
+  voidBox(BW,WALL_H,1.9,0,0,0,100+i*7,b,streaks);
+  const nw=.56,nh=.84;
+  /* a dark niche in the block's face holds its data crystal; its frame glows red while the section is open */
+  const hole=new THREE.Mesh(G('omHole',()=>new THREE.PlaneGeometry(nw,nh)),mat('omHole',0x010103,{roughness:1}));hole.position.set(0,WALL_H*.5,ZF+.003);b.add(hole);
+  const fr=[[-nw/2,-nh/2],[nw/2,-nh/2],[nw/2,-nh/2],[nw/2,nh/2],[nw/2,nh/2],[-nw/2,nh/2],[-nw/2,nh/2],[-nw/2,-nh/2]].map(([u,v])=>new THREE.Vector3(u,WALL_H*.5+v,ZF+.006));
+  const frm=new THREE.LineBasicMaterial({color:0xff3b5c,transparent:true,opacity:.8,toneMapped:false});b.add(new THREE.LineSegments(G('omFr',()=>new THREE.BufferGeometry().setFromPoints(fr)),frm));
+  const hal=new THREE.Mesh(G('gemHal',()=>new THREE.CircleGeometry(.31,32)),glow('gemHal',0xff2e63,.14));hal.position.set(0,WALL_H*.5,ZF+.008);b.add(hal);
+  const gem=redGem(b,0,WALL_H*.5,ZF+.06,.187,1,1.5,1);
+  blocks.push({g:b,frm,gem})}
+ voidBox(2.4,3.3,1.3,0,0,-2.3,301,g,streaks);voidBox(1.3,2.3,1.1,-3,0,-2.2,302,g,streaks);voidBox(1.3,2.3,1.1,3,0,-2.2,303,g,streaks);
+ voidBox(.5,2.8,.5,-1.5,0,-3.3,304,g,streaks);voidBox(.5,2.8,.5,1.5,0,-3.3,305,g,streaks);
+ const eye=redGem(g,0,2.65,-1.63,.3,1.6,.6,.3,0);
+ const eyeHalo=new THREE.Mesh(G('eyeHal',()=>new THREE.CircleGeometry(.6,32)),glow('eyeHal',0xff2e4d,.2));eyeHalo.scale.y=.45;eyeHalo.position.set(0,2.65,-1.6);g.add(eyeHalo);
+ const shields=[];
+ setShadow(g);
+ const pips=hpPips(TUNE.overmindHits,3.75);pips.position.z=-1.63;g.add(pips);
+ g.userData={streaks,blocks,shields,eye,eyeHalo,pips};return g}
+/* the Pylon shield generator: one powers each of OVERMIND's shields. Low enough to sit under ALT 1, so only a ray
 function makeStand(col){const g=new THREE.Group();
  const rod=new THREE.Mesh(G('rod',()=>new THREE.CylinderGeometry(.022,.022,1,12).translate(0,.5,0)),clear);
  const base=new THREE.Mesh(G('sbase',()=>new THREE.CylinderGeometry(.21,.24,.035,36)),clear);
@@ -173,8 +225,11 @@ const beam=(a,b,r,col)=>{const d=new THREE.Vector3().subVectors(b,a),len=d.lengt
 
 /* ---- the Bastion on the horizon ---- */
 const fz=wide?-26:-28,fx=wide?3.5:0;
-add(buildWarden(),fx,0,fz,3.4);
-glowBall(fx,3*LV*3.4+1.6,fz,1.2,0xff4fd8,.35);
+/* OVERMIND behind the walls, its eye burning over them, three hex-grid shields over its blocks */
+const OMS=2,om=add(buildOvermind(),fx,0,fz-1,OMS);om.userData.pips.visible=false;
+for(const i of[0,2,4]){const sg=buildShield();sg.position.set(.25+.75+i*1.75-4.5,0,1.4);om.add(sg)}
+{const t=0.7;for(const q of om.userData.streaks)q.t.offset.y=(q.b-t*q.v)%1}
+glowBall(fx,2.65*OMS,fz-1-1.2*OMS,1.3,0xff2e4d,.3);
 const wallM=mat('coverWall',0x9c94b8);
 for(let i=-9;i<=9;i++){if(Math.abs(i)<=1)continue;const x=fx+i*1.9,z=fz+6;
  for(let k=0;k<3;k++){const b=new THREE.Mesh(rbox(.95,LV-.018,.82,.03,.05),wallM);b.position.set(0,k*LV+.009,0);const g=new THREE.Group();g.add(b);
@@ -235,7 +290,7 @@ if(!wide){
  const S=fit('ASTRO',Math.round(WD*.2),WD*.86);chrome('ASTRO',WD*.5+S*.12,HT*.19,S,'center');chrome('RUSH',WD*.5+S*.06,HT*.19+S*1.04,S*1.1,'center');
  sparkle(WD*.17,HT*.19-S*.66,S*.15);sparkle(WD*.82,HT*.19+S*.42,S*.1);
  const ty=HT*.19+S*1.62;band(WD/2,ty,WD*.82,52);
- spaced('BREACH THE BASTION · SHUT DOWN THE WARDEN',WD/2,ty+2,'700 28px "Chakra Petch"','#ffffff',4,'center','#ff2fb0');
+ spaced('BREACH THE BASTION · SHUT DOWN OVERMIND',WD/2,ty+2,'700 28px "Chakra Petch"','#ffffff',4,'center','#ff2fb0');
  const bh=HT*.075;c.fillStyle='rgba(8,4,22,.94)';c.fillRect(0,HT-bh,WD,bh);c.fillStyle='#ff7a1a';c.fillRect(0,HT-bh,WD,6);c.fillStyle='#ff3a7a';c.fillRect(0,HT-bh+9,WD,3);
  spaced('1–2 PILOTS',60,HT-bh/2+5,'700 28px "Chakra Petch"','#ffd36e',5,'left');
  spaced('PLAYS IN YOUR BROWSER',WD-60,HT-bh/2+5,'700 28px "Chakra Petch"','#9ff4ff',5,'right');
@@ -243,7 +298,7 @@ if(!wide){
  const S=fit('ASTRO RUSH',Math.round(HT*.27),WD*.8);const ty0=HT*.38;chrome('ASTRO RUSH',WD*.5+S*.1,ty0,S,'center');
  sparkle(WD*.5-S*2.55,ty0-S*.7,S*.15);
  const ty=ty0+S*.52;band(WD/2,ty,780,46);
- spaced('BREACH THE BASTION · SHUT DOWN THE WARDEN',WD/2,ty+2,'700 24px "Chakra Petch"','#ffffff',4,'center','#ff2fb0');
+ spaced('BREACH THE BASTION · SHUT DOWN OVERMIND',WD/2,ty+2,'700 24px "Chakra Petch"','#ffffff',4,'center','#ff2fb0');
 }
 window.__done=true;
 })();
