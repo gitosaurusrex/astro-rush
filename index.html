@@ -634,7 +634,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.14.0';
+const VERSION='0.15.0';
 const W=9,L=36,MAXROW=31,LV=.45;
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
@@ -1086,8 +1086,9 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(u.tiers){wl=1.6;wardenLight.position.set(g.position.x,3*LV+.6,g.position.z);const pulse=.5+.5*Math.sin(t*5);u.tiers.forEach((m,i)=>m.emissiveIntensity=i===e.core?.22+.38*pulse:0);u.halo.scale.setScalar(1+.15*Math.sin(t*4))}}
  wardenLight.intensity=wl;
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
- shipG.position.copy(wp(sp.x,sp.y,sp.z-.2));placeStand(shipStand,sp.x,sp.y,sp.z-.2);shipG.visible=!fl;
- for(const f of shipG.userData.eng)f.scale.z=.8+Math.random()*.5;
+ shipG.position.copy(wp(sp.x,sp.y,sp.z-.2));placeStand(shipStand,sp.x,sp.y,sp.z-.2);shipG.visible=!fl&&!wreck.gone;shipStand.g.visible=!wreck.gone&&!wreck.down;
+ shipG.rotation.z=wreck.roll;shipG.rotation.x=wreck.pitch;
+ for(const f of shipG.userData.eng)f.scale.z=wreck.dead?.01:wreck.sputter?(Math.random()<.45?.01:.3+Math.random()*.6):.8+Math.random()*.5;
  const go=S.phase==='move'?ghostOpt():null;ghostG.visible=ghostStand.g.visible=!!go;
  if(go){ghostG.position.copy(wp(go.x+.5,go.y+.5,S.plan+.25));placeStand(ghostStand,go.x+.5,go.y+.5,S.plan+.25)}
  fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6;
@@ -1177,6 +1178,10 @@ function updateFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.age+=dt;co
  if(k>=1){scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}FX.splice(i,1);continue}
  if(f.k==='boom'){f.m1.scale.setScalar(1+k*3);f.m1.material.opacity=1-k;f.m2.scale.setScalar(.6+k*1.4);f.m2.material.opacity=(1-k)*.9;if(f.light)f.light.intensity=8*(1-k);for(const s of f.sparks){s.s.position.copy(s.v).multiplyScalar(k*.5);s.s.position.y-=k*k*.3}}
  else if(f.k==='zap'){f.g.scale.setScalar(1+k*2.5);f.mats[0].opacity=1-k}
+ else if(f.k==='ring'){f.g.scale.setScalar(.3+k*f.r);f.mats[0].opacity=(1-k)*.9}
+ else if(f.k==='debris'){const s=dt/1000,fade=k>.8?1-(k-.8)/.2:1;f.mats.forEach(m=>m.opacity=fade);if(f.light)f.light.intensity=10*Math.max(0,1-k*4);
+  for(const d of f.parts){if(d.rest)continue;d.v.y-=9*s;d.m.position.addScaledVector(d.v,s);d.m.rotation.x+=d.w.x*s;d.m.rotation.z+=d.w.z*s;
+   if(f.g.position.y+d.m.position.y<=d.h){d.m.position.y=d.h-f.g.position.y;if(Math.abs(d.v.y)<1.2){d.rest=true}else{d.v.y*=-.35;d.v.x*=.5;d.v.z*=.5;d.w.multiplyScalar(.5)}}}}
  else{const o=1-k*k;f.mats.forEach((m,i)=>m.opacity=i===0?o*.7:o)}}}
 
 /* ---- scanner: selection highlight shader ---- */
@@ -1304,6 +1309,10 @@ $('uport').onclick=()=>{if(!sel)return;const sp=RP.get('ship');let x,y;
 
 /* ---- camera ---- */
 let shake=0,flashT=0;
+/* the Skiff's last moments: gone = blown apart, down = drifted onto the deck, sputter/dead = engine state */
+const wreck={gone:false,down:false,sputter:false,dead:false,roll:0,pitch:0};
+function resetWreck(){const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
+ Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y+3.6)+pan.z;camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
  const aspect=cw/ch;const halfH=Math.max(5.0,4.2/aspect)/zoomMul;camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
  shake*=.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
@@ -1727,12 +1736,38 @@ function checkEnd(){const s=S.ship;
  if(s.hull<=0){endVoyage(false,'Your Skiff was blasted out of the sky.');return true}
  if(s.fuel<=0){endVoyage(false,'Out of fuel: your Skiff drifts down to the deck.');return true}
  return false}
+/* ---- the Skiff's destruction (shields gone) and its dead-stick fall (fuel gone). Both resolve when the motion is over. ---- */
+function shockRing(x,y,z,col,r,d){const m=addMat(col);m.side=THREE.DoubleSide;const g=new THREE.Group();g.position.copy(wp(x,y,z));
+ const ring=new THREE.Mesh(G('shring',()=>new THREE.RingGeometry(.42,.5,48).rotateX(-Math.PI/2)),m);g.add(ring);scene.add(g);FX.push({g,age:0,d,k:'ring',r,mats:[m]})}
+function skiffDebris(x,y,z){const g=new THREE.Group();g.position.copy(wp(x,y,z));
+ const mk=(c,e)=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.2,emissive:e||0x000000,transparent:true}),mats=[mk(0xf4f0ff),mk(0xff2e63),mk(0x30353d),addMat(0xffb040)];
+ const geos=[G('dbW',()=>new THREE.BoxGeometry(.26,.03,.14)),G('dbT',()=>new THREE.TetrahedronGeometry(.1)),G('dbS',()=>new THREE.BoxGeometry(.06,.06,.06))];
+ const parts=[];for(let i=0;i<30;i++){const ember=i>=16,m=new THREE.Mesh(ember?geos[2]:geos[i%2],mats[ember?3:i%3]);if(ember)m.scale.setScalar(.6);
+  const a=Math.random()*Math.PI*2,sp=1.2+Math.random()*2.2;g.add(m);
+  parts.push({m,v:new THREE.Vector3(Math.cos(a)*sp,1.4+Math.random()*2.4,Math.sin(a)*sp),w:new THREE.Vector3((Math.random()-.5)*14,0,(Math.random()-.5)*14),h:ember?.03:.02,rest:false})}
+ const light=fxLights.find(l=>l.userData.free)||null;if(light){light.userData.free=false;light.color.set(0xffa050);light.position.copy(g.position);light.intensity=10}
+ scene.add(g);FX.push({g,age:0,d:2600,k:'debris',parts,light,mats})}
+async function skiffExplode(){const s=S.ship,sp=RP.get('ship'),x=sp.x,y=sp.y,z=sp.z;
+ for(const[i,dx,dy]of[[0,.12,-.08],[1,-.14,.06],[2,.05,.14]]){boom(x+dx,y+dy,z+(i%2?.08:-.02),i===2?0xffd34a:0xff8a2a);sfx('hullHit');shake=8+i*3;await wait(190)}
+ wreck.gone=true;shake=26;flashT=0;
+ boom(x,y,z,0xff4d5a);boom(x,y,z+.05,0xfff2c8);shockRing(x,y,z,0xffb070,4.5,700);shockRing(x,y,.03,0xff4fd8,6,900);skiffDebris(x,y,z);
+ sfx('explosion');sfx('explosion',90);
+ await wait(1500)}
+async function skiffFall(){const sp=RP.get('ship');wreck.sputter=true;sfx('lowFuel');
+ const r={roll:0,pitch:0};const t=tween(r,{roll:.35,pitch:.18},900),drop=tween(sp,{z:.2,y:sp.y+.35},1100);
+ const spin=setInterval(()=>{wreck.roll=r.roll+Math.sin(performance.now()/90)*.06;wreck.pitch=r.pitch},16);
+ await Promise.all([t,drop]);clearInterval(spin);wreck.roll=.35;wreck.pitch=.18;wreck.sputter=false;wreck.dead=true;wreck.down=true;
+ boom(sp.x,sp.y,.12,0x9a8fb8);shockRing(sp.x,sp.y,.03,0xb9a9dc,2.5,600);sfx('hullHit');shake=10;
+ await wait(700)}
 function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.ship;
  if(won){bonus=s.fuel*25+s.hull*150;S.score+=bonus}
  S.results[S.pilot]={score:S.score,won,reason,turns:S.turn};
- log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');if(!won)boom(s.x+.5,s.y+.5,s.alt+.45,0xff4d5a);
+ log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');
  if(!won&&S.start)S.start.prevBest=S.start.best||0,S.start.best=Math.max(S.start.best||0,s.y);
- mark();refresh();setTimeout(()=>won?showVictory(()=>showEnd(won,reason,bonus)):S.mode==='train'?showEnd(won,reason,bonus):showDefeat(()=>showEnd(won,reason,bonus)),won?1100:1300)}
+ mark();refresh();
+ if(won){setTimeout(()=>showVictory(()=>showEnd(won,reason,bonus)),1100);return}
+ if(S.mode==='train'){setTimeout(()=>showEnd(won,reason,bonus),800);return}
+ const me=S;(s.hull<=0?skiffExplode():skiffFall()).then(()=>{if(S===me&&S.phase==='over')setTimeout(()=>showDefeat(()=>showEnd(won,reason,bonus)),250)})}
 
 /* ================= defeat banner =================
  The counterpart to the victory banner: the board greys out, the Warden rises behind DEFEAT, its tiers light up,
@@ -2018,7 +2053,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
-function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null}
+function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick an altitude, then a square`:'Pick an altitude, then a square to fly to')}

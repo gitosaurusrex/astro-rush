@@ -2,7 +2,14 @@
 
 All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
 
-## [0.14.0] - 2026-12-09
+## [0.15.0] - 2026-12-09
+
+### Added
+- **The Skiff explodes when its shields hit zero.** Three quick hull pops with sparks and hits of the camera, then a fireball, a white-hot core, two shockwave rings (one across the deck) and around thirty pieces of white, red and gunmetal hull plus embers that arc out, bounce on the deck, settle and fade. The Skiff and its altitude stand vanish at the blast.
+- **Out of fuel, the Skiff falls.** Its engine sputters, it noses over and drifts down onto the deck, landing with a puff and a dust ring, then sits dark and tilted.
+- The DEFEAT banner now fades in only after either animation has finished, instead of on a fixed timer.
+
+ - 2026-12-09
 
 ### Added
 - **Sound effects.** The 22 effects picked on the Astro Rush soundboard, synthesized in the browser with [jsfxr](https://github.com/chr15m/jsfxr) 1.4.1 (public domain), so there are no audio files to load:
