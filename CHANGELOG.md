@@ -2,7 +2,17 @@
 
 All notable changes to Astro Rush are recorded here. Versions follow [semantic versioning](https://semver.org/): while the game is in 0.x, new features bump the middle number and fixes bump the last.
 
-## [0.12.0] - 2026-12-08
+## [0.13.0] - 2026-12-09
+
+### Added
+- **Defeat banner**, the counterpart to the victory banner. When you lose your last shield or run out of fuel, the board greys out, the Warden's pyramid rises behind DEFEAT, its tiers light up, its eye slit opens and its beacon ignites while magenta vault rings ripple out. The subtitle says what happened and where ("The Warden holds · Skiff down in Sector B"). Retry Level N starts the level again right away; Debrief opens the stats. Two-pilot games show Continue instead.
+- **Death recap** at the top of the debrief after a loss: hits taken by source with bars, the final blow with its roll and the nearby altitude that would have been safer, or how your fuel ran out, plus a track of how far through the fortress you got and your best row on this level across retries.
+- **Defeat music hook.** `DIRGE.src` plays a file as the banner starts, and the game fires an `astro:defeat` window event (level, score, pilot, cause).
+
+### Changed
+- The loss debrief is titled "Skiff down" or "Out of fuel" instead of "Lost in space".
+
+ - 2026-12-08
 
 ### Added
 - **Victory banner.** When the Warden falls, the board dims, light rays fan out, a winged crest assembles from flying shards, VICTORY materialises letter by letter with a gold shine, and a Continue button leads on. Click, Enter or Space skips the build-up. Honours reduced-motion settings.

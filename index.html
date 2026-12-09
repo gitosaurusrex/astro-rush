@@ -255,6 +255,63 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 .debrief .dt b.tz{opacity:.35}.debrief .dt b.tick,.big.tick{color:var(--yellow);text-shadow:0 0 10px rgba(255,210,58,.6)}
 .debrief .dt small{font-size:11.5px;color:var(--dim);line-height:1.25}
 @media (max-width:520px){.debrief .dg{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.debrief .dt{padding:5px 7px}.debrief .dt span{font-size:10.5px;letter-spacing:.03em}.debrief .dt b{font-size:18px}.debrief .dt small{font-size:10.5px}}
+/* ===== defeat banner (see showDefeat): the Warden rises behind DEFEAT ===== */
+.dft{position:fixed;inset:0;z-index:12;display:grid;place-items:center;overflow:hidden;cursor:pointer;-webkit-backdrop-filter:grayscale(.85) brightness(.55);backdrop-filter:grayscale(.85) brightness(.55);background:radial-gradient(ellipse at 50% 46%,rgba(40,6,30,.25),rgba(4,2,10,.92) 72%);animation:dftDim .9s ease-out both}
+.dft[hidden]{display:none}
+.dft::before{content:"";position:absolute;inset:0;background:rgba(255,40,90,.32);animation:dftFlash .5s ease-out both;pointer-events:none}
+.dft::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,60,160,.05) 0 2px,transparent 2px 5px);pointer-events:none}
+.dft .dstack{position:relative;display:grid;justify-items:center;width:min(92vw,820px)}
+.dft .dash{position:absolute;inset:-30vh -30vw;pointer-events:none}
+.dft .dash i{position:absolute;top:-4%;width:3px;height:3px;background:#ff6ad0;box-shadow:0 0 6px #ff3ad0;opacity:0;animation:dftAsh linear infinite}
+.dft .wrings{position:absolute;left:50%;top:14%;width:0;height:0;pointer-events:none}
+.dft .wrings .wr{display:block;position:absolute;left:-22vmin;top:-22vmin;width:44vmin;height:44vmin;border-radius:50%!important;border:2px solid rgba(255,79,216,.55);box-shadow:0 0 24px rgba(255,79,216,.35);opacity:0;animation:dftRing 3.6s ease-out infinite}
+.dft .wrings .wr:nth-child(2){animation-delay:1.2s}.dft .wrings .wr:nth-child(3){animation-delay:2.4s}
+.dft svg.dward{width:min(72vw,500px);height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,79,216,.45))}
+.dft .dward .wbody{animation:dftRise 1.1s .15s cubic-bezier(.2,.8,.3,1) both}
+.dft .dward .lit{opacity:0}
+.dft .dward .t0 .lit{animation:dftTier .5s .75s ease-out both}.dft .dward .t1 .lit{animation:dftTier .5s .95s ease-out both}.dft .dward .t2 .lit{animation:dftTier .5s 1.15s ease-out both,dftCore 1.6s 1.9s ease-in-out infinite}
+.dft .dward .eye{transform-box:fill-box;transform-origin:center;animation:dftEye .35s 1.4s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 0 6px #ff5a3a)}
+.dft .dward .orb{transform-box:fill-box;transform-origin:center;animation:dftOrb .6s 1.25s ease-out both}
+.dft .dward .halo{transform-box:fill-box;transform-origin:center;animation:dftOrb .6s 1.25s ease-out both,dftPulse 1.6s 1.9s ease-in-out infinite}
+.dft .dword{margin:-.925em 0 0;display:flex;font:400 clamp(44px,11vw,104px)/1 "Zen Dots",sans-serif;letter-spacing:.06em;position:relative}
+.dft .dword span{display:inline-block;background:linear-gradient(180deg,#f3f5fa 0,#aeb6c8 45%,#6a5a8a 70%,#b0207f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2px #0a0412) drop-shadow(0 0 2px #0a0412) drop-shadow(0 4px 0 #0a0412) drop-shadow(0 0 14px rgba(255,79,216,.55));opacity:0;animation:dftLetter .7s calc(.45s + var(--i)*.06s) cubic-bezier(.3,.7,.3,1) both}
+.dft .dsub{margin:14px 0 0;font:700 clamp(14px,2.6vw,19px) "Chakra Petch",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#ff9aa6;text-shadow:0 0 12px rgba(255,40,60,.7);text-align:center;opacity:0;animation:dftUp .6s 1.7s ease-out both}
+.dft .dgo{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;animation:dftUp .5s 2.3s ease-out both}
+.dft .dgo button{min-width:170px;padding:12px 22px;font:700 17px "Chakra Petch",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#2a0d1c,#12060e);border:2px solid #8d97ad;border-radius:4px;box-shadow:0 0 14px rgba(255,40,60,.25)}
+.dft .dgo button.primary{border-color:#ff4d5a;box-shadow:0 0 18px rgba(255,77,90,.45),inset 0 0 12px rgba(255,77,90,.2)}
+.dft .dgo button:hover,.dft .dgo button:focus-visible{border-color:#fff}
+.dft.done .dward *,.dft.done .dword span,.dft.done .dsub,.dft.done .dgo{animation-delay:0s!important;animation-duration:.01s!important}
+.dft.done .dward .t2 .lit{animation:dftCore 1.6s ease-in-out infinite!important}.dft.done .dward .halo{animation:dftPulse 1.6s ease-in-out infinite!important;opacity:1}
+.dft.out{animation:vicOut .35s ease-in both}
+@keyframes dftDim{from{opacity:0}to{opacity:1}}
+@keyframes dftFlash{from{opacity:1}to{opacity:0}}
+@keyframes dftRise{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes dftTier{0%{opacity:0}40%{opacity:.85}100%{opacity:.22}}
+@keyframes dftCore{0%,100%{opacity:.22}50%{opacity:.7}}
+@keyframes dftEye{from{transform:scaleX(0)}to{transform:none}}
+@keyframes dftOrb{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes dftPulse{50%{transform:scale(1.25);opacity:.7}}
+@keyframes dftRing{0%{opacity:0;transform:scale(.4)}15%{opacity:.8}100%{opacity:0;transform:scale(2.6)}}
+@keyframes dftLetter{0%{opacity:0;transform:translateY(-.4em);filter:blur(8px)}70%{opacity:1;transform:translateY(.06em)}100%{opacity:1;transform:none}}
+@keyframes dftUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dftAsh{0%{opacity:0;transform:translateY(0)}10%{opacity:.9}100%{opacity:0;transform:translateY(80vh) translateX(var(--dx))}}
+@media (prefers-reduced-motion:reduce){.dft *{animation-duration:.01s!important;animation-delay:0s!important}.dft .wrings,.dft .dash{display:none}}
+/* death recap in the debrief */
+.recap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.recap .rc{background:rgba(30,6,16,.55);border:1px solid #5a1a2e;border-radius:8px;padding:9px 11px}
+.recap .rc h4{margin:0 0 6px;font:600 12px Barlow,sans-serif;color:#ff9aa6;text-transform:uppercase;letter-spacing:.08em}
+.recap .src{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;font-size:14px;color:#e2d9f7;margin:5px 0}
+.recap .src .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#2a1030;overflow:hidden}.recap .src .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d5a,#ff8a3d)}
+.recap .src.final{color:#fff}.recap .src.final b{color:#ff4d5a}
+.recap .fb{font-size:13.5px;color:#e2d9f7;margin-top:8px;border-top:1px solid #3a1430;padding-top:7px}
+.recap .rc p{margin:6px 0 0;font-size:13.5px}
+.track{position:relative;height:44px;margin-top:4px}
+.track .ln{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:#2a1a4a}
+.track .ln i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3ad8ff,#ff3ea5)}
+.track .z{position:absolute;top:24px;font:600 10px Barlow,sans-serif;color:#8f80b8;transform:translateX(-50%);white-space:nowrap;letter-spacing:.04em}
+.track .tk{position:absolute;top:8px;width:2px;height:14px;background:#4a2c86}
+.track .me{position:absolute;top:2px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #ff4d5a;transform:translateX(-50%)}
+@media (max-width:620px){.recap{grid-template-columns:1fr}}
 /* ===== victory banner (see showVictory) ===== */
 .vic{position:fixed;inset:0;z-index:12;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse at 50% 46%,rgba(60,18,90,.35),rgba(6,2,16,.9) 70%);animation:vicDim .5s ease-out both}
 .vic[hidden]{display:none}
@@ -442,6 +499,24 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <p class="vsub" id="vicSub"></p>
  <button class="vgo" id="vicGo" type="button">Continue</button>
 </div></div>
+<div class="dft" id="defeat" hidden role="dialog" aria-modal="true" aria-labelledby="dftWord"><div class="dstack">
+ <div class="dash"><i style="left:0%;animation-duration:4s;animation-delay:0.0s;--dx:-40px"></i><i style="left:37%;animation-duration:5s;animation-delay:0.5s;--dx:0px"></i><i style="left:74%;animation-duration:6s;animation-delay:1.0s;--dx:40px"></i><i style="left:11%;animation-duration:7s;animation-delay:1.5s;--dx:-40px"></i><i style="left:48%;animation-duration:8s;animation-delay:2.0s;--dx:0px"></i><i style="left:85%;animation-duration:4s;animation-delay:2.5s;--dx:40px"></i><i style="left:22%;animation-duration:5s;animation-delay:3.0s;--dx:-40px"></i><i style="left:59%;animation-duration:6s;animation-delay:0.0s;--dx:0px"></i><i style="left:96%;animation-duration:7s;animation-delay:0.5s;--dx:40px"></i><i style="left:33%;animation-duration:8s;animation-delay:1.0s;--dx:-40px"></i><i style="left:70%;animation-duration:4s;animation-delay:1.5s;--dx:0px"></i><i style="left:7%;animation-duration:5s;animation-delay:2.0s;--dx:40px"></i><i style="left:44%;animation-duration:6s;animation-delay:2.5s;--dx:-40px"></i><i style="left:81%;animation-duration:7s;animation-delay:3.0s;--dx:0px"></i><i style="left:18%;animation-duration:8s;animation-delay:0.0s;--dx:40px"></i><i style="left:55%;animation-duration:4s;animation-delay:0.5s;--dx:-40px"></i><i style="left:92%;animation-duration:5s;animation-delay:1.0s;--dx:0px"></i><i style="left:29%;animation-duration:6s;animation-delay:1.5s;--dx:40px"></i><i style="left:66%;animation-duration:7s;animation-delay:2.0s;--dx:-40px"></i><i style="left:3%;animation-duration:8s;animation-delay:2.5s;--dx:0px"></i><i style="left:40%;animation-duration:4s;animation-delay:3.0s;--dx:40px"></i><i style="left:77%;animation-duration:5s;animation-delay:0.0s;--dx:-40px"></i><i style="left:14%;animation-duration:6s;animation-delay:0.5s;--dx:0px"></i><i style="left:51%;animation-duration:7s;animation-delay:1.0s;--dx:40px"></i><i style="left:88%;animation-duration:8s;animation-delay:1.5s;--dx:-40px"></i><i style="left:25%;animation-duration:4s;animation-delay:2.0s;--dx:0px"></i></div>
+ <div class="wrings"><span class="wr"></span><span class="wr"></span><span class="wr"></span></div>
+ <svg class="dward" viewBox="0 0 400 260" aria-hidden="true">
+  <defs><linearGradient id="wbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4068"/><stop offset="1" stop-color="#211b33"/></linearGradient>
+   <radialGradient id="worb"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff8cef"/><stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/></radialGradient></defs>
+  <g class="wbody">
+   
+   <g class="tier t0"><path d="M114.72 198 L285.28 198 L304 252 L96 252 Z" fill="url(#wbody)" stroke="#ff4fd8" stroke-width="3.4" stroke-linejoin="round"/><path class="lit" d="M114.72 198 L285.28 198 L304 252 L96 252 Z" fill="#ff3fd0"/><rect x="133.92000000000002" y="219" width="24" height="12" rx="2" fill="#0e0a16" stroke="#6a2c74" stroke-width="2"/><rect x="188" y="219" width="24" height="12" rx="2" fill="#0e0a16" stroke="#6a2c74" stroke-width="2"/><rect x="242.07999999999998" y="219" width="24" height="12" rx="2" fill="#0e0a16" stroke="#6a2c74" stroke-width="2"/></g><g class="tier t1"><path d="M140.96 146 L259.04 146 L272 198 L128 198 Z" fill="url(#wbody)" stroke="#ff4fd8" stroke-width="3.4" stroke-linejoin="round"/><path class="lit" d="M140.96 146 L259.04 146 L272 198 L128 198 Z" fill="#ff3fd0"/><rect x="150.56" y="166" width="24" height="12" rx="2" fill="#0e0a16" stroke="#6a2c74" stroke-width="2"/><rect x="188" y="166" width="24" height="12" rx="2" fill="#0e0a16" stroke="#6a2c74" stroke-width="2"/><rect x="225.44" y="166" width="24" height="12" rx="2" fill="#0e0a16" stroke="#6a2c74" stroke-width="2"/></g><g class="tier t2"><path d="M167.2 94 L232.8 94 L240 146 L160 146 Z" fill="url(#wbody)" stroke="#ff4fd8" stroke-width="3.4" stroke-linejoin="round"/><path class="lit" d="M167.2 94 L232.8 94 L240 146 L160 146 Z" fill="#ff3fd0"/></g>
+   <rect class="eye" x="170" y="108" width="60" height="12" rx="3" fill="#ff5a3a"/>
+   <path d="M166 94 A34 34 0 0 1 234 94 Z" fill="#231d31" stroke="#ff4fd8" stroke-width="3.4"/>
+   <circle class="halo" cx="200" cy="40" r="44" fill="url(#worb)"/>
+   <circle class="orb" cx="200" cy="40" r="14" fill="#ffd6f8"/>
+  </g></svg>
+ <h2 class="dword" id="dftWord" aria-label="Defeat"></h2>
+ <p class="dsub" id="dftSub"></p>
+ <div class="dgo" id="dftGo"></div>
+</div></div>
 
 <section class="title" id="title" hidden aria-labelledby="titleH">
  <canvas id="titleCv" aria-hidden="true"></canvas>
@@ -493,6 +568,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>Winning and scoring</h3>
  <p>Run out of shields or fuel and the voyage is over. Points: Dart 100, fuel pod 100, repair cell 100, ray turret 150, ion tower 250, scanner dish 300, homing rocket 50, the Warden 2,000. Switching off the Warden also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
+ <p><b>Defeat.</b> Lose your last shield or run dry and the Warden rises over a DEFEAT banner. Retry the level straight away, or open the debrief: its death recap lists what hit you, the final blow (with the roll, and the altitude that would have been safer) and how far through the fortress you got.</p>
  <p><b>Levels.</b> Shut down the Warden solo and you can fly on to the next level: a fresh fortress with one more Dart each level (up to seven) and extra turrets from Level 2. Your score carries over, your fuel is topped up to 16 and your Skiff gets one shield point back.</p>
  <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
@@ -502,7 +578,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.12.0';
+const VERSION='0.13.0';
 const W=9,L=36,MAXROW=31,LV=.45;
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
@@ -581,9 +657,9 @@ function makeTraining(){
 
 /* ================= state ================= */
 let S=null,STABLE=null,busy=false;
-function fresh(mode,seed,pilots,pilot,results,lv){lv=lv||{};const level=lv.level||1,hull=lv.hull||4,carry=lv.score||0;
+function fresh(mode,seed,pilots,pilot,results,lv){lv=lv||{};const level=lv.level||1,hull=lv.hull||4,carry=lv.score||0,best=lv.best||0,tries=(lv.tries||0)+1;
  const lay=mode==='train'?makeTraining():makeLayout(seed,level);
- return{mode,seed,level,start:{level,hull,score:carry},cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull,fuel:mode==='train'?9:16},score:carry,turn:1,phase:'move',plan:2,radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
+ return{mode,seed,level,start:{level,hull,score:carry,best,tries},cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull,fuel:mode==='train'?9:16},score:carry,turn:1,phase:'move',plan:2,radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
 }
 const mark=()=>{try{STABLE=JSON.stringify(S)}catch(e){}};
 const covers=(e,x,y)=>e.type==='warden'?(x>=e.x&&x<e.x+3&&y>=e.y&&y<e.y+3):(e.x===x&&e.y===y);
@@ -1325,7 +1401,7 @@ function defaultGuide(){const s=S.ship;
    lz.k==='wall'?`The wall at ${cn(s.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(s.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
    lz.k==='armor'?`Your beam would bounce off the Warden's armor: its core is at ALT ${lz.e.core}, you're at ${s.alt}.`:`Nothing at ALT ${s.alt} in column ${COLS[s.x]} for ${rayRange()} rows. End the turn.`;
   return{k:'Fire phase',t,b}}
- if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':'Lost in space',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
+ if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'Fortress cracked':S.mode==='train'?'Cadet run complete':S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
  return{k:'Bastion responds',t:'Fortress turn',b:'Each enemy shot rolls one die; the roll pops up where it lands.'}}
 function renderGuide(){if(!S)return;let g=null,k='Navicomputer',scan=false;
  if(tipKey)g=tipFor(tipKey);
@@ -1437,7 +1513,8 @@ function collect(c){const s=S.ship;{const t=ST();t.salv++;if(c.kind==='perk')t.p
 function salvageTick(){for(const c of[...S.salv]){if(c.born>=S.turn)continue;c.left--;if(c.left<=0){S.salv=S.salv.filter(q=>q!==c);log(`Salvage at ${cn(c.x,c.y)} expired`)}}
  if(S.perk){S.perk.left--;if(S.perk.left<=0){log(`${PERKS[S.perk.k].n} wears off`);S.perk=null}}}
 /* hit=true for enemy fire and rams; a Deflector perk absorbs one of those (not crashes or force fields) */
-function damage(n,why,hit){const s=S.ship;if(hit&&perkOn('deflector')){S.perk=null;zap(s.x+.5,s.y+.5,s.alt+.45);ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull)}log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
+function damage(n,why,hit,src){const s=S.ship;if(hit&&perkOn('deflector')){S.perk=null;zap(s.x+.5,s.y+.5,s.alt+.45);ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull);
+  if(src&&b>s.hull){t.src=t.src||{};t.src[src.name]=(t.src[src.name]||0)+(b-s.hull);t.last={...src,alt:s.alt,x:s.x,y:s.y}}}log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
 async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='anim';hover=null;tapSel=null;refresh();
  const s=S.ship,c=costOf(o.f),sp=RP.get('ship');ST().burned+=Math.min(s.fuel,c);s.fuel=Math.max(0,s.fuel-c);
  log(`${o.f?`Advance ${o.f}`:o.x===s.x?'Hold position':'Sidestep'} to ${cn(o.x,o.y)} at ALT ${S.plan} (${c?`fuel −${c}`:'free on the cadet run'})`);
@@ -1446,13 +1523,13 @@ async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='ani
  for(const[x,y]of o.path){const cell=S.cells[y][x];
   const g=cell.w>s.alt?null:at(x,y).find(e=>!isAir(e)&&blocksAlt(e,s.alt));
   if(cell.w>s.alt||g){await tween(sp,{x:(s.x+x)/2+.5,y:(s.y+y)/2+.5},140);boom((s.x+x)/2+.5,(s.y+y)/2+.5,s.alt+.45);
-   damage(2,`Crashed into ${g?'the '+SPEC[g.type].name.toLowerCase().replace(/^the /,''):'the wall'} at ${cn(x,y)}`);
+   damage(2,`Crashed into ${g?'the '+SPEC[g.type].name.toLowerCase().replace(/^the /,''):'the wall'} at ${cn(x,y)}`,false,{name:g?`Crash: ${SPEC[g.type].name}`:'Crash: wall',at:cn(x,y)});
    if(g&&g.type!=='warden'){g.hp--;if(g.hp<=0)kill(g,false)}
    await tween(sp,{x:s.x+.5,y:s.y+.5},200);break}
   await tween(sp,{x:x+.5,y:y+.5},190);s.x=x;s.y=y;
   const air=at(x,y).find(e=>isAir(e)&&e.alt===s.alt);
-  if(air){boom(x+.5,y+.5,s.alt+.45);damage(1,`Rammed a ${SPEC[air.type].name}`);kill(air,true)}
-  if(cell.f>>s.alt&1){zap(x+.5,y+.5,s.alt+.45);damage(1,`Force field at ${cn(x,y)}`)}
+  if(air){boom(x+.5,y+.5,s.alt+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,at:cn(x,y)});kill(air,true)}
+  if(cell.f>>s.alt&1){zap(x+.5,y+.5,s.alt+.45);damage(1,`Force field at ${cn(x,y)}`,false,{name:'Force field',at:cn(x,y)})}
   if(s.hull>0){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)collect(sv)}
   if(s.hull<=0)break}
  if(S.mode==='train'&&s.fuel<1){s.fuel=1;log('Cadet run: emergency reserve. In a real voyage, an empty tank ends the run.','sys');toast('Empty tank! The course lends you 1 emergency fuel.')}
@@ -1482,16 +1559,16 @@ async function enemyPhase(){const s=S.ship;
   const p=RP.get(f.id);
   for(let i=0;i<2&&f.alive;i++){const nx=step(f.x,s.x),ny=f.y-1,na=step(f.alt,s.alt);
    await tween(p,{x:nx+.5,y:ny+.5,z:na+.45},180);f.x=nx;f.y=ny;f.alt=na;
-   if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);damage(1,'A Dart rams you',true);kill(f,true)}}
+   if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);damage(1,'A Dart rams you',true,{name:'Dart (ram)',at:cn(f.x,f.y)});kill(f,true)}}
   if(!f.alive){if(s.hull<=0)break;continue}
   if(f.y<s.y){f.alive=false;RP.delete(f.id);log('A Dart streaks past and is gone');continue}
   if(f.alt===s.alt&&f.y-s.y<=3&&Math.abs(f.x-s.x)<=1){beam([f.x+.5,f.y+.2,f.alt+.3],[s.x+.5,s.y+.5,s.alt+.3],0x7dff7a);
-   const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Dart fire hits you',true)}else log('Dart fire misses');if(s.hull<=0)break}}
+   const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,'Dart fire hits you',true,{name:'Dart',at:cn(f.x,f.y),need:4,v})}else log('Dart fire misses');if(s.hull<=0)break}}
  if(checkEnd())return;
  for(const{e,need}of threats(s.x,s.y,s.alt)){
   beam([e.x+.5,e.y+.5,e.type==='flak'?1.95:.75],[s.x+.5,s.y+.5,s.alt+.3],e.type==='flak'?0xffd34a:0xffae5a);
   const v=await roll(`${SPEC[e.type].name} fires`,need,false);
-  if(v>=need){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,`${SPEC[e.type].name} at ${cn(e.x,e.y)} hits you`,true)}else log(`${SPEC[e.type].name} at ${cn(e.x,e.y)} misses`);
+  if(v>=need){boom(s.x+.5,s.y+.5,s.alt+.3);damage(1,`${SPEC[e.type].name} at ${cn(e.x,e.y)} hits you`,true,{name:`${SPEC[e.type].name} · ${ZONE(e.zone)}`,type:e.type,id:e.id,at:cn(e.x,e.y),need,v})}else log(`${SPEC[e.type].name} at ${cn(e.x,e.y)} misses`);
   if(s.hull<=0)break}
  if(checkEnd())return;
  const wd=warden();
@@ -1500,13 +1577,13 @@ async function enemyPhase(){const s=S.ship;
    for(let i=0;i<3&&m.alive;i++){const nx=step(m.x,s.x),ny=step(m.y,s.y),na=step(m.alt,s.alt);const c=S.cells[ny][nx];
     await tween(p,{x:nx+.5,y:ny+.5,z:na+.45},160);m.x=nx;m.y=ny;m.alt=na;
     if(c.w>na||(c.f>>na&1)){boom(nx+.5,ny+.5,na+.45);kill(m,false);log('A homing rocket detonates on the defenses');break}
-    if(nx===s.x&&ny===s.y&&na===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);kill(m,false);const v=await roll('Homing rocket strikes',3,false);if(v>=3)damage(1,'Homing rocket hits you',true);else log('The homing rocket glances off');break}}
+    if(nx===s.x&&ny===s.y&&na===s.alt){boom(s.x+.5,s.y+.5,s.alt+.45);kill(m,false);const v=await roll('Homing rocket strikes',3,false);if(v>=3)damage(1,'Homing rocket hits you',true,{name:'Homing rocket',at:cn(s.x,s.y),need:3,v});else log('The homing rocket glances off');break}}
    if(m.alive&&m.y<s.y){kill(m,false);log('A homing rocket overshoots')}
    if(s.hull<=0)break}
   if(checkEnd())return;
   const v=await roll('Warden core shifts',0,false,{at:[wd.x+1.5,wd.y+1.5,3.6],word:v=>'CORE → L'+(v<=2?0:v<=4?1:2)});wd.core=v<=2?0:v<=4?1:2;log(`The Warden's core glows at ALT ${wd.core}`,'sys');
   const live=S.ents.filter(e=>e.alive&&e.type==='missile').length;
-  if(s.y===31&&s.x>=2&&s.x<=6){beam([4.5,32.5,3.2],[s.x+.5,s.y+.5,s.alt+.3],0xff4fd8);const r=await roll('Warden shock pulse',5,false);if(r>=5)damage(1,'The shock pulse hits you',true);else log('The shock pulse misses')}
+  if(s.y===31&&s.x>=2&&s.x<=6){beam([4.5,32.5,3.2],[s.x+.5,s.y+.5,s.alt+.3],0xff4fd8);const r=await roll('Warden shock pulse',5,false);if(r>=5)damage(1,'The shock pulse hits you',true,{name:"Warden's shock pulse",at:cn(s.x,s.y),need:5,v:r});else log('The shock pulse misses')}
   else if(s.y>=27&&live<2){const mx=Math.max(3,Math.min(5,s.x));const m={type:'missile',x:mx,y:31,alt:wd.core,id:S.nextId++,hp:1,alive:true};S.ents.push(m);
    const p={x:4.5,y:33.5,z:3.6};RP.set(m.id,p);await tween(p,{x:mx+.5,y:31.5,z:m.alt+.45},360);log(`A homing rocket launches at ${cn(mx,31)}, ALT ${m.alt}`,'bad')}}
  if(checkEnd())return;
@@ -1523,7 +1600,36 @@ function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.s
  if(won){bonus=s.fuel*25+s.hull*150;S.score+=bonus}
  S.results[S.pilot]={score:S.score,won,reason,turns:S.turn};
  log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');if(!won)boom(s.x+.5,s.y+.5,s.alt+.45,0xff4d5a);
- mark();refresh();setTimeout(()=>won?showVictory(()=>showEnd(won,reason,bonus)):showEnd(won,reason,bonus),won?1100:800)}
+ if(!won&&S.start)S.start.prevBest=S.start.best||0,S.start.best=Math.max(S.start.best||0,s.y);
+ mark();refresh();setTimeout(()=>won?showVictory(()=>showEnd(won,reason,bonus)):S.mode==='train'?showEnd(won,reason,bonus):showDefeat(()=>showEnd(won,reason,bonus)),won?1100:1300)}
+
+/* ================= defeat banner =================
+ The counterpart to the victory banner: the board greys out, the Warden rises behind DEFEAT, its tiers light up,
+ its eye opens and its beacon pulses while vault rings ripple out. Retry (solo) or Debrief lead on.
+ DIRGE is the music hook, like FANFARE: set DIRGE.src to a file, or listen for the 'astro:defeat' window event
+ (detail: level, score, pilot, cause: 'shields' | 'fuel'). */
+const DIRGE={src:'',volume:.8};
+function playCue(cfg,evt,detail){try{window.dispatchEvent(new CustomEvent(evt,{detail}))}catch(e){}
+ if(!cfg.src)return;try{stopFanfare();fanfareEl=new Audio(cfg.src);fanfareEl.volume=cfg.volume;const p=fanfareEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+const ZONES=[[0,7,'Deep space'],[8,8,'the outer wall'],[9,17,'Sector A'],[18,18,'the inner wall'],[19,27,'Sector B'],[28,28,'the core gate'],[29,35,"the Warden's vault"]];
+const zoneAt=y=>(ZONES.find(([a,b])=>y>=a&&y<=b)||ZONES[0])[2];
+let dftNext=null,dftTimer=0;
+function showDefeat(next){const d=$('defeat'),s=S.ship,fuel=s.fuel<=0&&s.hull>0;dftNext=next;
+ $('dftWord').innerHTML=[...'DEFEAT'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
+ $('dftSub').textContent=`The Warden holds · ${fuel?'Out of fuel':'Skiff down'} ${s.y<=7?'in deep space':'in '+zoneAt(s.y)}`;
+ $('dftGo').innerHTML=S.pilots>1?'<button class="primary" data-dnext>Continue</button>':`<button class="primary" data-dretry>Retry Level ${S.level||1}</button><button data-dnext>Debrief</button>`;
+ d.classList.remove('done','out');d.hidden=false;void d.offsetWidth;
+ playCue(DIRGE,'astro:defeat',{level:S.level||1,score:S.score,pilot:S.pilot,cause:fuel?'fuel':'shields'});
+ clearTimeout(dftTimer);dftTimer=setTimeout(()=>{d.classList.add('done');const b=$('dftGo').querySelector('button');if(b)b.focus({preventScroll:true})},2900)}
+function defeatClose(then){const d=$('defeat');d.classList.add('out');setTimeout(()=>{d.hidden=true;d.classList.remove('out');then()},330)}
+function defeatAct(kind){const d=$('defeat');if(d.hidden)return;
+ if(!kind){if(!d.classList.contains('done')){clearTimeout(dftTimer);d.classList.add('done');const b=$('dftGo').querySelector('button');if(b)b.focus({preventScroll:true})}return}
+ clearTimeout(dftTimer);const n=dftNext;dftNext=null;
+ defeatClose(kind==='retry'?()=>{stopFanfare();startVoyage('voyage',S.seed,1,0,[],S.start)}:()=>{if(n)n()})}
+$('defeat').addEventListener('click',e=>{const b=e.target.closest('button');defeatAct(b?(b.dataset.dretry!==undefined?'retry':'next'):null)});
+document.addEventListener('keydown',e=>{if($('defeat').hidden)return;
+ if(e.key==='Enter'||e.key===' '){if(!$('defeat').classList.contains('done')){e.preventDefault();e.stopImmediatePropagation();defeatAct(null)}else e.stopImmediatePropagation()}
+ else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();defeatAct('next')}},true);
 
 /* ================= victory banner =================
  After the Warden falls: a winged crest assembles, VICTORY materialises letter by letter, a gold shine sweeps it,
@@ -1696,12 +1802,26 @@ function drawTitle(){if(!titleOn)return;
 }
 /* Post-mission debrief: stat tiles whose numbers count up one after another (see tallyUp). */
 const ALTN=['the deck (ALT 0)','ALT 1','ALT 2','top cover (ALT 3)'];
+/* Death recap (after a loss): what hit you, the final blow and how far you got. */
+function altTip(l){if(!l||!l.id)return'';const e=S.ents.find(q=>q.id===l.id);if(!e)return'';const row=hitRow(e);if(!row)return'';
+ const needAt=a=>row[3-a],cur=needAt(l.alt);let best=null;
+ for(const a of[l.alt-1,l.alt+1]){if(a<0||a>3)continue;const n=needAt(a);const score=n?parseInt(n):7;if(score>(cur?parseInt(cur):7)&&(!best||score>best.score))best={a,n,score}}
+ return best?(best.n?` At ALT ${best.a} it would have needed ${best.n}.`:` At ALT ${best.a} it couldn't have reached you.`):''}
+function recapHtml(){const t=ST(),s=S.ship,src=Object.entries(t.src||{}).sort((a,b)=>b[1]-a[1]),tot=src.reduce((a,[,n])=>a+n,0)||1,l=t.last,fuel=s.fuel<=0&&s.hull>0;
+ const rows=src.map(([n,c])=>`<div class="src${!fuel&&l&&l.name===n?' final':''}"><span>${!fuel&&l&&l.name===n?'<b>Final blow:</b> ':''}${esc(n)}</span><span>${plural(c,'hit')}</span><div class="bar"><i style="width:${Math.round(c/tot*100)}%"></i></div></div>`).join('')||'<p>Nothing hit you.</p>';
+ const fb=fuel?`Your tanks ran dry: ${t.burned} fuel burned, ${t.gained} recovered. Fuel pods are zapped from ALT 0 for +4.`:l?`${esc(l.name.split(' · ')[0])} at ${l.at}${l.need?`: it needed ${l.need}+ and rolled a ${l.v} while you held ALT ${l.alt}.`:'.'}${altTip(l)}`:'';
+ const pct=v=>Math.round(v/(L-1)*100),y=s.y,marks=[[0,'START'],[8,'WALL 1'],[18,'WALL 2'],[28,'GATE'],[35,'VAULT']];
+ const st=S.start||{},prev=st.prevBest||0,tries=st.tries||1;
+ const gate=28-y,where=y>=29?"inside the Warden's vault":y>=28?'at the core gate':`${plural(gate,'row')} short of the core gate`;
+ return`<h3>Death recap</h3><div class="recap"><div class="rc"><h4>${fuel?'Out of fuel':'What brought you down'}</h4>${rows}${fb?`<div class="fb">${fb}</div>`:''}</div>
+ <div class="rc"><h4>How far you got</h4><div class="track"><div class="ln"><i style="width:${pct(y)}%"></i></div>${marks.map(([r,n])=>`<span class="tk" style="left:${pct(r)}%"></span><span class="z" style="left:${Math.min(95,Math.max(5,pct(r)))}%">${n}</span>`).join('')}<span class="me" style="left:${pct(y)}%"></span></div>
+ <p>Row ${y} of ${L-1}, ${zoneAt(y)}: ${where}.</p><p>${tries>1?`Best on this level: row ${Math.max(prev,y)}${y>prev?' (a new best)':''} after ${tries} tries.`:'First try at this level.'}</p></div></div>`}
 function debriefHtml(){const t=ST(),k=S.kills,n=(v,suf='')=>`<b data-count="${v}" data-suf="${suf}">${v}${suf}</b>`;
  const acc=t.shots?Math.round(t.hits/t.shots*100):0,kills=Object.keys(k).reduce((a,x)=>a+k[x],0);
  const fav=t.alt.some(v=>v)?ALTN[t.alt.indexOf(Math.max(...t.alt))]:'none yet';
  const luck=t.rn?(t.rsum/t.rn):0,ld=luck-3.5,lw=!t.rn?'no rolls':ld>=.5?'the dice loved you':ld<=-.5?'the dice hated you':'right on the odds';
  const tile=(lbl,val,sub='')=>`<div class="dt"><span>${lbl}</span>${val}${sub?`<small>${sub}</small>`:''}</div>`;
- return`<div class="debrief">
+ return`<div class="debrief">${S.phase==='over'&&!S.won?recapHtml():''}
  <h3>Gunnery</h3><div class="dg">${tile('Shots fired',n(t.shots))}${tile('Hits',n(t.hits))}${tile('Misses',n(t.shots-t.hits))}${tile('Accuracy',n(acc,'%'))}${tile('Best hit streak',n(t.best))}</div>
  <h3>Survival</h3><div class="dg">${tile('Enemy shots',n(t.inc))}${tile('Dodged',n(t.dodged))}${tile('Shields lost',n(t.lost))}${tile('Closest call',n(t.low),'shields at the lowest')}${t.absorbed?tile('Deflected',n(t.absorbed)):''}</div>
  <h3>Logistics</h3><div class="dg">${tile('Fuel burned',n(t.burned))}${tile('Fuel recovered',n(t.gained))}${tile('Salvage grabbed',n(t.salv))}${tile('Perks used',n(t.perks))}</div>
@@ -1723,7 +1843,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
   tail=`<h3>Next: Level ${nx}</h3><p>A fresh fortress with ${dartsFor(nx)} Darts${nx===2?' and an extra turret in Sector B':nx>=3?' and an extra turret in each sector':''}. Your score carries over, your fuel is topped up to 16 and your Skiff gets 1 shield point back (${Math.min(4,S.ship.hull+1)} of 4).</p><div class="btns"><button class="primary" data-nextlvl>Fly Level ${nx}</button><button data-close>Look at the board</button><button data-solo>Start over at Level 1</button></div>`}
  else tail=`<div class="btns"><button class="primary" data-solo>New fortress</button><button data-again>${(S.level||1)>1?`Retry Level ${S.level}`:'Same fortress again'}</button><button data-close>Look at the board</button></div>`;
  const carried=S.start&&S.start.score?`<tr><td>Carried from earlier levels</td><td class="n">${S.start.score.toLocaleString()}</td></tr>`:'';
- openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):'Lost in space'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
+ openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
 function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null}
