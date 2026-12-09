@@ -15,6 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/riffwave.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/sfxr.js"></script>
 <style>
 /* VOICE occasion: an outrun arcade game with a hint of vaporwave, matching the box art
    IDEA a neon glass deck floating in a synthwave void under a striped sunset sun, chrome pieces on holo tethers
@@ -42,7 +44,8 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .top h1 span{color:var(--orange)}
 .voyage{font:600 15px "Chakra Petch",sans-serif;color:var(--dim)}
 .voyage b{color:var(--orange);font-weight:700}
-.hbtns{margin-left:auto;display:flex;gap:8px}
+.hbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hbtns .aud[aria-pressed=false]{opacity:.55;text-decoration:line-through}
 #stage{position:relative;overflow:hidden;background:#24170f;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
@@ -419,7 +422,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 <header class="top">
  <h1>Astro <span>Rush</span></h1>
  <div class="voyage" id="voyageLbl">Level 1 · Solo voyage</div>
- <div class="hbtns"><button id="rulesBtn" data-tip="rules">Rules</button><button id="newBtn" data-tip="new">New game</button></div>
+ <div class="hbtns"><button id="sfxBtn" class="aud" aria-pressed="true" title="Sound effects on">Sound</button><button id="musBtn" class="aud" aria-pressed="true" title="Music on (M)">Music</button><button id="rulesBtn" data-tip="rules">Rules</button><button id="newBtn" data-tip="new">New game</button></div>
 </header>
 
 <main id="stage">
@@ -578,7 +581,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.13.0';
+const VERSION='0.14.0';
 const W=9,L=36,MAXROW=31,LV=.45;
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
@@ -618,6 +621,63 @@ const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* ================= audio =================
+ Sound effects: jsfxr (public domain) parameter sets picked on the Astro Rush soundboard. They are synthesized
+ into Web Audio buffers the first time each one plays, after the first click or key press unlocks audio.
+ Music: one OpenGameArt track per mood, crossfaded by setMusic(mood). Put each file in assets/audio/music/ and set
+ its src below; an empty src just means silence for that mood. The header's Sound and Music buttons mute each,
+ and the choice is remembered. The 'astro:victory' and 'astro:defeat' window events still fire for other code. */
+const SFX={
+ playerLaser:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.0774,"p_env_punch":0.1868,"p_env_decay":0.215,"p_base_freq":0.4904,"p_freq_limit":0.2,"p_freq_ramp":-0.3209,"p_freq_dramp":-0.0445,"p_vib_strength":0.0013,"p_vib_speed":0.0549,"p_arp_mod":0.028,"p_arp_speed":0,"p_duty":0.2242,"p_duty_ramp":0.12,"p_repeat_speed":0,"p_pha_offset":-0.0914,"p_pha_ramp":0.0321,"p_lpf_freq":0.9821,"p_lpf_ramp":-0.0141,"p_lpf_resonance":0.0065,"p_hpf_freq":0.0182,"p_hpf_ramp":-0.0223,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ enemyFire:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.2645,"p_env_punch":0.2423,"p_env_decay":0.2794,"p_base_freq":0.81,"p_freq_limit":0.0464,"p_freq_ramp":-0.5959,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.6219,"p_duty_ramp":-0.6345,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.2399,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ homingMissile:{"wave_type":3,"p_env_attack":0.06,"p_env_sustain":0.2,"p_env_punch":0,"p_env_decay":0.32,"p_base_freq":0.22,"p_freq_limit":0,"p_freq_ramp":0.16,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.55,"p_lpf_ramp":0.12,"p_lpf_resonance":0,"p_hpf_freq":0.05,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ overchargeShot:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.16,"p_env_punch":0.35,"p_env_decay":0.3,"p_base_freq":0.52,"p_freq_limit":0.15,"p_freq_ramp":-0.22,"p_freq_dramp":0,"p_vib_strength":0.15,"p_vib_speed":0.6,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.18,"p_pha_ramp":-0.05,"p_lpf_freq":0.9,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ explosion:{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0.62,"p_env_decay":0.52,"p_base_freq":0.13,"p_freq_limit":0,"p_freq_ramp":-0.06,"p_freq_dramp":0,"p_vib_strength":0.18,"p_vib_speed":0.3,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.22,"p_pha_ramp":-0.08,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ hullHit:{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.0864,"p_env_punch":0,"p_env_decay":0.25,"p_base_freq":0.5646,"p_freq_limit":0,"p_freq_ramp":-0.5488,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ fuelPickup:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.26,"p_env_punch":0,"p_env_decay":0.3,"p_base_freq":0.3,"p_freq_limit":0,"p_freq_ramp":0.24,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.4,"p_duty_ramp":0,"p_repeat_speed":0.55,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ shieldPickup:{"wave_type":2,"p_env_attack":0,"p_env_sustain":0.22,"p_env_punch":0,"p_env_decay":0.32,"p_base_freq":0.36,"p_freq_limit":0,"p_freq_ramp":0.2,"p_freq_dramp":0,"p_vib_strength":0.3,"p_vib_speed":0.65,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0.45,"p_pha_offset":0.1,"p_pha_ramp":0.04,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ perkPickup:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.1991,"p_env_punch":0,"p_env_decay":0.2993,"p_base_freq":0.2908,"p_freq_limit":0,"p_freq_ramp":0.2167,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.0641,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ shieldBlock:{"wave_type":2,"p_env_attack":0,"p_env_sustain":0.04,"p_env_punch":0.5,"p_env_decay":0.3,"p_base_freq":0.62,"p_freq_limit":0,"p_freq_ramp":-0.1,"p_freq_dramp":0,"p_vib_strength":0.25,"p_vib_speed":0.7,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.06,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ perkExpire:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.0574,"p_env_punch":0.3109,"p_env_decay":0.8564,"p_base_freq":0.1362,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":-0.3162,"p_arp_speed":0.4647,"p_duty":0.9248,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":-0.7947,"p_lpf_resonance":0.1865,"p_hpf_freq":0.4295,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ bonus:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.05,"p_env_punch":0.45,"p_env_decay":0.3,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0.35,"p_arp_speed":0.6,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ lowFuel:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.36,"p_env_punch":0,"p_env_decay":0.14,"p_base_freq":0.48,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0.55,"p_vib_speed":0.38,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.5,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ scanSweep:{"wave_type":2,"p_env_attack":0.03,"p_env_sustain":0.24,"p_env_punch":0,"p_env_decay":0.26,"p_base_freq":0.34,"p_freq_limit":0,"p_freq_ramp":0.17,"p_freq_dramp":0,"p_vib_strength":0.12,"p_vib_speed":0.55,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.12,"p_pha_ramp":0.06,"p_lpf_freq":0.85,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ scanLock:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.16,"p_env_punch":0,"p_env_decay":0.12,"p_base_freq":0.55,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":-0.25,"p_arp_speed":0.7,"p_duty":0.45,"p_duty_ramp":0,"p_repeat_speed":0.72,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.8,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.12,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ scanThreat:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.12,"p_env_punch":0.25,"p_env_decay":0.16,"p_base_freq":0.62,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.5,"p_duty_ramp":0,"p_repeat_speed":0.62,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.75,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ menuMove:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.1,"p_env_punch":0,"p_env_decay":0.15,"p_base_freq":0.46,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.5,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.1,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ menuConfirm:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.08,"p_env_punch":0.3,"p_env_decay":0.2,"p_base_freq":0.4,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0.3,"p_arp_speed":0.55,"p_duty":0.3,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ turnEnd:{"wave_type":2,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.2,"p_env_decay":0.38,"p_base_freq":0.28,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0.4,"p_arp_speed":0.5,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ titleSelect:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.09,"p_env_punch":0.2,"p_env_decay":0.16,"p_base_freq":0.52,"p_freq_limit":0,"p_freq_ramp":0.05,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.25,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.15,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ titleStart:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3609,"p_env_punch":0,"p_env_decay":0.3248,"p_base_freq":0.3078,"p_freq_limit":0,"p_freq_ramp":0.2239,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0.6642,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
+ wardenExplosion:[[0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.35,"p_env_punch":0.7,"p_env_decay":0.6,"p_base_freq":0.1,"p_freq_limit":0,"p_freq_ramp":-0.04,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.25,"p_pha_ramp":-0.1,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[0,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0,"p_env_decay":0.5,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":-0.25,"p_freq_dramp":0,"p_vib_strength":0.3,"p_vib_speed":0.5,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":-0.05,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[180,{"wave_type":3,"p_env_attack":0.05,"p_env_sustain":0.5,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.04,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.4,"p_lpf_ramp":-0.04,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[520,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.5,"p_env_decay":0.45,"p_base_freq":0.16,"p_freq_limit":0,"p_freq_ramp":-0.08,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}]]};
+const MUSIC={
+ title:  {src:'',volume:.55,loop:true},    // Hella Bumps (menu music)
+ level:  {src:'',volume:.45,loop:true},    // Exploration Theme
+ boss:   {src:'',volume:.5, loop:true},    // Rising Tension: once the Warden opens fire (row 24 on)
+ victory:{src:'',volume:.7, loop:false},   // Space Shooter Music
+ defeat: {src:'',volume:.7, loop:false}};  // Space
+const AU={ctx:null,bus:null,buf:{},sfxOn:store.get('astro.sfx')!=='0',musOn:store.get('astro.music')!=='0',mood:null,el:null,quiet:false};
+function auCtx(){if(!AU.ctx){try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A();AU.bus=AU.ctx.createGain();AU.bus.gain.value=.8;AU.bus.connect(AU.ctx.destination)}catch(e){return null}}
+ if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return AU.ctx}
+function sfxBuf(p){try{return window.jsfxr.sfxr.toWebAudio(p,AU.ctx).buffer}catch(e){return null}}
+function sfx(name,delay=0){if(!AU.sfxOn||AU.quiet||!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;
+ if(!AU.buf[name])AU.buf[name]=Array.isArray(p)?p.map(([t,q])=>[t,sfxBuf(q)]):[[0,sfxBuf(p)]];
+ const now=AU.ctx.currentTime+delay/1000;
+ for(const[t,b]of AU.buf[name]){if(!b)continue;const s=AU.ctx.createBufferSource();s.buffer=b;s.connect(AU.bus);s.start(now+t/1000)}}
+function fadeOut(a,ms=700){const v0=a.volume,t0=performance.now();const f=()=>{const k=(performance.now()-t0)/ms;if(k>=1){a.pause();return}a.volume=v0*(1-k);requestAnimationFrame(f)};f()}
+function fadeIn(a,to,ms=700){const t0=performance.now();a.volume=0;const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=to*k;if(k<1)requestAnimationFrame(f)};f()}
+function setMusic(mood){if(mood===AU.mood&&(AU.el||!AU.musOn))return;AU.mood=mood;
+ if(AU.el){fadeOut(AU.el);AU.el=null}
+ const m=MUSIC[mood];if(!AU.musOn||!m||!m.src)return;
+ try{const a=new Audio(m.src);a.loop=m.loop;AU.el=a;const p=a.play();if(p&&p.then)p.then(()=>fadeIn(a,m.volume)).catch(()=>{if(AU.el===a)AU.el=null});else fadeIn(a,m.volume)}catch(e){AU.el=null}}
+/* browsers start audio only after a user gesture: unlock on the first one, and start any music that was waiting */
+function auUnlock(){auCtx();if(AU.musOn&&AU.mood&&!AU.el){const m=AU.mood;AU.mood=null;setMusic(m)}}
+addEventListener('pointerdown',auUnlock,true);addEventListener('keydown',auUnlock,true);
+function auButtons(){const s=$('sfxBtn'),m=$('musBtn');if(!s)return;
+ s.setAttribute('aria-pressed',AU.sfxOn);s.title=AU.sfxOn?'Sound effects on':'Sound effects off';
+ m.setAttribute('aria-pressed',AU.musOn);m.title=AU.musOn?'Music on (M)':'Music off (M)'}
+function toggleMusic(){AU.musOn=!AU.musOn;store.set('astro.music',AU.musOn?'1':'0');if(AU.musOn){const m=AU.mood;AU.mood=null;setMusic(m)}else if(AU.el){fadeOut(AU.el,300);AU.el=null}auButtons()}
+function toggleSfx(){AU.sfxOn=!AU.sfxOn;store.set('astro.sfx',AU.sfxOn?'1':'0');auButtons();sfx('menuConfirm')}
 
 /* ================= layout ================= */
 function rng(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -1035,7 +1095,8 @@ function boom(x,y,z,col=0xff8a2a){const g=new THREE.Group();g.position.copy(wp(x
  scene.add(g);FX.push({g,age:0,d:650,k:'boom',m1,m2,sparks,light,mats:[m1.material,m2.material]})}
 /* A shot: solid ray-coloured core, white-hot centre, soft glow, muzzle and impact flashes.
    Drawn on top of the scene so a hull or the target's own model can't hide it. */
-function beam(a,b,col){const A=wp(...a),Bv=wp(...b),g=new THREE.Group();
+function beam(a,b,col){if(!AU.quiet)sfx(col===RAY?(perkOn('overcharge')?'overchargeShot':'playerLaser'):'enemyFire');return beam0(a,b,col)}
+function beam0(a,b,col){const A=wp(...a),Bv=wp(...b),g=new THREE.Group();
  const top=(c,add)=>new THREE.MeshBasicMaterial({color:c,transparent:true,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthTest:false,depthWrite:false,toneMapped:false});
  const glowM=top(col,true),colM=top(col,false),coreM=top(0xffffff,false);
  const parts=[[beamMesh(A,Bv,.08,glowM),24],[beamMesh(A,Bv,.032,colM),25],[beamMesh(A,Bv,.013,coreM),26]];
@@ -1074,7 +1135,7 @@ function clearScanFx(){for(const m of scanFx)if(m.parent)m.parent.remove(m);scan
 function buildScanFx(){clearScanFx();const g=selGroup();if(!g)return;const list=[];
  g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.transparent&&o.material.toneMapped!==false)list.push(o)});
  for(const o of list){const m=new THREE.Mesh(o.geometry,scanMat);m.renderOrder=5;o.add(m);scanFx.push(m)}}
-function setSel(x){sel=x;if(typeof updateCursor==='function')updateCursor();buildScanFx();thumbKey='';ovKey='';if(S&&S.tut){refresh();return}renderGuide()}
+function setSel(x){if(x&&!sameSel(x)){sfx('scanSweep');sfx('scanLock',240);const en=!x.ship&&x.salv==null&&S?S.ents.find(q=>q.id===x.id&&q.alive):null;if(en&&isThreat(en))sfx('scanThreat',520)}sel=x;if(typeof updateCursor==='function')updateCursor();buildScanFx();thumbKey='';ovKey='';if(S&&S.tut){refresh();return}renderGuide()}
 const sameSel=x=>!!(sel&&x&&(sel.ship?x.ship:sel.salv!=null?x.salv===sel.salv:!x.ship&&x.salv==null&&sel.id===x.id));
 function updateScan(t){if(!sel)return;
  if(!sel.ship&&!selEnt()&&!selSalv()){setSel(null);return}
@@ -1266,7 +1327,7 @@ document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('tit
  else if(k==='c'){pan.set(0,0,0)}});
 function setPlanTo(a){if(busy||S.phase!=='move')return;const c=S.ship.alt;if(a<Math.max(0,c-1)||a>Math.min(3,c+1))return;
  const al=S.tut?tutAllowedMove():null;if(al===false){toast('Cadet run: follow the coach card first');return}if(al&&a!==al.a){toast(`Cadet run: this lesson needs ALT ${al.a}`);return}
- S.plan=a;refresh()}
+ if(S.plan!==a)sfx('menuMove');S.plan=a;refresh()}
 function tryFly(o){const al=S.tut?tutAllowedMove():null;
  if(al===false){toast('Cadet run: follow the coach card first');return false}
  if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the ringed square');return false}
@@ -1308,6 +1369,7 @@ let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.removeAttrib
 const touchy=matchMedia('(pointer:coarse)').matches;
 const SHIPSVG='<svg class="me" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8 L24 2 L19 8 L24 14 Z" fill="#ff7a1a"/><path d="M8 8 L22 5 L22 11 Z" fill="#fff"/></svg>';
 function refresh(){if(!S)return;const s=S.ship;
+ if(!titleOn&&S.phase!=='over'){const wd=S.mode==='train'?null:warden();setMusic(wd&&wd.alive&&s.y>=24?'boss':'level')}
  $('score').textContent=S.score.toLocaleString();$('turn').textContent=S.turn;
  $('pilotName').textContent=S.pilots>1?`Pilot ${S.pilot+1} score`:'Score';
  $('voyageLbl').innerHTML=S.mode==='train'?'<b>Level 0</b> · Cadet run':S.pilots>1?`<b>Level 1</b> · Shared console, pilot ${S.pilot+1} of 2`:`<b>Level ${S.level||1}</b> · Solo voyage`;
@@ -1485,7 +1547,7 @@ function finishTraining(){S.phase='over';mark();
  openModal(`<h2>Cadet run complete</h2><p>You lined up a shot, burned fuel and won it back, threaded a force field gate, survived an ambush, patched your shields and outranged a turret. You've earned your wings. In Level 1 the same lessons carry over, but there are no red rings: scan the guns and read their range yourself.</p><ul><li><b>Darts hunt in packs</b>, and homing rockets near the Warden hunt the same way: change altitude to slip them.</li><li><b>Ion towers</b> are turrets for the high altitudes: they can't touch the deck.</li><li><b>Scanner dishes</b> sharpen nearby guns' aim until you zap them.</li><li><b>The Warden's core</b> changes altitude every turn: line up at its altitude, just like the Dart.</li><li><b>Fuel pods and repair cells</b> are scattered through every sector.</li><li><b>Salvage canisters</b> sometimes float up from wrecks: fly through one at any altitude for a shield, fuel or a short-lived perk.</li></ul><div class="btns"><button class="primary" data-solo>Fly Level 1</button><button data-train>Fly it again</button></div>`)}
 
 /* ================= turn sequence ================= */
-function kill(e,award){e.alive=false;RP.delete(e.id);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
+function kill(e,award){e.alive=false;RP.delete(e.id);sfx(e.type==='warden'?'wardenExplosion':'explosion');if(award&&e.type==='fuel')sfx('fuelPickup',260);if(award&&e.type==='repair')sfx('shieldPickup',260);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
  if(e.type==='fuel'){const before=S.ship.fuel;S.ship.fuel=Math.min(20,S.ship.fuel+4);ST().gained+=S.ship.fuel-before;log(`Fuel pod destroyed: +${sp.pts}, fuel +${S.ship.fuel-before}`,'good')}
  else if(e.type==='repair'){const before=S.ship.hull;S.ship.hull=Math.min(4,S.ship.hull+1);log(`Repair cell zapped: +${sp.pts}, shields +${S.ship.hull-before}`,'good')}
  else if(e.type==='radar'){S.radar[e.zone]=true;log(`Scanner dish down: +${sp.pts}. Its turrets now need 1 more.`,'good')}
@@ -1501,9 +1563,10 @@ function rollSalvage(e){if(S.mode==='train'||SALVAGE.base[e.type]==null)return;
  if(isLow())kind=s.hull/4<=s.fuel/20?'shield':'fuel';
  else perk=SALVAGE.perks[Math.floor(Math.random()*SALVAGE.perks.length)];
  const c={id:S.nextId++,x:e.x,y:e.y,kind,perk,src:e.type,born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);
- log(`Salvage dropped at ${cn(c.x,c.y)}: ${kind} canister, ${plural(c.left,'turn')}`);toast(`Salvage dropped at ${cn(c.x,c.y)}`);
+ log(`Salvage dropped at ${cn(c.x,c.y)}: ${kind} canister, ${plural(c.left,'turn')}`);toast(`Salvage dropped at ${cn(c.x,c.y)}`);sfx('bonus',300);
  if(s.x===c.x&&s.y===c.y)collect(c)}
 function collect(c){const s=S.ship;{const t=ST();t.salv++;if(c.kind==='perk')t.perks++}S.salv=S.salv.filter(q=>q!==c);zap(s.x+.5,s.y+.5,s.alt+.45);
+ sfx(c.kind==='shield'?'shieldPickup':c.kind==='fuel'?'fuelPickup':'perkPickup');
  if(c.kind==='shield'){const b=s.hull;s.hull=Math.min(4,s.hull+SALVAGE.supply.shield);log(`Salvage collected: shields +${s.hull-b}`,'good')}
  else if(c.kind==='fuel'){const b=s.fuel;s.fuel=Math.min(20,s.fuel+SALVAGE.supply.fuel);ST().gained+=s.fuel-b;log(`Salvage collected: fuel +${s.fuel-b}`,'good')}
  else{const old=S.perk,P=PERKS[c.perk];S.perk={k:c.perk,left:SALVAGE.perkTurns};
@@ -1511,9 +1574,9 @@ function collect(c){const s=S.ship;{const t=ST();t.salv++;if(c.kind==='perk')t.p
  if(sel&&sel.salv===c.id)setSel(null);ovKey='';refresh()}
 /* end of the Bastion's turn: canisters dropped before this turn age by one move, and the perk by one turn */
 function salvageTick(){for(const c of[...S.salv]){if(c.born>=S.turn)continue;c.left--;if(c.left<=0){S.salv=S.salv.filter(q=>q!==c);log(`Salvage at ${cn(c.x,c.y)} expired`)}}
- if(S.perk){S.perk.left--;if(S.perk.left<=0){log(`${PERKS[S.perk.k].n} wears off`);S.perk=null}}}
+ if(S.perk){S.perk.left--;if(S.perk.left<=0){log(`${PERKS[S.perk.k].n} wears off`);sfx('perkExpire',450);S.perk=null}}}
 /* hit=true for enemy fire and rams; a Deflector perk absorbs one of those (not crashes or force fields) */
-function damage(n,why,hit,src){const s=S.ship;if(hit&&perkOn('deflector')){S.perk=null;zap(s.x+.5,s.y+.5,s.alt+.45);ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull);
+function damage(n,why,hit,src){const s=S.ship;if(hit&&perkOn('deflector')){sfx('shieldBlock');S.perk=null;zap(s.x+.5,s.y+.5,s.alt+.45);ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);if(s.hull<b||S.mode==='train')sfx('hullHit');const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull);
   if(src&&b>s.hull){t.src=t.src||{};t.src[src.name]=(t.src[src.name]||0)+(b-s.hull);t.last={...src,alt:s.alt,x:s.x,y:s.y}}}log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
 async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='anim';hover=null;tapSel=null;refresh();
  const s=S.ship,c=costOf(o.f),sp=RP.get('ship');ST().burned+=Math.min(s.fuel,c);s.fuel=Math.max(0,s.fuel-c);
@@ -1585,11 +1648,11 @@ async function enemyPhase(){const s=S.ship;
   const live=S.ents.filter(e=>e.alive&&e.type==='missile').length;
   if(s.y===31&&s.x>=2&&s.x<=6){beam([4.5,32.5,3.2],[s.x+.5,s.y+.5,s.alt+.3],0xff4fd8);const r=await roll('Warden shock pulse',5,false);if(r>=5)damage(1,'The shock pulse hits you',true,{name:"Warden's shock pulse",at:cn(s.x,s.y),need:5,v:r});else log('The shock pulse misses')}
   else if(s.y>=27&&live<2){const mx=Math.max(3,Math.min(5,s.x));const m={type:'missile',x:mx,y:31,alt:wd.core,id:S.nextId++,hp:1,alive:true};S.ents.push(m);
-   const p={x:4.5,y:33.5,z:3.6};RP.set(m.id,p);await tween(p,{x:mx+.5,y:31.5,z:m.alt+.45},360);log(`A homing rocket launches at ${cn(mx,31)}, ALT ${m.alt}`,'bad')}}
+   sfx('homingMissile');const p={x:4.5,y:33.5,z:3.6};RP.set(m.id,p);await tween(p,{x:mx+.5,y:31.5,z:m.alt+.45},360);log(`A homing rocket launches at ${cn(mx,31)}, ALT ${m.alt}`,'bad')}}
  if(checkEnd())return;
  salvageTick();
- ST().alt[s.alt]++;S.turn++;S.phase='move';S.plan=s.alt;busy=false;mark();refresh();
- if(s.fuel<=3&&!S.tut)toast(`Fuel low: ${s.fuel} left. Shoot a fuel pod from ALT 0.`)}
+ ST().alt[s.alt]++;S.turn++;S.phase='move';S.plan=s.alt;busy=false;mark();refresh();sfx('turnEnd');
+ if(s.fuel<=3&&!S.tut)sfx('lowFuel',420);if(s.fuel<=3&&!S.tut)toast(`Fuel low: ${s.fuel} left. Shoot a fuel pod from ALT 0.`)}
 function checkEnd(){const s=S.ship;
  if(S.won){endVoyage(true,'The Warden is destroyed.');return true}
  if(S.mode==='train')return false;
@@ -1606,11 +1669,9 @@ function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.s
 /* ================= defeat banner =================
  The counterpart to the victory banner: the board greys out, the Warden rises behind DEFEAT, its tiers light up,
  its eye opens and its beacon pulses while vault rings ripple out. Retry (solo) or Debrief lead on.
- DIRGE is the music hook, like FANFARE: set DIRGE.src to a file, or listen for the 'astro:defeat' window event
+ The defeat music is MUSIC.defeat (see audio). Other code can listen for the 'astro:defeat' window event
  (detail: level, score, pilot, cause: 'shields' | 'fuel'). */
-const DIRGE={src:'',volume:.8};
-function playCue(cfg,evt,detail){try{window.dispatchEvent(new CustomEvent(evt,{detail}))}catch(e){}
- if(!cfg.src)return;try{stopFanfare();fanfareEl=new Audio(cfg.src);fanfareEl.volume=cfg.volume;const p=fanfareEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function playCue(mood,evt,detail){try{window.dispatchEvent(new CustomEvent(evt,{detail}))}catch(e){}setMusic(mood)}
 const ZONES=[[0,7,'Deep space'],[8,8,'the outer wall'],[9,17,'Sector A'],[18,18,'the inner wall'],[19,27,'Sector B'],[28,28,'the core gate'],[29,35,"the Warden's vault"]];
 const zoneAt=y=>(ZONES.find(([a,b])=>y>=a&&y<=b)||ZONES[0])[2];
 let dftNext=null,dftTimer=0;
@@ -1619,13 +1680,13 @@ function showDefeat(next){const d=$('defeat'),s=S.ship,fuel=s.fuel<=0&&s.hull>0;
  $('dftSub').textContent=`The Warden holds · ${fuel?'Out of fuel':'Skiff down'} ${s.y<=7?'in deep space':'in '+zoneAt(s.y)}`;
  $('dftGo').innerHTML=S.pilots>1?'<button class="primary" data-dnext>Continue</button>':`<button class="primary" data-dretry>Retry Level ${S.level||1}</button><button data-dnext>Debrief</button>`;
  d.classList.remove('done','out');d.hidden=false;void d.offsetWidth;
- playCue(DIRGE,'astro:defeat',{level:S.level||1,score:S.score,pilot:S.pilot,cause:fuel?'fuel':'shields'});
+ playCue('defeat','astro:defeat',{level:S.level||1,score:S.score,pilot:S.pilot,cause:fuel?'fuel':'shields'});
  clearTimeout(dftTimer);dftTimer=setTimeout(()=>{d.classList.add('done');const b=$('dftGo').querySelector('button');if(b)b.focus({preventScroll:true})},2900)}
 function defeatClose(then){const d=$('defeat');d.classList.add('out');setTimeout(()=>{d.hidden=true;d.classList.remove('out');then()},330)}
-function defeatAct(kind){const d=$('defeat');if(d.hidden)return;
+function defeatAct(kind){const d=$('defeat');if(d.hidden)return;sfx('menuConfirm');
  if(!kind){if(!d.classList.contains('done')){clearTimeout(dftTimer);d.classList.add('done');const b=$('dftGo').querySelector('button');if(b)b.focus({preventScroll:true})}return}
  clearTimeout(dftTimer);const n=dftNext;dftNext=null;
- defeatClose(kind==='retry'?()=>{stopFanfare();startVoyage('voyage',S.seed,1,0,[],S.start)}:()=>{if(n)n()})}
+ defeatClose(kind==='retry'?()=>{startVoyage('voyage',S.seed,1,0,[],S.start)}:()=>{if(n)n()})}
 $('defeat').addEventListener('click',e=>{const b=e.target.closest('button');defeatAct(b?(b.dataset.dretry!==undefined?'retry':'next'):null)});
 document.addEventListener('keydown',e=>{if($('defeat').hidden)return;
  if(e.key==='Enter'||e.key===' '){if(!$('defeat').classList.contains('done')){e.preventDefault();e.stopImmediatePropagation();defeatAct(null)}else e.stopImmediatePropagation()}
@@ -1634,20 +1695,16 @@ document.addEventListener('keydown',e=>{if($('defeat').hidden)return;
 /* ================= victory banner =================
  After the Warden falls: a winged crest assembles, VICTORY materialises letter by letter, a gold shine sweeps it,
  then Continue leads to the debrief (showEnd). Click, Enter or Space at any time skips the build-up.
- FANFARE is the music hook: set FANFARE.src to a file (e.g. 'assets/audio/victory-fanfare.mp3') and it plays as the
- banner starts. Any other audio code can instead listen for the 'astro:victory' window event (detail: level, score, pilot). */
-const FANFARE={src:'',volume:.8};
-let fanfareEl=null;
-function playFanfare(){try{window.dispatchEvent(new CustomEvent('astro:victory',{detail:{level:S.level||1,score:S.score,pilot:S.pilot}}))}catch(e){}
- if(!FANFARE.src)return;try{stopFanfare();fanfareEl=new Audio(FANFARE.src);fanfareEl.volume=FANFARE.volume;const p=fanfareEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function stopFanfare(){if(!fanfareEl)return;const a=fanfareEl;fanfareEl=null;let v=a.volume;const t=setInterval(()=>{v-=.08;if(v<=0){clearInterval(t);a.pause()}else a.volume=v},40)}
+ The victory music is MUSIC.victory (see audio); it starts with the banner. Other code can listen for the
+ 'astro:victory' window event (detail: level, score, pilot). */
+function playFanfare(){playCue('victory','astro:victory',{level:S.level||1,score:S.score,pilot:S.pilot})}
 let vicNext=null,vicTimer=0;
 function showVictory(next){const v=$('victory');vicNext=next;
  $('vicWord').innerHTML=[...'VICTORY'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
  $('vicSub').textContent=S.pilots>1?`Pilot ${S.pilot+1} · The Warden is offline`:`Level ${S.level||1} cleared · The Warden is offline`;
  v.classList.remove('done','out');v.hidden=false;void v.offsetWidth;playFanfare();
  clearTimeout(vicTimer);vicTimer=setTimeout(()=>{v.classList.add('done');$('vicGo').focus({preventScroll:true})},2700)}
-function victoryContinue(){const v=$('victory');if(v.hidden)return;
+function victoryContinue(){const v=$('victory');if(v.hidden)return;sfx('menuConfirm');
  if(!v.classList.contains('done')){clearTimeout(vicTimer);v.classList.add('done');$('vicGo').focus({preventScroll:true});return}
  v.classList.add('out');setTimeout(()=>{v.hidden=true;v.classList.remove('out');const n=vicNext;vicNext=null;if(n)n()},330)}
 $('victory').addEventListener('click',e=>{if(e.target.closest('#vicGo')&&$('victory').classList.contains('done'))e.stopPropagation();victoryContinue()});
@@ -1674,15 +1731,24 @@ $('newBtn').onclick=()=>showTitle(true);
    game's renderer and copied into the title canvas, with the chrome lettering painted on top. Redrawn on resize. */
 let titleOn=false,titleKey='',titleScene=null,titleRaf=0;
 const titleEl=$('title'),titleCv=$('titleCv');
-function showTitle(fromGame){if(!$('ovl').hidden)closeModal();titleOn=true;titleEl.hidden=false;$('titleBack').hidden=!fromGame;titleEl.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);titleKey='';drawTitle();
+function showTitle(fromGame){if(!$('ovl').hidden)closeModal();titleOn=true;setMusic('title');titleEl.hidden=false;$('titleBack').hidden=!fromGame;titleEl.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);titleKey='';drawTitle();
  const b=titleEl.querySelector('.tmenu .primary');if(b)b.focus({preventScroll:true})}
-function hideTitle(){titleOn=false;titleEl.hidden=true;dropTitleScene()}
-titleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+function hideTitle(){titleOn=false;titleEl.hidden=true;dropTitleScene();if(S&&S.phase!=='over')refresh();else setMusic(null)}
+titleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx(b.dataset.tback!==undefined?'menuConfirm':'titleStart');
  if(b.dataset.tback!==undefined){hideTitle();return}
  if(b.dataset.train!==undefined){hideTitle();newTraining()}
  else if(b.dataset.solo!==undefined){hideTitle();newGame(1)}
  else if(b.dataset.duo!==undefined){hideTitle();newGame(2)}});
 new ResizeObserver(()=>{if(!titleOn)return;cancelAnimationFrame(titleRaf);titleRaf=requestAnimationFrame(drawTitle)}).observe(titleEl);
+/* interface sounds: title options tick as focus moves and launch when picked; other menus blip and chirp */
+titleEl.addEventListener('focusin',e=>{if(e.target.closest('.tmenu button'))sfx('titleSelect')});
+titleEl.addEventListener('pointerover',e=>{const b=e.target.closest('.tmenu button');if(b&&!b.contains(e.relatedTarget))sfx('titleSelect')});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches(':focus-visible')&&t.closest('#modal button,#victory button,#defeat button'))sfx('menuMove')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.closest('#modal')||b.id==='rulesBtn'||b.id==='newBtn'||b.id==='uClose')sfx('menuConfirm')});
+$('sfxBtn').onclick=toggleSfx;$('musBtn').onclick=toggleMusic;auButtons();
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return;
+ if(e.key==='m'||e.key==='M')toggleMusic()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(titleOn){titleKey='';drawTitle()}});
 function dropTitleScene(){if(!titleScene)return;titleScene.own.forEach(o=>o.dispose());if(titleScene.sky)titleScene.sky.dispose();titleScene=null}
 function buildTitleScene(wide,shipX){
@@ -1847,23 +1913,23 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
 
 /* ================= boot ================= */
 function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null}
-function startVoyage(mode,seed,pilots,pilot,results,lv){stopFanfare();S=fresh(mode,seed,pilots,pilot,results,lv);resetView();const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
+function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: pick an altitude, then a square`:'Pick an altitude, then a square to fly to')}
 function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
-function warmUp(){try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
+function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
  const gv=ghostG&&ghostG.visible;if(ghostG){ghostG.visible=true;ghostStand.g.visible=true}
  const sm=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),scanMat);scene.add(sm);const rt=makeReticle();scene.add(rt);const ca=buildCanister('perk'),cm=buildSalvMarker(SALV_COL.perk);ca.position.z=-5;scene.add(ca,cm);
  renderer.compile(scene,camera);scene.remove(sm,rt,ca,cm);if(ghostG){ghostG.visible=gv;ghostStand.g.visible=gv}
- FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}}
+ FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}AU.quiet=false}
 function start(data){const saved=data&&data.S;
  if(saved&&saved.cells&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;if(S.mode==='sortie')S.mode='voyage';S.level=S.level||1;S.start=S.start||{level:S.level,hull:4,score:0};S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;if(S.phase==='anim')S.phase='move';resetView();renderLog();mark();refresh();if(S.phase==='over'&&S.mode==='train')finishTraining()}
  else{newTraining();showTitle(false)}
  warmUp();requestAnimationFrame(frame)}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
-window.__astroRush={programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
+window.__astroRush={audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,y+.5,0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='warden'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,refresh,newGame,newTraining,syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
