@@ -1,0 +1,16 @@
+# Astro Rush checks
+
+Headless Chromium checks with [Playwright](https://playwright.dev/) (`npm i playwright` anywhere on your path). Each script prints a JSON result and the page's console errors (`errors []` means none).
+
+| Script | What it checks |
+|---|---|
+| `node accept.js` | The Phase 2 acceptance checks: a roll of 1 always has a legal move, All Range Mode switches at row 30 and aims six ways, shields slide and wrap, a Pylon removes a shield for good, 3 hits on open sections win, and Hold position works in the zone. |
+| `node bot.js solo` / `node bot.js duo` | A greedy bot plays a full 1-player voyage or a 2-pilot game. |
+| `node tut.js` | Drives the cadet run through all 20 steps to "Cadet run complete". |
+| `node validate.js [n]` | The no-trap validator over 500 generated levels, in Node only (no browser). |
+| `node shots.js [names]` | Re-takes the README screenshots into `assets/`. |
+| `node cover.js` | Renders `assets/cover.png` and `assets/banner.png` from `tools/cover.html`. |
+
+The game is opened with `?debug`, which adds the test helpers (`forceRolls`, `kill`, `slideShields`) to `window.__astroRush`.
+
+Where jsDelivr is blocked, set `ASTRO_VENDOR` to a folder holding the extracted npm packs `three-0.158.0/package` and `jsfxr-1.4.1/package` (`npm pack three@0.158.0 jsfxr@1.4.1`), and `ASTRO_NO_AUDIO=1` to skip the music files.

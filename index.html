@@ -529,7 +529,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <section class="card steps" id="steps">
   <div class="step" data-tip="step-move" data-s="move"><b>1</b>Move</div>
   <div class="step" data-tip="step-fire" data-s="fire"><b>2</b>Shoot</div>
-  <div class="step" data-tip="step-enemy" data-s="enemy"><b>3</b>Bastion</div>
+  <div class="step" data-tip="step-enemy" data-s="enemy"><b>3</b>OVERMIND</div>
  </section>
 
  <section class="card controls">
@@ -629,13 +629,13 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <ul>
   <li><b>Thrust die.</b> Each turn starts with a roll of one die: that much thrust to spend. Each hex step costs 1 and each altitude level costs 1, in any order and as many levels as you like. You may spend it all on altitude and hold your hex. Unspent thrust is lost.</li>
   <li><b>Move.</b> Pick an altitude on the altimeter, then click a lit hex. Outside the approach zone every step goes straight ahead or diagonally forward. Walls and ground pieces block your path at the altitudes they fill.</li>
-  <li><b>All Range Mode.</b> Inside the approach zone (row 30 on, marked by the cyan seam and the six-way marks), you can step in any of the six directions or hold position, and your ray fires along any of the six hex lines: pick a direction, then fire.</li>
+  <li><b>All Range Mode.</b> Inside the approach zone (row 30 on, marked by the cyan seam and the six-way marks), you can step in any of the six directions or hold position (Hold position, or Space), and your ray fires along any of the six hex lines: pick a direction, then fire.</li>
   <li><b>Fuel:</b> 1 per turn, +1 for each altitude level you climb. Zapping a fuel pod refills 4 (max 20).</li>
   <li><b>Shields</b> never recharge on their own. Zapping a repair cell from ALT 0 restores 1 (max 4); each sector has one.</li>
   <li><b>Force fields:</b> crossing a glowing beam costs 1 shield point. Each wall gate leaves only some altitudes open.</li>
   <li><b>Shoot</b> (one free shot per turn, before or after you move). Your ray gun fires 4 hexes straight ahead at your own altitude and hits the first thing there. Roll 3+ at range 1–2, 4+ at range 3–4. Walls and force fields block the ray.</li>
  </ul>
- <h3>The Bastion responds</h3>
+ <h3>OVERMIND responds</h3>
  <ul>
   <li><b>Darts</b> are robot fighters. They dive 2 hexes a turn, drifting toward your column and matching your altitude one step at a time. Within 3 hexes ahead, one column either side and at your altitude, they fire on 4+.</li>
   <li><b>Ray turrets</b> cover 2 hexes in every direction: 4+ at ALT 0, 5+ at ALT 1, 6+ at ALT 2, nothing at ALT 3.</li>
@@ -789,7 +789,7 @@ const SFX={
  turnEnd:{"wave_type":2,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.2,"p_env_decay":0.38,"p_base_freq":0.28,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0.4,"p_arp_speed":0.5,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
  titleSelect:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.09,"p_env_punch":0.2,"p_env_decay":0.16,"p_base_freq":0.52,"p_freq_limit":0,"p_freq_ramp":0.05,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.25,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.15,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
  titleStart:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3609,"p_env_punch":0,"p_env_decay":0.3248,"p_base_freq":0.3078,"p_freq_limit":0,"p_freq_ramp":0.2239,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0.6642,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
- wardenExplosion:[[0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.35,"p_env_punch":0.7,"p_env_decay":0.6,"p_base_freq":0.1,"p_freq_limit":0,"p_freq_ramp":-0.04,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.25,"p_pha_ramp":-0.1,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[0,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0,"p_env_decay":0.5,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":-0.25,"p_freq_dramp":0,"p_vib_strength":0.3,"p_vib_speed":0.5,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":-0.05,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[180,{"wave_type":3,"p_env_attack":0.05,"p_env_sustain":0.5,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.04,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.4,"p_lpf_ramp":-0.04,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[520,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.5,"p_env_decay":0.45,"p_base_freq":0.16,"p_freq_limit":0,"p_freq_ramp":-0.08,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}]]};
+ overmindExplosion:[[0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.35,"p_env_punch":0.7,"p_env_decay":0.6,"p_base_freq":0.1,"p_freq_limit":0,"p_freq_ramp":-0.04,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.25,"p_pha_ramp":-0.1,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[0,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0,"p_env_decay":0.5,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":-0.25,"p_freq_dramp":0,"p_vib_strength":0.3,"p_vib_speed":0.5,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":-0.05,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[180,{"wave_type":3,"p_env_attack":0.05,"p_env_sustain":0.5,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.04,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.4,"p_lpf_ramp":-0.04,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[520,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.5,"p_env_decay":0.45,"p_base_freq":0.16,"p_freq_limit":0,"p_freq_ramp":-0.08,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}]]};
 const MUSIC={
  title:  {src:'assets/audio/music/title.mp3',  volume:.55,loop:true},
  level:  {src:'assets/audio/music/level.mp3',  volume:.45,loop:true},
@@ -1368,7 +1368,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(u.pips)u.pips.children.forEach((p,i)=>{p.visible=i<e.hp;p.rotation.y=t*2});
   if(u.halo&&e.type==='gen')u.halo.scale.setScalar(1+.18*Math.sin(t*3+e.id));
   if(u.blocks)syncOvermind(e,u,t);}
- wardenLight.intensity=wl;if(S.mode!=='train'){const o=overmind();if(o&&o.alive){wardenLight.intensity=1.8+.6*Math.sin(t*2.2)}}
+ overmindLight.intensity=wl;if(S.mode!=='train'){const o=overmind();if(o&&o.alive){overmindLight.intensity=1.8+.6*Math.sin(t*2.2)}}
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  shipG.position.copy(wp(sp.x,sp.y,sp.z-.2));placeStand(shipStand,sp.x,sp.y,sp.z-.2);shipG.visible=!fl&&!wreck.gone;shipStand.g.visible=!wreck.gone&&!wreck.down;
  shipG.rotation.z=wreck.roll;shipG.rotation.x=wreck.pitch;
@@ -1445,7 +1445,7 @@ const FX=[];
    browser for a moment. So the scene keeps a fixed set of lights and effects only dim and move them. */
 const fxLights=lowPower?[]:[0,1,2].map(()=>{const l=new THREE.PointLight(0xff8a2a,0,3,1.5);l.userData.free=true;scene.add(l);return l});
 /* OVERMIND's eye light */
-const wardenLight=new THREE.PointLight(0xff2e4d,0,4,2);wardenLight.position.set(4.5,2.8,-(WALL_Y+1)+.2);if(!lowPower)scene.add(wardenLight);
+const overmindLight=new THREE.PointLight(0xff2e4d,0,4,2);overmindLight.position.set(4.5,2.8,-(WALL_Y+1)+.2);if(!lowPower)scene.add(overmindLight);
 function addMat(col){return new THREE.MeshBasicMaterial({color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})}
 function boom(x,y,z,col=0xff8a2a){const g=new THREE.Group();g.position.copy(wp(x,y,z));
  const m1=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),addMat(col));
@@ -1553,7 +1553,7 @@ function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='tu
  if(e.type==='missile')return[3,2,1,0].map(()=>'3+');
  if(e.type==='overmind')return[3,2,1,0].map(a=>(TUNE.crossfireNeed+(a>=3?1:0))+'+');
  return null}
-/* reactive: could this piece land a hit on you where you are, if the Bastion responded now? */
+/* reactive: could this piece land a hit on you where you are, if OVERMIND responded now? */
 function isThreat(e){const s=S.ship;
  if(e.type==='turret'||e.type==='flak')return threats(s.x,s.y,s.alt).some(q=>q.e===e);
  if(e.type==='fighter'){if(e.script||e.y-s.y>8)return false;let x=e.x,y=e.y,a=e.alt;
@@ -1701,7 +1701,7 @@ document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('tit
  if(k==='arrowup'||k==='w'){e.preventDefault();for(let a=S.plan+1;a<=3;a++)if(planOK(a)){setPlanTo(a);break}}else if(k==='arrowdown'||k==='s'){e.preventDefault();for(let a=S.plan-1;a>=0;a--)if(planOK(a)){setPlanTo(a);break}}
  else if(k==='q'||k==='e'){const i=DIR6.indexOf(S.aim);setAim(DIR6[(i+(k==='e'?1:5))%6])}
  else if(k>='0'&&k<='3'){setPlanTo(+k)}
- else if(k==='f'){doFire()}else if(k===' '||k==='h'||k==='enter'){if(S.phase==='fire'){e.preventDefault();doHold()}}
+ else if(k==='f'){doFire()}else if(k===' '||k==='h'||k==='enter'){if(S.phase==='fire'||holdOpt()){e.preventDefault();doHold()}}
  else if(k==='c'){pan.set(0,0,0)}});
 const planOK=a=>a>=0&&a<=3&&options().some(o=>o.a===a);
 function setPlanTo(a){if(busy||S.phase!=='move')return;if(a!==S.ship.alt&&!planOK(a))return;
@@ -1776,9 +1776,9 @@ function refresh(){if(!S)return;const s=S.ship;
  if(armOn){const live=!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire');
   aimEl.innerHTML=`<small>ALL RANGE MODE · AIM</small>`+AIMS.map(([d,ch])=>{const l=laser(d);return`<button data-aim="${d}" data-tip="aim" role="radio" aria-checked="${d===S.aim}" aria-label="Aim ${d}" class="${d===S.aim?'on':''} ${l.k==='ent'?'tg':''}" ${live?'':'disabled'}>${ch}</button>`}).join('')}
  const fi=S.phase==='fire'&&!busy,lz=fi||S.phase==='move'?laser():null;
- let fireOK=canFire(),holdOK=fi;const tst=S.tut?tutStep():null;
+ const hp=holdOpt();let fireOK=canFire(),holdOK=fi||!!hp;const tst=S.tut?tutStep():null;
  if(tst){fireOK=fireOK&&tst.kind==='fire'&&lz&&lz.e===tutTarget(tst);holdOK=holdOK&&tst.kind!=='fire'}
- $('fire').disabled=!fireOK;$('fire').textContent=S.shot?'Shot used':'Fire ray';$('hold').disabled=!holdOK;$('hold').textContent=fi&&!S.shot&&lz.k==='ent'?'Hold fire':'End turn';
+ $('fire').disabled=!fireOK;$('fire').textContent=S.shot?'Shot used':'Fire ray';$('hold').disabled=!holdOK;$('hold').textContent=hp?'Hold position':fi&&!S.shot&&lz.k==='ent'?'Hold fire':'End turn';
  $('lgGun').hidden=S.mode!=='train';
  updateReadout();tutTick();renderGuide();if(typeof updateCursor==='function'&&ptr)updateCursor()}
 function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const lz=!busy&&!S.shot&&(S.phase==='fire'||S.phase==='move')?laser():null;
@@ -1786,7 +1786,7 @@ function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const lz=!busy
  if(g){const c=moveFuel(g);roL.textContent=`Fuel to ${cn(g.x,g.y)}`;roV.textContent='−'+c;roV.className=c>=s.fuel?'red':''}
  else if(lz&&lz.k==='ent'){roL.textContent='Ray needs';roV.textContent=lz.need+'+';roV.className='grn'}
  else if(S.phase==='move'&&!busy){roL.textContent='Fuel this move';roV.textContent='−1+';roV.className=s.fuel<=1?'red':''}
- else{roL.textContent=S.phase==='fire'?'No target':S.phase==='roll'?'Rolling thrust':'Fortress turn';roV.textContent='—';roV.className=''}}
+ else{roL.textContent=S.phase==='fire'?'No target':S.phase==='roll'?'Rolling thrust':'OVERMIND\'s turn';roV.textContent='—';roV.className=''}}
 
 /* ---- the briefing panel: hover a control to read about it ---- */
 let tipKey=null;
@@ -1804,18 +1804,18 @@ function tipFor(k){const s=S.ship;
   return{t:`Altitude ${a} · ${L_.n}`,b:`<p>${L_.b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
  switch(k){
  case'score':return{t:'Score',b:`Points for every piece you destroy: Dart 100, fuel pod 100, repair cell 100, turret 150, ion tower 250, scanner dish 300, Pylon ${TUNE.genBonus}, rocket 50, OVERMIND 2,000. Shutting down OVERMIND adds 25 per fuel and 150 per shield point left.`};
- case'turn':return{t:'Turn counter',b:'Each turn: roll the thrust die, move and take your one shot (in either order), then the Bastion responds. There is no turn limit: fuel is your clock.'};
+ case'turn':return{t:'Turn counter',b:'Each turn: roll the thrust die, move and take your one shot (in either order), then OVERMIND responds. There is no turn limit: fuel is your clock.'};
  case'thrust':return{t:'Thrust die',b:`${S.mode==='train'?'On the cadet course you always have 6 thrust. ':''}Every turn starts with a roll of one die: that much thrust to spend. Each hex step costs 1 and each altitude level costs 1, in any order. You can spend it all on altitude and hold your hex. Unspent thrust is lost.${perkOn('coldburn')?' Cold burn adds 1.':''}`};
  case'om':{const o=overmind();if(!o)return null;return{t:'OVERMIND',b:`The supercomputer behind the Bastion, coordinating the offensive against Earth. ${plural(o.hp,'hit')} on open sections shut it down. ${plural(o.shields.length,'shield')} slide over its five sections on a die roll every turn; each Pylon you destroy takes one shield away for good.`}}
  case'aim':return{t:'Aim the ray',b:'All Range Mode: your ray fires along any of the six hex lines. Pick a direction (lines with a target glow), then fire. You can also click a target on one of the lines. Shortcuts: Q and E turn the ray.'};
  case'hull':return{t:'Shields',b:`${s.hull} of 4 left. A crash costs 2; turret fire, force fields, rams and rockets cost 1 each. Shields never recharge, but zapping a repair cell from ALT 0 restores 1. At zero the voyage ends.${S.mode==='train'?' On the cadet run your shields never drop below 1.':''}`};
  case'fuel':return{t:'Fuel',b:`${s.fuel} of 20 left. Every move costs 1, and each altitude level you climb costs 1 more. Shoot a fuel pod from ALT 0 for +4. At zero your Skiff drops out of the sky.`};
- case'step-move':return{t:'Step 1 · Move',b:'Spend your thrust: pick an altitude on the altimeter, then click a lit hex. Each hex step and each altitude level costs 1 thrust. Outside the approach zone you fly forward (straight or diagonally); inside it, All Range Mode lets you fly any way or hold position.'};
+ case'step-move':return{t:'Step 1 · Move',b:'Spend your thrust: pick an altitude on the altimeter, then click a lit hex. Each hex step and each altitude level costs 1 thrust. Outside the approach zone you fly forward (straight or diagonally); inside it, All Range Mode lets you fly any way or hold position (Hold position, or Space).'};
  case'step-fire':return{t:'Step 2 · Shoot',b:'One free shot every turn, before or after you move. Your ray fires up to 4 hexes straight ahead, at your own altitude; in All Range Mode it fires along any of the six hex lines. Fire if something is lined up, or end the turn.'};
- case'step-enemy':return{t:'Step 3 · Bastion',b:'The fortress moves and shoots: Darts close in, turrets and ion towers in range roll to hit, and OVERMIND fires its warned crossfire, slides its shields and launches a homing rocket. Each roll pops up on the board where it lands.'};
+ case'step-enemy':return{t:'Step 3 · OVERMIND',b:'OVERMIND\'s forces move and shoot: Darts close in, turrets and ion towers in range roll to hit, and OVERMIND fires its warned crossfire, slides its shields and launches a homing rocket. Each roll pops up on the board where it lands.'};
  case'cost':return S.phase!=='move'||!ghostOpt()?{t:'Ray gun odds',b:'Roll this or higher on one die to hit. Range 1–2 needs 3+, range 3–4 needs 4+.'}:{t:'Fuel cost',b:'What the move you\'re previewing will burn: 1 per move, plus 1 for each altitude level climbed. Hover a lit hex to see its cost.'};
  case'fire':{const lz=!busy&&!S.shot?laser():null;return{t:'Fire ray',b:S.shot?'You have taken this turn\'s shot.':lz&&lz.k==='ent'?`Lined up on ${lz.e.type==='overmind'?'OVERMIND':'the '+esc(SPEC[lz.e.type].name)} at ${cn(lz.x,lz.y)}, range ${lz.r}: needs ${lz.need}+. Shortcut: F.`:'One free shot per turn, before or after you move. Lights up when something is in line, at your altitude, within 4 hexes, with no wall or force field in the way. Shortcut: F.'}}
- case'hold':return{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let the Bastion respond. Shortcut: Space.'};
+ case'hold':return holdOpt()?{t:'Hold position',b:`All Range Mode: stay on this hex at ALT ${S.ship.alt} (fuel −1), then shoot or end the turn. Shortcut: Space.`}:{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let OVERMIND respond. Shortcut: Space.'};
  case'lg-ok':return{t:'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust.'};
  case'lg-zap':return{t:'Amber hex',b:'You can get there, but every path crosses a force field or rams a Dart. Each costs 1 shield point.'};
  case'lg-cf':return{t:'Crossfire',b:`OVERMIND warns of its next crossfire with red hexes along each line. Anything on those hexes when OVERMIND fires, at any altitude, is hit on ${TUNE.crossfireNeed}+ (${TUNE.crossfireNeed+1}+ at ALT 3).`};
@@ -1860,12 +1860,12 @@ function defaultGuide(){const s=S.ship;
    if(S.mode==='train')items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that hex at this altitude.');
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at ALT ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
   const lz=S.shot?null:laser(),shot=lz&&lz.k==='ent'?`<p>Your shot is ready: ${lz.e.type==='overmind'?'OVERMIND':'the '+esc(SPEC[lz.e.type].name.toLowerCase())} is lined up (${lz.need}+). Fire now or after you move.</p>`:'';
-  return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or hold your hex.':''}</li></ol>${shot}<p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
+  return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${shot}<p>Hover a control for details. Click any piece, or your Skiff, to scan it.</p>`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
   const b=lz.k==='ent'?`${lz.e.type==='overmind'?`OVERMIND's open section ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target under the reticle.`:rayNote(lz,s)+(arm(s.y)?' Turn the ray with the compass, or end the turn.':' End the turn.');
   return{k:arm(s.y)?'All Range Mode':'Shoot',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Voyage over',t:S.won?'OVERMIND shut down':S.mode==='train'?'Cadet run complete':S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
- return{k:'Bastion responds',t:'Fortress turn',b:'Each enemy shot rolls one die; the roll pops up where it lands.'}}
+ return{k:'OVERMIND responds',t:'OVERMIND\'s turn',b:'Each enemy shot rolls one die; the roll pops up where it lands.'}}
 function renderGuide(){if(!S)return;let g=null,k='Navicomputer',scan=false;
  if(tipKey)g=tipFor(tipKey);
  const se=selEnt(),ss=selSalv(),onSel=hover&&(se&&covers(se,hover.x,hover.y)||ss&&ss.x===hover.x&&ss.y===hover.y);
@@ -1881,7 +1881,7 @@ const TUT=[
  {kind:'info',t:'Welcome aboard, cadet',mark:'ship',b:'This course flies you through every situation a real voyage throws at you. Each time, a pulsing cyan ring marks the one hex the lesson wants you on. Click the hex itself. Practice rays can\'t destroy your Skiff, but they can still dent it.'},
  {kind:'scan',target:'ship',hl:'.status',t:'Check your instruments',b:'Click your Skiff (or the ringed hex under it) to scan it: its card pops up at the bottom-left. Up top, Shields read 4: every hit costs 1. Fuel reads 9: every move costs at least 1. Run out of either in a real voyage and it\'s over.'},
  {kind:'move',at:[4,2,2],t:'Your first move',b:'Every turn starts with a thrust die: each hex step and each altitude level costs 1 thrust. On this course you always get 6. The lit hexes show your range, but only the ringed hex counts. Hover it to see a ghost of your ship and the cost, then click it.'},
- {kind:'end',hl:'#hold',t:'The shot',b:'You get one free shot every turn, before or after you move. Nothing is lined up, so press End turn and let the Bastion respond.'},
+ {kind:'end',hl:'#hold',t:'The shot',b:'You get one free shot every turn, before or after you move. Nothing is lined up, so press End turn and let OVERMIND respond.'},
  {kind:'scan',target:'dart',enter:'dart',t:'Bogey ahead',b:'A Dart just dropped in at ALT 3. Click it to scan it. Darts hunt by matching your altitude, and fire when they\'re at your altitude and close ahead.'},
  {kind:'move',at:[5,3,3],t:'Climb and line up',b:'Your ray gun fires straight down your own column, only at your own altitude, up to 4 rows. Click ALT 3 on the altimeter to climb (climbing costs 1 extra fuel), then fly to the ringed hex in the Dart\'s column.'},
  {kind:'fire',target:'dart',hl:'#fire',t:'Fire!',b:'Locked on at range 2: you need 3 or more on one die. Press Fire ray, or click the Dart.',retry:'Missed! You get one shot per turn: press Fire ray again when your next turn starts. If this turn\'s shot is spent, click your own ringed hex to hold position (free on the cadet run).'},
@@ -1948,7 +1948,7 @@ function finishTraining(){S.phase='over';mark();
  openModal(`<h2>Cadet run complete</h2><p>You lined up a shot, burned fuel and won it back, threaded a force field gate, survived an ambush, patched your shields and outranged a turret. You've earned your wings. In Level 1 the same lessons carry over, but there are no red rings: scan the guns and read their range yourself.</p><ul><li><b>The thrust die</b> sets your range every turn, from 1 to 6. A low roll still lets you change altitude and hold your hex.</li><li><b>Darts hunt in packs</b>, and homing rockets near OVERMIND hunt the same way: change altitude to slip them.</li><li><b>Ion towers</b> are turrets for the high altitudes: they can't touch the deck.</li><li><b>Scanner dishes</b> sharpen nearby guns' aim until you zap them.</li><li><b>OVERMIND</b> hides behind sliding shields: hit its open sections, and destroy Pylons to take its shields away. In its approach zone, All Range Mode lets you fly and fire along all six hex lines.</li><li><b>Fuel pods and repair cells</b> are scattered through every sector.</li><li><b>Salvage canisters</b> sometimes float up from wrecks: fly through one at any altitude for a shield, fuel or a short-lived perk.</li></ul><div class="btns"><button class="primary" data-solo>Fly Level 1</button><button data-train>Fly it again</button></div>`)}
 
 /* ================= turn sequence ================= */
-function kill(e,award){e.alive=false;RP.delete(e.id);sfx(e.type==='overmind'?'wardenExplosion':'explosion');if(award&&e.type==='fuel')sfx('fuelPickup',260);if(award&&e.type==='repair')sfx('shieldPickup',260);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
+function kill(e,award){e.alive=false;RP.delete(e.id);sfx(e.type==='overmind'?'overmindExplosion':'explosion');if(award&&e.type==='fuel')sfx('fuelPickup',260);if(award&&e.type==='repair')sfx('shieldPickup',260);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
  if(e.type==='fuel'){const before=S.ship.fuel;S.ship.fuel=Math.min(20,S.ship.fuel+4);ST().gained+=S.ship.fuel-before;log(`Fuel pod destroyed: +${sp.pts}, fuel +${S.ship.fuel-before}`,'good')}
  else if(e.type==='repair'){const before=S.ship.hull;S.ship.hull=Math.min(4,S.ship.hull+1);log(`Repair cell zapped: +${sp.pts}, shields +${S.ship.hull-before}`,'good')}
  else if(e.type==='radar'){S.radar[e.zone]=true;log(`Scanner dish down: +${sp.pts}. Its turrets now need 1 more.`,'good')}
@@ -1977,13 +1977,13 @@ function collect(c){const s=S.ship;{const t=ST();t.salv++;if(c.kind==='perk')t.p
  else{const old=S.perk,P=PERKS[c.perk];S.perk={k:c.perk,left:SALVAGE.perkTurns};
   log(`Salvage collected: ${P.n}, ${plural(SALVAGE.perkTurns,'turn')}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`)}
  if(sel&&sel.salv===c.id)setSel(null);ovKey='';refresh()}
-/* end of the Bastion's turn: canisters dropped before this turn age by one move, and the perk by one turn */
+/* end of OVERMIND's turn: canisters dropped before this turn age by one move, and the perk by one turn */
 function salvageTick(){for(const c of[...S.salv]){if(c.born>=S.turn)continue;c.left--;if(c.left<=0){S.salv=S.salv.filter(q=>q!==c);log(`Salvage at ${cn(c.x,c.y)} expired`)}}
  if(S.perk){S.perk.left--;if(S.perk.left<=0){log(`${PERKS[S.perk.k].n} wears off`);sfx('perkExpire',450);S.perk=null}}}
 /* hit=true for enemy fire and rams; a Deflector perk absorbs one of those (not crashes or force fields) */
 function damage(n,why,hit,src){const s=S.ship;if(hit&&perkOn('deflector')){sfx('shieldBlock');S.perk=null;zap(s.x+.5,hy(s.x,s.y),s.alt+.45);ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);if(s.hull<b||S.mode==='train')sfx('hullHit');const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull);
   if(src&&b>s.hull){t.src=t.src||{};t.src[src.name]=(t.src[src.name]||0)+(b-s.hull);t.last={...src,alt:s.alt,x:s.x,y:s.y}}}log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
-/* ---- the turn: roll the thrust die, then move and take one free shot in either order, then the Bastion responds ---- */
+/* ---- the turn: roll the thrust die, then move and take one free shot in either order, then OVERMIND responds ---- */
 async function startTurn(){if(!S||S.phase==='over')return;const me=S;S.phase='roll';S.shot=false;S.plan=S.ship.alt;busy=true;refresh();
  const cb=perkOn('coldburn')?1:0;let v;
  if(S.mode==='train')v=6;
@@ -2030,7 +2030,9 @@ async function doFire(){if(!canFire())return;const lz=laser();
  refresh();if(checkEnd())return;
  if(after){await enemyPhase();return}
  S.phase='move';busy=false;mark();refresh()}
-async function doHold(){if(busy||S.phase!=='fire')return;if(S.tut&&tutStep()&&tutStep().kind==='fire'){toast('Cadet run: this lesson wants you to fire');return}busy=true;S.phase='anim';refresh();await enemyPhase()}
+/* in All Range Mode, End turn during the move step holds position (the hold costs the turn's fuel like any move) */
+const holdOpt=()=>S&&S.phase==='move'&&!busy&&arm(S.ship.y)?options().find(o=>o.cost===0)||null:null;
+async function doHold(){if(busy)return;if(S.phase==='move'){const o=holdOpt();if(o)await doMove(o);return}if(S.phase!=='fire')return;if(S.tut&&tutStep()&&tutStep().kind==='fire'){toast('Cadet run: this lesson wants you to fire');return}busy=true;S.phase='anim';refresh();await enemyPhase()}
 /* OVERMIND's shields slide one section (dir -1 left, +1 right), wrapping at the ends: a shield leaving one end folds
    away and unfolds at the other */
 async function slideShields(om,dir){const old=om.shields.slice();om.shields=old.map(i=>(i+dir+5)%5);
@@ -2449,8 +2451,10 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
 window.__astroRush={audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,canFire,TUNE,SECTIONS,
- slideShields,kill,arm,clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length},get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
+ arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
+/* state-changing test helpers only load with ?debug in the address */
+if(/[?&]debug\b/.test(location.search))Object.assign(window.__astroRush,{slideShields,kill,clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 }

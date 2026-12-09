@@ -1,13 +1,15 @@
-// Astro Rush playability simulator: today's square rules vs the hex + thrust overhaul (shield-wall Warden).
+// Astro Rush playability simulator: today's square rules vs the hex + thrust overhaul (OVERMIND's shield wall).
 // Usage: node sim.js [runs]   (node sim.js [runs] p2 runs only the Phase 2 variant)
 // 'Phase 1' variant (v0.16.0): hex board at parity. It loads the game's own level generator, hex helpers, Dart and
 // rocket steps from the repo's index.html (set ASTRO_INDEX to point elsewhere), and plays today's rules on hexes:
-// 1-3 forward hex steps with altitude ±1, hover/sidestep in the vault, the core-altitude Warden.
+// 1-3 forward hex steps with altitude ±1, hover/sidestep in the vault, and the old core-altitude boss (before OVERMIND).
+// It reproduces out-phase1.json only with ASTRO_INDEX pointing at the v0.16.0 index.html; against later versions its
+// layouts carry Pylons and OVERMIND's wall, so its numbers drift.
 'use strict';
 const W = 9, L = 36;
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const B = a => a.reduce((m, v) => m | 1 << v, 0);
-const SPEC = { fighter: { hp: 1, air: 1 }, missile: { hp: 1, air: 1 }, turret: { hp: 1, h: 1 }, fuel: { hp: 1, h: 1 }, radar: { hp: 1, h: 1 }, flak: { hp: 2, h: 2 }, repair: { hp: 1, h: 1 }, gen: { hp: 2, h: 1 }, warden: { hp: 3, h: 3 } };
+const SPEC = { fighter: { hp: 1, air: 1 }, missile: { hp: 1, air: 1 }, turret: { hp: 1, h: 1 }, fuel: { hp: 1, h: 1 }, radar: { hp: 1, h: 1 }, flak: { hp: 2, h: 2 }, repair: { hp: 1, h: 1 }, gen: { hp: 2, h: 1 }, overmind: { hp: 3, h: 3 } };
 
 // ---------- geometry ----------
 const SQ = {
@@ -68,10 +70,10 @@ function makeLayout(seed, level, hex, stats) {
   if (hex) {
     add({ type: 'turret', x: 0, y: 30, zone: 'C' }); add({ type: 'turret', x: 8, y: 30, zone: 'C' });
     add({ type: 'gen', x: 1, y: 31, zone: 'C' });
-    add({ type: 'warden', x: 0, y: 34 }); // the wall: rows 34-35, all columns
+    add({ type: 'overmind', x: 0, y: 34 }); // the wall: rows 34-35, all columns
   } else {
     add({ type: 'turret', x: 0, y: 30, zone: 'C' }); add({ type: 'turret', x: 8, y: 30, zone: 'C' });
-    add({ type: 'warden', x: 3, y: 32, core: 1 });
+    add({ type: 'overmind', x: 3, y: 32, core: 1 });
   }
   return { cells, ents, nextId: id };
 }
@@ -95,11 +97,11 @@ function newGame(seed, hex, opt, stats) {
 }
 const d6 = G => 1 + Math.floor(G.R() * 6);
 const D_ = G => G.hex ? HX : SQ;
-const covers = (G, e, x, y) => e.type === 'warden' ? (G.wall ? y >= 34 : (x >= e.x && x < e.x + 3 && y >= e.y && y < e.y + 3)) : (e.x === x && e.y === y);
+const covers = (G, e, x, y) => e.type === 'overmind' ? (G.wall ? y >= 34 : (x >= e.x && x < e.x + 3 && y >= e.y && y < e.y + 3)) : (e.x === x && e.y === y);
 const blocksAlt = (e, a) => SPEC[e.type].air ? e.alt === a : a < SPEC[e.type].h;
 const at = (G, x, y) => G.ents.filter(e => e.alive && covers(G, e, x, y));
 const isAir = e => !!SPEC[e.type].air;
-const warden = G => G.ents.find(e => e.type === 'warden');
+const overmindOf = G => G.ents.find(e => e.type === 'overmind');
 const inVault = (G, y) => y >= 29;
 const shieldCols = G => { const s = new Set(); const n = Math.max(0, 3 - G.gensDown); G.shields.slice(0, n).forEach(i => SECTIONS[i].forEach(c => s.add(c))); return s; };
 const maxRow = G => G.wall ? 32 : 31;
@@ -112,7 +114,7 @@ function gunNeed(G, e, a) {
 }
 const pHit = n => n ? (7 - n) / 6 : 0;
 
-// lines of Warden crossfire (hex) for current shield state and ship position
+// lines of OVERMIND crossfire (hex) for current shield state and ship position
 function crossfire(G, sx) {
   const sc = shieldCols(G), open = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(c => !sc.has(c));
   const ports = open.slice().sort((a, b) => Math.abs(a - sx) - Math.abs(b - sx)).slice(0, G.opt.wallLines || 3);
@@ -131,7 +133,7 @@ function expDamage(G, x, y, a) {
   let d = 0;
   for (const t of threats(G, x, y, a)) d += pHit(t.need);
   for (const f of G.ents) { if (!f.alive || f.type !== 'fighter') continue; const dy = f.y - y; if (dy > 0 && dy <= 5 && Math.abs(f.x - x) <= 2 && Math.abs(f.alt - a) <= 1) d += 0.25; }
-  const wd = warden(G);
+  const wd = overmindOf(G);
   if (wd && wd.alive) {
     if (G.wall && y >= 29) { const cf = crossfire(G, x); if (cf.has(x + ',' + y)) d += pHit(a === 3 ? 5 : 4) * 0.6; }
     if (!G.wall && y === 31 && x >= 2 && x <= 6) d += pHit(5);
@@ -150,7 +152,7 @@ function ray(G, x, y, a, dir) {
     if (G.wall && cy === 33 && shieldCols(G).has(cx)) return { shield: true };
     if (c.w > a) return null;
     const es = at(G, cx, cy).filter(e => blocksAlt(e, a));
-    if (es.length) { const e = es[0]; if (e.type === 'warden') { if (G.wall) { if (shieldCols(G).has(cx)) return { shield: true }; } else if (e.core !== a) return { armor: true }; }
+    if (es.length) { const e = es[0]; if (e.type === 'overmind') { if (G.wall) { if (shieldCols(G).has(cx)) return { shield: true }; } else if (e.core !== a) return { armor: true }; }
       return { e, r, need: r <= 2 ? 3 : 4 }; }
     if (c.f >> a & 1) return null;
   }
@@ -159,7 +161,7 @@ function ray(G, x, y, a, dir) {
 function targetValue(G, e) {
   const s = G.ship;
   switch (e.type) {
-    case 'warden': return 12; case 'gen': return 5;
+    case 'overmind': return 12; case 'gen': return 5;
     case 'fuel': return s.fuel <= 6 ? 6 : s.fuel <= 10 ? 3 : 1;
     case 'repair': return s.hull < 4 ? (s.hull <= 2 ? 6 : 3) : 0.5;
     case 'turret': case 'flak': return 2; case 'radar': return 1.5; case 'fighter': return 1.5; case 'missile': return 2;
@@ -255,8 +257,8 @@ function gateTerm(G, o) {
 }
 function vaultTerm(G, o) {
   if (!inVault(G, o.y)) return 0;
-  const wd = warden(G); if (!wd || !wd.alive) return 0;
-  // prefer spots from which an open Warden section / core is in line
+  const wd = overmindOf(G); if (!wd || !wd.alive) return 0;
+  // prefer spots from which an open OVERMIND section / core is in line
   if (G.wall) { const sc = shieldCols(G); let best = 9; for (let x = 0; x < W; x++) if (!sc.has(x)) best = Math.min(best, Math.abs(x - o.x)); return -best * 0.4 - Math.max(0, 30 - o.y) * 0.3; }
   return -(Math.abs(o.x - 4) * 0.3) - Math.abs(o.a - wd.core) * 0.3;
 }
@@ -314,7 +316,7 @@ function playTurn(G, st) {
   if (s.fuel <= 0) { G.cause = 'fuel'; s.hull = 0; return; }
   // fire
   const sh = bestShot(G, s.x, s.y, s.alt);
-  if (sh && sh.v > 0.05) { st.shots++; if (d6(G) >= sh.need) { st.hits++; const e = sh.e; e.hp--; if (e.hp <= 0) { killE(G, e); if (e.type === 'warden') { G.won = true; return; } } } }
+  if (sh && sh.v > 0.05) { st.shots++; if (d6(G) >= sh.need) { st.hits++; const e = sh.e; e.hp--; if (e.hp <= 0) { killE(G, e); if (e.type === 'overmind') { G.won = true; return; } } } }
   // enemy phase
   for (const f of G.ents.filter(e => e.alive && e.type === 'fighter' && e.y - s.y <= 8)) {
     for (let i = 0; i < 2 && f.alive; i++) {
@@ -328,7 +330,7 @@ function playTurn(G, st) {
     if (f.alt === s.alt && inFront) { if (d6(G) >= 4) dmg(G, 1, 'dart'); if (s.hull <= 0) return; }
   }
   for (const { e, need } of threats(G, s.x, s.y, s.alt)) { if (d6(G) >= need) dmg(G, 1, e.type); if (s.hull <= 0) return; }
-  const wd = warden(G);
+  const wd = overmindOf(G);
   if (wd && wd.alive && s.y >= 24) {
     for (const m of G.ents.filter(e => e.alive && e.type === 'missile')) {
       for (let i = 0; i < 3 && m.alive; i++) {
@@ -344,11 +346,11 @@ function playTurn(G, st) {
     const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
     if (G.wall) {
       const v = d6(G); const n = G.shields.length; if (v <= 2) G.shields = G.shields.map(i => (i + 4) % 5); else if (v >= 5) G.shields = G.shields.map(i => (i + 1) % 5);
-      if (s.y >= 29) { const cf = crossfire(G, s.x); if (cf.has(s.x + ',' + s.y)) { if (d6(G) >= (s.alt === 3 ? 5 : 4)) dmg(G, 1, 'warden'); if (s.hull <= 0) return; } }
+      if (s.y >= 29) { const cf = crossfire(G, s.x); if (cf.has(s.x + ',' + s.y)) { if (d6(G) >= (s.alt === 3 ? 5 : 4)) dmg(G, 1, 'overmind'); if (s.hull <= 0) return; } }
       if (s.y >= 27 && live < (G.opt.rockets || 2)) { const sc = shieldCols(G); const open = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(c => !sc.has(c)).sort((a, b) => Math.abs(a - s.x) - Math.abs(b - s.x)); G.ents.push({ type: 'missile', x: open[0], y: 33, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); }
     } else {
       const v = d6(G); wd.core = v <= 2 ? 0 : v <= 4 ? 1 : 2;
-      if (s.y === 31 && s.x >= 2 && s.x <= 6) { if (d6(G) >= 5) dmg(G, 1, 'warden'); }
+      if (s.y === 31 && s.x >= 2 && s.x <= 6) { if (d6(G) >= 5) dmg(G, 1, 'overmind'); }
       else if (s.y >= 27 && live < 2) G.ents.push({ type: 'missile', x: Math.max(3, Math.min(5, s.x)), y: 31, alt: wd.core, id: G.nextId++, hp: 1, alive: true });
     }
   }

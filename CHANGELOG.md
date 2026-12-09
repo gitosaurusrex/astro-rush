@@ -21,7 +21,9 @@ Phase 2 of the hex overhaul: the thrust die, All Range Mode and OVERMIND. The st
 - `TUNE` in `index.html` holds the playtest constants: crossfire lines (2), live rockets (1), starting fuel (16), Pylon hits and bounty, shields (3), OVERMIND hits (3) and the crossfire roll (4+).
 - A "Nods" section in Credits and a line in the rules: OVERMIND is a nod to StarCraft's Overmind, and All Range Mode to Star Fox 64.
 - `tools/hex-sim/`: a Phase 2 variant that plays the shipped rules with the game's own generator, crossfire picker and steps (`node tools/hex-sim/sim.js 2000 p2`), and its results in `out-phase2.json`.
-- The debug hook gains the thrust search, crossfire helpers, `TUNE`, `forceRolls`, `slideShields` and an `overmind` getter for tests.
+- **Hold position.** In All Range Mode the End turn button becomes Hold position during the move step (Space works too): stay on your hex at the cost of the turn's fuel, then shoot or end the turn. Before, the only way to hold was clicking the rim of your own hex.
+- `tools/tests/`: the acceptance checks, play-through bots for 1 and 2 pilots, the cadet-run driver, the 500-level validator and the screenshot and cover scripts (see its README).
+- The debug hook gains the thrust search, crossfire helpers, `TUNE` and an `overmind` getter. The helpers that change the game (`forceRolls`, `kill`, `slideShields`) only load with `?debug` in the address.
 
 ### Changed
 - **Fuel:** 1 per turn plus 1 for each altitude level you climb (the 3-hex burn surcharge is gone). Fuel pods refill 4, up to 20.
@@ -31,7 +33,7 @@ Phase 2 of the hex overhaul: the thrust die, All Range Mode and OVERMIND. The st
 - **The Warden is now OVERMIND everywhere:** the rules (rewritten for the new turn), the Navicomputer, the scanner card, the tactics notes, the ship's log, the victory and defeat lines, the death recap, the debrief and the two-pilot results.
 - **The DEFEAT emblem** is OVERMIND: its five blocks with crystals, hex-grid shields, streaked rear pillars and the red eye, drawn with the same stroke as the victory crest.
 - **The title screen, box cover and README banner** show OVERMIND behind the Bastion's gate, shields up, with the tagline BREACH THE BASTION · SHUT DOWN OVERMIND.
-- The step tabs read Move · Shoot · Bastion, and the legend shows Crossfire instead of Crash.
+- The step tabs read Move · Shoot · OVERMIND, and "The Bastion responds" is now "OVERMIND responds" (rules, Navicomputer, cadet run): the Bastion is the fortress, OVERMIND is who fights back. The legend shows Crossfire instead of Crash.
 
 ## [0.16.0] - 2026-12-09
 

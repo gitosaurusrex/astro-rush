@@ -31,7 +31,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 
 - **Four altitudes, one big decision.** Skim the deck to zap turrets and fuel pods, or climb out of reach and leave them shooting at your shadow.
 - **Outrun in real 3D.** Built with three.js: a glowing glass deck floating over a fading neon grid under a starry synthwave sky, chrome pieces in magenta and cyan light, holo tethers that show each piece's altitude, and a faint CRT scanline glow.
-- **Dice-driven combat.** Every shot, yours or the Bastion's, is one roll of a six-sided die. The roll pops up on the board right where the shot lands, then HIT or MISS drifts up as it fades. The ship's log keeps every roll and what it needed.
+- **Dice-driven combat.** Every shot, whether you fire it or OVERMIND's forces do, is one roll of a six-sided die. The roll pops up on the board right where the shot lands, then HIT or MISS drifts up as it fades. The ship's log keeps every roll and what it needed.
 - **Salvage from the wreckage.** Destroyed Darts, turrets, ion towers and scanner dishes sometimes leave a canister floating over their hex: cyan for a shield, orange for fuel, magenta for a short-lived perk such as Overcharge or a Deflector. Scan it to see what's inside, then decide whether it's worth the detour. Running low makes them likelier, and brings supplies instead of perks.
 - **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a hex and it plots the flight: thrust, fuel cost and hazards like force fields and Darts in the way. Who can shoot you there is yours to work out (the cadet run points it out while you learn).
 - **A scanner for every piece.** Click any turret, Dart, Pylon, fuel pod or OVERMIND itself and a sweeping scanner beam lights it up. A unit card docks at the bottom-left with a spinning 3D portrait, its bounty, an HP bar, altitude and range, and a hit table showing the roll it needs to hit you at each altitude. Note lines flag bonuses, effects and, in red, any piece that can hit you this turn. Click the portrait to center the camera on it.
@@ -87,10 +87,10 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 
 Every turn starts with the **thrust die**, then has three steps:
 
-1. **Move.** Spend the thrust: 1 per hex step, 1 per altitude level. Pick an altitude on the altimeter, then click a lit hex. Outside the approach zone every step goes straight ahead or diagonally forward; inside it (All Range Mode) you can go any way or hold your hex.
+1. **Move.** Spend the thrust: 1 per hex step, 1 per altitude level. Pick an altitude on the altimeter, then click a lit hex. Outside the approach zone every step goes straight ahead or diagonally forward; inside it (All Range Mode) you can go any way, or press **Hold position** (`Space`) to stay put.
    🟩 clear flight · 🟨 crosses a force field or rams a Dart. The cadet run also rings hexes a gun can reach; in a real voyage you scan the guns and judge that yourself.
 2. **Shoot.** One free shot, before or after you move. Your ray gun fires 4 hexes straight ahead at your own altitude (along any of the six lines in All Range Mode). Roll 3+ at close range, 4+ further out.
-3. **The Bastion responds.** Darts close in, turrets and ion towers in range roll to hit, and near the end OVERMIND slides its shields, fires the crossfire it warned of and launches a homing rocket.
+3. **OVERMIND responds.** Darts close in, turrets and ion towers in range roll to hit, and near the end OVERMIND slides its shields, fires the crossfire it warned of and launches a homing rocket.
 
 | Altitude | What it clears | Watch out for |
 |---|---|---|
@@ -113,7 +113,7 @@ The full flight manual is under **Rules** in the game.
 | Scan a piece | Click it (click again to fly to its hex; click its portrait to center on it) | `Esc` to stop scanning |
 | Fire | **Fire ray**, or click the lined-up target | `F` |
 | Aim (All Range Mode) | The six-arrow aim pad, or click a target in line | `Q` / `E` |
-| End turn | **End turn / Hold fire** | `Space` |
+| End turn | **End turn / Hold fire** (**Hold position** in All Range Mode) | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
 | Skip the victory build-up | Click | `Enter` or `Space` |
 | Sound and music | ⚙️ Settings button (also on the title screen) | `M` toggles music |
@@ -165,6 +165,7 @@ assets/audio/music/ the five music tracks (see CREDITS.md)
 CREDITS.md          music licenses and attributions
 tools/cover.html    three.js cover-art generator
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
+tools/tests/        headless checks: acceptance, play-through bots, cadet run, level validator, screenshots
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/sun/         on-hold concept drafts and work log for an in-game sun
 ```
