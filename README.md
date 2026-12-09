@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Astro Rush: a chrome title over a striped synthwave sun, the Skiff firing ray beams at the Bastion's force-field gate with OVERMIND's streaked black blocks and red eye behind it" width="100%">
+  <img src="assets/banner.png" alt="Astro Rush: a chrome title over a striped synthwave sun, the Skiff blasting a Dart over a neon hex deck, the Bastion's hex-column wall with red scanning bands and a force-field gate, and OVERMIND's streaked black blocks and red eye behind it" width="100%">
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.18.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.18.1 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -24,7 +24,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 **Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust. The twist is **altitude**. Every piece hovers at one of four altitudes, and the altitude you pick decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
 <p align="center">
-  <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion as a Dart explodes against the sunset, OVERMIND's shielded wall behind the gate" width="420">
+  <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion's hex-column wall as a Dart explodes against the sunset, a Pylon on the hex deck below and OVERMIND's shielded blocks behind the force-field gate" width="420">
 </p>
 
 ## ✨ Features
@@ -49,7 +49,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 - **Settings and credits.** The ⚙️ gear in the top bar (or Settings on the title screen) switches sound effects and music on or off and sets their volumes, and remembers your choice. Credits lists every track with its author and license.
 - **Endless levels.** From the debrief, fly on to Level 2 and beyond: each fortress is freshly laid out with more Darts and turrets, and your score carries over.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
-- **A box on the table to start.** A new visit opens on the game box itself, the cover art on its lid, floating and slowly turning over a scrolling neon grid. Press any key (or tap) and the title screen fades in with its music.
+- **A box on the table to start.** A new visit opens on the game box itself, the cover art on its lid, floating and slowly turning over a scrolling neon hex grid. Press any key (or tap) and the title screen fades in with its music.
 - **A title screen straight off the box.** Next comes the box art brought to life: the chrome logo, the striped sun and the Skiff blasting a Dart at the Bastion's gate, rendered live from the game's own pieces. Pick Tutorial, Start 1 Player Game or Start 2 Player Game right there, or open Settings and Credits; **New game** in the header brings it back.
 - **No install, no build step.** One HTML file. Works on laptops and phones.
 
@@ -69,7 +69,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 
 | A Pylon, one of OVERMIND's shield generators |
 |---|
-| ![A Pylon in Sector A under the lock-on reticle, the Skiff lined up on it from the deck, and its unit card: 2 hits, ALT 0, powers 1 of OVERMIND's 3 shields, 500 bounty](assets/screenshot-pylon.png) |
+| ![A Pylon under the lock-on reticle, the Skiff lined up on it from the deck, and its unit card: 2 hits, ALT 0, powers 1 of OVERMIND's 3 shields, 500 bounty](assets/screenshot-pylon.png) |
 
 | Level 0: the cadet run |
 |---|
@@ -81,7 +81,7 @@ You have one **Skiff**, four shield points, sixteen units of fuel and a ray gun 
 
 | The mission debrief | The death recap |
 |---|---|
-| ![The Level 1 cleared debrief: gunnery, survival, logistics and flight stat tiles, a 3,775 score and the jump to Level 2](assets/screenshot-debrief.png) | ![The Skiff down debrief: hits taken by source, the final blow (a homing rocket at D33) with its roll, and a track showing the Skiff got right up to OVERMIND](assets/screenshot-death-recap.png) |
+| ![The Level 1 cleared debrief: gunnery, survival, logistics and flight stat tiles, a 3,275 score and the jump to Level 2](assets/screenshot-debrief.png) | ![The out-of-fuel debrief: the death recap shows 16 fuel burned and none recovered, a Dart's hit, and a track showing the Skiff ran dry in Sector B, 10 rows short of the approach zone](assets/screenshot-death-recap.png) |
 
 ## 🚀 How to play
 
@@ -148,14 +148,9 @@ It's static files with no build step.
 
 ## 🎨 The cover art
 
-The box cover and banner are rendered with three.js using the game's own piece models: the Skiff, the Darts, OVERMIND and its shields, walls, turrets and force fields. The chrome lettering, striped sun and neon grid are drawn on top. The same cover is the lid of the box on the start splash, and the title screen recreates it live in the game.
+The box cover and banner are rendered by the game itself: they are the title screen's 3D scene, built from the same pieces you fly against (the Skiff, Darts, a Pylon, turrets, ion towers, the hex-column walls with their scanning bands, the force-field gate, OVERMIND and its shields) on the hex deck, with the chrome lettering and striped sun painted on top. So when a piece changes in the game, a re-render brings the art up to date. The same cover is the lid of the box on the start splash.
 
-To re-render them, serve the repo and open:
-
-- `tools/cover.html?w=1200&h=1600` for the box cover
-- `tools/cover.html?w=1600&h=640` for the banner
-
-The finished image appears on the page; right-click it to save.
+To re-render them into `assets/`, run `node tools/tests/cover.js` (see `tools/tests/README.md`). Or serve the repo and open `tools/cover.html?w=1200&h=1600` for the box cover or `tools/cover.html?w=1600&h=640` for the banner, then right-click the image to save it.
 
 ## 📁 What's inside
 
@@ -165,7 +160,7 @@ CHANGELOG.md        what changed in each version
 assets/             cover art, banner and screenshots
 assets/audio/music/ the five music tracks (see CREDITS.md)
 CREDITS.md          music licenses and attributions
-tools/cover.html    three.js cover-art generator
+tools/cover.html    renders the box art from the game in a browser
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
 tools/tests/        headless checks: acceptance, play-through bots, cadet run, level validator, screenshots
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
@@ -174,7 +169,7 @@ design/sun/         on-hold concept drafts and work log for an in-game sun
 
 ## 🙏 Credits
 
-Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Not affiliated with or endorsed by Sega.
+Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Deliberate nods: OVERMIND to the Overmind of Blizzard's *StarCraft*, the lone run to shut down a supercomputer behind an offensive against Earth to id Software's *Quake II*, and All Range Mode to Nintendo's *Star Fox 64*. Not affiliated with or endorsed by any of them.
 
 Music by The Cynic Project, Cleyton Kauffman, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain).
 

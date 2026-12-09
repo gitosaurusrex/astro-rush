@@ -4,6 +4,18 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-09
+
+### Changed
+- **New box art for the hex look.** The box cover, the README banner and the live title screen now show the Bastion as it looks in play: a neon hex deck instead of the old square grid, the outer wall as a row of hex columns with its red scanning bands (caught mid-scan, trails and all) and the force-field gate as the game's stacked hex rings, with a Pylon standing guard on the deck. The start splash's box floats over a scrolling hex grid too.
+- **The cover is rendered by the game itself.** `tools/tests/cover.js` (and `tools/cover.html`) now ask the game for its title scene with the box lettering (`__astroRush.boxArt`), so the art can no longer drift from the pieces. The cover generator's own copies of the piece models are gone.
+- **README screenshots re-taken** for the scanning walls, the red outer wall and the OVERMIND naming (the step tab and enemy turn no longer read "Bastion" and "Fortress turn").
+
+- **Credits name the Quake II nod.** The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is credited as a deliberate nod to id Software's Quake II in the Credits panel, the rules footer, CREDITS.md and the README, alongside the StarCraft and Star Fox 64 nods.
+
+### Fixed
+- The third step tab read "3OVERMIND": the number was squeezed against the word. The tabs keep their numbers at full width now.
+
 ## [0.18.0] - 2026-12-09
 
 ### Added
