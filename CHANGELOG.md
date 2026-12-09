@@ -14,6 +14,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **The Skiff explodes when its shields hit zero.** Three quick hull pops with sparks and hits of the camera, then a fireball, a white-hot core, two shockwave rings (one across the deck) and around thirty pieces of white, red and gunmetal hull plus embers that arc out, bounce on the deck, settle and fade. The Skiff and its altitude stand vanish at the blast.
 - **Out of fuel, the Skiff falls.** Its engine sputters, it noses over and drifts down onto the deck, landing with a puff and a dust ring, then sits dark and tilted.
 - The DEFEAT banner now fades in only after either animation has finished, instead of on a fixed timer.
+- **A start splash.** A new visit opens on the game box floating over a scrolling neon grid with PRESS ANY KEY (TAP TO START on phones). Browsers keep audio silent until a click or key press, so the press that dismisses the splash also starts the title music as the title screen appears. That press never reaches a title-screen button.
 
 ## [0.14.0] - 2026-12-09
 
