@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.17.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.18.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -115,6 +115,8 @@ The full flight manual is under **Rules** in the game.
 | Aim (All Range Mode) | The six-arrow aim pad, or click a target in line | `Q` / `E` |
 | End turn | **End turn / Hold fire** (**Hold position** in All Range Mode) | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
+| Free look (pauses the game) | Hold `Ctrl` and drag the board (or right-drag, or **Free look**). Then `Ctrl`+drag rotates and tilts down to deck level, drag pans, wheel zooms. On touch: one finger rotates, two fingers pan and pinch | `←` `→` rotate, `↑` `↓` tilt, `+` `−` zoom |
+| Leave free look and resume play | **Reset view** | `R`, `Esc` or `C` |
 | Skip the victory build-up | Click | `Enter` or `Space` |
 | Sound and music | ⚙️ Settings button (also on the title screen) | `M` toggles music |
 

@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-09
+
+### Added
+- **Free look.** Hold `Ctrl` and drag the board (or right-drag, or press **Free look** by the zoom buttons) to swing a perspective camera round the board: any heading, any tilt from straight down to deck level looking up the level, and never under the board. In free look, `Ctrl`+drag or the arrow keys rotate and tilt, a plain drag pans, and the wheel or `+` / `−` zoom. On touch, one finger rotates and two fingers pan and pinch-zoom.
+- **The game pauses in free look.** A FREE LOOK · GAME PAUSED badge shows at the top of the board, the turn controls dim, and moves, shots, altitude, aim and End turn are all ignored. An enemy turn already under way freezes where it is: its tweens, effects and the timers between steps hold still and pick up where they left off. Ambient animation (wall scan lines, flicker, idle motion) keeps running. **Reset view** (the badge's button, `R`, `Esc` or `C`) flies back to the isometric camera, and play resumes once it lands.
+
 ## [0.17.2] - 2026-12-09
 
 ### Changed

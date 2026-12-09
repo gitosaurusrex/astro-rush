@@ -240,6 +240,15 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 #stage{background:var(--bg)}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(5,0,18,.55) 100%)}
 .coach,.ucard,.zoom,.toast{z-index:2}
+/* free look: the paused badge, and the turn controls dimmed while it's on */
+.flTag{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 14px;border-radius:10px;background:rgba(20,8,44,.92);border:1px solid #4a2c86;border-top:3px solid var(--pink);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(255,79,216,.18);white-space:nowrap}
+.flTag[hidden]{display:none}
+.flTag b{font:400 14px "Zen Dots",sans-serif;letter-spacing:.1em;color:#e9fdff;text-shadow:0 0 8px #3ad8ff}
+.flTag small{font:600 12px "Chakra Petch",sans-serif;letter-spacing:.06em;color:#c9b4ff;text-transform:uppercase}
+.flTag button{padding:6px 10px;font-size:14px}
+.flTag kbd{font:600 11px "Chakra Petch",sans-serif;padding:1px 5px;margin-left:4px;border:1px solid currentColor;border-radius:4px;opacity:.8}
+body.fl #panel .controls,body.fl #panel .steps{opacity:.4;filter:grayscale(.7);pointer-events:none}
+#zF[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .glLost{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(11,4,24,.92);text-align:center}
 .glLost b{font:400 20px "Zen Dots",sans-serif}
 .glLost p{color:#e2d9f7;margin:8px 0 14px}
@@ -404,6 +413,8 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  .uname{font-size:15px}
  .zoom{top:8px;right:8px;bottom:auto;flex-direction:row}
  .zoom button{min-height:38px;padding:6px 10px}
+ .flTag{top:auto;bottom:8px;gap:8px;padding:6px 6px 6px 10px}
+ .flTag small,.flTag kbd{display:none}
  .coach p{font-size:14px;line-height:1.35}
  .coach h3{font-size:16px}
  .coach .bar{display:none}
@@ -512,7 +523,8 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <div class="toast" id="toast" data-off></div>
  <div class="arm" id="arm" hidden aria-live="polite"></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
- <div class="zoom"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button></div>
+ <div class="flTag" id="flTag" hidden role="status"><b>FREE LOOK</b><small>Game paused</small><button id="flReset" class="primary" data-tip="flreset">Reset view<kbd>R</kbd></button></div>
+ <div class="zoom"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button><button id="zF" aria-pressed="false" data-tip="freelook">Free look</button></div>
 </main>
 
 <aside id="panel">
@@ -669,7 +681,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.17.2';
+const VERSION='0.18.0';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:2,   // OVERMIND's crossfire lines each turn (the cap is 3)
@@ -758,7 +770,9 @@ const rayRange=()=>perkOn('overcharge')?SALVAGE.overchargeRange:4;
 const pipsHTML=(n,tot)=>Array.from({length:tot},(_,i)=>`<i class="${i<n?'':'e'}"></i>`).join('');
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const $=id=>document.getElementById(id);
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* PAUSE.on (free look) freezes the game: wait() only counts unpaused time, tweens and effects hold still */
+const PAUSE={on:false};
+const wait=ms=>new Promise(r=>{let left=ms,t0=performance.now();const tick=()=>{const n=performance.now();if(!PAUSE.on)left-=n-t0;t0=n;if(left<=0)r();else setTimeout(tick,Math.min(left,60))};setTimeout(tick,Math.min(ms,60))});
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 /* ================= audio =================
@@ -1456,7 +1470,7 @@ function updateOverlays(t){
    if(gg)for(let y=gg.y-3;y<=gg.y+3;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(!inBoard(x,y)||hexDist(gg.x,gg.y,x,y)>2)continue;tile(x,y,0xff4d5a,.18,.01)}}
   const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.4,.5,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'});
    if(S.tut&&S.phase==='move'&&!busy&&tutAllowedMove()){const d=new THREE.Mesh(G('cdisc',()=>new THREE.CircleGeometry(.4,48).rotateX(-Math.PI/2)),om(0x55d8ff,.22));d.position.set(cm[0],.028,-cm[1]);ovG.add(d)}}}
- for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='cf')p.m.material.opacity=.12+.16*(.5+.5*Math.sin(t*5));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;if(p.k==='reticle'){p.m.quaternion.copy(camera.quaternion);p.m.scale.setScalar(p.m.userData.base*(1+.07*Math.sin(t*6)));for(const r of p.m.userData.rings)r.rotation.z=t*.9}}}
+ for(const p of ovPulse){if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='cf')p.m.material.opacity=.12+.16*(.5+.5*Math.sin(t*5));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;if(p.k==='reticle'){p.m.quaternion.copy(viewCam().quaternion);p.m.scale.setScalar(p.m.userData.base*(1+.07*Math.sin(t*6)));for(const r of p.m.userData.rings)r.rotation.z=t*.9}}}
 function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;const al=S.tut?tutAllowedMove():null;if(al===false||(al&&(hover.x!==al.x||hover.y!==al.y)))return null;return optAt(hover.x,hover.y)}
 
 /* ---- fx ---- */
@@ -1631,28 +1645,79 @@ function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y
  const aspect=cw/ch;const halfH=Math.max(5.0,4.2/aspect)/zoomMul;camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
  shake*=.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
  camera.position.set(camT.x+CAMDIR.x*50+sx,CAMDIR.y*50,camT.z+CAMDIR.z*50+sz);camera.lookAt(camT.x+sx,0,camT.z+sz);
- sun.position.set(camT.x-9,15,camT.z+4);sun.target.position.set(camT.x,0,camT.z);rim.position.set(camT.x+5,7,camT.z-11);rim.target.position.set(camT.x,0,camT.z);gridMat.uniforms.uC.value.copy(camT)}
+ if(FL.on)updateFreeCam();const c=FL.on?FL.t:camT;
+ sun.position.set(c.x-9,15,c.z+4);sun.target.position.set(c.x,0,c.z);rim.position.set(c.x+5,7,c.z-11);rim.target.position.set(c.x,0,c.z);gridMat.uniforms.uC.value.copy(c)}
+
+/* ---- free look ----
+   Ctrl+drag (or right-drag) swings a perspective camera round the board: any heading, any tilt from straight down to
+   deck level looking up the level, never under the board. While it's on the game is paused (PAUSE): no moves, shots or
+   turn keys, and the enemy turn, tweens and effects hold still; ambient animation (flicker, scan lines) keeps running.
+   Reset view (button, R, Esc or C) flies back to the isometric camera and only then does play resume. */
+const fcam=new THREE.PerspectiveCamera(35,1,.1,400);
+const FL_TAN=Math.tan(17.5*Math.PI/180),FL_AZ0=Math.atan2(CAMDIR.x,CAMDIR.z),FL_EL0=Math.asin(CAMDIR.y),FL_ELMAX=88*Math.PI/180,FL_DECK=.6;
+const FL={on:false,az:FL_AZ0,el:FL_EL0,d:16,t:new THREE.Vector3(),back:null,ptrs:new Map()};
+const viewCam=()=>FL.on?fcam:camera;
+/* the perspective distance that frames the board like the isometric camera at the current zoom */
+const flIsoD=()=>Math.max(5.0,4.2/(cw/ch))/zoomMul/FL_TAN;
+const flBlocked=()=>!S||titleOn||!$('ovl').hidden||!$('pov').hidden||!$('victory').hidden||!$('defeat').hidden;
+function flUI(on){document.body.classList.toggle('fl',on);$('flTag').hidden=!on;$('zF').setAttribute('aria-pressed',on);$('zF').textContent=on?'Reset view':'Free look'}
+function enterFreeLook(){if(FL.on)return true;if(flBlocked())return false;
+ Object.assign(FL,{on:true,back:null,az:FL_AZ0,el:FL_EL0,d:flIsoD()});FL.t.set(camT.x,0,camT.z);
+ PAUSE.on=true;hover=null;tapSel=null;flUI(true);sfx('menuMove');renderGuide();refresh();return true}
+function exitFreeLook(){if(!FL.on||FL.back)return;let da=(FL.az-FL_AZ0)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
+ FL.back={t0:performance.now(),az:FL_AZ0+da,el:FL.el,d:FL.d,t:FL.t.clone()};sfx('menuConfirm')}
+/* drop free look at once (new game, title screen) */
+function flOff(){if(!FL.on)return;FL.on=false;FL.back=null;PAUSE.on=false;FL.ptrs.clear();flUI(false)}
+function updateFreeCam(){
+ if(FL.back){const b=FL.back,k=Math.min(1,(performance.now()-b.t0)/450),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+  FL.az=b.az+(FL_AZ0-b.az)*e;FL.el=b.el+(FL_EL0-b.el)*e;FL.d=b.d+(flIsoD()-b.d)*e;FL.t.lerpVectors(b.t,camT,e);FL.t.y=0;
+  if(k>=1){flOff();if(S)refresh();return}}
+ /* below the isometric tilt the look-at point rises towards deck height, so the lowest view skims the board */
+ const ty=FL_DECK*Math.max(0,1-FL.el/FL_EL0),ce=Math.cos(FL.el);
+ fcam.aspect=cw/ch;fcam.updateProjectionMatrix();
+ fcam.position.set(FL.t.x+FL.d*ce*Math.sin(FL.az),ty+FL.d*Math.sin(FL.el),FL.t.z+FL.d*ce*Math.cos(FL.az));fcam.lookAt(FL.t.x,ty,FL.t.z)}
+function flOrbit(dx,dy){FL.az-=dx*.008;FL.el=Math.max(0,Math.min(FL_ELMAX,FL.el+dy*.006))}
+function flZoom(f){FL.d=Math.max(2.5,Math.min(60,FL.d*f))}
+/* drag the look-at point over the board, in screen directions for the current heading */
+function flPan(dx,dy){const s=2*FL.d*FL_TAN/ch,sa=Math.sin(FL.az),ca=Math.cos(FL.az),k=1/Math.max(.35,Math.sin(FL.el));
+ FL.t.x+=-dx*s*ca-dy*s*k*sa;FL.t.z+=dx*s*sa-dy*s*k*ca;
+ FL.t.x=Math.max(-3,Math.min(W+3,FL.t.x));FL.t.z=Math.max(-(L+4),Math.min(3,FL.t.z))}
 
 /* ================= animation ================= */
 const RP=new Map();const tweens=[];
 function syncRP(){RP.clear();const s=S.ship;RP.set('ship',{x:s.x+.5,y:hy(s.x,s.y),z:s.alt+.45});for(const e of S.ents)if(isAir(e)&&e.alive)RP.set(e.id,{x:e.x+.5,y:hy(e.x,e.y),z:e.alt+.45})}
 function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj},to,t0:performance.now(),ms,res})})}
-function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
+let tweenLast=0;
+function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);updateScan(t);updateFx(dt)}if(S)updateThumb(t);renderer.render(scene,camera)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);updateScan(t);updateFx(PAUSE.on?0:dt)}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
-function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera)}
+function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,viewCam())}
 function cellAt(e){setRay(e);if(!ray.ray.intersectPlane(gplane,hitP))return null;const px=hitP.x,py=-hitP.z;if(px<-.15||px>W+.15||py<0||py>L+.5)return null;return hexAtPoint(px,py)}
 function pick(e){setRay(e);const objs=[...EM.values()].map(r=>r.g);for(const r of CM.values())objs.push(r.g);if(shipG)objs.push(shipG);const hits=ray.intersectObjects(objs,true);for(const h of hits){let o=h.object;while(o&&o!==shipG&&o.userData.ent===undefined&&o.userData.salv===undefined)o=o.parent;if(!o)continue;if(o===shipG)return{ship:true};if(o.userData.salv!==undefined){if(S.salv.some(c=>c.id===o.userData.salv))return{salv:o.userData.salv};continue}const en=S.ents.find(q=>q.id===o.userData.ent);if(en&&en.alive)return{id:en.id}}return null}
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{FL.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,orbit:e.ctrlKey||e.button===2};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointermove',e=>{
- if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>8){drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
+ /* free look on touch: two fingers pan and pinch-zoom */
+ if(FL.on&&!FL.back&&FL.ptrs.size>=2&&FL.ptrs.has(e.pointerId)){const ps=[...FL.ptrs.values()].slice(0,2),p=FL.ptrs.get(e.pointerId);
+  const mid=()=>[(ps[0].x+ps[1].x)/2,(ps[0].y+ps[1].y)/2],gap=()=>Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)||1;
+  const m0=mid(),g0=gap(),ox=p.x,oy=p.y;p.x=e.clientX;p.y=e.clientY;const m1=mid(),g1=gap();if(!ps.includes(p)){p.x=ox;p.y=oy}
+  else{flPan(m1[0]-m0[0],m1[1]-m0[1]);flZoom(g0/g1)}if(drag)drag.moved=true;return}
+ if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>8){
+   /* Ctrl+drag (or right-drag) swings into free look; in free look, Ctrl/right-drag or one finger orbits and a plain mouse drag pans */
+   if(drag.orbit&&!FL.on&&!enterFreeLook()){drag.x=e.clientX;drag.y=e.clientY;return}
+   if(FL.on){drag.moved=true;if(!FL.back){if(drag.orbit||e.pointerType!=='mouse')flOrbit(dx,dy);else flPan(dx,dy)}drag.x=e.clientX;drag.y=e.clientY;updateCursor();return}
+   drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
    const mvx=-dx*wpp*.7071-dy*wpp/sinE*.7071,mvz=dx*wpp*.7071-dy*wpp/sinE*.7071;pan.x+=mvx;pan.z+=mvz;camT.x+=mvx;camT.z+=mvz;drag.x=e.clientX;drag.y=e.clientY;return}}
- if(e.pointerType==='mouse'){hover=cellAt(e);renderGuide()}});
+ if(e.pointerType==='mouse'&&!FL.on){hover=cellAt(e);renderGuide()}});
+cv.addEventListener('pointermove',e=>{const p=FL.ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>FL.ptrs.delete(e.pointerId));
+cv.addEventListener('pointercancel',e=>{if(drag&&drag.id===e.pointerId){drag=null;updateCursor()}});
 let lastBoardTap=0;
 /* cursors: D2 delta-wing pointer everywhere, P2 skewed move cross while dragging the board,
    S4 animated tile scan over the board while a piece is being scanned */
@@ -1667,7 +1732,7 @@ const CUR_PAN=(()=>{const A=33.5*Math.PI/180;let dark='',lite='';
 document.documentElement.style.cursor=CUR_DEF;
 const scur=$('scur');let ptr=null;
 /* What would a click here do? Mirrors the pointerup handler: 'scan', 'unscan', 'fly', 'fire' or 'none'. */
-function clickAction(ev){if(!S)return'none';const cell=cellAt(ev),pk=pick(ev);
+function clickAction(ev){if(!S||FL.on)return'none';const cell=cellAt(ev),pk=pick(ev);
  if(pk){const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y&&optAt(al.x,al.y))return'fly'}
   if(en&&aimAt(en))return'fire';
@@ -1682,11 +1747,11 @@ function clickAction(ev){if(!S)return'none';const cell=cellAt(ev),pk=pick(ev);
 function updateCursor(){const panning=!!(drag&&drag.moved);
  const act=!panning&&ptr&&ptr.mouse?clickAction({clientX:ptr.cx,clientY:ptr.cy}):'none';
  const scanning=act==='scan'||act==='unscan';
- cv.style.cursor=panning?CUR_PAN:scanning?'none':'';
+ cv.style.cursor=FL.on?(drag&&drag.moved?'grabbing':'grab'):panning?CUR_PAN:scanning?'none':'';
  scur.classList.toggle('on',scanning);if(scanning)scur.style.transform=`translate(${ptr.x-16}px,${ptr.y-16}px)`}
 cv.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY,mouse:e.pointerType==='mouse'};updateCursor()});
 cv.addEventListener('pointerleave',()=>{ptr=null;updateCursor()});
-cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;drag=null;updateCursor();if(!d||d.moved)return;const cell=cellAt(e);const pk=pick(e);
+cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;drag=null;updateCursor();if(!d||d.moved||d.orbit||FL.on)return;const cell=cellAt(e);const pk=pick(e);
  if(pk){// clicking a piece scans it; in the fire step, clicking the lined-up target confirms the shot
   const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y){const o=optAt(al.x,al.y);if(o){tryFly(o);return}}}
@@ -1707,15 +1772,22 @@ function aimAt(en){if(!S||busy||S.shot||!(S.phase==='fire'||S.phase==='move'))re
 /* clicking a hex scans whatever stands on it (your Skiff first), so the ring under a piece works too */
 function pieceAt(c){if(S.ship.x===c.x&&S.ship.y===c.y)return{ship:true};const e=at(c.x,c.y)[0];if(e)return{id:e.id};const sv=S.salv.find(q=>q.x===c.x&&q.y===c.y);return sv?{salv:sv.id}:null}
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;renderGuide()}});
-cv.addEventListener('wheel',e=>{e.preventDefault();zoomMul=Math.max(.55,Math.min(2.6,zoomMul*Math.exp(-e.deltaY*.0012)))},{passive:false});
-$('zIn').onclick=()=>zoomMul=Math.min(2.6,zoomMul*1.2);
-$('zOut').onclick=()=>zoomMul=Math.max(.55,zoomMul/1.2);
-$('zC').onclick=()=>{pan.set(0,0,0)};
+cv.addEventListener('wheel',e=>{e.preventDefault();if(FL.on){if(!FL.back)flZoom(Math.exp(e.deltaY*.0012));return}zoomMul=Math.max(.55,Math.min(2.6,zoomMul*Math.exp(-e.deltaY*.0012)))},{passive:false});
+$('zIn').onclick=()=>{if(FL.on)flZoom(1/1.2);else zoomMul=Math.min(2.6,zoomMul*1.2)};
+$('zOut').onclick=()=>{if(FL.on)flZoom(1.2);else zoomMul=Math.max(.55,zoomMul/1.2)};
+$('zC').onclick=()=>{if(FL.on)exitFreeLook();else pan.set(0,0,0)};
+$('zF').onclick=()=>{if(FL.on)exitFreeLook();else if(!enterFreeLook())toast('Free look is available on the board')};
+$('flReset').onclick=()=>exitFreeLook();
 $('fire').onclick=()=>doFire();$('hold').onclick=()=>doHold();
 $('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)setPlanTo(+b.dataset.l)});
 $('aim').addEventListener('click',e=>{const b=e.target.closest('[data-aim]');if(b)setAim(b.dataset.aim)});
-function setAim(d){if(!S||busy||S.shot||!arm(S.ship.y)||!DIR6.includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;refresh()}
+function setAim(d){if(!S||PAUSE.on||busy||S.shot||!arm(S.ship.y)||!DIR6.includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;refresh()}
 document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('titleBack').hidden)hideTitle();return}if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
+ if(FL.on){if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
+  if(k==='r'||k==='c'||k==='escape'){e.preventDefault();exitFreeLook()}
+  else if(!FL.back&&k.startsWith('arrow')){e.preventDefault();flOrbit(k==='arrowleft'?-20:k==='arrowright'?20:0,k==='arrowup'?-15:k==='arrowdown'?15:0)}
+  else if(!FL.back&&(k==='+'||k==='='||k==='-'))flZoom(k==='-'?1.2:1/1.2);
+  return}
  if(e.key==='Escape'&&sel){setSel(null);return}
  if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
  if(k==='arrowup'||k==='w'){e.preventDefault();for(let a=S.plan+1;a<=3;a++)if(planOK(a)){setPlanTo(a);break}}else if(k==='arrowdown'||k==='s'){e.preventDefault();for(let a=S.plan-1;a>=0;a--)if(planOK(a)){setPlanTo(a);break}}
@@ -1724,10 +1796,10 @@ document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('tit
  else if(k==='f'){doFire()}else if(k===' '||k==='h'||k==='enter'){if(S.phase==='fire'||holdOpt()){e.preventDefault();doHold()}}
  else if(k==='c'){pan.set(0,0,0)}});
 const planOK=a=>a>=0&&a<=3&&options().some(o=>o.a===a);
-function setPlanTo(a){if(busy||S.phase!=='move')return;if(a!==S.ship.alt&&!planOK(a))return;
+function setPlanTo(a){if(PAUSE.on||busy||S.phase!=='move')return;if(a!==S.ship.alt&&!planOK(a))return;
  const al=S.tut?tutAllowedMove():null;if(al===false){toast('Cadet run: follow the coach card first');return}if(al&&a!==al.a){toast(`Cadet run: this lesson needs ALT ${al.a}`);return}
  if(S.plan!==a)sfx('menuMove');S.plan=a;refresh()}
-function tryFly(o){const al=S.tut?tutAllowedMove():null;
+function tryFly(o){if(PAUSE.on)return false;const al=S.tut?tutAllowedMove():null;
  if(al===false){toast('Cadet run: follow the coach card first');return false}
  if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the ringed hex');return false}
  if(al&&S.plan!==al.a){toast(`Cadet run: set ALT ${al.a} on the altimeter first`);return false}
@@ -1746,7 +1818,7 @@ let pendingRoll='';
 /* debug and test hook: queued values come up on the next die rolls, in order (thrust, shots, enemy fire, shields) */
 const FORCE=[];
 function face(el,n){el.innerHTML=Array.from({length:9},(_,i)=>`<i${PIPS[n].includes(i)?' class="on"':''}></i>`).join('')}
-function stagePoint(at){const v=wp(...at).project(camera);return{x:Math.max(80,Math.min(cw-80,(v.x+1)/2*cw)),y:Math.max(96,Math.min(ch-8,(1-v.y)/2*ch-18))}}
+function stagePoint(at){const v=wp(...at).project(viewCam());return{x:Math.max(80,Math.min(cw-80,(v.x+1)/2*cw)),y:Math.max(96,Math.min(ch-8,(1-v.y)/2*ch-18))}}
 async function roll(label,need,mine,opt={}){
  const kind=!need?'info':mine?'':'foe',b=document.createElement('div');b.className='rollb '+kind;
  b.innerHTML=`<div class="die spin"></div><span class="rl"></span><span class="rn"></span><span class="word"></span>`;
@@ -1850,8 +1922,10 @@ function tipFor(k){const s=S.ship;
  case'u-alt':return{t:'Altitude',b:'The altitudes this piece occupies. You fly over a ground piece at any altitude above its top.'};
  case'u-range':return{t:'Range',b:sel&&sel.ship?`Your ray covers ${rayRange()} rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
  case'u-hit':return{t:'Hits you on',b:'The roll this piece needs to hit you at each altitude. SAFE means it can\'t reach that altitude. Where you are now is for you to judge.'};
- case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around.'};
+ case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around. Hold Ctrl and drag to rotate it in free look.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
+  case'freelook':return FL.on?{t:'Reset view',b:'Fly back to the isometric camera and resume play. Shortcut: R.'}:{t:'Free look',b:'Pause the game and swing the camera round the board, right down to deck level. Hold Ctrl and drag the board to jump straight in. Reset view resumes play.'};
+  case'flreset':return{t:'Reset view',b:'The game is paused while you look around. Ctrl+drag or the arrow keys rotate and tilt, drag pans, the wheel zooms. Reset view (R or Esc) flies back to the isometric camera and resumes play.'};
  case'rules':return{t:'Rules',b:'The full rules sheet: altitudes, turn order, every enemy piece and scoring.'};
  case'new':return{t:'New game',b:'Back to the title screen, to start the tutorial, a 1 player game or a 2 player game on a freshly laid-out fortress.'};
  }return null}
@@ -2017,7 +2091,7 @@ async function startTurn(){if(!S||S.phase==='over')return;const me=S;S.phase='ro
 function armBanner(on){const b=$('arm');b.textContent=on?'ALL RANGE MODE':'ALL RANGE MODE OFF';b.classList.toggle('off',!on);b.hidden=false;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
  clearTimeout(armBanner.t);armBanner.t=setTimeout(()=>{b.hidden=true},2600);sfx(on?'bonus':'menuMove');
  log(on?'All Range Mode: fly and fire along all six hex lines.':'All Range Mode off: forward flight only.','sys')}
-async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='anim';hover=null;tapSel=null;refresh();
+async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.phase='anim';hover=null;tapSel=null;refresh();
  const s=S.ship,c=moveFuel(o),sp=RP.get('ship'),was=arm(s.y);ST().burned+=Math.min(s.fuel,c);s.fuel=Math.max(0,s.fuel-c);ST().thrust=(ST().thrust||0)+o.cost;
  const what=o.cost===0?'Hold position':o.path.every(([x,y])=>x===s.x&&y===s.y)?'Change altitude':'Fly';
  log(`${what} to ${cn(o.x,o.y)} at ALT ${o.a}: ${o.cost} of ${plural(S.thrust,'thrust')} (${c?`fuel −${c}`:'free on the cadet run'})`);
@@ -2035,7 +2109,7 @@ async function doMove(o){if(busy||S.phase!=='move')return;busy=true;S.phase='ani
  autoAim();S.phase='fire';busy=false;mark();refresh()}
 /* where a shot at a lined-up target lands, in board space */
 const shotAt=lz=>lz.e&&lz.e.type==='overmind'?[lz.x+.5,WALL_Y-.05]:[lz.x+.5,hy(lz.x,lz.y)];
-async function doFire(){if(!canFire())return;const lz=laser();
+async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
  if(S.tut&&tutStep()){const st=tutStep();if(st.kind!=='fire'||lz.e!==tutTarget(st)){toast('Cadet run: not yet, follow the coach card');return}}
  const after=S.phase==='fire';busy=true;S.phase='anim';refresh();
  const s=S.ship,e=lz.e,[tx,ty]=shotAt(lz),sy=hy(s.x,s.y),dx=tx-(s.x+.5),dy=ty-sy,dl=Math.hypot(dx,dy)||1;
@@ -2052,7 +2126,7 @@ async function doFire(){if(!canFire())return;const lz=laser();
  S.phase='move';busy=false;mark();refresh()}
 /* in All Range Mode, End turn during the move step holds position (the hold costs the turn's fuel like any move) */
 const holdOpt=()=>S&&S.phase==='move'&&!busy&&arm(S.ship.y)?options().find(o=>o.cost===0)||null:null;
-async function doHold(){if(busy)return;if(S.phase==='move'){const o=holdOpt();if(o)await doMove(o);return}if(S.phase!=='fire')return;if(S.tut&&tutStep()&&tutStep().kind==='fire'){toast('Cadet run: this lesson wants you to fire');return}busy=true;S.phase='anim';refresh();await enemyPhase()}
+async function doHold(){if(PAUSE.on||busy)return;if(S.phase==='move'){const o=holdOpt();if(o)await doMove(o);return}if(S.phase!=='fire')return;if(S.tut&&tutStep()&&tutStep().kind==='fire'){toast('Cadet run: this lesson wants you to fire');return}busy=true;S.phase='anim';refresh();await enemyPhase()}
 /* OVERMIND's shields slide one section (dir -1 left, +1 right), wrapping at the ends: a shield leaving one end folds
    away and unfolds at the other */
 async function slideShields(om,dir){const old=om.shields.slice();om.shields=old.map(i=>(i+dir+5)%5);
@@ -2152,9 +2226,9 @@ function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.s
  log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');
  if(!won&&S.start)S.start.prevBest=S.start.best||0,S.start.best=Math.max(S.start.best||0,s.y);
  mark();refresh();
- if(won){setTimeout(()=>showVictory(()=>showEnd(won,reason,bonus)),1100);return}
- if(S.mode==='train'){setTimeout(()=>showEnd(won,reason,bonus),800);return}
- const me=S;(s.hull<=0?skiffExplode():skiffFall()).then(()=>{if(S===me&&S.phase==='over')setTimeout(()=>showDefeat(()=>showEnd(won,reason,bonus)),250)})}
+ if(won){wait(1100).then(()=>showVictory(()=>showEnd(won,reason,bonus)));return}
+ if(S.mode==='train'){wait(800).then(()=>showEnd(won,reason,bonus));return}
+ const me=S;(s.hull<=0?skiffExplode():skiffFall()).then(()=>{if(S===me&&S.phase==='over')wait(250).then(()=>showDefeat(()=>showEnd(won,reason,bonus)))})}
 
 /* ================= defeat banner =================
  The counterpart to the victory banner: the board greys out, OVERMIND rises behind DEFEAT, its blocks light up,
@@ -2221,7 +2295,7 @@ $('newBtn').onclick=()=>showTitle(true);
    game's renderer and copied into the title canvas, with the chrome lettering painted on top. Redrawn on resize. */
 let titleOn=false,titleKey='',titleScene=null,titleRaf=0;
 const titleEl=$('title'),titleCv=$('titleCv');
-function showTitle(fromGame){if(!$('ovl').hidden)closeModal();titleOn=true;setMusic('title');titleEl.hidden=false;$('titleBack').hidden=!fromGame;titleEl.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);titleKey='';drawTitle();
+function showTitle(fromGame){flOff();if(!$('ovl').hidden)closeModal();titleOn=true;setMusic('title');titleEl.hidden=false;$('titleBack').hidden=!fromGame;titleEl.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);titleKey='';drawTitle();
  const b=titleEl.querySelector('.tmenu .primary');if(b)b.focus({preventScroll:true})}
 function hideTitle(){titleOn=false;titleEl.hidden=true;dropTitleScene();if(S&&S.phase!=='over')refresh();else setMusic(null)}
 /* start splash: the press that dismisses it is the gesture browsers want before playing sound, so the title music
@@ -2442,7 +2516,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
-function resetView(){document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}
+function resetView(){flOff();document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: roll for thrust, then pick an altitude and a hex`:'Roll for thrust, then pick an altitude and a hex to fly to');startTurn()}
@@ -2470,7 +2544,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
   const back={N:'S',S:'N',NE:'SW',SW:'NE',NW:'SE',SE:'NW'}[d],e=l[2],r=hexLine(e[0],e[1],back,3);ok(r[2][0]===x&&r[2][1]===15,`line ${d} reverses`)}
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
-window.__astroRush={audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,canFire,TUNE,SECTIONS,
+window.__astroRush={audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:()=>({on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,canFire,TUNE,SECTIONS,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
