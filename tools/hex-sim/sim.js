@@ -1,5 +1,5 @@
 // Astro Rush playability simulator: today's square rules vs the hex + thrust overhaul (shield-wall Warden).
-// Usage: node sim.js [runs]
+// Usage: node sim.js [runs]   (node sim.js [runs] p2 runs only the Phase 2 variant)
 // 'Phase 1' variant (v0.16.0): hex board at parity. It loads the game's own level generator, hex helpers, Dart and
 // rocket steps from the repo's index.html (set ASTRO_INDEX to point elsewhere), and plays today's rules on hexes:
 // 1-3 forward hex steps with altitude ±1, hover/sidestep in the vault, the core-altitude Warden.
@@ -84,7 +84,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats};')({}, {}, {}, () => ({ matches: false }), () => {});
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS};')({}, {}, {}, () => ({ matches: false }), () => {});
   return GAME;
 }
 function newGame(seed, hex, opt, stats) {
@@ -373,13 +373,155 @@ function report(name, st) {
   const out = { name, win: pct(st.wins), reachVault: pct(st.reachVault), medianTurnsToWin: med, avgHullOnWin: st.wins ? (st.hullAtEnd / st.wins).toFixed(2) : '-', avgFuelOnWin: st.wins ? (st.fuelAtEnd / st.wins).toFixed(1) : '-', losses: Object.fromEntries(Object.entries(st.causes).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, pct(v)])), dmgPerGame: Object.fromEntries(Object.entries(st.dmgBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, (v / st.runs).toFixed(2)])), hitRate: (100 * st.hits / Math.max(1, st.shots)).toFixed(0) + '%', grimTurnShare: (100 * st.grimTurns / st.turns).toFixed(1) + '%', onesThatHurt: st.ones ? (100 * st.badOnes / st.ones).toFixed(0) + '% of ' + st.ones : '-', gensPerGame: (st.gens / st.runs).toFixed(2), rerollsPerLayout: (st.rerolls / st.runs).toFixed(2) };
   return out;
 }
-module.exports = { run, report };
+
+// ---------- Phase 2 (v0.17.0): the shipped rules, loaded from index.html ----------
+// d6 thrust die (1 thrust per hex step or altitude level), one free shot per turn (before or after the move), fuel
+// 1 per turn + 1 per level climbed, All Range Mode from row 29 (six-way moves and rays, holding position), the
+// OVERMIND shield wall (3 sliding shields, 3 hits on open sections), Pylons (each removes the shield nearest the
+// Skiff), TUNE.crossfireLines warned crossfire lines and TUNE.liveRockets homing rocket. Salvage perks are left out.
+function p2New(seed, st) {
+  const g = game(), b = g.genStats().rerolls, b0 = b.space + b.A + b.B;
+  const lay = g.makeLayout(seed, 1), r = g.genStats().rerolls; st.rerolls += r.space + r.A + r.B - b0;
+  return { p2: true, hex: true, opt: {}, R: rng(seed ^ 0x9e3779b9), cells: lay.cells, ents: lay.ents, nextId: lay.nextId, ship: { x: 4, y: 0, alt: 2, hull: 4, fuel: g.TUNE.startFuel }, radar: {}, cf: [], turn: 0, log: {}, gensDown: 0 };
+}
+const p2om = G => G.ents.find(e => e.type === 'overmind');
+const p2at = (G, x, y) => G.ents.filter(e => e.alive && (e.type === 'overmind' ? y >= e.y && y < e.y + 2 : e.x === x && e.y === y));
+const p2zone = y => y >= game().ZONE_Y;
+function p2Options(G, thrust) {
+  const g = game(), s = G.ship, key = (x, y, a) => x + ',' + y + ',' + a;
+  const blocked = (x, y, a) => G.cells[y][x].w > a || p2at(G, x, y).some(e => !isAir(e) && blocksAlt(e, a));
+  const better = (p, q) => !q || p.haz < q.haz || (p.haz === q.haz && (p.climb < q.climb || (p.climb === q.climb && p.cost < q.cost)));
+  const st0 = { x: s.x, y: s.y, a: s.alt, cost: 0, haz: 0, zap: 0, ram: 0, climb: 0, path: [], rams: [] }, best = new Map([[key(s.x, s.y, s.alt), st0]]);
+  let front = [st0];
+  for (let k = 0; k < thrust && front.length; k++) {
+    const next = new Map();
+    for (const st of front) for (const [x, y, a] of g.stepsFrom(st.x, st.y, st.a, p2zone(st.y))) {
+      if (blocked(x, y, a)) continue;
+      let zap = st.zap, ram = st.ram; const rams = st.rams.slice();
+      if (G.cells[y][x].f >> a & 1) zap++;
+      const air = p2at(G, x, y).find(e => isAir(e) && e.alt === a && !rams.includes(e.id)); if (air) { ram++; rams.push(air.id); }
+      const ns = { x, y, a, cost: st.cost + 1, haz: zap + ram, zap, ram, rams, climb: st.climb + (a > st.a ? 1 : 0), path: st.path.concat([[x, y, a]]) }, kk = key(x, y, a);
+      if (better(ns, next.get(kk))) next.set(kk, ns); if (better(ns, best.get(kk))) best.set(kk, ns);
+    }
+    front = [...next.values()];
+  }
+  return [...best.values()].filter(o => o.cost > 0 || p2zone(s.y)).map(o => ({ ...o, fuel: 1 + o.climb }));
+}
+function p2Ray(G, x, y, a, d) {
+  const g = game(), line = g.hexLine(x, y, d, 4);
+  for (let i = 0; i < line.length; i++) {
+    const [cx, cy] = line[i], r = i + 1, c = G.cells[cy][cx];
+    if (cy >= g.WALL_Y) { const om = p2om(G); if (!om || !om.alive || a >= 3 || om.shields.includes(g.secOf(cx))) return null; return { e: om, r, need: r <= 2 ? 3 : 4 }; }
+    if (c.w > a) return null;
+    const es = p2at(G, cx, cy).filter(e => blocksAlt(e, a)); if (es.length) return { e: es[0], r, need: r <= 2 ? 3 : 4 };
+    if (c.f >> a & 1) return null;
+  }
+  return null;
+}
+function p2Shot(G, x, y, a) {
+  let best = null;
+  for (const d of p2zone(y) ? DIR6 : ['N']) { const h = p2Ray(G, x, y, a, d); if (!h) continue; const tv = h.e.type === 'overmind' ? 12 : targetValue(G, h.e), v = tv * pHit(h.need); if (!best || v > best.v) best = { ...h, v, d }; }
+  return best;
+}
+function p2Threats(G, x, y, a) { const g = game(), out = []; for (const e of G.ents) { if (!e.alive) continue; const n = g.gunNeed(e, x, y, a, G.radar[e.zone] ? 1 : 0); if (n) out.push({ e, need: n }); } return out; }
+function p2Exp(G, x, y, a) {
+  const g = game(); let d = 0;
+  for (const t of p2Threats(G, x, y, a)) d += pHit(t.need);
+  for (const f of G.ents) { if (!f.alive || f.type !== 'fighter') continue; const dy = f.y - y; if (dy > 0 && dy <= 5 && Math.abs(f.x - x) <= 2 && Math.abs(f.alt - a) <= 1) d += 0.25; }
+  for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) d += pHit(g.TUNE.crossfireNeed + (a >= 3 ? 1 : 0));
+  return d;
+}
+function p2Score(G, o, shotNow) {
+  const g = game(), s = G.ship, om = p2om(G);
+  const hullW = s.hull <= 1 ? 4.5 : s.hull === 2 ? 3 : 2.2, fuelW = s.fuel <= 4 ? 1.5 : s.fuel <= 8 ? 0.8 : 0.35;
+  let v = p2zone(s.y) ? 0 : (g.hy(o.x, o.y) - g.hy(s.x, s.y)) * 0.75;
+  v -= p2Exp(G, o.x, o.y, o.a) * hullW + (o.zap + o.ram) * hullW + o.fuel * fuelW;
+  const sh = p2Shot(G, o.x, o.y, o.a); v += Math.max(sh ? sh.v : 0, shotNow ? shotNow.v : 0);
+  if (s.fuel <= 12 || s.hull < 3) for (const e of G.ents) { if (!e.alive || (e.type !== 'fuel' && e.type !== 'repair')) continue; const dy = e.y - o.y; if (dy < 1 || dy > 6) continue; const want = e.type === 'fuel' ? (s.fuel <= 6 ? 2.2 : 1.2) : (s.hull <= 2 ? 1.8 : 0.8); v += want * Math.max(0, 1 - Math.abs(e.x - o.x) / 3) * (o.a === 0 ? 1 : o.a === 1 ? 0.6 : 0.3); }
+  for (const m of G.ents) if (m.alive && m.type === 'missile' && g.hexDist(m.x, m.y, o.x, o.y) <= 3) v -= 0.5 * hullW * (Math.abs(m.alt - o.a) <= 2 ? 1 : 0.5);
+  v += gateTerm(G, o);
+  if (p2zone(o.y) && om && om.alive) { let bd = 9; for (let x = 0; x < W; x++) if (!om.shields.includes(g.secOf(x))) bd = Math.min(bd, Math.abs(x - o.x)); v -= bd * 0.25 + Math.max(0, 30 - o.y) * 0.3 + (o.a >= 3 ? 0.4 : 0); }
+  return v;
+}
+function p2Kill(G, e) {
+  const g = game(); e.alive = false; const s = G.ship;
+  if (e.type === 'fuel') s.fuel = Math.min(20, s.fuel + 4);
+  if (e.type === 'repair') s.hull = Math.min(4, s.hull + 1);
+  if (e.type === 'radar') G.radar[e.zone] = true;
+  if (e.type === 'gen') { G.gensDown++; const om = p2om(G); if (om && om.alive && om.shields.length) { const c = k => (g.SECTIONS[k][0] + g.SECTIONS[k][g.SECTIONS[k].length - 1]) / 2; let i = 0; om.shields.forEach((q, j) => { if (Math.abs(c(q) - s.x) < Math.abs(c(om.shields[i]) - s.x)) i = j; }); om.shields.splice(i, 1); } }
+  if (e.type === 'overmind') G.won = true;
+}
+function p2Fire(G, st, sh) { st.shots++; if (d6(G) >= sh.need) { st.hits++; sh.e.hp--; if (sh.e.hp <= 0) p2Kill(G, sh.e); } }
+function p2Turn(G, st) {
+  const g = game(), T = g.TUNE, s = G.ship; G.turn++;
+  const roll = d6(G), opts = p2Options(G, roll);
+  if (!opts.length) { st.stuck++; G.cause = G.cause || 'stuck'; s.hull = 0; return; }
+  const now = p2Shot(G, s.x, s.y, s.alt);
+  let best = null, bs = -1e9; for (const o of opts) { const v = p2Score(G, o, now); if (v > bs) { bs = v; best = o; } }
+  const eD = p2Exp(G, best.x, best.y, best.a) + best.zap + best.ram;
+  if (roll === 1) { st.ones++; if (eD >= 0.5) st.badOnes++; } if (eD >= 1) st.grimTurns++; st.turns++;
+  const after = p2Shot(G, best.x, best.y, best.a); let shot = false;
+  if (now && now.v > 0.05 && (!after || now.v >= after.v)) { p2Fire(G, st, now); shot = true; if (G.won) return; }
+  s.fuel -= best.fuel; st.fuelBurn += best.fuel;
+  for (const [px, py, pa] of best.path) {
+    s.x = px; s.y = py; s.alt = pa;
+    const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { dmg(G, 1, 'ram'); air.alive = false; }
+    if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
+    if (s.hull <= 0) return;
+  }
+  if (s.fuel <= 0) { G.cause = 'fuel'; s.hull = 0; return; }
+  if (!shot) { const sh = p2Shot(G, s.x, s.y, s.alt); if (sh && sh.v > 0.05) { p2Fire(G, st, sh); if (G.won) return; } }
+  // enemy phase, in the game's order
+  for (const f of G.ents.filter(e => e.alive && e.type === 'fighter' && e.y - s.y <= 8)) {
+    for (let i = 0; i < 2 && f.alive; i++) { const [nx, ny] = g.dartStep(f.x, f.y, s.x); f.x = nx; f.y = ny; f.alt = stepTo(f.alt, s.alt); if (f.x === s.x && f.y === s.y && f.alt === s.alt) { dmg(G, 1, 'ram'); f.alive = false; } }
+    if (!f.alive) { if (s.hull <= 0) return; continue; }
+    if (g.passed(f, s) || f.y < 0) { f.alive = false; continue; }
+    if (f.alt === s.alt && g.dartFires(f, s)) { if (d6(G) >= 4) dmg(G, 1, 'dart'); if (s.hull <= 0) return; }
+  }
+  for (const { e, need } of p2Threats(G, s.x, s.y, s.alt)) { if (d6(G) >= need) dmg(G, 1, e.type === 'flak' ? 'ion tower' : e.type); if (s.hull <= 0) return; }
+  const om = p2om(G);
+  if (om && om.alive && s.y >= 24) {
+    for (const m of G.ents.filter(e => e.alive && e.type === 'missile')) {
+      for (let i = 0; i < 3 && m.alive; i++) {
+        const [nx, ny] = g.hexToward(m.x, m.y, s.x, s.y), na = stepTo(m.alt, s.alt), c = G.cells[ny][nx]; m.x = nx; m.y = ny; m.alt = na;
+        if (c.w > na || (c.f >> na & 1)) { m.alive = false; break; }
+        if (nx === s.x && ny === s.y && na === s.alt) { m.alive = false; if (d6(G) >= 3) dmg(G, 1, 'rocket'); break; }
+      }
+      if (m.alive && g.passed(m, s)) m.alive = false;
+      if (s.hull <= 0) return;
+    }
+    for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'crossfire'); if (s.hull <= 0) return; }
+    G.cf = [];
+    const v = d6(G), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0; if (dir) om.shields = om.shields.map(i => (i + dir + 5) % 5);
+    const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
+    if (s.y >= 27 && live < T.liveRockets) { const open = [...Array(W).keys()].filter(x => !om.shields.includes(g.secOf(x))).sort((a, b) => Math.abs(a - s.x) - Math.abs(b - s.x)); if (open.length) G.ents.push({ type: 'missile', x: open[0], y: g.WALL_Y - 1, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); }
+    G.cf = g.pickCrossfire(s.x, s.y, om.shields, T.crossfireLines);
+  }
+}
+function runP2(n, tune) {
+  const T = game().TUNE, keep = { ...T }; Object.assign(T, tune || {});
+  const st = { runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [] };
+  for (let i = 0; i < n; i++) {
+    const G = p2New(1000 + i * 7, st);
+    while (G.ship.hull > 0 && !G.won && G.turn < 90) p2Turn(G, st);
+    if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }
+    else { const c = G.turn >= 90 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
+    if (G.ship.y >= 29) st.reachVault++;
+    st.gens += G.gensDown;
+    for (const k in G.log) st.dmgBy[k] = (st.dmgBy[k] || 0) + G.log[k];
+  }
+  Object.assign(T, keep);
+  return st;
+}
+module.exports = { run, runP2, report };
 if (require.main === module) {
   const n = +process.argv[2] || 1000;
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];
   const res = [];
+  if (process.argv[3] === 'p2') { console.log(JSON.stringify([report('Phase 2: shipped v0.17.0 rules', runP2(n))], null, 1)); process.exit(0); }
   res.push(report('Today (squares)', run(n, false, {})));
   res.push(report('Phase 1: hex board at parity (v0.16.0 rules + generator)', run(n, true, { p1: true })));
+  res.push(report('Phase 2: shipped v0.17.0 rules (thrust d6, All Range Mode, OVERMIND, game generator)', runP2(n)));
   res.push(report('Hex + d6 + All Range + shield wall', run(n, true, { die: d6die, allRange: true, noTrap: true })));
   res.push(report('  same, without no-trap check', run(n, true, { die: d6die, allRange: true, noTrap: false })));
   res.push(report('  same, strict no-trap rule (no turret+ion overlap)', run(n, true, { die: d6die, allRange: true, noTrap: true, strict: true })));
