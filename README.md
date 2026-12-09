@@ -169,7 +169,7 @@ design/sun/         on-hold concept drafts and work log for an in-game sun
 
 ## 🙏 Credits
 
-Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Not affiliated with or endorsed by Sega.
+Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Deliberate nods: OVERMIND to the Overmind of Blizzard's *StarCraft*, the lone run to shut down a supercomputer behind an offensive against Earth to id Software's *Quake II*, and All Range Mode to Nintendo's *Star Fox 64*. Not affiliated with or endorsed by any of them.
 
 Music by The Cynic Project, Cleyton Kauffman, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain).
 

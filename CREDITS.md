@@ -30,7 +30,7 @@ Synthesized live in the browser with [jsfxr](https://github.com/chr15m/jsfxr) 1.
 
 ## Nods
 
-OVERMIND is a nod to the Overmind of Blizzard Entertainment's StarCraft, and All Range Mode to Nintendo's Star Fox 64. Astro Rush is not affiliated with or endorsed by either.
+OVERMIND is a nod to the Overmind of Blizzard Entertainment's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is a nod to Nintendo's Star Fox 64. Astro Rush is not affiliated with or endorsed by any of them.
 
 ## Code and type
 

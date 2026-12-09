@@ -673,7 +673,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <p>Run out of shields or fuel and the voyage is over. Points: Dart 100, fuel pod 100, repair cell 100, ray turret 150, ion tower 250, scanner dish 300, Pylon 500, homing rocket 50, OVERMIND 2,000. Shutting down OVERMIND also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
  <p><b>Defeat.</b> Lose your last shield or run dry and OVERMIND rises over a DEFEAT banner. Retry the level straight away, or open the debrief: its death recap lists what hit you, the final blow (with the roll, and the altitude that would have been safer) and how far through the fortress you got.</p>
  <p><b>Levels.</b> Shut down OVERMIND solo and you can fly on to the next level: a fresh fortress with one more Dart each level (up to seven) and extra turrets from Level 2. Your score carries over, your fuel is topped up to 16 and your Skiff gets one shield point back.</p>
- <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. OVERMIND is a nod to StarCraft's Overmind, and All Range Mode to Star Fox 64. <span class="ver"></span></p>
+ <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. OVERMIND is a nod to StarCraft's Overmind, the lone run against it to Quake II, and All Range Mode to Star Fox 64. <span class="ver"></span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
 </template>
 
@@ -2338,7 +2338,7 @@ const creditsHtml=()=>`<h2 id="pTitle">Credits</h2>
   <p><q>${esc2(c.title)}</q>. Music by ${esc2(c.by)} (${credLink(c.url)}). ${c.lic==='CC0'?'Dedicated to the public domain under':'Licensed under'} ${esc2(ln)} (${credLink(lu)}).</p>
   <p>Found on ${credLink(c.oga,'OpenGameArt.org')}.</p></li>`}).join('')}</ul>
  <h3>Sound effects</h3><p>Synthesized live in your browser with ${credLink('https://github.com/chr15m/jsfxr','jsfxr')} 1.4.1 (public domain, Unlicense).</p>
- <h3>Nods</h3><p>OVERMIND is named in tribute to the Overmind of Blizzard's StarCraft, and All Range Mode to the free-flight mode of Nintendo's Star Fox 64. Neither company is affiliated with or endorses Astro Rush.</p>
+ <h3>Nods</h3><p>OVERMIND is named in tribute to the Overmind of Blizzard's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is named for the free-flight mode of Nintendo's Star Fox 64. None of these companies is affiliated with or endorses Astro Rush.</p>
  <h3>Code and type</h3><p>Rendered with ${credLink('https://threejs.org','three.js')} (MIT License). Fonts: Zen Dots, Chakra Petch and Barlow from ${credLink('https://fonts.google.com','Google Fonts')} (SIL Open Font License).</p>
  <div class="btns"><button class="primary" data-pclose>Close</button><button data-settings>Settings</button></div>`;
 function openSettings(from){openPanel(settingsHtml(),from)}
