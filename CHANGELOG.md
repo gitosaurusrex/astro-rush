@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-12-09
+
+### Changed
+- **The outer wall's bands are red** instead of cyan, both the scanning lines and the cap band on top. The inner wall stays magenta.
+
+### Removed
+- The sunset stripes at the foot of each wall. The wall columns now rise straight out of the hex floor.
+
 ## [0.17.1] - 2026-12-09
 
 ### Changed
