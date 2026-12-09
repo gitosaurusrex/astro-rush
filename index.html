@@ -669,7 +669,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.17.1';
+const VERSION='0.17.2';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:2,   // OVERMIND's crossfire lines each turn (the cap is 3)
@@ -1117,9 +1117,6 @@ function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*P
  const rowEdge=(r,off)=>{const pts=[];for(let x=0;x<W;x++){const cx=x+.5,cy=hy(x,r),vs=x&1?[[-1/3,-.5],[1/3,-.5]]:[[-2/3,0],[-1/3,-.5],[1/3,-.5],[2/3,0]];
   for(const[u,v]of vs)pts.push([X(Math.max(0,Math.min(W,cx+u))),Y(cy+v)+off])}return pts};
  const polyline=(c,pts)=>{c.beginPath();pts.forEach(([u,v],i)=>i?c.lineTo(u,v):c.moveTo(u,v));c.stroke()};
- // sunset stripes in front of each wall, like the box art's corner stripes
- const walls=train?[8]:WALLROWS,SUN=['#ffd23a','#ff8a3d','#ff3ea5','#8a5cff'];
- both(c=>{c.lineJoin='miter';for(const r of walls){const h=.22*PPC;SUN.forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=h/4-2;polyline(c,rowEdge(r,(i+.5)*h/4+2))})}});
  // a cyan seam where the approach zone starts
  if(!train)both((c,base)=>{c.strokeStyle=base?'#3ad8ff':'#8ff0ff';c.lineWidth=base?6:7;c.lineJoin='round';polyline(c,rowEdge(ZONE_Y,0))});
  if(train){both((c,base)=>{const y0=Y(17);for(let i=0;i<W*4;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)&1?'#ffe6f6':(base?'#2a0f52':'#000');c.fillRect(X(0)+i*PPC/4,y0-PPC*.5+j*PPC/4,PPC/4,PPC/4)}});
@@ -1151,6 +1148,7 @@ function buildBoard(){if(!S)return;BY1=S.mode==='train'?L+.6:L+3.4;if(boardMesh)
 /* the wall bands: one neon line per altitude level climbs each wall, leaving a fading trail below it. Every column of a
    wall shares the world height and the clock, so a line reads as one band right across the wall. Reduced motion
    parks the lines at mid-block, with no trail, as they stood before. */
+const WALL_RED=0xff2a48;   // the outer wall's bands (was cyan until v0.17.2)
 const wallScanU={uTime:{value:0},uTrail:{value:1}},WALL_SCAN_SPEED=.42;
 const rmMQ=matchMedia('(prefers-reduced-motion:reduce)');
 function wallScanMat(c){return MC.get('scan'+c)||(MC.set('scan'+c,new THREE.ShaderMaterial({
@@ -1171,12 +1169,12 @@ function wallScan(t){const still=rmMQ.matches;wallScanU.uTrail.value=still?0:1;w
 const staticG=new THREE.Group();scene.add(staticG);
 function buildStatic(){staticG.clear();
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const c=S.cells[y][x];const cx=x+.5,cz=-hy(x,y);
-  if(c.w){const m=y===8?chrome('wallA',0x5a4f86):y===18?chrome('wallB',0x4a3f78):chrome('wallC',0x5b2f78);const neon=y===8?glow('wtA',0x3ad8ff,1,false):y===18?glow('wtB',0xff4fd8,1,false):glow('wtC',0xff8a3d,1,false);
+  if(c.w){const m=y===8?chrome('wallA',0x5a4f86):y===18?chrome('wallB',0x4a3f78):chrome('wallC',0x5b2f78);const neon=y===8?glow('wtA',WALL_RED,1,false):y===18?glow('wtB',0xff4fd8,1,false):glow('wtC',0xff8a3d,1,false);
    /* a hex column per wall hex, one block per altitude level, with a neon band round each block */
    for(let i=0;i<c.w;i++)mesh(hexPrism(.645,LV-.018),m,cx,i*LV+.009,cz,staticG);
    /* the cap band stays put; below it the bands scan upward (see wallScanMat) */
    const st=new THREE.Mesh(hexPrism(.652,.026,true),neon);st.position.set(cx,c.w*LV-.03,cz);staticG.add(st);
-   const sk=new THREE.Mesh(hexPrism(.652,c.w*LV-.045,true),wallScanMat(y===8?0x3ad8ff:y===18?0xff4fd8:0xff8a3d));sk.position.set(cx,0,cz);sk.renderOrder=2;staticG.add(sk)
+   const sk=new THREE.Mesh(hexPrism(.652,c.w*LV-.045,true),wallScanMat(y===8?WALL_RED:y===18?0xff4fd8:0xff8a3d));sk.position.set(cx,0,cz);sk.renderOrder=2;staticG.add(sk)
    mesh(hexPrism(.34,.1),m,cx,c.w*LV,cz,staticG)}
   if(c.f){for(let a=0;a<4;a++){if(!(c.f>>a&1))continue;const p=new THREE.Mesh(hexPrism(.6,LV*.8,true),fenceMat);p.position.set(cx,(a+.1)*LV,cz);staticG.add(p)}}}}
 
