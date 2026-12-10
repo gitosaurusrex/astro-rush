@@ -133,6 +133,10 @@ The full flight manual is under **?** (Rules) in the top bar.
 
 Want to run it yourself, dig into the code or report a bug? The developer docs are in [`docs/`](docs/README.md): [running and deploying it](docs/development.md), the [debug view and replay files](docs/debugging.md) for bug reports, and [how the cover art is made](docs/cover-art.md).
 
+### Where it's hosted
+
+The **Play** link above always runs the latest release, published to GitHub Pages only when a version is released. Work in progress gets its own preview on Vercel first: every pull request, and everything merged so far, can be playtested before it goes live. How previews and releases work is in [Previews and releases](docs/releasing.md).
+
 ## 🙏 Credits
 
 Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Deliberate nods: the Overmind's name to the Overmind of Blizzard's *StarCraft*, the lone run to shut down a supercomputer behind an offensive against Earth to id Software's *Quake II*, and All Range Mode to Nintendo's *Star Fox 64*. Not affiliated with or endorsed by any of them.
