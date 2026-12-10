@@ -694,14 +694,14 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <li><b>Ray turrets</b> cover 2 hexes in every direction: 4+ at ALT 0, 5+ at ALT 1, 6+ at ALT 2, nothing at ALT 3.</li>
   <li><b>Ion towers</b> (2 hits to destroy) cover 2 hexes: no shot at ALT 0, 5+ at ALT 1, 4+ at ALT 2–3.</li>
   <li><b>Scanner dishes:</b> zap a sector's dish and its turrets and ion towers need 1 more to hit.</li>
-  <li><b>Pylons</b> (2 hits, from ALT 0) are the Overmind's shield generators: one in Sector A, one in Sector B and one guarded in the approach zone. Each one you destroy takes one of the Overmind's shields away for good.</li>
+  <li><b>Pylons</b> (2 hits, from ALT 0) are the Overmind's shield generators: one in Sector A, one in Sector B and one guarded in the approach zone. Each one you destroy takes one of the Overmind's shields away for good, while it has any left.</li>
  </ul>
  <h3>The Overmind</h3>
  <ul>
   <li>Five hollow crystal spires stand on row 34 in columns A, C, E, G and I, in front of the Overmind's armour. Each spire has a red data crystal on every face you can shoot at: fire straight up its column, or along a diagonal into an angled face, from ALT 0–2. Armour absorbs your beam.</li>
   <li><b>One hit per spire:</b> a hit on any crystal knocks that spire out. Its crystals go dark, its light dies and it never fires again. Knock out all five to shut the Overmind down.</li>
-  <li><b>Shields:</b> 3 shield sleeves cover three spires and absorb your ray. Every turn a die slides them all one live spire: 1–2 left, 3–4 hold, 5–6 right, wrapping round at the ends. At least one live spire always stays open: a shield with no spire left to guard powers down.</li>
-  <li><b>Crossfire:</b> each open spire fires along its two diagonals. The Overmind warns of its next lines with red hexes; anything on them when it fires, at any altitude, is hit on 4+ (5+ at ALT 3).</li>
+  <li><b>Shields:</b> 2 shield sleeves cover two spires and absorb your ray. Every turn a die slides them all one live spire: 1–2 left, 3–4 hold, 5–6 right, wrapping round at the ends. At least one live spire always stays open: a shield with no spire left to guard powers down.</li>
+  <li><b>Crossfire:</b> each open spire fires along its two diagonals. Each turn the Overmind warns of its next line, the one passing nearest you, with red hexes; anything on it when it fires, at any altitude, is hit on 4+ (5+ at ALT 3).</li>
   <li><b>Homing rockets:</b> once you reach row 28, the Overmind keeps one in flight, rising out of the open spire nearest you. It moves 3 hexes toward you each turn and hits on 3+ if it reaches your hex at your altitude.</li>
  </ul>
  <h3>Salvage</h3>
@@ -714,7 +714,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <h3>Winning and scoring</h3>
  <p>Run out of shields or fuel and the mission is over. Points: Dart 100, fuel pod 100, repair cell 100, ray turret 150, ion tower 250, scanner dish 300, Pylon 500, homing rocket 50, each of the Overmind's spires 400. Shutting down the Overmind also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
  <p><b>Defeat.</b> Lose your last shield or run dry and the Overmind rises over a DEFEAT banner. Retry the level straight away, or open the debrief: its death recap lists what hit you, the final blow (with the roll, and the altitude that would have been safer) and how far through the fortress you got.</p>
- <p><b>Levels.</b> Shut down the Overmind solo and you can fly on to the next level: a fresh fortress with one more Dart each level (up to seven) and extra turrets from Level 2. Your score carries over, your fuel is topped up to 16 and your Skiff gets one shield point back.</p>
+ <p><b>Levels.</b> Shut down the Overmind solo and you can fly on to the next level: a fresh fortress with one more Dart each level (up to seven) and extra turrets from Level 2. Your score carries over, your fuel is topped up to 20 and your Skiff gets one shield point back.</p>
  <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. The Overmind is a nod to StarCraft's Overmind, the lone run against it to Quake II, and All Range Mode to Star Fox 64. <span class="ver"></span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
 </template>
@@ -726,12 +726,12 @@ else{
 const VERSION='0.21.0';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
- crossfireLines:2,   // the Overmind's crossfire lines each turn (the cap is 3)
+ crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
  liveRockets:1,      // homing rockets in flight at once
- startFuel:16,       // fuel at launch and after each level
+ startFuel:20,       // fuel at launch and after each level (16 until v0.21.0; 20 is also the tank's limit)
  genHits:2,          // ray hits to destroy a Pylon (shield generator), from ALT 0
  genBonus:500,       // points for each Pylon
- wallShields:3,      // shields on the Overmind at launch, one per Pylon
+ wallShields:2,      // shields on the Overmind at launch (3 until v0.21.0); each Pylon destroyed removes one while any are left
  spirePts:400,       // points for each of the Overmind's five spires knocked out
  crossfireNeed:4     // crossfire to-hit roll (1 more at ALT 3, which is above the spires)
 };
@@ -2452,7 +2452,7 @@ $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over
  if(b.dataset.again!==undefined){closeModal();startVoyage('voyage',S.seed,S.pilots,0,[],S.pilots>1?null:S.start)}
  if(b.dataset.nextlvl!==undefined){closeModal();nextLevel()}
  if(b.dataset.restart!==undefined){closeModal();restartLevel()}});
-/* Next level: a fresh fortress one level up. Score carries over, fuel is topped up to 16 and the Skiff gets one shield point back (max 4). */
+/* Next level: a fresh fortress one level up. Score carries over, fuel is topped up to TUNE.startFuel and the Skiff gets one shield point back (max 4). */
 function nextLevel(){const lv=(S.level||1)+1;startVoyage('voyage',(Math.random()*2**31)|0,1,0,[],{level:lv,score:S.score,hull:Math.min(4,S.ship.hull+1)})}
 $('rulesBtn').onclick=()=>openModal($('rulesTpl').innerHTML);
 $('newBtn').onclick=()=>{menuOpen(false);showTitle(true)};

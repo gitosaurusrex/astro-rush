@@ -10,7 +10,7 @@ const want=process.argv.slice(2);const on=k=>!want.length||want.includes(k);
  if(on('sector')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=11;S.ship.alt=0;S.plan=0;S.thrust=S.left=4;S.roll=4;A.syncRP();A.refresh()});
   await page.waitForTimeout(5000);const o=await page.evaluate(()=>{const o=__astroRush.options().filter(q=>q.a===0&&q.cost>=3).sort((a,b)=>b.y-a.y)[0];return o&&[o.x,o.y]});if(o)await hoverHex(o[0],o[1]);
   await page.screenshot({path:A+'screenshot-sector.png'});await page.mouse.move(5,5)}
- if(on('approach')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=30;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;const om=A.overmind;om.shields=[0,2,4];om.down=[];S.cf=A.pickCrossfire(3,30,A.closedSecs(om),2);A.syncRP();A.setAim('NE');A.refresh()});
+ if(on('approach')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=30;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;const om=A.overmind;om.shields=[1,3];om.down=[];S.cf=A.pickCrossfire(3,30,A.closedSecs(om),A.TUNE.crossfireLines);A.syncRP();A.setAim('NE');A.refresh()});
   await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-approach.png'})}
  if(on('reticle')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=31;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[1];om.hp=4;A.syncRP();A.setAim('N');A.refresh()});
   await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-reticle.png'});await page.evaluate(()=>__astroRush.setSel(null))}
