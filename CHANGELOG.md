@@ -4,6 +4,18 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-10
+
+### Fixed
+- **The Skiff could get stuck against the inner wall.** Low (ALT 0-1) and right up against a wall with a small roll, the only way on is to climb without leaving your hex, but that move's lit hex sits under your Skiff, so clicking it scanned the Skiff instead of climbing. Now, with another altitude picked on the altimeter, clicking your Skiff offers **Climb to ALT n** (or Dive), the End turn button becomes **Climb to ALT n** / **Dive to ALT n**, and Space does the same.
+- The move card now warns when a wall within two hexes straight ahead blocks your altitude, and says which altitude clears it.
+
+### Added
+- **A choice pop-up for clicks that could mean two things.** Clicking a piece, a salvage canister or your Skiff when it could be fired at, flown to, or climbed from as well as scanned opens a small **ACTION** menu above it: **Fire at Ray turret · 4+ to hit**, **Fly to E14 · ALT 1**, **Climb to ALT 2 · 2 thrusts**, and **Scan Ray turret**. The menu names what each action works on: a shot or a scan names the piece, a move names the hex. A shot (a dice roll you can't take back) never goes off from a stray click any more. A click with only one meaning still acts at once, turning the ray in All Range Mode stays one click, Escape or a click elsewhere closes the menu, and the cadet run keeps its own clicks.
+- `tools/tests/choice.js`: the pop-up's checks (Fire/Scan in the shoot step, Fire/Fly here/Scan in the move step, Escape, and a plain scan with no menu).
+- `tools/tests/stuck.js`: the regression check for the stuck Skiff (click, button and Space all climb in place; clicking the Skiff with no altitude change planned still scans it).
+- `tools/tests/validate.js` now also checks that every hex and altitude the Skiff can reach still has a way on to the approach zone (no dead ends), and reports states whose only way on crosses a force field.
+
 ## [0.19.0] - 2026-12-10
 
 ### Added
