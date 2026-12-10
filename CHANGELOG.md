@@ -10,6 +10,29 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **An autopilot bot, `autopilot.js`.** It plays a mission one decision at a time (aim and fire, fly) by the game's own rules, and is the engine for the planned Autopilot toggle. It isn't in the game's UI yet: the game loads it only with `?debug`, and `__astroRush.rules` hands it the game's rules. It knows only what a player can see and never reads the dice: when it looks ahead, every future roll comes from its own random number generator. Each turn it scores every plan with a one-turn expectimax (the exact chance of each hit the Overmind's response could land, over a learned estimate of the chance to win from where the Skiff ends up), then plays the best few out in its model of the rules with the same imagined dice for each. Four strength levels set its budget (0 reflex, 1 steady, 2 sharp, 3 ace). Over 2,000 simulated missions it wins WINRATES, against 18.6% for the simulator's greedy bot. See [docs/autopilot.md](docs/autopilot.md).
 - `tools/tests/autopilot.js` flies whole missions in the real game with the bot, fails on any move or shot the game refuses, and checks the bot's predicted Dart and rocket flight against the game's. `tools/hex-sim/bench.js` benchmarks the bot (or the greedy bot) in the simulator over several processes; `tools/hex-sim/fit.js` refits its win-chance estimate.
 
+## [0.23.0] - 2026-12-10
+
+### Added
+- **The Somersault.** Outside the approach zone the Skiff flies forward only, so until now every move left its hex. A Somersault loops it up and over (down and under from ALT 3) and back onto the same hex and altitude, still lined up on whatever it was aiming at. It costs 2 thrust (a roll of 1 can't do it) and the usual 1 fuel for the turn. It lives in the same button slot as Hold position, which only exists inside the zone, so you never see both: press **Somersault** or `Space`, or click your Skiff and pick **Somersault · 2 thrusts** in the ACTION menu. A force field or Dart at the loop's top altitude zaps or rams you, as on any flight path. A nod to Star Fox 64's somersault, like All Range Mode.
+- **Fire before you move.** The one free shot per turn could always come before the move, but nothing showed it. Now the **Fire ray** button pulses during the move step whenever something is lined up, and when last turn's shot missed and the target is still in line, a toast says: "Still lined up on the fuel pod: fire again before you move." The move card and the Step 1 tip say so too.
+
+### Checks
+- New `tools/tests/somersault.js`: the button, Space, the ACTION menu entry, the loop back to the same hex for 1 fuel, a roll of 1, a loop from ALT 3 through a force field, Hold position in the zone, and the missed-shot pulse, toast and retry. `stuck.js` now expects the Skiff's ACTION menu to offer the Somersault when no climb is planned.
+- `tools/hex-sim/sim.js 4000 loop` compares the greedy bot with and without the Somersault: win rate 19.8% without, 20.3% with it at 1 fuel (19.7% at 2 fuel), about 0.2 loops a mission. A pilot who loops every time something is lined up wins only 7.4% (3.0% at 2 fuel), mostly by running out of fuel, so camping doesn't pay.
+
+## [0.22.1] - 2026-12-10
+
+### Fixed
+- **No more pickups stacked in one firing lane.** Two fuel pods (or a fuel pod and a repair cell or Pylon) could stand one directly behind the other in the same column, where the front one shields the one behind and leaves only the hex right in front of it to fire from. About 9 in 10 generated levels had at least one such pair within ray range (4 rows), and more than 4 in 10 had a touching pair. The generator now never puts a fuel pod, repair cell or Pylon within 4 rows of another one in the same column, and a sector that still ends up with a stacked pair is rebuilt on its own, like a sector with a trap hex. Layouts for a given seed change with this release.
+
+### Checks
+- New `tools/tests/stacked.js` checks the rule on hand-made pairs and that 500 generated levels have no stacked pickups. `validate.js` also reports stacked pickups and, for every pickup and Pylon, how many hexes in its lane it can be shot from (`secondShot`).
+
+### Release process
+- **Merging into `main` no longer changes the live game.** GitHub Pages now publishes only when the new `production` branch moves, through a release PR from `main` (workflow `deploy-pages.yml`). See [docs/releasing.md](docs/releasing.md).
+- **Vercel previews for playtesting.** `vercel.json` and `.vercelignore` set the game up as a static Vercel project: every pull request, pushed branch and `main` gets a preview, and Vercel's production copy follows `production`.
+- **Release check.** `release-check.yml` fails a release PR unless `VERSION` is higher than the live version and the changelog has an entry for it.
+
 ## [0.22.0] - 2026-12-10
 
 ### Added

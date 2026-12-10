@@ -19,7 +19,7 @@ function runGreedy(from, n) {
   // sim.runP2 always starts at seed index 0: replay its loop for a slice
   const st = { runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], ms: [] };
   for (let i = from; i < from + n; i++) {
-    const G = sim.p2New(1000 + i * 7, st);
+    const G = sim.p2New(1000 + i * 7, st); G.loop = { fuel: 1 };   // today's rules: the Somersault is on
     while (G.ship.hull > 0 && !G.won && G.turn < 90) { const t0 = process.hrtime.bigint(); sim.p2Turn(G, st); st.ms.push(Number(process.hrtime.bigint() - t0) / 1e6); }
     if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }
     else { const c = G.turn >= 90 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }

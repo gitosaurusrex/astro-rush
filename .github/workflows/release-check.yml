@@ -1,0 +1,44 @@
+# Runs on every pull request into the production branch (a release PR).
+# It fails the PR unless the release is ready to go live:
+#   - VERSION in index.html is higher than the version on production now
+#   - CHANGELOG.md has a "## [x.y.z]" entry for that version
+# See docs/releasing.md.
+name: Release check
+
+on:
+  pull_request:
+    branches: [production]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the version and changelog
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          version=$(grep -oP "const VERSION='\K[^']+" index.html)
+          git fetch --depth=1 origin "$BASE_REF"
+          live=$(git show FETCH_HEAD:index.html | grep -oP "const VERSION='\K[^']+" || true)
+          echo "Releasing $version (production is on ${live:-nothing yet})"
+
+          if [ -n "$live" ] && [ "$version" != "$live" ] &&
+             [ "$(printf '%s\n%s\n' "$live" "$version" | sort -V | tail -1)" = "$version" ]; then
+            echo "Version bumped: $live -> $version"
+          elif [ -z "$live" ]; then
+            echo "First release to this branch"
+          else
+            echo "::error file=index.html::VERSION is $version but production is already on $live. Bump VERSION before releasing."
+            exit 1
+          fi
+
+          if ! grep -q "^## \[$version\]" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no '## [$version]' entry. Move the Unreleased notes under a heading for $version."
+            exit 1
+          fi
+          echo "CHANGELOG.md has an entry for $version"

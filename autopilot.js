@@ -25,7 +25,7 @@
  * Use in the game:
  *   const ap = AstroAutopilot.create(rules);              // rules: see RULE_KEYS
  *   const act = ap.decide(S, {level: 2});                  // at the move or fire step
- *   // act: {type:'fire', dir} | {type:'move', x, y, a} | {type:'hold'} | {type:'end'}, plus act.ms (think time)
+ *   // act: {type:'fire', dir} | {type:'move', x, y, a} | {type:'hold'} | {type:'somersault'} | {type:'end'}, plus act.ms
  * decide() reads S.phase ('move' or 'fire'), S.shot, S.left (thrust left, else S.thrust) and the board; it never
  * changes S. Call it again after each action: a shot's result can change the best move.
  */
@@ -34,7 +34,8 @@
 
 const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 'SECTIONS', 'SPEC', 'TUNE',
   'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire'];
-/* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn) */
+/* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn),
+   LOOP_COST (the Somersault's thrust) */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
    (later rounds double it for the survivors). depth: turns per playout after this one (Infinity = to the end).
@@ -192,6 +193,17 @@ function create(R) {
     for (const kk of order) {
       const n = best[kk]; if (n.cost === 0 && !hold) continue;
       n.x = n.k % W; n.y = (n.k / W) | 0; n.fuel = 1 + n.climb; out.push(n);
+    }
+    // the Somersault (rules with LOOP_COST): outside the zone, loop through the altitude above (below, from ALT 3) and
+    // back to the same hex and altitude, for LOOP_COST thrust and 1 fuel; zaps and rams on the way as on any path
+    if (R.LOOP_COST && !hold && thrust >= R.LOOP_COST) {
+      const top = s.alt < 3 ? s.alt + 1 : s.alt - 1;
+      if (!(ix.w[k0] > top || top < ix.gh[k0])) {
+        let zap = (ix.f[k0] >> top & 1) + (ix.f[k0] >> s.alt & 1), ram = 0, rams = null;
+        for (const ai of ix.air) { const e = st.ents[ai]; if (e.alt === top && e.y * W + e.x === k0) { ram = 1; rams = [e.id]; break; } }
+        const mid = { k: k0, a: top, cost: 1, haz: 0, zap: 0, ram: 0, climb: 0, rams: null, par: st0 };
+        out.push({ k: k0, a: s.alt, cost: R.LOOP_COST, haz: zap + ram, zap, ram, climb: 0, rams, par: mid, loop: true, x: s.x, y: s.y, fuel: 1 });
+      }
     }
     return out;
   }
@@ -388,8 +400,9 @@ function create(R) {
      tools/hex-sim/fit.js from missions flown in the model (outcome: won or not), so they say what the heuristic's
      own continuation makes of a position. q: {x,y,a,fuel,hull,hp,sh,open,gens,pods,reps,rocket}. */
   const FEATS = ['bias', 'rows', 'close', 'slackNeg', 'slackPos', 'fuel', 'h1', 'h2', 'h3', 'hp', 'shields', 'open', 'gens', 'pods', 'reps', 'rocket', 'gate', 'spire', 'podLine', 'alt3', 'closeHull', 'closeSlackNeg', 'closeHp', 'closeSpire'];
-  let WV = [1.08, -0.221, 0.681, 1.021, 0.696, -0.129, -1.766, -0.963, -0.406, -0.86, -1.509, -0.256, 1.228, 0.605, 0.119, -0.19, -0.274, 0.067, 0.204, -0.668, 1.378, 1.564, -1.301, -0.445];
+  let WV = [1.33, -0.965, 0.871, 1.014, 0.389, 1.171, -1.863, -1.052, -0.363, -1.075, -1.438, -0.5, 0.844, 0.643, 0.081, -0.217, -0.556, 0.044, 0.219, -0.023, 1.29, 1.686, -1.401, -0.467];
   const NF = FEATS.length, FV = new Float64Array(NF);
+  let LOOP_TAX = 0.03;
   const fuelNeed = (y, hp) => Math.max(0, ZONE_Y - y) / 2.6 + 2 + hp * 1.6;
   /* close ramps from 0 at row 21 to 1 at the approach zone, so no feature jumps at its edge */
   function featsOf(q, f) {
@@ -478,6 +491,9 @@ function create(R) {
     if (canShoot) for (const h of shots(st, ix, x, y, a)) { const val = shotValue(q, h, c, base, hull); if (val > v + 1e-9) { v = val; post = h; } }
     for (let i = 0; i < pres.length; i++) pv[i] = shotValue(q, pres[i], c, base, hull);
     let bonus = 0; for (const cn of st.salv) if (cn.x === x && cn.y === y) bonus = 0.01;
+    // V can't see time: a Somersault looks as safe as standing still and costs only the fuel. Tax it, so the quick score
+    // loops to fire again rather than to wait (tuned with tools/hex-sim/bench.js; playouts weigh the rest).
+    if (n.loop) bonus -= LOOP_TAX;
     if (pv) for (let i = 0; i < pv.length; i++) pv[i] += bonus;
     return { v: v + bonus, post, pv };
   }
@@ -571,6 +587,7 @@ function create(R) {
     if (choice.pre) return res({ type: 'fire', dir: choice.pre.dir, target: choice.pre.e.type, v: choice.v });
     const n = choice.n;
     if (n.cost === 0) return res({ type: 'hold', x: n.x, y: n.y, a: n.a });
+    if (n.loop) return res({ type: 'somersault', x: n.x, y: n.y, a: n.a, cost: n.cost, path: pathOf(n) });
     return res({ type: 'move', x: n.x, y: n.y, a: n.a, cost: n.cost, path: pathOf(n) });
   }
   /* successive halving with common random numbers: every candidate in a round sees the same seeds */
@@ -598,11 +615,11 @@ function create(R) {
   function predictAir(S, to) {
     const st = snapshot(S), ids = new Set(st.ents.filter(e => e.alive && isAir(e)).map(e => e.id));
     st.ship.hull = 99; st.ship.fuel = 99;   // the dice decide hits, not flight: keep the Skiff flying through them
-    if (to) { const n = moves(st, index(st), S.left || S.thrust || 0).find(o => o.x === to.x && o.y === to.y && o.a === to.a); if (n) fly(st, n); }
+    if (to) { const n = moves(st, index(st), S.left || S.thrust || 0).find(o => o.x === to.x && o.y === to.y && o.a === to.a && !!o.loop === !!to.loop); if (n) fly(st, n); }
     enemy(st, rng(1));
     return st.ents.filter(e => ids.has(e.id)).map(e => ({ id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, alive: e.alive }));
   }
-  return { decide, snapshot, predictAir, LEVELS, model: { V, qAt, featsOf, FEATS, setWeights: w => { WV = w.slice(); }, clone, index, moves, pathOf, ray, shots, fire, fly, enemy, plans, score, playPlan, greedyTurn, value, rng } };
+  return { decide, snapshot, predictAir, LEVELS, model: { V, qAt, featsOf, FEATS, setWeights: w => { WV = w.slice(); }, setLoopTax: t => { LOOP_TAX = t; }, clone, index, moves, pathOf, ray, shots, fire, fly, enemy, plans, score, playPlan, greedyTurn, value, rng } };
 }
 
 const API = { create, LEVELS, RULE_KEYS };

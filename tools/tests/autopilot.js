@@ -14,7 +14,7 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
   await page.waitForFunction(()=>window.AstroAutopilot&&window.__astroRush.rules,null,{timeout:15000});
   await start(page,'solo');
   const res=await page.evaluate(async(level)=>{const A=__astroRush,sleep=ms=>new Promise(r=>setTimeout(r,ms));
-   const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,end:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0;
+   const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,somersault:0,end:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0;
    for(let guard=0;guard<6000;guard++){const S=A.S;
     if(S.phase==='over')break;
     if(A.busy||S.phase==='roll'||S.phase==='anim'){await sleep(40);continue}
@@ -24,10 +24,12 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
      pred=null}
     const act=ap.decide(S,{level});turnMs+=act.ms;acts[act.type]=(acts[act.type]||0)+1;
     /* the actions that end the turn: anything in the fire step, or the move once the shot is spent */
-    if(S.phase==='fire')pred=ap.predictAir(S);else if(S.shot&&act.type!=='fire')pred=ap.predictAir(S,{x:act.x,y:act.y,a:act.a});
+    if(S.phase==='fire')pred=ap.predictAir(S);else if(S.shot&&act.type!=='fire')pred=ap.predictAir(S,{x:act.x,y:act.y,a:act.a,loop:act.type==='somersault'});
     if(act.type==='fire'){if(A.arm(S.ship.y))A.setAim(act.dir);
      if(!A.canFire()){bad.push(`T${S.turn} ${S.phase}: no target on ${act.dir}`);if(S.phase==='fire'){await A.doHold();continue}break}
      await A.doFire();continue}
+    if(S.phase==='move'&&act.type==='somersault'){const t0=S.turn,y0=S.ship.y;A.setPlanTo(S.ship.alt);await A.doHold();   // the Somersault shares the Hold position button
+     if(S.phase==='move'&&S.turn===t0){bad.push(`T${S.turn}: the game refused the Somersault`);break}continue}
     if(S.phase==='move'){const o=A.options().find(o=>o.x===act.x&&o.y===act.y&&o.a===act.a);
      if(!o){bad.push(`T${S.turn}: the game has no move to ${act.x},${act.y} ALT ${act.a}`);break}
      A.setPlanTo(o.a);await A.doMove(o);continue}
