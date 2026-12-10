@@ -22,6 +22,8 @@ async function open(opts={}){
   if(process.env.ASTRO_NO_AUDIO)await page.route('**/*.mp3',r=>r.abort());
   await page.goto(IDX+(opts.q||'?debug'));
   await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
+  // screenshots for players: keep the ?debug-only header button out of the picture
+  if(opts.hideDebug)await page.addStyleTag({content:'.dv-hbtn{display:none!important}'});
   return {browser,page,errors};
 }
 // dismiss the splash and start a game from the title menu: kind = solo | duo | train

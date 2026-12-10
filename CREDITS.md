@@ -8,7 +8,7 @@ All five tracks come from [OpenGameArt.org](https://opengameart.org/). Each attr
 |---|---|
 | Title screen | `assets/audio/music/title.mp3` |
 | Levels | `assets/audio/music/level.mp3` |
-| OVERMIND's approach (boss) | `assets/audio/music/boss.mp3` |
+| The Overmind's approach (boss) | `assets/audio/music/boss.mp3` |
 | Victory | `assets/audio/music/victory.mp3` |
 | Defeat | `assets/audio/music/defeat.mp3` |
 
@@ -16,7 +16,7 @@ All five tracks come from [OpenGameArt.org](https://opengameart.org/). Each attr
 
 **Levels.** "Exploration Theme". Music by Cleyton Kauffman (https://soundcloud.com/cleytonkauffman). Dedicated to the public domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Found on OpenGameArt.org: https://opengameart.org/content/exploration-theme
 
-**OVERMIND's approach.** "Rising Tension". Music by Marcelo Fernández (http://www.marcelofernandezmusic.com). Licensed under Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Found on OpenGameArt.org: https://opengameart.org/content/rising-tension
+**The Overmind's approach.** "Rising Tension". Music by Marcelo Fernández (http://www.marcelofernandezmusic.com). Licensed under Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Found on OpenGameArt.org: https://opengameart.org/content/rising-tension
 
 **Victory.** "Victory Tune". Music by Oblidivm (http://oblidivmmusic.blogspot.com.es/). Licensed under Creative Commons Attribution 3.0 Unported (https://creativecommons.org/licenses/by/3.0/). Found on OpenGameArt.org: https://opengameart.org/content/space-shooter-music
 
@@ -30,7 +30,7 @@ Synthesized live in the browser with [jsfxr](https://github.com/chr15m/jsfxr) 1.
 
 ## Nods
 
-OVERMIND is a nod to the Overmind of Blizzard Entertainment's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is a nod to Nintendo's Star Fox 64. Astro Rush is not affiliated with or endorsed by any of them.
+The Overmind is a nod to the Overmind of Blizzard Entertainment's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is a nod to Nintendo's Star Fox 64. Astro Rush is not affiliated with or endorsed by any of them.
 
 ## Code and type
 

@@ -4,7 +4,7 @@
 // (The cadet run has its own driver, tut.js.)
 const {open,start}=require('./lib');
 const mode=process.argv[2]||'solo',maxT=+(process.argv[3]||80);
-(async()=>{const SHOT=process.env.SHOT;const {browser,page,errors}=await open(SHOT?{viewport:{width:1280,height:800},dpr:2}:{});
+(async()=>{const SHOT=process.env.SHOT;const {browser,page,errors}=await open(SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
  await page.evaluate(()=>{window.__fast=true});
  await start(page,mode==='train'?'train':mode);
  if(process.env.BOOST)await page.evaluate(()=>{__astroRush.S.ship.fuel+=10;__astroRush.S.ship.hull=4;__astroRush.refresh()});
