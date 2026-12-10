@@ -4,6 +4,16 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-10
+
+### Added
+- **The Somersault.** Outside the approach zone the Skiff flies forward only, so until now every move left its hex. A Somersault loops it up and over (down and under from ALT 3) and back onto the same hex and altitude, still lined up on whatever it was aiming at. It costs 2 thrust (a roll of 1 can't do it) and the usual 1 fuel for the turn. It lives in the same button slot as Hold position, which only exists inside the zone, so you never see both: press **Somersault** or `Space`, or click your Skiff and pick **Somersault · 2 thrusts** in the ACTION menu. A force field or Dart at the loop's top altitude zaps or rams you, as on any flight path. A nod to Star Fox 64's somersault, like All Range Mode.
+- **Fire before you move.** The one free shot per turn could always come before the move, but nothing showed it. Now the **Fire ray** button pulses during the move step whenever something is lined up, and when last turn's shot missed and the target is still in line, a toast says: "Still lined up on the fuel pod: fire again before you move." The move card and the Step 1 tip say so too.
+
+### Checks
+- New `tools/tests/somersault.js`: the button, Space, the ACTION menu entry, the loop back to the same hex for 1 fuel, a roll of 1, a loop from ALT 3 through a force field, Hold position in the zone, and the missed-shot pulse, toast and retry. `stuck.js` now expects the Skiff's ACTION menu to offer the Somersault when no climb is planned.
+- `tools/hex-sim/sim.js 4000 loop` compares the greedy bot with and without the Somersault: win rate 19.8% without, 20.3% with it at 1 fuel (19.7% at 2 fuel), about 0.2 loops a mission. A pilot who loops every time something is lined up wins only 7.4% (3.0% at 2 fuel), mostly by running out of fuel, so camping doesn't pay.
+
 ## [0.22.1] - 2026-12-10
 
 ### Fixed
