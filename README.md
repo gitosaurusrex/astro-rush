@@ -84,7 +84,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 
 | The mission debrief | The death recap |
 |---|---|
-| ![The Level 1 cleared debrief: gunnery, survival, logistics and flight stat tiles, a 3,250 score and the jump to Level 2](assets/screenshot-debrief.png) | ![The Skiff-down debrief: the death recap lists hits from a Dart, an ion tower and a ray turret in Sector B, the final blow from a homing rocket, and a track showing the Skiff reached row 32, two rows short of the Overmind's spires](assets/screenshot-death-recap.png) |
+| ![The Level 1 cleared debrief: gunnery, survival, logistics and flight stat tiles, a 3,650 score and the jump to Level 2](assets/screenshot-debrief.png) | ![The Skiff-down debrief: the death recap lists three hits from a ray turret in Sector B and one from a Dart, the final blow from a homing rocket at B33, and a track showing the Skiff reached row 33 in the approach zone, one row short of the Overmind's spires](assets/screenshot-death-recap.png) |
 
 ## 🚀 How to play
 

@@ -55,13 +55,17 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
   await page.evaluate(F=>__astroRush.freeLook({t:[F[0],0,F[1]],az:F[2],el:F[3],d:F[4]}),F);
   await page.mouse.move(5,300);await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-freelook.png'});console.log('freelook',errors);await browser.close()}
  /* the sidebar on ACTION LOG after a few turns of a real mission */
- if(on('log')){const {browser,page,errors}=await open({hideDebug:true,dpr:2});await start(page,'solo');
+ if(on('log')){const {browser,page,errors}=await open({hideDebug:true,dpr:2});
+  /* a fixed dice sequence, so the bot gets 8 turns in without the mission ending */
+  await page.keyboard.press('Enter');await page.waitForTimeout(300);await page.evaluate(()=>{let s=7;Math.random=()=>(s=(s*16807)%2147483647)/2147483647});
+  await page.evaluate(()=>document.querySelector('#title [data-solo]').click());await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:15000});
   await page.evaluate(()=>{window.__fast=true;__astroRush.S.ship.fuel+=10});
   for(let i=0;i<8;i++){await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy||__astroRush.S.phase==='over',null,{timeout:30000});
    if(await page.evaluate(()=>__astroRush.S.phase==='over'))break;await page.waitForTimeout(300);
-   await page.evaluate(async()=>{const A=__astroRush,o=A.options().filter(o=>o.ev.length===0).sort((a,b)=>b.y-a.y||a.climb-b.climb)[0]||A.options()[0];A.setPlanTo(o.a);await A.doMove(o);
+   await page.evaluate(async()=>{const A=__astroRush;A.S.ship.hull=Math.max(A.S.ship.hull,3);A.S.ship.fuel=Math.max(A.S.ship.fuel,12);const o=A.options().filter(o=>o.ev.length===0).sort((a,b)=>b.y-a.y||a.climb-b.climb)[0]||A.options()[0];A.setPlanTo(o.a);await A.doMove(o);
     if(A.S.phase==='fire'){if(A.canFire())await A.doFire();else await A.doHold()}})}
-  await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:30000});await page.evaluate(()=>{window.__fast=false;__astroRush.panelView('log')});
+  await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy||__astroRush.S.phase==='over',null,{timeout:30000});console.log('log at turn',await page.evaluate(()=>__astroRush.S.turn+' '+__astroRush.S.phase));
+  await page.evaluate(()=>{window.__fast=false;__astroRush.panelView('log')});
   await page.mouse.move(5,300);await page.waitForTimeout(4000);await page.screenshot({path:A+'screenshot-log.png'});console.log('log',errors);await browser.close()}
  if(on('cadet')){const {browser,page,errors}=await open({hideDebug:true,viewport:{width:1280,height:760},dpr:2});await start(page,'train');
   await page.evaluate(async()=>{const A=__astroRush,sl=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[data-tnext]').click();await sl(300);A.setSel({ship:true});await sl(600);A.setSel(null);await sl(400)});
