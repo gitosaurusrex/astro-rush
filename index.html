@@ -2215,7 +2215,7 @@ function finishTraining(){S.phase='over';mark();
 
 /* ================= turn sequence ================= */
 function kill(e,award){e.alive=false;RP.delete(e.id);sfx(e.type==='overmind'?'overmindExplosion':'explosion');if(award&&e.type==='fuel')sfx('fuelPickup',260);if(award&&e.type==='repair')sfx('shieldPickup',260);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
- if(e.type==='fuel'){const before=S.ship.fuel;S.ship.fuel=Math.min(20,S.ship.fuel+4);ST().gained+=S.ship.fuel-before;log(`Fuel pod destroyed: +${sp.pts}, fuel +${S.ship.fuel-before}`,'good')}
+ if(e.type==='fuel'){const before=S.ship.fuel;S.ship.fuel=Math.max(before,Math.min(20,before+4));ST().gained+=S.ship.fuel-before;log(`Fuel pod destroyed: +${sp.pts}, fuel +${S.ship.fuel-before}`,'good')}
  else if(e.type==='repair'){const before=S.ship.hull;S.ship.hull=Math.min(4,S.ship.hull+1);log(`Repair cell zapped: +${sp.pts}, shields +${S.ship.hull-before}`,'good')}
  else if(e.type==='radar'){S.radar[e.zone]=true;log(`Scanner dish down: +${sp.pts}. Its turrets now need 1 more.`,'good')}
  else if(e.type==='gen'){const om=overmind();
@@ -2239,7 +2239,7 @@ function rollSalvage(e){if(S.mode==='train'||SALVAGE.base[e.type]==null)return;
 function collect(c){const s=S.ship;{const t=ST();t.salv++;if(c.kind==='perk')t.perks++}S.salv=S.salv.filter(q=>q!==c);zap(s.x+.5,hy(s.x,s.y),s.alt+.45);
  sfx(c.kind==='shield'?'shieldPickup':c.kind==='fuel'?'fuelPickup':'perkPickup');
  if(c.kind==='shield'){const b=s.hull;s.hull=Math.min(4,s.hull+SALVAGE.supply.shield);log(`Salvage collected: shields +${s.hull-b}`,'good')}
- else if(c.kind==='fuel'){const b=s.fuel;s.fuel=Math.min(20,s.fuel+SALVAGE.supply.fuel);ST().gained+=s.fuel-b;log(`Salvage collected: fuel +${s.fuel-b}`,'good')}
+ else if(c.kind==='fuel'){const b=s.fuel;s.fuel=Math.max(b,Math.min(20,b+SALVAGE.supply.fuel));ST().gained+=s.fuel-b;log(`Salvage collected: fuel +${s.fuel-b}`,'good')}
  else{const old=S.perk,P=PERKS[c.perk];S.perk={k:c.perk,left:SALVAGE.perkTurns};
   log(`Salvage collected: ${P.n}, ${plural(SALVAGE.perkTurns,'turn')}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`)}
  if(sel&&sel.salv===c.id)setSel(null);ovKey='';refresh()}
@@ -2713,7 +2713,7 @@ function recapHtml(){const t=ST(),s=S.ship,src=Object.entries(t.src||{}).sort((a
  const fb=fuel?`Your tanks ran dry: ${t.burned} fuel burned, ${t.gained} recovered. Fuel pods are zapped from ALT 0 for +4.`:l?`${esc(l.name.split(' · ')[0])} at ${l.at}${l.need?`: it needed ${l.need}+ and rolled a ${l.v} while you held ALT ${l.alt}.`:'.'}${altTip(l)}`:'';
  const pct=v=>Math.round(v/WALL_Y*100),y=s.y,marks=[[0,'START'],[8,'WALL 1'],[18,'WALL 2'],[ZONE_Y,'ZONE'],[WALL_Y,'OVERMIND']];
  const st=S.start||{},prev=st.prevBest||0,tries=st.tries||1;
- const gate=ZONE_Y-y,where=y>=ZONE_Y?"inside the Overmind's approach zone":`${plural(gate,'row')} short of the Overmind's approach zone`;
+ const gate=ZONE_Y-y,where=y>=ZONE_Y?`${plural(SPIRE_Y-y,'row')} short of the Overmind's spires`:`${plural(gate,'row')} short of the Overmind's approach zone`;
  return`<h3>Death recap</h3><div class="recap"><div class="rc"><h4>${fuel?'Out of fuel':'What brought you down'}</h4>${rows}${fb?`<div class="fb">${fb}</div>`:''}</div>
  <div class="rc"><h4>How far you got</h4><div class="track"><div class="ln"><i style="width:${pct(y)}%"></i></div>${marks.map(([r,n])=>`<span class="tk" style="left:${pct(r)}%"></span><span class="z${r===WALL_Y?' end':''}" style="left:${r===WALL_Y?100:Math.min(95,Math.max(5,pct(r)))}%">${n}</span>`).join('')}<span class="me" style="left:${pct(y)}%"></span></div>
  <p>Row ${y+1} of ${MAXROW+1}, ${zoneAt(y)}: ${where}.</p><p>${tries>1?`Best on this level: row ${Math.max(prev,y)+1}${y>prev?' (a new best)':''} after ${tries} tries.`:'First try at this level.'}</p></div></div>`}

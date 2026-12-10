@@ -19,6 +19,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Fixed
 - The debrief after a solo mission read "...out of the sky. turn 21."; it now says "Turn 21."
+- The death recap's "How far you got" no longer reads "the approach zone: inside the Overmind's approach zone" when you fall inside it; it counts the rows left to the spires instead.
 
 ## [0.20.0] - 2026-12-10
 
