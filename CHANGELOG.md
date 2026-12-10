@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+### Release process
+- **Merging into `main` no longer changes the live game.** GitHub Pages now publishes only when the new `production` branch moves, through a release PR from `main` (workflow `deploy-pages.yml`). See [docs/releasing.md](docs/releasing.md).
+- **Vercel previews for playtesting.** `vercel.json` and `.vercelignore` set the game up as a static Vercel project: every pull request, pushed branch and `main` gets a preview, and Vercel's production copy follows `production`.
+- **Release check.** `release-check.yml` fails a release PR unless `VERSION` is higher than the live version and the changelog has an entry for it.
+
 ## [0.22.0] - 2026-12-10
 
 ### Added

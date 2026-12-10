@@ -1,0 +1,58 @@
+# Publishes the game to GitHub Pages (https://gitosaurusrex.github.io/astro-rush/)
+# only when the production branch moves, that is when a release PR is merged.
+# Merging into main no longer changes the live site. See docs/releasing.md.
+#
+# One-time setup: Settings > Pages > Source: "GitHub Actions", and
+# Settings > Environments > github-pages: allow the production branch.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the changelog has this version
+        run: |
+          version=$(grep -oP "const VERSION='\K[^']+" index.html)
+          grep -q "^## \[$version\]" CHANGELOG.md || {
+            echo "::error file=CHANGELOG.md::No '## [$version]' entry in CHANGELOG.md"; exit 1; }
+          echo "Publishing version $version"
+
+      - name: Copy the game into _site
+        run: |
+          mkdir _site
+          rsync -a --exclude=.git --exclude=_site --exclude-from=.vercelignore ./ _site/
+          du -sh _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,7 @@
+# Files that are not part of the game. They stay in the repo but are left out of
+# the Vercel deployments and of the GitHub Pages copy (deploy-pages.yml reads
+# this list too), which keeps each deployment small and fast.
+/design
+/tools/tests
+/tools/hex-sim
+/.github

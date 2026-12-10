@@ -20,11 +20,17 @@ Astro Rush loads three.js (r158) and jsfxr (1.4.1, for the sound effects) from j
 
 ## Deploy it
 
-It's static files with no build step.
+It's static files with no build step, so any static host works. The official copies are set up like this (details, one-time setup and the release steps are in [Previews and releases](releasing.md)):
 
-- **Vercel:** import the repo, set the framework preset to **Other**, leave the build command empty, and deploy.
+- **GitHub Pages** serves the live game at <https://gitosaurusrex.github.io/astro-rush/>. The [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml) workflow publishes it only when the `production` branch moves, so merging into `main` doesn't change what players see.
+- **Vercel** builds a preview of every pull request, every pushed branch and `main`, for playtesting before a release, plus a production copy from the `production` branch. [`vercel.json`](../vercel.json) sets the preset to **Other** with no build step.
+- Files that aren't part of the game (`design/`, the test scripts, the simulator) are listed in [`.vercelignore`](../.vercelignore) and left out of both.
+
+For your own copy, any of these works:
+
+- **Vercel:** import the repo and deploy; `vercel.json` covers the settings.
 - **Render:** create a **Static Site** from the repo, leave the build command empty, and set the publish directory to `.`.
-- **GitHub Pages:** Settings → Pages → deploy from the `main` branch, root folder. This is how <https://gitosaurusrex.github.io/astro-rush/> is served.
+- **GitHub Pages:** the simplest is **Settings → Pages → Deploy from a branch**, `main`, root folder. That publishes every merge straight away; to publish only on release, follow [Previews and releases](releasing.md#one-time-setup).
 
 ## What's inside
 
@@ -36,6 +42,9 @@ CREDITS.md          music licenses and attributions
 assets/             cover art, banner and screenshots
 assets/audio/music/ the five music tracks (see CREDITS.md)
 docs/               these developer docs
+vercel.json         Vercel settings: static site, no build step
+.vercelignore       folders left out of the Vercel and GitHub Pages deployments
+.github/workflows/  deploy-pages.yml (publish on release) and release-check.yml (checks release PRs)
 tools/cover.html    renders the box art from the game in a browser
 tools/replay.html   opens replay files exported from the debug view
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
