@@ -1,4 +1,4 @@
-// Regression check for "my Skiff got stuck" (v0.18.2): pinned at ALT 0 against the inner wall with a low roll, the
+// Regression check for "my Skiff got stuck" (v0.19.1): pinned at ALT 0 against the inner wall with a low roll, the
 // only way on is to climb in place, and that move's lit hex sits under the Skiff. Clicking the Skiff, the Climb button
 // and Space must all make the climb (clicking the Skiff asks first: Climb to ALT 2 or Scan), and the move card must say how to clear the wall. node stuck.js
 const {open,start}=require('./lib');

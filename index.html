@@ -686,7 +686,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.18.2';
+const VERSION='0.19.1';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:2,   // OVERMIND's crossfire lines each turn (the cap is 3)
@@ -2132,7 +2132,7 @@ async function startTurn(){if(!S||S.phase==='over')return;const me=S;S.phase='ro
  S.roll=v;S.thrust=v+cb;S.phase='move';busy=false;autoAim();
  log(S.mode==='train'?'Cadet course: full thrust (6)':`Thrust die: ${v}${cb?' +1 Cold burn':''} = ${plural(S.thrust,'thrust')}`,'sys');
  if(S.ship.fuel<=3&&!S.tut){sfx('lowFuel',420);toast(`Fuel low: ${S.ship.fuel} left. Shoot a fuel pod from ALT 0.`)}
- mark();refresh()}
+ mark();refresh();window.__astroRush?.onTurn?.()}  // the debug view's per-turn snapshot (?debug only)
 /* the banner that marks All Range Mode switching on or off at the zone's edge */
 function armBanner(on){const b=$('arm');b.textContent=on?'ALL RANGE MODE':'ALL RANGE MODE OFF';b.classList.toggle('off',!on);b.hidden=false;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
  clearTimeout(armBanner.t);armBanner.t=setTimeout(()=>{b.hidden=true},2600);sfx(on?'bonus':'menuMove');
@@ -2627,6 +2627,9 @@ window.__astroRush={boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mo
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
 if(/[?&]debug\b/.test(location.search))Object.assign(window.__astroRush,{slideShields,kill,clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}});
+/* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
+if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,MAXROW,W,L,COLS};
+ const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 }

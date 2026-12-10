@@ -8,11 +8,12 @@ Headless Chromium checks with [Playwright](https://playwright.dev/) (`npm i play
 | `node bot.js solo` / `node bot.js duo` | A greedy bot plays a full 1-player voyage or a 2-pilot game. |
 | `node tut.js` | Drives the cadet run through all 20 steps to "Cadet run complete". |
 | `node validate.js [n]` | The no-trap validator over 500 generated levels, in Node only (no browser). Also checks that no reachable hex and altitude is a dead end (the approach zone can always still be reached). |
-| `node choice.js` | The choice pop-up (v0.18.2): Fire or Scan in the shoot step, Fire, Fly here or Scan in the move step, Escape closes without acting, and a click with one meaning scans at once. |
-| `node stuck.js` | The stuck-Skiff regression check (v0.18.2): pinned at ALT 0 against the inner wall with a roll of 2, clicking the Skiff (then Climb in its pop-up), the Climb button and Space each climb in place. |
+| `node choice.js` | The choice pop-up (v0.19.1): Fire or Scan in the shoot step, Fire, Fly here or Scan in the move step, Escape closes without acting, and a click with one meaning scans at once. |
+| `node stuck.js` | The stuck-Skiff regression check (v0.19.1): pinned at ALT 0 against the inner wall with a roll of 2, clicking the Skiff (then Climb in its pop-up), the Climb button and Space each climb in place. |
 | `node shots.js [names]` | Re-takes the README screenshots into `assets/`. |
+| `node debugview.js [turns]` | The top-down debug view: ` opens it, it lists every piece in play, records every turn, steps back into replay, ignores game keys while open, and Copy state's text holds the seed, the Skiff and the history; Export replay saves a file and `tools/replay.html` opens it without the game. `SHOT=<prefix>` saves screenshots. |
 | `node cover.js` | Renders `assets/cover.png` and `assets/banner.png` from the game's own title scene (`__astroRush.boxArt`). |
 
-The game is opened with `?debug`, which adds the test helpers (`forceRolls`, `kill`, `slideShields`) to `window.__astroRush`.
+The game is opened with `?debug`, which adds the test helpers (`forceRolls`, `kill`, `slideShields`) to `window.__astroRush` and loads the debug view (`debugView()`, `debugDump()`, `debugHistory()`, `debugReplay()`).
 
 Where jsDelivr is blocked, set `ASTRO_VENDOR` to a folder holding the extracted npm packs `three-0.158.0/package` and `jsfxr-1.4.1/package` (`npm pack three@0.158.0 jsfxr@1.4.1`), and `ASTRO_NO_AUDIO=1` to skip the music files.

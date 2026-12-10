@@ -1,4 +1,4 @@
-// The choice pop-up (v0.18.2): a click on a piece that could mean two things asks which, above the piece; a click with
+// The choice pop-up (v0.19.1): a click on a piece that could mean two things asks which, above the piece; a click with
 // one meaning acts at once. Checks fire/scan in the shoot step, fire/fly/scan in the move step, a plain scan, and Escape.
 // node choice.js
 const {open,start}=require('./lib');

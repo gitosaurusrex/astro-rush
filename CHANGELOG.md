@@ -4,7 +4,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.18.2] - 2026-12-09
+## [0.19.1] - 2026-12-10
 
 ### Fixed
 - **The Skiff could get stuck against the inner wall.** Low (ALT 0-1) and right up against a wall with a small roll, the only way on is to climb without leaving your hex, but that move's lit hex sits under your Skiff, so clicking it scanned the Skiff instead of climbing. Now, with another altitude picked on the altimeter, clicking your Skiff offers **Climb to ALT n** (or Dive), the End turn button becomes **Climb to ALT n** / **Dive to ALT n**, and Space does the same.
@@ -15,6 +15,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - `tools/tests/choice.js`: the pop-up's checks (Fire/Scan in the shoot step, Fire/Fly here/Scan in the move step, Escape, and a plain scan with no menu).
 - `tools/tests/stuck.js`: the regression check for the stuck Skiff (click, button and Space all climb in place; clicking the Skiff with no altitude change planned still scans it).
 - `tools/tests/validate.js` now also checks that every hex and altitude the Skiff can reach still has a way on to the approach zone (no dead ends), and reports states whose only way on crosses a force field.
+
+## [0.19.0] - 2026-12-10
+
+### Added
+- **Top-down debug view.** With `?debug` in the address, the backquote key (or the new Debug view button in the header) swaps the 3D view for a flat map of the whole board, built to be easy to read in a screenshot: forward runs left to right, every hex prints its name, pieces are labelled chips with IDs, walls and force fields show their heights and altitudes, and the hexes a gun can hit you in, this turn's legal moves, the ray and OVERMIND's crossfire lines are marked. Below it every piece in play is listed, nearest first, with its hex, altitude, hit points and whether it can hit the Skiff, next to a key and the ship's log grouped by turn.
+- **Level history in the debug view.** The view records the state at the start of every turn of the level: the Skiff's path is drawn on the map with turn numbers (red where it was hit), and ←/→ or the slider step back through earlier turns. **Copy state** copies the whole state and the level's history as plain text for bug reports. It lives in its own file, `debug-view.js`, which only loads with `?debug`.
+- **Replay files.** Export replay in the debug view saves the level's history as a small `.json` file (about 10 KB a turn). `tools/replay.html` opens one on its own, without loading the game, and shows its turns in the same view: drop the file on the page, step with ←/→. Each file carries the rules the drawing needs, so it still opens after the game changes.
+- `tools/tests/debugview.js` checks the view, the export and the standalone viewer.
+
+### Changed
+- **The README is for players now.** Running and deploying the game, the repo layout, the cover-art renders and the new debug tools moved to developer docs in `docs/` (debugging and bug reports, development, cover art). The README keeps the story, features, screenshots, how to play and credits, with a short pointer to the docs.
 
 ## [0.18.1] - 2026-12-09
 
