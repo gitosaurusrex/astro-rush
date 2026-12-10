@@ -12,6 +12,9 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **Replay files.** Export replay in the debug view saves the level's history as a small `.json` file (about 10 KB a turn). `tools/replay.html` opens one on its own, without loading the game, and shows its turns in the same view: drop the file on the page, step with ←/→. Each file carries the rules the drawing needs, so it still opens after the game changes.
 - `tools/tests/debugview.js` checks the view, the export and the standalone viewer.
 
+### Changed
+- **The README is for players now.** Running and deploying the game, the repo layout, the cover-art renders and the new debug tools moved to developer docs in `docs/` (debugging and bug reports, development, cover art). The README keeps the story, features, screenshots, how to play and credits, with a short pointer to the docs.
+
 ## [0.18.1] - 2026-12-09
 
 ### Changed
