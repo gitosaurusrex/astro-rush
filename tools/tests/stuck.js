@@ -33,9 +33,11 @@ const {open,start}=require('./lib');
  // 3. Space
  await setup();await page.click('#altim [data-l="1"]');await page.waitForTimeout(300);await page.keyboard.press('Space');await page.waitForTimeout(1200);
  out.spaceKey=(await state()).alt;
- // 4. with no altitude change planned, clicking the Skiff still scans it
+ // 4. with no altitude change planned, clicking the Skiff offers the Somersault (v0.23.0) or a scan; Scan still scans it
  await setup();const q=await page.evaluate(()=>__astroRush.screenOf('ship'));await page.mouse.click(q.x,q.y);await page.waitForTimeout(400);
+ out.chooserNoClimb=await page.evaluate(()=>{const c=document.getElementById('choice');return c.hidden?[]:[...c.querySelectorAll('button')].map(b=>b.textContent)});
+ await page.click('#choice button[data-ch="1"]');await page.waitForTimeout(400);
  out.scanStill=await page.evaluate(()=>!!(__astroRush.sel&&__astroRush.sel.ship)&&__astroRush.S.ship.alt===0);
- out.pass=out.wallNote&&!out.pastWallAtAlt0&&out.button==='Climb to ALT 2'&&out.buttonOn&&out.inPlaceHint&&out.chooser.join('|')==='Climb to ALT 2 · 2 thrusts|Scan your Skiff'&&out.clickSkiff.alt===2&&out.clickSkiff.fuelSpent===3&&out.climbButton===2&&out.spaceKey===1&&out.scanStill;
+ out.pass=out.wallNote&&!out.pastWallAtAlt0&&out.button==='Climb to ALT 2'&&out.buttonOn&&out.inPlaceHint&&out.chooser.join('|')==='Climb to ALT 2 · 2 thrusts|Scan your Skiff'&&out.clickSkiff.alt===2&&out.clickSkiff.fuelSpent===3&&out.climbButton===2&&out.spaceKey===1&&out.chooserNoClimb.join('|')==='Somersault · 2 thrusts|Scan your Skiff'&&out.scanStill;
  console.log(JSON.stringify(out,null,1));console.log('errors',errors);
  await browser.close();process.exit(out.pass&&!errors.length?0:1)})();
