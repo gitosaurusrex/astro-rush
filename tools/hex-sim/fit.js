@@ -16,7 +16,7 @@ function fly(seedBase) {
   const X = [], Y = []; let wins = 0;
   for (let i = 0; i < games; i++) {
     const s = M.clone(layouts[i]), r = M.rng(seedBase + i), rows = [];
-    while (!s.over && s.turn < 90) {
+    while (!s.over && s.turn < 150) {
       const ix = M.index(s), q = M.qAt(s, ix, s.ship.x, s.ship.y, s.ship.alt, s.ship.fuel, s.ship.hull);
       rows.push(Array.from(M.featsOf(q, new Float64Array(M.FEATS.length))));
       M.greedyTurn(s, r);

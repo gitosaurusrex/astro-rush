@@ -88,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,W,L,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,SALVAGE,nextDart:typeof nextDart==="function"?nextDart:undefined,dartPath:typeof dartPath==="function"?dartPath:undefined};')({}, {}, {}, () => ({ matches: false }), () => {});
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,W,L,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,SALVAGE,nextDart,dartPath};')({}, {}, {}, () => ({ matches: false }), () => {});
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
@@ -251,7 +251,7 @@ function sqOptions(G) {
 // ---------- bot ----------
 function gateTerm(G, o) {
   // steer toward the next wall's passable spot when it is close ahead
-  for (const wr of [8, 18, 28]) {
+  for (const wr of G.p2 ? [game().OUTER_Y, game().INNER_Y, game().ZONE_Y - 1] : [8, 18, 28]) {
     if (o.y >= wr || wr - o.y > 6) continue;
     let best = 99;
     for (let x = 0; x < W; x++) for (let a = 0; a < 4; a++) { const c = G.cells[wr][x]; if (c.w > a || (c.f >> a & 1)) continue; const d = Math.abs(x - o.x) + Math.abs(a - o.a) * (G.hex && !G.p1 ? 0.4 : 1.6); if (d < best) best = d; }
@@ -382,7 +382,7 @@ function report(name, st) {
 
 // ---------- Phase 2 (v0.17.0): the shipped rules, loaded from index.html ----------
 // d6 thrust die (1 thrust per hex step or altitude level), one free shot per turn (before or after the move), fuel
-// 1 per turn + 1 per level climbed, All Range Mode from row 29 (six-way moves and rays, holding position), the
+// 1 per turn + 1 per level climbed, All Range Mode from ZONE_Y (six-way moves and rays, holding position), the
 // Overmind's five spires (v0.21.0: one hit knocks out a live, unshielded spire, all five must fall; 3 shield sleeves
 // slide between live spires and always leave one open), Pylons (each removes the shield nearest the Skiff),
 // TUNE.crossfireLines warned crossfire lines from open spires and TUNE.liveRockets homing rocket. Salvage perks are left out.
@@ -457,12 +457,12 @@ function p2Score(G, o, shotNow) {
   if (s.fuel <= 12 || s.hull < 3) for (const e of G.ents) { if (!e.alive || (e.type !== 'fuel' && e.type !== 'repair')) continue; const dy = e.y - o.y; if (dy < 1 || dy > 6) continue; const want = e.type === 'fuel' ? (s.fuel <= 6 ? 2.2 : 1.2) : (s.hull <= 2 ? 1.8 : 0.8); v += want * Math.max(0, 1 - Math.abs(e.x - o.x) / 3) * (o.a === 0 ? 1 : o.a === 1 ? 0.6 : 0.3); }
   for (const m of G.ents) if (m.alive && m.type === 'missile' && g.hexDist(m.x, m.y, o.x, o.y) <= 3) v -= 0.5 * hullW * (Math.abs(m.alt - o.a) <= 2 ? 1 : 0.5);
   v += gateTerm(G, o);
-  if (p2zone(o.y) && om && om.alive) { let bd = 9; const shut = g.closedSecs(om); g.SPIRES.forEach((x, i) => { if (!shut.includes(i)) bd = Math.min(bd, Math.abs(x - o.x)); }); v -= bd * 0.25 + Math.max(0, 30 - o.y) * 0.3 + (o.a >= 3 ? 0.4 : 0); }
+  if (p2zone(o.y) && om && om.alive) { let bd = 9; const shut = g.closedSecs(om); g.SPIRES.forEach((x, i) => { if (!shut.includes(i)) bd = Math.min(bd, Math.abs(x - o.x)); }); v -= bd * 0.25 + Math.max(0, g.ZONE_Y + 1 - o.y) * 0.3 + (o.a >= 3 ? 0.4 : 0); }
   return v;
 }
 function p2Kill(G, e) {
   const g = game(); e.alive = false; const s = G.ship;
-  if (e.type === 'fuel') s.fuel = Math.min(20, s.fuel + 4);
+  if (e.type === 'fuel') s.fuel = Math.min(g.TUNE.startFuel, s.fuel + 4);
   if (e.type === 'repair') s.hull = Math.min(4, s.hull + 1);
   if (e.type === 'radar') G.radar[e.zone] = true;
   if (e.type === 'gen') { G.gensDown++; const om = p2om(G); if (om && om.alive && om.shields.length) { const c = k => g.SPIRES[k]; let i = 0; om.shields.forEach((q, j) => { if (Math.abs(c(q) - s.x) < Math.abs(c(om.shields[i]) - s.x)) i = j; }); om.shields.splice(i, 1); } }
@@ -531,15 +531,18 @@ function p2Turn(G, st) {
 // the Overmind's response, in the game's order
 function p2Enemy(G) {
   const g = game(), T = g.TUNE, s = G.ship;
-  for (const f of G.ents.filter(e => e.alive && e.type === 'fighter' && e.y - s.y <= 8)) {
-    for (let i = 0; i < 2 && f.alive; i++) { const [nx, ny] = g.dartStep(f.x, f.y, s.x); f.x = nx; f.y = ny; f.alt = stepTo(f.alt, s.alt); if (f.x === s.x && f.y === s.y && f.alt === s.alt) { dmg(G, 1, 'ram'); f.alive = false; } }
+  for (const e of G.ents) if (e.alive && e.type === 'fighter' && e.wait && g.passed(e, s)) e.alive = false; // left behind
+  const go = g.nextDart(G.ents, s); if (go) { go.wait = false; go.hunt = T.dartHunt; } // one waiting Dart launches a turn, nearest first
+  for (const f of G.ents.filter(e => e.alive && e.type === 'fighter' && !e.wait && e.y - s.y <= 8)) {
+    if (!(f.hunt > 0)) { f.alive = false; continue; } // breaks off after T.dartHunt turns
+    f.hunt--;
+    for (const [nx, ny, na] of g.dartPath(f, s)) { f.x = nx; f.y = ny; f.alt = na; if (f.x === s.x && f.y === s.y && f.alt === s.alt) { dmg(G, 1, 'ram'); f.alive = false; break; } }
     if (!f.alive) { if (s.hull <= 0) return; continue; }
-    if (g.passed(f, s) || f.y < 0) { f.alive = false; continue; }
     if (f.alt === s.alt && g.dartFires(f, s)) { if (d6(G) >= 4) dmg(G, 1, 'dart'); if (s.hull <= 0) return; }
   }
   for (const { e, need } of p2Threats(G, s.x, s.y, s.alt)) { if (d6(G) >= need) dmg(G, 1, e.type === 'flak' ? 'ion tower' : e.type); if (s.hull <= 0) return; }
   const om = p2om(G);
-  if (om && om.alive && s.y >= 24) {
+  if (om && om.alive && s.y >= g.OM_WAKE_Y) {
     for (const m of G.ents.filter(e => e.alive && e.type === 'missile')) {
       for (let i = 0; i < 3 && m.alive; i++) {
         const [nx, ny] = g.hexToward(m.x, m.y, s.x, s.y), na = stepTo(m.alt, s.alt), c = G.cells[ny][nx]; m.x = nx; m.y = ny; m.alt = na;
@@ -553,7 +556,7 @@ function p2Enemy(G) {
     G.cf = [];
     const v = d6(G), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0; if (dir) { const live = g.liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
     const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
-    if (s.y >= 27 && live < T.liveRockets) { const shut = g.closedSecs(om), open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(g.SPIRES[a] - s.x) - Math.abs(g.SPIRES[b] - s.x));
+    if (s.y >= g.ROCKET_Y && live < T.liveRockets) { const shut = g.closedSecs(om), open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(g.SPIRES[a] - s.x) - Math.abs(g.SPIRES[b] - s.x));
       if (open.length) { const sx = g.SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1); G.ents.push({ type: 'missile', x: mx, y: g.SPIRE_Y, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); } }
     G.cf = g.pickCrossfire(s.x, s.y, g.closedSecs(om), T.crossfireLines);
   }
@@ -563,10 +566,10 @@ function runP2Bot(n, ap, opt, tune, from) {
   const st = { runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], ms: [], mismatch: 0 };
   for (let i = from || 0; i < (from || 0) + n; i++) {
     const G = p2New(1000 + i * 7, st); G.idx = i; G.loop = { fuel: 1 };   // today's rules: the Somersault is on
-    while (G.ship.hull > 0 && !G.won && G.turn < 90) p2TurnBot(G, st, ap, opt);
+    while (G.ship.hull > 0 && !G.won && G.turn < 150) p2TurnBot(G, st, ap, opt);
     if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }
-    else { const c = G.turn >= 90 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
-    if (G.ship.y >= 29) st.reachVault++;
+    else { const c = G.turn >= 150 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
+    if (G.ship.y >= game().ZONE_Y) st.reachVault++;
     st.gens += G.gensDown;
     for (const k in G.log) st.dmgBy[k] = (st.dmgBy[k] || 0) + G.log[k];
   }
@@ -580,10 +583,10 @@ function runP2(n, tune, loop) {
   const st = { loops: 0, runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [] };
   for (let i = 0; i < n; i++) {
     const G = p2New(1000 + i * 7, st); G.loop = loop || null;
-    while (G.ship.hull > 0 && !G.won && G.turn < 90) p2Turn(G, st);
+    while (G.ship.hull > 0 && !G.won && G.turn < 150) p2Turn(G, st);
     if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }
-    else { const c = G.turn >= 90 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
-    if (G.ship.y >= 29) st.reachVault++;
+    else { const c = G.turn >= 150 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
+    if (G.ship.y >= game().ZONE_Y) st.reachVault++;
     st.gens += G.gensDown;
     for (const k in G.log) st.dmgBy[k] = (st.dmgBy[k] || 0) + G.log[k];
   }
@@ -595,7 +598,7 @@ if (require.main === module) {
   const n = +process.argv[2] || 1000;
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];
   const res = [];
-  if (process.argv[3] === 'p2') { console.log(JSON.stringify([report('Today: v0.21.0 rules (five spires)', runP2(n))], null, 1)); process.exit(0); }
+  if (process.argv[3] === 'p2') { console.log(JSON.stringify([report('Today: v0.24.0 rules (five spires, Darts launch one a turn and hunt from in front)', runP2(n))], null, 1)); process.exit(0); }
   if (process.argv[3] === 'loop') { const r = (name, loop) => { const st = runP2(n, null, loop); return { ...report(name, st), somersaultsPerGame: (st.loops / st.runs).toFixed(2), shotsPerGame: (st.shots / st.runs).toFixed(1) }; };
     console.log(JSON.stringify([r('v0.22 rules, no Somersault'), r('  Somersault: 2 thrust, 1 fuel', { fuel: 1 }), r('  Somersault: 2 thrust, 2 fuel', { fuel: 2 }), r('  1 fuel, camping pilot (loops whenever lined up)', { fuel: 1, camp: true }), r('  2 fuel, camping pilot', { fuel: 2, camp: true })], null, 1)); process.exit(0); }
   if (process.argv[3] === 'tune') { console.log(JSON.stringify([report('v0.21.0 rules', runP2(n)), report('  1 crossfire line', runP2(n, { crossfireLines: 1 })), report('  2 shields', runP2(n, { wallShields: 2 })), report('  1 line and 2 shields', runP2(n, { crossfireLines: 1, wallShields: 2 }))], null, 1)); process.exit(0); }

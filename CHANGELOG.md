@@ -4,11 +4,30 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.24.0] - 2026-12-10
+## [0.25.0] - 2026-12-10
 
 ### Added
 - **An autopilot bot, `autopilot.js`.** It plays a mission one decision at a time (aim and fire, fly) by the game's own rules, and is the engine for the planned Autopilot toggle. It isn't in the game's UI yet: the game loads it only with `?debug`, and `__astroRush.rules` hands it the game's rules. It knows only what a player can see and never reads the dice: when it looks ahead, every future roll comes from its own random number generator. Each turn it scores every plan with a one-turn expectimax (the exact chance of each hit the Overmind's response could land, over a learned estimate of the chance to win from where the Skiff ends up), then plays the best few out in its model of the rules with the same imagined dice for each. Four strength levels set its budget (0 reflex, 1 steady, 2 sharp, 3 ace). Over 2,000 simulated missions it wins WINRATES, against 18.6% for the simulator's greedy bot. See [docs/autopilot.md](docs/autopilot.md).
 - `tools/tests/autopilot.js` flies whole missions in the real game with the bot, fails on any move or shot the game refuses, and checks the bot's predicted Dart and rocket flight against the game's. `tools/hex-sim/bench.js` benchmarks the bot (or the greedy bot) in the simulator over several processes; `tools/hex-sim/fit.js` refits its win-chance estimate.
+
+## [0.24.0] - 2026-12-10
+
+### Changed
+- **Darts fire straight down their own column**, like your ray gun: from up to 3 hexes ahead in your column, at your altitude, on 4+. They used to fire from either neighbouring column too, so a Dart that had drifted beside you could hit you at an angle you couldn't answer.
+- **Darts launch one a turn, nearest first.** Every deep-space Dart starts the mission waiting in its hex; each time the Overmind responds, the waiting Dart nearest you launches. A waiting Dart holds its hex and altitude and doesn't fire, though you can still shoot it or ram it. One you fly past powers down. Before, all four Darts struck at once on the first turns and often cost two or more shields before Sector A.
+- **Darts hunt from in front.** A launched Dart hunts you for 2 turns: each turn it flies up to 3 hexes to get 3 hexes ahead of you in your column, climbing or diving up to 2 steps toward your altitude, then breaks off and streaks away. It no longer dives past and vanishes, so flying past a Dart doesn't shake it; but where it attacks from is always in your ray's lane, and your ray outranges it by one hex. Tuned by `TUNE.dartSpeed`, `dartLead` and `dartHunt`.
+- The action log names each launch and break-off, and scanning a Dart says whether it is waiting, hunting (and for how many more turns) or breaking off.
+- **Twice the room.** Every stretch of the board is twice as long: deep space 16 rows, Sector A 18, Sector B 20, so the board runs 63 rows instead of 36. The outer wall is on board row 17, the inner wall on 36, the approach zone starts at row 57 and the spires stand on row 61. Each sector keeps the same number of guns, so pieces stand about twice as far apart, with room to line up a shot or a pickup.
+- **A 30-fuel tank and 4 fuel pods per sector** (20 and 3 before), to cover the longer flight. You launch, and start each new level, with a full 30. The fuel gauge has 6 groups of 5.
+- The board is drawn in tiles no taller than 4,096 pixels, the most many phone GPUs can show in one texture.
+- The cadet run keeps its own short course.
+
+### Balance
+- Simulated over 2,000 missions with the greedy bot (`node tools/hex-sim/sim.js 2000 p2`): wins 20.1% (v0.23.0) → 23.6% with the new Darts → **27.9%** with the longer board, 30-fuel tank and extra pods. Fuel causes 5.7% of losses (14.9% before), and a winning mission takes a median 26 turns (17 before). Keeping the 20-fuel tank on the longer board would drop wins to 11.8%. Opening turns with two or more Dart shots fall from 45% of missions to about 15%.
+
+### Checks
+- Checks and the sim read row numbers from the game (`__astroRush.DBG`: `OUTER_Y`, `INNER_Y`, `ZONE_Y`, `MAXROW`, `L`) instead of hard-coding them. `stuck.js` waits for the camera to settle after moving the Skiff a long way.
+- New `tools/tests/darts.js`: every Dart starts waiting, exactly one launches a turn (the nearest), waiting Darts hold still, a hunting Dart that reaches its spot in your column fires while one a column off holds its fire, a Dart you've passed turns back, and one whose hunt is over breaks off.
 
 ## [0.23.0] - 2026-12-10
 

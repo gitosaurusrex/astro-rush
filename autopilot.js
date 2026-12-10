@@ -35,7 +35,7 @@
 const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 'SECTIONS', 'SPEC', 'TUNE',
   'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire'];
 /* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn),
-   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS, OM_Y and ROCKET_Y (rows; defaults 8 and 18, 24, 27) */
+   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y-5, ZONE_Y-2) */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
    (later rounds double it for the survivors). depth: turns per playout after this one (Infinity = to the end).
@@ -57,7 +57,8 @@ function create(R) {
   const SALV = R.SALVAGE || { ghostPenalty: 1, lockBonus: 1, overchargeRange: 6, supply: { shield: 1, fuel: 3 }, perkTurns: 3 };
   const N = W * L;
   /* rows the game keeps as numbers: the walls, where the Overmind starts to respond, where it launches rockets */
-  const WALLS = R.WALLROWS || [8, 18], OM_Y = R.OM_Y || 24, ROCKET_Y = R.ROCKET_Y || 27;
+  const WALLS = R.WALLROWS || (R.OUTER_Y != null ? [R.OUTER_Y, R.INNER_Y] : [8, 18]),
+    OM_Y = R.OM_Y || R.OM_WAKE_Y || ZONE_Y - 5, ROCKET_Y = R.ROCKET_Y || ZONE_Y - 2;
   /* the tank holds what a level starts with (TUNE.startFuel; FUEL_MAX if the game names it) */
   const TANK = () => R.FUEL_MAX || R.TUNE.startFuel || 20;
   /* the game's direction orders matter: the move search keeps the first of equal paths, as the game's does */
@@ -427,6 +428,8 @@ function create(R) {
   let WV = [1.33, -0.965, 0.871, 1.014, 0.389, 1.171, -1.863, -1.052, -0.363, -1.075, -1.438, -0.5, 0.844, 0.643, 0.081, -0.217, -0.556, 0.044, 0.219, -0.023, 1.29, 1.686, -1.401, -0.467];
   const NF = FEATS.length, FV = new Float64Array(NF);
   let LOOP_TAX = 0.03;
+  /* fuel pods on the board: TUNE.fuelPods in each of Sectors A and B (3 each before v0.24.0) */
+  const PODS = 2 * (R.TUNE.fuelPods || 3);
   const fuelNeed = (y, hp) => Math.max(0, ZONE_Y - y) / 2.6 + 2 + hp * 1.6;
   /* close ramps from 0 at row 21 to 1 at the approach zone, so no feature jumps at its edge */
   function featsOf(q, f) {
@@ -434,7 +437,7 @@ function create(R) {
     f[0] = 1; f[1] = Math.max(0, ZONE_Y - q.y) / ZONE_Y; f[2] = close;
     f[3] = Math.min(0, slack) / 5; f[4] = Math.min(6, Math.max(0, slack)) / 6; f[5] = q.fuel / TANK();
     f[6] = q.hull === 1 ? 1 : 0; f[7] = q.hull === 2 ? 1 : 0; f[8] = q.hull === 3 ? 1 : 0;
-    f[9] = q.hp / 5; f[10] = q.sh / 2; f[11] = q.open / 5; f[12] = q.gens / 3; f[13] = q.pods / 6; f[14] = q.reps / 3;
+    f[9] = q.hp / 5; f[10] = q.sh / 2; f[11] = q.open / 5; f[12] = q.gens / 3; f[13] = q.pods / PODS; f[14] = q.reps / 3;
     f[15] = q.rocket; f[16] = q.gate; f[17] = q.spire / 4; f[18] = q.podLine; f[19] = q.y >= ZONE_Y && q.a >= 3 ? 1 : 0;
     f[20] = close * q.hull / 4; f[21] = close * f[3]; f[22] = close * f[9]; f[23] = close * f[17];
     return f;
@@ -451,7 +454,7 @@ function create(R) {
     for (const i of ix.picks) {
       const e = st.ents[i]; if (e.y <= y) continue;
       if (e.type === 'fuel') pods++; else reps++;
-      if (e.y - y <= 5 && Math.abs(e.x - x) <= 1 && (e.type === 'fuel' ? fuel <= 14 : hull <= 3)) podLine = Math.max(podLine, (a === 0 ? 1 : a === 1 ? 0.5 : 0.2) * (e.x === x ? 1 : 0.5));
+      if (e.y - y <= 5 && Math.abs(e.x - x) <= 1 && (e.type === 'fuel' ? fuel <= TANK() - 6 : hull <= 3)) podLine = Math.max(podLine, (a === 0 ? 1 : a === 1 ? 0.5 : 0.2) * (e.x === x ? 1 : 0.5));
     }
     let rocket = 0;
     for (const i of ix.rockets) { const m = st.ents[i]; if (DIST[(m.y * W + m.x) * N + k] <= 4) rocket = 1; }
@@ -567,7 +570,7 @@ function create(R) {
     return V(qAt(st, ix, s.x, s.y, s.alt, s.fuel, s.hull));
   }
   function playout(st, depth, rnd) {
-    for (let t = 0; t < depth && !st.over && st.turn < 120; t++) greedyTurn(st, rnd);
+    for (let t = 0; t < depth && !st.over && st.turn < 200; t++) greedyTurn(st, rnd);
     return value(st);
   }
 
