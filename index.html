@@ -730,7 +730,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.21.1';
+const VERSION='0.21.2';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -1402,8 +1402,9 @@ const ARMOUR=[[[[0,34],[1,34],[2,34]],1.0],[[[3,34],[4,34],[5,34]],1.0],[[[6,34]
 function buildOvermind(){const g=new THREE.Group(),streaks=[];
  const spires=SECTIONS.map((_,i)=>buildSpire(i,g,streaks));
  ARMOUR.forEach(([cells,h],i)=>buildArmour(cells,h,g,streaks,200+i*11));
- /* the rear keep: a tall hex keep with two shoulders, and the red rhombus eye */
- const keep=(bx,by,r,h,seed)=>{const[lx,lz]=omLocal(bx,by),b=new THREE.Group();b.position.set(lx,0,lz);g.add(b);mesh(hexPrism(r,h),voidMat(seed,2,h/2.4,streaks),0,0,0,b);b.add(new THREE.LineSegments(new THREE.EdgesGeometry(hexPrism(r,h)),voidEdge))};
+ /* the rear keep: a tall hex keep with two shoulders, and the red rhombus eye. Their walls carry the streaks; their
+    tops are plain black like the armour's (CylinderGeometry groups: walls, top cap, bottom cap) */
+ const keep=(bx,by,r,h,seed)=>{const[lx,lz]=omLocal(bx,by),b=new THREE.Group();b.position.set(lx,0,lz);g.add(b);mesh(hexPrism(r,h),[voidMat(seed,2,h/2.4,streaks),voidTop,voidTop],0,0,0,b);b.add(new THREE.LineSegments(new THREE.EdgesGeometry(hexPrism(r,h)),voidEdge))};
  keep(4.5,37.6,1.05,3.3,301);keep(1.6,37.2,.7,2.3,302);keep(7.4,37.2,.7,2.3,303);
  const[,ez]=omLocal(4.5,37.6-.92);
  const eye=redGem(g,0,2.65,ez+.03,.3,1.6,.6,.3,0);
