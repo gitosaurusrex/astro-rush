@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.18.1 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.19.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -120,52 +120,9 @@ The full flight manual is under **Rules** in the game.
 | Skip the victory build-up | Click | `Enter` or `Space` |
 | Sound and music | ⚙️ Settings button (also on the title screen) | `M` toggles music |
 
-## 🛠️ Run it locally
+## 🛠️ For developers
 
-It's a single static page, so any web server works:
-
-```bash
-npx serve .
-```
-
-or
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open the address it prints. Opening `index.html` straight from disk also works in most browsers.
-
-Astro Rush loads three.js (r158) and jsfxr (1.4.1, for the sound effects) from jsDelivr and its fonts (Zen Dots, Chakra Petch, Barlow) from Google Fonts, so it needs an internet connection the first time.
-
-## 🌐 Deploy it
-
-It's static files with no build step.
-
-- **Vercel:** import the repo, set the framework preset to **Other**, leave the build command empty, and deploy.
-- **Render:** create a **Static Site** from the repo, leave the build command empty, and set the publish directory to `.`.
-- **GitHub Pages:** Settings → Pages → deploy from the `main` branch, root folder.
-
-## 🎨 The cover art
-
-The box cover and banner are rendered by the game itself: they are the title screen's 3D scene, built from the same pieces you fly against (the Skiff, Darts, a Pylon, turrets, ion towers, the hex-column walls with their scanning bands, the force-field gate, OVERMIND and its shields) on the hex deck, with the chrome lettering and striped sun painted on top. So when a piece changes in the game, a re-render brings the art up to date. The same cover is the lid of the box on the start splash.
-
-To re-render them into `assets/`, run `node tools/tests/cover.js` (see `tools/tests/README.md`). Or serve the repo and open `tools/cover.html?w=1200&h=1600` for the box cover or `tools/cover.html?w=1600&h=640` for the banner, then right-click the image to save it.
-
-## 📁 What's inside
-
-```
-index.html          the whole game
-CHANGELOG.md        what changed in each version
-assets/             cover art, banner and screenshots
-assets/audio/music/ the five music tracks (see CREDITS.md)
-CREDITS.md          music licenses and attributions
-tools/cover.html    renders the box art from the game in a browser
-tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
-tools/tests/        headless checks: acceptance, play-through bots, cadet run, level validator, screenshots
-design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
-design/sun/         on-hold concept drafts and work log for an in-game sun
-```
+Want to run it yourself, dig into the code or report a bug? The developer docs are in [`docs/`](docs/README.md): [running and deploying it](docs/development.md), the [debug view and replay files](docs/debugging.md) for bug reports, and [how the cover art is made](docs/cover-art.md).
 
 ## 🙏 Credits
 

@@ -9,8 +9,9 @@ Headless Chromium checks with [Playwright](https://playwright.dev/) (`npm i play
 | `node tut.js` | Drives the cadet run through all 20 steps to "Cadet run complete". |
 | `node validate.js [n]` | The no-trap validator over 500 generated levels, in Node only (no browser). |
 | `node shots.js [names]` | Re-takes the README screenshots into `assets/`. |
+| `node debugview.js [turns]` | The top-down debug view: ` opens it, it lists every piece in play, records every turn, steps back into replay, ignores game keys while open, and Copy state's text holds the seed, the Skiff and the history; Export replay saves a file and `tools/replay.html` opens it without the game. `SHOT=<prefix>` saves screenshots. |
 | `node cover.js` | Renders `assets/cover.png` and `assets/banner.png` from the game's own title scene (`__astroRush.boxArt`). |
 
-The game is opened with `?debug`, which adds the test helpers (`forceRolls`, `kill`, `slideShields`) to `window.__astroRush`.
+The game is opened with `?debug`, which adds the test helpers (`forceRolls`, `kill`, `slideShields`) to `window.__astroRush` and loads the debug view (`debugView()`, `debugDump()`, `debugHistory()`, `debugReplay()`).
 
 Where jsDelivr is blocked, set `ASTRO_VENDOR` to a folder holding the extracted npm packs `three-0.158.0/package` and `jsfxr-1.4.1/package` (`npm pack three@0.158.0 jsfxr@1.4.1`), and `ASTRO_NO_AUDIO=1` to skip the music files.
