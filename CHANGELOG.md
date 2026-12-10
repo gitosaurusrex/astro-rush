@@ -20,6 +20,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Checks
 - New `tools/tests/freelook.js` covers the photo mode, the help card and Reset view, plus the sidebar toggle. `topbar.js` expects Debug view in the menu, and `debugview.js` opens the view from the menu.
 
+## [0.21.2] - 2026-12-10
+
+### Changed
+- **The Overmind's keep has plain black tops.** The three tallest towers at the back (the keep that holds the red eye and its two shoulders) had the cyan and white data streaks running across their top faces as well as their walls. Their tops are now plain black, like the armour towers in front; the walls keep their streaks.
+
 ## [0.21.1] - 2026-12-10
 
 ### Fixed
