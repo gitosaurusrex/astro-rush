@@ -748,7 +748,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.21.1';
+const VERSION='0.22.0';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -1967,7 +1967,7 @@ $('aim').addEventListener('click',e=>{const b=e.target.closest('[data-aim]');if(
 function setAim(d){if(!S||PAUSE.on||busy||S.shot||!arm(S.ship.y)||!DIR6.includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;refresh()}
 document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('titleBack').hidden)hideTitle();return}if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
  if(FL.on){if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
-  if(k==='r'||k==='c'||k==='escape'){e.preventDefault();exitFreeLook()}
+  if(k==='r'||k==='escape'){e.preventDefault();exitFreeLook()}
   else if(!FL.back&&k.startsWith('arrow')){e.preventDefault();flOrbit(k==='arrowleft'?-20:k==='arrowright'?20:0,k==='arrowup'?-15:k==='arrowdown'?15:0)}
   else if(!FL.back&&(k==='+'||k==='='||k==='-'))flZoom(k==='-'?1.2:1/1.2);
   return}
@@ -1997,7 +1997,7 @@ new ResizeObserver(()=>{const r=stage.getBoundingClientRect();cw=Math.max(1,r.wi
 /* ================= panel UI ================= */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 /* A roll shows as a badge on the board at the spot it concerns: the die tumbles, lands, and the
-   result fades out while HIT or MISS rises. The numbers also go into the ship's log. */
+   result fades out while HIT or MISS rises. The numbers also go into the action log. */
 let pendingRoll='';
 /* debug and test hook: queued values come up on the next die rolls, in order (thrust, shots, enemy fire, shields) */
 const FORCE=[];
@@ -2126,7 +2126,7 @@ function tipFor(k){const s=S.ship;
  case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around. Hold Ctrl and drag to rotate it in free look.'};
  case'view':return{t:$('zoom').classList.contains('open')?'Hide view controls':'View controls',b:$('zoom').classList.contains('open')?'Tuck the zoom, center and free-look buttons back in.':'Zoom in and out, center the camera on your Skiff, or swing into free look. Drag the board to look around and the wheel zooms, any time.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
-  case'freelook':return FL.on?{t:'Reset view',b:'Fly back to the isometric camera and resume play. Shortcut: R.'}:{t:'Free look',b:'Pause the game and swing the camera round the board, right down to deck level. Hold Ctrl and drag the board to jump straight in. Reset view resumes play.'};
+  case'freelook':return FL.on?{t:'Reset view',b:'Fly back to the isometric camera and resume play. Shortcut: R.'}:{t:'Free look',b:'A photo mode: pause the game, hide the HUD and swing the camera round the board, right down to deck level. Hold Ctrl and drag the board to jump straight in. Reset view resumes play.'};
   case'flhelp':return{t:'Free look help',b:'The controls for free look, and how to get back to the game.'};
  case'rules':return{t:'Rules',b:'The full rules sheet: altitudes, turn order, every enemy piece and scoring.'};
  case'new':return{t:'New game',b:'Back to the title screen, to start a 1 player game or a 2 player game on a freshly laid-out fortress.'};
@@ -2817,7 +2817,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
   const back={N:'S',S:'N',NE:'SW',SW:'NE',NW:'SE',SE:'NW'}[d],e=l[2],r=hexLine(e[0],e[1],back,3);ok(r[2][0]===x&&r[2][1]===15,`line ${d} reverses`)}
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
-window.__astroRush={boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,closedSecs,canFire,TUNE,SECTIONS,SPIRES,SPIRE_Y,
+window.__astroRush={boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,closedSecs,canFire,TUNE,SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */

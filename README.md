@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.21.1 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.22.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -31,7 +31,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 
 - **Four altitudes, one big decision.** Skim the deck to zap turrets and fuel pods, or climb out of reach and leave them shooting at your shadow.
 - **Outrun in real 3D.** Built with three.js: a glowing glass deck floating over a fading neon grid under a starry synthwave sky, chrome pieces in magenta and cyan light, holo tethers that show each piece's altitude, and a faint CRT scanline glow.
-- **Dice-driven combat.** Every shot, whether you fire it or the Overmind's forces do, is one roll of a six-sided die. The roll pops up on the board right where the shot lands, then HIT or MISS drifts up as it fades. The ship's log keeps every roll and what it needed.
+- **Dice-driven combat.** Every shot, whether you fire it or the Overmind's forces do, is one roll of a six-sided die. The roll pops up on the board right where the shot lands, then HIT or MISS drifts up as it fades. The action log keeps every roll and what it needed.
 - **Salvage from the wreckage.** Destroyed Darts, turrets, ion towers and scanner dishes sometimes leave a canister floating over their hex: cyan for a shield, orange for fuel, magenta for a short-lived perk such as Overcharge or a Deflector. Scan it to see what's inside, then decide whether it's worth the detour. Running low makes them likelier, and brings supplies instead of perks.
 - **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a hex and it plots the flight: a trail of chevrons creeps along the route, and the Navicomputer lists the thrust, fuel cost and hazards like force fields and Darts in the way. Who can shoot you there is yours to work out.
 - **A scanner for every piece.** Click any turret, Dart, Pylon, fuel pod or the Overmind itself and a sweeping scanner beam lights it up (pick **Scan** if the ACTION menu pops up). A unit card docks at the bottom-left with a spinning 3D portrait, its bounty, an HP bar, altitude and range, and a hit table showing the roll it needs to hit you at each altitude. Note lines flag bonuses, effects and, in red, any piece that can hit you this turn. Click the portrait to center the camera on it.
@@ -42,13 +42,14 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 - **A thrust die every turn.** Roll it and spend the thrust: 1 per hex step, 1 per altitude level, in any order. A big roll is a sprint; a 1 is still a climb or a dive out of trouble. One free shot every turn, before or after you move.
 - **A hex board.** Flat-topped hexes in straight columns: fly straight ahead or diagonally forward, and every gun's reach is counted in hexes.
 - **All Range Mode.** Cross the cyan seam into the approach zone and the shackles come off: fly and fire along all six hex lines, or hold your hex.
-- **The Overmind.** Five hollow crystal spires stand on the hex grid in front of its void-black armour, each with red data crystals on the faces you can shoot and a shaft of red light strobing out of its top, while a red eye watches from the keep behind. Line up straight up a spire's column or along a diagonal into an angled face: one hit knocks a spire out, its crystals go dark and its light dies. Knock out all five to shut it down, while two honeycomb shields hop between the live spires, open spires fire warned crossfire down their diagonals and a homing rocket rises after you. Destroy its Pylons on the way in and each takes a shield away for good.
+- **The Overmind.** Five hollow crystal spires stand on the hex grid in front of its void-black armour, each with red data crystals on the faces you can shoot and a red orb glowing on its floor that sends a shaft of red light strobing out of its top, while a red eye watches from the keep behind. Line up straight up a spire's column or along a diagonal into an angled face: one hit knocks a spire out, its crystals go dark and its light dies. Knock out all five to shut it down, while two honeycomb shields hop between the live spires, open spires fire warned crossfire down their diagonals and a homing rocket rises after you. Destroy its Pylons on the way in and each takes a shield away for good.
 - **A victory you can feel.** Shut down the Overmind and a winged crest assembles while VICTORY materialises letter by letter and a gold shine sweeps across it. Continue opens a post-mission debrief whose numbers count up: shots, hits, accuracy, best hit streak, enemy shots dodged, closest call, fuel burned and recovered, salvage, favourite altitude and how kind the dice were.
 - **Go down in flames.** Lose your last shield and the Skiff bursts apart: hull pops, a fireball, shockwave rings and a shower of debris that bounces across the deck. Run dry and it sputters, noses over and sinks onto the deck instead.
 - **A defeat that teaches.** Then the Overmind rises behind a DEFEAT banner as it stood when you fell: its towers light up, its eye opens, light shafts strobe out of the spires you didn't knock out and its shields fade in as rings ripple out. Retry the level in one click, or open the debrief's death recap: every source of damage, the final blow with its roll and a safer altitude, and how far through the fortress you got.
 - **Sound and music.** 22 retro sound effects synthesized live in the browser with jsfxr, for every shot, hit, explosion, pickup, scan and alarm. Five music tracks from OpenGameArt.org crossfade with the action: one for the title screen, one for the levels, a boss theme once the Overmind opens fire, and themes for victory and defeat.
 - **Settings and credits.** **Settings** in the ☰ menu (or on the title screen) switches sound effects and music on or off and sets their volumes, and remembers your choice. Credits lists every track with its author and license.
-- **Free look.** Pause the game and swing the camera anywhere: round the board, straight down, or down at deck level looking up at the walls. One click flies it back to the isometric view.
+- **Free look, a photo mode.** Pause the game and swing the camera anywhere: round the board, straight down, or down at deck level looking up at the spires. The top bar, the side panel and the board's markings step aside so nothing gets in the shot, and a help card shows the controls the first time (the **?** beside **Reset view** brings it back). One click flies it back to the isometric view and play resumes.
+- **Skiff HUD or action log.** A pill slider at the top of the side panel swaps the Skiff's controls for the action log, which then fills the panel with everything that has happened this mission, turn by turn.
 - **Endless levels.** From the debrief, fly on to Level 2 and beyond: each fortress is freshly laid out with more Darts and turrets, and your score carries over.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
 - **A box on the table to start.** A new visit opens on the game box itself, the cover art on its lid, floating and slowly turning over a scrolling neon hex grid. Press any key (or tap) and the title screen fades in with its music.
@@ -76,6 +77,10 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 | Victory | Defeat |
 |---|---|
 | ![The gold VICTORY banner under a winged crest with light rays fanning out, reading Level 1 cleared, the Overmind is offline, with a Continue button over the hex board](assets/screenshot-victory.png) | ![The DEFEAT banner with the Overmind rising behind it: its keep and red eye over the armour, five crystal spires in front with red light shafts strobing out of the live ones, one spire knocked out and dark and two under honeycomb shields, reading The Overmind holds, out of fuel in the approach zone, with Retry Level 1 and Debrief buttons](assets/screenshot-defeat.png) |
+
+| Free look, the photo mode | The action log |
+|---|---|
+| ![Free look from just above the deck: the Skiff in the approach zone faces the Overmind's five crystal spires, two sleeved in honeycomb shields, with red light shafts rising out of the others and no HUD, only the FREE LOOK label over the + − ? Reset view buttons in the corner](assets/screenshot-freelook.png) | ![The side panel switched to ACTION LOG with the gold pill on the right: the whole mission so far, newest first, with each turn's thrust roll, flights, hits and misses](assets/screenshot-log.png) |
 
 | The mission debrief | The death recap |
 |---|---|
@@ -117,8 +122,9 @@ The full flight manual is under **?** (Rules) in the top bar.
 | End turn | **End turn / Hold fire** (**Hold position** in All Range Mode) | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
 | View controls | **View** (bottom right; top right on phones) slides out zoom **+** / **−**, **Center** and **Free look**; the U-turn button tucks them away | |
-| Free look (pauses the game) | Hold `Ctrl` and drag the board (or right-drag, or **View** → **Free look**). Then `Ctrl`+drag rotates and tilts down to deck level, drag pans, wheel zooms. On touch: one finger rotates, two fingers pan and pinch | `←` `→` rotate, `↑` `↓` tilt, `+` `−` zoom |
-| Leave free look and resume play | **Reset view** | `R`, `Esc` or `C` |
+| Free look (pauses the game) | Hold `Ctrl` and drag the board (or right-drag, or **View** → **Free look**). Then `Ctrl`+drag rotates and tilts down to deck level, drag pans, wheel zooms. On touch: one finger rotates, two fingers pan and pinch. **?** shows the controls | `←` `→` rotate, `↑` `↓` tilt, `+` `−` zoom |
+| Leave free look and resume play | **Reset view** | `R` or `Esc` |
+| Read the action log | **ACTION LOG** at the top of the side panel; **SKIFF HUD** switches back | |
 | Skip the victory build-up | Click | `Enter` or `Space` |
 | Rules | **?** in the top bar | |
 | Settings, restart, new game | The ☰ menu in the top bar (Settings is on the title screen too) | `M` toggles music |

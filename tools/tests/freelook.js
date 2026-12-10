@@ -1,6 +1,7 @@
 // Checks free look as a photo mode (v0.22.0): the top bar, the side panel and the board overlays step aside, the view
 // controls show + − ? Reset view under a FREE LOOK label (Center and the View toggle hidden), the help card opens the
 // first time free look opens in a session and not again, ? brings it back, and Reset view (R) restores everything.
+// Then the side panel's SKIFF HUD | ACTION LOG pill: the log view shows only the log, the HUD view hides it.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open({viewport:{width:1400,height:900}});
  const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
@@ -24,4 +25,9 @@ const {open,start}=require('./lib');
  const out=await ui();ok(!out.fl&&out.top&&out.panel&&!out.lbl&&!out.zH,'R flies back and restores the HUD');
  await page.click('#zF');await page.waitForTimeout(600);ok(!(await ui()).modal,'no card the second time');
  await page.keyboard.press('r');await page.waitForTimeout(1200);
+ const pv=()=>page.evaluate(()=>{const v=s=>{const e=document.querySelector(s);return!!e&&e.getBoundingClientRect().height>0};
+  return{hud:v('#panel .status')&&v('#panel .controls'),log:v('#logCard'),sel:document.querySelector('#pTog [aria-selected=true]').textContent,items:document.querySelectorAll('#log li').length}});
+ const p0=await pv();ok(p0.hud&&!p0.log&&p0.sel==='Skiff HUD','starts on SKIFF HUD, log hidden');
+ await page.click('#tabLog');await page.waitForTimeout(500);const p1=await pv();ok(!p1.hud&&p1.log&&p1.sel==='Action log'&&p1.items>0,'ACTION LOG shows only the log');
+ await page.click('#tabHud');await page.waitForTimeout(500);const p2=await pv();ok(p2.hud&&!p2.log,'SKIFF HUD switches back');
  console.log(JSON.stringify({pass:!fail.length,fail,in:in1},null,1));console.log('errors',errors);await browser.close()})();

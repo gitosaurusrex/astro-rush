@@ -1,4 +1,4 @@
-// Re-takes the README screenshots into assets/ at 2x: node shots.js [title sector approach reticle pylon action victory defeat scanner cadet]
+// Re-takes the README screenshots into assets/ at 2x: node shots.js [title sector approach reticle pylon action victory defeat scanner freelook log cadet]
 // (no names = all but cadet: the tutorial is hidden until its overhaul). The debrief and death-recap shots come from real bot missions: SHOT=<prefix> node bot.js solo.
 const {open,start,ROOT}=require('./lib');const A=require('path').join(ROOT,'assets')+'/';
 const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='cadet';
@@ -45,6 +45,24 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
   await page.evaluate(()=>{const A=__astroRush,S=A.S;const t=S.ents.find(e=>e.type==='flak'&&e.zone==='A');S.ship.x=Math.max(0,Math.min(8,t.x+1));S.ship.y=t.y-4;S.ship.alt=2;S.plan=2;A.syncRP();A.refresh()});
   await page.waitForTimeout(6000);await page.evaluate(()=>{const A=__astroRush,t=A.S.ents.find(e=>e.type==='flak'&&e.zone==='A');A.setSel({id:t.id})});await page.waitForTimeout(1800);
   await page.screenshot({path:A+'screenshot-scanner.png'});console.log('scanner',errors.filter(e=>!/ERR_FAILED/.test(e)));await browser.close()}
+ /* free look as a photo mode: the HUD gone, a low angle on the Overmind's spires with the Skiff in front */
+ if(on('freelook')){const {browser,page,errors}=await open({hideDebug:true,dpr:2});await start(page,'solo');
+  await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=30;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[4];om.hp=4;
+   for(const q of S.ents)if(q.type==='fighter'||q.type==='missile')q.alive=false;A.syncRP();A.setAim('N');A.refresh()});
+  await page.waitForTimeout(4000);await page.click('#zV');await page.waitForTimeout(500);await page.click('#zF');await page.waitForTimeout(600);
+  await page.click('#ovl [data-close]');await page.waitForTimeout(300);
+  const F=(process.env.FL||'4.5,-31.8,0.25,0.62,7').split(',').map(Number);
+  await page.evaluate(F=>__astroRush.freeLook({t:[F[0],0,F[1]],az:F[2],el:F[3],d:F[4]}),F);
+  await page.mouse.move(5,300);await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-freelook.png'});console.log('freelook',errors);await browser.close()}
+ /* the sidebar on ACTION LOG after a few turns of a real mission */
+ if(on('log')){const {browser,page,errors}=await open({hideDebug:true,dpr:2});await start(page,'solo');
+  await page.evaluate(()=>{window.__fast=true;__astroRush.S.ship.fuel+=10});
+  for(let i=0;i<8;i++){await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy||__astroRush.S.phase==='over',null,{timeout:30000});
+   if(await page.evaluate(()=>__astroRush.S.phase==='over'))break;await page.waitForTimeout(300);
+   await page.evaluate(async()=>{const A=__astroRush,o=A.options().filter(o=>o.ev.length===0).sort((a,b)=>b.y-a.y||a.climb-b.climb)[0]||A.options()[0];A.setPlanTo(o.a);await A.doMove(o);
+    if(A.S.phase==='fire'){if(A.canFire())await A.doFire();else await A.doHold()}})}
+  await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:30000});await page.evaluate(()=>{window.__fast=false;__astroRush.panelView('log')});
+  await page.mouse.move(5,300);await page.waitForTimeout(4000);await page.screenshot({path:A+'screenshot-log.png'});console.log('log',errors);await browser.close()}
  if(on('cadet')){const {browser,page,errors}=await open({hideDebug:true,viewport:{width:1280,height:760},dpr:2});await start(page,'train');
   await page.evaluate(async()=>{const A=__astroRush,sl=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[data-tnext]').click();await sl(300);A.setSel({ship:true});await sl(600);A.setSel(null);await sl(400)});
   const b=await page.$('#altim [data-a="1"], #altim button:nth-child(3)');if(b){await b.hover()}await page.waitForTimeout(3500);
