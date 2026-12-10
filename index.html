@@ -201,6 +201,19 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;color:var(--dim);letter-spacing:.03em}
 .log ol{list-style:none;margin:6px 0 0;padding:0;max-height:200px;overflow-y:auto;font-size:14px}
 .log li{padding:4px 0;border-bottom:1px solid #252d36;color:#c4ccd5}
+/* the sidebar's two views: the Skiff HUD (score, controls, navicomputer) or the action log on its own, picked with a
+   pill slider styled like the turn-step tracker */
+.ptog{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;background:rgba(9,3,24,.6);border:1px solid #3d2670;border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.ptog button{position:relative;z-index:1;min-height:0;height:38px;padding:0 8px;background:none!important;border:0;box-shadow:none!important;border-radius:999px!important;font:700 15px/1 "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7f6fa8;white-space:nowrap;transition:color .3s}
+.ptog button:hover:not([aria-selected=true]){color:#c9b4ff}
+.ptog button[aria-selected=true]{color:#2a1400;cursor:default}
+.ptog button:active{transform:none}
+.ptslide{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px!important;background:linear-gradient(180deg,#fff0a8 0%,#ffd23a 45%,#ffaa2e 100%);box-shadow:0 0 14px rgba(255,210,58,.55),0 0 2px #fff inset;transition:transform .42s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ptslide{transition:none}}
+#panel.vlog .ptslide{transform:translateX(100%)}
+#panel.vlog>.card:not(.log),#panel:not(.vlog)>.log{display:none}
+#panel.vlog>.log{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#panel.vlog .log ol{max-height:none;flex:1;margin:0}
 .log li.good{color:#9ff0bf}.log li.bad{color:#ffa0a7}.log li.sys{color:var(--orange)}
 .log li small{color:#6f7b88;margin-right:6px;font-variant-numeric:tabular-nums}
 .pulse{animation:pulse 1.4s ease-in-out infinite;border-radius:10px}
@@ -593,6 +606,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 </main>
 
 <aside id="panel">
+ <div class="ptog" id="pTog" role="tablist" aria-label="Sidebar"><i class="ptslide" aria-hidden="true"></i><button role="tab" id="tabHud" aria-selected="true" data-pv="hud" data-tip="tab-hud">Skiff HUD</button><button role="tab" id="tabLog" aria-selected="false" data-pv="log" data-tip="tab-log">Action log</button></div>
  <section class="card status">
   <div data-tip="score"><div class="lbl" id="pilotName">Score</div><div class="score" id="score">0</div></div>
   <div class="meter" data-tip="hull"><span class="lbl">Shields</span><div id="hull" class="sbar"></div></div>
@@ -619,7 +633,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <section class="card guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></section>
 
 
- <details class="card log" open><summary>Ship's log</summary><ol id="log"></ol></details>
+ <section class="card log" id="logCard" aria-label="Action log"><ol id="log"></ol></section>
 </aside>
 
 <div class="ovl" id="ovl" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
@@ -2006,7 +2020,10 @@ async function roll(label,need,mine,opt={}){
 /* mission stats for the debrief; created lazily so older saves pick them up */
 function ST(){if(!S.stats)S.stats={shots:0,hits:0,run:0,best:0,rsum:0,rn:0,inc:0,dodged:0,absorbed:0,lost:0,low:S.ship.hull,burned:0,gained:0,salv:0,perks:0,alt:[0,0,0,0]};return S.stats}
 function log(m,c=''){if(pendingRoll){m+=pendingRoll;pendingRoll=''}S.log.unshift({m,c,t:S.turn});if(S.log.length>80)S.log.length=80;renderLog()}
-function renderLog(){$('log').innerHTML=S.log.slice(0,60).map(l=>`<li class="${l.c}"><small>T${l.t}</small>${esc(l.m)}</li>`).join('')}
+/* the sidebar's view: 'hud' or 'log' */
+function panelView(v){const lg=v==='log';$('panel').classList.toggle('vlog',lg);$('tabHud').setAttribute('aria-selected',!lg);$('tabLog').setAttribute('aria-selected',lg);if(lg)$('log').scrollTop=0}
+$('pTog').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b||b.getAttribute('aria-selected')==='true')return;sfx('menuMove');panelView(b.dataset.pv)});
+function renderLog(){$('log').innerHTML=S.log.slice(0,80).map(l=>`<li class="${l.c}"><small>T${l.t}</small>${esc(l.m)}</li>`).join('')}
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.removeAttribute('data-off');clearTimeout(toastT);toastT=setTimeout(()=>t.setAttribute('data-off',''),2800)}
 const touchy=matchMedia('(pointer:coarse)').matches;
 const SHIPSVG='<svg class="me" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8 L24 2 L19 8 L24 14 Z" fill="#ff7a1a"/><path d="M8 8 L22 5 L22 11 Z" fill="#fff"/></svg>';
@@ -2071,6 +2088,8 @@ function tipFor(k){const s=S.ship;
   if(S.phase!=='move'&&a!==s.alt){x='Altitude can be changed during the move step.';cls='warn'}
   return{t:`Altitude ${a} · ${L_.n}`,b:`<p>${L_.b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
  switch(k){
+ case'tab-hud':return{t:'Skiff HUD',b:'Your score, shields and fuel, the altitude and fire controls, and the navicomputer.'};
+ case'tab-log':return{t:'Action log',b:'Everything that has happened this mission, newest first, turn by turn.'};
  case'score':return{t:'Score',b:`Points for every piece you destroy: Dart 100, fuel pod 100, repair cell 100, turret 150, ion tower 250, scanner dish 300, Pylon ${TUNE.genBonus}, rocket 50, each spire of the Overmind ${TUNE.spirePts}. Shutting down the Overmind adds 25 per fuel and 150 per shield point left.`};
  case'turn':return{t:'Turn counter',b:'Each turn: roll the thrust die, move and take your one shot (in either order), then the Overmind responds. There is no turn limit: fuel is your clock.'};
  case'thrust':return{t:'Thrust remaining',b:`${S.mode==='train'?'On the cadet course you always have 6 thrust. ':''}Every turn starts with a roll of one die: that much thrust to spend, one pip each. Lit pips are still yours; a move you're previewing turns the ones it would use white. Each hex step costs 1 and each altitude level costs 1, in any order. You can spend it all on altitude and hold your hex. Unspent thrust is lost.${perkOn('coldburn')?' Cold burn adds 1.':''}`};
