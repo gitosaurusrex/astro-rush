@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-10
+
+### Added
+- **An autopilot bot, `autopilot.js`.** It plays a mission one decision at a time (aim and fire, fly) by the game's own rules, and is the engine for the planned Autopilot toggle. It isn't in the game's UI yet: the game loads it only with `?debug`, and `__astroRush.rules` hands it the game's rules. It knows only what a player can see and never reads the dice: when it looks ahead, every future roll comes from its own random number generator. Each turn it scores every plan with a one-turn expectimax (the exact chance of each hit the Overmind's response could land, over a learned estimate of the chance to win from where the Skiff ends up), then plays the best few out in its model of the rules with the same imagined dice for each. Four strength levels set its budget (0 reflex, 1 steady, 2 sharp, 3 ace). Over 2,000 simulated missions it wins WINRATES, against 18.6% for the simulator's greedy bot. See [docs/autopilot.md](docs/autopilot.md).
+- `tools/tests/autopilot.js` flies whole missions in the real game with the bot, fails on any move or shot the game refuses, and checks the bot's predicted Dart and rocket flight against the game's. `tools/hex-sim/bench.js` benchmarks the bot (or the greedy bot) in the simulator over several processes; `tools/hex-sim/fit.js` refits its win-chance estimate.
+
 ## [0.22.0] - 2026-12-10
 
 ### Added

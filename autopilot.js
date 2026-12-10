@@ -34,6 +34,7 @@
 
 const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 'SECTIONS', 'SPEC', 'TUNE',
   'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire'];
+/* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn) */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
    (later rounds double it for the survivors). depth: turns per playout after this one (Infinity = to the end).
@@ -78,7 +79,7 @@ function create(R) {
   /* a plain copy of what the player can see. Works on the game's S and on the simulator's state alike. */
   function snapshot(S) {
     const ents = S.ents.map(e => {
-      const c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone };
+      const c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait };
       if (e.type === 'overmind') { c.shields = (e.shields || []).slice(); c.down = (e.down || []).slice(); }
       return c;
     });
@@ -95,7 +96,7 @@ function create(R) {
   function clone(st) {
     const ents = new Array(st.ents.length);
     for (let i = 0; i < ents.length; i++) {
-      const e = st.ents[i], c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone };
+      const e = st.ents[i], c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait };
       if (e.type === 'overmind') { c.shields = e.shields.slice(); c.down = e.down.slice(); }
       ents[i] = c;
     }
@@ -135,12 +136,12 @@ function create(R) {
     if (scratch) { g = scratch.g.fill(-1); gh = scratch.gh.fill(0); cfN = scratch.cfN.fill(0); }
     else { g = new Int16Array(N).fill(-1); gh = new Int8Array(N); cfN = new Int8Array(N); }
     const guns = [], darts = [], rockets = [], picks = [];
-    let nGens = 0, om = null;
+    let nGens = 0, om = null, waiting = 0;
     for (let i = 0; i < st.ents.length; i++) {
       const e = st.ents[i];
       if (e.type === 'overmind') { om = e; continue; }
       if (!e.alive) continue;
-      if (isAir(e)) { air.push(i); if (e.type === 'fighter') darts.push(i); else rockets.push(i); continue; }
+      if (isAir(e)) { air.push(i); if (e.type === 'fighter') { darts.push(i); if (e.wait) waiting++; } else rockets.push(i); continue; }
       const k = e.y * W + e.x; if (g[k] < 0) g[k] = i; const h = SPEC[e.type].h; if (h > gh[k]) gh[k] = h;
       if (e.type === 'turret' || e.type === 'flak') guns.push(i);
       else if (e.type === 'fuel' || e.type === 'repair') picks.push(i);
@@ -149,7 +150,7 @@ function create(R) {
     for (const l of st.cf) for (const [hx, hy] of l.hexes) cfN[hy * W + hx]++;
     const shut = om ? closedSecs(om) : [];
     const nSh = om ? om.shields.length : 0, nOpen = om ? SPIRES.length - shut.length : 0;
-    return { w: ci.w, f: ci.f, gate: ci.gate, g, gh, air, om, guns, darts, rockets, picks, cfN, shut, nSh, nOpen, nGens };
+    return { w: ci.w, f: ci.f, gate: ci.gate, g, gh, air, om, guns, darts, rockets, picks, cfN, shut, nSh, nOpen, nGens, waiting };
   }
 
   /* ---------------- moves: the game's moveSearch ---------------- */
@@ -283,8 +284,12 @@ function create(R) {
   /* the Overmind's response, in the game's order. rnd: the bot's own dice. */
   function enemy(st, rnd) {
     const s = st.ship, T = R.TUNE, ci = cellInfo(st.cells), sk = s.y * W + s.x;
+    if (R.nextDart) {   // Darts that launch one a turn (rules with nextDart): drop waiting ones left behind, launch one
+      for (const f of st.ents) if (f.alive && f.type === 'fighter' && f.wait && R.passed(f, s)) f.alive = false;
+      const go = R.nextDart(st.ents, s); if (go) go.wait = false;
+    }
     for (const f of st.ents) {
-      if (!f.alive || f.type !== 'fighter' || f.y - s.y > 8) continue;
+      if (!f.alive || f.type !== 'fighter' || f.wait || f.y - s.y > 8) continue;
       for (let i = 0; i < 2 && f.alive; i++) {
         const [nx, ny] = R.dartStep(f.x, f.y, s.x); f.x = nx; f.y = ny; f.alt = stepTo(f.alt, s.alt);
         if (f.x === s.x && f.y === s.y && f.alt === s.alt) { damage(st, true); f.alive = false; }
@@ -345,8 +350,10 @@ function create(R) {
   const TP = new Float64Array(64), TI = new Int16Array(64), DF = { x: 0, y: 0 }, DS = { x: 0, y: 0 };
   function threatsAt(st, ix, n) {
     const x = n.k % W, y = (n.k / W) | 0, a = n.a, k = n.k; let c = 0;
+    let go = null;
+    if (R.nextDart && ix.waiting) { DS.x = x; DS.y = y; go = R.nextDart(st.ents, DS); }
     for (const i of ix.darts) {
-      const f = st.ents[i]; if (f.y - y > 8) continue;
+      const f = st.ents[i]; if (f.y - y > 8 || (f.wait && f !== go)) continue;
       if (n.rams && n.rams.includes(f.id)) continue;
       let fx = f.x, fy = f.y, fa = f.alt, rammed = false;
       for (let j = 0; j < 2; j++) { fy--; if (x > fx) { if (fx & 1) fy++; fx++; } else if (x < fx) { if (fx & 1) fy++; fx--; } fa = stepTo(fa, a); if (fx === x && fy === y && fa === a) { rammed = true; break; } }

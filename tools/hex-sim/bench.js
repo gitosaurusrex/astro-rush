@@ -13,8 +13,8 @@ if (process.argv[2] === '--worker') {
   let st;
   if (level === 'greedy') { st = sim.runP2(0); st = runGreedy(+from, +n); }
   else { const ap = AP.create(sim.rules()); st = sim.runP2Bot(+n, ap, Object.assign({ level: +level }, envOpt()), null, +from); }
-  process.send(st); process.exit(0);
-}
+  process.send(st, () => process.exit(0));   // exit once the result is flushed: a large one can be cut off otherwise
+} else main();
 function runGreedy(from, n) {
   // sim.runP2 always starts at seed index 0: replay its loop for a slice
   const st = { runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], ms: [] };
@@ -28,16 +28,18 @@ function runGreedy(from, n) {
   }
   return st;
 }
+function main() {
 const runs = +process.argv[2] || 200, level = process.argv[3] || '2', workers = +process.argv[4] || 4;
 const t0 = Date.now(), per = Math.ceil(runs / workers), parts = [];
 let done = 0;
 for (let w = 0; w < workers; w++) {
-  const from = w * per, n = Math.min(per, runs - from); if (n <= 0) { done++; continue; }
+  const from = w * per, n = Math.min(per, runs - from); if (n <= 0) { if (++done === workers) finish(level, t0, parts); continue; }
   const c = fork(__filename, ['--worker', from, n, level], { env: process.env });
   c.on('message', m => { parts.push(m); });
-  c.on('exit', () => { if (++done === workers) finish(); });
+  c.on('exit', () => { if (++done === workers) finish(level, t0, parts); });
 }
-function finish() {
+}
+function finish(level, t0, parts) {
   const st = { runs: 0, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], ms: [], mismatch: 0 };
   for (const p of parts) for (const k in st) {
     if (Array.isArray(st[k])) st[k] = st[k].concat(p[k] || []);
