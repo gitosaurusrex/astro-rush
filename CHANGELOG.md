@@ -7,7 +7,8 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ## [0.20.0] - 2026-12-10
 
 ### Added
-- **A new top bar.** Left: the level and the kind of game (Solo mission, Pilot 1 of 2, Cadet run), the turn, and your thrust as a row of pips with what's left (4/5). The pips a previewed move would spend turn white, and spent ones dim. Middle: a three-step tracker, Move, Shoot and Overmind, with the current step lit gold and finished steps ticked. Right: **?** opens the rules, and **☰** opens a menu with Settings, Rules, **Restart level** and New game. On phones the tracker drops to a second row.
+- **A new top bar.** Left: the level and the kind of game (Solo mission, Pilot 1 of 2, Cadet run), the turn, and your thrust as a row of pips with what's left (4/5). The pips a previewed move would spend turn white, and spent ones dim. Middle: a three-step tracker, Move, Shoot and Overmind, in a pill-shaped bar where a gold pill slides under the current step and finished steps are ticked. Right: **?** opens the rules, and **☰** opens a menu with Settings, Rules, **Restart level** and New game. On phones the tracker drops to a second row.
+- **A View button** at the board's corner holds the zoom, Center and Free look buttons. Press it and they slide out of it to the left, and it turns into a U-turn back button that tucks them away again.
 - **Restart level.** From the menu, fly the same fortress again from the launch pad, with the shields, fuel and score you started the level with. It asks first.
 - `tools/tests/topbar.js` checks the top bar, the menu and Restart level. `shots.js` gains an `action` shot of the ACTION menu and hides the debug view's header button in README shots.
 
@@ -19,6 +20,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **The ship's log says "Thrust die gave you 4 thrusts"** instead of "Thrust die: 4 = 4 thrusts".
 - **"The Overmind"** in the game's text, the rules, the README and the box art's tagline ("Shut down the Overmind"). Capitalised labels such as the step tracker and the board's zone name still read OVERMIND.
 - **Missions, not voyages**, everywhere in the game's text (Solo mission, Mission over).
+- **Shield and fuel pips are parallelograms**, like the thrust pips.
 - The side panel loses the turn counter, the thrust die and meter, the step tabs and the Overmind's hit and shield counts: the turn and thrust moved to the top bar, and the Overmind's hits are on its scan card.
 - The rules explain climbing in place, rams (1 shield point, and the Dart or rocket is destroyed) and the ACTION menu. The shields tip no longer mentions crashes, which went with the hex board, and the move and shoot cards mention the ACTION menu.
 - README screenshots re-taken for the new top bar, with a new one of the ACTION menu; the box cover and banner re-rendered for the new tagline.

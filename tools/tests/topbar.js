@@ -1,5 +1,5 @@
 // The top bar (v0.20.0): level, game type, turn and thrust-remaining pips, the three-step phase tracker, and the
-// menu (Settings, Rules, Restart level, New game). Also checks that the old HUD pieces are gone from the side panel.
+// menu (Settings, Rules, Restart level, New game), the sliding pill and the View button. Also checks that the old HUD pieces are gone from the side panel.
 // node topbar.js
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open();const out={},fail=[];const ok=(c,m)=>{if(!c)fail.push(m)};
@@ -30,6 +30,14 @@ const {open,start}=require('./lib');
  await page.click('#modal [data-restart]');await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:20000});
  out.restarted=await page.evaluate(()=>{const S=__astroRush.S;return{same:S.seed,score:S.score,fuel:S.ship.fuel,turn:S.turn,y:S.ship.y}});
  ok(out.restarted.same===seed&&out.restarted.score===0&&out.restarted.fuel>3&&out.restarted.turn===1,'restart: same fortress from the start');
+ /* the View button: the zoom, center and free-look buttons hide behind it, slide out when it's pressed, and it becomes a back button */
+ const vis=()=>page.evaluate(()=>['zIn','zOut','zC','zF'].map(id=>getComputedStyle(document.getElementById(id)).visibility).join(' '));
+ out.viewClosed=await vis();await page.click('#zV');await page.waitForTimeout(700);out.viewOpen=await vis();
+ out.viewLabel=await page.evaluate(()=>document.getElementById('zV').getAttribute('aria-label'));await page.click('#zC');await page.click('#zV');await page.waitForTimeout(700);out.viewClosedAgain=await vis();
+ ok(out.viewClosed==='hidden hidden hidden hidden'&&out.viewOpen==='visible visible visible visible'&&out.viewClosedAgain==='hidden hidden hidden hidden'&&out.viewLabel==='Hide view controls','View button shows and hides the view controls');
+ /* the sliding pill sits under the current step */
+ out.pill=await page.evaluate(()=>{const p=document.getElementById('pslide'),on=document.querySelector('.step.on');return on?Math.abs(p.offsetLeft-on.offsetLeft)<=1&&Math.abs(p.offsetWidth-on.offsetWidth)<=1:null});
+ ok(out.pill!==false,'pill under the current step');
  /* two pilots and the cadet run name themselves in the bar */
  await page.evaluate(()=>__astroRush.newGame(2));await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});out.duo=(await bar()).mode;ok(out.duo==='Pilot 1 of 2','duo label');
  await page.evaluate(()=>__astroRush.newTraining());await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});const t=await bar();out.train=t.lvl+' '+t.mode;ok(out.train==='00 Cadet run','cadet label');

@@ -60,7 +60,16 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .tlinks button:hover{color:#fff}
 #stage{position:relative;overflow:hidden;background:#24170f;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
-.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px}
+/* the view controls fold into one View button: open, they slide out of it to the left and it becomes a U-turn back button */
+.zbox{display:flex;align-items:center;gap:6px}
+.zbox button{transition:transform .34s cubic-bezier(.2,.9,.25,1.12),opacity .22s,visibility 0s .34s;transition-delay:calc(var(--zi,0)*45ms),calc(var(--zi,0)*45ms),.34s}
+.zoom:not(.open) .zbox button{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(var(--zx,60px)) scale(.55)}
+.zoom.open .zbox button{transition:transform .34s cubic-bezier(.2,.9,.25,1.12),opacity .22s,visibility 0s 0s;transition-delay:calc(var(--zj,0)*45ms)}
+.zview{min-width:72px;display:grid;place-items:center;position:relative;z-index:1}
+.zview svg{width:22px;height:22px}.zview .zvb{display:none}
+.zoom.open .zview .zvl{display:none}.zoom.open .zview .zvb{display:block}.zoom.open .zview{min-width:44px;border-color:var(--cyan)}
+@media (prefers-reduced-motion:reduce){.zbox button,.zoom.open .zbox button{transition:none}}
 .zoom button{min-width:44px;background:rgba(20,26,32,.88)}
 .toast{position:absolute;right:14px;top:14px;max-width:min(380px,calc(100% - 28px));background:rgba(16,20,25,.94);border:1px solid var(--edge);border-left:4px solid var(--orange);padding:8px 14px;border-radius:8px;font:600 16px "Chakra Petch",sans-serif;max-width:calc(100% - 200px);pointer-events:none;transition:opacity .3s}
 .toast[data-off]{opacity:0}
@@ -89,10 +98,10 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .track i.on{background:var(--yellow)}.track i.low{background:#ff9a2e}
 .track i:nth-child(5n){margin-right:2px}
 /* segmented gauges: shields as 4 wide cells; fuel as 4 groups of 5 pips */
-.sbar,.fbar{display:flex;height:16px}
-.sbar{gap:5px}.sbar i{flex:1;background:#1d2445}.sbar i.on{background:var(--cyan);box-shadow:0 0 8px rgba(58,216,255,.55)}
-.fbar{gap:6px}.fbar span{flex:1;display:flex;gap:2px}.fbar i{flex:1;background:#2a1a40}
-.fbar i.on{background:linear-gradient(180deg,#ffd23a,#ff8a3d)}.fbar.low i.on{background:var(--red);box-shadow:0 0 6px rgba(255,77,90,.6)}
+.sbar,.fbar{display:flex;height:17px;padding:0 4px}
+.sbar{gap:7px}.sbar i{flex:1;transform:skewX(-18deg);border:1.5px solid #34406e;background:rgba(20,30,70,.35)}.sbar i.on{background:linear-gradient(180deg,#bff6ff,#3ad8ff 60%,#1f9fd0);border-color:#8ff0ff;box-shadow:0 0 8px rgba(58,216,255,.6)}
+.fbar{gap:7px}.fbar span{flex:1;display:flex;gap:3px}.fbar i{flex:1;transform:skewX(-18deg);border:1.5px solid #4a2c50;background:rgba(60,26,64,.35)}
+.fbar i.on{background:linear-gradient(180deg,#ffe48a,#ffd23a 45%,#ff8a3d);border-color:#ffd88a;box-shadow:0 0 6px rgba(255,170,46,.45)}.fbar.low i.on{background:linear-gradient(180deg,#ff9aa4,#ff4d5a);border-color:#ffb0b8;box-shadow:0 0 6px rgba(255,77,90,.6)}
 [data-tip]:hover{background-color:rgba(85,216,255,.05)}
 .controls{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px}
 .altim{position:relative;display:grid;gap:5px;padding-left:16px}
@@ -241,16 +250,15 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 .tpips.roll #tBar i{animation:pipRoll .5s ease-in-out infinite alternate}.tpips.roll #tBar i:nth-child(2n){animation-delay:.25s}
 @keyframes pipRoll{from{background:rgba(20,30,70,.35)}to{background:rgba(58,216,255,.45)}}
 .tpips b{font:700 17px/1 "Chakra Petch",sans-serif;color:#fff;min-width:30px}.tpips b small{font-size:13px;color:#9d8dc4;font-weight:600}
-.phases{margin:0 auto;display:flex;align-items:center;padding:5px 10px;background:rgba(9,3,24,.6);border:1px solid #3d2670;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
-.step{position:relative;display:block;padding:4px 0;margin-left:-6px;font:700 15px/1 "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7f6fa8;white-space:nowrap}
-.step:first-child{margin-left:0}
-.step>span{display:flex;align-items:center;gap:8px;height:38px;padding:0 26px 0 30px;background:#1a0f38;clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%,15px 50%)}
-.step:first-child>span{padding-left:24px;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,15px 100%,0 50%)}
+.phases{position:relative;margin:0 auto;display:flex;align-items:center;padding:4px;background:rgba(9,3,24,.6);border:1px solid #3d2670;border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+/* the sliding pill: one gold capsule that glides under whichever step is current */
+.pslide{position:absolute;top:4px;bottom:4px;left:4px;width:0;border-radius:999px!important;background:linear-gradient(180deg,#fff0a8 0%,#ffd23a 45%,#ffaa2e 100%);box-shadow:0 0 14px rgba(255,210,58,.55),0 0 2px #fff inset;transition:left .42s cubic-bezier(.3,1.25,.4,1),width .42s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
+.pslide.still{transition:none}
+.step{position:relative;z-index:1;display:block;font:700 15px/1 "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7f6fa8;white-space:nowrap;transition:color .3s}
+.step>span{display:flex;align-items:center;gap:8px;height:38px;padding:0 24px;border-radius:999px!important}
 .step svg{width:18px;height:18px;flex:none}.step .ok{display:none}
-.step.done{color:#bfe9f5}.step.done>span{background:#173049}.step.done .ok{display:block;order:2;color:#8ff0ff}.step.done .ico{display:none}
-.step.on{color:#2a1400}.step.on>span{background:linear-gradient(180deg,#fff0a8 0%,#ffd23a 45%,#ffaa2e 100%)}
-.step.on::before,.step.on::after{content:"";position:absolute;left:22px;right:22px;height:2px;background:#ffd23a;box-shadow:0 0 8px #ffd23a,0 0 14px rgba(255,170,46,.7)}
-.step.on::before{top:0}.step.on::after{bottom:0}
+.step.done{color:#8ff0ff}.step.done .ok{display:block;order:2}.step.done .ico{display:none}
+.step.on{color:#2a1400}
 .step[data-s=enemy]:not(.on):not(.done){color:#a99be0}
 .hbtns{margin-left:0;align-items:center;flex-wrap:nowrap}
 .hicon{width:44px;min-height:44px;height:44px;padding:0!important;display:grid;place-items:center;background:rgba(9,3,24,.6)}
@@ -263,14 +271,14 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 .mlist hr{border:0;border-top:1px solid #3d2670;margin:6px 4px;width:auto}
 .mlist .danger{color:#ff8a96;background:rgba(255,59,92,.12);border-color:rgba(255,77,90,.55)}
 .mlist .danger:hover:not(:disabled){color:#fff;background:rgba(255,59,92,.3);border-color:#ff4d5a;box-shadow:0 0 14px rgba(255,77,90,.35)}
-@media (max-width:1180px){.tcell{padding:0 11px}.step>span{padding:0 18px 0 24px}.step:first-child>span{padding-left:20px}.step{letter-spacing:.06em}}
+@media (max-width:1180px){.tcell{padding:0 11px}.step>span{padding:0 16px}.step{letter-spacing:.06em}}
 @media (max-width:1040px){.tthr .long{display:none}.step svg.ico{display:none}}
 @media (max-width:860px){
  .top{flex-wrap:wrap;gap:8px 10px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
  .tstat{flex:1}.tcell{padding:0 10px}.tl{font-size:10px;letter-spacing:.1em}.tl em{margin-left:6px}.tcell>b{font-size:20px}
  #tBar{gap:4px}#tBar i{width:9px;height:14px}.tpips{gap:7px}
  .hbtns{order:2}.phases{order:3;width:100%;justify-content:center;margin:0}
- .step{flex:1;font-size:13px}.step>span{justify-content:center;height:34px;padding:0 10px 0 16px}.step:first-child>span{padding-left:14px}
+ .step{flex:1;font-size:13px}.step>span{justify-content:center;height:34px;padding:0 8px}
 }
 @media (max-width:520px){.tcell{padding:0 9px}.tl em{display:block;margin:4px 0 0;font-size:9.5px;letter-spacing:.06em}}
 /* free look: the paused badge, and the turn controls dimmed while it's on */
@@ -439,7 +447,7 @@ body.fl #panel .controls,body.fl .phases{opacity:.4;filter:grayscale(.7);pointer
  .uport{width:64px;height:64px}
  .uport span,.usub{display:none}
  .uname{font-size:15px}
- .zoom{top:8px;right:8px;bottom:auto;flex-direction:row}
+ .zoom{top:8px;right:8px;bottom:auto}
  .zoom button{min-height:38px;padding:6px 10px}
  .flTag{top:auto;bottom:8px;gap:8px;padding:6px 6px 6px 10px}
  .flTag small,.flTag kbd{display:none}
@@ -532,6 +540,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <div class="tcell tthr" data-tip="thrust"><span class="tl">Thrust<span class="long"> remaining</span></span><div class="tpips"><span id="tBar" aria-hidden="true"></span><b id="tVal">–</b></div></div>
  </div>
  <nav class="phases" id="steps" aria-label="Turn steps">
+  <i class="pslide" id="pslide" aria-hidden="true"></i>
   <div class="step" data-tip="step-move" data-s="move"><span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L10 10 L4 16 M10 4 L16 10 L10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Move</span></div>
   <div class="step" data-tip="step-fire" data-s="fire"><span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1.5 V6 M10 14 V18.5 M1.5 10 H6 M14 10 H18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="10" r="1.6" fill="currentColor"/></svg><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Shoot</span></div>
   <div class="step" data-tip="step-enemy" data-s="enemy"><span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 10 Q10 2.5 18.5 10 Q10 17.5 1.5 10 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg><svg class="ok" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Overmind</span></div>
@@ -572,7 +581,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <div class="arm" id="arm" hidden aria-live="polite"></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
  <div class="flTag" id="flTag" hidden role="status"><b>FREE LOOK</b><small>Game paused</small><button id="flReset" class="primary" data-tip="flreset">Reset view<kbd>R</kbd></button></div>
- <div class="zoom"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button><button id="zF" aria-pressed="false" data-tip="freelook">Free look</button></div>
+ <div class="zoom" id="zoom"><div class="zbox" id="zbox"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button><button id="zF" aria-pressed="false" data-tip="freelook">Free look</button></div><button id="zV" class="zview" data-tip="view" aria-expanded="false" aria-controls="zbox"><span class="zvl">View</span><svg class="zvb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L4 10 L9 15 M4.5 10 H14.5 A5 5 0 0 1 14.5 20 H11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </main>
 
 <aside id="panel">
@@ -1860,6 +1869,13 @@ function aimAt(en){if(!S||busy||S.shot||!(S.phase==='fire'||S.phase==='move'))re
 function pieceAt(c){if(S.ship.x===c.x&&S.ship.y===c.y)return{ship:true};const e=at(c.x,c.y)[0];if(e)return{id:e.id};const sv=S.salv.find(q=>q.x===c.x&&q.y===c.y);return sv?{salv:sv.id}:null}
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;renderGuide()}});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(FL.on){if(!FL.back)flZoom(Math.exp(e.deltaY*.0012));return}zoomMul=Math.max(.55,Math.min(2.6,zoomMul*Math.exp(-e.deltaY*.0012)))},{passive:false});
+/* the View button: shows or hides the zoom, center and free-look buttons. Each hidden button sits on the View button
+   (--zx), so opening slides them out leftward, nearest first, and closing slides them back in. */
+function zvars(){const v=$('zV'),bs=[...$('zbox').children],vl=v.offsetLeft;bs.forEach((b,i)=>{b.style.setProperty('--zx',(vl-b.offsetLeft)+'px');b.style.setProperty('--zi',i);b.style.setProperty('--zj',bs.length-1-i)})}
+function viewOpen(on){const z=$('zoom'),v=$('zV');if(on===undefined)on=!z.classList.contains('open');zvars();
+ z.classList.toggle('open',on);v.setAttribute('aria-expanded',on);v.setAttribute('aria-label',on?'Hide view controls':'Show view controls');sfx('menuMove');renderGuide()}
+$('zV').onclick=()=>viewOpen();
+new ResizeObserver(zvars).observe($('zoom'));
 $('zIn').onclick=()=>{if(FL.on)flZoom(1/1.2);else zoomMul=Math.min(2.6,zoomMul*1.2)};
 $('zOut').onclick=()=>{if(FL.on)flZoom(1.2);else zoomMul=Math.max(.55,zoomMul/1.2)};
 $('zC').onclick=()=>{if(FL.on)exitFreeLook();else pan.set(0,0,0)};
@@ -1935,6 +1951,12 @@ const AIMS=[['NW','↖'],['N','↑'],['NE','↗'],['SW','↙'],['S','↓'],['SE'
 function drawThrust(){if(!S)return;const rolling=S.phase==='roll',tot=rolling?0:S.thrust||0,left=rolling?0:Math.min(tot,S.left??(S.phase==='move'?tot:0)),g=S.phase==='move'&&!busy?ghostOpt():null,use=g?Math.min(left,g.cost):0,cb=perkOn('coldburn')&&S.mode!=='train'?1:0;
   $('tBar').innerHTML=Array.from({length:Math.max(6,tot)},(_,i)=>`<i class="${i<left-use?'on':i<left?'use':i<tot?'spent':''}${cb&&i===tot-1?' bonus':''}"></i>`).join('');
   $('tVal').innerHTML=rolling?'…':S.thrust?`${left}<small>/${tot}</small>`:'–';$('tBar').parentNode.classList.toggle('roll',rolling)}
+/* the phase tracker's sliding pill: sits under the current step, gliding across when the step changes */
+let pillOn=null;
+function placePill(){const el=document.querySelector('.step.on'),sl=$('pslide');if(!el){sl.style.width='0';return}
+ const still=pillOn===null||rmMQ.matches;sl.classList.toggle('still',still);sl.style.left=el.offsetLeft+'px';sl.style.width=el.offsetWidth+'px';pillOn=el.dataset.s;
+ if(still)requestAnimationFrame(()=>sl.classList.remove('still'))}
+new ResizeObserver(()=>{pillOn=null;placePill()}).observe($('steps'));
 function refresh(){if(!S)return;const s=S.ship;
  if(!titleOn&&S.phase!=='over'){const o=S.mode==='train'?null:overmind();setMusic(o&&o.alive&&s.y>=24?'boss':'level')}
  $('score').textContent=S.score.toLocaleString();$('turn').textContent=S.turn;
@@ -1945,8 +1967,8 @@ function refresh(){if(!S)return;const s=S.ship;
  const fb=$('fuel');fb.classList.toggle('low',s.fuel<=4);fb.innerHTML=[0,1,2,3].map(g=>`<span>${Array.from({length:5},(_,k)=>`<i class="${g*5+k<s.fuel?'on':''}"></i>`).join('')}</span>`).join('');
  drawThrust();
  $('perkRow').hidden=!S.perk;if(S.perk){const P=PERKS[S.perk.k];$('perkName').textContent=P.n;$('perkPips').innerHTML=pipsHTML(S.perk.left,SALVAGE.perkTurns);$('perkLeft').textContent=plural(S.perk.left,'turn')+' left'}
- const ph=S.phase==='anim'?'enemy':S.phase==='roll'?'move':S.phase;const order=['move','fire','enemy'];
- document.querySelectorAll('.step').forEach(el=>{const i=order.indexOf(el.dataset.s),j=order.indexOf(ph);el.classList.toggle('on',i===j);el.classList.toggle('done',j>i)});
+ const ph=S.phase==='anim'?(S.animOf||'enemy'):S.phase==='roll'?'move':S.phase;const order=['move','fire','enemy'];
+ document.querySelectorAll('.step').forEach(el=>{const i=order.indexOf(el.dataset.s),j=order.indexOf(ph);el.classList.toggle('on',i===j);el.classList.toggle('done',j>i)});placePill();
  const cur=s.alt,pl=S.phase==='move'?S.plan:s.alt,mv=S.phase==='move'&&!busy;
  const focusL=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.l:null;
  const tal=S.tut?tutAllowedMove():null,opts=mv?options():[];
@@ -2016,6 +2038,7 @@ function tipFor(k){const s=S.ship;
  case'u-range':return{t:'Range',b:sel&&sel.ship?`Your ray covers ${rayRange()} rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
  case'u-hit':return{t:'Hits you on',b:'The roll this piece needs to hit you at each altitude. SAFE means it can\'t reach that altitude. Where you are now is for you to judge.'};
  case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around. Hold Ctrl and drag to rotate it in free look.'};
+ case'view':return{t:$('zoom').classList.contains('open')?'Hide view controls':'View controls',b:$('zoom').classList.contains('open')?'Tuck the zoom, center and free-look buttons back in.':'Zoom in and out, center the camera on your Skiff, or swing into free look. Drag the board to look around and the wheel zooms, any time.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
   case'freelook':return FL.on?{t:'Reset view',b:'Fly back to the isometric camera and resume play. Shortcut: R.'}:{t:'Free look',b:'Pause the game and swing the camera round the board, right down to deck level. Hold Ctrl and drag the board to jump straight in. Reset view resumes play.'};
   case'flreset':return{t:'Reset view',b:'The game is paused while you look around. Ctrl+drag or the arrow keys rotate and tilt, drag pans, the wheel zooms. Reset view (R or Esc) flies back to the isometric camera and resumes play.'};
@@ -2191,7 +2214,7 @@ async function startTurn(){if(!S||S.phase==='over')return;const me=S;S.phase='ro
 function armBanner(on){const b=$('arm');b.textContent=on?'ALL RANGE MODE':'ALL RANGE MODE OFF';b.classList.toggle('off',!on);b.hidden=false;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
  clearTimeout(armBanner.t);armBanner.t=setTimeout(()=>{b.hidden=true},2600);sfx(on?'bonus':'menuMove');
  log(on?'All Range Mode: fly and fire along all six hex lines.':'All Range Mode off: forward flight only.','sys')}
-async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.phase='anim';S.left=0;hover=null;tapSel=null;refresh();
+async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.phase='anim';S.animOf='move';S.left=0;hover=null;tapSel=null;refresh();
  const s=S.ship,c=moveFuel(o),sp=RP.get('ship'),was=arm(s.y);ST().burned+=Math.min(s.fuel,c);s.fuel=Math.max(0,s.fuel-c);ST().thrust=(ST().thrust||0)+o.cost;
  const what=o.cost===0?'Hold position':o.path.every(([x,y])=>x===s.x&&y===s.y)?'Change altitude':'Fly';
  log(`${what} to ${cn(o.x,o.y)} at ALT ${o.a}: ${o.cost} of ${plural(S.thrust,'thrust')} (${c?`fuel −${c}`:'free on the cadet run'})`);
@@ -2211,7 +2234,7 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
 const shotAt=lz=>lz.e&&lz.e.type==='overmind'?[lz.x+.5,WALL_Y-.05]:[lz.x+.5,hy(lz.x,lz.y)];
 async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
  if(S.tut&&tutStep()){const st=tutStep();if(st.kind!=='fire'||lz.e!==tutTarget(st)){toast('Cadet run: not yet, follow the coach card');return}}
- const after=S.phase==='fire';busy=true;S.phase='anim';refresh();
+ const after=S.phase==='fire';busy=true;S.phase='anim';S.animOf='fire';refresh();
  const s=S.ship,e=lz.e,[tx,ty]=shotAt(lz),sy=hy(s.x,s.y),dx=tx-(s.x+.5),dy=ty-sy,dl=Math.hypot(dx,dy)||1;
  beam([s.x+.5+dx/dl*.4,sy+dy/dl*.4,s.alt+.27],[tx,ty,s.alt+.27],RAY);
  const v=await roll(`Your ray at ${SPEC[e.type].name}`,lz.need,true,{at:[tx,ty,s.alt+.45]});
@@ -2239,7 +2262,7 @@ async function slideShields(om,dir){const old=om.shields.slice();om.shields=old.
   return tween(p,{x:secX(i)+dir*.9,s:0},260).then(()=>{p.x=secX(to)-dir*.9;return tween(p,{x:secX(to),s:1},260)})});
  sfx('shieldBlock');await Promise.all(anims)}
 const step=(a,b)=>a+Math.sign(b-a);
-async function enemyPhase(){const s=S.ship;
+async function enemyPhase(){const s=S.ship;S.animOf='enemy';
  const tst=S.tut?tutStep():null;
  if(tst&&tst.kind==='ambush'){toast('Ambush!');
   const d={type:'fighter',x:s.x,y:Math.min(L-1,s.y+2),alt:s.alt,id:S.nextId++,hp:1,alive:true,script:true};S.ents.push(d);
