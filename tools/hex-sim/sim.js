@@ -5,6 +5,8 @@
 // 1-3 forward hex steps with altitude ±1, hover/sidestep in the vault, and the old core-altitude boss (before OVERMIND).
 // It reproduces out-phase1.json only with ASTRO_INDEX pointing at the v0.16.0 index.html; against later versions its
 // layouts carry Pylons and OVERMIND's wall, so its numbers drift.
+// The autopilot (../../autopilot.js) plays these rules through p2TurnBot/runP2Bot: bench.js measures it against the
+// greedy bot here, fit.js refits its value estimate. See docs/autopilot.md.
 'use strict';
 const W = 9, L = 36;
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -86,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs};')({}, {}, {}, () => ({ matches: false }), () => {});
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,W,L,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,SALVAGE};')({}, {}, {}, () => ({ matches: false }), () => {});
   return GAME;
 }
 function newGame(seed, hex, opt, stats) {
@@ -463,6 +465,41 @@ function p2Fire(G, st, sh) {
   }
   if (sh.e.hp <= 0) p2Kill(G, sh.e);
 }
+// fly a move option; false if the mission ended on the way (shields or fuel)
+function p2Move(G, st, best) {
+  const s = G.ship;
+  s.fuel -= best.fuel; st.fuelBurn += best.fuel;
+  for (const [px, py, pa] of best.path) {
+    s.x = px; s.y = py; s.alt = pa;
+    const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { dmg(G, 1, 'ram'); air.alive = false; }
+    if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
+    if (s.hull <= 0) return false;
+  }
+  if (s.fuel <= 0) { G.cause = 'fuel'; s.hull = 0; return false; }
+  return true;
+}
+// A turn flown by a bot from autopilot.js (or anything with its decide()). The bot sees a plain view of the board
+// and this turn's thrust, never G.R: the dice it rolls in its head are its own. st.ms collects think time per turn;
+// st.mismatch counts actions the simulator couldn't carry out (a sign the bot's model and these rules disagree).
+function p2TurnBot(G, st, ap, opt) {
+  const s = G.ship; G.turn++;
+  const roll = d6(G);
+  const view = (phase, shot) => ({ phase, shot, thrust: roll, left: phase === 'move' ? roll : 0, ship: s, cells: G.cells, ents: G.ents, radar: G.radar, cf: G.cf, turn: G.turn, salv: [], perk: null });
+  let ms = 0, shot = false, k = 0;
+  // the bot's own dice get a seed from the mission and turn, so a benchmark repeats exactly (it never sees G.R)
+  const ask = (phase) => { const a = ap.decide(view(phase, shot), opt.seed != null || G.idx == null ? opt : Object.assign({ seed: (G.idx * 100003 + G.turn * 101 + k++) >>> 0 }, opt)); ms += a.ms; return a; };
+  const fireDir = d => { const sh = p2Ray(G, s.x, s.y, s.alt, d); if (!sh) { st.mismatch = (st.mismatch || 0) + 1; return; } p2Fire(G, st, sh); };
+  let act = ask('move');
+  if (act.type === 'fire') { fireDir(act.dir); shot = true; if (G.won) { st.ms.push(ms); return; } act = ask('move'); }
+  st.turns++;
+  const opts = p2Options(G, roll);
+  const o = opts.find(q => q.x === act.x && q.y === act.y && q.a === act.a);
+  if (!o) { st.mismatch = (st.mismatch || 0) + 1; st.stuck++; G.cause = G.cause || 'stuck'; s.hull = 0; st.ms.push(ms); return; }
+  if (!p2Move(G, st, o)) { st.ms.push(ms); return; }
+  if (!shot) { act = ask('fire'); if (act.type === 'fire') { fireDir(act.dir); if (G.won) { st.ms.push(ms); return; } } }
+  st.ms.push(ms);
+  p2Enemy(G);
+}
 function p2Turn(G, st) {
   const g = game(), T = g.TUNE, s = G.ship; G.turn++;
   const roll = d6(G), opts = p2Options(G, roll);
@@ -473,16 +510,13 @@ function p2Turn(G, st) {
   if (roll === 1) { st.ones++; if (eD >= 0.5) st.badOnes++; } if (eD >= 1) st.grimTurns++; st.turns++;
   const after = p2Shot(G, best.x, best.y, best.a); let shot = false;
   if (now && now.v > 0.05 && (!after || now.v >= after.v)) { p2Fire(G, st, now); shot = true; if (G.won) return; }
-  s.fuel -= best.fuel; st.fuelBurn += best.fuel;
-  for (const [px, py, pa] of best.path) {
-    s.x = px; s.y = py; s.alt = pa;
-    const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { dmg(G, 1, 'ram'); air.alive = false; }
-    if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
-    if (s.hull <= 0) return;
-  }
-  if (s.fuel <= 0) { G.cause = 'fuel'; s.hull = 0; return; }
+  if (!p2Move(G, st, best)) return;
   if (!shot) { const sh = p2Shot(G, s.x, s.y, s.alt); if (sh && sh.v > 0.05) { p2Fire(G, st, sh); if (G.won) return; } }
-  // enemy phase, in the game's order
+  p2Enemy(G);
+}
+// the Overmind's response, in the game's order
+function p2Enemy(G) {
+  const g = game(), T = g.TUNE, s = G.ship;
   for (const f of G.ents.filter(e => e.alive && e.type === 'fighter' && e.y - s.y <= 8)) {
     for (let i = 0; i < 2 && f.alive; i++) { const [nx, ny] = g.dartStep(f.x, f.y, s.x); f.x = nx; f.y = ny; f.alt = stepTo(f.alt, s.alt); if (f.x === s.x && f.y === s.y && f.alt === s.alt) { dmg(G, 1, 'ram'); f.alive = false; } }
     if (!f.alive) { if (s.hull <= 0) return; continue; }
@@ -510,6 +544,23 @@ function p2Turn(G, st) {
     G.cf = g.pickCrossfire(s.x, s.y, g.closedSecs(om), T.crossfireLines);
   }
 }
+function runP2Bot(n, ap, opt, tune, from) {
+  const T = game().TUNE, keep = { ...T }; Object.assign(T, tune || {});
+  const st = { runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], ms: [], mismatch: 0 };
+  for (let i = from || 0; i < (from || 0) + n; i++) {
+    const G = p2New(1000 + i * 7, st); G.idx = i;
+    while (G.ship.hull > 0 && !G.won && G.turn < 90) p2TurnBot(G, st, ap, opt);
+    if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }
+    else { const c = G.turn >= 90 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
+    if (G.ship.y >= 29) st.reachVault++;
+    st.gens += G.gensDown;
+    for (const k in G.log) st.dmgBy[k] = (st.dmgBy[k] || 0) + G.log[k];
+  }
+  Object.assign(T, keep);
+  return st;
+}
+// the game's rules, as autopilot.js's create() wants them
+function rules() { const g = game(); return g; }
 function runP2(n, tune) {
   const T = game().TUNE, keep = { ...T }; Object.assign(T, tune || {});
   const st = { runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [] };
@@ -525,7 +576,7 @@ function runP2(n, tune) {
   Object.assign(T, keep);
   return st;
 }
-module.exports = { run, runP2, report, p2New, p2Turn };
+module.exports = { run, runP2, runP2Bot, report, p2New, p2Turn, p2TurnBot, rules };
 if (require.main === module) {
   const n = +process.argv[2] || 1000;
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];

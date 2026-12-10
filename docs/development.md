@@ -31,6 +31,7 @@ It's static files with no build step.
 ```
 index.html          the whole game
 debug-view.js       the top-down debug view and replay viewer (loads only with ?debug)
+autopilot.js        the lookahead autopilot bot (not in the UI yet; loads only with ?debug)
 CHANGELOG.md        what changed in each version
 CREDITS.md          music licenses and attributions
 assets/             cover art, banner and screenshots
@@ -38,7 +39,7 @@ assets/audio/music/ the five music tracks (see CREDITS.md)
 docs/               these developer docs
 tools/cover.html    renders the box art from the game in a browser
 tools/replay.html   opens replay files exported from the debug view
-tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
+tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
 design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)

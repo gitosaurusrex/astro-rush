@@ -6,6 +6,7 @@ The [main README](../README.md) is for players. These pages are for working on t
 |---|---|
 | [Debugging and bug reports](debugging.md) | The top-down debug view, replay files and the replay viewer, the `?debug` test helpers, and how to report a bug |
 | [Development](development.md) | Running the game locally, deploying it, how the repo is laid out, the headless checks, versions and the changelog |
+| [The autopilot bot](autopilot.md) | `autopilot.js`: how the lookahead bot decides, what it knows (never the dice), its strength levels, the value estimate and how to refit it, and its checks and benchmarks |
 | [Cover art](cover-art.md) | How the box cover, banner and title scene are rendered by the game, and how to re-render them |
 
 Design notes for individual features live next to their sketches in [`design/`](../design/), for example the salvage drop odds in [`design/salvage/SALVAGE.md`](../design/salvage/SALVAGE.md).
