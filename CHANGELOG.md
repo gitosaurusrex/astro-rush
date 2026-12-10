@@ -4,6 +4,19 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-10
+
+### Changed
+- **Darts fire straight down their own column**, like your ray gun: from up to 3 hexes ahead in your column, at your altitude, on 4+. They used to fire from either neighbouring column too, so a Dart that had drifted beside you could hit you at an angle you couldn't answer.
+- **Darts launch one a turn, nearest first.** Every deep-space Dart starts the mission waiting in its hex; each time the Overmind responds, the waiting Dart nearest you launches and starts hunting. A waiting Dart holds its hex and altitude and doesn't fire, though you can still shoot it or ram it. One you fly past powers down. The action log names each launch, and scanning a Dart says whether it is waiting or flying. Before, all four Darts struck at once on the first turns and often cost two or more shields before Sector A.
+- The Dart scan text now says what the code always did: a flying Dart climbs or dives one step per hex it dives, so up to two a turn.
+
+### Balance
+- Simulated over 2,000 missions with the greedy bot (`node tools/hex-sim/sim.js 2000 p2`): wins 18.6% → 25.9%. Shields lost to Darts and rams in deep space fall from 1.48 to 0.56 a mission, and missions that lose 2 or more there fall from 43% to 9%.
+
+### Checks
+- New `tools/tests/darts.js`: every Dart starts waiting, exactly one launches a turn (the nearest), waiting Darts hold still, and a Dart one column off holds its fire while one in your column fires.
+
 ## [0.22.0] - 2026-12-10
 
 ### Added

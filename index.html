@@ -715,7 +715,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>The Overmind responds</h3>
  <ul>
-  <li><b>Darts</b> are robot fighters. They dive 2 hexes a turn, drifting toward your column and matching your altitude one step at a time. Within 3 hexes ahead, one column either side and at your altitude, they fire on 4+.</li>
+  <li><b>Darts</b> are robot fighters. They launch one a turn, nearest first; a Dart waiting to launch holds its hex and doesn't fire. Once launched, a Dart dives 2 hexes a turn, drifting toward your column and matching your altitude one step per hex. It fires straight down its own column, like your ray: from up to 3 hexes ahead in your column, at your altitude, it hits on 4+.</li>
   <li><b>Ray turrets</b> cover 2 hexes in every direction: 4+ at ALT 0, 5+ at ALT 1, 6+ at ALT 2, nothing at ALT 3.</li>
   <li><b>Ion towers</b> (2 hits to destroy) cover 2 hexes: no shot at ALT 0, 5+ at ALT 1, 4+ at ALT 2–3.</li>
   <li><b>Scanner dishes:</b> zap a sector's dish and its turrets and ion towers need 1 more to hit.</li>
@@ -748,7 +748,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.22.0';
+const VERSION='0.23.0';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -802,8 +802,13 @@ function fwdTargets(sx,sy,maxF){const out=[];
 /* Darts dive one hex a step, drifting toward your column; homing rockets take the hex that closes the distance most. */
 const dartStep=(x,y,tx)=>hexStep(x,y,tx>x?'SE':tx<x?'SW':'S');
 const passed=(e,s)=>hy(e.x,e.y)<hy(s.x,s.y);
-/* a Dart fires from up to 3 hexes ahead, within one column of yours (the altitude check is the caller's) */
-const dartFires=(f,s)=>!passed(f,s)&&Math.abs(f.x-s.x)<=1&&hexDist(f.x,f.y,s.x,s.y)<=3;
+/* a Dart fires straight down its own column, like your ray: from up to 3 hexes ahead in your column (the altitude check is the caller's) */
+const dartFires=(f,s)=>!passed(f,s)&&f.x===s.x&&hexDist(f.x,f.y,s.x,s.y)<=3;
+/* Darts launch one a turn, nearest first. A waiting Dart (wait:true) holds its hex and altitude and doesn't fire.
+   This picks the one that launches when the Overmind next responds: the nearest waiting Dart within 8 rows that you haven't passed. */
+function nextDart(ents,s){let best=null,bd=1e9;
+ for(const e of ents){if(!e.alive||e.type!=='fighter'||!e.wait||e.script||e.drone||e.y-s.y>8||passed(e,s))continue;const d=hexDist(e.x,e.y,s.x,s.y);if(d<bd){bd=d;best=e}}
+ return best}
 function hexToward(x,y,tx,ty){if(x===tx&&y===ty)return[x,y];let best=[x,y],bd=hexDist(x,y,tx,ty);
  for(const[nx,ny]of hexNeighbors(x,y)){const d=hexDist(nx,ny,tx,ty);if(d<bd){bd=d;best=[nx,ny]}}return best}
 function fwdPath(sx,sy,tx,ty){const p=[];let x=sx,y=sy;const d=tx>sx?'NE':'NW';
@@ -991,7 +996,7 @@ function makeLayout(seed,level=1){
    return!all().some(e=>e.type===foe&&hexDist(e.x,e.y,x,y)<=4)};
   const put=(type,y0,y1,extra,canShoot)=>{const pick=type==='fuel'||type==='repair'||type==='gen';for(let t=0;t<400;t++){const x=ri(W),y=y0+ri(y1-y0+1),k=x+','+y;if(occ.has(k))continue;if(pick&&!canShoot.has(k))continue;if(!ok(type,x,y))continue;occ.add(k);const o={type,x,y,...extra};mine.push(o);return o}mine.push(null)};
   const sector=(z,y0,y1,n)=>{const canShoot=shootable(cells);put('radar',y0+3,y1,{zone:z});put('gen',y0+1,y1-1,{zone:z},canShoot);for(let i=0;i<n.k;i++)put('flak',y0+1,y1,{zone:z});for(let i=0;i<n.t;i++)put('turret',y0,y1,{zone:z});put('repair',y0,y1,{zone:z},canShoot);for(let i=0;i<n.f;i++)put('fuel',y0,y1,{zone:z},canShoot)};
-  if(name==='space'){outerWall(cells,2+ri(3));for(let i=0;i<dartsFor(level);i++)put('fighter',3,7,{alt:ri(4)})}
+  if(name==='space'){outerWall(cells,2+ri(3));for(let i=0;i<dartsFor(level);i++)put('fighter',3,7,{alt:ri(4),wait:true})}
   if(name==='A')sector('A',10,17,{t:3+(level>=3),k:1,f:3});
   if(name==='B'){const left=R()<.5;for(let x=0;x<W;x++){const c=cells[18][x];const gap=left?x<2:x>6;if(gap)c.f=B([0,3]);else{c.w=2;c.f=B([3])}}
    sector('B',20,27,{t:4+(level>=2),k:2,f:3})}
@@ -1726,7 +1731,7 @@ function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='tu
 /* reactive: could this piece land a hit on you where you are, if the Overmind responded now? */
 function isThreat(e){const s=S.ship;
  if(e.type==='turret'||e.type==='flak')return threats(s.x,s.y,s.alt).some(q=>q.e===e);
- if(e.type==='fighter'){if(e.script||e.y-s.y>8)return false;let x=e.x,y=e.y,a=e.alt;
+ if(e.type==='fighter'){if(e.script||e.y-s.y>8||(e.wait&&e!==nextDart(S.ents,s)))return false;let x=e.x,y=e.y,a=e.alt;
   for(let i=0;i<2;i++){[x,y]=dartStep(x,y,s.x);a=step(a,s.alt);if(x===s.x&&y===s.y&&a===s.alt)return true}
   return a===s.alt&&dartFires({x,y},s)}
  const om=overmind();if(!om||!om.alive||s.y<24)return false;
@@ -2105,7 +2110,7 @@ function tipFor(k){const s=S.ship;
  case'fuel':return{t:'Fuel',b:`${s.fuel} of 20 left. Every move costs 1, and each altitude level you climb costs 1 more. Shoot a fuel pod from ALT 0 for +4. At zero your Skiff drops out of the sky.`};
  case'step-move':return{t:'Step 1 · Move',b:'Spend your thrust: pick an altitude on the altimeter, then click a lit hex. Each hex step and each altitude level costs 1 thrust. Outside the approach zone you fly forward (straight or diagonally); inside it, All Range Mode lets you fly any way or hold position (Hold position, or Space).'};
  case'step-fire':return{t:'Step 2 · Shoot',b:'One free shot every turn, before or after you move. Your ray fires up to 4 hexes straight ahead, at your own altitude; in All Range Mode it fires along any of the six hex lines. Fire if something is lined up, or end the turn.'};
- case'step-enemy':return{t:'Step 3 · The Overmind',b:'The Overmind\'s forces move and shoot: Darts close in, turrets and ion towers in range roll to hit, and the Overmind fires its warned crossfire, slides its shields and launches a homing rocket. Each roll pops up on the board where it lands.'};
+ case'step-enemy':return{t:'Step 3 · The Overmind',b:'The Overmind\'s forces move and shoot: one waiting Dart launches (nearest first) and the launched Darts close in, firing straight down their column, turrets and ion towers in range roll to hit, and the Overmind fires its warned crossfire, slides its shields and launches a homing rocket. Each roll pops up on the board where it lands.'};
  case'cost':return S.phase!=='move'||!ghostOpt()?{t:'Ray gun odds',b:'Roll this or higher on one die to hit. Range 1–2 needs 3+, range 3–4 needs 4+.'}:{t:'Fuel cost',b:'What the move you\'re previewing will burn: 1 per move, plus 1 for each altitude level climbed. Hover a lit hex to see its cost.'};
  case'fire':{const lz=!busy&&!S.shot?laser():null;return{t:'Fire ray',b:S.shot?'You have taken this turn\'s shot.':lz&&lz.k==='ent'?`Lined up on ${lz.e.type==='overmind'?'the Overmind':'the '+esc(SPEC[lz.e.type].name)} at ${cn(lz.x,lz.y)}, range ${lz.r}: needs ${lz.need}+. Shortcut: F.`:'One free shot per turn, before or after you move. Lights up when something is in line, at your altitude, within 4 hexes, with no wall or force field in the way. Shortcut: F.'}}
  case'hold':{const ao=altOpt();if(ao){const c=moveFuel(ao);return{t:altWord(ao),b:`Change altitude without leaving ${cn(ao.x,ao.y)}: ${plural(ao.cost,'thrust')}, fuel −${c}. Clicking your Skiff does the same. Shortcut: Space.`}}}
@@ -2138,7 +2143,7 @@ function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
   fuel:'Shoot it from ALT 0 for +4 fuel and 100 points.',repair:'Shoot it from ALT 0 to restore 1 shield (up to 4), plus 100 points.',radar:`Spots for ${e.zone==='T'?'the cadet course':'Sector '+e.zone}. Destroy it from ALT 0 and those turrets need 1 more to hit.`,
   overmind:`${plural(e.hp,'spire')} left. Shields cover spires ${e.shields.map(i=>SECT_NAME[i]).join(', ')||'none'}; open: ${openNames(e)}${e.down.length?`; knocked out: ${downNames(e)}`:''}. One hit on a crystal of an open spire knocks it out, from ALT 0–2, needing 3+ or 4+ by range.`,
   gen:`${plural(e.hp,'hit')} left. Powers one of the Overmind's shields: destroy it from ALT 0 and that shield goes dark for good.`,
-  fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:`Flying at ALT ${e.alt}. Each turn it dives 2 hexes toward your column and climbs or dives one step toward your altitude. At your altitude and within 3 hexes ahead, it fires on 4+.`,
+  fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:e.wait?`Waiting to launch at ALT ${e.alt}. Darts launch one a turn, nearest first. Until it launches it holds this hex and doesn't fire.`:`Flying at ALT ${e.alt}. Each turn it dives 2 hexes, drifting toward your column and climbing or diving one step per hex toward your altitude. It fires straight down its column: in your column, at your altitude and within 3 hexes ahead, it hits on 4+.`,
   missile:`Flying at ALT ${e.alt}. Moves 3 hexes toward you each turn and hits on 3+ if it reaches your hex at your altitude.`}[e.type];
  return{t:`${n} · ${e.type==='overmind'?'A34–I36':cn(e.x,e.y)}`,b:esc(d)}}
 function rayNote(lz,s){return lz.k==='wall'?`The wall at ${cn(lz.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(lz.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
@@ -2370,7 +2375,10 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
   beam([d.x+.5,hy(d.x,d.y)-.3,d.alt+.3],[s.x+.5,hy(s.x,s.y),s.alt+.3],0x7dff7a);
   await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Ambush! A Dart drops in at your altitude and hits',true);
   await tween(p,{x:d.x+2.5,y:hy(d.x,d.y)-3,z:7},650);d.alive=false;RP.delete(d.id);log('The Dart streaks off into the dark')}
- for(const f of S.ents.filter(e=>e.alive&&e.type==='fighter'&&!e.script&&!e.drone&&e.y-s.y<=8)){
+ /* one waiting Dart launches; a waiting Dart you've flown past is left behind */
+ for(const e of S.ents.filter(e=>e.alive&&e.type==='fighter'&&e.wait&&passed(e,s))){e.alive=false;RP.delete(e.id);log('A Dart left behind powers down','good')}
+ const go=nextDart(S.ents,s);if(go){go.wait=false;log(`A Dart launches from ${cn(go.x,go.y)} at ALT ${go.alt}`)}
+ for(const f of S.ents.filter(e=>e.alive&&e.type==='fighter'&&!e.wait&&!e.script&&!e.drone&&e.y-s.y<=8)){
   const p=RP.get(f.id);
   for(let i=0;i<2&&f.alive;i++){const[nx,ny]=dartStep(f.x,f.y,s.x),na=step(f.alt,s.alt);
    await tween(p,{x:nx+.5,y:hy(nx,ny),z:na+.45},180);f.x=nx;f.y=ny;f.alt=na;
