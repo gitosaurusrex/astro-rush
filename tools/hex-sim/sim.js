@@ -88,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,W,L,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,SALVAGE,nextDart:typeof nextDart==="function"?nextDart:undefined};')({}, {}, {}, () => ({ matches: false }), () => {});
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,W,L,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,SALVAGE,nextDart:typeof nextDart==="function"?nextDart:undefined,dartPath:typeof dartPath==="function"?dartPath:undefined};')({}, {}, {}, () => ({ matches: false }), () => {});
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
