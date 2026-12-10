@@ -1,16 +1,16 @@
-// Re-takes the README screenshots into assets/ at 2x: node shots.js [title sector approach reticle pylon victory defeat scanner cadet]
+// Re-takes the README screenshots into assets/ at 2x: node shots.js [title sector approach reticle pylon action victory defeat scanner cadet]
 // (no names = all). The debrief and death-recap shots come from real bot voyages: SHOT=<prefix> node bot.js solo.
 const {open,start,ROOT}=require('./lib');const A=require('path').join(ROOT,'assets')+'/';
 const want=process.argv.slice(2);const on=k=>!want.length||want.includes(k);
 (async()=>{
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- if(on('title')){const {browser,page}=await open({dpr:2});await page.keyboard.press('Enter');await page.waitForTimeout(4000);await page.screenshot({path:A+'screenshot-title.png'});await browser.close()}
- const {browser,page,errors}=await open({dpr:2});await start(page,'solo');
+ if(on('title')){const {browser,page}=await open({hideDebug:true,dpr:2});await page.keyboard.press('Enter');await page.waitForTimeout(4000);await page.screenshot({path:A+'screenshot-title.png'});await browser.close()}
+ const {browser,page,errors}=await open({hideDebug:true,dpr:2});await start(page,'solo');
  const hoverHex=async(x,y)=>{const p=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),[x,y]);await page.mouse.move(p.x,p.y);await page.waitForTimeout(600)};
- if(on('sector')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=11;S.ship.alt=0;S.plan=0;S.thrust=4;S.roll=4;A.syncRP();A.refresh()});
+ if(on('sector')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=11;S.ship.alt=0;S.plan=0;S.thrust=S.left=4;S.roll=4;A.syncRP();A.refresh()});
   await page.waitForTimeout(5000);const o=await page.evaluate(()=>{const o=__astroRush.options().filter(q=>q.a===0&&q.cost>=3).sort((a,b)=>b.y-a.y)[0];return o&&[o.x,o.y]});if(o)await hoverHex(o[0],o[1]);
   await page.screenshot({path:A+'screenshot-sector.png'});await page.mouse.move(5,5)}
- if(on('approach')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=30;S.ship.alt=1;S.plan=1;S.thrust=3;S.roll=3;const om=A.overmind;om.shields=[0,2,4];S.cf=A.pickCrossfire(3,30,om.shields,2);A.syncRP();A.setAim('NE');A.refresh()});
+ if(on('approach')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=30;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;const om=A.overmind;om.shields=[0,2,4];S.cf=A.pickCrossfire(3,30,om.shields,2);A.syncRP();A.setAim('NE');A.refresh()});
   await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-approach.png'})}
  if(on('reticle')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=31;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,1,3];A.syncRP();A.setAim('N');A.refresh()});
   await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-reticle.png'});await page.evaluate(()=>__astroRush.setSel(null))}
@@ -18,20 +18,31 @@ const want=process.argv.slice(2);const on=k=>!want.length||want.includes(k);
    /* nothing between the Skiff and the Pylon, so the reticle lands on it */
    for(const e of S.ents)if(e.alive&&e!==g&&e.x===g.x&&e.y>S.ship.y&&e.y<g.y)A.kill(e);A.syncRP();A.refresh()});
   await page.waitForTimeout(6000);await page.evaluate(()=>{const A=__astroRush,g=A.S.ents.find(e=>e.type==='gen'&&e.zone!=='C'&&e.x>=2&&e.x<=6)||A.S.ents.find(e=>e.type==='gen'&&e.zone!=='C');A.setSel({id:g.id})});await page.click('#zIn');await page.click('#zIn');await page.click('button[title*="oom in"], #zin').catch(()=>{});await page.waitForTimeout(2500);await page.screenshot({path:A+'screenshot-pylon.png'});await page.evaluate(()=>__astroRush.setSel(null))}
+ if(on('action')){/* the ACTION menu over a piece lined up two hexes ahead, in the move step with ALT 1 planned (so it can also be flown to) */
+  const ok=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;
+   for(const type of['turret','fuel'])for(const e of S.ents.filter(e=>e.type===type&&e.alive&&e.y>=11&&e.y<=16&&e.x>=2&&e.x<=6)){
+    s.x=e.x;s.y=e.y-2;s.alt=0;S.shot=false;S.phase='move';S.thrust=S.left=3;S.roll=3;S.plan=1;S.cf=[];
+    if(S.ents.some(q=>q.alive&&q!==e&&q.x===e.x&&(q.y===e.y-1||q.y===e.y-2)))continue;if(S.cells[e.y-1][e.x].w||S.cells[e.y-2][e.x].w)continue;
+    const l=A.laser('N');if(!(l.k==='ent'&&l.e===e))continue;if(!A.options().some(o=>o.x===e.x&&o.y===e.y&&o.a===1))continue;
+    for(const q of S.ents)if(q.type==='fighter'||q.type==='missile')q.alive=false;A.syncRP();A.refresh();window.__shotPiece=e.id;return true}
+   return false});
+  if(ok){await page.waitForTimeout(5000);let p=null;for(let i=0;i<30;i++){await page.waitForTimeout(150);const q=await page.evaluate(()=>__astroRush.screenOf(window.__shotPiece));if(p&&Math.hypot(q.x-p.x,q.y-p.y)<.5){p=q;break}p=q}
+   await page.mouse.move(p.x,p.y);await page.mouse.click(p.x,p.y);await page.waitForTimeout(900);await page.screenshot({path:A+'screenshot-action.png'});
+   await page.keyboard.press('Escape');await page.evaluate(()=>__astroRush.setSel(null))}else console.log('action: no layout')}
  if(on('victory')){await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=30;S.ship.alt=1;S.plan=1;S.cf=[];S.shot=false;S.phase='move';const om=A.overmind;om.shields=[0,1];om.hp=1;A.syncRP();A.setAim('N');A.refresh();
    await new Promise(r=>setTimeout(r,2500));A.clearRolls();A.forceRolls(6);await A.doFire()});
   await page.waitForTimeout(6500);await page.screenshot({path:A+'screenshot-victory.png'})}
  await browser.close();
- if(on('defeat')){const {browser,page}=await open({dpr:2});await start(page,'solo');
+ if(on('defeat')){const {browser,page}=await open({hideDebug:true,dpr:2});await start(page,'solo');
   await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=29;S.ship.alt=1;S.plan=1;S.ship.fuel=1;A.syncRP();A.refresh();await new Promise(r=>setTimeout(r,2500));const o=A.options().find(q=>q.cost>0);await A.doMove(o)});
   await page.waitForTimeout(9000);await page.screenshot({path:A+'screenshot-defeat.png'});await browser.close()}
  console.log('errors',errors);
 
- if(on('scanner')){const {browser,page,errors}=await open({viewport:{width:1280,height:760},dpr:2});await start(page,'solo');
+ if(on('scanner')){const {browser,page,errors}=await open({hideDebug:true,viewport:{width:1280,height:760},dpr:2});await start(page,'solo');
   await page.evaluate(()=>{const A=__astroRush,S=A.S;const t=S.ents.find(e=>e.type==='flak'&&e.zone==='A');S.ship.x=Math.max(0,Math.min(8,t.x+1));S.ship.y=t.y-4;S.ship.alt=2;S.plan=2;A.syncRP();A.refresh()});
   await page.waitForTimeout(6000);await page.evaluate(()=>{const A=__astroRush,t=A.S.ents.find(e=>e.type==='flak'&&e.zone==='A');A.setSel({id:t.id})});await page.waitForTimeout(1800);
   await page.screenshot({path:A+'screenshot-scanner.png'});console.log('scanner',errors.filter(e=>!/ERR_FAILED/.test(e)));await browser.close()}
- if(on('cadet')){const {browser,page,errors}=await open({viewport:{width:1280,height:760},dpr:2});await start(page,'train');
+ if(on('cadet')){const {browser,page,errors}=await open({hideDebug:true,viewport:{width:1280,height:760},dpr:2});await start(page,'train');
   await page.evaluate(async()=>{const A=__astroRush,sl=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[data-tnext]').click();await sl(300);A.setSel({ship:true});await sl(600);A.setSel(null);await sl(400)});
   const b=await page.$('#altim [data-a="1"], #altim button:nth-child(3)');if(b){await b.hover()}await page.waitForTimeout(3500);
   await page.screenshot({path:A+'screenshot-cadet.png'});console.log('cadet',errors.filter(e=>!/ERR_FAILED/.test(e)));await browser.close()}

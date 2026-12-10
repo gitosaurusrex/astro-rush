@@ -4,6 +4,28 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-10
+
+### Added
+- **A new top bar.** Left: the level and the kind of game (Solo mission, Pilot 1 of 2, Cadet run), the turn, and your thrust as a row of pips with what's left (4/5). The pips a previewed move would spend turn white, and spent ones dim. Middle: a three-step tracker, Move, Shoot and Overmind, with the current step lit gold and finished steps ticked. Right: **?** opens the rules, and **☰** opens a menu with Settings, Rules, **Restart level** and New game. On phones the tracker drops to a second row.
+- **Restart level.** From the menu, fly the same fortress again from the launch pad, with the shields, fuel and score you started the level with. It asks first.
+- `tools/tests/topbar.js` checks the top bar, the menu and Restart level. `shots.js` gains an `action` shot of the ACTION menu and hides the debug view's header button in README shots.
+
+### Changed
+- **The flight path is a trail of chevrons** that creep slowly toward the destination hex, instead of small dots that were hard to see.
+- **Every wall's scanning bands are red.** The inner walls' bands were magenta and orange.
+- **The deep-space starfield follows the hex grid.** Its far edge against the outer wall now runs along the hex edges instead of stopping in a straight line through the hexes.
+- **The All Range Mode seam follows the hex edges right out to both sides of the board.** Its ends used to bend down to the board's edge.
+- **The ship's log says "Thrust die gave you 4 thrusts"** instead of "Thrust die: 4 = 4 thrusts".
+- **"The Overmind"** in the game's text, the rules, the README and the box art's tagline ("Shut down the Overmind"). Capitalised labels such as the step tracker and the board's zone name still read OVERMIND.
+- **Missions, not voyages**, everywhere in the game's text (Solo mission, Mission over).
+- The side panel loses the turn counter, the thrust die and meter, the step tabs and the Overmind's hit and shield counts: the turn and thrust moved to the top bar, and the Overmind's hits are on its scan card.
+- The rules explain climbing in place, rams (1 shield point, and the Dart or rocket is destroyed) and the ACTION menu. The shields tip no longer mentions crashes, which went with the hex board, and the move and shoot cards mention the ACTION menu.
+- README screenshots re-taken for the new top bar, with a new one of the ACTION menu; the box cover and banner re-rendered for the new tagline.
+
+### Removed
+- "ASTRO RUSH" painted on the board's near edge, and the Astro Rush title in the top-left corner.
+
 ## [0.19.1] - 2026-12-10
 
 ### Fixed

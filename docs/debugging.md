@@ -22,8 +22,8 @@ Press the backquote key `` ` `` or the **Debug view** button in the header. Pres
 - Forward runs left to right: rows 1–36 along the top and bottom, columns A–I down both sides. Every hex prints its own name (`E18`).
 - Each piece is a chip with an ID: two letters for the type and its number. `TU28` is ray turret 28. Flying pieces add their altitude: `RK33@0` is a homing rocket at ALT 0, and `SK@1` is your Skiff at ALT 1.
 - `W3` is a wall 3 levels high. `F2–3` is a force field at ALT 2 and 3. A dashed cyan ring marks a force-field gate.
-- A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves, the dashed yellow line is where the ray goes, and red hatching marks OVERMIND's crossfire lines (`XF1`, `XF2`).
-- OVERMIND fills rows 35–36. Each section reads SHIELD or OPEN.
+- A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves, the dashed yellow line is where the ray goes, and red hatching marks the Overmind's crossfire lines (`XF1`, `XF2`).
+- The Overmind fills rows 35–36. Each section reads SHIELD or OPEN.
 
 **The header** has the version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim and any perk. Under that are the Skiff's hex, altitude, shields, fuel and score, and OVERMIND's hits and open sections.
 

@@ -40,7 +40,9 @@ tools/cover.html    renders the box art from the game in a browser
 tools/replay.html   opens replay files exported from the debug view
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
 tools/tests/        headless checks: acceptance, play-through bots, cadet run, level validator, debug view, screenshots
+design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
+design/stuck-skiff/  the stuck-Skiff report: before and after the climb-in-place fix
 design/sun/         on-hold concept drafts and work log for an in-game sun
 design/wall-scan/   the scanning wall bands
 design/debug-view/  screenshots of the debug view and replay viewer
@@ -48,7 +50,7 @@ design/debug-view/  screenshots of the debug view and replay viewer
 
 ## Checks
 
-The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the cadet run, the level validator, the debug view and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
+The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the cadet run, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
 
 ## Versions and the changelog
 
