@@ -748,7 +748,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.22.0';
+const VERSION='0.22.1';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -970,12 +970,19 @@ const WALLROWS=[8,18];
 const dartsFor=lv=>4+Math.min(3,lv-1);
 /* Each sector has its own seed, from the level seed, the sector and the attempt, so a sector that breaks a rule is
    rerolled on its own. Sectors are built in flight order and checked against the ones already locked, seams included:
-   no trap hexes, every wall gap reachable, every fuel pod and repair cell shootable. */
+   no trap hexes, every wall gap reachable, every fuel pod and repair cell shootable, and no two of them stacked in
+   one firing lane. */
 const mixSeed=(...v)=>{let h=0x811c9dc5;for(const n of v){h=Math.imul(h^(n>>>0),0x01000193);h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15}return(h>>>0)||1};
 const SECTORS=['space','A','B'];
+/* Stacked targets (the user's rule, 2026-12-10): two fuel pods, repair cells or Pylons in the same column within ray
+   range (4 rows) of each other. The front one shields the one behind, which leaves no hex in its lane to fire from but
+   the one or two between them. Returns the pairs, front first. */
+const TARGETS=['fuel','repair','gen'],LANE=4;
+const stackedTargets=list=>{const t=list.filter(e=>e&&TARGETS.includes(e.type)),out=[];
+ for(const a of t)for(const b of t)if(a!==b&&a.x===b.x&&b.y>a.y&&b.y-a.y<=LANE)out.push([a,b]);return out};
 /* where the Overmind's shields start: spread evenly over the five spires */
 const shieldStart=n=>[[],[2],[1,3],[0,2,4],[0,1,3,4],[0,1,2,3,4]][Math.max(0,Math.min(5,n))].slice();
-let genStats={layouts:0,rerolls:{space:0,A:0,B:0},failed:0,why:{fit:0,trap:0,gap:0,pickup:0}};
+let genStats={layouts:0,rerolls:{space:0,A:0,B:0},failed:0,why:{fit:0,trap:0,gap:0,pickup:0,stack:0}};
 function makeLayout(seed,level=1){
  const cells=blankCells(),ents=[];let id=1;const occ=new Set();
  const add=o=>{o.id=id++;o.hp=SPEC[o.type].hp;o.alive=true;ents.push(o);return o};
@@ -989,7 +996,9 @@ function makeLayout(seed,level=1){
   const ok=(type,x,y)=>{if(type!=='turret'&&type!=='flak')return true;const foe=type==='turret'?'flak':'turret';
    /* a turret and an ion tower within 4 hexes share a hex they both reach: keep them apart */
    return!all().some(e=>e.type===foe&&hexDist(e.x,e.y,x,y)<=4)};
-  const put=(type,y0,y1,extra,canShoot)=>{const pick=type==='fuel'||type==='repair'||type==='gen';for(let t=0;t<400;t++){const x=ri(W),y=y0+ri(y1-y0+1),k=x+','+y;if(occ.has(k))continue;if(pick&&!canShoot.has(k))continue;if(!ok(type,x,y))continue;occ.add(k);const o={type,x,y,...extra};mine.push(o);return o}mine.push(null)};
+    /* a pickup or Pylon never goes in another one's firing lane */
+  const unstacked=(x,y)=>!all().some(e=>TARGETS.includes(e.type)&&e.x===x&&Math.abs(e.y-y)<=LANE);
+  const put=(type,y0,y1,extra,canShoot)=>{const pick=TARGETS.includes(type);for(let t=0;t<400;t++){const x=ri(W),y=y0+ri(y1-y0+1),k=x+','+y;if(occ.has(k))continue;if(pick&&(!canShoot.has(k)||!unstacked(x,y)))continue;if(!ok(type,x,y))continue;occ.add(k);const o={type,x,y,...extra};mine.push(o);return o}mine.push(null)};
   const sector=(z,y0,y1,n)=>{const canShoot=shootable(cells);put('radar',y0+3,y1,{zone:z});put('gen',y0+1,y1-1,{zone:z},canShoot);for(let i=0;i<n.k;i++)put('flak',y0+1,y1,{zone:z});for(let i=0;i<n.t;i++)put('turret',y0,y1,{zone:z});put('repair',y0,y1,{zone:z},canShoot);for(let i=0;i<n.f;i++)put('fuel',y0,y1,{zone:z},canShoot)};
   if(name==='space'){outerWall(cells,2+ri(3));for(let i=0;i<dartsFor(level);i++)put('fighter',3,7,{alt:ri(4)})}
   if(name==='A')sector('A',10,17,{t:3+(level>=3),k:1,f:3});
@@ -1004,6 +1013,7 @@ function makeLayout(seed,level=1){
   for(const wr of rows)if(![...r.states].some(k=>+k.split(',')[1]===wr)){genStats.why.gap++;return false}
   const sh=shootable(cells),aim=o=>o.type==='fuel'||o.type==='repair'||o.type==='gen';
   if(mine.concat(name==='B'?fixed:[]).some(o=>aim(o)&&!sh.has(o.x+','+o.y))){genStats.why.pickup++;return false}
+  if(stackedTargets(list).some(p=>p.some(o=>mine.includes(o)))){genStats.why.stack++;return false}
   return true};
  const rr={};
  for(const[si,name]of SECTORS.entries()){const snap=cells.map(r=>r.map(c=>({...c}))),occ0=new Set(occ);let mine=null;

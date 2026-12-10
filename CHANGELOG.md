@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-10
+
+### Fixed
+- **No more pickups stacked in one firing lane.** Two fuel pods (or a fuel pod and a repair cell or Pylon) could stand one directly behind the other in the same column, where the front one shields the one behind and leaves only the hex right in front of it to fire from. About 9 in 10 generated levels had at least one such pair within ray range (4 rows), and more than 4 in 10 had a touching pair. The generator now never puts a fuel pod, repair cell or Pylon within 4 rows of another one in the same column, and a sector that still ends up with a stacked pair is rebuilt on its own, like a sector with a trap hex. Layouts for a given seed change with this release.
+
+### Checks
+- New `tools/tests/stacked.js` checks the rule on hand-made pairs and that 500 generated levels have no stacked pickups. `validate.js` also reports stacked pickups and, for every pickup and Pylon, how many hexes in its lane it can be shot from (`secondShot`).
+
 ## [0.22.0] - 2026-12-10
 
 ### Added

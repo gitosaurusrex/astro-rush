@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.22.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.22.1 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -38,7 +38,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Hit **Fire ray** (or `F`), or click the target and pick **Fire at**.
 - **No stray shots.** When a click on a piece, a salvage canister or your Skiff could mean more than one thing, a small **ACTION** menu pops up above it and names each choice: *Fire at Ray turret · 4+ to hit*, *Fly to F12 · ALT 1*, *Climb to ALT 2 · 2 thrusts*, *Scan Ray turret*. A click with one meaning acts at once.
 - **The whole turn at a glance.** The top bar shows your level and game, the turn, your thrust as a row of pips (a previewed move turns the pips it would spend white) and a three-step tracker where a gold pill slides from Move to Shoot to the Overmind's reply. The view controls stay out of the way behind one **View** button.
-- **A fresh fortress every mission, never a dead end.** Gate positions, turret placement and Dart altitudes are reshuffled each game, one sector at a time, and any sector that would leave a hex with no safe altitude, an unreachable gate or a pickup you can't shoot is rebuilt before you see it.
+- **A fresh fortress every mission, never a dead end.** Gate positions, turret placement and Dart altitudes are reshuffled each game, one sector at a time, and any sector that would leave a hex with no safe altitude, an unreachable gate, a pickup you can't shoot or two pickups stacked in one firing lane is rebuilt before you see it.
 - **A thrust die every turn.** Roll it and spend the thrust: 1 per hex step, 1 per altitude level, in any order. A big roll is a sprint; a 1 is still a climb or a dive out of trouble. One free shot every turn, before or after you move.
 - **A hex board.** Flat-topped hexes in straight columns: fly straight ahead or diagonally forward, and every gun's reach is counted in hexes.
 - **All Range Mode.** Cross the cyan seam into the approach zone and the shackles come off: fly and fire along all six hex lines, or hold your hex.
