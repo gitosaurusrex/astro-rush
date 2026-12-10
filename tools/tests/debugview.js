@@ -32,7 +32,7 @@ const turns=+(process.argv[2]||6);
    hexes:dv.querySelectorAll('svg.dv-board polygon').length,hist:A.debugHistory(),turn:S.turn,text:A.debugDump(),ship:'ABCDEFGHI'[S.ship.x]+(S.ship.y+1)}});
  ok(live.shown,'opens with `');
  ok(live.rows-live.heads===live.alive+1,`table rows ${live.rows-live.heads} = pieces ${live.alive} + Skiff`);
- ok(live.hexes>=9*36,'every hex drawn');
+ ok(live.hexes>=9*await page.evaluate(()=>__astroRush.DBG.L),'every hex drawn');
  ok(live.hist.turns.length>=Math.min(turns,live.turn),`history ${live.hist.turns.join(',')}`);
  ok(live.text.includes('seed '+(await page.evaluate(()=>__astroRush.S.seed)))&&live.text.includes('SKIFF '+live.ship),'dump has the seed and the Skiff');
  ok(/\nT1 [A-I]\d+@\d/.test(live.text),'dump history starts at turn 1');
@@ -46,7 +46,7 @@ const turns=+(process.argv[2]||6);
  ok(/REPLAY: start of turn/.test(rep.top),'replay banner');
  if(SHOT)await page.screenshot({path:SHOT+'-replay.png'});
  // the view's hex geometry matches the game's
- ok(await page.evaluate(()=>{const g=__astroRush.hex,d=__astroRush.debugHex;for(let ax=0;ax<9;ax++)for(let ay=0;ay<36;ay++){if(g.hy(ax,ay)!==d.hy(ax,ay))return false;for(let bx=0;bx<9;bx++)for(let by=0;by<36;by+=1)if(g.hexDist(ax,ay,bx,by)!==d.hexDist(ax,ay,bx,by))return false}return true}),'hex geometry matches the game');
+ ok(await page.evaluate(()=>{const g=__astroRush.hex,d=__astroRush.debugHex;const L=__astroRush.DBG.L;for(let ax=0;ax<9;ax++)for(let ay=0;ay<L;ay++){if(g.hy(ax,ay)!==d.hy(ax,ay))return false;for(let bx=0;bx<9;bx++)for(let by=0;by<L;by+=1)if(g.hexDist(ax,ay,bx,by)!==d.hexDist(ax,ay,bx,by))return false}return true}),'hex geometry matches the game');
  // Export replay downloads a file
  const [dl]=await Promise.all([page.waitForEvent('download'),page.click('#dv [data-dv=export]')]);
  const file=path.join(os.tmpdir(),dl.suggestedFilename());await dl.saveAs(file);

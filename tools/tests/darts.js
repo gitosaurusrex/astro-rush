@@ -32,14 +32,16 @@ const {open,start}=require('./lib');
   out.turns.push({launched,expected:expect,held,waiting:stillWaiting.length});
   if(expect!=null&&(launched.length!==1||launched[0]!==expect))ok=false;if(expect==null&&launched.length)ok=false;if(!held)ok=false}
  out.oneLaunchPerTurn=ok;
- // 2. firing: one hunting Dart, nothing else in the air. c = {x, y, alt, hunt}; the Skiff waits at E13 ALT 1.
- const fireCase=async c=>{await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});await page.evaluate(c=>{const A=__astroRush,S=A.S,s=S.ship;
+ // 2. firing: one hunting Dart, nothing else in the air. c = {x, dy, alt, hunt}, dy rows from the Skiff, which waits in
+ // column E at ALT 1, 4 rows into Sector A (row B).
+ const B=await page.evaluate(()=>__astroRush.DBG.OUTER_Y+4);
+ const fireCase=async c=>{c={...c,y:B+c.dy,B};delete c.dy;await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});await page.evaluate(c=>{const A=__astroRush,S=A.S,s=S.ship;
    // reuse a Dart that is still in play (it has a model on the board); every other air piece goes
    const d=S.ents.find(e=>e.type==='fighter'&&e.alive);
    for(const e of S.ents)if(e!==d&&(e.type==='fighter'||e.type==='missile'))e.alive=false;
-   s.x=4;s.y=12;s.alt=1;s.hull=4;s.fuel=16;
-   Object.assign(d,c,{wait:false});window.__dart=d;
-   for(const e of S.ents)if(e!==d&&e.type!=='overmind'&&Math.abs(e.y-14)<=6)e.alive=false;
+   s.x=4;s.y=c.B;s.alt=1;s.hull=4;s.fuel=16;
+   const{B,...cc}=c;Object.assign(d,cc,{wait:false});window.__dart=d;
+   for(const e of S.ents)if(e!==d&&e.type!=='overmind'&&Math.abs(e.y-(c.B+2))<=6)e.alive=false;
    S.phase='fire';S.thrust=0;S.shot=true;A.clearRolls();A.forceRolls(6);A.refresh()},c);
   await page.waitForTimeout(300);
   const t0=await page.evaluate(()=>__astroRush.S.turn);
@@ -47,17 +49,17 @@ const {open,start}=require('./lib');
   try{await page.waitForFunction(t=>__astroRush.S.turn>t,t0,{timeout:15000})}catch(e){console.error('stuck',JSON.stringify(await page.evaluate(()=>[__astroRush.S.turn,__astroRush.S.phase,__astroRush.busy,__astroRush.S.log.slice(0,8).map(l=>l.m)])))}
   return page.evaluate(()=>{const S=__astroRush.S,d=window.__dart;
    return{dart:{x:d.x,y:d.y,alt:d.alt,alive:d.alive,hunt:d.hunt},ship:{x:S.ship.x,y:S.ship.y},hull:S.ship.hull,log:S.log.slice(0,6).map(l=>l.m)}})};
- // from E17 it flies one hex to E16, 3 ahead in your column, and fires
- out.sameColumn=await fireCase({x:4,y:16,alt:1,hunt:2});
- // from I16 it flies 3 hexes toward E16 and stops a column short
- out.offColumn=await fireCase({x:8,y:15,alt:1,hunt:2});
- // from G10, behind you, it turns back toward E16 instead of streaking off
- out.behind=await fireCase({x:6,y:9,alt:3,hunt:2});
+ // from 4 rows up column E it flies one hex, to 3 ahead in your column, and fires
+ out.sameColumn=await fireCase({x:4,dy:4,alt:1,hunt:2});
+ // from column I, 3 rows up, it flies 3 hexes toward its spot and stops a column short
+ out.offColumn=await fireCase({x:8,dy:3,alt:1,hunt:2});
+ // from column G, 3 rows behind you, it turns back toward its spot instead of streaking off
+ out.behind=await fireCase({x:6,dy:-3,alt:3,hunt:2});
  // its hunt is over: it breaks off
- out.huntOver=await fireCase({x:4,y:16,alt:1,hunt:0});
- out.firesInColumn=out.sameColumn.hull===3&&out.sameColumn.dart.x===4&&out.sameColumn.dart.y===15&&out.sameColumn.dart.hunt===1;
+ out.huntOver=await fireCase({x:4,dy:4,alt:1,hunt:0});
+ out.firesInColumn=out.sameColumn.hull===3&&out.sameColumn.dart.x===4&&out.sameColumn.dart.y===B+3&&out.sameColumn.dart.hunt===1;
  out.holdsFireOffColumn=out.offColumn.hull===4&&out.offColumn.dart.alive&&Math.abs(out.offColumn.dart.x-out.offColumn.ship.x)===1;
- out.turnsBack=out.behind.dart.alive&&out.behind.dart.y>9&&out.behind.hull===4;
+ out.turnsBack=out.behind.dart.alive&&out.behind.dart.y>B-3&&out.behind.hull===4;
  out.breaksOff=!out.huntOver.dart.alive&&out.huntOver.hull===4;
  out.pass=out.allWaitAtStart&&out.oneLaunchPerTurn&&out.firesInColumn&&out.holdsFireOffColumn&&out.turnsBack&&out.breaksOff;
  console.log(JSON.stringify(out,null,1));console.log('errors',errors);

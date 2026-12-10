@@ -3,7 +3,7 @@
    Toggle it with the ` key (backquote) or Debug view in the top bar's menu. It is read-only: game keys are
    ignored while it is open.
 
-   - Forward runs left to right (rows 1-36), columns A-I run top to bottom, and every hex prints its own name.
+   - Forward runs left to right (rows 1 to L), columns A-I run top to bottom, and every hex prints its own name.
    - Pieces are text chips with an ID (TU28 = ray turret #28; RK33@0 = homing rocket #33 flying at ALT 0) that match
      the rows of the entity table below the board.
    - History: the view records the state at the start of every turn of the current level. The Skiff's path is drawn on
@@ -16,7 +16,7 @@
 'use strict';
 const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
-const RULES=GAME?(({SPEC,VERSION,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS})=>({SPEC,VERSION,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,SECTIONS:A.SECTIONS,ghostPenalty:SALVAGE.ghostPenalty}))(A.DBG):FILE.data.rules;
+const RULES=GAME?(({SPEC,VERSION,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y})=>({SPEC,VERSION,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,SECTIONS:A.SECTIONS,ghostPenalty:SALVAGE.ghostPenalty}))(A.DBG):FILE.data.rules;
 /* replays from before v0.21 carry no spires: they draw with today's layout */
 const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,SPIRE_Y=RULES.SPIRE_Y??WALL_Y-1,SPIRES=RULES.SPIRES||[0,2,4,6,8],VERSION=GAME?RULES.VERSION:FILE.data.game;
 /* hex geometry, the same as the game's (flat-topped hexes in offset columns; tools/tests/debugview.js compares them) */
@@ -30,7 +30,9 @@ const code=e=>CODE[e.type]+e.id;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ffList=f=>[0,1,2,3].filter(a=>f>>a&1);
 const span=l=>l.length>1&&l[l.length-1]-l[0]===l.length-1?l[0]+'–'+l[l.length-1]:l.join(',');
-const zoneOf=y=>y<=8?'Space':y<=18?'Sector A':y<ZONE_Y?'Sector B':'Approach zone';
+/* the outer and inner wall rows (replay files from before v0.24.0 carry neither: their board had them on rows 8 and 18) */
+const OUTER_Y=RULES.OUTER_Y??8,INNER_Y=RULES.INNER_Y??18;
+const zoneOf=y=>y<=OUTER_Y?'Space':y<=INNER_Y?'Sector A':y<ZONE_Y?'Sector B':'Approach zone';
 const HURT=/−\d+ shield|hits you|rams you|you lose|crash/i;
 
 /* ---------------- history: one snapshot at the start of every turn of the current level ---------------- */
@@ -226,7 +228,7 @@ function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(o
 function replayData(){record();const S=A.S,snaps=H.snaps.slice(),last=snaps[snaps.length-1];
  if(S&&(!last||JSON.stringify(Object.assign({},S,{log:0}))!==JSON.stringify(Object.assign({},last.S,{log:0}))))snaps.push(capture(S,true));
  return{format:'astro-rush-replay',formatVersion:1,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
-  rules:(({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty})=>({SPEC,SECT_NAME,SECTIONS,SPIRE_Y,SPIRES,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty}))(RULES),
+  rules:(({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty})=>({SPEC,SECT_NAME,SECTIONS,SPIRE_Y,SPIRES,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,ghostPenalty}))(RULES),
   snaps,events:[...H.events].sort((a,b)=>a[0]-b[0])}}
 function exportReplay(){const d=replayData(),name=`astro-rush-replay-seed${d.seed}-L${d.level}-T${A.S.turn}.json`;
  const url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Saved '+name)}

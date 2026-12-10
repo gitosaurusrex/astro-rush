@@ -19,11 +19,11 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 
 **The board** is the whole level, flattened and turned on its side:
 
-- Forward runs left to right: rows 1–36 along the top and bottom, columns A–I down both sides. Every hex prints its own name (`E18`).
+- Forward runs left to right: rows 1–63 along the top and bottom (1–36 before v0.24.0), columns A–I down both sides. Every hex prints its own name (`E18`).
 - Each piece is a chip with an ID: two letters for the type and its number. `TU28` is ray turret 28. Flying pieces add their altitude: `RK33@0` is a homing rocket at ALT 0, and `SK@1` is your Skiff at ALT 1.
 - `W3` is a wall 3 levels high. `F2–3` is a force field at ALT 2 and 3. A dashed cyan ring marks a force-field gate.
 - A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves, the dashed yellow line is where the ray goes, and red hatching marks the Overmind's crossfire lines (`XF1`, `XF2`).
-- The Overmind's five spires stand on row 34 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 35–36 in grey.
+- The Overmind's five spires stand on row 61 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 62–63 in grey.
 
 **The header** has the version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim and any perk. Under that are the Skiff's hex, altitude, shields, fuel and score, and the Overmind's spires down and open spires.
 
