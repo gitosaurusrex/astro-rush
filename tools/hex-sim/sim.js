@@ -1,5 +1,5 @@
 // Astro Rush playability simulator: today's square rules vs the hex + thrust overhaul (OVERMIND's shield wall).
-// Usage: node sim.js [runs]   (node sim.js [runs] p2 runs only the Phase 2 variant)
+// Usage: node sim.js [runs]   (node sim.js [runs] p2 runs only the Phase 2 variant; loop compares the Somersault)
 // 'Phase 1' variant (v0.16.0): hex board at parity. It loads the game's own level generator, hex helpers, Dart and
 // rocket steps from the repo's index.html (set ASTRO_INDEX to point elsewhere), and plays today's rules on hexes:
 // 1-3 forward hex steps with altitude ±1, hover/sidestep in the vault, and the old core-altitude boss (before OVERMIND).
@@ -408,7 +408,16 @@ function p2Options(G, thrust) {
     }
     front = [...next.values()];
   }
-  return [...best.values()].filter(o => o.cost > 0 || p2zone(s.y)).map(o => ({ ...o, fuel: 1 + o.climb }));
+  const out = [...best.values()].filter(o => o.cost > 0 || p2zone(s.y)).map(o => ({ ...o, fuel: 1 + o.climb }));
+  // the Somersault (v0.23.0): outside the zone, 2 thrust loops through the altitude above (below, from ALT 3) and back
+  if (G.loop && !p2zone(s.y) && thrust >= 2) {
+    const top = s.alt < 3 ? s.alt + 1 : s.alt - 1;
+    if (!blocked(s.x, s.y, top)) {
+      const zap = (G.cells[s.y][s.x].f >> top & 1) + (G.cells[s.y][s.x].f >> s.alt & 1), air = p2at(G, s.x, s.y).find(e => isAir(e) && e.alt === top), ram = air ? 1 : 0;
+      out.push({ x: s.x, y: s.y, a: s.alt, cost: 2, haz: zap + ram, zap, ram, rams: air ? [air.id] : [], climb: 0, path: [[s.x, s.y, top], [s.x, s.y, s.alt]], loop: true, fuel: G.loop.fuel });
+    }
+  }
+  return out;
 }
 function p2Ray(G, x, y, a, d) {
   const g = game(), line = g.hexLine(x, y, d, 4);
@@ -469,8 +478,11 @@ function p2Turn(G, st) {
   if (!opts.length) { st.stuck++; G.cause = G.cause || 'stuck'; s.hull = 0; return; }
   const now = p2Shot(G, s.x, s.y, s.alt);
   let best = null, bs = -1e9; for (const o of opts) { const v = p2Score(G, o, now); if (v > bs) { bs = v; best = o; } }
+  // a camping pilot: still lined up on something after this turn's shot, so loop in place to fire again next turn
+  if (G.loop && G.loop.camp && now) { const lp = opts.find(o => o.loop && !o.haz); if (lp) best = lp; }
   const eD = p2Exp(G, best.x, best.y, best.a) + best.zap + best.ram;
   if (roll === 1) { st.ones++; if (eD >= 0.5) st.badOnes++; } if (eD >= 1) st.grimTurns++; st.turns++;
+  if (best.loop) st.loops++;
   const after = p2Shot(G, best.x, best.y, best.a); let shot = false;
   if (now && now.v > 0.05 && (!after || now.v >= after.v)) { p2Fire(G, st, now); shot = true; if (G.won) return; }
   s.fuel -= best.fuel; st.fuelBurn += best.fuel;
@@ -513,11 +525,11 @@ function p2Turn(G, st) {
     G.cf = g.pickCrossfire(s.x, s.y, g.closedSecs(om), T.crossfireLines);
   }
 }
-function runP2(n, tune) {
+function runP2(n, tune, loop) {
   const T = game().TUNE, keep = { ...T }; Object.assign(T, tune || {});
-  const st = { runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [] };
+  const st = { loops: 0, runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [] };
   for (let i = 0; i < n; i++) {
-    const G = p2New(1000 + i * 7, st);
+    const G = p2New(1000 + i * 7, st); G.loop = loop || null;
     while (G.ship.hull > 0 && !G.won && G.turn < 90) p2Turn(G, st);
     if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }
     else { const c = G.turn >= 90 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
@@ -533,7 +545,9 @@ if (require.main === module) {
   const n = +process.argv[2] || 1000;
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];
   const res = [];
-  if (process.argv[3] === 'p2') { console.log(JSON.stringify([report('Today: v0.23.0 rules (five spires, Darts launch one a turn and hunt from in front)', runP2(n))], null, 1)); process.exit(0); }
+  if (process.argv[3] === 'p2') { console.log(JSON.stringify([report('Today: v0.24.0 rules (five spires, Darts launch one a turn and hunt from in front)', runP2(n))], null, 1)); process.exit(0); }
+  if (process.argv[3] === 'loop') { const r = (name, loop) => { const st = runP2(n, null, loop); return { ...report(name, st), somersaultsPerGame: (st.loops / st.runs).toFixed(2), shotsPerGame: (st.shots / st.runs).toFixed(1) }; };
+    console.log(JSON.stringify([r('v0.22 rules, no Somersault'), r('  Somersault: 2 thrust, 1 fuel', { fuel: 1 }), r('  Somersault: 2 thrust, 2 fuel', { fuel: 2 }), r('  1 fuel, camping pilot (loops whenever lined up)', { fuel: 1, camp: true }), r('  2 fuel, camping pilot', { fuel: 2, camp: true })], null, 1)); process.exit(0); }
   if (process.argv[3] === 'tune') { console.log(JSON.stringify([report('v0.21.0 rules', runP2(n)), report('  1 crossfire line', runP2(n, { crossfireLines: 1 })), report('  2 shields', runP2(n, { wallShields: 2 })), report('  1 line and 2 shields', runP2(n, { crossfireLines: 1, wallShields: 2 }))], null, 1)); process.exit(0); }
   res.push(report('Today (squares)', run(n, false, {})));
   res.push(report('Phase 1: hex board at parity (v0.16.0 rules + generator)', run(n, true, { p1: true })));

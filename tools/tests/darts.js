@@ -1,4 +1,4 @@
-// Darts (v0.23.0): they launch one a turn, nearest first, hunt from in front of you for 2 turns, and fire only straight
+// Darts (v0.24.0): they launch one a turn, nearest first, hunt from in front of you for 2 turns, and fire only straight
 // down their own column. node darts.js
 // 1. A new mission: every deep-space Dart starts waiting; after each of the first turns exactly one more has launched,
 //    and it was the waiting Dart nearest the Skiff. Waiting Darts hold their hex and altitude.

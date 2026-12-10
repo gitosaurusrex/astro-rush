@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.22.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.23.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -38,9 +38,10 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Hit **Fire ray** (or `F`), or click the target and pick **Fire at**.
 - **No stray shots.** When a click on a piece, a salvage canister or your Skiff could mean more than one thing, a small **ACTION** menu pops up above it and names each choice: *Fire at Ray turret · 4+ to hit*, *Fly to F12 · ALT 1*, *Climb to ALT 2 · 2 thrusts*, *Scan Ray turret*. A click with one meaning acts at once.
 - **The whole turn at a glance.** The top bar shows your level and game, the turn, your thrust as a row of pips (a previewed move turns the pips it would spend white) and a three-step tracker where a gold pill slides from Move to Shoot to the Overmind's reply. The view controls stay out of the way behind one **View** button.
-- **A fresh fortress every mission, never a dead end.** Gate positions, turret placement and Dart altitudes are reshuffled each game, one sector at a time, and any sector that would leave a hex with no safe altitude, an unreachable gate or a pickup you can't shoot is rebuilt before you see it.
+- **A fresh fortress every mission, never a dead end.** Gate positions, turret placement and Dart altitudes are reshuffled each game, one sector at a time, and any sector that would leave a hex with no safe altitude, an unreachable gate, a pickup you can't shoot or two pickups stacked in one firing lane is rebuilt before you see it.
 - **A thrust die every turn.** Roll it and spend the thrust: 1 per hex step, 1 per altitude level, in any order. A big roll is a sprint; a 1 is still a climb or a dive out of trouble. One free shot every turn, before or after you move.
 - **A hex board.** Flat-topped hexes in straight columns: fly straight ahead or diagonally forward, and every gun's reach is counted in hexes.
+- **The Somersault.** Before the approach zone the Skiff can't hover, but it can loop: 2 thrust sends it up and over in a vertical loop and back onto the same hex and altitude, still lined up on its target.
 - **All Range Mode.** Cross the cyan seam into the approach zone and the shackles come off: fly and fire along all six hex lines, or hold your hex.
 - **The Overmind.** Five hollow crystal spires stand on the hex grid in front of its void-black armour, each with red data crystals on the faces you can shoot and a red orb glowing on its floor that sends a shaft of red light strobing out of its top, while a red eye watches from the keep behind. Line up straight up a spire's column or along a diagonal into an angled face: one hit knocks a spire out, its crystals go dark and its light dies. Knock out all five to shut it down, while two honeycomb shields hop between the live spires, open spires fire warned crossfire down their diagonals and a homing rocket rises after you. Destroy its Pylons on the way in and each takes a shield away for good.
 - **A victory you can feel.** Shut down the Overmind and a winged crest assembles while VICTORY materialises letter by letter and a gold shine sweeps across it. Continue opens a post-mission debrief whose numbers count up: shots, hits, accuracy, best hit streak, enemy shots dodged, closest call, fuel burned and recovered, salvage, favourite altitude and how kind the dice were.
@@ -90,9 +91,9 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 
 Every turn starts with the **thrust die**, then has three steps:
 
-1. **Move.** Spend the thrust: 1 per hex step, 1 per altitude level. Pick an altitude on the altimeter, then click a lit hex. To climb or dive without leaving your hex, pick the altitude and click your Skiff, or press **Climb to ALT n** / **Dive to ALT n** (`Space`). Outside the approach zone every step goes straight ahead or diagonally forward; inside it (All Range Mode) you can go any way, or press **Hold position** (`Space`) to stay put.
+1. **Move.** Spend the thrust: 1 per hex step, 1 per altitude level. Pick an altitude on the altimeter, then click a lit hex. To climb or dive without leaving your hex, pick the altitude and click your Skiff, or press **Climb to ALT n** / **Dive to ALT n** (`Space`). Outside the approach zone every step goes straight ahead or diagonally forward, and the only way to stay on your hex is a **Somersault** (`Space`): 2 thrust loops the Skiff up and over and back to the same hex and altitude, still lined up. Inside the zone (All Range Mode) you can go any way, or press **Hold position** (`Space`) to stay put.
    🟩 clear flight · 🟨 crosses a force field or rams a Dart (each costs 1 shield point, and the Dart is destroyed) · 🟥 striped: the crossfire the Overmind has warned of. Which hexes a gun can reach is for you to judge: scan the guns.
-2. **Shoot.** One free shot, before or after you move. Your ray gun fires 4 hexes straight ahead at your own altitude (along any of the six lines in All Range Mode). Roll 3+ at close range, 4+ further out.
+2. **Shoot.** One free shot, before or after you move. Missed? If the target is still lined up when your next turn starts, the **Fire ray** button pulses: fire again before you move. Your ray gun fires 4 hexes straight ahead at your own altitude (along any of the six lines in All Range Mode). Roll 3+ at close range, 4+ further out.
 3. **The Overmind responds.** One waiting Dart launches (nearest first) and hunting Darts get in front of you, firing straight down their own column, turrets and ion towers in range roll to hit, and near the end the Overmind slides its shields, fires the crossfire it warned of and launches a homing rocket.
 
 | Altitude | What it clears | Watch out for |
@@ -119,7 +120,8 @@ The full flight manual is under **?** (Rules) in the top bar.
 | Climb or dive in place | Pick the altitude, then click your Skiff or press **Climb to ALT n** / **Dive to ALT n** | `Space` |
 | Close the ACTION menu | Click anywhere else | `Esc` |
 | Aim (All Range Mode) | The six-arrow aim pad, or click a target in line | `Q` / `E` |
-| End turn | **End turn / Hold fire** (**Hold position** in All Range Mode) | `Space` |
+| Stay on your hex | **Somersault** (2 thrust; **Hold position** in All Range Mode), or click your Skiff | `Space` |
+| End turn | **End turn / Hold fire** | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
 | View controls | **View** (bottom right; top right on phones) slides out zoom **+** / **−**, **Center** and **Free look**; the U-turn button tucks them away | |
 | Free look (pauses the game) | Hold `Ctrl` and drag the board (or right-drag, or **View** → **Free look**). Then `Ctrl`+drag rotates and tilts down to deck level, drag pans, wheel zooms. On touch: one finger rotates, two fingers pan and pinch. **?** shows the controls | `←` `→` rotate, `↑` `↓` tilt, `+` `−` zoom |
