@@ -1,6 +1,6 @@
 /* Astro Rush debug view: a flat, top-down "runway" of the whole board plus every piece in play, laid out so a
    screenshot of it is easy to read, for people and for AI assistants alike. It only loads with ?debug in the address.
-   Toggle it with the ` key (backquote) or the Debug view button in the header. It is read-only: game keys are
+   Toggle it with the ` key (backquote) or Debug view in the top bar's menu. It is read-only: game keys are
    ignored while it is open.
 
    - Forward runs left to right (rows 1-36), columns A-I run top to bottom, and every hex prints its own name.
@@ -195,7 +195,7 @@ const CSS=`#dv{position:fixed;inset:0;z-index:2147483000;background:#0f1117;colo
 #dv .dv-ev b{color:#f5c542}#dv .dv-ev i{color:#fff36b;font-style:normal}#dv .dv-now{background:#1f2333}
 #dv .dv-bad{color:#ff8a9c}#dv .dv-sys{color:#9aa3b5}
 #dv .dv-toast{position:fixed;right:16px;top:12px;background:#3dffa8;color:#062;font:700 13px system-ui,sans-serif;padding:6px 12px;border-radius:5px}
-.dv-hbtn{font:inherit}`;
+.dv-mitem kbd{margin-left:auto;font:600 11px "Chakra Petch",sans-serif;padding:1px 5px;border:1px solid currentColor;border-radius:4px;opacity:.7}`;
 let root=null,sig='',open=false;
 function ensure(){if(root)return root;const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  root=document.createElement('div');root.id='dv';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Debug view');document.body.appendChild(root);
@@ -243,8 +243,9 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='Escape'){e.preventDefault();toggle(false)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}else if(e.key==='ArrowRight'){e.preventDefault();step(1)}},true);
 addEventListener('resize',()=>render(true));
 setInterval(()=>{const added=record();if(open)render(added)},250);
-/* header button */
-const hb=document.querySelector('.hbtns');if(hb){const b=document.createElement('button');b.className='dv-hbtn';b.textContent='Debug view';b.title='Top-down debug view (`)';b.addEventListener('click',()=>toggle(true));hb.insertBefore(b,hb.firstChild)}
+/* menu item: Debug view sits in the top bar's menu, just above Restart level */
+const ml=document.getElementById('menuList');if(ml){const b=document.createElement('button');b.className='dv-mitem';b.setAttribute('role','menuitem');b.dataset.tip='debugview';b.innerHTML='Debug view<kbd>`</kbd>';b.title='Top-down debug view (`)';
+ b.addEventListener('click',()=>{document.getElementById('menuBtn')?.click();toggle(true)});const hr=ml.querySelector('hr');ml.insertBefore(b,hr||null)}
 /* the game calls onTurn as each turn's thrust is rolled, so no turn is missed however fast it is played */
 A.onTurn=()=>{if(record()&&open)render(true)};
 Object.assign(A,{debugView:toggle,debugDump:dump,debugReplay:replayData,debugHex:{hexDist,hy},debugHistory:()=>({turns:H.snaps.map(q=>q.turn),view:H.view})});

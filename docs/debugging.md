@@ -13,7 +13,7 @@ Nothing changes for players without `?debug`: the debug view lives in its own fi
 
 ## The debug view
 
-Press the backquote key `` ` `` or the **Debug view** button in the header. Press `` ` `` or `Esc` to go back to the game. The view is read-only: game keys do nothing while it's open.
+Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is only there with `?debug`). Press `` ` `` or `Esc` to go back to the game. The view is read-only: game keys do nothing while it's open.
 
 ![The debug view in the approach zone](../design/debug-view/runway.png)
 

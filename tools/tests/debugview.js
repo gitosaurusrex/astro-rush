@@ -8,8 +8,13 @@ const turns=+(process.argv[2]||6);
 (async()=>{const SHOT=process.env.SHOT;const {browser,page,errors}=await open({viewport:{width:1440,height:900},dpr:SHOT?2:1});
  const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  await page.waitForFunction(()=>__astroRush.debugView);
- ok(await page.evaluate(()=>!!document.querySelector('.dv-hbtn')),'header button');
+ ok(await page.evaluate(()=>!!document.querySelector('#menuList .dv-mitem')&&!document.querySelector('.hbtns > .dv-hbtn')),'menu item, no header button');
  await start(page,'solo');
+ // Debug view in the top bar's menu: opens the view and closes the menu
+ await page.click('#menuBtn');await page.click('#menuList .dv-mitem');await page.waitForTimeout(300);
+ ok(await page.evaluate(()=>!document.getElementById('dv').hidden&&document.getElementById('menuList').hidden),'menu item opens the view and closes the menu');
+ await page.keyboard.press('Escape');await page.waitForTimeout(200);
+ ok(await page.evaluate(()=>document.getElementById('dv').hidden),'Escape closes it');
  await page.evaluate(()=>{window.__fast=true;__astroRush.S.ship.fuel+=10});
  // fly forward for a few turns: the move that gets furthest up the board, then hold fire
  for(let i=0;i<turns;i++){

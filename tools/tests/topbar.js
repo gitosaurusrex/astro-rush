@@ -23,7 +23,7 @@ const {open,start}=require('./lib');
  ok(!Object.values(out.panel).some(Boolean),'old HUD pieces removed');
  /* the menu: opens, Escape closes it, Restart level asks first and then restarts the same fortress */
  await page.click('#menuBtn');out.menu=await page.evaluate(()=>[...document.querySelectorAll('#menuList button')].map(b=>b.textContent.trim()));
- ok(out.menu.join('|')==='Settings|Rules|Restart level|New game','menu items');
+ ok(out.menu.join('|')==='Settings|Rules|Debug view`|Restart level|New game','menu items (Debug view only with ?debug)');
  await page.keyboard.press('Escape');out.closed=await page.evaluate(()=>document.getElementById('menuList').hidden);ok(out.closed,'Escape closes the menu');
  const seed=await page.evaluate(()=>{const S=__astroRush.S;S.score=999;S.ship.fuel=3;return S.seed});
  await page.click('#menuBtn');await page.click('#restartBtn');out.ask=await page.evaluate(()=>document.querySelector('#modal h2').textContent);ok(out.ask==='Restart Level 1?','restart asks first');

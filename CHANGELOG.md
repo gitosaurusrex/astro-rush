@@ -4,6 +4,22 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-10
+
+### Added
+- **Free look is now a photo mode.** Turning it on hides the top bar, the side panel and every board overlay (move highlights, the aim line, the reticle, crossfire warnings, the unit card, pop-ups), so the board fills the window. The short FREE LOOK bar across the top of the board is gone: a **FREE LOOK** label sits above the view controls instead, which stay open and read **+ − ? Reset view**. **Center** is hidden, since it only ever left free look.
+- **A free look help card.** The first time free look opens in a session, a card explains the mode and lists the controls for mouse and keys and for touch (touch first on phones). The new **?** in the view controls brings it back.
+- **SKIFF HUD | ACTION LOG.** A pill slider above the score card, styled like the Move / Shoot / Overmind tracker, swaps the side panel between the Skiff's HUD (score, shields, fuel, controls and the Navicomputer) and the action log. The log, formerly the collapsible ship's log under the HUD, now fills the panel and keeps the whole mission (up to 80 entries).
+- README screenshots of free look and the action log.
+
+### Changed
+- **A red orb glows on each spire's floor**, the source of its light shaft and data beams. Looking into a spire used to show the All Range Mode mark on the hex below; that mark is gone from the five spire hexes. The orb pulses with the shaft and goes dark when the spire is knocked out.
+- **Debug view moved into the ☰ menu** (with `?debug`), above Restart level, instead of a button of its own in the top bar.
+- Every in-game README screenshot re-taken for the new side panel.
+
+### Checks
+- New `tools/tests/freelook.js` covers the photo mode, the help card and Reset view, plus the sidebar toggle. `topbar.js` expects Debug view in the menu, and `debugview.js` opens the view from the menu.
+
 ## [0.21.2] - 2026-12-10
 
 ### Changed

@@ -201,6 +201,19 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;color:var(--dim);letter-spacing:.03em}
 .log ol{list-style:none;margin:6px 0 0;padding:0;max-height:200px;overflow-y:auto;font-size:14px}
 .log li{padding:4px 0;border-bottom:1px solid #252d36;color:#c4ccd5}
+/* the sidebar's two views: the Skiff HUD (score, controls, navicomputer) or the action log on its own, picked with a
+   pill slider styled like the turn-step tracker */
+.ptog{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;background:rgba(9,3,24,.6);border:1px solid #3d2670;border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.ptog button{position:relative;z-index:1;min-height:0;height:38px;padding:0 8px;background:none!important;border:0;box-shadow:none!important;border-radius:999px!important;font:700 15px/1 "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7f6fa8;white-space:nowrap;transition:color .3s}
+.ptog button:hover:not([aria-selected=true]){color:#c9b4ff}
+.ptog button[aria-selected=true]{color:#2a1400;cursor:default}
+.ptog button:active{transform:none}
+.ptslide{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px!important;background:linear-gradient(180deg,#fff0a8 0%,#ffd23a 45%,#ffaa2e 100%);box-shadow:0 0 14px rgba(255,210,58,.55),0 0 2px #fff inset;transition:transform .42s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ptslide{transition:none}}
+#panel.vlog .ptslide{transform:translateX(100%)}
+#panel.vlog>.card:not(.log),#panel:not(.vlog)>.log{display:none}
+#panel.vlog>.log{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#panel.vlog .log ol{max-height:none;flex:1;margin:0}
 .log li.good{color:#9ff0bf}.log li.bad{color:#ffa0a7}.log li.sys{color:var(--orange)}
 .log li small{color:#6f7b88;margin-right:6px;font-variant-numeric:tabular-nums}
 .pulse{animation:pulse 1.4s ease-in-out infinite;border-radius:10px}
@@ -281,14 +294,19 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  .step{flex:1;font-size:13px}.step>span{justify-content:center;height:34px;padding:0 8px}
 }
 @media (max-width:520px){.tcell{padding:0 9px}.tl em{display:block;margin:4px 0 0;font-size:9.5px;letter-spacing:.06em}}
-/* free look: the paused badge, and the turn controls dimmed while it's on */
-.flTag{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 14px;border-radius:10px;background:rgba(20,8,44,.92);border:1px solid #4a2c86;border-top:3px solid var(--pink);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(255,79,216,.18);white-space:nowrap}
-.flTag[hidden]{display:none}
-.flTag b{font:400 14px "Zen Dots",sans-serif;letter-spacing:.1em;color:#e9fdff;text-shadow:0 0 8px #3ad8ff}
-.flTag small{font:600 12px "Chakra Petch",sans-serif;letter-spacing:.06em;color:#c9b4ff;text-transform:uppercase}
-.flTag button{padding:6px 10px;font-size:14px}
-.flTag kbd{font:600 11px "Chakra Petch",sans-serif;padding:1px 5px;margin-left:4px;border:1px solid currentColor;border-radius:4px;opacity:.8}
-body.fl #panel .controls,body.fl .phases{opacity:.4;filter:grayscale(.7);pointer-events:none}
+/* free look is a photo mode: the top bar, the side panel and every board overlay step aside so the board fills the
+   window; the view controls stay open, with Center and the View toggle swapped for a help button, under a FREE LOOK label */
+body.fl{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.fl>.top,body.fl>#panel,body.fl .ucard,body.fl .coach,body.fl .toast,body.fl .choice,body.fl .arm,body.fl .rollb,body.fl #scur{display:none!important}
+body.fl .zoom .zbox button{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:none}
+body.fl #zC,body.fl #zV,body:not(.fl) #zH{display:none}
+.flLbl{display:none;position:absolute;right:0;bottom:calc(100% + 8px);padding:5px 12px 6px;border-radius:8px;background:rgba(20,8,44,.92);border:1px solid #4a2c86;border-top:3px solid var(--pink);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(255,79,216,.18);font:400 14px "Zen Dots",sans-serif;letter-spacing:.12em;color:#e9fdff;text-shadow:0 0 8px #3ad8ff;white-space:nowrap;pointer-events:none}
+body.fl .flLbl{display:block}
+.flHelp dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:12px 0 4px;align-items:baseline}
+.flHelp dt{font:600 14px "Chakra Petch",sans-serif;color:#e9fdff;white-space:nowrap}
+.flHelp dd{margin:0;color:#e2d9f7}
+.flHelp h3{margin:16px 0 0;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#c9b4ff}
+.flHelp kbd{font:600 12px "Chakra Petch",sans-serif;padding:1px 6px;border:1px solid currentColor;border-radius:4px;opacity:.85}
 #zF[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .glLost{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(11,4,24,.92);text-align:center}
 .glLost b{font:400 20px "Zen Dots",sans-serif}
@@ -453,8 +471,8 @@ body.fl #panel .controls,body.fl .phases{opacity:.4;filter:grayscale(.7);pointer
  .uname{font-size:15px}
  .zoom{top:8px;right:8px;bottom:auto}
  .zoom button{min-height:38px;padding:6px 10px}
- .flTag{top:auto;bottom:8px;gap:8px;padding:6px 6px 6px 10px}
- .flTag small,.flTag kbd{display:none}
+ body.fl #stage{height:100svh}
+ .flLbl{bottom:auto;top:calc(100% + 8px)}
  .coach p{font-size:14px;line-height:1.35}
  .coach h3{font-size:16px}
  .coach .bar{display:none}
@@ -584,11 +602,11 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <div class="choice" id="choice" role="group" aria-label="Choose an action" hidden></div>
  <div class="arm" id="arm" hidden aria-live="polite"></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
- <div class="flTag" id="flTag" hidden role="status"><b>FREE LOOK</b><small>Game paused</small><button id="flReset" class="primary" data-tip="flreset">Reset view<kbd>R</kbd></button></div>
- <div class="zoom" id="zoom"><div class="zbox" id="zbox"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button><button id="zF" aria-pressed="false" data-tip="freelook">Free look</button></div><button id="zV" class="zview" data-tip="view" aria-expanded="false" aria-controls="zbox"><span class="zvl">View</span><svg class="zvb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L4 10 L9 15 M4.5 10 H14.5 A5 5 0 0 1 14.5 20 H11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ <div class="zoom" id="zoom"><div class="flLbl" id="flLbl" role="status">FREE LOOK</div><div class="zbox" id="zbox"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button><button id="zH" aria-label="Free look help" data-tip="flhelp">?</button><button id="zF" aria-pressed="false" data-tip="freelook">Free look</button></div><button id="zV" class="zview" data-tip="view" aria-expanded="false" aria-controls="zbox"><span class="zvl">View</span><svg class="zvb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L4 10 L9 15 M4.5 10 H14.5 A5 5 0 0 1 14.5 20 H11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </main>
 
 <aside id="panel">
+ <div class="ptog" id="pTog" role="tablist" aria-label="Sidebar"><i class="ptslide" aria-hidden="true"></i><button role="tab" id="tabHud" aria-selected="true" data-pv="hud" data-tip="tab-hud">Skiff HUD</button><button role="tab" id="tabLog" aria-selected="false" data-pv="log" data-tip="tab-log">Action log</button></div>
  <section class="card status">
   <div data-tip="score"><div class="lbl" id="pilotName">Score</div><div class="score" id="score">0</div></div>
   <div class="meter" data-tip="hull"><span class="lbl">Shields</span><div id="hull" class="sbar"></div></div>
@@ -615,7 +633,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <section class="card guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></section>
 
 
- <details class="card log" open><summary>Ship's log</summary><ol id="log"></ol></details>
+ <section class="card log" id="logCard" aria-label="Action log"><ol id="log"></ol></section>
 </aside>
 
 <div class="ovl" id="ovl" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
@@ -730,7 +748,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.21.2';
+const VERSION='0.22.0';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -1171,7 +1189,7 @@ function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*P
   if(y>=9&&y<ZONE_Y&&!wallRow&&!end){b.strokeStyle='rgba(170,130,255,.14)';b.lineWidth=2;hexPath(b,x,y,.74);b.stroke();
    b.fillStyle='rgba(255,170,230,.22)';b.beginPath();b.arc(X(x+.5),Y(hy(x,y)),2.6,0,7);b.fill()}
   /* the approach zone (All Range Mode): no walls, just a subtle six-way mark in each hex, up to the Overmind's face */
-  if(zone(y)&&!back(x,y))both((c,base)=>{const cx=X(x+.5),cy=Y(hy(x,y));c.lineCap='round';
+  if(zone(y)&&!back(x,y)&&spireOf(x,y)<0)both((c,base)=>{const cx=X(x+.5),cy=Y(hy(x,y));c.lineCap='round';
    hexPath(c,x,y,.56);c.strokeStyle=`rgba(58,216,255,${base?.22:.3})`;c.lineWidth=.018*PPC;c.stroke();
    c.strokeStyle=`rgba(58,216,255,${base?.28:.38})`;c.lineWidth=.022*PPC;
    for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,ux=Math.cos(a),uy=-Math.sin(a)*.75;c.beginPath();c.moveTo(cx+ux*.13*PPC,cy+uy*.13*PPC);c.lineTo(cx+ux*.22*PPC,cy+uy*.22*PPC);c.stroke()}
@@ -1366,6 +1384,14 @@ function redGem(parent,x,y,z,r,sx,sy,sz,rot=.6){const k=r/.22,o=G('gemO',()=>new
  const core=new THREE.Mesh(o,mat('gemC',0x5a0010,{emissive:0xd0001c,emissiveIntensity:1.3,roughness:.08,flatShading:true}));core.scale.set(k*sx,k*sy,k*sz);core.position.set(x,y,z);core.rotation.y=rot;parent.add(core);
  const inner=new THREE.Mesh(o,glow('gemIn',0xff1030,.85));inner.scale.set(k*.68*sx,k*.68*sy,k*.68*sz);inner.position.set(x,y,z+.03);inner.rotation.y=rot;parent.add(inner);core.userData.inner=inner;return core}
 const gemDead=new THREE.MeshStandardMaterial({color:0x14121a,roughness:.5,metalness:.4,flatShading:true});
+/* the spire's floor: a flat picture of a red glowing orb on black, the light source for its shaft and data beams */
+let orbTex=null;
+function orbMat(){if(!orbTex){const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),h=n/2;
+  x.fillStyle='#000';x.fillRect(0,0,n,n);
+  const halo=x.createRadialGradient(h,h,0,h,h,h);halo.addColorStop(0,'rgba(255,40,70,.85)');halo.addColorStop(.38,'rgba(200,0,30,.55)');halo.addColorStop(.7,'rgba(90,0,14,.25)');halo.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=halo;x.fillRect(0,0,n,n);
+  const r=n*.2,ball=x.createRadialGradient(h-r*.3,h-r*.35,r*.05,h,h,r);ball.addColorStop(0,'#fff4f6');ball.addColorStop(.22,'#ff8aa0');ball.addColorStop(.6,'#ff1f45');ball.addColorStop(1,'#a8001c');
+  x.fillStyle=ball;x.beginPath();x.arc(h,h,r,0,7);x.fill();orbTex=c}
+ return new THREE.MeshBasicMaterial({map:canvasTex(orbTex),color:0xffffff,toneMapped:false,fog:false})}
 /* the light shaft: bright at the spire's floor, fading out about one spire-height above its rim */
 let shaftTex=null;
 function shaftMat(){if(!shaftTex){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
@@ -1374,7 +1400,7 @@ function shaftMat(){if(!shaftTex){const c=document.createElement('canvas');c.wid
 function buildSpire(sec,parent,streaks){const x=SPIRES[sec],[lx,lz]=omLocal(x+.5,hy(x,SPIRE_Y)),b=new THREE.Group();b.position.set(lx,0,lz);parent.add(b);
  const wall=new THREE.Mesh(hexPrism(SP_R,SPIRE_H,true),voidMat(100+sec*7,1.3,SPIRE_H/2.4,streaks,THREE.DoubleSide));b.add(wall);
  b.add(new THREE.LineSegments(G('spireE',()=>new THREE.EdgesGeometry(hexPrism(SP_R,SPIRE_H))),voidEdge));
- const floor=new THREE.Mesh(G('spireFloor',()=>new THREE.CircleGeometry(SP_R*.96,6).rotateX(-Math.PI/2).scale(1,1,.866)),glow('spireFloor'+sec,0xff2e4d,.9));floor.position.y=.03;b.add(floor);
+ const floor=new THREE.Mesh(G('spireFloor',()=>new THREE.CircleGeometry(SP_R*.96,6).rotateX(-Math.PI/2).scale(1,1,.866)),orbMat());floor.position.y=.03;b.add(floor);
  const shaft=new THREE.Mesh(G('spireShaft',()=>{const g=new THREE.CylinderGeometry(SP_R*.66,SP_R*.66,SPIRE_H*2.05,6,1,true,Math.PI/2);g.scale(1,1,.866);g.translate(0,SPIRE_H*1.025+.04,0);return g}),shaftMat());b.add(shaft);
  const rec={sec,g:b,frms:[],gems:[],hals:[],shaft,floor,deadAt:null,phase:sec*1.3};
  for(const d of['S','SW','SE']){const[nx,ny]=hexStep(x,SPIRE_Y,d);if(!inBoard(nx,ny))continue;
@@ -1485,7 +1511,7 @@ function spireLook(u,shields,down,t){
   if(!dead&&r.deadAt!=null){r.deadAt=null;r.gems.forEach(m=>{m.material=mat('gemC');m.userData.inner.visible=true});r.hals.forEach(h=>h.visible=true)}
   /* a slow strobe: mostly dim, swelling to full every few seconds */
   const pulse=.35+.65*Math.pow(.5+.5*Math.sin(t*1.7+r.phase),3),fade=dead?Math.max(0,1-(t-r.deadAt)/1.4):1;
-  r.shaft.material.opacity=pulse*fade;r.shaft.visible=fade>0;r.floor.material.opacity=(.35+.55*pulse)*fade;
+  r.shaft.material.opacity=pulse*fade;r.shaft.visible=fade>0;r.floor.material.color.setScalar(.12+.88*(.55+.45*pulse)*fade);
   if(!dead)r.frms.forEach((m,i)=>{m.color.setHex(open?0xff3b5c:SH_COL);m.opacity=open?.65+.3*Math.sin(t*4+r.sec+i):.7})}
  const k=.5+.5*Math.sin(t*2.2);u.eyeHalo.material.opacity=.14+.16*k;u.eyeHalo.scale.set(1+.15*k,.45*(1+.15*k),1)}
 function shieldDown(sec){for(const k of[...RP.keys()])if(/^sh\d/.test(k))RP.delete(k);const x=secX(sec),y=hy(SPIRES[sec],SPIRE_Y);boom(x,y,1.4,SH_COL);zap(x,y,1.4);shockRing(x,y,.04,SH_COL,2.4,600);sfx('shieldBlock')}
@@ -1770,10 +1796,19 @@ const viewCam=()=>FL.on?fcam:camera;
 /* the perspective distance that frames the board like the isometric camera at the current zoom */
 const flIsoD=()=>Math.max(5.0,4.2/(cw/ch))/zoomMul/FL_TAN;
 const flBlocked=()=>!S||titleOn||!$('ovl').hidden||!$('pov').hidden||!$('victory').hidden||!$('defeat').hidden;
-function flUI(on){document.body.classList.toggle('fl',on);$('flTag').hidden=!on;$('zF').setAttribute('aria-pressed',on);$('zF').textContent=on?'Reset view':'Free look'}
+function flUI(on){document.body.classList.toggle('fl',on);if(on&&innerWidth<=860)scrollTo(0,0);$('zF').setAttribute('aria-pressed',on);$('zF').textContent=on?'Reset view':'Free look'}
 function enterFreeLook(){if(FL.on)return true;if(flBlocked())return false;
  Object.assign(FL,{on:true,back:null,az:FL_AZ0,el:FL_EL0,d:flIsoD()});FL.t.set(camT.x,0,camT.z);
- PAUSE.on=true;hover=null;tapSel=null;flUI(true);sfx('menuMove');renderGuide();refresh();return true}
+ PAUSE.on=true;hover=null;tapSel=null;flUI(true);sfx('menuMove');renderGuide();refresh();
+ if(!flHelpSeen){flHelpSeen=true;flHelp()}return true}
+/* the free-look help: shown the first time free look opens in a play session, and from the ? in the view controls */
+let flHelpSeen=false;
+function flHelp(){flHelpSeen=true;const mouse=`<h3>Mouse and keys</h3><dl><dt>Drag</dt><dd>Pan across the board</dd><dt>Ctrl+drag or right-drag</dt><dd>Orbit: swing round and tilt, down to deck level</dd><dt>Arrow keys</dt><dd>Orbit and tilt</dd><dt>Wheel, + and −</dt><dd>Zoom</dd></dl>`,
+ touch=`<h3>Touch</h3><dl><dt>One finger</dt><dd>Orbit and tilt</dd><dt>Two fingers</dt><dd>Pan, and pinch to zoom</dd><dt>+ and −</dt><dd>Zoom</dd></dl>`,coarse=matchMedia('(pointer:coarse)').matches;
+ openModal(`<div class="flHelp"><h2>Free look</h2><p>A photo mode. The game is paused while you look around: no shots, no moves and no enemy turn until you leave, so take your time and line up the shot.</p>
+${coarse?touch+mouse:mouse+touch}
+<h3>Back to the game</h3><dl><dt>Reset view <kbd>R</kbd> <kbd>Esc</kbd></dt><dd>Fly back to the isometric camera and resume play</dd><dt>?</dt><dd>Brings this card back</dd></dl></div>
+<div class="btns"><button class="primary" data-close>Got it</button></div>`)}
 function exitFreeLook(){if(!FL.on||FL.back)return;let da=(FL.az-FL_AZ0)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
  FL.back={t0:performance.now(),az:FL_AZ0+da,el:FL.el,d:FL.d,t:FL.t.clone()};sfx('menuConfirm')}
 /* drop free look at once (new game, title screen) */
@@ -1801,7 +1836,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice()}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice()}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -1926,14 +1961,14 @@ $('zIn').onclick=()=>{if(FL.on)flZoom(1/1.2);else zoomMul=Math.min(2.6,zoomMul*1
 $('zOut').onclick=()=>{if(FL.on)flZoom(1.2);else zoomMul=Math.max(.55,zoomMul/1.2)};
 $('zC').onclick=()=>{if(FL.on)exitFreeLook();else pan.set(0,0,0)};
 $('zF').onclick=()=>{if(FL.on)exitFreeLook();else if(!enterFreeLook())toast('Free look is available on the board')};
-$('flReset').onclick=()=>exitFreeLook();
+$('zH').onclick=()=>flHelp();
 $('fire').onclick=()=>doFire();$('hold').onclick=()=>doHold();
 $('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)setPlanTo(+b.dataset.l)});
 $('aim').addEventListener('click',e=>{const b=e.target.closest('[data-aim]');if(b)setAim(b.dataset.aim)});
 function setAim(d){if(!S||PAUSE.on||busy||S.shot||!arm(S.ship.y)||!DIR6.includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;refresh()}
 document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('titleBack').hidden)hideTitle();return}if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
  if(FL.on){if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
-  if(k==='r'||k==='c'||k==='escape'){e.preventDefault();exitFreeLook()}
+  if(k==='r'||k==='escape'){e.preventDefault();exitFreeLook()}
   else if(!FL.back&&k.startsWith('arrow')){e.preventDefault();flOrbit(k==='arrowleft'?-20:k==='arrowright'?20:0,k==='arrowup'?-15:k==='arrowdown'?15:0)}
   else if(!FL.back&&(k==='+'||k==='='||k==='-'))flZoom(k==='-'?1.2:1/1.2);
   return}
@@ -1963,7 +1998,7 @@ new ResizeObserver(()=>{const r=stage.getBoundingClientRect();cw=Math.max(1,r.wi
 /* ================= panel UI ================= */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 /* A roll shows as a badge on the board at the spot it concerns: the die tumbles, lands, and the
-   result fades out while HIT or MISS rises. The numbers also go into the ship's log. */
+   result fades out while HIT or MISS rises. The numbers also go into the action log. */
 let pendingRoll='';
 /* debug and test hook: queued values come up on the next die rolls, in order (thrust, shots, enemy fire, shields) */
 const FORCE=[];
@@ -1987,7 +2022,10 @@ async function roll(label,need,mine,opt={}){
 /* mission stats for the debrief; created lazily so older saves pick them up */
 function ST(){if(!S.stats)S.stats={shots:0,hits:0,run:0,best:0,rsum:0,rn:0,inc:0,dodged:0,absorbed:0,lost:0,low:S.ship.hull,burned:0,gained:0,salv:0,perks:0,alt:[0,0,0,0]};return S.stats}
 function log(m,c=''){if(pendingRoll){m+=pendingRoll;pendingRoll=''}S.log.unshift({m,c,t:S.turn});if(S.log.length>80)S.log.length=80;renderLog()}
-function renderLog(){$('log').innerHTML=S.log.slice(0,60).map(l=>`<li class="${l.c}"><small>T${l.t}</small>${esc(l.m)}</li>`).join('')}
+/* the sidebar's view: 'hud' or 'log' */
+function panelView(v){const lg=v==='log';$('panel').classList.toggle('vlog',lg);$('tabHud').setAttribute('aria-selected',!lg);$('tabLog').setAttribute('aria-selected',lg);if(lg)$('log').scrollTop=0}
+$('pTog').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b||b.getAttribute('aria-selected')==='true')return;sfx('menuMove');panelView(b.dataset.pv)});
+function renderLog(){$('log').innerHTML=S.log.slice(0,80).map(l=>`<li class="${l.c}"><small>T${l.t}</small>${esc(l.m)}</li>`).join('')}
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.removeAttribute('data-off');clearTimeout(toastT);toastT=setTimeout(()=>t.setAttribute('data-off',''),2800)}
 const touchy=matchMedia('(pointer:coarse)').matches;
 const SHIPSVG='<svg class="me" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8 L24 2 L19 8 L24 14 Z" fill="#ff7a1a"/><path d="M8 8 L22 5 L22 11 Z" fill="#fff"/></svg>';
@@ -2052,12 +2090,15 @@ function tipFor(k){const s=S.ship;
   if(S.phase!=='move'&&a!==s.alt){x='Altitude can be changed during the move step.';cls='warn'}
   return{t:`Altitude ${a} · ${L_.n}`,b:`<p>${L_.b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
  switch(k){
+ case'tab-hud':return{t:'Skiff HUD',b:'Your score, shields and fuel, the altitude and fire controls, and the navicomputer.'};
+ case'tab-log':return{t:'Action log',b:'Everything that has happened this mission, newest first, turn by turn.'};
  case'score':return{t:'Score',b:`Points for every piece you destroy: Dart 100, fuel pod 100, repair cell 100, turret 150, ion tower 250, scanner dish 300, Pylon ${TUNE.genBonus}, rocket 50, each spire of the Overmind ${TUNE.spirePts}. Shutting down the Overmind adds 25 per fuel and 150 per shield point left.`};
  case'turn':return{t:'Turn counter',b:'Each turn: roll the thrust die, move and take your one shot (in either order), then the Overmind responds. There is no turn limit: fuel is your clock.'};
  case'thrust':return{t:'Thrust remaining',b:`${S.mode==='train'?'On the cadet course you always have 6 thrust. ':''}Every turn starts with a roll of one die: that much thrust to spend, one pip each. Lit pips are still yours; a move you're previewing turns the ones it would use white. Each hex step costs 1 and each altitude level costs 1, in any order. You can spend it all on altitude and hold your hex. Unspent thrust is lost.${perkOn('coldburn')?' Cold burn adds 1.':''}`};
  case'level':return{t:S.mode==='train'?'Cadet run':'Level',b:S.mode==='train'?'Level 0, the guided cadet run. It teaches every situation a mission throws at you.':S.pilots>1?`Two pilots fly the same fortress on one console, one after the other, and the higher score wins. Pilot ${S.pilot+1} is at the controls.`:'Your level and the kind of game. Each level is a fresh fortress with more Darts and turrets; your score carries over.'};
  case'menu':return{t:'Menu',b:'Settings, the rules, restarting this level, or a new game.'};
  case'settings':return{t:'Settings',b:'Sound effects and music: switch them on or off and set their volumes.'};
+ case'debugview':return{t:'Debug view',b:'A flat top-down map of the whole board with every piece listed, plus a turn-by-turn replay. Read-only. Shortcut: ` (backquote).'};
  case'restart':return{t:'Restart level',b:'Fly this fortress again from the launch pad, with the shields, fuel and score you started the level with.'};
  case'aim':return{t:'Aim the ray',b:'All Range Mode: your ray fires along any of the six hex lines. Pick a direction (lines with a target glow), then fire. You can also click a target on one of the lines. Shortcuts: Q and E turn the ray.'};
  case'hull':return{t:'Shields',b:`${s.hull} of 4 left. Every enemy hit, force field and ram costs 1. Shields never recharge, but zapping a repair cell from ALT 0 restores 1. At zero the mission ends.${S.mode==='train'?' On the cadet run your shields never drop below 1.':''}`};
@@ -2086,8 +2127,8 @@ function tipFor(k){const s=S.ship;
  case'zoom':return{t:'Zoom',b:'Zoom the board in or out. The mouse wheel works too, and you can drag the board to look around. Hold Ctrl and drag to rotate it in free look.'};
  case'view':return{t:$('zoom').classList.contains('open')?'Hide view controls':'View controls',b:$('zoom').classList.contains('open')?'Tuck the zoom, center and free-look buttons back in.':'Zoom in and out, center the camera on your Skiff, or swing into free look. Drag the board to look around and the wheel zooms, any time.'};
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
-  case'freelook':return FL.on?{t:'Reset view',b:'Fly back to the isometric camera and resume play. Shortcut: R.'}:{t:'Free look',b:'Pause the game and swing the camera round the board, right down to deck level. Hold Ctrl and drag the board to jump straight in. Reset view resumes play.'};
-  case'flreset':return{t:'Reset view',b:'The game is paused while you look around. Ctrl+drag or the arrow keys rotate and tilt, drag pans, the wheel zooms. Reset view (R or Esc) flies back to the isometric camera and resumes play.'};
+  case'freelook':return FL.on?{t:'Reset view',b:'Fly back to the isometric camera and resume play. Shortcut: R.'}:{t:'Free look',b:'A photo mode: pause the game, hide the HUD and swing the camera round the board, right down to deck level. Hold Ctrl and drag the board to jump straight in. Reset view resumes play.'};
+  case'flhelp':return{t:'Free look help',b:'The controls for free look, and how to get back to the game.'};
  case'rules':return{t:'Rules',b:'The full rules sheet: altitudes, turn order, every enemy piece and scoring.'};
  case'new':return{t:'New game',b:'Back to the title screen, to start a 1 player game or a 2 player game on a freshly laid-out fortress.'};
  }return null}
@@ -2777,7 +2818,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
   const back={N:'S',S:'N',NE:'SW',SW:'NE',NW:'SE',SE:'NW'}[d],e=l[2],r=hexLine(e[0],e[1],back,3);ok(r[2][0]===x&&r[2][1]===15,`line ${d} reverses`)}
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
-window.__astroRush={boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:()=>({on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}),gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,closedSecs,canFire,TUNE,SECTIONS,SPIRES,SPIRE_Y,
+window.__astroRush={boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,closedSecs,canFire,TUNE,SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */

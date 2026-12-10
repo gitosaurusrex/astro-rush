@@ -46,6 +46,7 @@ design/stuck-skiff/  the stuck-Skiff report: before and after the climb-in-place
 design/sun/         on-hold concept drafts and work log for an in-game sun
 design/wall-scan/   the scanning wall bands
 design/debug-view/  screenshots of the debug view and replay viewer
+design/free-look-photo-mode/  the approved sketches for v0.22.0: free look as a photo mode, the spire orb, the sidebar toggle
 ```
 
 ## Checks
