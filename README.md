@@ -152,10 +152,17 @@ The box cover and banner are rendered by the game itself: they are the title scr
 
 To re-render them into `assets/`, run `node tools/tests/cover.js` (see `tools/tests/README.md`). Or serve the repo and open `tools/cover.html?w=1200&h=1600` for the box cover or `tools/cover.html?w=1600&h=640` for the banner, then right-click the image to save it.
 
+## 🐞 Debug view (for bug reports)
+
+Add `?debug` to the address (for example `https://gitosaurusrex.github.io/astro-rush/?debug`) and press the backquote key `` ` `` (or the **Debug view** button in the header) to swap the 3D view for a flat, top-down map of the whole board. Forward runs left to right, every hex prints its own name, each piece is a labelled chip (`TU28` is ray turret 28, `RK33@0` is a homing rocket flying at ALT 0) and every piece in play is listed below with its hex, altitude, hit points and whether it can hit your Skiff. The Skiff's path for the level is drawn with turn numbers, and ←/→ step back through earlier turns. **Copy state** copies all of it, the history included, as text you can paste into a bug report or a chat. The view is read-only: press `` ` `` or Esc to go back to the game.
+
+![The debug view](design/debug-view/runway.png)
+
 ## 📁 What's inside
 
 ```
 index.html          the whole game
+debug-view.js       the top-down debug view (loads only with ?debug)
 CHANGELOG.md        what changed in each version
 assets/             cover art, banner and screenshots
 assets/audio/music/ the five music tracks (see CREDITS.md)
@@ -165,6 +172,7 @@ tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Ph
 tools/tests/        headless checks: acceptance, play-through bots, cadet run, level validator, screenshots
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/sun/         on-hold concept drafts and work log for an in-game sun
+design/debug-view/  screenshots of the top-down debug view
 ```
 
 ## 🙏 Credits

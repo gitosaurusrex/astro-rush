@@ -4,6 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-10
+
+### Added
+- **Top-down debug view.** With `?debug` in the address, the backquote key (or the new Debug view button in the header) swaps the 3D view for a flat map of the whole board, built to be easy to read in a screenshot: forward runs left to right, every hex prints its name, pieces are labelled chips with IDs, walls and force fields show their heights and altitudes, and the hexes a gun can hit you in, this turn's legal moves, the ray and OVERMIND's crossfire lines are marked. Below it every piece in play is listed, nearest first, with its hex, altitude, hit points and whether it can hit the Skiff, next to a key and the ship's log grouped by turn.
+- **Level history in the debug view.** The view records the state at the start of every turn of the level: the Skiff's path is drawn on the map with turn numbers (red where it was hit), and ←/→ or the slider step back through earlier turns. **Copy state** copies the whole state and the level's history as plain text for bug reports. It lives in its own file, `debug-view.js`, which only loads with `?debug`.
+- `tools/tests/debugview.js` checks the view.
+
 ## [0.18.1] - 2026-12-09
 
 ### Changed
