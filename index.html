@@ -716,7 +716,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>The Overmind responds</h3>
  <ul>
-  <li><b>Darts</b> are robot fighters. They launch one a turn, nearest first; a Dart waiting to launch holds its hex and doesn't fire. Once launched, a Dart hunts you for 2 turns: each turn it flies up to 3 hexes to get 3 hexes ahead of you in your column (it can turn back if you fly past it), climbing or diving up to 2 steps toward your altitude, then it breaks off. It fires straight down its own column, like your ray: from up to 3 hexes ahead in your column, at your altitude, it hits on 4+.</li>
+  <li><b>Darts</b> are robot fighters. They launch one a turn, nearest first; a Dart waiting to launch holds its hex and doesn't fire. Once launched, a Dart hunts you for 2 turns: each turn it flies up to 3 hexes to get 3 hexes ahead of you in your column (it can turn back if you fly past it; one already lined up 1 or 2 ahead holds there, and two Darts never share a hex), climbing or diving up to 2 steps toward your altitude, then it breaks off. It fires straight down its own column, like your ray: from up to 3 hexes ahead in your column, at your altitude, it hits on 4+.</li>
   <li><b>Ray turrets</b> cover 2 hexes in every direction: 4+ at ALT 0, 5+ at ALT 1, 6+ at ALT 2, nothing at ALT 3.</li>
   <li><b>Ion towers</b> (2 hits to destroy) cover 2 hexes: no shot at ALT 0, 5+ at ALT 1, 4+ at ALT 2–3.</li>
   <li><b>Scanner dishes:</b> zap a sector's dish and its turrets and ion towers need 1 more to hit.</li>
@@ -820,12 +820,21 @@ const dartFires=(f,s)=>!passed(f,s)&&f.x===s.x&&hexDist(f.x,f.y,s.x,s.y)<=3;
 function nextDart(ents,s){let best=null,bd=1e9;
  for(const e of ents){if(!e.alive||e.type!=='fighter'||!e.wait||e.script||e.drone||e.y-s.y>8||passed(e,s))continue;const d=hexDist(e.x,e.y,s.x,s.y);if(d<bd){bd=d;best=e}}
  return best}
-/* A hunting Dart's flight this turn: up to TUNE.dartSpeed hexes toward the hex TUNE.dartLead ahead of you in your column,
-   so it sits in your ray's lane and can't simply be flown past. It climbs or dives one step on each of its first two hexes.
-   Returns the hexes it passes through, as [x,y,alt]. */
-function dartPath(f,s){const out=[],ty=Math.min(L-1,s.y+TUNE.dartLead);let x=f.x,y=f.y,a=f.alt;
- for(let i=0;i<TUNE.dartSpeed;i++){if(x===s.x&&y===ty)break;const[nx,ny]=hexToward(x,y,s.x,ty);if(nx===x&&ny===y)break;x=nx;y=ny;if(i<2)a+=Math.sign(s.alt-a);out.push([x,y,a])}
- if(!out.length&&a!==s.alt)out.push([x,y,a+Math.sign(s.alt-a)]);
+/* A hunting Dart's flight this turn: up to TUNE.dartSpeed hexes toward a firing spot, a hex in your column 1 to
+   TUNE.dartLead hexes ahead of you, so it sits in your ray's lane and can't simply be flown past. It heads for the spot
+   TUNE.dartLead ahead, or the free spot nearest it when another piece holds that one; one already on a spot holds it
+   instead of backing off (v0.24.1). It
+   climbs or dives one step on each of its first two hexes, and never ends its flight in a hex another Dart or rocket
+   holds: it stops at the last free hex on the way (v0.24.1). Returns the hexes it passes through, as [x,y,alt]. */
+function dartPath(f,s,ents){const out=[];let x=f.x,y=f.y,a=f.alt;
+ const held=new Set();for(const e of ents||[])if(e!==f&&e.alive&&(e.type==='fighter'||e.type==='missile'))held.add(e.x+','+e.y);
+ const free=(cx,cy)=>!held.has(cx+','+cy);
+ let ty=null;
+ if(!(x===s.x&&y>s.y&&y-s.y<=TUNE.dartLead)){let bd=1e9;
+  for(let d=TUNE.dartLead;d>=1;d--){const t=s.y+d;if(t>L-1||!free(s.x,t))continue;const k=d===TUNE.dartLead?-1:hexDist(x,y,s.x,t);if(k<bd){bd=k;ty=t}}}
+ if(ty!=null)for(let i=0;i<TUNE.dartSpeed;i++){if(x===s.x&&y===ty)break;const[nx,ny]=hexToward(x,y,s.x,ty);if(nx===x&&ny===y)break;x=nx;y=ny;if(i<2)a+=Math.sign(s.alt-a);out.push([x,y,a])}
+ while(out.length&&!free(out[out.length-1][0],out[out.length-1][1]))out.pop();
+ if(!out.length&&f.alt!==s.alt)out.push([f.x,f.y,f.alt+Math.sign(s.alt-f.alt)]);
  return out}
 function hexToward(x,y,tx,ty){if(x===tx&&y===ty)return[x,y];let best=[x,y],bd=hexDist(x,y,tx,ty);
  for(const[nx,ny]of hexNeighbors(x,y)){const d=hexDist(nx,ny,tx,ty);if(d<bd){bd=d;best=[nx,ny]}}return best}
@@ -1567,7 +1576,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(!e.alive){if(rec){dynG.remove(rec.g);if(rec.stand)dynG.remove(rec.stand.g);EM.delete(e.id)}continue}
   if(!rec)rec=entMesh(e);const g=rec.g,u=g.userData;
   if(isAir(e)){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y),z:e.alt+.45};g.position.copy(wp(p.x,p.y,p.z-.2));placeStand(rec.stand,p.x,p.y,p.z-.2);
-   if(e.type==='fighter')g.rotation.y=Math.sin(t*1.3+e.id)*.12;else g.rotation.y=Math.atan2(sp.x-p.x,p.y-sp.y)}
+   if(e.type==='fighter'){const w=Math.sin(t*1.3+e.id);if(p.yaw!=null){g.rotation.order='YXZ';g.rotation.set(p.pitch||0,p.yaw+w*.05,p.bank||0)}else g.rotation.y=w*.12}else g.rotation.y=Math.atan2(sp.x-p.x,p.y-sp.y)}
   if(u.aim){const dx=sp.x-(e.x+.5),dz=hy(e.x,e.y)-sp.y;u.aim.rotation.y=Math.atan2(dx,dz)}
   if(u.spin)u.spin.rotation.y=t*1.3+e.id;
   if(u.pips)u.pips.children.forEach((p,i)=>{p.visible=i<e.hp;p.rotation.y=t*2});
@@ -1775,7 +1784,7 @@ function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='tu
 function isThreat(e){const s=S.ship;
  if(e.type==='turret'||e.type==='flak')return threats(s.x,s.y,s.alt).some(q=>q.e===e);
  if(e.type==='fighter'){if(e.script||e.y-s.y>8)return false;if(e.wait?e!==nextDart(S.ents,s):e.hunt<=0)return false;let x=e.x,y=e.y,a=e.alt;
-  for(const p of dartPath(e,s)){[x,y,a]=p;if(x===s.x&&y===s.y&&a===s.alt)return true}
+  for(const p of dartPath(e,s,S.ents)){[x,y,a]=p;if(x===s.x&&y===s.y&&a===s.alt)return true}
   return a===s.alt&&dartFires({x,y},s)}
  const om=overmind();if(!om||!om.alive||s.y<OM_WAKE_Y)return false;
  if(e.type==='overmind')return onCrossfire(s.x,s.y).length>0;
@@ -1881,6 +1890,16 @@ function flPan(dx,dy){const s=2*FL.d*FL_TAN/ch,sa=Math.sin(FL.az),ca=Math.cos(FL
 /* ================= animation ================= */
 const RP=new Map();const tweens=[];
 function syncRP(){RP.clear();const s=S.ship;RP.set('ship',{x:s.x+.5,y:hy(s.x,s.y),z:s.alt+.45});for(const e of S.ents)if(isAir(e)&&e.alive)RP.set(e.id,{x:e.x+.5,y:hy(e.x,e.y),z:e.alt+.45})}
+/* A Dart's model faces you (yaw 0) until it flies: then its render proxy carries yaw, pitch and bank, in radians. */
+function dartRig(p){if(p.yaw==null){p.yaw=0;p.pitch=0;p.bank=0}return p}
+function yawTo(p,wx,wy){const want=Math.atan2(wx-p.x,p.y-wy);let d=want-p.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));return p.yaw+d}
+/* turn to face (wx,wy) on the board, banking into the turn; skipped when it already roughly faces that way */
+async function dartTurn(p,wx,wy,ms=220){dartRig(p);const yaw=yawTo(p,wx,wy),d=yaw-p.yaw;if(Math.abs(d)<.35){p.yaw=yaw;return}
+ await tween(p,{yaw,bank:-Math.sign(d)*Math.min(.8,Math.abs(d)*.6)},ms);await tween(p,{bank:0},120)}
+/* leave the board: bank hard into a turn toward (tx,ty), then climb away, nose up, still banked */
+async function dartLeave(p,tx,ty){dartRig(p);const yaw=yawTo(p,tx,ty),d=yaw-p.yaw,b=-(Math.sign(d)||1);
+ await tween(p,{yaw,bank:b*.95,x:p.x+(tx-p.x)*.08,y:p.y+(ty-p.y)*.08,z:p.z+.25},480);
+ await tween(p,{x:tx,y:ty,z:7,pitch:-.6,bank:b*.4},1100)}
 function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj},to,t0:performance.now(),ms,res})})}
 let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
@@ -2194,7 +2213,7 @@ function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
   fuel:'Shoot it from ALT 0 for +4 fuel and 100 points.',repair:'Shoot it from ALT 0 to restore 1 shield (up to 4), plus 100 points.',radar:`Spots for ${e.zone==='T'?'the cadet course':'Sector '+e.zone}. Destroy it from ALT 0 and those turrets need 1 more to hit.`,
   overmind:`${plural(e.hp,'spire')} left. Shields cover spires ${e.shields.map(i=>SECT_NAME[i]).join(', ')||'none'}; open: ${openNames(e)}${e.down.length?`; knocked out: ${downNames(e)}`:''}. One hit on a crystal of an open spire knocks it out, from ALT 0–2, needing 3+ or 4+ by range.`,
   gen:`${plural(e.hp,'hit')} left. Powers one of the Overmind's shields: destroy it from ALT 0 and that shield goes dark for good.`,
-  fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:e.wait?`Waiting to launch at ALT ${e.alt}. Darts launch one a turn, nearest first. Until it launches it holds this hex and doesn't fire.`:e.hunt>0?`Hunting you at ALT ${e.alt}, for ${plural(e.hunt,'more turn')}. Each turn it flies up to ${TUNE.dartSpeed} hexes to get ${TUNE.dartLead} hexes ahead of you in your column, climbing or diving up to 2 steps toward your altitude. It fires straight down its column: in your column, at your altitude and within 3 hexes ahead, it hits on 4+. Your ray outranges it by one hex.`:`Breaking off at ALT ${e.alt}: it streaks away when the Overmind next responds.`,
+  fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:e.wait?`Waiting to launch at ALT ${e.alt}. Darts launch one a turn, nearest first. Until it launches it holds this hex and doesn't fire.`:e.hunt>0?`Hunting you at ALT ${e.alt}, for ${plural(e.hunt,'more turn')}. Each turn it flies up to ${TUNE.dartSpeed} hexes to get ${TUNE.dartLead} hexes ahead of you in your column (if it is already lined up closer, it holds there), climbing or diving up to 2 steps toward your altitude. It fires straight down its column: in your column, at your altitude and within 3 hexes ahead, it hits on 4+. Your ray outranges it by one hex.`:`Breaking off at ALT ${e.alt}: it streaks away when the Overmind next responds.`,
   missile:`Flying at ALT ${e.alt}. Moves 3 hexes toward you each turn and hits on 3+ if it reaches your hex at your altitude.`}[e.type];
  return{t:`${n} · ${e.type==='overmind'?'A34–I36':cn(e.x,e.y)}`,b:esc(d)}}
 function rayNote(lz,s){return lz.k==='wall'?`The wall at ${cn(lz.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(lz.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
@@ -2445,7 +2464,7 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
   const p={x:d.x+.5,y:hy(d.x,d.y)+2,z:7};RP.set(d.id,p);await tween(p,{x:d.x+.5,y:hy(d.x,d.y),z:d.alt+.45},600);
   beam([d.x+.5,hy(d.x,d.y)-.3,d.alt+.3],[s.x+.5,hy(s.x,s.y),s.alt+.3],0x7dff7a);
   await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Ambush! A Dart drops in at your altitude and hits',true);
-  await tween(p,{x:d.x+2.5,y:hy(d.x,d.y)-3,z:7},650);d.alive=false;RP.delete(d.id);log('The Dart streaks off into the dark')}
+  await dartLeave(p,d.x+2.5,hy(d.x,d.y)+5);d.alive=false;RP.delete(d.id);log('The Dart streaks off into the dark')}
  /* one waiting Dart launches; a waiting Dart you've flown past is left behind */
  /* (each leaves on screen first: syncScene drops a piece's model as soon as it is no longer alive) */
  const behind=S.ents.filter(e=>e.alive&&e.type==='fighter'&&e.wait&&passed(e,s));
@@ -2455,15 +2474,18 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
  const go=nextDart(S.ents,s);if(go){go.wait=false;go.hunt=TUNE.dartHunt;log(`A Dart launches from ${cn(go.x,go.y)} at ALT ${go.alt} and hunts you`)}
  for(const f of S.ents.filter(e=>e.alive&&e.type==='fighter'&&!e.wait&&!e.script&&!e.drone&&e.y-s.y<=8)){
   const p=RP.get(f.id);
-  /* a Dart hunts for TUNE.dartHunt turns, then breaks off: it climbs away ahead of you and off the side of the board, and
+  /* a Dart hunts for TUNE.dartHunt turns, then breaks off: it banks, turns and climbs away ahead of you off the side of the board, and
      only then leaves play (v0.24.1: it used to leave play first, so it blinked out where it stood) */
   if(!(f.hunt>0)){log(`The Dart at ${cn(f.x,f.y)} breaks off and streaks away`);
-   await tween(p,{x:f.x<4?-2.5:W+2.5,y:p.y+5,z:7},1100);f.alive=false;RP.delete(f.id);continue}
+   await dartLeave(p,f.x<4?-2.5:W+2.5,p.y+5);f.alive=false;RP.delete(f.id);continue}
   f.hunt--;
-  for(const[nx,ny,na]of dartPath(f,s)){if(!f.alive)break;
+  /* it faces the way it flies, and turns back to face you once it is in place */
+  for(const[nx,ny,na]of dartPath(f,s,S.ents)){if(!f.alive)break;
+   if(nx!==f.x||ny!==f.y)await dartTurn(p,nx+.5,hy(nx,ny));
    await tween(p,{x:nx+.5,y:hy(nx,ny),z:na+.45},170);f.x=nx;f.y=ny;f.alt=na;
    if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,hy(s.x,s.y),s.alt+.45);damage(1,'A Dart rams you',true,{name:'Dart (ram)',at:cn(f.x,f.y)});kill(f,true)}}
   if(!f.alive){if(s.hull<=0)break;continue}
+  await dartTurn(p,s.x+.5,hy(s.x,s.y));
   if(f.alt===s.alt&&dartFires(f,s)){beam([f.x+.5,hy(f.x,f.y)-.3,f.alt+.3],[s.x+.5,hy(s.x,s.y),s.alt+.3],0x7dff7a);
    const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Dart fire hits you',true,{name:'Dart',at:cn(f.x,f.y),need:4,v})}else log('Dart fire misses');if(s.hull<=0)break}
   if(f.alive&&f.hunt===0)log(`The Dart at ${cn(f.x,f.y)} is on its last pass: it breaks off next turn`)}
@@ -2906,7 +2928,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
   const back={N:'S',S:'N',NE:'SW',SW:'NE',NW:'SE',SE:'NW'}[d],e=l[2],r=hexLine(e[0],e[1],back,3);ok(r[2][0]===x&&r[2][1]===15,`line ${d} reverses`)}
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
-window.__astroRush={boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,closedSecs,canFire,TUNE,SECTIONS,SPIRES,SPIRE_Y,
+window.__astroRush={boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,closedSecs,canFire,TUNE,SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */

@@ -500,7 +500,7 @@ function p2Turn(G, st) {
   for (const f of G.ents.filter(e => e.alive && e.type === 'fighter' && !e.wait && e.y - s.y <= 8)) {
     if (!(f.hunt > 0)) { f.alive = false; continue; } // breaks off after T.dartHunt turns
     f.hunt--;
-    for (const [nx, ny, na] of g.dartPath(f, s)) { f.x = nx; f.y = ny; f.alt = na; if (f.x === s.x && f.y === s.y && f.alt === s.alt) { dmg(G, 1, 'ram'); f.alive = false; break; } }
+    for (const [nx, ny, na] of g.dartPath(f, s, G.ents)) { f.x = nx; f.y = ny; f.alt = na; if (f.x === s.x && f.y === s.y && f.alt === s.alt) { dmg(G, 1, 'ram'); f.alive = false; break; } }
     if (!f.alive) { if (s.hull <= 0) return; continue; }
     if (f.alt === s.alt && g.dartFires(f, s)) { if (d6(G) >= 4) dmg(G, 1, 'dart'); if (s.hull <= 0) return; }
   }
