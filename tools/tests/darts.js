@@ -1,8 +1,10 @@
-// Darts (v0.23.0): they launch one a turn, nearest first, and fire only straight down their own column. node darts.js
+// Darts (v0.23.0): they launch one a turn, nearest first, hunt from in front of you for 2 turns, and fire only straight
+// down their own column. node darts.js
 // 1. A new mission: every deep-space Dart starts waiting; after each of the first turns exactly one more has launched,
 //    and it was the waiting Dart nearest the Skiff. Waiting Darts hold their hex and altitude.
-// 2. A launched Dart that ends its dive one column off, at your altitude and 2 hexes ahead, doesn't fire; one that
-//    ends in your column does (the Dart-fire roll is forced to hit).
+// 2. A hunting Dart that reaches its spot 3 hexes ahead in your column fires (the Dart-fire roll is forced to hit); one
+//    that ends a column off holds its fire; one you have flown past turns back instead of vanishing; one whose hunt is
+//    over breaks off.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open();
  await page.evaluate(()=>{window.__fast=true});
@@ -30,26 +32,33 @@ const {open,start}=require('./lib');
   out.turns.push({launched,expected:expect,held,waiting:stillWaiting.length});
   if(expect!=null&&(launched.length!==1||launched[0]!==expect))ok=false;if(expect==null&&launched.length)ok=false;if(!held)ok=false}
  out.oneLaunchPerTurn=ok;
- // 2. firing: one launched Dart, nothing else in the air
- const fireCase=async dx=>{await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});await page.evaluate(dx=>{const A=__astroRush,S=A.S,s=S.ship;
+ // 2. firing: one hunting Dart, nothing else in the air. c = {x, y, alt, hunt}; the Skiff waits at E13 ALT 1.
+ const fireCase=async c=>{await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});await page.evaluate(c=>{const A=__astroRush,S=A.S,s=S.ship;
    // reuse a Dart that is still in play (it has a model on the board); every other air piece goes
    const d=S.ents.find(e=>e.type==='fighter'&&e.alive);
    for(const e of S.ents)if(e!==d&&(e.type==='fighter'||e.type==='missile'))e.alive=false;
    s.x=4;s.y=12;s.alt=1;s.hull=4;s.fuel=16;
-   // dx 0: starts 4 hexes up column E and dives straight; dx 3: starts 3 columns over and drifts 2 columns in
-   Object.assign(d,{x:4+dx,y:dx?15:16,alt:1,wait:false});
+   Object.assign(d,c,{wait:false});window.__dart=d;
    for(const e of S.ents)if(e!==d&&e.type!=='overmind'&&Math.abs(e.y-14)<=6)e.alive=false;
-   S.phase='fire';S.thrust=0;S.shot=true;A.clearRolls();A.forceRolls(6);A.refresh()},dx);
+   S.phase='fire';S.thrust=0;S.shot=true;A.clearRolls();A.forceRolls(6);A.refresh()},c);
   await page.waitForTimeout(300);
   const t0=await page.evaluate(()=>__astroRush.S.turn);
   await page.evaluate(()=>{__astroRush.doHold()});
   try{await page.waitForFunction(t=>__astroRush.S.turn>t,t0,{timeout:15000})}catch(e){console.error('stuck',JSON.stringify(await page.evaluate(()=>[__astroRush.S.turn,__astroRush.S.phase,__astroRush.busy,__astroRush.S.log.slice(0,8).map(l=>l.m)])))}
-  return page.evaluate(()=>{const S=__astroRush.S,d=S.ents.filter(e=>e.type==='fighter'&&e.alive).pop();
-   return{dart:d&&{x:d.x,y:d.y,alt:d.alt},ship:{x:S.ship.x,y:S.ship.y},hull:S.ship.hull,log:S.log.slice(0,6).map(l=>l.m)}})};
- out.sameColumn=await fireCase(0);
- out.offColumn=await fireCase(3);
- out.firesInColumn=out.sameColumn.hull===3;
- out.holdsFireOffColumn=out.offColumn.hull===4&&!!out.offColumn.dart&&Math.abs(out.offColumn.dart.x-out.offColumn.ship.x)===1;
- out.pass=out.allWaitAtStart&&out.oneLaunchPerTurn&&out.firesInColumn&&out.holdsFireOffColumn;
+  return page.evaluate(()=>{const S=__astroRush.S,d=window.__dart;
+   return{dart:{x:d.x,y:d.y,alt:d.alt,alive:d.alive,hunt:d.hunt},ship:{x:S.ship.x,y:S.ship.y},hull:S.ship.hull,log:S.log.slice(0,6).map(l=>l.m)}})};
+ // from E17 it flies one hex to E16, 3 ahead in your column, and fires
+ out.sameColumn=await fireCase({x:4,y:16,alt:1,hunt:2});
+ // from I16 it flies 3 hexes toward E16 and stops a column short
+ out.offColumn=await fireCase({x:8,y:15,alt:1,hunt:2});
+ // from G10, behind you, it turns back toward E16 instead of streaking off
+ out.behind=await fireCase({x:6,y:9,alt:3,hunt:2});
+ // its hunt is over: it breaks off
+ out.huntOver=await fireCase({x:4,y:16,alt:1,hunt:0});
+ out.firesInColumn=out.sameColumn.hull===3&&out.sameColumn.dart.x===4&&out.sameColumn.dart.y===15&&out.sameColumn.dart.hunt===1;
+ out.holdsFireOffColumn=out.offColumn.hull===4&&out.offColumn.dart.alive&&Math.abs(out.offColumn.dart.x-out.offColumn.ship.x)===1;
+ out.turnsBack=out.behind.dart.alive&&out.behind.dart.y>9&&out.behind.hull===4;
+ out.breaksOff=!out.huntOver.dart.alive&&out.huntOver.hull===4;
+ out.pass=out.allWaitAtStart&&out.oneLaunchPerTurn&&out.firesInColumn&&out.holdsFireOffColumn&&out.turnsBack&&out.breaksOff;
  console.log(JSON.stringify(out,null,1));console.log('errors',errors);
  await browser.close();process.exit(out.pass&&!errors.length?0:1)})();

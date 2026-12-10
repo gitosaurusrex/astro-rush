@@ -79,7 +79,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
 function note(e,V,D){const{s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(V.laser&&V.laser.id===e.id&&V.laser.k==='ent')return{t:`in ray line ${V.laser.need}+`,ray:true};
- if(e.type==='fighter')return{t:e.wait?'waits to launch':'flies'};
+ if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
  if(e.type==='missile')return{t:'homing'};
  if(e.type==='gen')return{t:'kill: −1 OM shield'};
  if(e.type==='fuel')return{t:'+4 fuel'};

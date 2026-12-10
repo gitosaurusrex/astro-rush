@@ -13,14 +13,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Changed
 - **Darts fire straight down their own column**, like your ray gun: from up to 3 hexes ahead in your column, at your altitude, on 4+. They used to fire from either neighbouring column too, so a Dart that had drifted beside you could hit you at an angle you couldn't answer.
-- **Darts launch one a turn, nearest first.** Every deep-space Dart starts the mission waiting in its hex; each time the Overmind responds, the waiting Dart nearest you launches and starts hunting. A waiting Dart holds its hex and altitude and doesn't fire, though you can still shoot it or ram it. One you fly past powers down. The action log names each launch, and scanning a Dart says whether it is waiting or flying. Before, all four Darts struck at once on the first turns and often cost two or more shields before Sector A.
-- The Dart scan text now says what the code always did: a flying Dart climbs or dives one step per hex it dives, so up to two a turn.
+- **Darts launch one a turn, nearest first.** Every deep-space Dart starts the mission waiting in its hex; each time the Overmind responds, the waiting Dart nearest you launches. A waiting Dart holds its hex and altitude and doesn't fire, though you can still shoot it or ram it. One you fly past powers down. Before, all four Darts struck at once on the first turns and often cost two or more shields before Sector A.
+- **Darts hunt from in front.** A launched Dart hunts you for 2 turns: each turn it flies up to 3 hexes to get 3 hexes ahead of you in your column, climbing or diving up to 2 steps toward your altitude, then breaks off and streaks away. It no longer dives past and vanishes, so flying past a Dart doesn't shake it; but where it attacks from is always in your ray's lane, and your ray outranges it by one hex. Tuned by `TUNE.dartSpeed`, `dartLead` and `dartHunt`.
+- The action log names each launch and break-off, and scanning a Dart says whether it is waiting, hunting (and for how many more turns) or breaking off.
 
 ### Balance
-- Simulated over 2,000 missions with the greedy bot (`node tools/hex-sim/sim.js 2000 p2`): wins 18.6% → 25.9%. Shields lost to Darts and rams in deep space fall from 1.48 to 0.56 a mission, and missions that lose 2 or more there fall from 43% to 9%.
+- Simulated over 2,000 missions with the greedy bot (`node tools/hex-sim/sim.js 2000 p2`): wins 18.6% → 22.1%. Opening turns with two or more Dart shots fall from 45% of missions to about 15%.
 
 ### Checks
-- New `tools/tests/darts.js`: every Dart starts waiting, exactly one launches a turn (the nearest), waiting Darts hold still, and a Dart one column off holds its fire while one in your column fires.
+- New `tools/tests/darts.js`: every Dart starts waiting, exactly one launches a turn (the nearest), waiting Darts hold still, a hunting Dart that reaches its spot in your column fires while one a column off holds its fire, a Dart you've passed turns back, and one whose hunt is over breaks off.
 
 ## [0.22.0] - 2026-12-10
 

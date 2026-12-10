@@ -93,7 +93,7 @@ Every turn starts with the **thrust die**, then has three steps:
 1. **Move.** Spend the thrust: 1 per hex step, 1 per altitude level. Pick an altitude on the altimeter, then click a lit hex. To climb or dive without leaving your hex, pick the altitude and click your Skiff, or press **Climb to ALT n** / **Dive to ALT n** (`Space`). Outside the approach zone every step goes straight ahead or diagonally forward; inside it (All Range Mode) you can go any way, or press **Hold position** (`Space`) to stay put.
    🟩 clear flight · 🟨 crosses a force field or rams a Dart (each costs 1 shield point, and the Dart is destroyed) · 🟥 striped: the crossfire the Overmind has warned of. Which hexes a gun can reach is for you to judge: scan the guns.
 2. **Shoot.** One free shot, before or after you move. Your ray gun fires 4 hexes straight ahead at your own altitude (along any of the six lines in All Range Mode). Roll 3+ at close range, 4+ further out.
-3. **The Overmind responds.** One waiting Dart launches (nearest first) and the launched Darts close in, firing straight down their own column, turrets and ion towers in range roll to hit, and near the end the Overmind slides its shields, fires the crossfire it warned of and launches a homing rocket.
+3. **The Overmind responds.** One waiting Dart launches (nearest first) and hunting Darts get in front of you, firing straight down their own column, turrets and ion towers in range roll to hit, and near the end the Overmind slides its shields, fires the crossfire it warned of and launches a homing rocket.
 
 | Altitude | What it clears | Watch out for |
 |---|---|---|
