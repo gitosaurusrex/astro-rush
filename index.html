@@ -1766,13 +1766,13 @@ function fireAt(en){if(!S||busy||S.shot||!(S.phase==='fire'||S.phase==='move'))r
 function choicesFor(pk){const acts=[];if(!S||S.phase==='over')return acts;
  if(pk.ship){const o=altOpt();if(o)acts.push({k:'fly',t:`${altWord(o)} · ${plural(o.cost,'thrust')}`,run:()=>tryFly(o)})}
  else{const en=pk.id!=null?S.ents.find(q=>q.id===pk.id&&q.alive):null,sv=pk.salv!=null?S.salv.find(c=>c.id===pk.salv):null;
-  if(en){const f=fireAt(en);if(f)acts.push({k:'fire',t:`Fire ray · ${f.need}+ to hit`,run:()=>{if(f.d!==aimDir())setAim(f.d);doFire()}})}
-  const tg=en||sv;if(tg&&tg.type!=='overmind'&&S.phase==='move'&&!busy){const o=optAt(tg.x,tg.y);if(o)acts.push({k:'fly',t:`Fly here · ALT ${o.a}`,run:()=>tryFly(o)})}}
- if(acts.length)acts.push({k:'scan',t:sameSel(pk)?'Close scan':'Scan',run:()=>setSel(sameSel(pk)?null:pk)});
+  if(en){const f=fireAt(en);if(f)acts.push({k:'fire',t:`Fire at ${choiceName(pk)} · ${f.need}+ to hit`,run:()=>{if(f.d!==aimDir())setAim(f.d);doFire()}})}
+  const tg=en||sv;if(tg&&tg.type!=='overmind'&&S.phase==='move'&&!busy){const o=optAt(tg.x,tg.y);if(o)acts.push({k:'fly',t:`Fly to ${cn(o.x,o.y)} · ALT ${o.a}`,run:()=>tryFly(o)})}}
+ if(acts.length)acts.push({k:'scan',t:sameSel(pk)?'Close scan':`Scan ${choiceName(pk)}`,run:()=>setSel(sameSel(pk)?null:pk)});
  return acts}
-const choiceName=pk=>pk.ship?'Your Skiff':pk.salv!=null?'Salvage canister':(()=>{const en=S.ents.find(q=>q.id===pk.id);return en?(en.type==='overmind'?'OVERMIND':SPEC[en.type].name):''})();
+const choiceName=pk=>pk.ship?'your Skiff':pk.salv!=null?'Salvage canister':(()=>{const en=S.ents.find(q=>q.id===pk.id);return en?(en.type==='overmind'?'OVERMIND':SPEC[en.type].name):''})();
 function openChoice(pk,acts){const el=$('choice');CH.pk=pk;CH.acts=acts;
- el.innerHTML=`<small>${esc(choiceName(pk))}</small>`+acts.map((a,i)=>`<button data-ch="${i}" class="${a.k==='fire'?'primary':a.k==='scan'?'sub':''}">${esc(a.t)}</button>`).join('');
+ el.innerHTML=`<small>Action</small>`+acts.map((a,i)=>`<button data-ch="${i}" class="${a.k==='fire'?'primary':a.k==='scan'?'sub':''}">${esc(a.t)}</button>`).join('');
  el.hidden=false;placeChoice();sfx('menuMove')}
 function closeChoice(){if(!CH.pk)return;CH.pk=null;CH.acts=null;$('choice').hidden=true}
 /* keep it over its piece while the camera eases, and drop it when the piece goes or the turn moves on */

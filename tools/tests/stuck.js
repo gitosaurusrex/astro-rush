@@ -36,6 +36,6 @@ const {open,start}=require('./lib');
  // 4. with no altitude change planned, clicking the Skiff still scans it
  await setup();const q=await page.evaluate(()=>__astroRush.screenOf('ship'));await page.mouse.click(q.x,q.y);await page.waitForTimeout(400);
  out.scanStill=await page.evaluate(()=>!!(__astroRush.sel&&__astroRush.sel.ship)&&__astroRush.S.ship.alt===0);
- out.pass=out.wallNote&&!out.pastWallAtAlt0&&out.button==='Climb to ALT 2'&&out.buttonOn&&out.inPlaceHint&&out.chooser.join('|')==='Climb to ALT 2 · 2 thrusts|Scan'&&out.clickSkiff.alt===2&&out.clickSkiff.fuelSpent===3&&out.climbButton===2&&out.spaceKey===1&&out.scanStill;
+ out.pass=out.wallNote&&!out.pastWallAtAlt0&&out.button==='Climb to ALT 2'&&out.buttonOn&&out.inPlaceHint&&out.chooser.join('|')==='Climb to ALT 2 · 2 thrusts|Scan your Skiff'&&out.clickSkiff.alt===2&&out.clickSkiff.fuelSpent===3&&out.climbButton===2&&out.spaceKey===1&&out.scanStill;
  console.log(JSON.stringify(out,null,1));console.log('errors',errors);
  await browser.close();process.exit(out.pass&&!errors.length?0:1)})();
