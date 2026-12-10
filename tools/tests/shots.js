@@ -37,7 +37,7 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
   await page.waitForTimeout(6500);await page.screenshot({path:A+'screenshot-victory.png'})}
  await browser.close();
  if(on('defeat')){const {browser,page}=await open({hideDebug:true,dpr:2});await start(page,'solo');
-  await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=29;S.ship.alt=1;S.plan=1;S.ship.fuel=1;A.syncRP();A.refresh();await new Promise(r=>setTimeout(r,2500));const o=A.options().find(q=>q.cost>0);await A.doMove(o)});
+  await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=29;S.ship.alt=1;S.plan=1;S.ship.fuel=1;const om=A.overmind;om.down=[1];om.hp=4;om.shields=[2,3];A.syncRP();A.refresh();await new Promise(r=>setTimeout(r,2500));const o=A.options().find(q=>q.cost>0);await A.doMove(o)});
   await page.waitForTimeout(9000);await page.screenshot({path:A+'screenshot-defeat.png'});await browser.close()}
  console.log('errors',errors);
 
