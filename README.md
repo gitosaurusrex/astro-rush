@@ -156,18 +156,21 @@ To re-render them into `assets/`, run `node tools/tests/cover.js` (see `tools/te
 
 Add `?debug` to the address (for example `https://gitosaurusrex.github.io/astro-rush/?debug`) and press the backquote key `` ` `` (or the **Debug view** button in the header) to swap the 3D view for a flat, top-down map of the whole board. Forward runs left to right, every hex prints its own name, each piece is a labelled chip (`TU28` is ray turret 28, `RK33@0` is a homing rocket flying at ALT 0) and every piece in play is listed below with its hex, altitude, hit points and whether it can hit your Skiff. The Skiff's path for the level is drawn with turn numbers, and ←/→ step back through earlier turns. **Copy state** copies all of it, the history included, as text you can paste into a bug report or a chat. The view is read-only: press `` ` `` or Esc to go back to the game.
 
+**Export replay** saves the level's history as a `.json` replay file. Open it any time later in the stand-alone replay viewer, [`tools/replay.html`](https://gitosaurusrex.github.io/astro-rush/tools/replay.html) (drop the file on the page): it shows the same view and turn slider without loading the game. A replay file is also the best thing to attach to a bug report.
+
 ![The debug view](design/debug-view/runway.png)
 
 ## 📁 What's inside
 
 ```
 index.html          the whole game
-debug-view.js       the top-down debug view (loads only with ?debug)
+debug-view.js       the top-down debug view (loads only with ?debug) and replay viewer
 CHANGELOG.md        what changed in each version
 assets/             cover art, banner and screenshots
 assets/audio/music/ the five music tracks (see CREDITS.md)
 CREDITS.md          music licenses and attributions
 tools/cover.html    renders the box art from the game in a browser
+tools/replay.html   opens replay files exported from the debug view
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
 tools/tests/        headless checks: acceptance, play-through bots, cadet run, level validator, screenshots
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)

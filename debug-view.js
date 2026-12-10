@@ -9,12 +9,19 @@
    - History: the view records the state at the start of every turn of the current level. The Skiff's path is drawn on
      the board with turn numbers, ←/→ (or the slider) step back through earlier turns, and the event list shows the
      ship's log by turn. Copy state copies all of it as plain text, ready to paste into a chat.
-   Everything here reads the game through window.__astroRush; nothing in it changes the game. */
+   - Export replay saves the level's history as a .json file. tools/replay.html opens such a file on its own, without
+     the game: there this script runs in file mode (window.__dvReplay holds the file) and draws only recorded turns.
+   In the game, everything here reads the game through window.__astroRush; nothing in it changes the game. */
 (()=>{
 'use strict';
-const A=window.__astroRush;if(!A||!A.DBG)return;
-const {SPEC,VERSION,gunNeed,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,MAXROW,W,L,COLS}=A.DBG;
-const {hexDist,hy}=A.hex,SECTIONS=A.SECTIONS;
+const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
+/* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
+const RULES=GAME?(({SPEC,VERSION,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,MAXROW,W,L,COLS})=>({SPEC,VERSION,SECT_NAME,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,SECTIONS:A.SECTIONS,ghostPenalty:SALVAGE.ghostPenalty}))(A.DBG):FILE.data.rules;
+const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,VERSION=GAME?RULES.VERSION:FILE.data.game;
+/* hex geometry, the same as the game's (flat-topped hexes in offset columns; tools/tests/debugview.js compares them) */
+const cube=(x,y)=>{const z=y-(x-(x&1))/2;return[x,-x-z,z]};
+const hexDist=(ax,ay,bx,by)=>{const p=cube(ax,ay),q=cube(bx,by);return Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]),Math.abs(p[2]-q[2]))};
+const hy=(x,y)=>y+.5+(x&1)*.5;
 const cn=(x,y)=>COLS[x]+(y+1);
 const CODE={fighter:'DA',missile:'RK',turret:'TU',flak:'IO',radar:'SC',fuel:'FU',repair:'RE',gen:'PY',overmind:'OM'};
 const COL={fighter:'#ff6bd6',missile:'#ff4d6d',turret:'#ff5a5a',flak:'#ff9a3c',radar:'#b48cff',fuel:'#4fd18b',repair:'#47c8ff',gen:'#f5e04a',overmind:'#ff3355',salv:'#d9f7ff'};
@@ -29,8 +36,15 @@ const HURT=/−\d+ shield|hits you|rams you|you lose|crash/i;
 const H={key:'',snaps:[],events:new Map(),view:-1}; // view -1 = live
 function sumLaser(l){return l?{k:l.k,x:l.x,y:l.y,d:l.d,id:l.e?l.e.id:null,need:l.need||null,sec:l.sec}:null}
 function sumOpts(){try{return A.options().map(o=>({x:o.x,y:o.y,a:o.a,cost:o.cost,haz:o.ev.length}))}catch(e){return[]}}
-function capture(S){return{turn:S.turn,phase:S.phase,S:JSON.parse(JSON.stringify(S)),opts:S.phase==='move'?sumOpts():[],laser:(()=>{try{return sumLaser(A.laser())}catch(e){return null}})()}}
-function record(){const S=A.S;if(!S)return false;
+/* what the guns can do, worked out with the game's own rule so recorded turns need no game to draw:
+   threat = the easiest hit any ray turret or ion tower has on each hex at the Skiff's ALT, needs = each gun's roll on the Skiff */
+function guns(S){const s=S.ship,ghost=S.perk&&S.perk.k==='ghost'?RULES.ghostPenalty:0,threat={},needs={};
+ const gs=S.ents.filter(e=>e.alive&&(e.type==='turret'||e.type==='flak')),pen=e=>(S.radar[e.zone]?1:0)+ghost;
+ for(const g of gs){const n=A.DBG.gunNeed(g,s.x,s.y,s.alt,pen(g));if(n)needs[g.id]=n}
+ for(let y=0;y<WALL_Y;y++)for(let x=0;x<W;x++){let best=0;for(const g of gs){const n=A.DBG.gunNeed(g,x,y,s.alt,pen(g));if(n&&(!best||n<best))best=n}if(best)threat[x+','+y]=best}
+ return{threat,needs}}
+function capture(S,final){const c=JSON.parse(JSON.stringify(S));delete c.log;return Object.assign({turn:S.turn,phase:S.phase,final:!!final,S:c,opts:S.phase==='move'&&!final?sumOpts():[],laser:S.phase!=='over'?(()=>{try{return sumLaser(A.laser())}catch(e){return null}})():null},guns(S))}
+function record(){if(!GAME)return false;const S=A.S;if(!S)return false;
  const key=[S.mode,S.seed,S.level,S.pilot,S.start&&S.start.tries].join('|');
  const last=H.snaps[H.snaps.length-1];
  if(key!==H.key||(last&&S.turn<last.turn)){H.key=key;H.snaps=[];H.events=new Map();H.view=-1}
@@ -41,21 +55,17 @@ function record(){const S=A.S;if(!S)return false;
  return false}
 
 /* ---------------- the state being shown: live, or a recorded turn ---------------- */
-function current(){if(H.view>=0&&H.snaps[H.view])return Object.assign({replay:true},H.snaps[H.view]);
- const S=A.S;return{replay:false,turn:S.turn,phase:S.phase,S,opts:S.phase==='move'&&!A.busy?sumOpts():[],laser:(()=>{try{return S.phase!=='over'?sumLaser(A.laser()):null}catch(e){return null}})()}}
+function current(){if(!GAME&&H.view<0)H.view=H.snaps.length-1;if(H.view>=0&&H.snaps[H.view])return Object.assign({replay:true},H.snaps[H.view]);
+ const S=A.S;return Object.assign({replay:false,turn:S.turn,phase:S.phase,S,opts:S.phase==='move'&&!A.busy?sumOpts():[],laser:(()=>{try{return S.phase!=='over'?sumLaser(A.laser()):null}catch(e){return null}})()},guns(S))}
 function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.ents.filter(e=>!e.alive);
- const ghost=S.perk&&S.perk.k==='ghost'?SALVAGE.ghostPenalty:0;
- const pen=e=>(S.radar[e.zone]?1:0)+(e.type==='turret'||e.type==='flak'?ghost:0);
- const guns=live.filter(e=>e.type==='turret'||e.type==='flak');
- const need=(e,x,y,a)=>gunNeed(e,x,y,a,pen(e));
- const threatAt=(x,y,a)=>{let best=0,n=0;for(const g of guns){const k=need(g,x,y,a);if(k){n++;if(!best||k<best)best=k}}return{best,n}};
+ const need=e=>V.needs[e.id]||0,threatAt=(x,y)=>({best:V.threat[x+','+y]||0,n:V.threat[x+','+y]?1:0});
  const om=live.find(e=>e.type==='overmind')||S.ents.find(e=>e.type==='overmind');
  const shOpen=om?[0,1,2,3,4].filter(i=>!om.shields.includes(i)).map(i=>SECT_NAME[i]):[];
  const dist=e=>e.type==='overmind'?Math.max(0,WALL_Y-s.y):hexDist(e.x,e.y,s.x,s.y);
  const sorted=live.slice().sort((a,b)=>dist(a)-dist(b)||a.id-b.id);
  const moves=new Map();for(const o of V.opts){const k=o.x+','+o.y;if(!moves.has(k))moves.set(k,[]);moves.get(k).push(o.a)}
  const cf=new Map();(S.cf||[]).forEach((l,i)=>l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat(i+1))}));
- return{S,s,live,dead,guns,need,threatAt,om,shOpen,dist,sorted,moves,cf}}
+ return{S,s,live,dead,need,threatAt,om,shOpen,dist,sorted,moves,cf}}
 
 /* ---------------- text: the header lines, the entity notes and the Copy state dump ---------------- */
 function headLines(V,D){const{S,s,om,shOpen}=D;
@@ -66,21 +76,21 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
   (om?` · OVERMIND hits ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}`:'')+
   (radar.length?` · scanner dish down in ${radar.join(', ')}`:'')]}
 function note(e,V,D){const{s}=D;
- if(e.type==='turret'||e.type==='flak'){const n=D.need(e,s.x,s.y,s.alt);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'hits ALT 1+ only':'—',hot:!!n}}
+ if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(V.laser&&V.laser.id===e.id&&V.laser.k==='ent')return{t:`in ray line ${V.laser.need}+`,ray:true};
  if(e.type==='fighter')return{t:'flies'};
  if(e.type==='missile')return{t:'homing'};
- if(e.type==='gen')return{t:'kill: OVERMIND −1 shield'};
+ if(e.type==='gen')return{t:'kill: −1 OM shield'};
  if(e.type==='fuel')return{t:'+4 fuel'};
  if(e.type==='repair')return{t:'+1 shield'};
- if(e.type==='radar')return{t:`kill: ${e.zone} guns −1 aim`};
+ if(e.type==='radar')return{t:`kill: ${e.zone} guns −1`};
  if(e.type==='overmind')return{t:`open ${D.shOpen.join(' ')||'none'}`};
  return{t:''}}
 const altOf=e=>SPEC[e.type].air?String(e.alt):'h'+SPEC[e.type].h;
 const hexOf=e=>e.type==='overmind'?`A${WALL_Y+1}–I${WALL_Y+2}`:cn(e.x,e.y);
 function rayText(V,S){const l=V.laser;if(!l)return'none';const t=l.k==='ent'?(()=>{const e=S.ents.find(q=>q.id===l.id);return(e?code(e):'?')+(e&&e.type==='overmind'?' '+SECT_NAME[l.sec]:'')+' needs '+l.need+'+'})():{wall:'wall',fence:'force field',shield:'shield ('+SECT_NAME[l.sec]+')',over:'passes over OVERMIND',none:'nothing'}[l.k]||l.k;return`${l.d} → ${t} at ${cn(l.x,l.y)}`}
 function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEnd(n),out=[];
- out.push(`ASTRO RUSH DEBUG ${V.replay?`REPLAY of turn ${V.turn} (start of turn)`:'LIVE'}`);
+ out.push(`ASTRO RUSH DEBUG ${V.replay?`REPLAY of turn ${V.turn} (${V.final?'end of game':'start of turn'})`:'LIVE'}${FILE?' from file '+FILE.name:''}`);
  for(const l of headLines(V,D))out.push(l);
  out.push(`MOVES ${V.opts.length}: `+[...D.moves].map(([k,a])=>{const[x,y]=k.split(',').map(Number);return cn(x,y)+'@'+a.sort().join('/')}).join(' '));
  out.push(`RAY ${rayText(V,S)}`);
@@ -106,7 +116,7 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,M=28,BW=(L+.5)*h,BH=7*w;
  const chip=(cx,cy,label,bg,fg='#0f1117',ring)=>{const bw=Math.max(h*.6,label.length*fs*.64+6);return`<rect x="${(cx-bw/2).toFixed(1)}" y="${(cy-fs*.66).toFixed(1)}" width="${bw.toFixed(1)}" height="${(fs*1.3).toFixed(1)}" rx="3" fill="${bg}"${ring?` stroke="${ring}" stroke-width="2"`:''}/><text x="${cx.toFixed(1)}" y="${(cy+fs*.38).toFixed(1)}" font-size="${fs}" font-weight="700" fill="${fg}" text-anchor="middle">${esc(label)}</text>`};
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const[cx,cy]=P(x,y),c=S.cells[y][x],k=x+','+y;
   if(y>=WALL_Y){const sec=SECTIONS.findIndex(q=>q.includes(x)),sh=D.om&&D.om.shields.includes(sec);g+=`<polygon points="${poly(cx,cy)}" fill="${!D.om||!D.om.alive?'#2a2a33':sh?'#1d3550':'#5a1424'}" stroke="${sh?'#7ad7ff':'#ff3355'}" stroke-width="1"/>`;continue}
-  let fill=y>=ZONE_Y?'#1d1934':'#191c28';const th=D.threatAt(x,y,s.alt);if(th.n)fill=th.best<=4?'#4d1c24':th.best===5?'#3b1b24':'#2e1b24';if(c.w)fill='#4b4f5e';
+  let fill=y>=ZONE_Y?'#1d1934':'#191c28';const th=D.threatAt(x,y);if(th.n)fill=th.best<=4?'#4d1c24':th.best===5?'#3b1b24':'#2e1b24';if(c.w)fill='#4b4f5e';
   g+=`<polygon points="${poly(cx,cy)}" fill="${fill}" stroke="#383d52" stroke-width="1"/>`;
   if(D.cf.has(k))g+=`<polygon points="${poly(cx,cy,.9)}" fill="url(#dvxf)" stroke="#ff3355" stroke-width="1.5"/>`;
   if(D.moves.has(k))g+=`<polygon points="${poly(cx,cy,.84)}" fill="none" stroke="#3dffa8" stroke-width="2"/>`;
@@ -187,27 +197,42 @@ let root=null,sig='',open=false;
 function ensure(){if(root)return root;const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  root=document.createElement('div');root.id='dv';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Debug view');document.body.appendChild(root);
  root.addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!b)return;const k=b.dataset.dv;
-  if(k==='close')toggle(false);else if(k==='copy')copy();else if(k==='prev')step(-1);else if(k==='next')step(1);else if(k==='live'){H.view=-1;render(true)}});
- root.addEventListener('input',e=>{if(e.target.matches('input[type=range]')){const v=+e.target.value;H.view=v>=H.snaps.length?-1:v;render(true)}});
+  if(k==='close')toggle(false);else if(k==='copy')copy();else if(k==='export')exportReplay();else if(k==='prev')step(-1);else if(k==='next')step(1);else if(k==='live'){H.view=-1;render(true)}});
+ root.addEventListener('input',e=>{if(e.target.matches('input[type=range]')){const v=+e.target.value;H.view=GAME&&v>=H.snaps.length?-1:v;render(true)}});
  return root}
 function dims(){const vw=Math.max(1100,innerWidth-20),h=Math.max(26,Math.min(56,(vw-2*28-30)/(L+.5)));return{h,w:h*1.08,fs:Math.max(9,Math.min(14,h*.27))}}
-function render(force){if(!open||!A.S)return;const V=current(),D=derive(V);
+function render(force){if(!open||(GAME&&!A.S)||!(GAME||H.snaps.length))return;const V=current(),D=derive(V);
  const s2=[H.view,H.snaps.length,innerWidth,V.replay?'':JSON.stringify(V.S),V.opts.length,V.laser&&V.laser.k].join('|');if(!force&&s2===sig)return;sig=s2;
- const dim=dims(),split=innerWidth>=1150,hl=headLines(V,D),n=H.snaps.length,pos=V.replay?H.view:n;
+ const dim=dims(),split=innerWidth>=1150,hl=headLines(V,D),n=H.snaps.length,pos=V.replay?H.view:n,when=V.final?'end of game':'start of turn';
  const sc=root.scrollTop;
  root.className=V.replay?'dv-replay':'';
- root.innerHTML=`<div class="dv-top"><b class="dv-mode">DEBUG VIEW · ${V.replay?`REPLAY: start of turn ${V.turn} (live is turn ${A.S.turn})`:'LIVE'}</b>  ${esc(hl[0])}\n<b>SKIFF</b>${esc(hl[1].slice(5))}\nMOVES ${V.opts.length} · RAY ${esc(rayText(V,D.S))}${(D.S.cf||[]).length?' · CROSSFIRE '+D.S.cf.map((l,i)=>`XF${i+1} ${SECT_NAME[l.sec]} ${l.d}`).join(', '):''}</div>
-<div class="dv-bar"><button data-dv="close" title="Back to the game (\`)">✕ Back to game</button><button class="dv-copy" data-dv="copy" title="Copy the whole state and this level's history as text">⧉ Copy state</button>
-<span>History:</span><button data-dv="prev" title="Earlier turn (←)">◀</button><input type="range" min="0" max="${n}" value="${pos}" aria-label="Turn"><button data-dv="next" title="Later turn (→)">▶</button><button data-dv="live">Live</button>
-<span>${V.replay?`turn ${V.turn} · ${H.view+1} of ${n} recorded`:`${n} turn${n===1?'':'s'} recorded this level`} · \` closes · ←/→ step</span></div>
+ root.innerHTML=`<div class="dv-top"><b class="dv-mode">DEBUG VIEW · ${FILE?`REPLAY FILE ${esc(FILE.name)}: ${when} ${V.turn}`:V.replay?`REPLAY: ${when} ${V.turn} (live is turn ${A.S.turn})`:'LIVE'}</b>  ${esc(hl[0])}\n<b>SKIFF</b>${esc(hl[1].slice(5))}\nMOVES ${V.opts.length} · RAY ${esc(rayText(V,D.S))}${(D.S.cf||[]).length?' · CROSSFIRE '+D.S.cf.map((l,i)=>`XF${i+1} ${SECT_NAME[l.sec]} ${l.d}`).join(', '):''}</div>
+<div class="dv-bar">${GAME?`<button data-dv="close" title="Back to the game (\`)">✕ Back to game</button>`:''}<button class="dv-copy" data-dv="copy" title="Copy the whole state and this level's history as text">⧉ Copy state</button>${GAME?`<button data-dv="export" title="Save this level's history as a replay file for tools/replay.html">⤓ Export replay</button>`:''}
+<span>History:</span><button data-dv="prev" title="Earlier turn (←)">◀</button><input type="range" min="0" max="${GAME?n:n-1}" value="${pos}" aria-label="Turn"><button data-dv="next" title="Later turn (→)">▶</button>${GAME?'<button data-dv="live">Live</button>':''}
+<span>${V.replay?`turn ${V.turn} · ${H.view+1} of ${n} recorded`:`${n} turn${n===1?'':'s'} recorded this level`}${GAME?' · \` closes':''} · ←/→ step</span></div>
 <div class="dv-main">${board(V,D,dim)}</div>
 <div class="dv-low"><div class="dv-panel" style="flex:2.3;min-width:0"><h3>EVERY PIECE IN PLAY · NEAREST THE SKIFF FIRST</h3>${tables(V,D,split)}</div>
 <div class="dv-panel" style="flex:1;min-width:300px"><h3>KEY</h3>${KEY}<h3 style="margin-top:10px">EVENTS BY TURN (newest first)</h3>${events(V)}</div></div>`;
  root.scrollTop=sc}
-function step(d){const n=H.snaps.length;let v=H.view<0?n:H.view;v=Math.max(0,Math.min(n,v+d));H.view=v>=n?-1:v;render(true)}
+function step(d){const n=H.snaps.length,top=GAME?n:n-1;let v=H.view<0?n:H.view;v=Math.max(0,Math.min(top,v+d));H.view=GAME&&v>=n?-1:v;render(true)}
 function toast(m){const t=document.createElement('div');t.className='dv-toast';t.textContent=m;root.appendChild(t);setTimeout(()=>t.remove(),1600)}
 async function copy(){const txt=dump();try{await navigator.clipboard.writeText(txt);toast('State copied')}catch(e){const ta=document.createElement('textarea');ta.value=txt;root.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'State copied':'Copy failed: use __astroRush.debugDump() in the console')}}
 function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(open){H.view=-1;render(true)}}
+/* a replay file: the level's recorded turns (plus the state at export, if it moved on since the last turn started),
+   the events by turn and the rules the drawing needs, so tools/replay.html can show it without the game */
+function replayData(){record();const S=A.S,snaps=H.snaps.slice(),last=snaps[snaps.length-1];
+ if(S&&(!last||JSON.stringify(Object.assign({},S,{log:0}))!==JSON.stringify(Object.assign({},last.S,{log:0}))))snaps.push(capture(S,true));
+ return{format:'astro-rush-replay',formatVersion:1,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
+  rules:(({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty})=>({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty}))(RULES),
+  snaps,events:[...H.events].sort((a,b)=>a[0]-b[0])}}
+function exportReplay(){const d=replayData(),name=`astro-rush-replay-seed${d.seed}-L${d.level}-T${A.S.turn}.json`;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Saved '+name)}
+if(FILE){/* file mode: load the recorded turns and show them, nothing else */
+ const d=FILE.data;H.snaps=d.snaps;H.events=new Map(d.events);H.view=H.snaps.length-1;ensure();open=true;root.hidden=false;render(true);
+ addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}else if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+ addEventListener('resize',()=>render(true));
+ window.__dvViewer={dump,view:()=>({view:H.view,turns:H.snaps.map(q=>q.turn)}),go(i){H.view=i;render(true)}};
+ return}
 /* while the view is open, keys belong to it: the game underneath ignores them */
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='`'){e.preventDefault();e.stopImmediatePropagation();toggle();return}
@@ -219,5 +244,5 @@ setInterval(()=>{const added=record();if(open)render(added)},250);
 const hb=document.querySelector('.hbtns');if(hb){const b=document.createElement('button');b.className='dv-hbtn';b.textContent='Debug view';b.title='Top-down debug view (`)';b.addEventListener('click',()=>toggle(true));hb.insertBefore(b,hb.firstChild)}
 /* the game calls onTurn as each turn's thrust is rolled, so no turn is missed however fast it is played */
 A.onTurn=()=>{if(record()&&open)render(true)};
-Object.assign(A,{debugView:toggle,debugDump:dump,debugHistory:()=>({turns:H.snaps.map(q=>q.turn),view:H.view})});
+Object.assign(A,{debugView:toggle,debugDump:dump,debugReplay:replayData,debugHex:{hexDist,hy},debugHistory:()=>({turns:H.snaps.map(q=>q.turn),view:H.view})});
 })();
