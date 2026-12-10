@@ -4,6 +4,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-10
+
+### Changed
+- **The Overmind is rebuilt on the hex grid.** Its five rectangular blocks, which didn't line up with the board's columns, are now five hollow crystal spires standing free on row 34 in columns A, C, E, G and I, in front of merged hex armour towers on rows 35–36 (A–C, D–F and G–I on row 35; A–B, C–D, E, F–G and H–I on row 36) and the keep with its red eye. Each spire has paper-thin walls, a red data crystal on every face you can shoot (straight up its column, or along a diagonal into an angled face), and a shaft of red light rising out of its top that strobes slowly and fades about one spire-height up.
+- **New rules for the fight.** The Overmind has 5 health pips, one per spire. One hit on a crystal of a live, unshielded spire knocks that spire out: its crystals go dark, its light fades away, and it never fires crossfire or launches a rocket again. Knock out all five to shut the Overmind down. Each spire scores 400 (2,000 in all, as before). A ray up an armour column, or into a knocked-out spire, is absorbed.
+- **Shields are honeycomb sleeves** that drop over a spire. The shield roll hops them one live spire left or right, skipping knocked-out spires and wrapping at the ends. At least one live spire always stays open: a shield with no spire left to guard powers down.
+- **Crossfire leaves from each open spire's two angled faces** (SW and SE). **Homing rockets rise out of the open spire nearest you** and drop beside it.
+- The rules, tips, scan cards, ray notes and ship's log talk about spires instead of sections. The debug view draws the spires on row 34 (SHIELD, OPEN or DOWN) and the armour in grey, and its header counts spires down; old replay files still open.
+- `tools/hex-sim/sim.js` plays the new rules (`node sim.js 2000 p2`; `node sim.js 1000 tune` tries some tuning). `accept.js` checks the spires' lanes, shields skipping knocked-out spires, the last shield powering down and a five-spire win.
+- README screenshots of the approach zone, the lock-on reticle and VICTORY, and the box cover and banner, re-rendered with the new Overmind.
+
 ## [0.20.0] - 2026-12-10
 
 ### Added

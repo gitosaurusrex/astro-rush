@@ -4,7 +4,7 @@ Headless Chromium checks with [Playwright](https://playwright.dev/) (`npm i play
 
 | Script | What it checks |
 |---|---|
-| `node accept.js` | The Phase 2 acceptance checks: a roll of 1 always has a legal move, All Range Mode switches at row 30 and aims six ways, shields slide and wrap, a Pylon removes a shield for good, 3 hits on open sections win, and Hold position works in the zone. |
+| `node accept.js` | The acceptance checks: a roll of 1 always has a legal move, All Range Mode switches at row 30 and aims six ways, shields slide and wrap over the live spires (skipping knocked-out ones), a Pylon removes a shield for good, the spires' lanes (a spire's column hits, an armour column is absorbed, a dead spire absorbs and stops firing), one hit on each of the five spires wins with the last shield powering down, and Hold position works in the zone. |
 | `node bot.js solo` / `node bot.js duo` | A greedy bot plays a full 1-player voyage or a 2-pilot game. |
 | `node tut.js` | Drives the cadet run through all 20 steps to "Cadet run complete". |
 | `node validate.js [n]` | The no-trap validator over 500 generated levels, in Node only (no browser). Also checks that no reachable hex and altitude is a dead end (the approach zone can always still be reached). |
