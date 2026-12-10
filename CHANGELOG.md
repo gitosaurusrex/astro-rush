@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.24.1] - 2026-12-10
+
+### Fixed
+- **Darts no longer vanish mid-fight.** When a hunting Dart's 2 turns were up it was taken out of play before its exit animation ran, so it blinked out where it stood, often right in front of you. Now it visibly climbs away off the side of the board, and only then leaves play. A waiting Dart you have flown past sinks to the deck before it powers down, instead of disappearing.
+- The action log warns when a Dart is on its last pass ("breaks off next turn"), and the break-off and power-down lines name the Dart's hex.
+
 ## [0.24.0] - 2026-12-10
 
 ### Changed

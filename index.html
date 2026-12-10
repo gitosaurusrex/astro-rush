@@ -749,7 +749,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.24.0';
+const VERSION='0.24.1';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -2447,19 +2447,26 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
   await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Ambush! A Dart drops in at your altitude and hits',true);
   await tween(p,{x:d.x+2.5,y:hy(d.x,d.y)-3,z:7},650);d.alive=false;RP.delete(d.id);log('The Dart streaks off into the dark')}
  /* one waiting Dart launches; a waiting Dart you've flown past is left behind */
- for(const e of S.ents.filter(e=>e.alive&&e.type==='fighter'&&e.wait&&passed(e,s))){e.alive=false;RP.delete(e.id);log('A Dart left behind powers down','good')}
+ /* (each leaves on screen first: syncScene drops a piece's model as soon as it is no longer alive) */
+ const behind=S.ents.filter(e=>e.alive&&e.type==='fighter'&&e.wait&&passed(e,s));
+ if(behind.length){for(const e of behind)log(`A Dart left behind at ${cn(e.x,e.y)} powers down`,'good');
+  await Promise.all(behind.map(e=>{const p=RP.get(e.id);return p?tween(p,{z:.08},700):null}));
+  for(const e of behind){e.alive=false;RP.delete(e.id)}}
  const go=nextDart(S.ents,s);if(go){go.wait=false;go.hunt=TUNE.dartHunt;log(`A Dart launches from ${cn(go.x,go.y)} at ALT ${go.alt} and hunts you`)}
  for(const f of S.ents.filter(e=>e.alive&&e.type==='fighter'&&!e.wait&&!e.script&&!e.drone&&e.y-s.y<=8)){
   const p=RP.get(f.id);
-  /* a Dart hunts for TUNE.dartHunt turns, then breaks off */
-  if(!(f.hunt>0)){f.alive=false;await tween(p,{x:p.x+(f.x<4?-2:2),y:p.y+3,z:7},420);RP.delete(f.id);log('A Dart breaks off and streaks away');continue}
+  /* a Dart hunts for TUNE.dartHunt turns, then breaks off: it climbs away ahead of you and off the side of the board, and
+     only then leaves play (v0.24.1: it used to leave play first, so it blinked out where it stood) */
+  if(!(f.hunt>0)){log(`The Dart at ${cn(f.x,f.y)} breaks off and streaks away`);
+   await tween(p,{x:f.x<4?-2.5:W+2.5,y:p.y+5,z:7},1100);f.alive=false;RP.delete(f.id);continue}
   f.hunt--;
   for(const[nx,ny,na]of dartPath(f,s)){if(!f.alive)break;
    await tween(p,{x:nx+.5,y:hy(nx,ny),z:na+.45},170);f.x=nx;f.y=ny;f.alt=na;
    if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,hy(s.x,s.y),s.alt+.45);damage(1,'A Dart rams you',true,{name:'Dart (ram)',at:cn(f.x,f.y)});kill(f,true)}}
   if(!f.alive){if(s.hull<=0)break;continue}
   if(f.alt===s.alt&&dartFires(f,s)){beam([f.x+.5,hy(f.x,f.y)-.3,f.alt+.3],[s.x+.5,hy(s.x,s.y),s.alt+.3],0x7dff7a);
-   const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Dart fire hits you',true,{name:'Dart',at:cn(f.x,f.y),need:4,v})}else log('Dart fire misses');if(s.hull<=0)break}}
+   const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Dart fire hits you',true,{name:'Dart',at:cn(f.x,f.y),need:4,v})}else log('Dart fire misses');if(s.hull<=0)break}
+  if(f.alive&&f.hunt===0)log(`The Dart at ${cn(f.x,f.y)} is on its last pass: it breaks off next turn`)}
  if(checkEnd())return;
  for(const{e,need}of threats(s.x,s.y,s.alt)){
   beam([e.x+.5,hy(e.x,e.y),e.type==='flak'?1.95:.75],[s.x+.5,hy(s.x,s.y),s.alt+.3],e.type==='flak'?0xffd34a:0xffae5a);
