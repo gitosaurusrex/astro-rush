@@ -37,7 +37,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 - **A scanner for every piece.** Click any turret, Dart, Pylon, fuel pod or the Overmind itself and a sweeping scanner beam lights it up (pick **Scan** if the ACTION menu pops up). A unit card docks at the bottom-left with a spinning 3D portrait, its bounty, an HP bar, altitude and range, and a hit table showing the roll it needs to hit you at each altitude. Note lines flag bonuses, effects and, in red, any piece that can hit you this turn. Click the portrait to center the camera on it.
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Hit **Fire ray** (or `F`), or click the target and pick **Fire at**.
 - **No stray shots.** When a click on a piece, a salvage canister or your Skiff could mean more than one thing, a small **ACTION** menu pops up above it and names each choice: *Fire at Ray turret · 4+ to hit*, *Fly to F12 · ALT 1*, *Climb to ALT 2 · 2 thrusts*, *Scan Ray turret*. A click with one meaning acts at once.
-- **The whole turn at a glance.** The top bar shows your level and game, the turn, your thrust as a row of pips (a previewed move turns the pips it would spend white) and a three-step tracker that lights up Move, Shoot and the Overmind's reply in turn.
+- **The whole turn at a glance.** The top bar shows your level and game, the turn, your thrust as a row of pips (a previewed move turns the pips it would spend white) and a three-step tracker where a gold pill slides from Move to Shoot to the Overmind's reply. The view controls stay out of the way behind one **View** button.
 - **Level 0: the cadet run.** A 20-step guided course puts you in every situation a mission throws at you: a dogfight, burning fuel down to the last drop and winning it back, threading a force-field gate, flying into an ambush, patching your shields and outranging a turret. A pulsing ring marks the one hex each lesson wants you on. Skip it any time.
 - **A fresh fortress every mission, never a dead end.** Gate positions, turret placement and Dart altitudes are reshuffled each game, one sector at a time, and any sector that would leave a hex with no safe altitude, an unreachable gate or a pickup you can't shoot is rebuilt before you see it.
 - **A thrust die every turn.** Roll it and spend the thrust: 1 per hex step, 1 per altitude level, in any order. A big roll is a sprint; a 1 is still a climb or a dive out of trouble. One free shot every turn, before or after you move.
@@ -72,7 +72,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 
 | A Pylon, one of the Overmind's shield generators | The ACTION menu |
 |---|---|
-| ![A Pylon under the lock-on reticle, the Skiff lined up on it from the deck, and its unit card: 2 hits, ALT 0, powers 1 of the Overmind's 2 shields, 500 bounty](assets/screenshot-pylon.png) | ![A click on a ray turret two hexes ahead opens the ACTION menu above it: Fire at Ray turret · 3+ to hit, Fly to F12 · ALT 1, and Scan Ray turret, with a chevron trail to the turret's hex](assets/screenshot-action.png) |
+| ![A Pylon under the lock-on reticle, the Skiff lined up on it from the deck, and its unit card: 2 hits, ALT 0, powers 1 of the Overmind's 2 shields, 500 bounty](assets/screenshot-pylon.png) | ![A click on a fuel pod two hexes ahead opens the ACTION menu above it: Fire at Fuel pod · 3+ to hit, Fly to E17 · ALT 1, and Scan Fuel pod, with a chevron trail to the pod's hex](assets/screenshot-action.png) |
 
 | Level 0: the cadet run |
 |---|
@@ -121,7 +121,8 @@ The full flight manual is under **?** (Rules) in the top bar.
 | Aim (All Range Mode) | The six-arrow aim pad, or click a target in line | `Q` / `E` |
 | End turn | **End turn / Hold fire** (**Hold position** in All Range Mode) | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
-| Free look (pauses the game) | Hold `Ctrl` and drag the board (or right-drag, or **Free look**). Then `Ctrl`+drag rotates and tilts down to deck level, drag pans, wheel zooms. On touch: one finger rotates, two fingers pan and pinch | `←` `→` rotate, `↑` `↓` tilt, `+` `−` zoom |
+| View controls | **View** (bottom right; top right on phones) slides out zoom **+** / **−**, **Center** and **Free look**; the U-turn button tucks them away | |
+| Free look (pauses the game) | Hold `Ctrl` and drag the board (or right-drag, or **View** → **Free look**). Then `Ctrl`+drag rotates and tilts down to deck level, drag pans, wheel zooms. On touch: one finger rotates, two fingers pan and pinch | `←` `→` rotate, `↑` `↓` tilt, `+` `−` zoom |
 | Leave free look and resume play | **Reset view** | `R`, `Esc` or `C` |
 | Skip the victory build-up | Click | `Enter` or `Space` |
 | Rules | **?** in the top bar | |
