@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-10
+
+### Fixed
+- **The deep-space nebula now ends on the hex edges.** v0.20.0 clipped the starfield to the hexes, but the pink and cyan nebula glow was still painted as a rectangle that stopped in a straight line level with the row 9 label. In columns B, D, F and H, where the row 8 hexes stand half a row higher, that line cut them in half and left their upper halves dark. The glow (and the stars) now fill every deep-space hex right to its edges, including the outer tips of columns A and I.
+
 ## [0.21.0] - 2026-12-10
 
 ### Changed
