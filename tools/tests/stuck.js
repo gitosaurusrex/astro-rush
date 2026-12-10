@@ -7,18 +7,20 @@ const {open,start}=require('./lib');
  await start(page,'solo');
  // put the Skiff at E17 (x4,y16) ALT 0, two hexes short of the inner wall, with nothing else near it, and give it a roll of 2
  const setup=async()=>{await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;
-   for(let x=0;x<9;x++){const c=S.cells[18][x];c.w=2;c.f=1<<3}S.cells[18][0]={w:0,f:1|1<<3};S.cells[18][1]={w:0,f:1|1<<3};
-   for(const e of S.ents)if(e.type!=='overmind'&&Math.abs(e.y-16)<=4)e.alive=false;
-   s.x=4;s.y=15;s.alt=0;s.fuel=16;s.hull=4;S.phase='move';S.thrust=1;S.plan=0;S.shot=false;
-   await A.doMove(A.options().find(o=>o.x===4&&o.y===16&&o.a===0));
-   s.fuel=16;S.phase='move';S.thrust=2;S.plan=0;S.shot=false;A.refresh()});await page.waitForTimeout(900)};
+   const IW=A.DBG.INNER_Y;for(let x=0;x<9;x++){const c=S.cells[IW][x];c.w=2;c.f=1<<3}S.cells[IW][0]={w:0,f:1|1<<3};S.cells[IW][1]={w:0,f:1|1<<3};
+   for(const e of S.ents)if(e.type!=='overmind'&&Math.abs(e.y-(IW-2))<=4)e.alive=false;
+   s.x=4;s.y=IW-3;s.alt=0;s.fuel=16;s.hull=4;S.phase='move';S.thrust=1;S.plan=0;S.shot=false;
+   await A.doMove(A.options().find(o=>o.x===4&&o.y===IW-2&&o.a===0));
+   s.fuel=16;S.phase='move';S.thrust=2;S.plan=0;S.shot=false;A.refresh()});await page.waitForTimeout(900);
+  /* the camera glides after the Skiff, which jumped most of the board (the v0.24.0 board is long): wait until it settles */
+  let last=null;for(let i=0;i<60;i++){const p=await page.evaluate(()=>__astroRush.screenOf('ship'));if(last&&Math.hypot(p.x-last.x,p.y-last.y)<.5)break;last=p;await page.waitForTimeout(150)}};
  const state=()=>page.evaluate(()=>{const A=__astroRush,S=A.S;return{phase:S.phase,alt:S.ship.alt,x:S.ship.x,y:S.ship.y,fuel:S.ship.fuel,
    hold:document.getElementById('hold').textContent,holdOn:!document.getElementById('hold').disabled,guide:document.getElementById('guide').innerText.replace(/\s+/g,' ')}});
  const out={};
  await setup();
  const s0=await state();
  out.wallNote=/blocks ALT 0\. Climb to ALT 2/.test(s0.guide);
- out.pastWallAtAlt0=await page.evaluate(()=>__astroRush.options().filter(o=>o.a===0).some(o=>o.y>=18));
+ out.pastWallAtAlt0=await page.evaluate(()=>__astroRush.options().filter(o=>o.a===0).some(o=>o.y>=__astroRush.DBG.INNER_Y));
  // 1. plan ALT 2 on the altimeter, then click the Skiff
  await page.click('#altim [data-l="2"]');await page.mouse.move(5,5);await page.evaluate(()=>document.activeElement.blur());await page.waitForTimeout(300);
  const s1=await state();out.button=s1.hold;out.buttonOn=s1.holdOn;out.inPlaceHint=/click your Skiff/.test(s1.guide);

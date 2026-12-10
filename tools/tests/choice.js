@@ -7,7 +7,7 @@ const {open,start}=require('./lib');
  await start(page,'solo');
  // find a fuel pod with the Skiff parked two hexes straight below it at ALT 0: lined up for the ray, and reachable at ALT 1
  const setup=async(phase)=>{await page.waitForFunction(()=>!__astroRush.busy&&['move','fire'].includes(__astroRush.S.phase),null,{timeout:60000});return page.evaluate(async(phase)=>{const A=__astroRush,S=A.S,s=S.ship;
-  for(const e of S.ents.filter(e=>e.type==='fuel'&&e.alive&&e.y>=11&&e.y<=17)){
+  for(const e of S.ents.filter(e=>e.type==='fuel'&&e.alive&&e.y>=__astroRush.DBG.OUTER_Y+3&&e.y<__astroRush.DBG.INNER_Y)){
    s.x=e.x;s.y=e.y-2;s.alt=0;s.fuel=16;s.hull=4;S.shot=false;S.phase='move';S.thrust=3;S.plan=1;S.cf=[];
    if(S.ents.some(q=>q.alive&&q!==e&&!['fighter','missile','overmind'].includes(q.type)&&q.x===e.x&&(q.y===e.y-1||q.y===e.y-2)))continue;
    if(S.cells[e.y-1][e.x].w||S.cells[e.y-2][e.x].w)continue;
