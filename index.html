@@ -659,7 +659,8 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <h1 class="sr" id="titleH">Astro Rush: breach the Bastion, shut down the Overmind</h1>
  <button class="tback" id="titleBack" data-tback hidden>Back to the board</button>
  <nav class="tmenu" aria-label="Start a game">
-  <button data-train><strong>Tutorial</strong><span>Level 0 · guided cadet run</span></button>
+  <!-- Tutorial hidden until its overhaul: the cadet run's code stays in place. Remove "hidden" to bring the button back. -->
+  <button data-train hidden><strong>Tutorial</strong><span>Level 0 · guided cadet run</span></button>
   <button class="primary" data-solo><strong>Start 1 Player Game</strong><span>Solo mission · fresh fortress</span></button>
   <button data-duo><strong>Start 2 Player Game</strong><span>Two pilots · one console</span></button>
  </nav>
@@ -2089,7 +2090,7 @@ function tipFor(k){const s=S.ship;
   case'freelook':return FL.on?{t:'Reset view',b:'Fly back to the isometric camera and resume play. Shortcut: R.'}:{t:'Free look',b:'Pause the game and swing the camera round the board, right down to deck level. Hold Ctrl and drag the board to jump straight in. Reset view resumes play.'};
   case'flreset':return{t:'Reset view',b:'The game is paused while you look around. Ctrl+drag or the arrow keys rotate and tilt, drag pans, the wheel zooms. Reset view (R or Esc) flies back to the isometric camera and resumes play.'};
  case'rules':return{t:'Rules',b:'The full rules sheet: altitudes, turn order, every enemy piece and scoring.'};
- case'new':return{t:'New game',b:'Back to the title screen, to start the tutorial, a 1 player game or a 2 player game on a freshly laid-out fortress.'};
+ case'new':return{t:'New game',b:'Back to the title screen, to start a 1 player game or a 2 player game on a freshly laid-out fortress.'};
  }return null}
 function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
  const d={turret:`Reaches 2 hexes in every direction. Hits ALT 0 on ${4+r}+, ALT 1 on ${5+r}+, ALT 2 ${r?'never':'on 6+'}, ALT 3 never. Destroy it from ALT 0.`,
@@ -2743,7 +2744,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
   tail=`<h3>Next: Level ${nx}</h3><p>A fresh fortress with ${dartsFor(nx)} Darts${nx===2?' and an extra turret in Sector B':nx>=3?' and an extra turret in each sector':''}. Your score carries over, your fuel is topped up to ${TUNE.startFuel} and your Skiff gets 1 shield point back (${Math.min(4,S.ship.hull+1)} of 4).</p><div class="btns"><button class="primary" data-nextlvl>Fly Level ${nx}</button><button data-close>Look at the board</button><button data-solo>Start over at Level 1</button></div>`}
  else tail=`<div class="btns"><button class="primary" data-solo>New fortress</button><button data-again>${(S.level||1)>1?`Retry Level ${S.level}`:'Same fortress again'}</button><button data-close>Look at the board</button></div>`;
  const carried=S.start&&S.start.score?`<tr><td>Carried from earlier levels</td><td class="n">${S.start.score.toLocaleString()}</td></tr>`:'';
- openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, `:''}turn ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
+ openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, turn`:'Turn'} ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
 function resetView(){flOff();document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}

@@ -11,9 +11,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **New rules for the fight.** The Overmind has 5 health pips, one per spire. One hit on a crystal of a live, unshielded spire knocks that spire out: its crystals go dark, its light fades away, and it never fires crossfire or launches a rocket again. Knock out all five to shut the Overmind down. Each spire scores 400 (2,000 in all, as before). A ray up an armour column, or into a knocked-out spire, is absorbed.
 - **Shields are honeycomb sleeves** that drop over a spire. The shield roll hops them one live spire left or right, skipping knocked-out spires and wrapping at the ends. At least one live spire always stays open: a shield with no spire left to guard powers down.
 - **Crossfire leaves from each open spire's two angled faces** (SW and SE). **Homing rockets rise out of the open spire nearest you** and drop beside it.
+- **Tuned for five spires.** With five targets instead of three hits, the fight got much harder (the greedy test bot's win rate fell from 44% to 8%), so: the Overmind now warns of and fires **1 crossfire line** a turn (was 2), the one passing nearest you; it has **2 shields** (was 3), so any two of its three Pylons strip them and the third is worth its 500 points; and you start every level with **20 fuel** (was 16), a full tank. The bot now wins about 19% of missions.
+- **The Tutorial button is hidden** on the title screen while the cadet run gets a major overhaul. Its code stays in place, and the README no longer mentions it.
 - The rules, tips, scan cards, ray notes and ship's log talk about spires instead of sections. The debug view draws the spires on row 34 (SHIELD, OPEN or DOWN) and the armour in grey, and its header counts spires down; old replay files still open.
 - `tools/hex-sim/sim.js` plays the new rules (`node sim.js 2000 p2`; `node sim.js 1000 tune` tries some tuning). `accept.js` checks the spires' lanes, shields skipping knocked-out spires, the last shield powering down and a five-spire win.
-- README screenshots of the approach zone, the lock-on reticle and VICTORY, and the box cover and banner, re-rendered with the new Overmind.
+- Every README screenshot, the box cover and the banner re-rendered with the new Overmind and the v0.20.0 top bar; README and docs/ checked against the game.
+
+### Fixed
+- The debrief after a solo mission read "...out of the sky. turn 21."; it now says "Turn 21."
 
 ## [0.20.0] - 2026-12-10
 

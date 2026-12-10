@@ -25,7 +25,7 @@ Press the backquote key `` ` `` or the **Debug view** button in the header. Pres
 - A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves, the dashed yellow line is where the ray goes, and red hatching marks the Overmind's crossfire lines (`XF1`, `XF2`).
 - The Overmind's five spires stand on row 34 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 35–36 in grey.
 
-**The header** has the version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim and any perk. Under that are the Skiff's hex, altitude, shields, fuel and score, and OVERMIND's spires down and open spires.
+**The header** has the version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim and any perk. Under that are the Skiff's hex, altitude, shields, fuel and score, and the Overmind's spires down and open spires.
 
 **Every piece in play** is listed under the board, nearest the Skiff first, with its hex, altitude (`h1` is the height of a ground piece), hit points, distance and a note such as `HITS SKIFF 5+`, `in ray line 4+` or `+4 fuel`. Destroyed pieces are listed underneath.
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Astro Rush: a chrome title over a striped synthwave sun, the Skiff blasting a Dart over a neon hex deck, the Bastion's hex-column wall with red scanning bands and a force-field gate, and the Overmind's streaked black blocks and red eye behind it" width="100%">
+  <img src="assets/banner.png" alt="Astro Rush: a chrome title over a striped synthwave sun, the Skiff blasting a Dart over a neon hex deck, the Bastion's hex-column wall with red scanning bands and a force-field gate, and the Overmind's crystal spires and the red eye of its keep behind it" width="100%">
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
   🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.20.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Works on laptops and phones. · Version 0.21.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -24,7 +24,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 **Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust. The twist is **altitude**. Every piece hovers at one of four altitudes, and the altitude you pick decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
 <p align="center">
-  <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion's hex-column wall as a Dart explodes against the sunset, a Pylon on the hex deck below and the Overmind's shielded blocks behind the force-field gate" width="420">
+  <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion's hex-column wall as a Dart explodes against the sunset, a Pylon on the hex deck below and the Overmind's crystal spires and red-eyed keep behind the force-field gate" width="420">
 </p>
 
 ## ✨ Features
@@ -33,12 +33,11 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 - **Outrun in real 3D.** Built with three.js: a glowing glass deck floating over a fading neon grid under a starry synthwave sky, chrome pieces in magenta and cyan light, holo tethers that show each piece's altitude, and a faint CRT scanline glow.
 - **Dice-driven combat.** Every shot, whether you fire it or the Overmind's forces do, is one roll of a six-sided die. The roll pops up on the board right where the shot lands, then HIT or MISS drifts up as it fades. The ship's log keeps every roll and what it needed.
 - **Salvage from the wreckage.** Destroyed Darts, turrets, ion towers and scanner dishes sometimes leave a canister floating over their hex: cyan for a shield, orange for fuel, magenta for a short-lived perk such as Overcharge or a Deflector. Scan it to see what's inside, then decide whether it's worth the detour. Running low makes them likelier, and brings supplies instead of perks.
-- **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a hex and it plots the flight: a trail of chevrons creeps along the route, and the Navicomputer lists the thrust, fuel cost and hazards like force fields and Darts in the way. Who can shoot you there is yours to work out (the cadet run points it out while you learn).
+- **A Navicomputer that explains everything.** Hover any control and it tells you what it does. Hover a hex and it plots the flight: a trail of chevrons creeps along the route, and the Navicomputer lists the thrust, fuel cost and hazards like force fields and Darts in the way. Who can shoot you there is yours to work out.
 - **A scanner for every piece.** Click any turret, Dart, Pylon, fuel pod or the Overmind itself and a sweeping scanner beam lights it up (pick **Scan** if the ACTION menu pops up). A unit card docks at the bottom-left with a spinning 3D portrait, its bounty, an HP bar, altitude and range, and a hit table showing the roll it needs to hit you at each altitude. Note lines flag bonuses, effects and, in red, any piece that can hit you this turn. Click the portrait to center the camera on it.
 - **A lock-on reticle.** In the fire step, a segmented reticle in the ray's colour marks exactly where your shot will land. Hit **Fire ray** (or `F`), or click the target and pick **Fire at**.
 - **No stray shots.** When a click on a piece, a salvage canister or your Skiff could mean more than one thing, a small **ACTION** menu pops up above it and names each choice: *Fire at Ray turret · 4+ to hit*, *Fly to F12 · ALT 1*, *Climb to ALT 2 · 2 thrusts*, *Scan Ray turret*. A click with one meaning acts at once.
 - **The whole turn at a glance.** The top bar shows your level and game, the turn, your thrust as a row of pips (a previewed move turns the pips it would spend white) and a three-step tracker where a gold pill slides from Move to Shoot to the Overmind's reply. The view controls stay out of the way behind one **View** button.
-- **Level 0: the cadet run.** A 20-step guided course puts you in every situation a mission throws at you: a dogfight, burning fuel down to the last drop and winning it back, threading a force-field gate, flying into an ambush, patching your shields and outranging a turret. A pulsing ring marks the one hex each lesson wants you on. Skip it any time.
 - **A fresh fortress every mission, never a dead end.** Gate positions, turret placement and Dart altitudes are reshuffled each game, one sector at a time, and any sector that would leave a hex with no safe altitude, an unreachable gate or a pickup you can't shoot is rebuilt before you see it.
 - **A thrust die every turn.** Roll it and spend the thrust: 1 per hex step, 1 per altitude level, in any order. A big roll is a sprint; a 1 is still a climb or a dive out of trouble. One free shot every turn, before or after you move.
 - **A hex board.** Flat-topped hexes in straight columns: fly straight ahead or diagonally forward, and every gun's reach is counted in hexes.
@@ -53,34 +52,30 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 - **Endless levels.** From the debrief, fly on to Level 2 and beyond: each fortress is freshly laid out with more Darts and turrets, and your score carries over.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
 - **A box on the table to start.** A new visit opens on the game box itself, the cover art on its lid, floating and slowly turning over a scrolling neon hex grid. Press any key (or tap) and the title screen fades in with its music.
-- **A title screen straight off the box.** Next comes the box art brought to life: the chrome logo, the striped sun and the Skiff blasting a Dart at the Bastion's gate, rendered live from the game's own pieces. Pick Tutorial, Start 1 Player Game or Start 2 Player Game right there, or open Settings and Credits; **New game** in the ☰ menu brings it back, and **Restart level** flies the same fortress again from the start.
+- **A title screen straight off the box.** Next comes the box art brought to life: the chrome logo, the striped sun and the Skiff blasting a Dart at the Bastion's gate, rendered live from the game's own pieces. Pick Start 1 Player Game or Start 2 Player Game right there, or open Settings and Credits; **New game** in the ☰ menu brings it back, and **Restart level** flies the same fortress again from the start.
 - **No install, no build step.** One HTML file. Works on laptops and phones.
 
 ## 📸 Screenshots
 
 | The title screen |
 |---|
-| ![The title screen: the chrome Astro Rush logo over a striped synthwave sun, the Skiff firing at the Bastion's gate, and three buttons for Tutorial, Start 1 Player Game and Start 2 Player Game](assets/screenshot-title.png) |
+| ![The title screen: the chrome Astro Rush logo over a striped synthwave sun, the Skiff firing at the Bastion's gate, and two buttons, Start 1 Player Game and Start 2 Player Game](assets/screenshot-title.png) |
 
-| Scanning an ion tower | Locked on to the Overmind |
+| Scanning an ion tower | Locked on to an open spire |
 |---|---|
-| ![An ion tower glowing under the scanner beam, its 2-hex reach shaded red on the board, and the unit card at the bottom-left showing its portrait, bounty, HP bar and hit table](assets/screenshot-scanner.png) | ![The Skiff in All Range Mode lined up on the Overmind's open centre section, a red targeting reticle on its data crystal between two hex-grid shields](assets/screenshot-reticle.png) |
+| ![An ion tower glowing under the scanner beam, its 2-hex reach shaded red on the board, and the unit card at the bottom-left showing its portrait, bounty, HP bar and hit table](assets/screenshot-scanner.png) | ![The Skiff at E32 in All Range Mode, lined up on the Overmind's open centre spire: a red targeting reticle sits on its data crystal and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-reticle.png) |
 
 | Plotting a course through Sector A | All Range Mode in the approach zone |
 |---|---|
-| ![The Skiff in Sector A previewing a 4-thrust move: all four thrust pips in the top bar turn white, and lit hexes, a ghost Skiff and a trail of chevrons mark the flight](assets/screenshot-sector.png) | ![The Skiff in the approach zone with every direction lit, red crossfire hexes from the Overmind's open sections and the six-arrow aim pad in the side panel](assets/screenshot-approach.png) |
+| ![The Skiff in Sector A previewing a 4-thrust move: all four thrust pips in the top bar turn white, and lit hexes, a ghost Skiff and a trail of chevrons mark the flight](assets/screenshot-sector.png) | ![The Skiff in the approach zone with every direction lit, red crossfire hexes from one of the Overmind's open spires and the six-arrow aim pad in the side panel](assets/screenshot-approach.png) |
 
 | A Pylon, one of the Overmind's shield generators | The ACTION menu |
 |---|---|
-| ![A Pylon under the lock-on reticle, the Skiff lined up on it from the deck, and its unit card: 2 hits, ALT 0, powers 1 of the Overmind's 2 shields, 500 bounty](assets/screenshot-pylon.png) | ![A click on a fuel pod two hexes ahead opens the ACTION menu above it: Fire at Fuel pod · 3+ to hit, Fly to E17 · ALT 1, and Scan Fuel pod, with a chevron trail to the pod's hex](assets/screenshot-action.png) |
-
-| Level 0: the cadet run |
-|---|
-| ![The cadet run's coach box, the altimeter and the Navicomputer explaining altitude 1](assets/screenshot-cadet.png) |
+| ![A Pylon under the lock-on reticle, the Skiff lined up on it from the deck, and its unit card: 2 hits, ALT 0, powers 1 of the Overmind's 2 shields, 500 bounty](assets/screenshot-pylon.png) | ![A click on a fuel pod two hexes ahead opens the ACTION menu above it: Fire at Fuel pod · 3+ to hit, Fly to D15 · ALT 1, and Scan Fuel pod, with a chevron trail to the pod's hex](assets/screenshot-action.png) |
 
 | Victory | Defeat |
 |---|---|
-| ![The gold VICTORY banner under a winged crest with light rays fanning out, reading Level 1 cleared, the Overmind is offline, with a Continue button over the hex board](assets/screenshot-victory.png) | ![The DEFEAT banner with the Overmind's glowing blocks, shields and red eye rising behind it, reading The Overmind holds, out of fuel in the approach zone, with Retry Level 1 and Debrief buttons](assets/screenshot-defeat.png) |
+| ![The gold VICTORY banner under a winged crest with light rays fanning out, reading Level 1 cleared, the Overmind is offline, with a Continue button over the hex board](assets/screenshot-victory.png) | ![The DEFEAT banner with the Overmind's glowing silhouette and red eye rising behind it, reading The Overmind holds, out of fuel in the approach zone, with Retry Level 1 and Debrief buttons](assets/screenshot-defeat.png) |
 
 | The mission debrief | The death recap |
 |---|---|
@@ -91,7 +86,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 Every turn starts with the **thrust die**, then has three steps:
 
 1. **Move.** Spend the thrust: 1 per hex step, 1 per altitude level. Pick an altitude on the altimeter, then click a lit hex. To climb or dive without leaving your hex, pick the altitude and click your Skiff, or press **Climb to ALT n** / **Dive to ALT n** (`Space`). Outside the approach zone every step goes straight ahead or diagonally forward; inside it (All Range Mode) you can go any way, or press **Hold position** (`Space`) to stay put.
-   🟩 clear flight · 🟨 crosses a force field or rams a Dart (each costs 1 shield point, and the Dart is destroyed) · 🟥 striped: the crossfire the Overmind has warned of. The cadet run also rings hexes a gun can reach; in a real mission you scan the guns and judge that yourself.
+   🟩 clear flight · 🟨 crosses a force field or rams a Dart (each costs 1 shield point, and the Dart is destroyed) · 🟥 striped: the crossfire the Overmind has warned of. Which hexes a gun can reach is for you to judge: scan the guns.
 2. **Shoot.** One free shot, before or after you move. Your ray gun fires 4 hexes straight ahead at your own altitude (along any of the six lines in All Range Mode). Roll 3+ at close range, 4+ further out.
 3. **The Overmind responds.** Darts close in, turrets and ion towers in range roll to hit, and near the end the Overmind slides its shields, fires the crossfire it warned of and launches a homing rocket.
 
@@ -102,7 +97,7 @@ Every turn starts with the **thrust die**, then has three steps:
 | **1** Low | Turrets, fuel pods, repair cells, scanner dishes | Turrets (5+), ion towers (5+) |
 | **0** Deck | Nothing, but it's the only altitude where your ray gun reaches the ground | Turrets (4+) |
 
-Fuel costs 1 per turn, +1 for each altitude level you climb. Zap fuel pods from the deck to top up, and repair cells to win back a shield. Wrecks sometimes leave a salvage canister: fly through its hex at any altitude within 2 turns to collect it. To win, hit the Overmind three times on sections its shields don't cover, from ALT 0–2; zap its Pylons from the deck on the way in to strip its shields. Then fly on to the next level, with your score carried over. Run out of shields or fuel and the mission is over.
+Fuel costs 1 per turn, +1 for each altitude level you climb. Zap fuel pods from the deck to top up, and repair cells to win back a shield. Wrecks sometimes leave a salvage canister: fly through its hex at any altitude within 2 turns to collect it. To win, knock out all five of the Overmind's spires: one hit on an open spire's data crystals, from ALT 0–2, knocks it out. Zap its Pylons from the deck on the way in to strip its shields. Then fly on to the next level, with your score carried over. Run out of shields or fuel and the mission is over.
 
 The full flight manual is under **?** (Rules) in the top bar.
 
