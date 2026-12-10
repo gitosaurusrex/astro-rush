@@ -1,6 +1,6 @@
 // Regression check for "my Skiff got stuck" (v0.18.2): pinned at ALT 0 against the inner wall with a low roll, the
 // only way on is to climb in place, and that move's lit hex sits under the Skiff. Clicking the Skiff, the Climb button
-// and Space must all make the climb, and the move card must say how to clear the wall. node stuck.js
+// and Space must all make the climb (clicking the Skiff asks first: Climb to ALT 2 or Scan), and the move card must say how to clear the wall. node stuck.js
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open();
  await page.evaluate(()=>{window.__fast=true});
@@ -23,7 +23,9 @@ const {open,start}=require('./lib');
  await page.click('#altim [data-l="2"]');await page.mouse.move(5,5);await page.evaluate(()=>document.activeElement.blur());await page.waitForTimeout(300);
  const s1=await state();out.button=s1.hold;out.buttonOn=s1.holdOn;out.inPlaceHint=/click your Skiff/.test(s1.guide);
  const p=await page.evaluate(()=>__astroRush.screenOf('ship'));
- await page.mouse.move(p.x,p.y);await page.waitForTimeout(200);await page.mouse.click(p.x,p.y);await page.waitForTimeout(1200);
+ await page.mouse.move(p.x,p.y);await page.waitForTimeout(200);await page.mouse.click(p.x,p.y);await page.waitForTimeout(300);
+ out.chooser=await page.evaluate(()=>[...document.querySelectorAll('#choice button')].map(b=>b.textContent));
+ await page.click('#choice button[data-ch="0"]');await page.waitForTimeout(1200);
  const s2=await state();out.clickSkiff={alt:s2.alt,at:[s2.x,s2.y],fuelSpent:16-s2.fuel,phase:s2.phase};
  // 2. the Climb button
  await setup();await page.click('#altim [data-l="2"]');await page.waitForTimeout(300);await page.evaluate(()=>document.getElementById('hold').click());await page.waitForTimeout(1200);
@@ -34,6 +36,6 @@ const {open,start}=require('./lib');
  // 4. with no altitude change planned, clicking the Skiff still scans it
  await setup();const q=await page.evaluate(()=>__astroRush.screenOf('ship'));await page.mouse.click(q.x,q.y);await page.waitForTimeout(400);
  out.scanStill=await page.evaluate(()=>!!(__astroRush.sel&&__astroRush.sel.ship)&&__astroRush.S.ship.alt===0);
- out.pass=out.wallNote&&!out.pastWallAtAlt0&&out.button==='Climb to ALT 2'&&out.buttonOn&&out.inPlaceHint&&out.clickSkiff.alt===2&&out.clickSkiff.fuelSpent===3&&out.climbButton===2&&out.spaceKey===1&&out.scanStill;
+ out.pass=out.wallNote&&!out.pastWallAtAlt0&&out.button==='Climb to ALT 2'&&out.buttonOn&&out.inPlaceHint&&out.chooser.join('|')==='Climb to ALT 2 · 2 thrusts|Scan'&&out.clickSkiff.alt===2&&out.clickSkiff.fuelSpent===3&&out.climbButton===2&&out.spaceKey===1&&out.scanStill;
  console.log(JSON.stringify(out,null,1));console.log('errors',errors);
  await browser.close();process.exit(out.pass&&!errors.length?0:1)})();

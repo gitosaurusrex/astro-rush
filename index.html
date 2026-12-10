@@ -144,6 +144,10 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .lg{display:flex;align-items:center;gap:6px;font:600 13.5px "Chakra Petch",sans-serif;color:var(--dim);padding:3px 4px;border-radius:6px;cursor:help}
 .lg i{width:14px;height:14px;border-radius:3px;flex:none}
 .guide{border-left:4px solid var(--cyan);min-height:128px}
+.choice{position:absolute;left:0;top:0;z-index:7;display:flex;flex-direction:column;gap:5px;min-width:168px;padding:8px;background:rgba(13,18,24,.96);border:1px solid #33414e;border-top:3px solid var(--cyan);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);transform:translate(-50%,calc(-100% - 26px))}
+.choice::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#33414e}
+.choice small{font:600 12px "Chakra Petch",sans-serif;color:var(--cyan);letter-spacing:.06em;text-transform:uppercase;padding:0 2px 2px}
+.choice button{min-height:38px;padding:8px 12px;text-align:left;font-size:15px}.choice button.sub{background:transparent;color:var(--dim)}
 .ucard{position:absolute;left:14px;bottom:14px;width:min(440px,calc(100% - 110px));display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px 12px;align-items:center;padding:16px 12px 12px;background:rgba(13,18,24,.94);border:1px solid #33414e;border-top:3px solid var(--cyan);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .uport{position:relative;width:84px;height:84px;padding:0;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 62%,#1f4352 0,#122029 45%,#0b1015 75%);border:1px solid #2f5566;cursor:pointer}
 .uport:hover:not(:disabled){border-color:var(--cyan);background:radial-gradient(circle at 50% 62%,#25536a 0,#132631 45%,#0b1015 75%)}
@@ -521,6 +525,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <path d="M4 16 L16 8 L28 16 L16 24 Z" fill="rgba(11,4,24,.6)" stroke="#0b0418" stroke-width="3.6" stroke-linejoin="round"/><path d="M4 16 L16 8 L28 16 L16 24 Z" fill="none" stroke="url(#scg)" stroke-width="1.6" stroke-linejoin="round"/>
   <g clip-path="url(#scc)"><g class="sw"><rect x="14.4" y="6" width="3.2" height="20" fill="#fff" opacity=".9"/><rect x="11" y="6" width="10" height="20" fill="url(#scg)" opacity=".35"/></g></g><circle cx="16" cy="16" r="1.4" fill="#ff4fd8"/></svg>
  <div class="toast" id="toast" data-off></div>
+ <div class="choice" id="choice" role="group" aria-label="Choose an action" hidden></div>
  <div class="arm" id="arm" hidden aria-live="polite"></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
  <div class="flTag" id="flTag" hidden role="status"><b>FREE LOOK</b><small>Game paused</small><button id="flReset" class="primary" data-tip="flreset">Reset view<kbd>R</kbd></button></div>
@@ -1691,7 +1696,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);updateScan(t);updateFx(PAUSE.on?0:dt)}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice()}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -1735,7 +1740,7 @@ const scur=$('scur');let ptr=null;
 function clickAction(ev){if(!S||FL.on)return'none';const cell=cellAt(ev),pk=pick(ev);
  if(pk){const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y&&optAt(al.x,al.y))return'fly'}
-  if(pk.ship&&altOpt())return'fly';
+  if(!S.tut)return choicesFor(pk).length||(en&&fireAt(en))?'choose':sameSel(pk)?'unscan':'scan';
   if(en&&aimAt(en))return'fire';
   const tg=en||(pk.salv!=null?S.salv.find(c=>c.id===pk.salv):null);
   if(tg&&sameSel(pk)&&S.phase==='move'&&!busy&&optAt(tg.x,tg.y))return'fly';
@@ -1752,12 +1757,41 @@ function updateCursor(){const panning=!!(drag&&drag.moved);
  scur.classList.toggle('on',scanning);if(scanning)scur.style.transform=`translate(${ptr.x-16}px,${ptr.y-16}px)`}
 cv.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY,mouse:e.pointerType==='mouse'};updateCursor()});
 cv.addEventListener('pointerleave',()=>{ptr=null;updateCursor()});
+/* The choice pop-up: when a click on a piece, a salvage canister or your Skiff could mean more than one thing
+   (fire or scan, fly there or scan, climb in place or scan), a small menu above it asks which. A click with only one
+   meaning (a plain scan) acts at once, so does turning the ray in All Range Mode, and the cadet run keeps its own clicks. */
+const CH={pk:null,acts:null};
+function fireAt(en){if(!S||busy||S.shot||!(S.phase==='fire'||S.phase==='move'))return null;
+ const dirs=arm(S.ship.y)?[aimDir(),...DIR6.filter(d=>d!==aimDir())]:['N'];for(const d of dirs){const l=laser(d);if(l.k==='ent'&&l.e.id===en.id)return{d,need:l.need}}return null}
+function choicesFor(pk){const acts=[];if(!S||S.phase==='over')return acts;
+ if(pk.ship){const o=altOpt();if(o)acts.push({k:'fly',t:`${altWord(o)} · ${plural(o.cost,'thrust')}`,run:()=>tryFly(o)})}
+ else{const en=pk.id!=null?S.ents.find(q=>q.id===pk.id&&q.alive):null,sv=pk.salv!=null?S.salv.find(c=>c.id===pk.salv):null;
+  if(en){const f=fireAt(en);if(f)acts.push({k:'fire',t:`Fire ray · ${f.need}+ to hit`,run:()=>{if(f.d!==aimDir())setAim(f.d);doFire()}})}
+  const tg=en||sv;if(tg&&tg.type!=='overmind'&&S.phase==='move'&&!busy){const o=optAt(tg.x,tg.y);if(o)acts.push({k:'fly',t:`Fly here · ALT ${o.a}`,run:()=>tryFly(o)})}}
+ if(acts.length)acts.push({k:'scan',t:sameSel(pk)?'Close scan':'Scan',run:()=>setSel(sameSel(pk)?null:pk)});
+ return acts}
+const choiceName=pk=>pk.ship?'Your Skiff':pk.salv!=null?'Salvage canister':(()=>{const en=S.ents.find(q=>q.id===pk.id);return en?(en.type==='overmind'?'OVERMIND':SPEC[en.type].name):''})();
+function openChoice(pk,acts){const el=$('choice');CH.pk=pk;CH.acts=acts;
+ el.innerHTML=`<small>${esc(choiceName(pk))}</small>`+acts.map((a,i)=>`<button data-ch="${i}" class="${a.k==='fire'?'primary':a.k==='scan'?'sub':''}">${esc(a.t)}</button>`).join('');
+ el.hidden=false;placeChoice();sfx('menuMove')}
+function closeChoice(){if(!CH.pk)return;CH.pk=null;CH.acts=null;$('choice').hidden=true}
+/* keep it over its piece while the camera eases, and drop it when the piece goes or the turn moves on */
+function placeChoice(){if(!CH.pk)return;const pk=CH.pk,ok=pk.ship||(pk.salv!=null?S.salv.some(c=>c.id===pk.salv):S.ents.some(q=>q.id===pk.id&&q.alive));
+ if(!ok||busy||!(S.phase==='move'||S.phase==='fire')||FL.on){closeChoice();return}
+ const rec=pk.ship?{g:shipG}:pk.salv!=null?CM.get(pk.salv):EM.get(pk.id),g=rec&&rec.g;if(!g){closeChoice();return}
+ const v=g.getWorldPosition(new THREE.Vector3());v.y+=pk.ship?.12:.35;v.project(viewCam());const c=cv.getBoundingClientRect(),r=stage.getBoundingClientRect(),el=$('choice');
+ const x=c.left-r.left+(v.x+1)/2*c.width,y=c.top-r.top+(1-v.y)/2*c.height;
+ el.style.left=Math.max(el.offsetWidth/2+8,Math.min(r.width-el.offsetWidth/2-8,x))+'px';el.style.top=Math.max(el.offsetHeight+34,y)+'px'}
+$('choice').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b||!CH.acts)return;const a=CH.acts[+b.dataset.ch];closeChoice();sfx('menuConfirm');if(a)a.run()});
+addEventListener('pointerdown',e=>{if(CH.pk&&!e.target.closest('#choice'))closeChoice()},true);
 cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;drag=null;updateCursor();if(!d||d.moved||d.orbit||FL.on)return;const cell=cellAt(e);const pk=pick(e);
  if(pk){// clicking a piece scans it; in the fire step, clicking the lined-up target confirms the shot
   const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
   if(pk.ship&&S.phase==='move'&&!busy&&S.tut){const al=tutAllowedMove();if(al&&al.x===S.ship.x&&al.y===S.ship.y){const o=optAt(al.x,al.y);if(o){tryFly(o);return}}}
-  /* the Skiff covers its own hex: with another altitude planned, clicking it climbs or dives in place */
-  if(pk.ship){const o=altOpt();if(o){tryFly(o);return}}
+  if(!S.tut){/* turning the ray onto a piece is free and harmless, so it happens at once */
+   const f=en?fireAt(en):null;if(f&&f.d!==aimDir()){if(!sameSel(pk))setSel(pk);setAim(f.d);return}
+   const acts=choicesFor(pk);if(acts.length){tapSel=null;openChoice(pk,acts);return}
+   setSel(sameSel(pk)?null:pk);tapSel=null;return}
   if(en){const d=aimAt(en);if(d){if(!sameSel(pk))setSel(pk);if(d!==aimDir())setAim(d);else doFire();return}}
   const tg=en||(pk.salv!=null?S.salv.find(c=>c.id===pk.salv):null);
   if(tg&&sameSel(pk)&&S.phase==='move'&&!busy){const o=optAt(tg.x,tg.y);if(o){tryFly(o);return}}
@@ -1767,7 +1801,7 @@ cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;
   if(!o){setSel(pieceAt(cell));return}
   if(e.pointerType==='mouse')tryFly(o);
   else{if(tapSel&&tapSel.x===cell.x&&tapSel.y===cell.y){tapSel=null;tryFly(o)}else{tapSel=cell;hover=cell;renderGuide()}}}
- else{if(S.phase==='fire'&&canFire()){const lz=laser();if(cell.x===lz.x&&cell.y===lz.y){doFire();return}}setSel(pieceAt(cell))}});
+ else{if(S.phase==='fire'&&canFire()){const lz=laser();if(cell.x===lz.x&&cell.y===lz.y){if(S.tut){doFire();return}const pk={id:lz.e.id},acts=choicesFor(pk);if(acts.length){openChoice(pk,acts);return}}}setSel(pieceAt(cell))}});
 /* Clicking a target fires at it when the ray is lined up on it; in All Range Mode, the first click turns the ray onto it.
    Returns the direction that hits it, or null. In the move step a click on a piece still scans it (it may be a hex to fly to). */
 function aimAt(en){if(!S||busy||S.shot||!(S.phase==='fire'||S.phase==='move'))return null;if(S.phase==='move'&&!sameSel({id:en.id}))return null;
@@ -1791,6 +1825,7 @@ document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('tit
   else if(!FL.back&&k.startsWith('arrow')){e.preventDefault();flOrbit(k==='arrowleft'?-20:k==='arrowright'?20:0,k==='arrowup'?-15:k==='arrowdown'?15:0)}
   else if(!FL.back&&(k==='+'||k==='='||k==='-'))flZoom(k==='-'?1.2:1/1.2);
   return}
+ if(CH.pk){if(e.key==='Escape'){closeChoice();return}if(e.target.closest&&e.target.closest('#choice'))return}
  if(e.key==='Escape'&&sel){setSel(null);return}
  if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
  if(k==='arrowup'||k==='w'){e.preventDefault();for(let a=S.plan+1;a<=3;a++)if(planOK(a)){setPlanTo(a);break}}else if(k==='arrowdown'||k==='s'){e.preventDefault();for(let a=S.plan-1;a>=0;a--)if(planOK(a)){setPlanTo(a);break}}
