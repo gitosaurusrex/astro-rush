@@ -4,6 +4,24 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-10
+
+### Changed
+- **The Overmind is rebuilt on the hex grid.** Its five rectangular blocks, which didn't line up with the board's columns, are now five hollow crystal spires standing free on row 34 in columns A, C, E, G and I, in front of merged hex armour towers on rows 35–36 (A–C, D–F and G–I on row 35; A–B, C–D, E, F–G and H–I on row 36) and the keep with its red eye. Each spire has paper-thin walls, a red data crystal on every face you can shoot (straight up its column, or along a diagonal into an angled face), and a shaft of red light rising out of its top that strobes slowly and fades about one spire-height up.
+- **New rules for the fight.** The Overmind has 5 health pips, one per spire. One hit on a crystal of a live, unshielded spire knocks that spire out: its crystals go dark, its light fades away, and it never fires crossfire or launches a rocket again. Knock out all five to shut the Overmind down. Each spire scores 400 (2,000 in all, as before). A ray up an armour column, or into a knocked-out spire, is absorbed.
+- **Shields are honeycomb sleeves** that drop over a spire. The shield roll hops them one live spire left or right, skipping knocked-out spires and wrapping at the ends. At least one live spire always stays open: a shield with no spire left to guard powers down.
+- **Crossfire leaves from each open spire's two angled faces** (SW and SE). **Homing rockets rise out of the open spire nearest you** and drop beside it.
+- **Tuned for five spires.** With five targets instead of three hits, the fight got much harder (the greedy test bot's win rate fell from 44% to 8%), so: the Overmind now warns of and fires **1 crossfire line** a turn (was 2), the one passing nearest you; it has **2 shields** (was 3), so any two of its three Pylons strip them and the third is worth its 500 points; and you start every level with **20 fuel** (was 16), a full tank. The bot now wins about 19% of missions.
+- **The DEFEAT banner's Overmind is redrawn** to match: the keep and its red eye over the merged armour, and five crystal spires in front with red light shafts strobing out of their tops. It shows the fight as you left it: spires you knocked out stand dark and the shields sit where they were.
+- **The Tutorial button is hidden** on the title screen while the cadet run gets a major overhaul. Its code stays in place, and the README no longer mentions it.
+- The rules, tips, scan cards, ray notes and ship's log talk about spires instead of sections. The debug view draws the spires on row 34 (SHIELD, OPEN or DOWN) and the armour in grey, and its header counts spires down; old replay files still open.
+- `tools/hex-sim/sim.js` plays the new rules (`node sim.js 2000 p2`; `node sim.js 1000 tune` tries some tuning). `accept.js` checks the spires' lanes, shields skipping knocked-out spires, the last shield powering down and a five-spire win.
+- Every README screenshot, the box cover and the banner re-rendered with the new Overmind and the v0.20.0 top bar; README and docs/ checked against the game.
+
+### Fixed
+- The debrief after a solo mission read "...out of the sky. turn 21."; it now says "Turn 21."
+- The death recap's "How far you got" no longer reads "the approach zone: inside the Overmind's approach zone" when you fall inside it; it counts the rows left to the spires instead.
+
 ## [0.20.0] - 2026-12-10
 
 ### Added

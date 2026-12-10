@@ -1,34 +1,34 @@
 [
  {
-  "name": "Phase 2: shipped v0.17.0 rules",
-  "win": "44.0%",
-  "reachVault": "83.2%",
-  "medianTurnsToWin": 16,
-  "avgHullOnWin": "1.92",
-  "avgFuelOnWin": "4.6",
+  "name": "Today: v0.21.0 rules (five spires)",
+  "win": "18.6%",
+  "reachVault": "86.1%",
+  "medianTurnsToWin": 17,
+  "avgHullOnWin": "1.57",
+  "avgFuelOnWin": "4.1",
   "losses": {
-   "rocket": "21.4%",
-   "fuel": "14.5%",
+   "rocket": "35.3%",
+   "turret": "13.3%",
+   "fuel": "12.2%",
+   "crossfire": "11.5%",
    "ram": "6.7%",
-   "turret": "6.4%",
-   "crossfire": "4.3%",
    "dart": "2.1%",
    "ion tower": "0.3%",
-   "forcefield": "0.3%"
+   "forcefield": "0.1%"
   },
   "dmgPerGame": {
-   "rocket": "0.92",
+   "rocket": "1.29",
+   "turret": "0.91",
    "dart": "0.80",
    "ram": "0.70",
-   "turret": "0.67",
-   "crossfire": "0.20",
-   "forcefield": "0.11",
-   "ion tower": "0.05"
+   "crossfire": "0.27",
+   "ion tower": "0.07",
+   "forcefield": "0.06"
   },
-  "hitRate": "61%",
-  "grimTurnShare": "1.8%",
-  "onesThatHurt": "15% of 4631",
-  "gensPerGame": "0.37",
+  "hitRate": "62%",
+  "grimTurnShare": "1.4%",
+  "onesThatHurt": "17% of 4983",
+  "gensPerGame": "0.38",
   "rerollsPerLayout": "0.03"
  }
 ]

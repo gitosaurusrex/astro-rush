@@ -23,9 +23,9 @@ Press the backquote key `` ` `` or the **Debug view** button in the header. Pres
 - Each piece is a chip with an ID: two letters for the type and its number. `TU28` is ray turret 28. Flying pieces add their altitude: `RK33@0` is a homing rocket at ALT 0, and `SK@1` is your Skiff at ALT 1.
 - `W3` is a wall 3 levels high. `F2–3` is a force field at ALT 2 and 3. A dashed cyan ring marks a force-field gate.
 - A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves, the dashed yellow line is where the ray goes, and red hatching marks the Overmind's crossfire lines (`XF1`, `XF2`).
-- The Overmind fills rows 35–36. Each section reads SHIELD or OPEN.
+- The Overmind's five spires stand on row 34 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 35–36 in grey.
 
-**The header** has the version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim and any perk. Under that are the Skiff's hex, altitude, shields, fuel and score, and OVERMIND's hits and open sections.
+**The header** has the version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim and any perk. Under that are the Skiff's hex, altitude, shields, fuel and score, and the Overmind's spires down and open spires.
 
 **Every piece in play** is listed under the board, nearest the Skiff first, with its hex, altitude (`h1` is the height of a ground piece), hit points, distance and a note such as `HITS SKIFF 5+`, `in ray line 4+` or `+4 fuel`. Destroyed pieces are listed underneath.
 
@@ -71,7 +71,7 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `forceRolls(...values)` | Queues die results for the next rolls, in order: thrust, shots, enemy fire, shields |
 | `clearRolls()` | Empties that queue |
 | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
-| `slideShields(overmind, dir)` | Slides OVERMIND's shields one section (`dir` −1 left, 1 right), as its turn does |
+| `slideShields(overmind, dir)` | Slides the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does |
 | `debugView(on)` | Opens or closes the debug view |
 | `debugDump()` | The Copy state text |
 | `debugReplay()` | The replay file's contents as an object |

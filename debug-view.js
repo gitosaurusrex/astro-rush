@@ -16,8 +16,9 @@
 'use strict';
 const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
-const RULES=GAME?(({SPEC,VERSION,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,MAXROW,W,L,COLS})=>({SPEC,VERSION,SECT_NAME,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,SECTIONS:A.SECTIONS,ghostPenalty:SALVAGE.ghostPenalty}))(A.DBG):FILE.data.rules;
-const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,VERSION=GAME?RULES.VERSION:FILE.data.game;
+const RULES=GAME?(({SPEC,VERSION,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS})=>({SPEC,VERSION,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,SECTIONS:A.SECTIONS,ghostPenalty:SALVAGE.ghostPenalty}))(A.DBG):FILE.data.rules;
+/* replays from before v0.21 carry no spires: they draw with today's layout */
+const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,SPIRE_Y=RULES.SPIRE_Y??WALL_Y-1,SPIRES=RULES.SPIRES||[0,2,4,6,8],VERSION=GAME?RULES.VERSION:FILE.data.game;
 /* hex geometry, the same as the game's (flat-topped hexes in offset columns; tools/tests/debugview.js compares them) */
 const cube=(x,y)=>{const z=y-(x-(x&1))/2;return[x,-x-z,z]};
 const hexDist=(ax,ay,bx,by)=>{const p=cube(ax,ay),q=cube(bx,by);return Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]),Math.abs(p[2]-q[2]))};
@@ -60,8 +61,8 @@ function current(){if(!GAME&&H.view<0)H.view=H.snaps.length-1;if(H.view>=0&&H.sn
 function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.ents.filter(e=>!e.alive);
  const need=e=>V.needs[e.id]||0,threatAt=(x,y)=>({best:V.threat[x+','+y]||0,n:V.threat[x+','+y]?1:0});
  const om=live.find(e=>e.type==='overmind')||S.ents.find(e=>e.type==='overmind');
- const shOpen=om?[0,1,2,3,4].filter(i=>!om.shields.includes(i)).map(i=>SECT_NAME[i]):[];
- const dist=e=>e.type==='overmind'?Math.max(0,WALL_Y-s.y):hexDist(e.x,e.y,s.x,s.y);
+ const down=om&&om.down||[],shOpen=om?[0,1,2,3,4].filter(i=>!om.shields.includes(i)&&!down.includes(i)).map(i=>SECT_NAME[i]):[];
+ const dist=e=>e.type==='overmind'?Math.max(0,SPIRE_Y-s.y):hexDist(e.x,e.y,s.x,s.y);
  const sorted=live.slice().sort((a,b)=>dist(a)-dist(b)||a.id-b.id);
  const moves=new Map();for(const o of V.opts){const k=o.x+','+o.y;if(!moves.has(k))moves.set(k,[]);moves.get(k).push(o.a)}
  const cf=new Map();(S.cf||[]).forEach((l,i)=>l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat(i+1))}));
@@ -73,7 +74,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
  const radar=Object.keys(S.radar||{}).filter(k=>S.radar[k]);
  return[`v${VERSION} · seed ${S.seed} · Level ${S.level} · ${S.mode==='train'?'cadet run':S.pilots>1?`2 pilots (pilot ${S.pilot+1})`:'solo'} · turn ${S.turn} · phase ${S.phase} · thrust die ${S.roll} → ${S.thrust} left · shot ${S.shot?'used':'ready'} · aim ${S.aim}${perk}`,
   `SKIFF ${cn(s.x,s.y)} ALT ${s.alt} · shields ${s.hull}/4 · fuel ${s.fuel} · score ${S.score} · ${zoneOf(s.y)}${S.mode!=='train'&&s.y>=ZONE_Y?' (All Range Mode)':''}`+
-  (om?` · OVERMIND hits ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}`:'')+
+  (om?` · OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}`:'')+
   (radar.length?` · scanner dish down in ${radar.join(', ')}`:'')]}
 function note(e,V,D){const{s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
@@ -87,8 +88,8 @@ function note(e,V,D){const{s}=D;
  if(e.type==='overmind')return{t:`open ${D.shOpen.join(' ')||'none'}`};
  return{t:''}}
 const altOf=e=>SPEC[e.type].air?String(e.alt):'h'+SPEC[e.type].h;
-const hexOf=e=>e.type==='overmind'?`A${WALL_Y+1}–I${WALL_Y+2}`:cn(e.x,e.y);
-function rayText(V,S){const l=V.laser;if(!l)return'none';const t=l.k==='ent'?(()=>{const e=S.ents.find(q=>q.id===l.id);return(e?code(e):'?')+(e&&e.type==='overmind'?' '+SECT_NAME[l.sec]:'')+' needs '+l.need+'+'})():{wall:'wall',fence:'force field',shield:'shield ('+SECT_NAME[l.sec]+')',over:'passes over OVERMIND',none:'nothing'}[l.k]||l.k;return`${l.d} → ${t} at ${cn(l.x,l.y)}`}
+const hexOf=e=>e.type==='overmind'?`A${SPIRE_Y+1}–I${WALL_Y+2}`:cn(e.x,e.y);
+function rayText(V,S){const l=V.laser;if(!l)return'none';const t=l.k==='ent'?(()=>{const e=S.ents.find(q=>q.id===l.id);return(e?code(e):'?')+(e&&e.type==='overmind'?' '+SECT_NAME[l.sec]:'')+' needs '+l.need+'+'})():{wall:'wall',fence:'force field',shield:'shield ('+SECT_NAME[l.sec]+')',dead:'dead spire ('+SECT_NAME[l.sec]+')',armour:'OVERMIND armour',over:'passes over OVERMIND',none:'nothing'}[l.k]||l.k;return`${l.d} → ${t} at ${cn(l.x,l.y)}`}
 function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEnd(n),out=[];
  out.push(`ASTRO RUSH DEBUG ${V.replay?`REPLAY of turn ${V.turn} (${V.final?'end of game':'start of turn'})`:'LIVE'}${FILE?' from file '+FILE.name:''}`);
  for(const l of headLines(V,D))out.push(l);
@@ -115,7 +116,9 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,M=28,BW=(L+.5)*h,BH=7*w;
  let g='',t='';
  const chip=(cx,cy,label,bg,fg='#0f1117',ring)=>{const bw=Math.max(h*.6,label.length*fs*.64+6);return`<rect x="${(cx-bw/2).toFixed(1)}" y="${(cy-fs*.66).toFixed(1)}" width="${bw.toFixed(1)}" height="${(fs*1.3).toFixed(1)}" rx="3" fill="${bg}"${ring?` stroke="${ring}" stroke-width="2"`:''}/><text x="${cx.toFixed(1)}" y="${(cy+fs*.38).toFixed(1)}" font-size="${fs}" font-weight="700" fill="${fg}" text-anchor="middle">${esc(label)}</text>`};
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const[cx,cy]=P(x,y),c=S.cells[y][x],k=x+','+y;
-  if(y>=WALL_Y){const sec=SECTIONS.findIndex(q=>q.includes(x)),sh=D.om&&D.om.shields.includes(sec);g+=`<polygon points="${poly(cx,cy)}" fill="${!D.om||!D.om.alive?'#2a2a33':sh?'#1d3550':'#5a1424'}" stroke="${sh?'#7ad7ff':'#ff3355'}" stroke-width="1"/>`;continue}
+  if(y>=WALL_Y){g+=`<polygon points="${poly(cx,cy)}" fill="#24242e" stroke="#3a3d4c" stroke-width="1"/>`;continue}
+  const spi=y===SPIRE_Y?SPIRES.indexOf(x):-1;
+  if(spi>=0){const sh=D.om&&D.om.shields.includes(spi),dn=!D.om||!D.om.alive||(D.om.down||[]).includes(spi);g+=`<polygon points="${poly(cx,cy)}" fill="${dn?'#2a2a33':sh?'#1d3550':'#5a1424'}" stroke="${dn?'#55576a':sh?'#7ad7ff':'#ff3355'}" stroke-width="1.5"/>`;continue}
   let fill=y>=ZONE_Y?'#1d1934':'#191c28';const th=D.threatAt(x,y);if(th.n)fill=th.best<=4?'#4d1c24':th.best===5?'#3b1b24':'#2e1b24';if(c.w)fill='#4b4f5e';
   g+=`<polygon points="${poly(cx,cy)}" fill="${fill}" stroke="#383d52" stroke-width="1"/>`;
   if(D.cf.has(k))g+=`<polygon points="${poly(cx,cy,.9)}" fill="url(#dvxf)" stroke="#ff3355" stroke-width="1.5"/>`;
@@ -136,9 +139,9 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,M=28,BW=(L+.5)*h,BH=7*w;
  const tags=[];pts.forEach((p,i)=>{const[cx,cy]=P(p.x,p.y),hurt=(H.events.get(p.t)||[]).some(e=>HURT.test(e.m));
   g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${hurt?'#ff3355':'#fff36b'}"/>`;
   if(i<pts.length-1||V.replay)tags.push(`<text x="${(cx-h*.42).toFixed(1)}" y="${(cy+w*.42).toFixed(1)}" font-size="${(fs*.78).toFixed(1)}" font-weight="700" fill="${hurt?'#ff6b80':'#fff36b'}">T${p.t}</text>`)});
- /* OVERMIND section labels */
- if(D.om)SECTIONS.forEach((cols,i)=>{const sh=D.om.shields.includes(i);const ys=cols.map(x=>P(x,WALL_Y)[1]),cy=(Math.min(...ys)+Math.max(...ys))/2,cx=M+(WALL_Y+1)*h+h*.25;
-  t+=`<text x="${cx.toFixed(1)}" y="${(cy-fs*.15).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">OM ${SECT_NAME[i]}</text><text x="${cx.toFixed(1)}" y="${(cy+fs*.95).toFixed(1)}" font-size="${(fs*.85).toFixed(1)}" fill="${sh?'#7ad7ff':'#ff8a9c'}" text-anchor="middle">${!D.om.alive?'DOWN':sh?'SHIELD':'OPEN'}</text>`});
+ /* OVERMIND spire labels, on the spires */
+ if(D.om)SPIRES.forEach((x,i)=>{const sh=D.om.shields.includes(i),dn=!D.om.alive||(D.om.down||[]).includes(i);const[cx,cy]=P(x,SPIRE_Y);
+  t+=`<text x="${cx.toFixed(1)}" y="${(cy-fs*.15).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">OM ${SECT_NAME[i]}</text><text x="${cx.toFixed(1)}" y="${(cy+fs*.95).toFixed(1)}" font-size="${(fs*.85).toFixed(1)}" fill="${dn?'#9aa3b5':sh?'#7ad7ff':'#ff8a9c'}" text-anchor="middle">${dn?'DOWN':sh?'SHIELD':'OPEN'}</text>`});
  /* crossfire line names, at the far end of each line */
  (S.cf||[]).forEach((l,i)=>{const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="#ff3355" text-anchor="middle">XF${i+1}</text>`});
  /* the ray: from the Skiff to where it stops */
@@ -146,7 +149,7 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,M=28,BW=(L+.5)*h,BH=7*w;
  /* axes: row numbers along the top and bottom, column letters down both sides */
  let ax='';for(let y=0;y<L;y++){ax+=`<text x="${(M+(y+.5)*h).toFixed(1)}" y="${M-9}" font-size="${Math.min(13,fs+1)}" fill="#f5c542" text-anchor="middle">${y+1}</text><text x="${(M+(y+1)*h).toFixed(1)}" y="${M+BH+16}" font-size="${Math.min(13,fs+1)}" fill="#f5c542" text-anchor="middle">${y+1}</text>`}
  for(let x=0;x<W;x++){const cy=P(x,0)[1];ax+=`<text x="${M-9}" y="${(cy+5).toFixed(1)}" font-size="14" font-weight="700" fill="#f5c542" text-anchor="end">${COLS[x]}</text><text x="${(M+BW+8).toFixed(1)}" y="${(P(x,L-1)[1]+5).toFixed(1)}" font-size="14" font-weight="700" fill="#f5c542">${COLS[x]}</text>`}
- ax+=`<text x="${(M+BW).toFixed(1)}" y="${M+BH+32}" font-size="12" fill="#9aa3b5" text-anchor="end">forward ▶ · zones: Space 1–9 · Sector A 10–19 · Sector B 20–29 · Approach zone 30–34 · OVERMIND ${WALL_Y+1}–${WALL_Y+2}</text>`;
+ ax+=`<text x="${(M+BW).toFixed(1)}" y="${M+BH+32}" font-size="12" fill="#9aa3b5" text-anchor="end">forward ▶ · zones: Space 1–9 · Sector A 10–19 · Sector B 20–29 · Approach zone 30–33 · OVERMIND spires ${SPIRE_Y+1}, armour ${WALL_Y+1}–${WALL_Y+2}</text>`;
  return`<svg class="dv-board" width="${(M*2+BW+14).toFixed(0)}" height="${(M*2+BH+16).toFixed(0)}" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dvxf" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#ff335566"/></pattern></defs>${g}${t}${tags.join('')}${ax}</svg>`}
 
 /* ---------------- the entity table ---------------- */
@@ -223,7 +226,7 @@ function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(o
 function replayData(){record();const S=A.S,snaps=H.snaps.slice(),last=snaps[snaps.length-1];
  if(S&&(!last||JSON.stringify(Object.assign({},S,{log:0}))!==JSON.stringify(Object.assign({},last.S,{log:0}))))snaps.push(capture(S,true));
  return{format:'astro-rush-replay',formatVersion:1,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
-  rules:(({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty})=>({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty}))(RULES),
+  rules:(({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty})=>({SPEC,SECT_NAME,SECTIONS,SPIRE_Y,SPIRES,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty}))(RULES),
   snaps,events:[...H.events].sort((a,b)=>a[0]-b[0])}}
 function exportReplay(){const d=replayData(),name=`astro-rush-replay-seed${d.seed}-L${d.level}-T${A.S.turn}.json`;
  const url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Saved '+name)}
