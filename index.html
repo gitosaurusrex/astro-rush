@@ -892,7 +892,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.32.0',RELEASED='2026-12-11';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.32.1',RELEASED='2026-12-11';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -3199,7 +3199,7 @@ const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
  <h3 class="seth">Display</h3>
  <div class="setrow"><div><b>Graphics</b><small>${LITE_URL?'Lite is on because the address ends in ?lite':'Lite drops shadows and shine, for phones and older computers'}</small></div>${segHtml('gfx','Graphics',[['full','Full'],['lite','Lite']],LITE_URL)}
   <div class="setnote" id="gfxNote" hidden><span></span><button data-reload>Reload now</button></div></div>
- <div class="setrow"><div><b>Reduce motion</b><small>No screen shake, sweeping wall scans, moving chevrons or sliding panels. Follows your device until you change it.</small></div><button class="tgl" role="switch" data-sw="motion" aria-checked="false" aria-label="Reduce motion"><span>Off</span></button></div>
+ <div class="setrow"><div><b>Reduce motion</b><small>No screen shake, sweeping wall scans, moving chevrons or sliding panels, and the Skiff flies level. Follows your device until you change it.</small></div><button class="tgl" role="switch" data-sw="motion" aria-checked="false" aria-label="Reduce motion"><span>Off</span></button></div>
  <div class="setrow"><div><b>Colour-blind board</b><small>Blue and amber hexes, with stripes and cross-hatching, in place of green, yellow and red</small></div><button class="tgl" role="switch" data-sw="cb" aria-checked="false" aria-label="Colour-blind board"><span>Off</span></button></div></div>
  <div class="stab" id="stSnd" role="tabpanel" aria-labelledby="stSndT" hidden>
  <h3 class="seth">Volume</h3>
@@ -3245,7 +3245,7 @@ const creditsHtml=()=>`<h2 id="pTitle">Credits</h2>
   <p><q>${esc2(c.title)}</q>. Music by ${esc2(c.by)} (${credLink(c.url)}). ${c.lic==='CC0'?'Dedicated to the public domain under':'Licensed under'} ${esc2(ln)} (${credLink(lu)}).</p>
   <p>Found on ${credLink(c.oga,'OpenGameArt.org')}.</p></li>`}).join('')}</ul>
  <h3>Sound effects</h3><p>Synthesized live in your browser with ${credLink('https://github.com/chr15m/jsfxr','jsfxr')} 1.4.1 (public domain, Unlicense).</p>
- <h3>Nods</h3><p>The Overmind is named in tribute to the Overmind of Blizzard's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is named for the free-flight mode of Nintendo's Star Fox 64. The environment and unit designs mix the classic Tron film aesthetic with the design of the Vex Network from Bungie's Destiny. The music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid. None of these companies is affiliated with or endorses Astro Rush.</p>
+ <h3>Nods</h3><p>The Overmind is named in tribute to the Overmind of Blizzard's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode and the Somersault are nods to Nintendo's Star Fox 64. The environment and unit designs mix the classic Tron film aesthetic with the design of the Vex Network from Bungie's Destiny. The music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid. None of these companies is affiliated with or endorses Astro Rush.</p>
  <h3>Code and type</h3><p>Rendered with ${credLink('https://threejs.org','three.js')} (MIT License). Fonts: Zen Dots, Chakra Petch and Barlow from ${credLink('https://fonts.google.com','Google Fonts')} (SIL Open Font License).</p>
  <div class="btns"><button class="primary" data-pclose>Close</button><button data-settings>Settings</button></div>`;
 function openCredits(from){if(SCK.el)scStop();openPanel(creditsHtml(),from)}
