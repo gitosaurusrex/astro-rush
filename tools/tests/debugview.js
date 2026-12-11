@@ -51,7 +51,7 @@ const turns=+(process.argv[2]||6);
  ok(/\nT1 [A-I]\d+@\d/.test(live.text),'dump history starts at turn 1');
  if(SHOT)await page.screenshot({path:SHOT+'-live.png'});
  // the strip scrolls on its own; the window and the panels stay where they are
- const R=await page.evaluate(()=>{const D=__astroRush.DBG;return{L:D.L,W:D.W,WALL_Y:D.WALL_Y,ZONE_Y:D.ZONE_Y,OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y}});
+ const R=await page.evaluate(()=>{const D=__astroRush.DBG;return{L:D.L,W:D.W,WALL_Y:D.WALL_Y,ZONE_Y:D.ZONE_Y,OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y,ARENA_Y0:D.ARENA_Y0}});
  const l0=await lay(page);
  ok(l0.sw>l0.cw*1.3,`board is wider than the window and scrolls (${l0.sw} vs ${l0.cw})`);
  ok(l0.still,'the view itself does not scroll');
@@ -59,7 +59,7 @@ const turns=+(process.argv[2]||6);
  ok(l0.letters==='ABCDEFGHI','column letters pinned to the edge');
  ok(l0.names===R.W*R.WALL_Y-5,`every hex named (${l0.names}), the 5 spires and the armour aside`);
  ok(l0.minName>=9,`hex names at least 9 px (${l0.minName})`);
- ok(l0.bands.length===5&&l0.bands[1].includes(`${R.OUTER_Y+2}–${R.INNER_Y+1}`)&&l0.bands[3].includes(`${R.ZONE_Y+1}`),'zone band reads its rows from the game: '+l0.bands.join(' | '));
+ ok(l0.bands.length===6&&l0.bands[1].includes(`${R.OUTER_Y+2}–${R.ARENA_Y0}`)&&l0.bands[2].includes(`ARENA · rows ${R.ARENA_Y0+1}–${R.INNER_Y+1}`)&&l0.bands[4].includes(`${R.ZONE_Y+1}`),'zone band reads its rows from the game: '+l0.bands.join(' | '));
  await page.evaluate(()=>{document.querySelector('#dv .dv-scroll').scrollLeft=0});await page.waitForTimeout(150);
  const w0=(await lay(page)).win;
  await page.evaluate(()=>{document.querySelector('#dv .dv-scroll').scrollLeft=1e6});await page.waitForTimeout(150);

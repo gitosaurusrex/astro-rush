@@ -4,10 +4,34 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.27.1] - 2026-12-11
+## [0.28.1] - 2026-12-11
 
 ### Changed
 - **No tagline on the art.** The box cover, the README banner (and the link preview image), the splash screen's box and the title screen no longer carry the "BREACH THE BASTION · SHUT DOWN THE OVERMIND" line or the dark pill behind it, so the chrome logo stands on its own over the scene. `assets/cover.png`, `assets/banner.png` and the title screenshot are re-rendered from the game. The same line is also gone as text: from under the README banner, from the link preview's description (now "An outrun space game in neon 3D that plays in your browser.") and from the title screen's screen-reader heading (now just "Astro Rush").
+
+## [0.28.0] - 2026-12-11
+
+### Added
+- **The Gatekeeper, a miniboss halfway in.** The last five rows of Sector A (rows 31–35) are now the Gatekeeper's arena, an All Range Mode area in front of the inner wall, which is sealed from edge to edge. It's a lower-stakes place to learn All Range Mode before the Overmind: no guns reach the arena, and there are no rockets or crossfire.
+  - Inside the arena you fly and fire along all six hex lines and can hold your hex, but you can't fly back below its first row. A cyan seam, an ARENA label and a gold rail along the wall's foot mark it on the board.
+  - The Gatekeeper is a void-black spire with red gems, 3 HP, hit from ALT 0–2. Each of its turns it fires the lance it warned of, rolls a die to slide along its rail (1–2 left, 3–4 hold, 5–6 right; it never slides onto your hex), then aims the next lance down the diagonal (SW or SE) nearest you. A lance hits on 4+ (5+ at ALT 3), like crossfire. The red hexes of a spent lance fade out instead of vanishing.
+  - **Its fall is a short cinematic.** On the final hit its gold rail and any warned lance fade off the deck. Then the music cuts, the camera swings down to the deck facing the Gatekeeper, it bursts apart in a fireball and debris, and the sealed wall sinks into the deck under a low rumble until it's gone, then the camera swings back and you have control again. Click or press Space, Enter or Esc to skip it. Fast game speed shortens it, and Reduce motion replaces the camera swings with cuts and the shake with stillness.
+  - **Its wreck pays out:** +3 fuel, 800 points and a perk canister that always drops. Collect it and the perk is **banked**: the Perk row in the sidebar shows it with a dashed border and a Use tag. Tap it, or press **P**, on any of your turns to start its 3 turns. It replaces a perk that's running at the time. A banked perk you never use is lost when the mission ends.
+- A music slot for the Gatekeeper's own theme. Once a track is added it plays from the moment the Gatekeeper wakes, and the Sound check lists it as **The Gatekeeper**. Until then the level music carries on.
+- Two sounds in the Sound check: **Wall sinks** (the rumble) and **Boss destroyed** (the Overmind's explosion, now also the Gatekeeper's).
+- Debug view: the arena gets its own band, the Gatekeeper is listed as GK with its HP and lance, and its lance shows on the board as GL.
+
+### Changed
+- The inner wall no longer has gaps: it opens only when the Gatekeeper falls, so the fight can't be skipped. Pilots no longer spend fuel crossing the arena to reach a gap.
+- Sector A's own pieces now end three rows before the arena.
+- The rules and the unit card cover the arena and the Gatekeeper. ALT 2 no longer lists "the inner wall" as something it clears.
+- Saves from before v0.28.0 start a new mission, because their fortress has no arena.
+
+### Balance
+- Simulated over 2,000 missions (`node tools/hex-sim/sim.js 2000 p2`, which now plays the arena and uses its banked perk in the approach zone, or a Deflector when down to one shield): wins 27.9% → 35.3%. The bot brings the Gatekeeper down in 94% of missions, and its lance costs 0.08 shields a mission. Fuel losses are 3.6%, and no simulated mission ran dry inside the arena.
+
+### Tests
+- New `tools/tests/gatekeeper.js` covers the sealed wall, the arena floor, the lance, the slide, the cinematic and its skip, the wall clearing, the fuel, the banked perk (Perk row and P) and Reduce motion. `stuck.js` now pins the Skiff against the outer wall, and `debugview.js` expects the arena band. `validate.js` treats the sealed wall as open, since the Gatekeeper can always be shot down from the arena.
 
 ## [0.27.0] - 2026-12-11
 

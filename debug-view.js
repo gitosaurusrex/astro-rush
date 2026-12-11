@@ -18,7 +18,7 @@
 'use strict';
 const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
-const RULES=GAME?(({SPEC,VERSION,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y})=>({SPEC,VERSION,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,SECTIONS:A.SECTIONS,ghostPenalty:SALVAGE.ghostPenalty}))(A.DBG):FILE.data.rules;
+const RULES=GAME?(({SPEC,VERSION,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,ARENA_Y0,KEEP_Y})=>({SPEC,VERSION,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,ARENA_Y0,KEEP_Y,SECTIONS:A.SECTIONS,ghostPenalty:SALVAGE.ghostPenalty}))(A.DBG):FILE.data.rules;
 /* replays from before v0.21 carry no spires: they draw with today's layout */
 const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,SPIRE_Y=RULES.SPIRE_Y??WALL_Y-1,SPIRES=RULES.SPIRES||[0,2,4,6,8],VERSION=GAME?RULES.VERSION:FILE.data.game;
 /* hex geometry, the same as the game's (flat-topped hexes in offset columns; tools/tests/debugview.js compares them) */
@@ -26,17 +26,19 @@ const cube=(x,y)=>{const z=y-(x-(x&1))/2;return[x,-x-z,z]};
 const hexDist=(ax,ay,bx,by)=>{const p=cube(ax,ay),q=cube(bx,by);return Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]),Math.abs(p[2]-q[2]))};
 const hy=(x,y)=>y+.5+(x&1)*.5;
 const cn=(x,y)=>COLS[x]+(y+1);
-const CODE={fighter:'DA',missile:'RK',turret:'TU',flak:'IO',radar:'SC',fuel:'FU',repair:'RE',gen:'PY',overmind:'OM'};
-const COL={fighter:'#ff6bd6',missile:'#ff4d6d',turret:'#ff5a5a',flak:'#ff9a3c',radar:'#b48cff',fuel:'#4fd18b',repair:'#47c8ff',gen:'#f5e04a',overmind:'#ff3355',salv:'#d9f7ff'};
+const CODE={fighter:'DA',missile:'RK',turret:'TU',flak:'IO',radar:'SC',fuel:'FU',repair:'RE',gen:'PY',keeper:'GK',overmind:'OM'};
+const COL={fighter:'#ff6bd6',missile:'#ff4d6d',turret:'#ff5a5a',flak:'#ff9a3c',radar:'#b48cff',fuel:'#4fd18b',repair:'#47c8ff',gen:'#f5e04a',keeper:'#ffc94a',overmind:'#ff3355',salv:'#d9f7ff'};
 const code=e=>CODE[e.type]+e.id;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ffList=f=>[0,1,2,3].filter(a=>f>>a&1);
 const span=l=>l.length>1&&l[l.length-1]-l[0]===l.length-1?l[0]+'–'+l[l.length-1]:l.join(',');
 /* the outer and inner wall rows (replay files from before v0.24.0 carry neither: their board had them on rows 8 and 18) */
-const OUTER_Y=RULES.OUTER_Y??8,INNER_Y=RULES.INNER_Y??18;
-const zoneOf=y=>y<=OUTER_Y?'Space':y<=INNER_Y?'Sector A':y<ZONE_Y?'Sector B':'Approach zone';
+const OUTER_Y=RULES.OUTER_Y??8,INNER_Y=RULES.INNER_Y??18,ARENA_Y0=RULES.ARENA_Y0??null,KEEP_Y=RULES.KEEP_Y??null;
+/* v0.28.0: the Gatekeeper's arena, the last rows of Sector A in front of the sealed inner wall (older replay files have none) */
+const inArena=y=>ARENA_Y0!=null&&y>=ARENA_Y0&&y<=KEEP_Y;
+const zoneOf=y=>y<=OUTER_Y?'Space':inArena(y)?'Arena':y<=INNER_Y?'Sector A':y<ZONE_Y?'Sector B':'Approach zone';
 /* the board's stretches, first and last row of each (0-based), for the zone band and the overview strip */
-const ZONES=[['SPACE',0,OUTER_Y],['SECTOR A',OUTER_Y+1,INNER_Y],['SECTOR B',INNER_Y+1,ZONE_Y-1],['APPROACH ZONE',ZONE_Y,SPIRE_Y-1],['OVERMIND',SPIRE_Y,L-1]];
+const ZONES=[['SPACE',0,OUTER_Y],...(ARENA_Y0!=null?[['SECTOR A',OUTER_Y+1,ARENA_Y0-1],['ARENA',ARENA_Y0,INNER_Y]]:[['SECTOR A',OUTER_Y+1,INNER_Y]]),['SECTOR B',INNER_Y+1,ZONE_Y-1],['APPROACH ZONE',ZONE_Y,SPIRE_Y-1],['OVERMIND',SPIRE_Y,L-1]];
 const HURT=/−\d+ shield|hits you|rams you|you lose|crash/i;
 
 /* ---------------- history: one snapshot at the start of every turn of the current level ---------------- */
@@ -72,6 +74,7 @@ function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.en
  const sorted=live.slice().sort((a,b)=>dist(a)-dist(b)||a.id-b.id);
  const moves=new Map();for(const o of V.opts){const k=o.x+','+o.y;if(!moves.has(k))moves.set(k,[]);moves.get(k).push(o.a)}
  const cf=new Map();(S.cf||[]).forEach((l,i)=>l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat(i+1))}));
+ (S.lance||[]).forEach(l=>l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat('GL'))}));
  return{S,s,live,dead,need,threatAt,om,shOpen,dist,sorted,moves,cf}}
 
 /* ---------------- text: the header lines, the entity notes and the Copy state dump ---------------- */
@@ -79,7 +82,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
  const perk=S.perk?` · perk ${S.perk.k} (${S.perk.left} left)`:'';
  const radar=Object.keys(S.radar||{}).filter(k=>S.radar[k]);
  return[`v${VERSION} · seed ${S.seed} · Level ${S.level} · ${S.mode==='train'?'cadet run':S.pilots>1?`2 pilots (pilot ${S.pilot+1})`:'solo'} · turn ${S.turn} · phase ${S.phase} · thrust die ${S.roll} → ${S.thrust} left · shot ${S.shot?'used':'ready'} · aim ${S.aim}${perk}`,
-  `SKIFF ${cn(s.x,s.y)} ALT ${s.alt} · shields ${s.hull}/4 · fuel ${s.fuel} · score ${S.score} · ${zoneOf(s.y)}${S.mode!=='train'&&s.y>=ZONE_Y?' (All Range Mode)':''}`+
+  `SKIFF ${cn(s.x,s.y)} ALT ${s.alt} · shields ${s.hull}/4 · fuel ${s.fuel} · score ${S.score} · ${zoneOf(s.y)}${S.mode!=='train'&&(s.y>=ZONE_Y||inArena(s.y))?' (All Range Mode)':''}`+
   (om?` · OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}`:'')+
   (radar.length?` · scanner dish down in ${radar.join(', ')}`:'')]}
 function note(e,V,D){const{s}=D;
@@ -92,6 +95,7 @@ function note(e,V,D){const{s}=D;
  if(e.type==='repair')return{t:'+1 shield'};
  if(e.type==='radar')return{t:`kill: ${e.zone} guns −1`};
  if(e.type==='overmind')return{t:`open ${D.shOpen.join(' ')||'none'}`};
+ if(e.type==='keeper')return{t:`${e.hp}/${SPEC.keeper.hp} HP · ${(D.S.lance||[]).length?'lance '+D.S.lance.map(l=>l.d).join(' '):'no lance'}`,hot:(D.S.lance||[]).some(l=>l.hexes.some(([x,y])=>x===s.x&&y===s.y))};
  return{t:''}}
 const altOf=e=>SPEC[e.type].air?String(e.alt):'h'+SPEC[e.type].h;
 const hexOf=e=>e.type==='overmind'?`A${SPIRE_Y+1}–I${WALL_Y+2}`:cn(e.x,e.y);
@@ -102,6 +106,7 @@ function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEn
  out.push(`MOVES ${V.opts.length}: `+[...D.moves].map(([k,a])=>{const[x,y]=k.split(',').map(Number);return cn(x,y)+'@'+a.sort().join('/')}).join(' '));
  out.push(`RAY ${rayText(V,S)}`);
  (S.cf||[]).forEach((l,i)=>out.push(`CROSSFIRE XF${i+1} from ${SECT_NAME[l.sec]} going ${l.d}: ${l.hexes.map(([x,y])=>cn(x,y)).join(' ')}`));
+ (S.lance||[]).forEach(l=>out.push(`LANCE GL from the Gatekeeper at ${cn(l.x,KEEP_Y)} going ${l.d}: ${l.hexes.map(([x,y])=>cn(x,y)).join(' ')}`));
  const walls=[];for(let y=0;y<L;y++){const r=[];for(let x=0;x<W;x++){const c=S.cells[y][x];if(c.w||c.f)r.push(cn(x,y)+':'+(c.w?'W'+c.w:'')+(c.f?'F'+span(ffList(c.f)):''))}if(r.length)walls.push(`row ${y+1}: ${r.join(' ')}`)}
  out.push('WALLS (W = wall height, F = force field at those ALTs)');walls.forEach(w=>out.push('  '+w));
  out.push('');out.push('ID     TYPE           HEX       ALT HP   DIST NOTE');
@@ -153,7 +158,7 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
  if(D.om)SPIRES.forEach((x,i)=>{const sh=D.om.shields.includes(i),dn=!D.om.alive||(D.om.down||[]).includes(i);const[cx,cy]=P(x,SPIRE_Y);
   t+=`<text x="${cx.toFixed(1)}" y="${(cy-fs*.15).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">OM ${SECT_NAME[i]}</text><text x="${cx.toFixed(1)}" y="${(cy+fs*.95).toFixed(1)}" font-size="${(fs*.85).toFixed(1)}" fill="${dn?'#9aa3b5':sh?'#7ad7ff':'#ff8a9c'}" text-anchor="middle">${dn?'DOWN':sh?'SHIELD':'OPEN'}</text>`});
  /* crossfire line names, at the far end of each line */
- (S.cf||[]).forEach((l,i)=>{const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="#ff3355" text-anchor="middle">XF${i+1}</text>`});
+ [...(S.cf||[]).map((l,i)=>[l,'XF'+(i+1)]),...(S.lance||[]).map(l=>[l,'GL'])].forEach(([l,nm])=>{const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="#ff3355" text-anchor="middle">${nm}</text>`});
  /* the ray: from the Skiff to where it stops */
  if(V.laser&&(V.laser.x!==s.x||V.laser.y!==s.y)){const[a,b]=P(s.x,s.y),[c,d]=P(V.laser.x,V.laser.y);g+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#fff36b" stroke-width="2" stroke-dasharray="5 3"/>`}
  /* row numbers along the top and bottom (the column letters are in the pinned gutters), and the zone band above them */
@@ -191,7 +196,7 @@ function events(V){const upto=V.turn,ts=[...H.events.keys()].filter(t=>t<=upto).
  return ts.map(t=>{const h=H.snaps.find(q=>q.turn===t),ev=H.events.get(t)||[];
   return`<div class="dv-ev${t===upto?' dv-now':''}"><b>T${t}</b> ${h?`<i>${cn(h.S.ship.x,h.S.ship.y)}@${h.S.ship.alt}</i> `:''}${ev.map(e=>`<span class="${e.c==='bad'?'dv-bad':e.c==='sys'?'dv-sys':''}">${esc(e.m)}</span>`).join(' · ')}</div>`}).join('')||'<div class="dv-ev">No events yet.</div>'}
 const KEY=`<div class="dv-key"><span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px #3d7bff"></i>SK Skiff @ALT</span>${['turret','flak','radar','fuel','repair','gen','fighter','missile'].map(k=>`<span><i class="sw" style="background:${COL[k]}"></i>${CODE[k]} ${k==='flak'?'ion tower':k==='gen'?'Pylon':k==='fighter'?'Dart':k==='missile'?'rocket':k==='turret'?'turret':k==='radar'?'scanner':k==='fuel'?'fuel pod':'repair'}</span>`).join('')}<span><i class="sw" style="background:${COL.salv}"></i>SV salvage</span>
-<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>XF crossfire</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height</span></div>`;
+<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>XF crossfire, GL the Gatekeeper's lance</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height</span></div>`;
 
 /* ---------------- the overlay ---------------- */
 /* The view fills the window and never scrolls as a whole: the header, the bar, the overview and the board strip keep
@@ -280,7 +285,7 @@ function render(force){if(!open||(GAME&&!A.S)||!(GAME||H.snaps.length))return;co
  const s2=[H.view,H.snaps.length,innerWidth,innerHeight,V.replay?'':JSON.stringify(V.S),V.opts.length,V.laser&&V.laser.k].join('|');if(!force&&s2===sig)return;sig=s2;
  const dim=dims(),split=innerWidth>=1150,hl=headLines(V,D),n=H.snaps.length,pos=V.replay?H.view:n,when=V.final?'end of game':'start of turn';
  root.className=V.replay?'dv-replay':'';
- el.top.innerHTML=`<b class="dv-mode">DEBUG VIEW · ${FILE?`REPLAY FILE ${esc(FILE.name)}: ${when} ${V.turn}`:V.replay?`REPLAY: ${when} ${V.turn} (live is turn ${A.S.turn})`:'LIVE'}</b>  ${esc(hl[0])}\n<b>SKIFF</b>${esc(hl[1].slice(5))}\nMOVES ${V.opts.length} · RAY ${esc(rayText(V,D.S))}${(D.S.cf||[]).length?' · CROSSFIRE '+D.S.cf.map((l,i)=>`XF${i+1} ${SECT_NAME[l.sec]} ${l.d}`).join(', '):''}`;
+ el.top.innerHTML=`<b class="dv-mode">DEBUG VIEW · ${FILE?`REPLAY FILE ${esc(FILE.name)}: ${when} ${V.turn}`:V.replay?`REPLAY: ${when} ${V.turn} (live is turn ${A.S.turn})`:'LIVE'}</b>  ${esc(hl[0])}\n<b>SKIFF</b>${esc(hl[1].slice(5))}\nMOVES ${V.opts.length} · RAY ${esc(rayText(V,D.S))}${(D.S.cf||[]).length?' · CROSSFIRE '+D.S.cf.map((l,i)=>`XF${i+1} ${SECT_NAME[l.sec]} ${l.d}`).join(', '):''}${(D.S.lance||[]).length?' · LANCE GL '+D.S.lance.map(l=>l.d).join(', '):''}`;
  el.range.max=GAME?n:n-1;el.range.value=pos;
  el.st.textContent=`${V.replay?`turn ${V.turn} · ${H.view+1} of ${n} recorded`:`${n} turn${n===1?'':'s'} recorded this level`}${GAME?' · ` closes':''} · ←/→ step · scroll or drag the board`;
  el.map.innerHTML=overview(V,D);
@@ -298,7 +303,7 @@ function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(o
 function replayData(){record();const S=A.S,snaps=H.snaps.slice(),last=snaps[snaps.length-1];
  if(S&&(!last||JSON.stringify(Object.assign({},S,{log:0}))!==JSON.stringify(Object.assign({},last.S,{log:0}))))snaps.push(capture(S,true));
  return{format:'astro-rush-replay',formatVersion:1,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
-  rules:(({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty})=>({SPEC,SECT_NAME,SECTIONS,SPIRE_Y,SPIRES,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,ghostPenalty}))(RULES),
+  rules:(({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty})=>({SPEC,SECT_NAME,SECTIONS,SPIRE_Y,SPIRES,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,ARENA_Y0,KEEP_Y,ghostPenalty}))(RULES),
   snaps,events:[...H.events].sort((a,b)=>a[0]-b[0])}}
 function exportReplay(){const d=replayData(),name=`astro-rush-replay-seed${d.seed}-L${d.level}-T${A.S.turn}.json`;
  const url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Saved '+name)}

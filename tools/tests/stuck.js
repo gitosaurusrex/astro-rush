@@ -1,13 +1,13 @@
-// Regression check for "my Skiff got stuck" (v0.19.1): pinned at ALT 0 against the inner wall with a low roll, the
+// Regression check for "my Skiff got stuck" (v0.19.1): pinned at ALT 0 against a wall (the outer wall since v0.28.0: the inner wall now stands behind the Gatekeeper's arena) with a low roll, the
 // only way on is to climb in place, and that move's lit hex sits under the Skiff. Clicking the Skiff, the Climb button
 // and Space must all make the climb (clicking the Skiff asks first: Climb to ALT 2 or Scan), and the move card must say how to clear the wall. node stuck.js
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open();
  await page.evaluate(()=>{window.__fast=true});
  await start(page,'solo');
- // put the Skiff at E17 (x4,y16) ALT 0, two hexes short of the inner wall, with nothing else near it, and give it a roll of 2
+ // put the Skiff at ALT 0 in column E, two hexes short of the outer wall, with nothing else near it, and give it a roll of 2
  const setup=async()=>{await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;
-   const IW=A.DBG.INNER_Y;for(let x=0;x<9;x++){const c=S.cells[IW][x];c.w=2;c.f=1<<3}S.cells[IW][0]={w:0,f:1|1<<3};S.cells[IW][1]={w:0,f:1|1<<3};
+   const IW=A.DBG.OUTER_Y;for(let x=0;x<9;x++){const c=S.cells[IW][x];c.w=2;c.f=1<<3}S.cells[IW][0]={w:0,f:1|1<<3};S.cells[IW][1]={w:0,f:1|1<<3};
    for(const e of S.ents)if(e.type!=='overmind'&&Math.abs(e.y-(IW-2))<=4)e.alive=false;
    s.x=4;s.y=IW-3;s.alt=0;s.fuel=16;s.hull=4;S.phase='move';S.thrust=1;S.plan=0;S.shot=false;
    await A.doMove(A.options().find(o=>o.x===4&&o.y===IW-2&&o.a===0));
@@ -20,7 +20,7 @@ const {open,start}=require('./lib');
  await setup();
  const s0=await state();
  out.wallNote=/blocks ALT 0\. Climb to ALT 2/.test(s0.guide);
- out.pastWallAtAlt0=await page.evaluate(()=>__astroRush.options().filter(o=>o.a===0).some(o=>o.y>=__astroRush.DBG.INNER_Y));
+ out.pastWallAtAlt0=await page.evaluate(()=>__astroRush.options().filter(o=>o.a===0).some(o=>o.y>=__astroRush.DBG.OUTER_Y));
  // 1. plan ALT 2 on the altimeter, then click the Skiff
  await page.click('#altim [data-l="2"]');await page.mouse.move(5,5);await page.evaluate(()=>document.activeElement.blur());await page.waitForTimeout(300);
  const s1=await state();out.button=s1.hold;out.buttonOn=s1.holdOn;out.inPlaceHint=/click your Skiff/.test(s1.guide);
