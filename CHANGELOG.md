@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-11
+
+### Added
+- **Sound check.** Settings (☰ menu, or the Settings link on the title screen) now has two tabs. **General** holds the sound and music switches and volumes, as before. **Sound check** lets you hear everything the game plays: a **Music** picker with each track named for where it plays (Title screen, Level, The Overmind, Victory, Defeat), with Play / Stop and a running time, and a **Sound effects** picker with all 22 sounds named for what they mean in play (Skiff ray, Hull hit, Threat warning, Low fuel and so on) in six groups, with the moment each one plays shown under it. Picking a sound plays it; picking another track while one plays switches to it.
+- Previews play at the volumes on the General tab even when a switch is off, so you can check the mix before turning sound on. The game's own music fades out while a track previews and comes back when you stop it or close Settings. Arrow keys move between the tabs.
+
 ## [0.26.1] - 2026-12-11
 
 ### Fixed
