@@ -10,6 +10,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **The Gatekeeper's arena powers down when it falls.** At the end of the kill scene, once the camera has swung back but before you get control, the arena's All Range Mode marks flicker out row by row, from the Gatekeeper's rail back toward you, to a short buzzing sound, and **ALL RANGE MODE OFF** flashes if you're inside. From then on the arena is plain hexes like the rest of Sector A: you fly forward and fire straight up your column, with no Hold position. Until now you could stay inside the arena and hover there, picking off the guns beyond the sunken wall. Skipping the scene ends it at once, Fast game speed halves it, and with Reduce motion on the marks simply switch off. The new sound is listed in the Sound check as **Arena powers down**.
 - **No camera jump at the end of the Gatekeeper's kill scene.** The scene's camera used to cut from its perspective view to the flatter game view, so the picture visibly jumped. Now, once it has swung back, its lens narrows as it backs off until the view matches the game camera exactly, the letterbox bars slide away, and the arena powers down in the normal game view.
 
+## [0.30.0] - 2026-12-11
+
+### Added
+- **About, in the ☰ menu.** Three parts: **THE STORY SO FAR**, a short and not very serious account of why you are flying into the Bastion alone; **INSPO AND VIBES**, the games and films Astro Rush draws on (moved here from the bottom of the Rules); and the version with its release date in the bottom-right corner, in the same small italic type the Rules footer used.
+- **A new nod:** the music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid. It is in About, the Credits panel and CREDITS.md.
+
+### Changed
+- **The top bar's level readout just says LEVEL.** The game type beside it (SOLO MISSION, PILOT 1 OF 2, CADET RUN) is gone; in a 2-pilot game the Score label still names the pilot at the controls.
+- **No cyan seam across the deck** where the Gatekeeper's arena and the approach zone start. Their six-way hex marks set All Range Mode apart on their own.
+- **The Rules sheet ends with Full codex ↗.** The inspiration line and version under it moved to About.
+
 ## [0.29.1] - 2026-12-11
 
 ### Added

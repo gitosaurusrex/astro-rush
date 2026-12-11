@@ -282,6 +282,7 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
 .modal p.codex span{font-size:14px;color:var(--dim)}
 .modal p a{color:var(--cyan)}
 .modal p.credit{margin:16px 0 0;padding-top:10px;border-top:1px solid #2d3742;font-size:13.5px;font-style:italic;color:var(--dim)}
+.modal p.credit.about{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}.modal p.credit.about>span:last-child{margin-left:auto;white-space:nowrap}
 .modal table{border-collapse:collapse;width:100%;font-size:14.5px}
 .modal td{text-align:left;padding:5px 6px;border-bottom:1px solid #2d3742}
 .modal td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -308,7 +309,6 @@ button.primary,button.primary:hover:not(:disabled){background-origin:border-box}
 .tstat{display:flex;align-items:stretch;padding:6px 0;background:rgba(9,3,24,.6);border:1px solid #3d2670;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 18px rgba(58,216,255,.06)}
 .tcell{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 16px;border-left:1px solid #3d2670}.tcell:first-child{border-left:0}
 .tl{font:600 11px/1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9d8dc4;white-space:nowrap}
-.tl em{font-style:normal;color:var(--pink);margin-left:8px;letter-spacing:.1em}
 .tcell>b{font:700 25px/1 "Chakra Petch",sans-serif;color:#fff;letter-spacing:.02em;text-shadow:0 0 10px rgba(189,243,255,.35)}
 .tpips{display:flex;align-items:center;gap:10px;height:25px}
 #tBar{display:flex;gap:5px;padding-left:3px}
@@ -354,13 +354,13 @@ button.primary,button.primary:hover:not(:disabled){background-origin:border-box}
 @media (max-width:1040px){.tthr .long{display:none}.step svg.ico{display:none}}
 @media (max-width:860px){
  .top{flex-wrap:wrap;gap:8px 10px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
- .tstat{flex:1}.tcell{padding:0 10px}.tl{font-size:10px;letter-spacing:.1em}.tl em{margin-left:6px}.tcell>b{font-size:20px}
+ .tstat{flex:1}.tcell{padding:0 10px}.tl{font-size:10px;letter-spacing:.1em}.tcell>b{font-size:20px}
  #tBar{gap:4px}#tBar i{width:9px;height:14px}.tpips{gap:7px}
  .hbtns{order:2}.phases{order:3;width:100%;justify-content:center;margin:0}
  .step{flex:1;font-size:13px}.step>span{justify-content:center;height:34px;padding:0 8px}
  .hicon{width:62px}.tpips b{font-size:20px}#tBar{margin-bottom:3px}
 }
-@media (max-width:520px){.tcell{padding:0 9px}.tl em{display:block;margin:4px 0 0;font-size:9.5px;letter-spacing:.06em}}
+@media (max-width:520px){.tcell{padding:0 9px}}
 /* free look is a photo mode: the top bar, the side panel and every board overlay step aside so the board fills the
    window; the view controls stay open, with Center and the View toggle swapped for a help button, under a FREE LOOK label */
 /* the Gatekeeper's fall (v0.28.0): letterbox bars over the board, the board's floating cards hidden */
@@ -687,7 +687,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 <header class="top">
  <h1 class="sr">Astro Rush</h1>
  <div class="tstat">
-  <div class="tcell" data-tip="level"><span class="tl">Level<em id="modeLbl">Solo mission</em></span><b id="lvlV">01</b></div>
+  <div class="tcell" data-tip="level"><span class="tl">Level</span><b id="lvlV">01</b></div>
   <div class="tcell" data-tip="turn"><span class="tl">Turn</span><b id="turn">1</b></div>
   <div class="tcell tthr" data-tip="thrust"><span class="tl">Thrust<span class="long"> remaining</span></span><div class="tpips"><span id="tBar" aria-hidden="true"></span><b id="tVal">–</b></div></div>
  </div>
@@ -703,6 +703,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
    <div class="mlist" id="menuList" role="menu" hidden>
     <button role="menuitem" id="setBtn" data-tip="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Settings</button>
     <button role="menuitem" id="rulesItem" data-tip="rules">Rules</button>
+    <button role="menuitem" id="aboutItem" data-tip="about">About</button>
     <hr>
     <button role="menuitem" id="restartBtn" data-tip="restart">Restart level</button>
     <button role="menuitem" id="newBtn" class="danger" data-tip="new">New game</button>
@@ -860,7 +861,27 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Its shields slide between spires; each Pylon you destroy takes one away for good.</li>
  </ul>
  <p class="codex"><a href="manual/" target="_blank" rel="noopener">Full codex ↗</a><span>Every rule in detail: the interface, the board, each unit, salvage and perks, hazards, the bosses and scoring. Opens in a new tab.</span></p>
- <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. The Overmind is a nod to StarCraft's Overmind, the lone run against it to Quake II, and All Range Mode to Star Fox 64; the look mixes Tron with Destiny's Vex Network. <span class="ver"></span></p>
+ <div class="btns"><button class="primary" data-close>Back to the board</button></div>
+</template>
+
+<!-- About (v0.30.0, ☰ menu): the story, the inspirations, and the version and its release date. The nods here are kept in
+     step with the Credits panel's Nods, CREDITS.md, the README and the codex's Inspirations. -->
+<template id="aboutTpl">
+ <h2>About</h2>
+ <h3>THE STORY SO FAR</h3>
+ <p>Aliens from the inky depths of space thought it would be a good idea to invade Earth. Their whole offensive runs through the Overmind, a very large and very smug supercomputer parked behind the walls of a fortress called the Bastion. You have decided to jump into your Skiff, fly in alone, and show them the error of their ways.</p>
+ <p>Who are you? How did you come into possession of a sophisticated piece of military space tech that can do somersaults? We could answer these questions, and one day we might, but right now you need to focus up before you forget how this paragraph sta&mdash;</p>
+ <p>Right. Aliens. Go.</p>
+ <h3>INSPO AND VIBES</h3>
+ <ul>
+  <li><b>The genre:</b> the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon.</li>
+  <li><b>The Overmind</b> is named for the Overmind of Blizzard's StarCraft.</li>
+  <li><b>The story,</b> one pilot sent in alone to shut down the supercomputer behind an offensive against Earth, is a nod to id Software's Quake II.</li>
+  <li><b>All Range Mode and the Somersault</b> come from Nintendo's Star Fox 64.</li>
+  <li><b>The look</b> of the environment and units mixes the classic Tron film with the Vex Network of Bungie's Destiny.</li>
+  <li><b>The boss music:</b> the music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid.</li>
+ </ul>
+ <p class="credit about"><span>Not affiliated with or endorsed by any of them.</span><span><span class="ver"></span> · <span class="rel"></span></span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
 </template>
 
@@ -868,7 +889,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.31.0';
+const VERSION='0.31.0',RELEASED='2026-12-11';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -1436,12 +1457,7 @@ function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*P
  // neon hex grid: cyan in deep space, hot pink on the fortress deck
  both((c,base)=>{c.lineWidth=base?2:2.5;c.lineJoin='round';const sp=`rgba(58,216,255,${base?.3:.38})`,dk=`rgba(255,79,216,${base?.36:.5})`;
   for(let y=0;y<L;y++)for(let x=0;x<W;x++){const f=fade(x,y);if(f<=0)continue;c.globalAlpha=f;c.strokeStyle=y<spaceN?sp:dk;hexPath(c,x,y);c.stroke()}c.globalAlpha=1});
- /* the zigzag lower edge of a row of hexes, as canvas points, pushed down (toward the player) by off pixels */
- const rowEdge=(r,off)=>{const pts=[];for(let x=0;x<W;x++){const cx=x+.5,cy=hy(x,r),vs=x&1?[[-1/3,-.5],[1/3,-.5]]:[[-2/3,0],[-1/3,-.5],[1/3,-.5],[2/3,0]];
-  for(const[u,v]of vs)pts.push([X(cx+u),Y(cy+v)+off])}return pts};
- const polyline=(c,pts)=>{c.beginPath();pts.forEach(([u,v],i)=>i?c.lineTo(u,v):c.moveTo(u,v));c.stroke()};
- // a cyan seam where the approach zone starts, and one where the Gatekeeper's arena starts
- if(!train)both((c,base)=>{c.strokeStyle=base?'#3ad8ff':'#8ff0ff';c.lineWidth=base?6:7;c.lineJoin='round';polyline(c,rowEdge(ZONE_Y,0));polyline(c,rowEdge(ARENA_Y0,0))});
+ // no seam where the approach zone or the Gatekeeper's arena starts (v0.30.0, the user's call): their six-way hex marks set them apart
  if(train){both((c,base)=>{const y0=Y(17);for(let i=0;i<W*4;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)&1?'#ffe6f6':(base?'#2a0f52':'#000');c.fillRect(X(0)+i*PPC/4,y0-PPC*.5+j*PPC/4,PPC/4,PPC/4)}});
   b.fillStyle='rgba(255,180,230,.1)';b.font='54px "Zen Dots"';b.textAlign='center';b.textBaseline='middle';for(let r=20;r<L;r+=5)b.fillText('END OF COURSE',X(4.5),Y(r))}
  // launch pad
@@ -2443,7 +2459,6 @@ function refresh(){if(!S)return;const s=S.ship;
  $('score').textContent=S.score.toLocaleString();$('turn').textContent=S.turn;
  $('pilotName').textContent=S.pilots>1?`Pilot ${S.pilot+1} score`:'Score';
  $('lvlV').textContent=String(S.mode==='train'?0:S.level||1).padStart(2,'0');
- $('modeLbl').textContent=S.mode==='train'?'Cadet run':S.pilots>1?`Pilot ${S.pilot+1} of 2`:'Solo mission';
  $('hull').innerHTML=Array.from({length:4},(_,i)=>`<i class="${i<s.hull?'on':''}"></i>`).join('');
  const fb=$('fuel');fb.classList.toggle('low',s.fuel<=4);fb.innerHTML=Array.from({length:Math.ceil(TUNE.startFuel/5)},(_,g)=>g).map(g=>`<span>${Array.from({length:5},(_,k)=>`<i class="${g*5+k<s.fuel?'on':''}"></i>`).join('')}</span>`).join('');
  $('hullN').innerHTML=`${s.hull}<small>/4</small>`;const fn=$('fuelN');fn.innerHTML=`${s.fuel}<small>/${TUNE.startFuel}</small>`;fn.classList.toggle('low',s.fuel<=4);
@@ -2496,8 +2511,9 @@ function tipFor(k){const s=S.ship;
  case'score':return{t:'Score',b:`Points for every piece you destroy: Dart 100, fuel pod 100, repair cell 100, turret 150, ion tower 250, scanner dish 300, Pylon ${TUNE.genBonus}, rocket 50, each spire of the Overmind ${TUNE.spirePts}. Shutting down the Overmind adds 25 per fuel and 150 per shield point left.`};
  case'turn':return{t:'Turn counter',b:'Each turn: roll the thrust die, move and take your one shot (in either order), then the Overmind responds. There is no turn limit: fuel is your clock.'};
  case'thrust':return{t:'Thrust remaining',b:`${S.mode==='train'?'On the cadet course you always have 6 thrust. ':''}Every turn starts with a roll of one die: that much thrust to spend, one pip each. Lit pips are still yours; a move you're previewing turns the ones it would use white. Each hex step costs 1 and each altitude level costs 1, in any order. You can spend it all on altitude and hold your hex. Unspent thrust is lost.${perkOn('coldburn')?' Cold burn adds 1.':''}`};
- case'level':return{t:S.mode==='train'?'Cadet run':'Level',b:S.mode==='train'?'Level 0, the guided cadet run. It teaches every situation a mission throws at you.':S.pilots>1?`Two pilots fly the same fortress on one console, one after the other, and the higher score wins. Pilot ${S.pilot+1} is at the controls.`:'Your level and the kind of game. Each level is a fresh fortress with more Darts and turrets; your score carries over.'};
- case'menu':return{t:'Menu',b:'Settings, the rules, restarting this level, or a new game.'};
+ case'level':return{t:S.mode==='train'?'Cadet run':'Level',b:S.mode==='train'?'Level 0, the guided cadet run. It teaches every situation a mission throws at you.':S.pilots>1?`Two pilots fly the same fortress on one console, one after the other, and the higher score wins. Pilot ${S.pilot+1} is at the controls.`:'Your level. Each level is a fresh fortress with more Darts and turrets; your score carries over.'};
+ case'menu':return{t:'Menu',b:'Settings, the rules, the story and the version, restarting this level, or a new game.'};
+ case'about':return{t:'About',b:'The story so far, the games that inspired Astro Rush, and the version you are playing.'};
  case'settings':return{t:'Settings',b:'Sound effects and music: switch them on or off and set their volumes.'};
  case'debugview':return{t:'Debug view',b:'A flat top-down map of the whole board with every piece listed, plus a turn-by-turn replay. Read-only. Shortcut: ` (backquote).'};
  case'restart':return{t:'Restart level',b:'Fly this fortress again from the launch pad, with the shields, fuel and score you started the level with.'};
@@ -3052,7 +3068,8 @@ $('victory').addEventListener('click',e=>{if(e.target.closest('#vicGo')&&$('vict
 document.addEventListener('keydown',e=>{if($('victory').hidden)return;if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();victoryContinue()}},true);
 
 /* ================= modals ================= */
-function openModal(html){const md=$('modal');md.classList.remove('wide');md.innerHTML=html;md.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);$('ovl').hidden=false;md.scrollTop=0;const b=md.querySelector('button');if(b)b.focus({preventScroll:true})}
+const relDate=()=>new Date(RELEASED+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function openModal(html){const md=$('modal');md.classList.remove('wide');md.innerHTML=html;md.querySelectorAll('.ver').forEach(v=>v.textContent='v'+VERSION);md.querySelectorAll('.rel').forEach(v=>v.textContent=relDate());$('ovl').hidden=false;md.scrollTop=0;const b=md.querySelector('button');if(b)b.focus({preventScroll:true})}
 function closeModal(){$('ovl').hidden=true}
 $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over')closeModal();const b=e.target.closest('button');if(!b)return;
  if(b.dataset.close!==undefined)closeModal();
@@ -3067,10 +3084,11 @@ $('ovl').addEventListener('click',e=>{if(e.target.id==='ovl'&&S&&S.phase!=='over
 function nextLevel(){const lv=(S.level||1)+1;startVoyage('voyage',(Math.random()*2**31)|0,1,0,[],{level:lv,score:S.score,hull:Math.min(4,S.ship.hull+1)})}
 $('rulesBtn').onclick=()=>openModal($('rulesTpl').innerHTML);
 $('newBtn').onclick=()=>{menuOpen(false);showTitle(true)};
-/* the top bar's menu: Settings, Rules, Restart level and New game */
+/* the top bar's menu: Settings, Rules, About, Restart level and New game */
 function menuOpen(on){const l=$('menuList'),b=$('menuBtn');if(on===undefined)on=l.hidden;if(on===!l.hidden)return;l.hidden=!on;b.setAttribute('aria-expanded',on);if(on){sfx('menuMove');const f=l.querySelector('button');if(f)f.focus({preventScroll:true})}}
 $('menuBtn').onclick=e=>{e.stopPropagation();menuOpen()};
 $('rulesItem').onclick=()=>{menuOpen(false);openModal($('rulesTpl').innerHTML)};
+$('aboutItem').onclick=()=>{menuOpen(false);openModal($('aboutTpl').innerHTML)};
 addEventListener('pointerdown',e=>{if(!$('menuList').hidden&&!e.target.closest('.hmenu'))menuOpen(false)},true);
 $('menuList').addEventListener('keydown',e=>{const bs=[...$('menuList').querySelectorAll('button')],i=bs.indexOf(document.activeElement);
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();menuOpen(false);$('menuBtn').focus()}
@@ -3202,7 +3220,7 @@ const creditsHtml=()=>`<h2 id="pTitle">Credits</h2>
   <p><q>${esc2(c.title)}</q>. Music by ${esc2(c.by)} (${credLink(c.url)}). ${c.lic==='CC0'?'Dedicated to the public domain under':'Licensed under'} ${esc2(ln)} (${credLink(lu)}).</p>
   <p>Found on ${credLink(c.oga,'OpenGameArt.org')}.</p></li>`}).join('')}</ul>
  <h3>Sound effects</h3><p>Synthesized live in your browser with ${credLink('https://github.com/chr15m/jsfxr','jsfxr')} 1.4.1 (public domain, Unlicense).</p>
- <h3>Nods</h3><p>The Overmind is named in tribute to the Overmind of Blizzard's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is named for the free-flight mode of Nintendo's Star Fox 64. The environment and unit designs mix the classic Tron film aesthetic with the design of the Vex Network from Bungie's Destiny. None of these companies is affiliated with or endorses Astro Rush.</p>
+ <h3>Nods</h3><p>The Overmind is named in tribute to the Overmind of Blizzard's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is named for the free-flight mode of Nintendo's Star Fox 64. The environment and unit designs mix the classic Tron film aesthetic with the design of the Vex Network from Bungie's Destiny. The music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid. None of these companies is affiliated with or endorses Astro Rush.</p>
  <h3>Code and type</h3><p>Rendered with ${credLink('https://threejs.org','three.js')} (MIT License). Fonts: Zen Dots, Chakra Petch and Barlow from ${credLink('https://fonts.google.com','Google Fonts')} (SIL Open Font License).</p>
  <div class="btns"><button class="primary" data-pclose>Close</button><button data-settings>Settings</button></div>`;
 function openCredits(from){if(SCK.el)scStop();openPanel(creditsHtml(),from)}
