@@ -9,7 +9,7 @@
 //    appears while its model is still on the board, and the model moves before it goes. They used to blink out.
 //    A Dart that breaks off banks and climbs nose-up; one lined up 2 ahead of you holds its hex instead of backing
 //    off; two Darts heading for the same spot don't end in the same hex.
-// 4. (v0.26.2) A Dart can't shoot through another Dart: lined up behind one in your column (at your altitude) it holds
+// 4. (v0.26.5) A Dart can't shoot through another Dart: lined up behind one in your column (at your altitude) it holds
 //    its fire; a Dart at another altitude doesn't block. Over 3000 random set-ups a Dart never flies through or ends
 //    in a hex another Dart or rocket holds, and dartBlock stops a shot at a Dart, rocket, wall or force field.
 const {open,start}=require('./lib');
@@ -77,17 +77,17 @@ const {open,start}=require('./lib');
  // (v0.26.1) two Darts head for the same spot 3 ahead: the second stops short instead of sharing the hex
  out.twoDarts=await fireCase({x:4,dy:5,alt:1,hunt:2,extra:[{x:4,dy:7,alt:1,hunt:2}]});
  {const a=out.twoDarts.dart,b=out.twoDarts.extra[0];out.noSharedHex=a.alive&&b.alive&&!(a.x===b.x&&a.y===b.y)&&a.y===B+3}
- // (v0.26.2) ...and the one that stopped short behind it doesn't fly through it or fire through it: one hit, not two
+ // (v0.26.5) ...and the one that stopped short behind it doesn't fly through it or fire through it: one hit, not two
  // (this turn's log lines: the ones above the last "Thrust die" line)
  const turnLog=r=>{const i=r.log.findIndex(m=>/^Thrust die/.test(m));return i<0?r.log:r.log.slice(0,i)};
  out.rearHoldsFire=out.twoDarts.hull===3;
- // (v0.26.2) two Darts lined up 2 and 3 ahead of you: the front one fires, the one behind it can't shoot through it
+ // (v0.26.5) two Darts lined up 2 and 3 ahead of you: the front one fires, the one behind it can't shoot through it
  out.lineUp=await fireCase({x:4,dy:3,alt:1,hunt:2,extra:[{x:4,dy:2,alt:1,hunt:2}]});
  out.noShotThrough=out.lineUp.hull===3&&out.lineUp.dart.y===B+3&&out.lineUp.extra[0].y===B+2&&turnLog(out.lineUp).some(m=>/holds fire: another Dart/.test(m));
- // (v0.26.2) ...but a Dart at another altitude is no shield: both fire
+ // (v0.26.5) ...but a Dart at another altitude is no shield: both fire
  out.otherAlt=await fireCase({x:4,dy:3,alt:1,hunt:2,extra:[{x:4,dy:2,alt:3,hunt:1}]});
  out.otherAltNoBlock=out.otherAlt.hull===3&&!turnLog(out.otherAlt).some(m=>/holds fire/.test(m));
- // (v0.26.2) the rules themselves, without the board: 3000 random Darts among other Darts and rockets never fly through
+ // (v0.26.5) the rules themselves, without the board: 3000 random Darts among other Darts and rockets never fly through
  // or end in a held hex, and a Dart's shot stops at a Dart, rocket, wall or force field between it and you
  out.rules=await page.evaluate(()=>{const D=__astroRush.DBG,L=D.L,W=D.W;let seed=7;const r=n=>{seed=(seed*1103515245+12345)%2147483648;return seed%n};
   let through=0,ends=0,paths=0;
