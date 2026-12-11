@@ -20,6 +20,8 @@ async function open(opts={}){
     await page.route('**/sfxr.js',r=>r.fulfill({path:path.join(V,'jsfxr-1.4.1/package/sfxr.js')}));
   }
   if(process.env.ASTRO_NO_AUDIO)await page.route('**/*.mp3',r=>r.abort());
+  // clock:true installs Playwright's fake clock first, so a check can pause time and step it (page.clock.runFor)
+  if(opts.clock)await page.clock.install();
   await page.goto(IDX+(opts.q||'?debug'));
   await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
   // screenshots for players: keep the ?debug-only menu item out of the picture

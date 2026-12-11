@@ -4,6 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-11
+
+### Added
+- **The Skiff flies like it runs on thrust.** It banks into every column change, right wing down to go right, and the more columns a move crosses in a row the steeper the bank (about 27° for one, 40° for two, 52° for three, up to 63°), with a touch of yaw into the turn. It pitches its nose up to climb and down to dive, steeper for a climb or dive of more levels. It rolls back level once the move is over, or on a straight hex between column changes. The Somersault keeps its loop. Darts still hover and turn to face where they go.
+- The attitude runs on game time: it holds still in free look, keeps pace on Fast, and **Reduce motion** keeps the Skiff level, as before.
+- New check `tools/tests/attitude.js`.
+
 ## [0.29.1] - 2026-12-11
 
 ### Added
