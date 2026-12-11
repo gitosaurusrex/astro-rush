@@ -5,7 +5,7 @@
 // 2. A hunting Dart that reaches its spot 3 hexes ahead in your column fires (the Dart-fire roll is forced to hit); one
 //    that ends a column off holds its fire; one you have flown past turns back instead of vanishing; one whose hunt is
 //    over breaks off.
-// 3. (v0.24.1) A Dart that breaks off, or a waiting Dart left behind, stays on screen while it leaves: the log line
+// 3. (v0.26.1) A Dart that breaks off, or a waiting Dart left behind, stays on screen while it leaves: the log line
 //    appears while its model is still on the board, and the model moves before it goes. They used to blink out.
 //    A Dart that breaks off banks and climbs nose-up; one lined up 2 ahead of you holds its hex instead of backing
 //    off; two Darts heading for the same spot don't end in the same hex.
@@ -68,10 +68,10 @@ const {open,start}=require('./lib');
  out.behind=await fireCase({x:6,dy:-3,alt:3,hunt:2});
  // its hunt is over: it breaks off
  out.huntOver=await fireCase({x:4,dy:4,alt:1,hunt:0});
- // (v0.24.1) one already lined up 2 ahead of you holds its hex and fires instead of backing off to 3 ahead
+ // (v0.26.1) one already lined up 2 ahead of you holds its hex and fires instead of backing off to 3 ahead
  out.linedUp=await fireCase({x:4,dy:2,alt:1,hunt:2});
  out.holdsSpot=out.linedUp.dart.x===4&&out.linedUp.dart.y===B+2&&out.linedUp.hull===3;
- // (v0.24.1) two Darts head for the same spot 3 ahead: the second stops short instead of sharing the hex
+ // (v0.26.1) two Darts head for the same spot 3 ahead: the second stops short instead of sharing the hex
  out.twoDarts=await fireCase({x:4,dy:5,alt:1,hunt:2,extra:[{x:4,dy:7,alt:1,hunt:2}]});
  {const a=out.twoDarts.dart,b=out.twoDarts.extra[0];out.noSharedHex=a.alive&&b.alive&&!(a.x===b.x&&a.y===b.y)&&a.y===B+3}
  // a waiting Dart 2 rows behind you is left behind and powers down
@@ -79,7 +79,7 @@ const {open,start}=require('./lib');
  // it leaves on screen: the log says so while its model is still there and moving, and only then is it gone
  const leavesVisibly=(r,word)=>{const sm=r.samples,seen=sm.filter(q=>q.mesh&&q.alive&&q.log&&q.log.includes(word));
   const moved=seen.length>1&&seen.some(q=>Math.hypot(q.sx-seen[0].sx,q.sy-seen[0].sy)>4);
-  // it banks into its turn and pitches its nose up as it climbs away (v0.24.1: it used to slide off facing you)
+  // it banks into its turn and pitches its nose up as it climbs away (v0.26.1: it used to slide off facing you)
   const banked=Math.max(0,...seen.map(q=>Math.abs(q.pose?q.pose.bank:0))),noseUp=Math.min(0,...seen.map(q=>q.pose?q.pose.pitch:0));
   return{shownWhileLeaving:seen.length,moved,banked,noseUp,gone:!r.dart.alive,ok:moved&&!r.dart.alive}};
  out.breakOffVisible=leavesVisibly(out.huntOver,'breaks off');

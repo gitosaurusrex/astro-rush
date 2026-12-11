@@ -56,6 +56,7 @@ design/sun/         on-hold concept drafts and work log for an in-game sun
 design/wall-scan/   the scanning wall bands
 design/debug-view/  screenshots of the debug view and replay viewer
 design/free-look-photo-mode/  the approved sketches for v0.22.0: free look as a photo mode, the spire orb, the sidebar toggle
+design/hud-redesign/  the approved sketches for v0.26.0 (fixed-zone HUD, aim ring, phone dock) and the built phone layout
 ```
 
 ## Checks

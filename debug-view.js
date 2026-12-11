@@ -4,6 +4,8 @@
    ignored while it is open.
 
    - Forward runs left to right (rows 1 to L), columns A-I run top to bottom, and every hex prints its own name.
+   - The board is a strip that scrolls sideways on its own (wheel, drag, its scroll bar, or the overview above it) and
+     follows the Skiff; the header, the bar and the panels below stay where they are. Row counts come from the game.
    - Pieces are text chips with an ID (TU28 = ray turret #28; RK33@0 = homing rocket #33 flying at ALT 0) that match
      the rows of the entity table below the board.
    - History: the view records the state at the start of every turn of the current level. The Skiff's path is drawn on
@@ -33,6 +35,8 @@ const span=l=>l.length>1&&l[l.length-1]-l[0]===l.length-1?l[0]+'–'+l[l.length-
 /* the outer and inner wall rows (replay files from before v0.24.0 carry neither: their board had them on rows 8 and 18) */
 const OUTER_Y=RULES.OUTER_Y??8,INNER_Y=RULES.INNER_Y??18;
 const zoneOf=y=>y<=OUTER_Y?'Space':y<=INNER_Y?'Sector A':y<ZONE_Y?'Sector B':'Approach zone';
+/* the board's stretches, first and last row of each (0-based), for the zone band and the overview strip */
+const ZONES=[['SPACE',0,OUTER_Y],['SECTOR A',OUTER_Y+1,INNER_Y],['SECTOR B',INNER_Y+1,ZONE_Y-1],['APPROACH ZONE',ZONE_Y,SPIRE_Y-1],['OVERMIND',SPIRE_Y,L-1]];
 const HURT=/−\d+ shield|hits you|rams you|you lose|crash/i;
 
 /* ---------------- history: one snapshot at the start of every turn of the current level ---------------- */
@@ -112,8 +116,12 @@ function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEn
  return out.join('\n')}
 
 /* ---------------- the board ---------------- */
-function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,M=28,BW=(L+.5)*h,BH=7*w;
- const P=(x,y)=>[M+hy(x,y)*h,M+x*.75*w+w/2];
+/* The board is a strip that scrolls sideways on its own: GX is the room left at each end for the column letters, which
+   sit in gutters pinned to both edges of the strip; TOP holds the zone band and the row numbers. */
+const GX=30,TOP=44;
+const px=(x,y,dim)=>[GX+hy(x,y)*dim.h,TOP+x*.75*dim.w+dim.w/2];
+function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
+ const P=(x,y)=>px(x,y,dim);
  const poly=(cx,cy,k=1)=>{const a=w/2*k,b=h/2*k,q=w/4*k;return[[0,a],[b,q],[b,-q],[0,-a],[-b,-q],[-b,q]].map(([dx,dy])=>(cx+dx).toFixed(1)+','+(cy+dy).toFixed(1)).join(' ')};
  let g='',t='';
  const chip=(cx,cy,label,bg,fg='#0f1117',ring)=>{const bw=Math.max(h*.6,label.length*fs*.64+6);return`<rect x="${(cx-bw/2).toFixed(1)}" y="${(cy-fs*.66).toFixed(1)}" width="${bw.toFixed(1)}" height="${(fs*1.3).toFixed(1)}" rx="3" fill="${bg}"${ring?` stroke="${ring}" stroke-width="2"`:''}/><text x="${cx.toFixed(1)}" y="${(cy+fs*.38).toFixed(1)}" font-size="${fs}" font-weight="700" fill="${fg}" text-anchor="middle">${esc(label)}</text>`};
@@ -148,11 +156,27 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,M=28,BW=(L+.5)*h,BH=7*w;
  (S.cf||[]).forEach((l,i)=>{const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="#ff3355" text-anchor="middle">XF${i+1}</text>`});
  /* the ray: from the Skiff to where it stops */
  if(V.laser&&(V.laser.x!==s.x||V.laser.y!==s.y)){const[a,b]=P(s.x,s.y),[c,d]=P(V.laser.x,V.laser.y);g+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#fff36b" stroke-width="2" stroke-dasharray="5 3"/>`}
- /* axes: row numbers along the top and bottom, column letters down both sides */
- let ax='';for(let y=0;y<L;y++){ax+=`<text x="${(M+(y+.5)*h).toFixed(1)}" y="${M-9}" font-size="${Math.min(13,fs+1)}" fill="#f5c542" text-anchor="middle">${y+1}</text><text x="${(M+(y+1)*h).toFixed(1)}" y="${M+BH+16}" font-size="${Math.min(13,fs+1)}" fill="#f5c542" text-anchor="middle">${y+1}</text>`}
- for(let x=0;x<W;x++){const cy=P(x,0)[1];ax+=`<text x="${M-9}" y="${(cy+5).toFixed(1)}" font-size="14" font-weight="700" fill="#f5c542" text-anchor="end">${COLS[x]}</text><text x="${(M+BW+8).toFixed(1)}" y="${(P(x,L-1)[1]+5).toFixed(1)}" font-size="14" font-weight="700" fill="#f5c542">${COLS[x]}</text>`}
- ax+=`<text x="${(M+BW).toFixed(1)}" y="${M+BH+32}" font-size="12" fill="#9aa3b5" text-anchor="end">forward ▶ · zones: Space 1–9 · Sector A 10–19 · Sector B 20–29 · Approach zone 30–33 · OVERMIND spires ${SPIRE_Y+1}, armour ${WALL_Y+1}–${WALL_Y+2}</text>`;
- return`<svg class="dv-board" width="${(M*2+BW+14).toFixed(0)}" height="${(M*2+BH+16).toFixed(0)}" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dvxf" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#ff335566"/></pattern></defs>${g}${t}${tags.join('')}${ax}</svg>`}
+ /* row numbers along the top and bottom (the column letters are in the pinned gutters), and the zone band above them */
+ const nfs=Math.min(14,fs+1.5);let ax='';
+ for(let y=0;y<L;y++){ax+=`<text x="${(GX+(y+.5)*h).toFixed(1)}" y="${TOP-6}" font-size="${nfs.toFixed(1)}" font-weight="600" fill="#f5c542" text-anchor="middle">${y+1}</text><text x="${(GX+(y+1)*h).toFixed(1)}" y="${(TOP+BH+17).toFixed(1)}" font-size="${nfs.toFixed(1)}" font-weight="600" fill="#f5c542" text-anchor="middle">${y+1}</text>`}
+ ZONES.forEach(([n,a,b],i)=>{const x0=GX+(a+(a?.25:0))*h,x1=GX+(b+(b===L-1?1.5:1.25))*h;
+  /* the longest label that fits the band; syncWin() slides it along so it stays in sight while the band is */
+  const fit=[`${n} · rows ${a+1}–${b+1}${i===ZONES.length-1?` · spires ${SPIRE_Y+1}, armour ${WALL_Y+1}–${L}`:''}${i===0?' · forward ▶':''}`,`${n} · rows ${a+1}–${b+1}`,`${n} ${a+1}–${b+1}`,`${n.replace(' ZONE','')} ${a+1}–${b+1}`].find(l=>l.length*7.6+12<x1-x0)||n.replace(' ZONE','');
+  ax+=`<rect x="${x0.toFixed(1)}" y="3" width="${(x1-x0-2).toFixed(1)}" height="17" rx="3" fill="${i%2?'#1b2030':'#232840'}"/><text class="dv-band" data-a="${x0.toFixed(1)}" data-b="${(x1-2).toFixed(1)}" x="${(x0+6).toFixed(1)}" y="15.5" font-size="11.5" font-weight="700" fill="#c3c8d6" letter-spacing=".06em">${fit}</text>`});
+ return`<svg class="dv-board" width="${(GX*2+BW).toFixed(0)}" height="${(TOP+BH+24).toFixed(0)}" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dvxf" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#ff335566"/></pattern></defs>${g}${t}${tags.join('')}${ax}</svg>`}
+/* the column letters, in a gutter pinned to each edge of the strip so they stay in sight however far it scrolls */
+function gutter(dim){const H2=TOP+7*dim.w+24;let t='';for(let x=0;x<W;x++)t+=`<text x="${GX/2}" y="${(px(x,0,dim)[1]+5).toFixed(1)}" font-size="15" font-weight="700" fill="#f5c542" text-anchor="middle">${COLS[x]}</text>`;
+ return`<svg width="${GX}" height="${H2.toFixed(0)}" xmlns="http://www.w3.org/2000/svg">${t}</svg>`}
+/* the overview: the whole board at a glance, one cell per hex, with the stretch the strip shows outlined; click or drag to go there */
+function overview(V,D){const{S,s}=D;let r='';
+ for(let y=0;y<L;y++)for(let x=0;x<W;x++){const c=S.cells[y][x],X=(y+(x&1)*.5).toFixed(1);
+  const fill=y>=WALL_Y?'#2c2c38':y===SPIRE_Y&&SPIRES.includes(x)?'#7a2a44':c.w?'#6a6f82':D.threatAt(x,y).n?'#4d1c24':(ZONES.findIndex(z=>y>=z[1]&&y<=z[2])%2?'#1b2030':'#232840');
+  r+=`<rect x="${X}" y="${x}" width="1" height="1" fill="${fill}"/>`;
+  const e=D.live.find(q=>q.type!=='overmind'&&q.x===x&&q.y===y);if(e)r+=`<rect x="${X}" y="${x}" width="1" height="1" fill="${COL[e.type]}"/>`}
+ for(const[,a]of ZONES)if(a)r+=`<line x1="${a+.25}" y1="0" x2="${a+.25}" y2="${W}" stroke="#f5c542" stroke-width="1" vector-effect="non-scaling-stroke" stroke-opacity=".6"/>`;
+ r+=`<rect x="${s.y+(s.x&1)*.5-.1}" y="${s.x-.35}" width="1.2" height="1.7" fill="#fff" stroke="#3d7bff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+ return`<svg viewBox="0 0 ${L+.5} ${W}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${r}</svg>`+
+  ZONES.map(([n,a])=>`<span class="dv-zl" style="left:${((a+(a?.25:0))/(L+.5)*100).toFixed(2)}%">${n.replace(' ZONE','')}</span>`).join('')+'<div class="dv-win"></div>'}
 
 /* ---------------- the entity table ---------------- */
 function rows(V,D){const{S,s}=D,r=[];
@@ -170,7 +194,11 @@ const KEY=`<div class="dv-key"><span><i class="sw" style="background:#fff;box-sh
 <span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>XF crossfire</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height</span></div>`;
 
 /* ---------------- the overlay ---------------- */
-const CSS=`#dv{position:fixed;inset:0;z-index:2147483000;background:#0f1117;color:#e6e8ee;overflow:auto;font:13px/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+/* The view fills the window and never scrolls as a whole: the header, the bar, the overview and the board strip keep
+   their places, the strip scrolls sideways on its own, and the panels under it share what height is left, each
+   scrolling up and down by itself (on a narrow screen they stack and scroll together). */
+const CSS=`#dv{position:fixed;inset:0;z-index:2147483000;background:#0f1117;color:#e6e8ee;overflow:hidden;display:flex;flex-direction:column;font:13px/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#dv>*{flex:none}
 #dv[hidden]{display:none}
 #dv .dv-top{padding:6px 12px;background:#1a1d27;border-bottom:2px solid #f5c542;font:12.5px/1.5 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap;position:relative}
 #dv.dv-replay .dv-top{border-bottom-color:#ff6bd6;background:#24182b}
@@ -179,10 +207,22 @@ const CSS=`#dv{position:fixed;inset:0;z-index:2147483000;background:#0f1117;colo
 #dv button{font:600 12.5px system-ui,sans-serif;background:#2a2f40;color:#e6e8ee;border:1px solid #444b62;border-radius:4px;padding:3px 10px;cursor:pointer}
 #dv button.dv-copy{background:#f5c542;color:#111;border-color:#f5c542}
 #dv input[type=range]{flex:1;min-width:160px;max-width:520px;accent-color:#ff6bd6}
-#dv .dv-main{padding:4px 8px}
+#dv .dv-map{position:relative;height:44px;margin:6px 12px 0;border:1px solid #2a2f40;border-radius:4px;overflow:hidden;cursor:pointer;touch-action:none}
+#dv .dv-map svg{display:block;width:100%;height:100%}
+#dv .dv-zl{position:absolute;top:1px;margin-left:3px;padding:0 3px;border-radius:2px;background:#0f1117c0;color:#f5c542;font:700 9.5px/1.3 system-ui,sans-serif;letter-spacing:.05em;pointer-events:none;white-space:nowrap}
+#dv .dv-win{position:absolute;top:0;bottom:0;border:2px solid #fff;border-radius:3px;box-shadow:0 0 0 999px #0f111770;pointer-events:none}
+#dv .dv-strip{position:relative;margin-top:4px}
+#dv .dv-scroll{overflow-x:auto;overflow-y:hidden;cursor:grab;scrollbar-color:#f5c542 #1a1d27}
+#dv .dv-scroll.dv-drag{cursor:grabbing;user-select:none}
+#dv .dv-scroll svg{display:block}
+#dv .dv-gut{position:absolute;top:0;width:${GX}px;background:#0f1117e8;pointer-events:none}
+#dv .dv-gut svg{display:block}#dv .dv-gl{left:0;border-right:1px solid #2a2f40}#dv .dv-gr{right:0;border-left:1px solid #2a2f40}
 #dv svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-#dv .dv-low{display:flex;gap:10px;padding:0 10px 10px;align-items:flex-start}
-#dv .dv-panel{background:#151823;border:1px solid #2a2f40;border-radius:6px;padding:8px}
+#dv .dv-low{flex:1 1 0;min-height:0;display:flex;gap:10px;padding:6px 10px 10px;align-items:stretch}
+#dv .dv-panel{background:#151823;border:1px solid #2a2f40;border-radius:6px;padding:8px;overflow:auto;min-height:0}
+#dv .dv-p1{flex:2.3;min-width:0}#dv .dv-p2{flex:1;min-width:300px}
+@media (max-width:820px){#dv .dv-low{flex-direction:column;overflow:auto}#dv .dv-panel{flex:none;overflow:visible;overflow-x:auto;min-width:0}
+ #dv .dv-top{font-size:11px;padding:4px 8px}#dv .dv-bar{gap:5px;padding:4px 8px}#dv .dv-bar>span{display:none}#dv button{padding:3px 7px}#dv input[type=range]{min-width:80px}}
 #dv .dv-panel h3{margin:0 0 6px;font:700 11.5px system-ui,sans-serif;color:#9aa3b5;letter-spacing:.08em}
 #dv .dv-tables{display:flex;gap:12px}
 #dv table{border-collapse:collapse;font:12.5px/1.25 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;flex:1}
@@ -198,31 +238,61 @@ const CSS=`#dv{position:fixed;inset:0;z-index:2147483000;background:#0f1117;colo
 #dv .dv-bad{color:#ff8a9c}#dv .dv-sys{color:#9aa3b5}
 #dv .dv-toast{position:fixed;right:16px;top:12px;background:#3dffa8;color:#062;font:700 13px system-ui,sans-serif;padding:6px 12px;border-radius:5px}
 .dv-mitem kbd{margin-left:auto;font:600 11px "Chakra Petch",sans-serif;padding:1px 5px;border:1px solid currentColor;border-radius:4px;opacity:.7}`;
-let root=null,sig='',open=false;
+let root=null,sig='',open=false,fkey='',el={};
 function ensure(){if(root)return root;const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  root=document.createElement('div');root.id='dv';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Debug view');document.body.appendChild(root);
- root.addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!b)return;const k=b.dataset.dv;
-  if(k==='close')toggle(false);else if(k==='copy')copy();else if(k==='export')exportReplay();else if(k==='prev')step(-1);else if(k==='next')step(1);else if(k==='live'){H.view=-1;render(true)}});
- root.addEventListener('input',e=>{if(e.target.matches('input[type=range]')){const v=+e.target.value;H.view=GAME&&v>=H.snaps.length?-1:v;render(true)}});
- return root}
-function dims(){const vw=Math.max(1100,innerWidth-20),h=Math.max(26,Math.min(56,(vw-2*28-30)/(L+.5)));return{h,w:h*1.08,fs:Math.max(9,Math.min(14,h*.27))}}
-function render(force){if(!open||(GAME&&!A.S)||!(GAME||H.snaps.length))return;const V=current(),D=derive(V);
- const s2=[H.view,H.snaps.length,innerWidth,V.replay?'':JSON.stringify(V.S),V.opts.length,V.laser&&V.laser.k].join('|');if(!force&&s2===sig)return;sig=s2;
- const dim=dims(),split=innerWidth>=1150,hl=headLines(V,D),n=H.snaps.length,pos=V.replay?H.view:n,when=V.final?'end of game':'start of turn';
- const sc=root.scrollTop;
- root.className=V.replay?'dv-replay':'';
- root.innerHTML=`<div class="dv-top"><b class="dv-mode">DEBUG VIEW · ${FILE?`REPLAY FILE ${esc(FILE.name)}: ${when} ${V.turn}`:V.replay?`REPLAY: ${when} ${V.turn} (live is turn ${A.S.turn})`:'LIVE'}</b>  ${esc(hl[0])}\n<b>SKIFF</b>${esc(hl[1].slice(5))}\nMOVES ${V.opts.length} · RAY ${esc(rayText(V,D.S))}${(D.S.cf||[]).length?' · CROSSFIRE '+D.S.cf.map((l,i)=>`XF${i+1} ${SECT_NAME[l.sec]} ${l.d}`).join(', '):''}</div>
+ /* built once: render() fills these in, so the strip keeps its scroll and the slider keeps working while dragged */
+ root.innerHTML=`<div class="dv-top"></div>
 <div class="dv-bar">${GAME?`<button data-dv="close" title="Back to the game (\`)">✕ Back to game</button>`:''}<button class="dv-copy" data-dv="copy" title="Copy the whole state and this level's history as text">⧉ Copy state</button>${GAME?`<button data-dv="export" title="Save this level's history as a replay file for tools/replay.html">⤓ Export replay</button>`:''}
-<span>History:</span><button data-dv="prev" title="Earlier turn (←)">◀</button><input type="range" min="0" max="${GAME?n:n-1}" value="${pos}" aria-label="Turn"><button data-dv="next" title="Later turn (→)">▶</button>${GAME?'<button data-dv="live">Live</button>':''}
-<span>${V.replay?`turn ${V.turn} · ${H.view+1} of ${n} recorded`:`${n} turn${n===1?'':'s'} recorded this level`}${GAME?' · \` closes':''} · ←/→ step</span></div>
-<div class="dv-main">${board(V,D,dim)}</div>
-<div class="dv-low"><div class="dv-panel" style="flex:2.3;min-width:0"><h3>EVERY PIECE IN PLAY · NEAREST THE SKIFF FIRST</h3>${tables(V,D,split)}</div>
-<div class="dv-panel" style="flex:1;min-width:300px"><h3>KEY</h3>${KEY}<h3 style="margin-top:10px">EVENTS BY TURN (newest first)</h3>${events(V)}</div></div>`;
- root.scrollTop=sc}
+<span>History:</span><button data-dv="prev" title="Earlier turn (←)">◀</button><input type="range" min="0" aria-label="Turn"><button data-dv="next" title="Later turn (→)">▶</button>${GAME?'<button data-dv="live">Live</button>':''}<button data-dv="follow" title="Scroll the board to the Skiff">⌖ Skiff</button>
+<span class="dv-st"></span></div>
+<div class="dv-map" title="The whole board: click or drag to scroll there"></div>
+<div class="dv-strip"><div class="dv-scroll"></div><div class="dv-gut dv-gl"></div><div class="dv-gut dv-gr"></div></div>
+<div class="dv-low"><div class="dv-panel dv-p1"></div><div class="dv-panel dv-p2"></div></div>`;
+ for(const k of['top','st','map','scroll','gl','gr','p1','p2'])el[k]=root.querySelector('.dv-'+k);el.range=root.querySelector('input[type=range]');
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!b)return;const k=b.dataset.dv;
+  if(k==='close')toggle(false);else if(k==='copy')copy();else if(k==='export')exportReplay();else if(k==='prev')step(-1);else if(k==='next')step(1);else if(k==='live'){H.view=-1;render(true)}else if(k==='follow')follow(true,true)});
+ el.range.addEventListener('input',()=>{const v=+el.range.value;H.view=GAME&&v>=H.snaps.length?-1:v;render(true)});
+ /* the strip: a mouse wheel scrolls it sideways, and a mouse drag pans it (touch scrolls it natively) */
+ const sc=el.scroll;sc.addEventListener('scroll',syncWin);
+ sc.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&!e.shiftKey){sc.scrollLeft+=e.deltaY*(e.deltaMode===1?40:1);e.preventDefault()}},{passive:false});
+ let drag=null;sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={x:e.clientX,l:sc.scrollLeft};sc.setPointerCapture(e.pointerId);sc.classList.add('dv-drag')});
+ sc.addEventListener('pointermove',e=>{if(drag)sc.scrollLeft=drag.l-(e.clientX-drag.x)});
+ const end=()=>{drag=null;sc.classList.remove('dv-drag')};sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
+ /* the overview: click or drag to centre the strip there */
+ let mdrag=false;const mgo=e=>{const r=el.map.getBoundingClientRect(),d=dims();sc.scrollLeft=GX+(e.clientX-r.left)/r.width*(L+.5)*d.h-sc.clientWidth/2};
+ el.map.addEventListener('pointerdown',e=>{mdrag=true;el.map.setPointerCapture(e.pointerId);mgo(e)});
+ el.map.addEventListener('pointermove',e=>{if(mdrag)mgo(e)});el.map.addEventListener('pointerup',()=>mdrag=false);el.map.addEventListener('pointercancel',()=>mdrag=false);
+ return root}
+/* hex size: the strip takes about 42% of the window's height, so the panels below keep the rest; the board is far wider
+   than the window and scrolls, so the width no longer squeezes the hexes */
+function dims(){const h=Math.max(36,Math.min(60,(innerHeight*.42-TOP-24)/7/1.08));return{h,w:h*1.08,fs:Math.max(11,Math.min(14,h*.3))}}
+/* the white frame on the overview: the stretch of rows the strip is showing */
+function syncWin(){const sc=el.scroll,w=root&&root.querySelector('.dv-win');if(!w)return;const d=dims(),T=L+.5,a=Math.max(0,sc.scrollLeft/d.h),n=(sc.clientWidth-2*GX)/d.h;
+ w.style.left=(a/T*100).toFixed(2)+'%';w.style.width=(Math.min(n,T-a)/T*100).toFixed(2)+'%';
+ /* zone names stay at the strip's left edge while their band is on screen */
+ for(const t of sc.querySelectorAll('.dv-band')){const x0=+t.dataset.a+6,x1=+t.dataset.b-6-(t.__w??=t.getComputedTextLength());t.setAttribute('x',Math.max(x0,Math.min(x1,sc.scrollLeft+GX+6)).toFixed(1))}}
+/* keep the Skiff in sight: when the hex it is shown on changes (a new turn, a replay step, opening the view), scroll the
+   strip if the Skiff is off screen or near an edge, leaving more of the board ahead of it than behind */
+function follow(smooth,always){if(!open||!el.scroll)return;const V=current(),s=V.S.ship,d=dims(),sc=el.scroll,cx=px(s.x,s.y,d)[0],vw=sc.clientWidth-2*GX,l=sc.scrollLeft+GX;
+ if(always||cx<l+.12*vw||cx>l+.7*vw){const to=Math.max(0,Math.min(sc.scrollWidth-sc.clientWidth,cx-GX-.3*vw));sc.scrollTo({left:to,behavior:smooth&&Math.abs(to-sc.scrollLeft)<vw?'smooth':'auto'})}}
+function render(force){if(!open||(GAME&&!A.S)||!(GAME||H.snaps.length))return;const V=current(),D=derive(V);
+ const s2=[H.view,H.snaps.length,innerWidth,innerHeight,V.replay?'':JSON.stringify(V.S),V.opts.length,V.laser&&V.laser.k].join('|');if(!force&&s2===sig)return;sig=s2;
+ const dim=dims(),split=innerWidth>=1150,hl=headLines(V,D),n=H.snaps.length,pos=V.replay?H.view:n,when=V.final?'end of game':'start of turn';
+ root.className=V.replay?'dv-replay':'';
+ el.top.innerHTML=`<b class="dv-mode">DEBUG VIEW · ${FILE?`REPLAY FILE ${esc(FILE.name)}: ${when} ${V.turn}`:V.replay?`REPLAY: ${when} ${V.turn} (live is turn ${A.S.turn})`:'LIVE'}</b>  ${esc(hl[0])}\n<b>SKIFF</b>${esc(hl[1].slice(5))}\nMOVES ${V.opts.length} · RAY ${esc(rayText(V,D.S))}${(D.S.cf||[]).length?' · CROSSFIRE '+D.S.cf.map((l,i)=>`XF${i+1} ${SECT_NAME[l.sec]} ${l.d}`).join(', '):''}`;
+ el.range.max=GAME?n:n-1;el.range.value=pos;
+ el.st.textContent=`${V.replay?`turn ${V.turn} · ${H.view+1} of ${n} recorded`:`${n} turn${n===1?'':'s'} recorded this level`}${GAME?' · ` closes':''} · ←/→ step · scroll or drag the board`;
+ el.map.innerHTML=overview(V,D);
+ el.scroll.innerHTML=board(V,D,dim);el.gl.innerHTML=el.gr.innerHTML=gutter(dim);
+ el.p1.innerHTML=`<h3>EVERY PIECE IN PLAY · NEAREST THE SKIFF FIRST</h3>${tables(V,D,split)}`;
+ el.p2.innerHTML=`<h3>KEY</h3>${KEY}<h3 style="margin-top:10px">EVENTS BY TURN (newest first)</h3>${events(V)}`;
+ const k=[V.replay?H.view:'live',D.s.x,D.s.y,dim.h.toFixed(1)].join('|');if(k!==fkey){const first=!fkey||fkey.split('|')[3]!==k.split('|')[3];fkey=k;follow(!first)}
+ syncWin()}
 function step(d){const n=H.snaps.length,top=GAME?n:n-1;let v=H.view<0?n:H.view;v=Math.max(0,Math.min(top,v+d));H.view=GAME&&v>=n?-1:v;render(true)}
 function toast(m){const t=document.createElement('div');t.className='dv-toast';t.textContent=m;root.appendChild(t);setTimeout(()=>t.remove(),1600)}
 async function copy(){const txt=dump();try{await navigator.clipboard.writeText(txt);toast('State copied')}catch(e){const ta=document.createElement('textarea');ta.value=txt;root.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'State copied':'Copy failed: use __astroRush.debugDump() in the console')}}
-function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(open){H.view=-1;render(true)}}
+function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(open){H.view=-1;fkey='';render(true)}}
 /* a replay file: the level's recorded turns (plus the state at export, if it moved on since the last turn started),
    the events by turn and the rules the drawing needs, so tools/replay.html can show it without the game */
 function replayData(){record();const S=A.S,snaps=H.snaps.slice(),last=snaps[snaps.length-1];

@@ -82,12 +82,16 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .coach .cnote{color:var(--yellow);font-weight:600;margin:0 0 4px}
 .coach .bar{height:4px;background:#26303a;border-radius:2px;margin-top:8px;overflow:hidden}
 .coach .bar i{display:block;height:100%;background:var(--cyan)}
-#panel>*{flex:none}
-#panel{overflow-y:auto;background:#12171c;border-left:1px solid #2a333d;padding:12px max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) 14px;display:flex;flex-direction:column;gap:10px}
+/* the right rail: three zones that never change size (Skiff, Command, then the info box, the only part that scrolls),
+   so a long navicomputer note or log can never push the controls out of view */
+#panel{overflow:hidden;background:#12171c;border-left:1px solid #2a333d;padding:14px max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) 14px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px}
+.ztl{position:absolute;top:-8px;left:12px;font:700 10px/16px "Chakra Petch",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#a98cf0;background:#160a33;padding:0 6px;pointer-events:none}
 .card{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
 .lbl{font:600 13px "Chakra Petch",sans-serif;color:var(--dim);letter-spacing:.03em}
-.status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end}
-.score{font:400 32px/1.05 "Zen Dots",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.status{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 0;padding:10px 14px}
+.srow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 0 6px;border-bottom:1px solid #3d2670;margin-bottom:2px}
+.score{font:400 36px/1 "Zen Dots",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.pnum{display:none}
 .meter{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;border-radius:8px;padding:2px 4px;margin:0 -4px}
 .meter .v{font:700 16px "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 .pips{display:flex;gap:5px}
@@ -103,7 +107,10 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .fbar{gap:7px}.fbar span{flex:1;display:flex;gap:3px}.fbar i{flex:1;transform:skewX(-18deg);border:1.5px solid #4a2c50;background:rgba(60,26,64,.35)}
 .fbar i.on{background:linear-gradient(180deg,#ffe48a,#ffd23a 45%,#ff8a3d);border-color:#ffd88a;box-shadow:0 0 6px rgba(255,170,46,.45)}.fbar.low i.on{background:linear-gradient(180deg,#ff9aa4,#ff4d5a);border-color:#ffb0b8;box-shadow:0 0 6px rgba(255,77,90,.6)}
 [data-tip]:hover{background-color:rgba(85,216,255,.05)}
-.controls{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px}
+.controls{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:12px 12px 12px}
+.controls .lvl{min-height:40px}
+.altkeys{grid-column:1;grid-row:2;white-space:nowrap;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.08em;color:#8a7bb5;text-align:center;margin-top:-4px}
+.altkeys kbd,.kcap{font:700 11px/1 "Chakra Petch",sans-serif;border:1px solid #5a4a8a;border-radius:3px;padding:1px 4px;color:#c9b4ff}
 .altim{position:relative;display:grid;gap:5px;padding-left:16px}
 .altim::before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:4px;border-radius:2px;background:linear-gradient(#9fd8ff55,#9fd8ff22)}
 .lvl{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;padding:6px 10px;font:400 22px "Zen Dots",sans-serif;color:#8d99a6;background:#161b21}
@@ -115,26 +122,34 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .lvl.plan::after{content:"";position:absolute;right:-7px;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:var(--cyan)}
 .lvl:disabled{opacity:.33}
 .lvl.cur:disabled{opacity:1}
-.acts{display:flex;flex-direction:column;gap:8px}
+.acts{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:8px}
 .readout{background:#161b21;border:1px solid #2a333d;border-radius:8px;padding:7px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .readout b{font:400 22px "Zen Dots",sans-serif;color:var(--yellow)}
 .readout b.red{color:var(--red)}.readout b.grn{color:var(--green)}
 .acts button{width:100%}
-/* the ray compass and the All Range Mode banner */
-.aim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.aim button{min-height:34px;padding:2px 0;font:700 17px/1 "Chakra Petch",sans-serif;background:#161b21;color:#8d99a6}
-.aim button.tg{color:#ffb3c6;border-color:#7a2a44}
-.aim button.on{background:#4a0f22;border-color:var(--red);color:#fff;box-shadow:0 0 0 1px #ff3b6b inset}
-.aim small{grid-column:1/-1;font:600 12px "Chakra Petch",sans-serif;color:var(--cyan);letter-spacing:.08em;text-align:center}
+/* key caps on the two big buttons, so the shortcuts are learned by looking (StarCraft's command card) */
+#fire,#hold{position:relative;padding-left:12px;padding-right:66px}
+#fire::after,#hold::after{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 11px/1 "Chakra Petch",sans-serif;letter-spacing:.08em;padding:4px 6px;border-radius:4px;border:1px solid currentColor;opacity:.7}
+#fire::after{content:"F"}
+#hold::after{content:"SPACE"}
+/* the All Range Mode banner */
 .arm{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);pointer-events:none;font:400 clamp(22px,4.2vw,46px)/1 "Zen Dots",sans-serif;letter-spacing:.08em;white-space:nowrap;color:#e9fdff;text-shadow:0 0 10px #3ad8ff,0 0 26px #3ad8ff,0 0 2px #fff;padding:12px 26px;border-top:2px solid #3ad8ff;border-bottom:2px solid #3ad8ff;background:linear-gradient(90deg,transparent,rgba(10,40,60,.7) 20%,rgba(10,40,60,.7) 80%,transparent)}
 .arm.off{color:#cfd6e6;text-shadow:0 0 10px #8a5cff;border-color:#8a5cff;font-size:clamp(16px,2.8vw,30px)}
 .arm.go{animation:armIn 2.6s ease-out both}
 @keyframes armIn{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.2)}12%{opacity:1;transform:translate(-50%,-50%) scaleX(1.06)}20%{transform:translate(-50%,-50%) scaleX(1)}78%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.arm.go{animation:none}}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+/* the board key sits on the board, top left, like Into the Breach's tile legend */
+.bkey{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center;padding:4px 10px;background:rgba(12,4,32,.78);border:1px solid #3d2670;border-radius:8px}
+.bkey .lg{font-size:12.5px;color:#d6cbef;padding:2px 0}
+.bkey .lg i{width:12px;height:12px}
+.coach:not([hidden])~.bkey{display:none}
+/* All Range Mode aim ring, drawn over the board around the Skiff */
+.aring{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.aring .ra{pointer-events:auto;cursor:inherit}
+.aring .ra:hover path{stroke:#fff}
+.aring text{font:700 13px "Chakra Petch",sans-serif}
 .lg{display:flex;align-items:center;gap:6px;font:600 13.5px "Chakra Petch",sans-serif;color:var(--dim);padding:3px 4px;border-radius:6px;cursor:help}
 .lg i{width:14px;height:14px;border-radius:3px;flex:none}
-.guide{border-left:4px solid var(--cyan);min-height:128px}
 .choice{position:absolute;left:0;top:0;z-index:7;display:flex;flex-direction:column;gap:5px;min-width:168px;padding:8px;background:rgba(13,18,24,.96);border:1px solid #33414e;border-top:3px solid var(--cyan);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);transform:translate(-50%,calc(-100% - 26px))}
 .choice::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#33414e}
 .choice small{font:600 12px "Chakra Petch",sans-serif;color:var(--cyan);letter-spacing:.06em;text-transform:uppercase;padding:0 2px 2px}
@@ -199,7 +214,7 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 @keyframes rise{0%{transform:translate(-50%,-6px);opacity:1}50%{transform:translate(-50%,-41px);opacity:1}100%{transform:translate(-50%,-76px);opacity:0}}
 @keyframes wob{0%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}100%{transform:rotate(-9deg)}}
 details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;color:var(--dim);letter-spacing:.03em}
-.log ol{list-style:none;margin:6px 0 0;padding:0;max-height:200px;overflow-y:auto;font-size:14px}
+.log ol{list-style:none;margin:0;padding:0;font-size:14px}
 .log li{padding:4px 0;border-bottom:1px solid #252d36;color:#c4ccd5}
 /* the sidebar's two views: the Skiff HUD (score, controls, navicomputer) or the action log on its own, picked with a
    pill slider styled like the turn-step tracker */
@@ -211,9 +226,20 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
 .ptslide{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px!important;background:linear-gradient(180deg,#fff0a8 0%,#ffd23a 45%,#ffaa2e 100%);box-shadow:0 0 14px rgba(255,210,58,.55),0 0 2px #fff inset;transition:transform .42s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.ptslide{transition:none}}
 #panel.vlog .ptslide{transform:translateX(100%)}
-#panel.vlog>.card:not(.log),#panel:not(.vlog)>.log{display:none}
-#panel.vlog>.log{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-#panel.vlog .log ol{max-height:none;flex:1;margin:0}
+/* zone 3, the info box: a tab strip, one scrolling body (navicomputer or log) and a one-line ticker with the newest log
+   entry, so news is never more than a glance away */
+.info{display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
+.info .ptog{margin:8px 8px 0;flex:none}
+.info .ptog button{height:32px;font-size:12.5px;letter-spacing:.08em}
+.ibody{flex:1;min-height:0;overflow-y:auto;padding:10px 14px 14px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);scrollbar-width:thin;scrollbar-color:#4a3480 transparent}
+.ibody::-webkit-scrollbar{width:6px}.ibody::-webkit-scrollbar-thumb{background:#4a3480;border-radius:3px}
+#panel:not(.vlog) .log,#panel.vlog .guide{display:none}
+.tick{flex:none;display:flex;gap:8px;align-items:baseline;padding:8px 14px 9px;border-top:1px solid #3d2670;background:rgba(9,3,24,.55);font-size:13px;color:#d6cbef;white-space:nowrap;overflow:hidden}
+.tick b{font:700 10.5px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ff8a3d;flex:none}
+.tick span{overflow:hidden;text-overflow:ellipsis}
+.tick span.good{color:#9ff0bf}.tick span.bad{color:#ffa0a7}
+#panel.vlog .tick{display:none}
+.dh,.afly{display:none}
 .log li.good{color:#9ff0bf}.log li.bad{color:#ffa0a7}.log li.sys{color:var(--orange)}
 .log li small{color:#6f7b88;margin-right:6px;font-variant-numeric:tabular-nums}
 .pulse{animation:pulse 1.4s ease-in-out infinite;border-radius:10px}
@@ -278,6 +304,15 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
 .hicon span{font:700 24px/1 "Chakra Petch",sans-serif}.hicon svg{width:24px;height:24px}
 .hicon[aria-expanded=true]{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(58,216,255,.3),0 0 14px rgba(58,216,255,.25)}
 .hmenu{position:relative}
+/* the readout's labels share one ceiling and its values one floor; the ? and ☰ buttons match the readout's height */
+.top{align-items:stretch}.phases{align-self:center}
+.tcell{justify-content:space-between;gap:6px}
+.tpips{align-items:flex-end;height:auto}
+.tpips b{font-size:25px;line-height:1}
+#tBar{margin-bottom:4px}
+.hbtns{align-self:stretch;align-items:stretch}
+.hicon{height:auto;min-height:0;width:56px}
+.hmenu{display:flex}
 .mlist{position:absolute;right:0;top:calc(100% + 8px);z-index:40;min-width:220px;display:flex;flex-direction:column;padding:8px;background:linear-gradient(180deg,#1e0d40,#140a2c);border:1px solid #4a2c86;border-top:3px solid var(--cyan);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 22px rgba(58,216,255,.12)}
 .mlist button{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;text-align:left;background:none;border:1px solid transparent;font:600 16px "Chakra Petch",sans-serif;padding:10px 12px}
 .mlist button svg{width:18px;height:18px;flex:none}
@@ -292,12 +327,13 @@ button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff
  #tBar{gap:4px}#tBar i{width:9px;height:14px}.tpips{gap:7px}
  .hbtns{order:2}.phases{order:3;width:100%;justify-content:center;margin:0}
  .step{flex:1;font-size:13px}.step>span{justify-content:center;height:34px;padding:0 8px}
+ .hicon{width:62px}.tpips b{font-size:20px}#tBar{margin-bottom:3px}
 }
 @media (max-width:520px){.tcell{padding:0 9px}.tl em{display:block;margin:4px 0 0;font-size:9.5px;letter-spacing:.06em}}
 /* free look is a photo mode: the top bar, the side panel and every board overlay step aside so the board fills the
    window; the view controls stay open, with Center and the View toggle swapped for a help button, under a FREE LOOK label */
 body.fl{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-body.fl>.top,body.fl>#panel,body.fl .ucard,body.fl .coach,body.fl .toast,body.fl .choice,body.fl .arm,body.fl .rollb,body.fl #scur{display:none!important}
+body.fl>.top,body.fl>#panel,body.fl .ucard,body.fl .aring,body.fl .bkey,body.fl .coach,body.fl .toast,body.fl .choice,body.fl .arm,body.fl .rollb,body.fl #scur{display:none!important}
 body.fl .zoom .zbox button{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:none}
 body.fl #zC,body.fl #zV,body:not(.fl) #zH{display:none}
 .flLbl{display:none;position:absolute;right:0;bottom:calc(100% + 8px);padding:5px 12px 6px;border-radius:8px;background:rgba(20,8,44,.92);border:1px solid #4a2c86;border-top:3px solid var(--pink);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(255,79,216,.18);font:400 14px "Zen Dots",sans-serif;letter-spacing:.12em;color:#e9fdff;text-shadow:0 0 8px #3ad8ff;white-space:nowrap;pointer-events:none}
@@ -455,28 +491,72 @@ body.fl .flLbl{display:block}
 @keyframes vicShine{from{background-position:160% 0,0 0}to{background-position:-60% 0,0 0}}
 @keyframes vicUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.vic *{animation-duration:.01s!important;animation-delay:0s!important}.vic .vrays{animation:none;opacity:1}}
+/* phone: the board on top, a two-row command dock below (stats strip; altitude, Fire, End turn, drawer), and the
+   navicomputer and log in a pull-up drawer, so nothing scrolls and the board keeps its size */
 @media (max-width:860px){
- html,body{height:auto}
- body{display:block;overflow:auto}
- #stage{height:58svh;min-height:340px}
- #panel{border-left:0;padding-left:max(16px,env(safe-area-inset-left,0px))}
+ body{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto}
+ #panel{position:relative;z-index:6;overflow:visible;border-left:0;border-top:1px solid #3d2670;grid-template-columns:68px minmax(0,1fr) minmax(0,1fr) 48px;grid-template-rows:auto auto;grid-template-areas:"st st st st" "al fi ho dh";gap:6px;padding:6px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+ .controls,.acts{display:contents}
+ .ztl,.altkeys,.readout{display:none}
+ .status{grid-area:st;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;padding:5px 10px;border-radius:8px}
+ .srow{gap:6px;padding:0;border:0;margin:0}
+ .status .lbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+ .score{font-size:22px}
+ .meter{grid-template-columns:auto auto;align-items:baseline;gap:6px;margin:0;padding:0}
+ .sbar,.fbar{display:none}
+ /* shields and fuel as numbers in their gauges' colours, as big as the score */
+ .pnum{display:block;font:400 22px/1 "Zen Dots",sans-serif;font-variant-numeric:tabular-nums}
+ .pnum small{font-size:.6em;opacity:.75}
+ .pnum.sh{color:#8ff0ff;text-shadow:0 0 10px rgba(58,216,255,.55)}
+ .pnum.fu{color:#ffd23a;text-shadow:0 0 10px rgba(255,170,46,.45)}
+ .pnum.fu.low{color:#ff4d5a;text-shadow:0 0 10px rgba(255,77,90,.6)}
+ /* the altimeter folds into one block showing the planned altitude, with chevrons that say it opens; a tap flies out
+    the full altimeter above it */
+ .altim{grid-area:al;display:block;height:56px;padding:0}
+ .altim::before,.altim .lvl{display:none}
+ .altim .lvl[aria-checked=true]{display:flex;width:100%;height:56px;min-height:0;padding:0;justify-content:center;font-size:22px;color:#fff;background:#11414f;border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset;opacity:1}
+ .altim .lvl .me{display:none}
+ .altim .lvl[aria-checked=true]::before,.altim .lvl[aria-checked=true]::after{content:"";position:absolute;left:50%;right:auto;width:9px;height:9px;margin:0 0 0 -6px;border:solid #8ff0ff;border-width:2.5px 2.5px 0 0;background:none}
+ .altim .lvl[aria-checked=true]::before{top:7px;bottom:auto;transform:rotate(-45deg)}
+ .altim .lvl[aria-checked=true]::after{top:auto;bottom:7px;transform:rotate(135deg)}
+ .altim .lvl[data-l="3"]::before,.altim .lvl[data-l="0"]::after{display:none}
+ .altim .lvl:disabled::before,.altim .lvl:disabled::after,.altim.one .lvl::before,.altim.one .lvl::after{opacity:.3}
+ .afly:not([hidden]){position:absolute;z-index:8;display:flex;flex-direction:column;gap:5px;width:68px;padding:8px 6px 6px;background:linear-gradient(180deg,rgba(34,17,68,.97),rgba(22,11,44,.97));border:1px solid #8ff0ff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 14px rgba(58,216,255,.25)}
+ .afly small{font:700 9px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8ff0ff;text-align:center;margin-bottom:1px}
+ .afly .lvl{min-height:46px;justify-content:center;font-size:20px;padding:0}
+ .afly .lvl::before,.afly .lvl::after,.afly .lvl .me{display:none}
+ .afly::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#8ff0ff}
+ #fire{grid-area:fi}#hold{grid-area:ho}
+ #fire,#hold{min-height:56px;padding:6px 10px;font-size:15px;line-height:1.15}
+ #fire::after,#hold::after{display:none}
+ /* the odds of a hit ride on the Fire button */
+ #fire[data-need]:not([data-need=""])::after{display:block;content:attr(data-need);right:6px;top:6px;transform:none;font:400 12px/1 "Zen Dots",sans-serif;letter-spacing:0;color:#2a0a1a;background:#ffd23a;border:0;border-radius:4px;padding:3px 4px;opacity:1}
+ .dh{grid-area:dh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:0;background:rgba(9,3,24,.6);border:1px solid #3d2670;border-radius:10px}
+ .dh b{font:700 9px/1.2 "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#c9b4ff;text-align:center}
+ .dh i{font-style:normal;color:#c9b4ff;font-size:13px;transition:transform .2s}
+ body.dopen .dh i{transform:rotate(180deg)}
+ /* the info box becomes a drawer that opens over the board */
+ .info{position:absolute;left:0;right:0;bottom:100%;height:42svh;border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -14px 40px rgba(0,0,0,.6);opacity:0;transform:translateY(12px);visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
+ body.dopen .info{opacity:1;transform:none;visibility:visible;transition:opacity .2s,transform .2s}
+ .bkey{top:auto;bottom:8px;left:8px;gap:8px;padding:3px 8px}
+ .bkey .lg{font-size:11px}
+ .ucard:not([hidden])~.bkey{display:none}
  .hbtns button{padding:8px 10px}
  .toast{top:auto;bottom:auto;left:8px;right:8px;top:8px;max-width:none}
  .coach{top:54px;left:8px;width:calc(100% - 16px);padding:8px 12px}
- .ucard.docked{position:relative;width:auto;margin:20px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
- .coach.docked{position:static;width:auto;margin:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
  .ucard{left:8px;right:8px;bottom:8px;width:auto;grid-template-columns:64px minmax(0,1fr);gap:8px 10px;padding:16px 8px 8px}
  .uport{width:64px;height:64px}
  .uport span,.usub{display:none}
  .uname{font-size:15px}
  .zoom{top:8px;right:8px;bottom:auto}
  .zoom button{min-height:38px;padding:6px 10px}
- body.fl #stage{height:100svh}
  .flLbl{bottom:auto;top:calc(100% + 8px)}
  .coach p{font-size:14px;line-height:1.35}
  .coach h3{font-size:16px}
  .coach .bar{display:none}
  .coach .cb{margin-top:6px}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){.info,body.dopen .info{transition:none}}
 }
 /* salvage: kind-coloured tag, contents notes, expiry/turn pips, the status card's perk row */
 .utag.k-perk{background:var(--magenta);color:#2a0626;box-shadow:0 0 12px rgba(255,79,216,.45)}
@@ -582,6 +662,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 
 <main id="stage">
  <canvas id="cv" aria-label="3D game board"></canvas>
+ <svg class="aring" id="aring" aria-label="Aim the ray"></svg>
  <div class="coach" id="coach" hidden></div>
  <div class="ucard" id="ucard" hidden aria-live="polite">
   <span class="ucoord" id="uCoord" data-tip="u-coord"></span><span class="utag" id="uTag" data-tip="u-tag"></span>
@@ -598,6 +679,12 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <svg class="scur" id="scur" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="scg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient><clipPath id="scc"><path d="M4 16 L16 8 L28 16 L16 24 Z"/></clipPath></defs>
   <path d="M4 16 L16 8 L28 16 L16 24 Z" fill="rgba(11,4,24,.6)" stroke="#0b0418" stroke-width="3.6" stroke-linejoin="round"/><path d="M4 16 L16 8 L28 16 L16 24 Z" fill="none" stroke="url(#scg)" stroke-width="1.6" stroke-linejoin="round"/>
   <g clip-path="url(#scc)"><g class="sw"><rect x="14.4" y="6" width="3.2" height="20" fill="#fff" opacity=".9"/><rect x="11" y="6" width="10" height="20" fill="url(#scg)" opacity=".35"/></g></g><circle cx="16" cy="16" r="1.4" fill="#ff4fd8"/></svg>
+ <div class="bkey" id="bkey" aria-label="Board key">
+    <span class="lg" data-tip="lg-ok"><i style="background:#39ffb0"></i>Clear</span>
+    <span class="lg" data-tip="lg-zap"><i style="background:#ffd23a"></i>Hazard</span>
+    <span class="lg" data-tip="lg-cf"><i style="background:repeating-linear-gradient(135deg,#ff3b5c 0 3px,#3a0c1a 3px 6px)"></i>Crossfire</span>
+    <span class="lg" id="lgGun" data-tip="lg-gun"><i style="border:2px solid #ff4d5a;border-radius:50%"></i>In range</span>
+   </div>
  <div class="toast" id="toast" data-off></div>
  <div class="choice" id="choice" role="group" aria-label="Choose an action" hidden></div>
  <div class="arm" id="arm" hidden aria-live="polite"></div>
@@ -606,34 +693,35 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 </main>
 
 <aside id="panel">
- <div class="ptog" id="pTog" role="tablist" aria-label="Sidebar"><i class="ptslide" aria-hidden="true"></i><button role="tab" id="tabHud" aria-selected="true" data-pv="hud" data-tip="tab-hud">Skiff HUD</button><button role="tab" id="tabLog" aria-selected="false" data-pv="log" data-tip="tab-log">Action log</button></div>
- <section class="card status">
-  <div data-tip="score"><div class="lbl" id="pilotName">Score</div><div class="score" id="score">0</div></div>
-  <div class="meter" data-tip="hull"><span class="lbl">Shields</span><div id="hull" class="sbar"></div></div>
-  <div class="meter" data-tip="fuel"><span class="lbl">Fuel</span><div id="fuel" class="fbar"></div></div>
+ <section class="card status" aria-label="Skiff">
+  <span class="ztl" aria-hidden="true">Skiff</span>
+  <div class="srow" data-tip="score"><div class="lbl" id="pilotName">Score</div><div class="score" id="score">0</div></div>
+  <div class="meter" data-tip="hull"><span class="lbl">Shields</span><div id="hull" class="sbar"></div><b class="pnum sh" id="hullN"></b></div>
+  <div class="meter" data-tip="fuel"><span class="lbl">Fuel</span><div id="fuel" class="fbar"></div><b class="pnum fu" id="fuelN"></b></div>
   <div class="meter" id="perkRow" data-tip="perk" hidden><span class="lbl">Perk</span><div class="perk"><b id="perkName"></b><span class="uexp" id="perkPips"></span><span class="pl" id="perkLeft"></span></div></div>
  </section>
 
- <section class="card controls">
+ <section class="card controls" aria-label="Command">
+  <span class="ztl" aria-hidden="true">Command</span>
   <div class="altim" id="altim" role="radiogroup" aria-label="Altitude"></div>
+  <div class="altkeys" aria-hidden="true"><kbd>W</kbd>/<kbd>S</kbd> · <kbd>0</kbd>–<kbd>3</kbd></div>
   <div class="acts">
    <div class="readout" data-tip="cost"><span class="lbl" id="roL">Fuel this move</span><b id="roV">−1</b></div>
-   <div class="aim" id="aim" hidden role="radiogroup" aria-label="Aim the ray"></div>
-   <button id="fire" class="primary" data-tip="fire">Fire ray</button>
-   <button id="hold" data-tip="hold">End turn</button>
-   <div class="legend">
-    <span class="lg" data-tip="lg-ok"><i style="background:#39ffb0"></i>Clear</span>
-    <span class="lg" data-tip="lg-zap"><i style="background:#ffd23a"></i>Hazard</span>
-    <span class="lg" data-tip="lg-cf"><i style="background:repeating-linear-gradient(135deg,#ff3b5c 0 3px,#3a0c1a 3px 6px)"></i>Crossfire</span>
-    <span class="lg" id="lgGun" data-tip="lg-gun"><i style="border:2px solid #ff4d5a;border-radius:50%"></i>In range</span>
-   </div>
+   <button id="fire" class="primary" data-tip="fire" aria-keyshortcuts="F">Fire ray</button>
+   <button id="hold" data-tip="hold" aria-keyshortcuts="Space">End turn</button>
   </div>
  </section>
 
- <section class="card guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></section>
-
-
- <section class="card log" id="logCard" aria-label="Action log"><ol id="log"></ol></section>
+ <section class="card info" id="info" aria-label="Navicomputer and action log">
+  <div class="ptog" id="pTog" role="tablist" aria-label="Sidebar"><i class="ptslide" aria-hidden="true"></i><button role="tab" id="tabHud" aria-selected="true" data-pv="hud" data-tip="tab-hud">Navicomputer</button><button role="tab" id="tabLog" aria-selected="false" data-pv="log" data-tip="tab-log">Action log</button></div>
+  <div class="ibody" id="ibody">
+   <section class="guide" id="guide" aria-live="polite"><div class="lbl" id="gk">Navicomputer</div><div class="gt" id="gt"></div><div class="gb" id="gb"></div></section>
+   <section class="log" id="logCard" aria-label="Action log"><ol id="log"></ol></section>
+  </div>
+  <div class="tick" id="tick"><b>Latest</b><span id="tickT"></span></div>
+ </section>
+ <button class="dh" id="dh" aria-expanded="false" aria-controls="info"><b>Guide<br>Log</b><i aria-hidden="true">▴</i></button>
+ <div class="afly" id="afly" hidden role="radiogroup" aria-label="Altitude"></div>
 </aside>
 
 <div class="ovl" id="ovl" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
@@ -706,7 +794,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <li><b>Thrust die.</b> Each turn starts with a roll of one die: that much thrust to spend. Each hex step costs 1 and each altitude level costs 1, in any order and as many levels as you like. You may spend it all on altitude and hold your hex. Unspent thrust is lost.</li>
   <li><b>Move.</b> Pick an altitude on the altimeter, then click a lit hex. To change altitude without leaving your hex, pick the altitude and click your Skiff, or press Climb (or Dive) to ALT n, or Space. Outside the approach zone every step goes straight ahead or diagonally forward. Walls and ground pieces block your path at the altitudes they fill.</li>
   <li><b>Somersault.</b> Outside the approach zone you can't hover, but you can loop: 2 thrust (and the usual 1 fuel) takes the Skiff up and over through the altitude above (down and under from ALT 3) and back to the same hex and altitude, still lined up. Press Somersault (Space), or click your Skiff. A force field or Dart at the loop's top altitude zaps or rams you as usual.</li>
-  <li><b>All Range Mode.</b> Inside the approach zone (row 57 on, marked by the cyan seam and the six-way marks), you can step in any of the six directions or hold position (Hold position, or Space), and your ray fires along any of the six hex lines: pick a direction, then fire.</li>
+  <li><b>All Range Mode.</b> Inside the approach zone (row 57 on, marked by the cyan seam and the six-way marks), you can step in any of the six directions or hold position (Hold position, or Space), and your ray fires along any of the six hex lines. A ring around your Skiff shows the six directions: click an arrow (or press Q / E) to aim, or click a target in line, then fire.</li>
   <li><b>Fuel:</b> 1 per turn, +1 for each altitude level you climb. Zapping a fuel pod refills 4 (max 30).</li>
   <li><b>Shields</b> never recharge on their own. Zapping a repair cell from ALT 0 restores 1 (max 4); each sector has one.</li>
   <li><b>Force fields:</b> crossing a glowing beam costs 1 shield point. Each wall gate leaves only some altitudes open.</li>
@@ -749,7 +837,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.24.1';
+const VERSION='0.26.1';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -823,9 +911,9 @@ function nextDart(ents,s){let best=null,bd=1e9;
 /* A hunting Dart's flight this turn: up to TUNE.dartSpeed hexes toward a firing spot, a hex in your column 1 to
    TUNE.dartLead hexes ahead of you, so it sits in your ray's lane and can't simply be flown past. It heads for the spot
    TUNE.dartLead ahead, or the free spot nearest it when another piece holds that one; one already on a spot holds it
-   instead of backing off (v0.24.1). It
+   instead of backing off (v0.26.1). It
    climbs or dives one step on each of its first two hexes, and never ends its flight in a hex another Dart or rocket
-   holds: it stops at the last free hex on the way (v0.24.1). Returns the hexes it passes through, as [x,y,alt]. */
+   holds: it stops at the last free hex on the way (v0.26.1). Returns the hexes it passes through, as [x,y,alt]. */
 function dartPath(f,s,ents){const out=[];let x=f.x,y=f.y,a=f.alt;
  const held=new Set();for(const e of ents||[])if(e!==f&&e.alive&&(e.type==='fighter'||e.type==='missile'))held.add(e.x+','+e.y);
  const free=(cx,cy)=>!held.has(cx+','+cy);
@@ -1905,7 +1993,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice()}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -1986,6 +2074,47 @@ function openChoice(pk,acts){const el=$('choice');CH.pk=pk;CH.acts=acts;
  el.hidden=false;placeChoice();sfx('menuMove')}
 function closeChoice(){if(!CH.pk)return;CH.pk=null;CH.acts=null;$('choice').hidden=true}
 /* keep it over its piece while the camera eases, and drop it when the piece goes or the turn moves on */
+const phoneMQ=matchMedia('(max-width:860px)');
+/* All Range Mode: a ring of six arrows around the Skiff picks the ray's line on the board itself, where XCOM and Into
+   the Breach keep their targeting. The current aim is red, a line with a target in it is pink, and Q / E sit on the two
+   arrows they turn to. In the fire step, or while the pointer is on the ring, the rest of the board dims so only the
+   Skiff, its six firing lines and (in the move step) the lit hexes you can fly to stand out. */
+let ringKey='',ringHot=false;
+function placeRing(){const el=$('aring');
+ const on=!!S&&!titleOn&&!FL.on&&!PAUSE.on&&!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire')&&arm(S.ship.y);
+ if(!on){if(ringKey){ringKey='';el.innerHTML=''}ringHot=false;return}
+ const sr=stage.getBoundingClientRect(),cr=cv.getBoundingClientRect(),ox=cr.left-sr.left,oy=cr.top-sr.top;
+ const P=(x,y)=>{const v=wp(x+.5,hy(x,y),0).project(camera);return{x:ox+(v.x+1)/2*cr.width,y:oy+(1-v.y)/2*cr.height}};
+ const s=S.ship,c=P(s.x,s.y),cur=DIR6.includes(S.aim)?S.aim:'N',R=rayRange(),mute=S.phase==='fire'||ringHot;
+ const nbs=DIR6.map(d=>{const v=HN[s.x&1?'odd':'even'][d];return P(s.x+v[0],s.y+v[1])}),step=Math.hypot(nbs[0].x-c.x,nbs[0].y-c.y);
+ const tg=DIR6.map(d=>{const l=laser(d);return l.k==='ent'||l.k==='over'}),fade=S.phase==='move'&&!!ghostOpt();
+ const opts=S.phase==='move'&&mute?hoverOpts.filter(o=>o.a===S.plan):[];
+ const key=[c.x.toFixed(1),c.y.toFixed(1),step.toFixed(1),cur,mute,fade,tg.join(''),sr.width,sr.height,opts.map(o=>o.x+','+o.y).join(' ')].join('|');
+ if(key===ringKey)return;ringKey=key;
+ const lines=DIR6.map(d=>hexLine(s.x,s.y,d,R).map(([x,y])=>P(x,y))),ci=DIR6.indexOf(cur),pts=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+ const cor=DIR6.map((d,i)=>{const p=nbs[i],q=nbs[(i+1)%6];return{x:(c.x+p.x+q.x)/3,y:(c.y+p.y+q.y)/3}});
+ let h='<defs><filter id="rgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+ if(mute){h+=`<mask id="rgMask"><rect width="${sr.width}" height="${sr.height}" fill="#fff"/>`;
+  lines.forEach((ln,i)=>{if(ln.length)h+=`<polyline points="${pts([c,...ln])}" fill="none" stroke="#000" stroke-opacity="${i===ci?1:tg[i]?.85:.55}" stroke-width="${(step*.78).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`});
+  for(const o of opts){const p=P(o.x,o.y);h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(step*.5).toFixed(1)}" fill="#000"/>`}
+  h+=`<circle cx="${c.x.toFixed(1)}" cy="${(c.y-step*.35).toFixed(1)}" r="${(step*1.05).toFixed(1)}" fill="#000"/></mask>`}
+ h+='</defs>';
+ if(mute)h+=`<rect width="${sr.width}" height="${sr.height}" fill="rgba(6,2,16,.72)" mask="url(#rgMask)"/>`;
+ h+=`<g opacity="${fade?.35:1}">`;
+ lines.forEach((ln,i)=>{if(!ln.length)return;const on=i===ci,t=tg[i];if(!on&&!t&&!mute)return;const col=on?'#ff3b6b':t?'#ff8fb0':'rgba(201,180,255,.5)';
+  h+=`<polyline points="${pts([c,...ln])}" fill="none" stroke="${col}" stroke-width="${on?2.5:1.5}" ${on?'':'stroke-dasharray="3 6"'} stroke-opacity="${on?.9:.7}"/>`;
+  for(const p of ln)h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${on?3.2:2.2}" fill="${col}"/>`});
+ h+=`<polygon points="${pts(cor)}" fill="rgba(255,59,107,.08)" stroke="rgba(255,160,190,.6)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ DIR6.forEach((d,i)=>{const p0=cor[(i+5)%6],p1=cor[i],vx=nbs[i].x-c.x,vy=nbs[i].y-c.y,ang=Math.atan2(vy,vx)*180/Math.PI,on=i===ci,t=tg[i];
+  if(on||t)h+=`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${on?'#ff3b6b':'#ff7da0'}" stroke-width="${on?5:3}" stroke-linecap="round" ${on?'filter="url(#rgGlow)"':''}/>`;
+  const fill=on?'#ff3b6b':t?'rgba(255,59,107,.4)':'rgba(20,10,44,.85)',stc=on?'#ffe0e8':t?'#ff9ab5':'rgba(201,180,255,.8)';
+  h+=`<g class="ra" data-d="${d}" data-tip="aim" role="button" aria-label="Aim ${d}${t?', target in line':''}${on?', current aim':''}" transform="translate(${(c.x+vx*.74).toFixed(1)},${(c.y+vy*.74).toFixed(1)})"><circle r="17" fill="transparent"/><g transform="rotate(${ang.toFixed(1)}) scale(${on?1.5:1.15})" ${on?'filter="url(#rgGlow)"':''}><path d="M-8 -11 L9 0 L-8 11 L-3 0 Z" fill="${fill}" stroke="${stc}" stroke-width="1.8" stroke-linejoin="round"/></g></g>`;
+  if(i===(ci+5)%6||i===(ci+1)%6){const k=i===(ci+5)%6?'Q':'E';
+   h+=`<g transform="translate(${(c.x+vx*1.08).toFixed(1)},${(c.y+vy*1.08).toFixed(1)})" pointer-events="none"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="rgba(12,4,32,.92)" stroke="#c9b4ff" stroke-width="1.3"/><text y="4.5" text-anchor="middle" fill="#fff">${k}</text></g>`}});
+ el.innerHTML=h+'</g>'}
+$('aring').addEventListener('click',e=>{const g=e.target.closest('.ra');if(g)setAim(g.dataset.d)});
+stage.addEventListener('pointermove',e=>{ringHot=e.pointerType==='mouse'&&!!(e.target.closest&&e.target.closest('#aring .ra'))});
+stage.addEventListener('pointerleave',()=>{ringHot=false});
 function placeChoice(){if(!CH.pk)return;const pk=CH.pk,ok=pk.ship||(pk.salv!=null?S.salv.some(c=>c.id===pk.salv):S.ents.some(q=>q.id===pk.id&&q.alive));
  if(!ok||busy||!(S.phase==='move'||S.phase==='fire')||FL.on){closeChoice();return}
  const rec=pk.ship?{g:shipG}:pk.salv!=null?CM.get(pk.salv):EM.get(pk.id),g=rec&&rec.g;if(!g){closeChoice();return}
@@ -2033,8 +2162,8 @@ $('zC').onclick=()=>{if(FL.on)exitFreeLook();else pan.set(0,0,0)};
 $('zF').onclick=()=>{if(FL.on)exitFreeLook();else if(!enterFreeLook())toast('Free look is available on the board')};
 $('zH').onclick=()=>flHelp();
 $('fire').onclick=()=>doFire();$('hold').onclick=()=>doHold();
-$('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)setPlanTo(+b.dataset.l)});
-$('aim').addEventListener('click',e=>{const b=e.target.closest('[data-aim]');if(b)setAim(b.dataset.aim)});
+$('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(!b)return;if(phoneMQ.matches){if(!$('altim').classList.contains('one')){sfx('menuMove');altFly($('afly').hidden)}return}setPlanTo(+b.dataset.l)});
+$('afly').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(!b||b.disabled)return;altFly(false);setPlanTo(+b.dataset.l)});
 function setAim(d){if(!S||PAUSE.on||busy||S.shot||!arm(S.ship.y)||!DIR6.includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;refresh()}
 document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('titleBack').hidden)hideTitle();return}if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
  if(FL.on){if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
@@ -2095,11 +2224,10 @@ function log(m,c=''){if(pendingRoll){m+=pendingRoll;pendingRoll=''}S.log.unshift
 /* the sidebar's view: 'hud' or 'log' */
 function panelView(v){const lg=v==='log';$('panel').classList.toggle('vlog',lg);$('tabHud').setAttribute('aria-selected',!lg);$('tabLog').setAttribute('aria-selected',lg);if(lg)$('log').scrollTop=0}
 $('pTog').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b||b.getAttribute('aria-selected')==='true')return;sfx('menuMove');panelView(b.dataset.pv)});
-function renderLog(){$('log').innerHTML=S.log.slice(0,80).map(l=>`<li class="${l.c}"><small>T${l.t}</small>${esc(l.m)}</li>`).join('')}
+function renderLog(){$('log').innerHTML=S.log.slice(0,80).map(l=>`<li class="${l.c}"><small>T${l.t}</small>${esc(l.m)}</li>`).join('');const l=S.log[0];$('tickT').textContent=l?l.m:'';$('tickT').className=l?l.c:''}
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.removeAttribute('data-off');clearTimeout(toastT);toastT=setTimeout(()=>t.setAttribute('data-off',''),2800)}
 const touchy=matchMedia('(pointer:coarse)').matches;
 const SHIPSVG='<svg class="me" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8 L24 2 L19 8 L24 14 Z" fill="#ff7a1a"/><path d="M8 8 L22 5 L22 11 Z" fill="#fff"/></svg>';
-const AIMS=[['NW','↖'],['N','↑'],['NE','↗'],['SW','↙'],['S','↓'],['SE','↘']];
 /* the top bar's thrust remaining: one pip per point of the roll, lit while unspent; a move being previewed turns the pips it
    would spend white. Drawn on every refresh and on every hover change, so the preview follows the pointer. */
 function drawThrust(){if(!S)return;const rolling=S.phase==='roll',tot=rolling?0:S.thrust||0,left=rolling?0:Math.min(tot,S.left??(S.phase==='move'?tot:0)),g=S.phase==='move'&&!busy?ghostOpt():null,use=g?Math.min(left,g.cost):0,cb=perkOn('coldburn')&&S.mode!=='train'?1:0;
@@ -2119,6 +2247,7 @@ function refresh(){if(!S)return;const s=S.ship;
  $('modeLbl').textContent=S.mode==='train'?'Cadet run':S.pilots>1?`Pilot ${S.pilot+1} of 2`:'Solo mission';
  $('hull').innerHTML=Array.from({length:4},(_,i)=>`<i class="${i<s.hull?'on':''}"></i>`).join('');
  const fb=$('fuel');fb.classList.toggle('low',s.fuel<=4);fb.innerHTML=Array.from({length:Math.ceil(TUNE.startFuel/5)},(_,g)=>g).map(g=>`<span>${Array.from({length:5},(_,k)=>`<i class="${g*5+k<s.fuel?'on':''}"></i>`).join('')}</span>`).join('');
+ $('hullN').innerHTML=`${s.hull}<small>/4</small>`;const fn=$('fuelN');fn.innerHTML=`${s.fuel}<small>/${TUNE.startFuel}</small>`;fn.classList.toggle('low',s.fuel<=4);
  drawThrust();
  $('perkRow').hidden=!S.perk;if(S.perk){const P=PERKS[S.perk.k];$('perkName').textContent=P.n;$('perkPips').innerHTML=pipsHTML(S.perk.left,SALVAGE.perkTurns);$('perkLeft').textContent=plural(S.perk.left,'turn')+' left'}
  const ph=S.phase==='anim'?(S.animOf||'enemy'):S.phase==='roll'?'move':S.phase;const order=['move','fire','enemy'];
@@ -2128,10 +2257,8 @@ function refresh(){if(!S)return;const s=S.ship;
  const tal=S.tut?tutAllowedMove():null,opts=mv?options():[];
  $('altim').innerHTML=[3,2,1,0].map(a=>{const reach=(a===cur&&opts.length>0)||opts.some(o=>o.a===a)&&(tal===null||(tal&&(a===tal.a||a===cur)));return`<button class="lvl ${a===cur?'cur':''} ${a===pl&&mv?'plan':''} ${tal&&mv&&a===tal.a&&pl!==a?'pulse':''}" data-l="${a}" data-tip="lvl${a}" role="radio" aria-checked="${a===pl}" ${!mv||!reach?'disabled':''} aria-label="Altitude ${a}">${a}${SHIPSVG}</button>`}).join('');
  if(focusL!=null){const b=$('altim').querySelector(`[data-l="${focusL}"]`);if(b&&!b.disabled)b.focus()}
- /* the ray compass: All Range Mode only */
- const armOn=S.phase!=='over'&&arm(s.y),aimEl=$('aim');aimEl.hidden=!armOn;
- if(armOn){const live=!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire');
-  aimEl.innerHTML=`<small>ALL RANGE MODE · AIM</small>`+AIMS.map(([d,ch])=>{const l=laser(d);return`<button data-aim="${d}" data-tip="aim" role="radio" aria-checked="${d===S.aim}" aria-label="Aim ${d}" class="${d===S.aim?'on':''} ${l.k==='ent'?'tg':''}" ${live?'':'disabled'}>${ch}</button>`}).join('')}
+ $('altim').classList.toggle('one',$('altim').querySelectorAll('.lvl:not(:disabled)').length<2);
+ if(!$('afly').hidden)altFly(!$('altim').classList.contains('one'));
  const fi=S.phase==='fire'&&!busy,lz=fi||S.phase==='move'?laser():null;
  const ao=altOpt(),hp=holdOpt(),lp=!ao&&!hp?loopOpt():null;let fireOK=canFire(),holdOK=fi||!!ao||!!hp||!!(lp&&lp.ok);const tst=S.tut?tutStep():null;
  if(tst){fireOK=fireOK&&tst.kind==='fire'&&lz&&lz.e===tutTarget(tst);holdOK=holdOK&&tst.kind!=='fire'}
@@ -2141,6 +2268,7 @@ function refresh(){if(!S)return;const s=S.ship;
  $('lgGun').hidden=S.mode!=='train';
  updateReadout();tutTick();renderGuide();if(typeof updateCursor==='function'&&ptr)updateCursor()}
 function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const lz=!busy&&!S.shot&&(S.phase==='fire'||S.phase==='move')?laser():null;
+ $('fire').dataset.need=lz&&lz.k==='ent'?lz.need+'+':'';
  const g=S.phase==='move'&&!busy?ghostOpt():null;
  if(g){const c=moveFuel(g);roL.textContent=`Fuel to ${cn(g.x,g.y)}`;roV.textContent='−'+c;roV.className=c>=s.fuel?'red':''}
  else if(lz&&lz.k==='ent'){roL.textContent='Ray needs';roV.textContent=lz.need+'+';roV.className='grn'}
@@ -2162,8 +2290,8 @@ function tipFor(k){const s=S.ship;
   if(S.phase!=='move'&&a!==s.alt){x='Altitude can be changed during the move step.';cls='warn'}
   return{t:`Altitude ${a} · ${L_.n}`,b:`<p>${L_.b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
  switch(k){
- case'tab-hud':return{t:'Skiff HUD',b:'Your score, shields and fuel, the altitude and fire controls, and the navicomputer.'};
- case'tab-log':return{t:'Action log',b:'Everything that has happened this mission, newest first, turn by turn.'};
+ case'tab-hud':return{t:'Navicomputer',b:'What you can do right now, and tactics for whatever you scan. Your score, shields, fuel and controls stay put above it.'};
+ case'tab-log':return{t:'Action log',b:'Everything that has happened this mission, newest first, turn by turn. The newest line also shows under the navicomputer.'};
  case'score':return{t:'Score',b:`Points for every piece you destroy: Dart 100, fuel pod 100, repair cell 100, turret 150, ion tower 250, scanner dish 300, Pylon ${TUNE.genBonus}, rocket 50, each spire of the Overmind ${TUNE.spirePts}. Shutting down the Overmind adds 25 per fuel and 150 per shield point left.`};
  case'turn':return{t:'Turn counter',b:'Each turn: roll the thrust die, move and take your one shot (in either order), then the Overmind responds. There is no turn limit: fuel is your clock.'};
  case'thrust':return{t:'Thrust remaining',b:`${S.mode==='train'?'On the cadet course you always have 6 thrust. ':''}Every turn starts with a roll of one die: that much thrust to spend, one pip each. Lit pips are still yours; a move you're previewing turns the ones it would use white. Each hex step costs 1 and each altitude level costs 1, in any order. You can spend it all on altitude and hold your hex. Unspent thrust is lost.${perkOn('coldburn')?' Cold burn adds 1.':''}`};
@@ -2172,7 +2300,7 @@ function tipFor(k){const s=S.ship;
  case'settings':return{t:'Settings',b:'Sound effects and music: switch them on or off and set their volumes.'};
  case'debugview':return{t:'Debug view',b:'A flat top-down map of the whole board with every piece listed, plus a turn-by-turn replay. Read-only. Shortcut: ` (backquote).'};
  case'restart':return{t:'Restart level',b:'Fly this fortress again from the launch pad, with the shields, fuel and score you started the level with.'};
- case'aim':return{t:'Aim the ray',b:'All Range Mode: your ray fires along any of the six hex lines. Pick a direction (lines with a target glow), then fire. You can also click a target on one of the lines. Shortcuts: Q and E turn the ray.'};
+ case'aim':return{t:'Aim the ray',b:'All Range Mode: your ray fires along any of the six hex lines. Click an arrow on the ring around your Skiff (lit edges have a target down that line), or click a target in line, then fire. Q and E turn the ray.'};
  case'hull':return{t:'Shields',b:`${s.hull} of 4 left. Every enemy hit, force field and ram costs 1. Shields never recharge, but zapping a repair cell from ALT 0 restores 1. At zero the mission ends.${S.mode==='train'?' On the cadet run your shields never drop below 1.':''}`};
  case'fuel':return{t:'Fuel',b:`${s.fuel} of ${TUNE.startFuel} left. Every move costs 1, and each altitude level you climb costs 1 more. Shoot a fuel pod from ALT 0 for +4. At zero your Skiff drops out of the sky.`};
  case'step-move':return{t:'Step 1 · Move',b:'Spend your thrust: pick an altitude on the altimeter, then click a lit hex. Each hex step and each altitude level costs 1 thrust. Outside the approach zone you fly forward (straight or diagonally), or spend 2 thrust on a Somersault to stay on your hex; inside it, All Range Mode lets you fly any way or hold position (Hold position, or Space). Lined up on something? You can shoot first, then move.'};
@@ -2242,9 +2370,9 @@ function defaultGuide(){const s=S.ship;
   const lz=S.shot?null:laser(),shot=lz&&lz.k==='ent'?`<p>Your shot is ready: ${lz.e.type==='overmind'?'the Overmind':'the '+esc(SPEC[lz.e.type].name.toLowerCase())} is lined up (${lz.need}+). Fire now or after you move.</p>`:'';
   const lpo=loopOpt(),loopP=lpo?`<p>${lpo.ok?`To stay on this hex, press Somersault (Space): ${plural(lpo.cost,'thrust')}, fuel −1.`:loopNote()}</p>`:'';
   const ao=altOpt(),inPlace=ao?`<p class="ok">To ${ao.a>s.alt?'climb':'dive'} without moving, ${touchy?'tap':'click'} your Skiff or press ${altWord(ao)} (Space).</p>`:'';
-  return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${inPlace||wallNote()}${shot}${inPlace?'':loopP}<p>Hover a control for details. Click any piece, or your Skiff, to scan it or pick an action.</p>`}}
+  return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${inPlace||wallNote()}${shot}${inPlace?'':loopP}`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
-  const b=lz.k==='ent'?`${lz.e.type==='overmind'?`The Overmind's open spire ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target and pick Fire at.`:rayNote(lz,s)+(arm(s.y)?' Turn the ray with the compass, or end the turn.':' End the turn.');
+  const b=lz.k==='ent'?`${lz.e.type==='overmind'?`The Overmind's open spire ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target and pick Fire at.`:rayNote(lz,s)+(arm(s.y)?' Turn the ray with the arrows around your Skiff (Q / E), or end the turn.':' End the turn.');
   return{k:arm(s.y)?'All Range Mode':'Shoot',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Mission over',t:S.won?'The Overmind shut down':S.mode==='train'?'Cadet run complete':S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
  return{k:'The Overmind responds',t:'The Overmind\'s turn',b:'Each enemy shot rolls one die; the roll pops up where it lands.'}}
@@ -2317,10 +2445,16 @@ function tutTick(){const box=$('coach');const st=tutStep();
  box.hidden=false;
  box.innerHTML=`<div class="ct">Level 0 cadet run · step ${S.tut.i+1} of ${TUT.length}</div><h3>${esc(st.t)}</h3>${note}<p>${esc(body)}</p><div class="bar"><i style="width:${S.tut.i/TUT.length*100}%"></i></div><div class="cb">${st.kind==='info'?'<button class="primary" data-tnext>Got it</button>':''}${tutSnap&&st.kind!=='info'?'<button data-trestart>Restart step</button>':''}<button data-tskip>Skip cadet run</button></div>`;
  if(hl){hlEl=document.querySelector(hl);if(hlEl)hlEl.classList.add('pulse')}}
-/* On phones the coach card would sit on top of the very hexes it points at, so it docks below the board. */
-{const mq=matchMedia('(max-width:860px)'),dock=()=>{const c=$('coach'),u=$('ucard');
- if(mq.matches){if(u.parentNode===stage)stage.after(u);if(c.parentNode===stage)stage.after(c);c.classList.add('docked');u.classList.add('docked')}
- else{if(c.parentNode!==stage)stage.insertBefore(c,$('toast'));if(u.parentNode!==stage)stage.insertBefore(u,$('toast'));c.classList.remove('docked');u.classList.remove('docked')}};dock();mq.addEventListener('change',dock)}
+/* phones: the navicomputer and log live in a pull-up drawer, and the altitude block flies out the full altimeter */
+function setDrawer(on){document.body.classList.toggle('dopen',on);$('dh').setAttribute('aria-expanded',on);if(on)altFly(false)}
+function altFly(on){const f=$('afly'),a=$('altim');if(!on||!phoneMQ.matches){if(!f.hidden){f.hidden=true;f.innerHTML=''}return}
+ if(document.body.classList.contains('dopen'))setDrawer(false);
+ f.innerHTML='<small>Altitude</small>'+a.innerHTML;f.hidden=false;f.style.left=a.offsetLeft+'px';f.style.bottom=($('panel').clientHeight-a.offsetTop+12)+'px'}
+$('dh').onclick=()=>{sfx('menuMove');setDrawer(!document.body.classList.contains('dopen'))};
+addEventListener('pointerdown',e=>{const t=e.target;if(!$('afly').hidden&&!(t.closest&&t.closest('#afly,#altim')))altFly(false);
+ if(document.body.classList.contains('dopen')&&t.closest&&t.closest('#stage'))setDrawer(false)},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('afly').hidden){altFly(false);e.stopImmediatePropagation()}else if(document.body.classList.contains('dopen')){setDrawer(false);e.stopImmediatePropagation()}},true);
+phoneMQ.addEventListener('change',()=>{altFly(false);setDrawer(false)});
 $('coach').addEventListener('click',e=>{
  if(e.target.closest('[data-tnext]')){tutAdvance();ovKey='';refresh()}
  if(e.target.closest('[data-trestart]')&&tutSnap&&!busy){const keep=tutSnap;S=JSON.parse(keep);for(const[id,rec]of EM)if(!S.ents.some(q=>q.id===id&&q.alive)){dynG.remove(rec.g);if(rec.stand)dynG.remove(rec.stand.g);EM.delete(id)}
@@ -2475,7 +2609,7 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
  for(const f of S.ents.filter(e=>e.alive&&e.type==='fighter'&&!e.wait&&!e.script&&!e.drone&&e.y-s.y<=8)){
   const p=RP.get(f.id);
   /* a Dart hunts for TUNE.dartHunt turns, then breaks off: it banks, turns and climbs away ahead of you off the side of the board, and
-     only then leaves play (v0.24.1: it used to leave play first, so it blinked out where it stood) */
+     only then leaves play (v0.26.1: it used to leave play first, so it blinked out where it stood) */
   if(!(f.hunt>0)){log(`The Dart at ${cn(f.x,f.y)} breaks off and streaks away`);
    await dartLeave(p,f.x<4?-2.5:W+2.5,p.y+5);f.alive=false;RP.delete(f.id);continue}
   f.hunt--;

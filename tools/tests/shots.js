@@ -8,13 +8,15 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
  const {browser,page,errors}=await open({hideDebug:true,dpr:2});await start(page,'solo');
  // the staged shots set their own thrust: make the log's thrust-die line agree with the top bar
  await page.evaluate(()=>{window.__fixRoll=n=>{const t=`Thrust die gave you ${n} thrust${n>1?'s':''}`,re=/^Thrust die gave you/;__astroRush.S.log.forEach(l=>{if(re.test(l.m))l.m=t});
-  document.querySelectorAll('#log li').forEach(li=>{const tx=li.lastChild;if(tx&&tx.nodeType===3&&re.test(tx.textContent))tx.textContent=t})}});
+  document.querySelectorAll('#log li').forEach(li=>{const tx=li.lastChild;if(tx&&tx.nodeType===3&&re.test(tx.textContent))tx.textContent=t});const tk=document.getElementById('tickT');if(tk&&re.test(tk.textContent))tk.textContent=t}});
  const hoverHex=async(x,y)=>{const p=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),[x,y]);await page.mouse.move(p.x,p.y);await page.waitForTimeout(600)};
  if(on('sector')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=11;S.ship.alt=0;S.plan=0;S.thrust=S.left=4;S.roll=4;__fixRoll(4);A.syncRP();A.refresh()});
   await page.waitForTimeout(5000);const o=await page.evaluate(()=>{const o=__astroRush.options().filter(q=>q.a===0&&q.cost>=3).sort((a,b)=>b.y-a.y)[0];return o&&[o.x,o.y]});if(o)await hoverHex(o[0],o[1]);
   await page.screenshot({path:A+'screenshot-sector.png'});await page.mouse.move(5,5)}
  if(on('approach')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=A.DBG.ZONE_Y+1;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;__fixRoll(3);const om=A.overmind;om.shields=[1,3];om.down=[];S.cf=A.pickCrossfire(3,30,A.closedSecs(om),A.TUNE.crossfireLines);A.syncRP();A.setAim('NE');A.refresh()});
-  await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-approach.png'})}
+  /* the camera eases after the long jump ahead: wait until the Skiff (and its aim ring) stop moving */
+  for(let i=0,p=null;i<120;i++){await page.waitForTimeout(250);const q=await page.evaluate(()=>{const s=__astroRush.S.ship;return __astroRush.cellScreen(s.x,s.y)});if(p&&Math.hypot(q.x-p.x,q.y-p.y)<.2)break;p=q}
+  await page.waitForTimeout(800);await page.screenshot({path:A+'screenshot-approach.png'})}
  if(on('reticle')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.ZONE_Y+2;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[1];om.hp=4;A.syncRP();A.setAim('N');A.refresh()});
   await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-reticle.png'});await page.evaluate(()=>__astroRush.setSel(null))}
  if(on('pylon')){await page.evaluate(()=>{const A=__astroRush,S=A.S;const g=S.ents.find(e=>e.type==='gen'&&e.zone!=='C'&&e.x>=2&&e.x<=6)||S.ents.find(e=>e.type==='gen'&&e.zone!=='C');S.ship.x=g.x;S.ship.y=Math.max(0,g.y-2);S.ship.alt=0;S.plan=0;S.cf=[];
