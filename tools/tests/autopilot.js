@@ -20,11 +20,12 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
     if(A.busy||S.phase==='roll'||S.phase==='anim'){await sleep(40);continue}
     if(S.turn!==lastTurn){think.push(+turnMs.toFixed(1));turnMs=0;lastTurn=S.turn;
      if(pred){for(const p of pred){const e=S.ents.find(q=>q.id===p.id);if(!e||!e.alive)continue;checked++;   // a dead one may have been shot
-       if(!p.alive||e.x!==p.x||e.y!==p.y||e.alt!==p.alt)drift.push(`T${S.turn-1} ${p.type} ${p.id}: model ${p.alive?p.x+','+p.y+' ALT '+p.alt:'gone'}, game ${e.x},${e.y} ALT ${e.alt}`)}}
+       if(!p.alive||e.x!==p.x||e.y!==p.y||e.alt!==p.alt)drift.push(`T${S.turn-1} ${p.type} ${p.id}: model ${p.alive?p.x+','+p.y+' ALT '+p.alt:'gone'}, game ${e.x},${e.y} ALT ${e.alt}; Skiff predicted at ${pred.at}, flew to ${S.ship.x},${S.ship.y} ALT ${S.ship.alt}`)}}
      pred=null}
     const act=ap.decide(S,{level});turnMs+=act.ms;acts[act.type]=(acts[act.type]||0)+1;
     /* the actions that end the turn: anything in the fire step, or the move once the shot is spent */
     if(S.phase==='fire')pred=ap.predictAir(S);else if(S.shot&&act.type!=='fire')pred=ap.predictAir(S,{x:act.x,y:act.y,a:act.a,loop:act.type==='somersault'});
+    if(pred&&!pred.at){pred.at=S.phase==='fire'?`${S.ship.x},${S.ship.y} ALT ${S.ship.alt}`:`${act.x},${act.y} ALT ${act.a}`}
     if(act.type==='fire'){if(A.arm(S.ship.y))A.setAim(act.dir);
      if(!A.canFire()){bad.push(`T${S.turn} ${S.phase}: no target on ${act.dir}`);if(S.phase==='fire'){await A.doHold();continue}break}
      await A.doFire();continue}

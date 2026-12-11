@@ -34,7 +34,19 @@ The quick score also docks a Somersault a little (`LOOP_TAX`, 0.03, `model.setLo
 | 2 sharp | 8 | 16 | 3 | 1 s |
 | 3 ace | 12 | 24 | 5 | 2.5 s |
 
-The time cap only stops a search early on a slow device; the benchmark runs without it. See the pull request that added the bot for win rates and think times.
+The time cap only stops a search early on a slow device; the benchmark runs without it.
+
+On the v0.24.0 board (63 rows, hunting Darts, 30-fuel tank), with `MS=0`:
+
+| Bot | Missions | Wins | Main causes of defeat | Think time a turn (median / p90 / max) |
+|---|---|---|---|---|
+| Simulator's greedy bot | 2,000 | 28.1% | rocket 38.7%, turret 12.1%, crossfire 11.8% | 0.3 / 1.4 / 39 ms |
+| 0 reflex | 2,000 | 71.9% | rocket 14.1%, turret 7.3%, fuel 3.5% | 0.06 / 0.3 / 25 ms |
+| 1 steady | 2,000 | 79.8% | rocket 10.8%, turret 5.0%, crossfire 2.4% | 28 / 106 / 419 ms |
+| 2 sharp | 2,000 | 87.1% | rocket 7.6%, turret 2.6%, crossfire 1.6% | 61 / 237 / 768 ms |
+| 3 ace | 500 | 89.2% | rocket 6.4%, turret 2.0%, crossfire 1.2% | 277 / 874 / 2,011 ms |
+
+Think times are one core of a cloud machine. In Chromium at 4x CPU throttling (about a mid-range phone), a level 1 mission took a median 132 ms a turn (max 693 ms) and a level 2 mission 324 ms (max 1.8 s).
 
 ## Use it
 
