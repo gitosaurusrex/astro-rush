@@ -832,7 +832,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>The Overmind responds</h3>
  <ul>
-  <li><b>Darts</b> are robot fighters. They launch one a turn, nearest first; a Dart waiting to launch holds its hex and doesn't fire. Once launched, a Dart hunts you for 2 turns: each turn it flies up to 3 hexes to get 3 hexes ahead of you in your column (it can turn back if you fly past it; one already lined up 1 or 2 ahead holds there, and two Darts never share a hex), climbing or diving up to 2 steps toward your altitude, then it breaks off. It fires straight down its own column, like your ray: from up to 3 hexes ahead in your column, at your altitude, it hits on 4+.</li>
+  <li><b>Darts</b> are robot fighters. They launch one a turn, nearest first; a Dart waiting to launch holds its hex and doesn't fire. Once launched, a Dart hunts you for 2 turns: each turn it flies up to 3 hexes to get 3 hexes ahead of you in your column (it can turn back if you fly past it; one already lined up 1 or 2 ahead holds there, and two Darts never share a hex or fly through each other), climbing or diving up to 2 steps toward your altitude, then it breaks off. It fires straight down its own column, like your ray: from up to 3 hexes ahead in your column, at your altitude, it hits on 4+. Its shot stops at the first thing in the way, like yours: a Dart lined up behind another Dart at your altitude can't fire through it.</li>
   <li><b>Ray turrets</b> cover 2 hexes in every direction: 4+ at ALT 0, 5+ at ALT 1, 6+ at ALT 2, nothing at ALT 3.</li>
   <li><b>Ion towers</b> (2 hits to destroy) cover 2 hexes: no shot at ALT 0, 5+ at ALT 1, 4+ at ALT 2–3.</li>
   <li><b>Scanner dishes:</b> zap a sector's dish and its turrets and ion towers need 1 more to hit.</li>
@@ -929,8 +929,15 @@ function fwdTargets(sx,sy,maxF){const out=[];
    Homing rockets take the hex that closes the distance most (hexToward, below). */
 const dartStep=(x,y,tx)=>hexStep(x,y,tx>x?'SE':tx<x?'SW':'S');
 const passed=(e,s)=>hy(e.x,e.y)<hy(s.x,s.y);
-/* a Dart fires straight down its own column, like your ray: from up to 3 hexes ahead in your column (the altitude check is the caller's) */
-const dartFires=(f,s)=>!passed(f,s)&&f.x===s.x&&hexDist(f.x,f.y,s.x,s.y)<=3;
+/* a Dart fires straight down its own column, like your ray: from up to 3 hexes ahead in your column (the altitude check is the caller's).
+   Its shot is stopped like your ray (v0.26.7): by another Dart or rocket at your altitude, a ground piece tall enough,
+   a wall or a force field in a hex between it and you. Pass ents and cells to check that; dartBlock names what is in the way. */
+function dartBlock(f,s,ents,cells){if(!ents)return null;const a=s.alt;
+ for(let y=s.y+1;y<f.y;y++){const x=s.x,c=cells&&cells[y]&&cells[y][x];
+  for(const e of ents)if(e!==f&&e.alive&&e.type!=='overmind'&&e.x===x&&e.y===y&&(SPEC[e.type].air?e.alt===a:a<SPEC[e.type].h))return{k:'ent',x,y,e};
+  if(c&&c.w>a)return{k:'wall',x,y};if(c&&(c.f>>a&1))return{k:'fence',x,y}}
+ return null}
+const dartFires=(f,s,ents,cells)=>!passed(f,s)&&f.x===s.x&&hexDist(f.x,f.y,s.x,s.y)<=3&&!dartBlock(f,s,ents,cells);
 /* Darts launch one a turn, nearest first. A waiting Dart (wait:true) holds its hex and altitude and doesn't fire.
    This picks the one that launches when the Overmind next responds: the nearest waiting Dart within 8 rows that you haven't passed. */
 function nextDart(ents,s){let best=null,bd=1e9;
@@ -941,17 +948,21 @@ function nextDart(ents,s){let best=null,bd=1e9;
    TUNE.dartLead ahead, or the free spot nearest it when another piece holds that one; one already on a spot holds it
    instead of backing off (v0.26.1). It
    climbs or dives one step on each of its first two hexes, and never ends its flight in a hex another Dart or rocket
-   holds: it stops at the last free hex on the way (v0.26.1). Returns the hexes it passes through, as [x,y,alt]. */
+   holds: it stops at the last free hex on the way (v0.26.1). It doesn't fly through one either: it takes another hex
+   that brings it closer, or stops (v0.26.7). Returns the hexes it passes through, as [x,y,alt]. */
 function dartPath(f,s,ents){const out=[];let x=f.x,y=f.y,a=f.alt;
  const held=new Set();for(const e of ents||[])if(e!==f&&e.alive&&(e.type==='fighter'||e.type==='missile'))held.add(e.x+','+e.y);
  const free=(cx,cy)=>!held.has(cx+','+cy);
  let ty=null;
  if(!(x===s.x&&y>s.y&&y-s.y<=TUNE.dartLead)){let bd=1e9;
   for(let d=TUNE.dartLead;d>=1;d--){const t=s.y+d;if(t>L-1||!free(s.x,t))continue;const k=d===TUNE.dartLead?-1:hexDist(x,y,s.x,t);if(k<bd){bd=k;ty=t}}}
- if(ty!=null)for(let i=0;i<TUNE.dartSpeed;i++){if(x===s.x&&y===ty)break;const[nx,ny]=hexToward(x,y,s.x,ty);if(nx===x&&ny===y)break;x=nx;y=ny;if(i<2)a+=Math.sign(s.alt-a);out.push([x,y,a])}
+ if(ty!=null)for(let i=0;i<TUNE.dartSpeed;i++){if(x===s.x&&y===ty)break;const[nx,ny]=hexTowardFree(x,y,s.x,ty,free);if(nx===x&&ny===y)break;x=nx;y=ny;if(i<2)a+=Math.sign(s.alt-a);out.push([x,y,a])}
  while(out.length&&!free(out[out.length-1][0],out[out.length-1][1]))out.pop();
  if(!out.length&&f.alt!==s.alt)out.push([f.x,f.y,f.alt+Math.sign(s.alt-f.alt)]);
  return out}
+/* hexToward, skipping hexes another piece holds (free(x,y) false); the Skiff's own hex is never skipped (a Dart can ram) */
+function hexTowardFree(x,y,tx,ty,free){if(x===tx&&y===ty)return[x,y];let best=[x,y],bd=hexDist(x,y,tx,ty);
+ for(const[nx,ny]of hexNeighbors(x,y)){if(!free(nx,ny))continue;const d=hexDist(nx,ny,tx,ty);if(d<bd){bd=d;best=[nx,ny]}}return best}
 function hexToward(x,y,tx,ty){if(x===tx&&y===ty)return[x,y];let best=[x,y],bd=hexDist(x,y,tx,ty);
  for(const[nx,ny]of hexNeighbors(x,y)){const d=hexDist(nx,ny,tx,ty);if(d<bd){bd=d;best=[nx,ny]}}return best}
 function fwdPath(sx,sy,tx,ty){const p=[];let x=sx,y=sy;const d=tx>sx?'NE':'NW';
@@ -1925,7 +1936,7 @@ function isThreat(e){const s=S.ship;
  if(e.type==='turret'||e.type==='flak')return threats(s.x,s.y,s.alt).some(q=>q.e===e);
  if(e.type==='fighter'){if(e.script||e.y-s.y>8)return false;if(e.wait?e!==nextDart(S.ents,s):e.hunt<=0)return false;let x=e.x,y=e.y,a=e.alt;
   for(const p of dartPath(e,s,S.ents)){[x,y,a]=p;if(x===s.x&&y===s.y&&a===s.alt)return true}
-  return a===s.alt&&dartFires({x,y},s)}
+  return a===s.alt&&dartFires({x,y},s,S.ents.filter(q=>q!==e),S.cells)}
  const om=overmind();if(!om||!om.alive||s.y<OM_WAKE_Y)return false;
  if(e.type==='overmind')return onCrossfire(s.x,s.y).length>0;
  if(e.type==='missile'){let x=e.x,y=e.y,a=e.alt;for(let i=0;i<3;i++){[x,y]=hexToward(x,y,s.x,s.y);a=step(a,s.alt);const c=S.cells[y]&&S.cells[y][x];if(!c||c.w>a||(c.f>>a&1))return false;if(x===s.x&&y===s.y&&a===s.alt)return true}return false}
@@ -2393,7 +2404,7 @@ function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
   fuel:'Shoot it from ALT 0 for +4 fuel and 100 points.',repair:'Shoot it from ALT 0 to restore 1 shield (up to 4), plus 100 points.',radar:`Spots for ${e.zone==='T'?'the cadet course':'Sector '+e.zone}. Destroy it from ALT 0 and those turrets need 1 more to hit.`,
   overmind:`${plural(e.hp,'spire')} left. Shields cover spires ${e.shields.map(i=>SECT_NAME[i]).join(', ')||'none'}; open: ${openNames(e)}${e.down.length?`; knocked out: ${downNames(e)}`:''}. One hit on a crystal of an open spire knocks it out, from ALT 0–2, needing 3+ or 4+ by range.`,
   gen:`${plural(e.hp,'hit')} left. Powers one of the Overmind's shields: destroy it from ALT 0 and that shield goes dark for good.`,
-  fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:e.wait?`Waiting to launch at ALT ${e.alt}. Darts launch one a turn, nearest first. Until it launches it holds this hex and doesn't fire.`:e.hunt>0?`Hunting you at ALT ${e.alt}, for ${plural(e.hunt,'more turn')}. Each turn it flies up to ${TUNE.dartSpeed} hexes to get ${TUNE.dartLead} hexes ahead of you in your column (if it is already lined up closer, it holds there), climbing or diving up to 2 steps toward your altitude. It fires straight down its column: in your column, at your altitude and within 3 hexes ahead, it hits on 4+. Your ray outranges it by one hex.`:`Breaking off at ALT ${e.alt}: it streaks away when the Overmind next responds.`,
+  fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:e.wait?`Waiting to launch at ALT ${e.alt}. Darts launch one a turn, nearest first. Until it launches it holds this hex and doesn't fire.`:e.hunt>0?`Hunting you at ALT ${e.alt}, for ${plural(e.hunt,'more turn')}. Each turn it flies up to ${TUNE.dartSpeed} hexes to get ${TUNE.dartLead} hexes ahead of you in your column (if it is already lined up closer, it holds there), climbing or diving up to 2 steps toward your altitude. It fires straight down its column: in your column, at your altitude and within 3 hexes ahead, it hits on 4+, unless another Dart (or anything else) at that altitude is in between. Your ray outranges it by one hex.`:`Breaking off at ALT ${e.alt}: it streaks away when the Overmind next responds.`,
   missile:`Flying at ALT ${e.alt}. Each turn it flies 3 hexes toward you, climbing or diving a step toward your altitude with each hex: within 3 hexes it reaches you at any altitude and hits on 3+. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots.`}[e.type];
  return{t:`${n} · ${e.type==='overmind'?'A34–I36':cn(e.x,e.y)}`,b:esc(d)}}
 function rayNote(lz,s){return lz.k==='wall'?`The wall at ${cn(lz.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(lz.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
@@ -2672,7 +2683,9 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
    if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,hy(s.x,s.y),s.alt+.45);damage(1,'A Dart rams you',true,{name:'Dart (ram)',at:cn(f.x,f.y)});kill(f,true)}}
   if(!f.alive){if(s.hull<=0)break;continue}
   await dartTurn(p,s.x+.5,hy(s.x,s.y));
-  if(f.alt===s.alt&&dartFires(f,s)){beam([f.x+.5,hy(f.x,f.y)-.3,f.alt+.3],[s.x+.5,hy(s.x,s.y),s.alt+.3],0x7dff7a);
+  const blk=f.alt===s.alt&&dartFires(f,s)?dartBlock(f,s,S.ents,S.cells):null;
+  if(blk)log(`The Dart at ${cn(f.x,f.y)} holds fire: ${blk.k==='ent'?({fighter:'another Dart',missile:'a homing rocket',gen:'a Pylon',flak:'an ion tower'}[blk.e.type]||'a '+SPEC[blk.e.type].name.toLowerCase()):blk.k==='wall'?'a wall':'a force field'} at ${cn(blk.x,blk.y)} is in its line`);
+  else if(f.alt===s.alt&&dartFires(f,s)){beam([f.x+.5,hy(f.x,f.y)-.3,f.alt+.3],[s.x+.5,hy(s.x,s.y),s.alt+.3],0x7dff7a);
    const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Dart fire hits you',true,{name:'Dart',at:cn(f.x,f.y),need:4,v})}else log('Dart fire misses');if(s.hull<=0)break}
   if(f.alive&&f.hunt===0)log(`The Dart at ${cn(f.x,f.y)} is on its last pass: it breaks off next turn`)}
  if(checkEnd())return;

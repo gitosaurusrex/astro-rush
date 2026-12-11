@@ -9,6 +9,9 @@
 //    appears while its model is still on the board, and the model moves before it goes. They used to blink out.
 //    A Dart that breaks off banks and climbs nose-up; one lined up 2 ahead of you holds its hex instead of backing
 //    off; two Darts heading for the same spot don't end in the same hex.
+// 4. (v0.26.7) A Dart can't shoot through another Dart: lined up behind one in your column (at your altitude) it holds
+//    its fire; a Dart at another altitude doesn't block. Over 3000 random set-ups a Dart never flies through or ends
+//    in a hex another Dart or rocket holds, and dartBlock stops a shot at a Dart, rocket, wall or force field.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open();
  await page.evaluate(()=>{window.__fast=true});
@@ -74,6 +77,35 @@ const {open,start}=require('./lib');
  // (v0.26.1) two Darts head for the same spot 3 ahead: the second stops short instead of sharing the hex
  out.twoDarts=await fireCase({x:4,dy:5,alt:1,hunt:2,extra:[{x:4,dy:7,alt:1,hunt:2}]});
  {const a=out.twoDarts.dart,b=out.twoDarts.extra[0];out.noSharedHex=a.alive&&b.alive&&!(a.x===b.x&&a.y===b.y)&&a.y===B+3}
+ // (v0.26.7) ...and the one that stopped short behind it doesn't fly through it or fire through it: one hit, not two
+ // (this turn's log lines: the ones above the last "Thrust die" line)
+ const turnLog=r=>{const i=r.log.findIndex(m=>/^Thrust die/.test(m));return i<0?r.log:r.log.slice(0,i)};
+ out.rearHoldsFire=out.twoDarts.hull===3;
+ // (v0.26.7) two Darts lined up 2 and 3 ahead of you: the front one fires, the one behind it can't shoot through it
+ out.lineUp=await fireCase({x:4,dy:3,alt:1,hunt:2,extra:[{x:4,dy:2,alt:1,hunt:2}]});
+ out.noShotThrough=out.lineUp.hull===3&&out.lineUp.dart.y===B+3&&out.lineUp.extra[0].y===B+2&&turnLog(out.lineUp).some(m=>/holds fire: another Dart/.test(m));
+ // (v0.26.7) ...but a Dart at another altitude is no shield: both fire
+ out.otherAlt=await fireCase({x:4,dy:3,alt:1,hunt:2,extra:[{x:4,dy:2,alt:3,hunt:1}]});
+ out.otherAltNoBlock=out.otherAlt.hull===3&&!turnLog(out.otherAlt).some(m=>/holds fire/.test(m));
+ // (v0.26.7) the rules themselves, without the board: 3000 random Darts among other Darts and rockets never fly through
+ // or end in a held hex, and a Dart's shot stops at a Dart, rocket, wall or force field between it and you
+ out.rules=await page.evaluate(()=>{const D=__astroRush.DBG,L=D.L,W=D.W;let seed=7;const r=n=>{seed=(seed*1103515245+12345)%2147483648;return seed%n};
+  let through=0,ends=0,paths=0;
+  for(let i=0;i<3000;i++){const s={x:r(W),y:2+r(L-12),alt:r(4)},f={x:r(W),y:Math.max(0,s.y-4+r(12)),alt:r(4),type:'fighter',alive:true};
+   const ents=[f];for(let k=r(4);k>0;k--)ents.push({x:Math.max(0,Math.min(W-1,s.x-2+r(5))),y:s.y+r(7),alt:r(4),type:r(3)?'fighter':'missile',alive:true});
+   const held=ents.filter(e=>e!==f&&!(e.x===s.x&&e.y===s.y)).map(e=>e.x+','+e.y);if(held.includes(f.x+','+f.y))continue;
+   const p=dartPath(f,s,ents);paths++;
+   if(p.some(([x,y])=>held.includes(x+','+y)))through++;const e=p[p.length-1];if(e&&held.includes(e[0]+','+e[1]))ends++}
+  const cells=__astroRush.S.cells,s={x:4,y:D.OUTER_Y-6,alt:1},f={x:4,y:s.y+3,alt:1},clr=y=>{const c=cells[y][4];return!c.w&&!c.f};
+  const blk=(ents,cl)=>{const k=dartBlock(f,s,ents,cl||cells);return k&&k.k};
+  return{paths,through,ends,clearRows:clr(s.y+1)&&clr(s.y+2),
+   dart:blk([f,{type:'fighter',alive:true,x:4,y:s.y+1,alt:1}]),rocket:blk([f,{type:'missile',alive:true,x:4,y:s.y+2,alt:1}]),
+   dartOtherAlt:blk([f,{type:'fighter',alive:true,x:4,y:s.y+1,alt:2}]),dead:blk([f,{type:'fighter',alive:false,x:4,y:s.y+1,alt:1}]),
+   otherColumn:blk([f,{type:'fighter',alive:true,x:5,y:s.y+1,alt:1}]),
+   wall:blk([f],cells.map((row,y)=>row.map((c,x)=>x===4&&y===s.y+2?{...c,w:2}:c))),
+   fence:blk([f],cells.map((row,y)=>row.map((c,x)=>x===4&&y===s.y+1?{...c,f:2}:c))),
+   clear:blk([f])}});
+ {const q=out.rules;out.rulesOk=q.paths>2000&&!q.through&&!q.ends&&q.clearRows&&q.dart==='ent'&&q.rocket==='ent'&&!q.dartOtherAlt&&!q.dead&&!q.otherColumn&&q.wall==='wall'&&q.fence==='fence'&&!q.clear}
  // a waiting Dart 2 rows behind you is left behind and powers down
  out.leftBehind=await fireCase({x:4,dy:-2,alt:1,wait:true});
  // it leaves on screen: the log says so while its model is still there and moving, and only then is it gone
@@ -85,11 +117,11 @@ const {open,start}=require('./lib');
  out.breakOffVisible=leavesVisibly(out.huntOver,'breaks off');
  out.powerDownVisible=leavesVisibly(out.leftBehind,'powers down');
  out.breakOffBanks=out.breakOffVisible.banked>.3&&out.breakOffVisible.noseUp<-.2;
- for(const k of['sameColumn','offColumn','behind','huntOver','linedUp','twoDarts','leftBehind'])out[k].samples=out[k].samples.length;
+ for(const k of['sameColumn','offColumn','behind','huntOver','linedUp','twoDarts','lineUp','otherAlt','leftBehind'])out[k].samples=out[k].samples.length;
  out.firesInColumn=out.sameColumn.hull===3&&out.sameColumn.dart.x===4&&out.sameColumn.dart.y===B+3&&out.sameColumn.dart.hunt===1;
  out.holdsFireOffColumn=out.offColumn.hull===4&&out.offColumn.dart.alive&&Math.abs(out.offColumn.dart.x-out.offColumn.ship.x)===1;
  out.turnsBack=out.behind.dart.alive&&out.behind.dart.y>B-3&&out.behind.hull===4;
  out.breaksOff=!out.huntOver.dart.alive&&out.huntOver.hull===4;
- out.pass=out.allWaitAtStart&&out.oneLaunchPerTurn&&out.firesInColumn&&out.holdsFireOffColumn&&out.turnsBack&&out.breaksOff&&out.breakOffVisible.ok&&out.powerDownVisible.ok&&out.breakOffBanks&&out.holdsSpot&&out.noSharedHex;
+ out.pass=out.allWaitAtStart&&out.oneLaunchPerTurn&&out.firesInColumn&&out.holdsFireOffColumn&&out.turnsBack&&out.breaksOff&&out.breakOffVisible.ok&&out.powerDownVisible.ok&&out.breakOffBanks&&out.holdsSpot&&out.noSharedHex&&out.rearHoldsFire&&out.noShotThrough&&out.otherAltNoBlock&&out.rulesOk;
  console.log(JSON.stringify(out,null,1));console.log('errors',errors);
  await browser.close();process.exit(out.pass&&!errors.length?0:1)})();
