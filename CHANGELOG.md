@@ -13,6 +13,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Balance
 - Simulated over 2,000 missions (`node tools/hex-sim/sim.js 2000 p2`): wins 27.1% → 27.9%, about the same; Dart damage 1.26 → 1.19 shields a mission. About 1 lined-up Dart shot in 17 is now blocked by another Dart.
 
+## [0.26.4] - 2026-12-11
+
+### Fixed
+- **The homing rocket tip no longer tells you to dodge by altitude.** It said to "change altitude so it overshoots", but a rocket climbs or dives a step with every hex it flies, so once it is within 3 hexes it reaches you at any altitude. The tip, the rocket's scan card and the rules now give the real counters: shoot it down at its altitude, or slip past it so it ends a move behind you and overshoots, and don't ram it (a ram always costs a shield; a strike hits on 3+). The rules also say a rocket has no fuel limit: it stays in flight until one of those things happens. The cadet course's rocket hints match. Text only: no rule changes.
+
 ## [0.26.1] - 2026-12-11
 
 ### Fixed
