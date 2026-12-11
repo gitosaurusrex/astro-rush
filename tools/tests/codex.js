@@ -94,6 +94,8 @@ const SHOTS={
   await shot(page,'ui-overview.jpg');await browser.close()},
  /* the top bar and the side panel, crisp */
  async panel(){const {browser,page}=await game({dpr:2});await sleep(3000);
+  /* a roll of 4, whatever the die gave, so the thrust pips read the same in every render */
+  await page.evaluate(()=>{const A=__astroRush,S=A.S;S.thrust=S.left=S.roll=4;A.refresh()});await sleep(400);
   await shot(page,'ui-topbar.png',{x:0,y:0,width:1400,height:72});
   await shot(page,'ui-panel.png',await rect(page,'#panel'));
   await page.evaluate(()=>{const A=__astroRush;A.S.perk={k:'overcharge',left:3};A.refresh()});await sleep(400);

@@ -17,7 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.32.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.32.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a href="./">Contents</a></li>
@@ -47,7 +47,7 @@
   <figcaption>The game screen in the move step of the first turn.</figcaption>
  </figure>
  <ol>
-  <li><b>Readouts:</b> your level and the kind of game, the turn, and the thrust you have left this turn.</li>
+  <li><b>Readouts:</b> your level, the turn, and the thrust you have left this turn.</li>
   <li><b>Step tracker:</b> a gold pill slides from <b>Move</b> to <b>Shoot</b> to <b>Overmind</b> as the turn goes on.</li>
   <li><b>?</b> opens the Rules, and <b>☰</b> opens the menu.</li>
   <li><b>Board key:</b> what the colours of the lit hexes mean.</li>
@@ -63,14 +63,14 @@
 <section aria-labelledby="topbar">
  <h2 id="topbar">The top bar</h2>
  <figure>
-  <img src="img/ui-topbar.png" width="2800" height="144" alt="The top bar: Level 01, Solo mission, Turn 1, Thrust remaining 3 of 3 as parallelogram pips, the Move, Shoot and Overmind tracker with the gold pill on Move, and the ? and ☰ buttons">
+  <img src="img/ui-topbar.png" width="2800" height="144" alt="The top bar: Level 01, Turn 1, Thrust remaining 4 of 4 as parallelogram pips, the Move, Shoot and Overmind tracker with the gold pill on Move, and the ? and ☰ buttons">
  </figure>
  <h3 id="readouts">Level, turn and thrust</h3>
- <p><b>Level</b> shows your level and the kind of game: a solo mission or a two-pilot game. <b>Turn</b> counts turns; there is no turn limit, because fuel is your clock. <b>Thrust remaining</b> shows this turn's thrust as a row of pips with the number beside it. While you preview a move, the pips it would spend turn white, so you can see what is left before you commit.</p>
+ <p><b>Level</b> shows which level you are flying. <b>Turn</b> counts turns; there is no turn limit, because fuel is your clock. <b>Thrust remaining</b> shows this turn's thrust as a row of pips with the number beside it. While you preview a move, the pips it would spend turn white, so you can see what is left before you commit.</p>
  <h3 id="tracker">The step tracker</h3>
  <p>Every turn has three steps, and the gold pill shows which one you are in: <b>Move</b>, <b>Shoot</b>, then <b>Overmind</b> while the Overmind's forces respond. Steps already done are ticked. Hover a step for a reminder of what happens in it. See <a href="flight.html#turn">the turn</a>.</p>
  <h3 id="menu">Rules and the menu</h3>
- <p><b>?</b> opens the <b>Rules</b>: the must-know rules on one sheet, with a link to this codex at the bottom. <b>☰</b> opens the menu: <b>Settings</b>, <b>Rules</b>, <b>Restart level</b> (fly the same fortress again from the launch pad, with the shields, fuel and score you started the level with; it asks first) and <b>New game</b> (back to the title screen).</p>
+ <p><b>?</b> opens the <b>Rules</b>: the must-know rules on one sheet, with a link to this codex at the bottom. <b>☰</b> opens the menu: <b>Settings</b>, <b>Rules</b>, <b>About</b> (the story so far, the game's inspirations, and its version and release date), <b>Restart level</b> (fly the same fortress again from the launch pad, with the shields, fuel and score you started the level with; it asks first) and <b>New game</b> (back to the title screen).</p>
  <figure class="mid">
   <img src="img/ui-rules.png" width="1240" height="720" alt="The bottom of the in-game Rules sheet: the winning rule, then a Full codex link that opens this codex in a new tab, and the Back to the board button">
   <figcaption>The <b>Full codex ↗</b> link at the bottom of the Rules opens this codex in a new tab.</figcaption>
@@ -96,8 +96,8 @@
   <figcaption>Hover a lit hex: a ghost Skiff appears there and a trail of chevrons creeps along the route.</figcaption>
  </figure>
  <p>Hover a lit hex and the game plots the flight: a <b>ghost Skiff</b> appears on it, a trail of <b>chevrons</b> creeps along the route, the thrust pips it would spend turn white, and the navicomputer lists the thrust, the fuel it burns and any hazards on the way. Click to fly. On a touch screen, tap once to preview and again to fly.</p>
- <h3 id="seams">Seams and banners</h3>
- <p>A <b>cyan seam</b> and six-way marks on the deck show where the approach zone starts. Crossing it flashes <b>ALL RANGE MODE</b> across the board; the same banner flashes in the Gatekeeper's arena. Leaving All Range Mode flashes <b>ALL RANGE MODE OFF</b>.</p>
+ <h3 id="banners">Six-way marks and banners</h3>
+ <p>Hexes with <b>six-way marks</b> on the deck are in <b>All Range Mode</b>: the approach zone, and the Gatekeeper's arena while the Gatekeeper stands. Crossing into them flashes <b>ALL RANGE MODE</b> across the board, and leaving flashes <b>ALL RANGE MODE OFF</b>. When the Gatekeeper falls, its arena's marks flicker out row by row and the arena is plain hexes from then on.</p>
 </section>
 
 <section aria-labelledby="panel">
@@ -148,7 +148,7 @@
  <h2 id="action">The ACTION menu</h2>
  <p>When a click on a piece, a canister or your Skiff could mean more than one thing, a small <b>ACTION</b> menu pops up above it, and each option names its target: <b>Fire at Ray turret · 4+ to hit</b>, <b>Fly to F12 · ALT 1</b>, <b>Climb to ALT 2 · 2 thrusts</b>, <b>Somersault</b> or <b>Scan Ray turret</b>. A click with only one meaning acts at once. Click anywhere else, or press <kbd>Esc</kbd>, to close it.</p>
  <figure class="mid">
-  <img src="../assets/screenshot-action.png" width="2800" height="1800" alt="A click on a fuel pod two hexes ahead opens the ACTION menu above it: Fire at Fuel pod 3+ to hit, Fly to D15 ALT 1, and Scan Fuel pod">
+  <img src="../assets/screenshot-action.png" width="2800" height="1800" alt="A click on a fuel pod two hexes ahead opens the ACTION menu above it: Fire at Fuel pod 3+ to hit, Fly to G23 ALT 1, and Scan Fuel pod">
  </figure>
 </section>
 
@@ -190,7 +190,7 @@
  <p>Shut down the Overmind and a winged crest assembles over a gold <b>VICTORY</b>; lose and the Overmind rises behind a <b>DEFEAT</b> banner. Both lead to the <b>debrief</b>. They are covered in <a href="missions.html">Missions and scoring</a>.</p>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.32.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.32.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>

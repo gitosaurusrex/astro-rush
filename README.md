@@ -16,57 +16,66 @@
 
 ## 🕹️ Insert coin
 
-Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housing **the Overmind**, the supercomputer coordinating a massive offensive against Earth. Its ray turrets hum. Its force fields crackle. Its Darts circle in the dark. One pilot goes in to shut it down.
+Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housing **the Overmind**, the supercomputer coordinating a massive offensive against Earth. Its ray turrets hum. Its force fields crackle. Its Darts circle in the dark. One pilot goes in to shut it down. Good luck, cadet.
 
-You have one **Skiff**, four shield points, a full tank of fuel and a ray gun that fires straight ahead, until you reach the Overmind. Shields never recharge on their own, so every repair cell counts. Good luck, cadet.
-
-**Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust. The twist is **altitude**. Every piece hovers at one of four altitudes, and the altitude you pick decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
+**Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust. The twist is **altitude**: the height you fly at decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
 <p align="center">
   <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion's hex-column wall as a Dart explodes against the sunset, a Pylon on the hex deck below and the Overmind's crystal spires and red-eyed keep behind the force-field gate" width="420">
 </p>
 
-## 📖 The codex
-
-Everything about the game lives in **[the Astro Rush codex](https://gitosaurusrex.github.io/astro-rush/manual/)**, the pilot's manual: what every part of the screen does, the board region by region, flight and altitude, combat and every enemy's hit table, each unit, salvage and perks, hazards, the Gatekeeper, the Overmind, scoring, controls and settings, with pictures rendered by the game itself. It is also linked from the title screen and from the in-game **Rules**. Its pages are in [`manual/`](manual/) and ship with the game.
-
 ## 🚀 How to play
 
-Every turn you roll the **thrust die**, then:
+Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
 
-1. **Move.** Spend the thrust: 1 per hex step forward, 1 per altitude level. Pick an altitude on the altimeter, then click a lit hex.
-2. **Shoot.** One free shot, before or after you move. Your ray fires 4 hexes straight ahead at your own altitude: 3+ to hit up close, 4+ further out.
-3. **The Overmind responds.** Its Darts, ray turrets and ion towers roll to hit you.
+The game teaches as you go: hover anything and the navicomputer explains it, and the must-know rules are under **?** in the top bar. Everything else is in the codex.
 
-Every piece hovers at one of four altitudes. **ALT 0** skims the deck and is the only altitude where your ray reaches ground pieces like turrets and fuel pods; **ALT 3** is out of turret range but capped by force fields. Fuel costs 1 a move, plus 1 for each level you climb. Shields never recharge on their own.
+## 📖 The codex
 
-Fly through deep space and the outer wall's gate, fight across Sector A, destroy the **Gatekeeper** to sink the inner wall, cross Sector B and reach the approach zone, where **All Range Mode** lets you fly and fire in all six directions. Knock out the Overmind's five crystal spires to win; run out of shields or fuel and the mission is over. Then fly on to the next level, with your score carried over.
+**[The Astro Rush codex](https://gitosaurusrex.github.io/astro-rush/manual/)** is the pilot's manual, and the one place the rules are written down in full. Its pictures are rendered by the game itself and its numbers are read from it, so it always matches the version you play. It opens from the title screen's footer and from the in-game Rules.
 
-The short rules are under **?** in the game's top bar, and every control is in the codex's [Controls and settings](https://gitosaurusrex.github.io/astro-rush/manual/controls.html).
+| Chapter | What's in it |
+|---|---|
+| [Interface](https://gitosaurusrex.github.io/astro-rush/manual/interface.html) | The top bar, the board, the side panel, the scanner, free look and the end screens |
+| [The Bastion](https://gitosaurusrex.github.io/astro-rush/manual/board.html) | The hex board and every region, from deep space to the Overmind's armour |
+| [Flight and altitude](https://gitosaurusrex.github.io/astro-rush/manual/flight.html) | Altitudes, the thrust die, moving, the Somersault, All Range Mode, fuel and shields |
+| [Combat](https://gitosaurusrex.github.io/astro-rush/manual/combat.html) | Your ray gun, the dice, and how the Overmind's forces shoot back |
+| [Units](https://gitosaurusrex.github.io/astro-rush/manual/units.html) | Every piece on the board and its hit table |
+| [Salvage and perks](https://gitosaurusrex.github.io/astro-rush/manual/salvage.html) | What wrecks drop, and the five perks |
+| [Hazards](https://gitosaurusrex.github.io/astro-rush/manual/hazards.html) | Walls, force fields, rams, crossfire and running dry |
+| [The Gatekeeper](https://gitosaurusrex.github.io/astro-rush/manual/gatekeeper.html) | The miniboss, its arena and its lance |
+| [The Overmind](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html) | Its spires, shields, crossfire and homing rockets |
+| [Missions and scoring](https://gitosaurusrex.github.io/astro-rush/manual/missions.html) | Winning and losing, the debrief, points, levels and two-pilot games |
+| [Controls and settings](https://gitosaurusrex.github.io/astro-rush/manual/controls.html) | Every mouse, touch and keyboard control, and every setting |
 
 ## 📸 Screenshots
 
 | Locked on to an open spire | All Range Mode in the approach zone |
 |---|---|
-| ![The Skiff at E32 in All Range Mode, lined up on the Overmind's open centre spire: a red targeting reticle sits on its data crystal and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-reticle.png) | ![The Skiff in the approach zone with every direction lit, red crossfire hexes from one of the Overmind's open spires and the ring of six aim arrows around the Skiff, with Q and E on the arrows they turn to](assets/screenshot-approach.png) |
+| ![The Skiff in All Range Mode, lined up on the Overmind's open centre spire: a red targeting reticle sits on its data crystal and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-reticle.png) | ![The Skiff in the approach zone on hexes with six-way marks, red crossfire hexes from one of the Overmind's open spires and the ring of six aim arrows around the Skiff, with Q and E on the arrows they turn to](assets/screenshot-approach.png) |
 
 | Victory | Defeat |
 |---|---|
 | ![The gold VICTORY banner under a winged crest with light rays fanning out, reading Level 1 cleared, the Overmind is offline, with a Continue button over the hex board](assets/screenshot-victory.png) | ![The DEFEAT banner with the Overmind rising behind it: its keep and red eye over the armour, five crystal spires in front with red light shafts strobing out of the live ones, one spire knocked out and dark and two under honeycomb shields, reading The Overmind holds, out of fuel in the approach zone, with Retry Level 1 and Debrief buttons](assets/screenshot-defeat.png) |
 
-More pictures, of every piece and screen, are in [the codex](https://gitosaurusrex.github.io/astro-rush/manual/).
-
 ## 🛠️ For developers
 
 Want to run it yourself, dig into the code or report a bug? The developer docs are in [`docs/`](docs/README.md): [running and deploying it](docs/development.md), the [debug view and replay files](docs/debugging.md) for bug reports, [how the cover art is made](docs/cover-art.md) and [how the codex is kept in step with the game](docs/codex.md).
 
-### Where it's hosted
-
-The **Play** link above always runs the latest release, published to GitHub Pages only when a version is released. Work in progress gets its own preview on Vercel first: every pull request, and everything merged so far, can be playtested before it goes live. How previews and releases work is in [Previews and releases](docs/releasing.md).
+The **Play** link above always runs the latest release. Work in progress gets a preview on Vercel first, so every change can be playtested before it goes live; see [Previews and releases](docs/releasing.md).
 
 ## 🙏 Credits
 
-Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Deliberate nods: the Overmind's name to the Overmind of Blizzard's *StarCraft*, the lone run to shut down a supercomputer behind an offensive against Earth to id Software's *Quake II*, and All Range Mode to Nintendo's *Star Fox 64*. The look of the environment and units mixes the classic *Tron* film with the Vex Network of Bungie's *Destiny*. Not affiliated with or endorsed by any of them.
+**Inspo and vibes** (also in the game's About sheet, under ☰):
+
+- **The genre:** the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*.
+- **The Overmind** is named for the Overmind of Blizzard's *StarCraft*.
+- **The story,** one pilot sent in alone to shut down the supercomputer behind an offensive against Earth, is a nod to id Software's *Quake II*.
+- **All Range Mode and the Somersault** come from Nintendo's *Star Fox 64*.
+- **The look** of the environment and units mixes the classic *Tron* film with the Vex Network of Bungie's *Destiny*.
+- **The boss music:** the music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic *Metroid*.
+
+Astro Rush is not affiliated with or endorsed by any of them.
 
 Music by The Cynic Project, Cleyton Kauffman, remaxim, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain).
 

@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.32.1] - 2026-12-11
+
+### Changed
+- **The README is thinner.** It keeps what the game is, a short how-to-play, four screenshots and the credits, and points to the codex, with a table of its chapters, for everything else, so the rules are written down in one place. Its credits list every inspiration, matching the About sheet.
+- **The codex catches up with v0.30.0 to v0.32.0.** The top bar's readout is just LEVEL; the ☰ menu has About; All Range Mode is shown by six-way hex marks, with no cyan seam; the Gatekeeper's arena powers down when it falls; the Skiff banks and pitches in flight (Flight and altitude), and Reduce motion keeps it level; two-pilot games show whose turn it is in the score label. Its pictures of the top bar, the whole screen, the approach zone, the board, the Gatekeeper's arena, the Rules and Settings are re-rendered, the screenshots in `assets/` that showed the old top bar or the seam are re-taken (approach, reticle, victory, defeat, ACTION menu, log, Pylon, scanner), and the Inspirations add the Metroid nod. The codex's top-bar picture now always shows a roll of 4.
+- **Every list of inspirations now matches.** The Credits panel and CREDITS.md name the Somersault alongside All Range Mode as Star Fox 64 nods; the README, codex, About sheet, Credits panel and CREDITS.md all list StarCraft, Quake II, Star Fox 64, Tron and the Vex Network, and Metroid.
+- The Settings sheet's Reduce motion line says the Skiff flies level.
+
 ## [0.32.0] - 2026-12-11
 
 ### Added
