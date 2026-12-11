@@ -41,8 +41,9 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 - **A fresh fortress every mission, never a dead end.** Gate positions, turret placement and Dart altitudes are reshuffled each game, one sector at a time, and any sector that would leave a hex with no safe altitude, an unreachable gate, a pickup you can't shoot or two pickups stacked in one firing lane is rebuilt before you see it.
 - **A thrust die every turn.** Roll it and spend the thrust: 1 per hex step, 1 per altitude level, in any order. A big roll is a sprint; a 1 is still a climb or a dive out of trouble. One free shot every turn, before or after you move.
 - **A hex board.** Flat-topped hexes in straight columns: fly straight ahead or diagonally forward, and every gun's reach is counted in hexes.
-- **The Somersault.** Before the approach zone the Skiff can't hover, but it can loop: 2 thrust sends it up and over in a vertical loop and back onto the same hex and altitude, still lined up on its target.
-- **All Range Mode.** Cross the cyan seam into the approach zone and the shackles come off: fly and fire along all six hex lines, or hold your hex.
+- **The Somersault.** Outside All Range Mode the Skiff can't hover, but it can loop: 2 thrust sends it up and over in a vertical loop and back onto the same hex and altitude, still lined up on its target.
+- **All Range Mode.** Cross a cyan seam, into the Gatekeeper's arena or the approach zone, and the shackles come off: fly and fire along all six hex lines, or hold your hex.
+- **The Gatekeeper.** Halfway in, the last rows of Sector A are an arena in front of a sealed wall, and a miniboss guards it: a void-black spire with red gems that slides along a rail at the wall's foot on a die roll and warns of a lance down one diagonal each turn. It's the place to learn All Range Mode before the Overmind. Three hits bring it down in a short cinematic (the music cuts, the camera drops to the deck, it bursts apart and the wall sinks into the deck under a low rumble; click or press Space to skip, and Reduce motion swaps the camera swings for cuts). Its wreck gives back 3 fuel and drops a perk you keep in the bank until you choose to use it.
 - **The Overmind.** Five hollow crystal spires stand on the hex grid in front of its void-black armour, each with red data crystals on the faces you can shoot and a red orb glowing on its floor that sends a shaft of red light strobing out of its top, while a red eye watches from the keep behind. Line up straight up a spire's column or along a diagonal into an angled face: one hit knocks a spire out, its crystals go dark and its light dies. Knock out all five to shut it down, while two honeycomb shields hop between the live spires, open spires fire warned crossfire down their diagonals and a homing rocket rises after you. Destroy its Pylons on the way in and each takes a shield away for good.
 - **A victory you can feel.** Shut down the Overmind and a winged crest assembles while VICTORY materialises letter by letter and a gold shine sweeps across it. Continue opens a post-mission debrief whose numbers count up: shots, hits, accuracy, best hit streak, enemy shots dodged, closest call, fuel burned and recovered, salvage, favourite altitude and how kind the dice were.
 - **Go down in flames.** Lose your last shield and the Skiff bursts apart: hull pops, a fireball, shockwave rings and a shower of debris that bounces across the deck. Run dry and it sputters, noses over and sinks onto the deck instead.
@@ -99,7 +100,7 @@ Every turn starts with the **thrust die**, then has three steps:
 | Altitude | What it clears | Watch out for |
 |---|---|---|
 | **3** Ceiling | Every ground piece | Ion towers (4+); force fields cap every wall |
-| **2** High | Ion towers, the inner wall | Turrets (6+), ion towers (4+) |
+| **2** High | Ion towers | Turrets (6+), ion towers (4+) |
 | **1** Low | Turrets, fuel pods, repair cells, scanner dishes | Turrets (5+), ion towers (5+) |
 | **0** Deck | Nothing, but it's the only altitude where your ray gun reaches the ground | Turrets (4+) |
 
@@ -121,6 +122,8 @@ The full flight manual is under **?** (Rules) in the top bar.
 | Close the ACTION menu | Click anywhere else | `Esc` |
 | Aim (All Range Mode) | An arrow on the ring around your Skiff, or click a target in line | `Q` / `E` |
 | Stay on your hex | **Somersault** (2 thrust; **Hold position** in All Range Mode), or click your Skiff | `Space` |
+| Use a banked perk | Tap it in the **Perk** row of the sidebar | `P` |
+| Skip the Gatekeeper's fall | Click | `Space`, `Enter` or `Esc` |
 | End turn | **End turn / Hold fire** | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
 | View controls | **View** (bottom right; top right on phones) slides out zoom **+** / **−**, **Center** and **Free look**; the U-turn button tucks them away | |
