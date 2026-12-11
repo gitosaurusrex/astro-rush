@@ -5,7 +5,9 @@
 // instead of snapping off, the slide die moves it along the rail (never onto the Skiff's hex), and it aims the next lance.
 // Three hits fade the gold rail off the deck, then play the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
 // and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on for 3 turns.
-// Then again with Reduce motion on: the cinematic still runs, with cuts. SHOT=<prefix> saves frames.
+// Since v0.31.0 the arena then powers down before control returns: its All Range Mode marks flicker out row by row, from
+// the rail back, and the arena is plain hexes (forward moves only, no Hold position, the ray straight ahead).
+// Then again with Reduce motion on: the cinematic still runs, with cuts, and the marks just switch off. SHOT=<prefix> saves frames.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
  await start(page,'solo');
@@ -13,11 +15,12 @@ const {open,start}=require('./lib');
  const out={},fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
  const idle=()=>page.waitForFunction(()=>!__astroRush.busy&&['move','fire'].includes(__astroRush.S.phase)&&!__astroRush.cine.on,null,{timeout:60000});
  out.start=await page.evaluate(()=>{const A=__astroRush,S=A.S,D=A.DBG,k=A.keeper;
-  return{k:k&&{x:k.x,y:k.y,hp:k.hp,alive:k.alive},wall:S.cells[D.INNER_Y].map(c=>c.w+(c.seal?'s':'')),rail:A.cine.rail,D:{A0:D.ARENA_Y0,KY:D.KEEP_Y,IY:D.INNER_Y,SW:D.SEAL_W}}});
+  return{k:k&&{x:k.x,y:k.y,hp:k.hp,alive:k.alive},wall:S.cells[D.INNER_Y].map(c=>c.w+(c.seal?'s':'')),rail:A.cine.rail,arena:A.cine.arena,D:{A0:D.ARENA_Y0,KY:D.KEEP_Y,IY:D.INNER_Y,SW:D.SEAL_W}}});
  const D=out.start.D;
  ok(out.start.k&&out.start.k.x===4&&out.start.k.y===D.KY&&out.start.k.hp===3&&out.start.k.alive,'Gatekeeper on its rail at full HP');
  ok(out.start.wall.every(w=>w===D.SW+'s'),'inner wall sealed on every column');
  ok(out.start.rail>20,'the gold rail is on the deck');
+ ok(out.start.arena===D.KY-D.A0+1,'every arena row wears the All Range Mode marks');
  // park the Skiff in the arena with nothing else around
  const park=(x,y,alt,thrust)=>page.evaluate(([x,y,alt,thrust])=>{const A=__astroRush,S=A.S,s=S.ship;
   for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type))q.alive=false;
@@ -68,6 +71,12 @@ const {open,start}=require('./lib');
  ok(out.after.fuel===23,'+3 fuel from the wreck');ok(out.after.salv.length===1,'banked perk canister drops');
  out.moves2=await page.evaluate(()=>{const A=__astroRush,s=A.S.ship;s.x=3;s.y=A.DBG.KEEP_Y;s.alt=1;A.S.plan=1;A.syncRP();A.S.phase='move';A.S.thrust=3;A.refresh();return A.options().filter(o=>o.y>=A.DBG.INNER_Y).length});
  ok(out.moves2>0,'the way on is open');
+ ok(out.after.cine.arena===0,'the arena\'s All Range Mode marks are gone');
+ // the arena is plain hexes now: forward moves only, the ray straight ahead, no aim ring
+ out.plain=await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship;s.x=3;s.y=A.DBG.ARENA_Y0+2;s.alt=1;S.plan=1;A.syncRP();S.phase='move';S.thrust=3;S.aim='NE';A.refresh();
+  const o=A.options();return{n:o.length,back:o.filter(q=>q.y<s.y).length,hold:o.filter(q=>q.cost===0).length,guide:(document.querySelector('#guide')||{}).textContent||''}});
+ ok(out.plain.n>0&&out.plain.back===0&&out.plain.hold===0,'after the fall the arena is plain hexes: no backing up, no Hold position');
+ ok(!/All Range Mode/.test(out.plain.guide),'the guide no longer says All Range Mode in the arena');
  // collect it: banked, shown in the Perk row, P turns it on
  out.bank=await page.evaluate(()=>{const A=__astroRush,S=A.S,c=S.salv.find(q=>q.bank),s=S.ship;s.x=c.x;s.y=c.y-1;s.alt=0;S.plan=0;S.thrust=3;S.phase='move';A.syncRP();A.refresh();return{k:c.perk,x:c.x,y:c.y}});
  await page.evaluate(([x,y])=>__astroRush.doMove(__astroRush.options().find(o=>o.x===x&&o.y===y&&o.a===0)),[out.bank.x,out.bank.y]);await idle();
@@ -85,6 +94,18 @@ const {open,start}=require('./lib');
  out.rm=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;k.hp=1;S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
   const t0=performance.now();await A.doFire();return{ms:performance.now()-t0,alive:k.alive,wall:S.cells[A.DBG.INNER_Y].every(c=>!c.w),reduce:A.reduceMotion()}});
  ok(out.rm.reduce&&!out.rm.alive&&out.rm.wall,'reduce motion: still destroyed and the wall clears');
+ out.rmArena=await page.evaluate(()=>__astroRush.cine.arena);ok(out.rmArena===0,'reduce motion: the arena marks just switch off');
+ // the dissolve itself, unskipped: each row strobes and goes out, the Gatekeeper's rail row first
+ await page.evaluate(()=>{__astroRush.setOpt('motion',false);__astroRush.newGame(1)});await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});
+ await park(4,D.A0+1,1,3);
+ out.dis=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;k.hp=1;S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
+  const trace=[];let done=false;const p=A.doFire().then(()=>done=true);
+  while(!done){const c=A.cine;if(c.on&&c.arenaOp.length)trace.push(c.arenaOp);await new Promise(r=>requestAnimationFrame(r))}
+  const n=trace.length?trace[0].length:0,outAt=i=>{const j=trace.findIndex(t=>t[i]===0);return j<0?trace.length:j};
+  return{n,frames:trace.length,firstOut:outAt(n-1),lastOut:outAt(0),flicker:trace.some(t=>t.some(v=>v>0&&v<1)),after:A.cine.arena,on:A.cine.on}});
+ ok(out.dis.n===D.KY-D.A0+1&&out.dis.flicker,'the arena rows strobe before they go out (headless frames are too slow to catch every flicker)');
+ ok(out.dis.firstOut>=0&&out.dis.firstOut<out.dis.lastOut,'row by row, from the rail back toward the near edge');
+ ok(out.dis.after===0&&!out.dis.on,'the marks are gone before control returns');
  await page.evaluate(()=>__astroRush.setOpt('motion',false));
  out.errors=errors;ok(!errors.length,'no console errors');
  console.log(JSON.stringify({...out,fails},null,1));await browser.close();process.exit(fails.length?1:0)})();

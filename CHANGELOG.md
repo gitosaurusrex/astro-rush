@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-11
+
+### Changed
+- **The Gatekeeper's arena powers down when it falls.** At the end of the kill scene, once the camera has swung back but before you get control, the arena's All Range Mode marks flicker out row by row, from the Gatekeeper's rail back toward you, to a short buzzing sound, and **ALL RANGE MODE OFF** flashes if you're inside. From then on the arena is plain hexes like the rest of Sector A: you fly forward and fire straight up your column, with no Hold position. Until now you could stay inside the arena and hover there, picking off the guns beyond the sunken wall. Skipping the scene ends it at once, Fast game speed halves it, and with Reduce motion on the marks simply switch off. The new sound is listed in the Sound check as **Arena powers down**.
+
 ## [0.29.1] - 2026-12-11
 
 ### Added

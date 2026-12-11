@@ -854,7 +854,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>The Gatekeeper and the Overmind</h3>
  <ul>
-  <li><b>All Range Mode.</b> In the Gatekeeper's arena and the approach zone you can fly any way or hold position, and fire along any of the six hex lines: aim with the ring around your Skiff or Q / E.</li>
+  <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can fly any way or hold position, and fire along any of the six hex lines: aim with the ring around your Skiff or Q / E.</li>
   <li><b>Red striped hexes</b> are warned fire: the Gatekeeper's lance or the Overmind's crossfire. Get off them before your turn ends.</li>
   <li><b>The Gatekeeper</b> rides a rail in front of the sealed inner wall, at the end of Sector A. Hit it 3 times from ALT 0–2 and the wall sinks away. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it.</li>
   <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Its shields slide between spires; each Pylon you destroy takes one away for good.</li>
@@ -868,7 +868,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.29.1';
+const VERSION='0.31.0';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -1061,7 +1061,9 @@ const SFX={
  overmindExplosion:[[0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.35,"p_env_punch":0.7,"p_env_decay":0.6,"p_base_freq":0.1,"p_freq_limit":0,"p_freq_ramp":-0.04,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.25,"p_pha_ramp":-0.1,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[0,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0,"p_env_decay":0.5,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":-0.25,"p_freq_dramp":0,"p_vib_strength":0.3,"p_vib_speed":0.5,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":-0.05,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[180,{"wave_type":3,"p_env_attack":0.05,"p_env_sustain":0.5,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.04,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.4,"p_lpf_ramp":-0.04,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}],[520,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.5,"p_env_decay":0.45,"p_base_freq":0.16,"p_freq_limit":0,"p_freq_ramp":-0.08,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8}]],
  /* the sealed wall sinking into the deck (v0.28.0): a long, dark noise rumble under a low sine drone, about 3.4 s */
  wallRumble:[[0,{"wave_type":3,"p_env_attack":0.3,"p_env_sustain":0.95,"p_env_punch":0.1,"p_env_decay":0.7,"p_base_freq":0.045,"p_freq_limit":0,"p_freq_ramp":-0.02,"p_freq_dramp":0,"p_vib_strength":0.25,"p_vib_speed":0.12,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.16,"p_lpf_ramp":0,"p_lpf_resonance":0.3,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.5,"sample_rate":44100,"sample_size":8}],
-  [0,{"wave_type":2,"p_env_attack":0.35,"p_env_sustain":0.9,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.07,"p_freq_limit":0,"p_freq_ramp":-0.03,"p_freq_dramp":0,"p_vib_strength":0.12,"p_vib_speed":0.25,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.5,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.35,"sample_rate":44100,"sample_size":8}]]};
+  [0,{"wave_type":2,"p_env_attack":0.35,"p_env_sustain":0.9,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.07,"p_freq_limit":0,"p_freq_ramp":-0.03,"p_freq_dramp":0,"p_vib_strength":0.12,"p_vib_speed":0.25,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.5,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.35,"sample_rate":44100,"sample_size":8}]],
+ /* v0.31.0: one row of the Gatekeeper's arena flickering out, a short buzzing power-down */
+ armFlicker:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.07,"p_env_punch":0.35,"p_env_decay":0.16,"p_base_freq":0.34,"p_freq_limit":0,"p_freq_ramp":-0.28,"p_freq_dramp":0,"p_vib_strength":0.55,"p_vib_speed":0.72,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.3,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.55,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.06,"p_hpf_ramp":0,"sound_vol":0.18,"sample_rate":44100,"sample_size":8}};
 const MUSIC={
  title:  {src:'assets/audio/music/title.mp3',  volume:.55,loop:true},
  level:  {src:'assets/audio/music/level.mp3',  volume:.45,loop:true},
@@ -1251,7 +1253,10 @@ const isAir=e=>!!SPEC[e.type].air;
 const overmind=()=>S.ents.find(e=>e.type==='overmind');
 const keeper=()=>S.ents.find(e=>e.type==='keeper');
 /* All Range Mode: on inside the approach zone and the Gatekeeper's arena in a real mission (the cadet course has neither) */
-const arm=y=>S.mode!=='train'&&armRow(y);
+/* the arena's All Range Mode lasts only while the Gatekeeper stands: once it falls, the arena's rows dissolve into plain
+   hexes (dissolveArena, v0.31.0), so you can't hover in there picking off guns beyond the wall */
+const arenaLive=()=>{const k=keeper();return!k||k.alive};
+const arm=y=>S.mode!=='train'&&(inZone(y)||inArena(y)&&arenaLive());
 function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue;const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')?SALVAGE.ghostPenalty:0);
  const n=gunNeed(e,x,y,a,r);if(n)out.push({e,need:n})}
  return out}
@@ -1393,13 +1398,20 @@ const fenceMat=new THREE.MeshBasicMaterial({map:fenceTex,transparent:true,blendi
 /* the deck's edges in board space; on a mission it runs on under the Overmind and ends cleanly behind its pillars */
 const BX0=-.75,BX1=W+.75,BY0=-1.4;let BY1=L+.6;
 let boardMesh=null;
+/* All Range Mode's six-way mark in one hex, on the board canvas (base or glow) or the arena's overlay. hex(k) traces the
+   hex's outline scaled by k around its centre (cx, cy), P is pixels per board unit */
+function armMarks(c,base,cx,cy,P,hex){c.lineCap='round';
+ hex(.56);c.strokeStyle=`rgba(58,216,255,${base?.22:.3})`;c.lineWidth=.018*P;c.stroke();
+ c.strokeStyle=`rgba(58,216,255,${base?.28:.38})`;c.lineWidth=.022*P;
+ for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,ux=Math.cos(a),uy=-Math.sin(a)*.75;c.beginPath();c.moveTo(cx+ux*.13*P,cy+uy*.13*P);c.lineTo(cx+ux*.22*P,cy+uy*.22*P);c.stroke()}
+ c.fillStyle=`rgba(58,216,255,${base?.35:.45})`;c.beginPath();c.arc(cx,cy,.03*P,0,7);c.fill()}
 function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*PPC),Ht=Math.round(bl*PPC);
  const mk=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Ht;return[c,c.getContext('2d')]};
  const[bc,b]=mk(),[gc,g]=mk();const both=f=>{f(b,1);f(g,0)};
  const X=x=>(x-BX0)*PPC,Y=y=>(BY1-y)*PPC;const R=rng((S.seed|0)*7+3);const train=S.mode==='train';
  b.fillStyle='#0a0418';b.fillRect(0,0,Wd,Ht);g.fillStyle='#000';g.fillRect(0,0,Wd,Ht);
  const hexPath=(c,x,y,k=1)=>{const cx=X(x+.5),cy=Y(hy(x,y));c.beginPath();HEXV.forEach(([u,v],i)=>{const px=cx+u*k*PPC,py=cy-v*k*PPC;i?c.lineTo(px,py):c.moveTo(px,py)});c.closePath()};
- const spaceN=train?TRAIN_WALL:OUTER_Y,zone=y=>!train&&(y>=ZONE_Y||inArena(y)),back=(x,y)=>!train&&hy(x,y)>WALL_Y,fade=(x,y)=>back(x,y)?Math.max(0,1-(hy(x,y)-WALL_Y)/2.2):1;
+ const spaceN=train?TRAIN_WALL:OUTER_Y,zone=y=>!train&&y>=ZONE_Y,back=(x,y)=>!train&&hy(x,y)>WALL_Y,fade=(x,y)=>back(x,y)?Math.max(0,1-(hy(x,y)-WALL_Y)/2.2):1;
  /* behind the hexes: a plain dark deck under the Overmind */
  if(!train){b.fillStyle='#0e0b20';b.fillRect(X(BX0),Y(BY1),(BX1-BX0)*PPC,(BY1-WALL_Y)*PPC)}
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const odd=(x+y)&1;let col;const end=train&&y>=18,wallRow=(train?[TRAIN_WALL]:WALLROWS).includes(y);
@@ -1408,11 +1420,7 @@ function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*P
   if(y>spaceN&&y<ZONE_Y&&!zone(y)&&!wallRow&&!end){b.strokeStyle='rgba(170,130,255,.14)';b.lineWidth=2;hexPath(b,x,y,.74);b.stroke();
    b.fillStyle='rgba(255,170,230,.22)';b.beginPath();b.arc(X(x+.5),Y(hy(x,y)),2.6,0,7);b.fill()}
   /* the approach zone (All Range Mode): no walls, just a subtle six-way mark in each hex, up to the Overmind's face */
-  if(zone(y)&&!back(x,y)&&spireOf(x,y)<0)both((c,base)=>{const cx=X(x+.5),cy=Y(hy(x,y));c.lineCap='round';
-   hexPath(c,x,y,.56);c.strokeStyle=`rgba(58,216,255,${base?.22:.3})`;c.lineWidth=.018*PPC;c.stroke();
-   c.strokeStyle=`rgba(58,216,255,${base?.28:.38})`;c.lineWidth=.022*PPC;
-   for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,ux=Math.cos(a),uy=-Math.sin(a)*.75;c.beginPath();c.moveTo(cx+ux*.13*PPC,cy+uy*.13*PPC);c.lineTo(cx+ux*.22*PPC,cy+uy*.22*PPC);c.stroke()}
-   c.fillStyle=`rgba(58,216,255,${base?.35:.45})`;c.beginPath();c.arc(cx,cy,.03*PPC,0,7);c.fill()})}
+  if(zone(y)&&!back(x,y)&&spireOf(x,y)<0)both((c,base)=>armMarks(c,base,X(x+.5),Y(hy(x,y)),PPC,k=>hexPath(c,x,y,k)))}
  // deep space: nebulae and stars, painted over the whole deck and clipped to the hexes of deep space's rows, so they end on
  // the hex edges (the odd columns' last-row hexes reach half a row higher than the rest, and the side columns past the board's edges)
  const spaceClip=c=>{c.beginPath();for(let y=0;y<spaceN;y++)for(let x=0;x<W;x++){const cx=X(x+.5),cy=Y(hy(x,y));HEXV.forEach(([u,v],i)=>{const px=cx+u*PPC,py=cy-v*PPC;i?c.lineTo(px,py):c.moveTo(px,py)});c.closePath()}c.clip('nonzero')};
@@ -1465,7 +1473,36 @@ function buildBoard(){if(!S)return;BY1=S.mode==='train'?L+.6:L+3.4;
   const far=BY1-y0*wpp,near=BY1-(y0+h)*wpp;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(BX1-BX0,far-near).rotateX(-Math.PI/2),top);
   m.position.set((BX0+BX1)/2,0,-(near+far)/2);m.receiveShadow=true;boardMesh.add(m)}
- scene.add(boardMesh)}
+ scene.add(boardMesh);buildArenaMarks()}
+/* The Gatekeeper's arena wears All Range Mode's six-way marks only while the Gatekeeper stands, so they aren't painted on
+   the board: each arena row gets its own overlay, a strip of zone-coloured hexes with the marks, lying on the deck over the
+   plain hexes painted beneath. When the Gatekeeper falls, dissolveArena flickers the strips out row by row (v0.31.0). */
+let arenaG=null;
+function clearArenaMarks(){const g=arenaG;arenaG=null;if(!g)return;scene.remove(g);g.children.forEach(m=>{m.material.map.dispose();m.material.emissiveMap.dispose();m.material.dispose();m.geometry.dispose()})}
+function buildArenaMarks(){clearArenaMarks();if(!S||S.mode==='train'||!arenaLive())return;arenaG=new THREE.Group();
+ const P=96,bx0=-.25,bx1=W+.25,bw=bx1-bx0,bh=1.6;
+ for(let y=ARENA_Y0;y<=KEEP_Y;y++){const by1=y+1.55,X=x=>(x-bx0)*P,Y=v=>(by1-v)*P,cv=[0,1].map(()=>{const c=document.createElement('canvas');c.width=Math.round(bw*P);c.height=Math.round(bh*P);return c});
+  cv.forEach((cnv,i)=>{const c=cnv.getContext('2d'),base=i===0;
+   for(let x=0;x<W;x++){const cx=X(x+.5),cy=Y(hy(x,y)),hex=k=>{c.beginPath();HEXV.forEach(([u,v],j)=>{const px=cx+u*k*P,py=cy-v*k*P;j?c.lineTo(px,py):c.moveTo(px,py)});c.closePath()};
+    /* the fill stops just inside the deck's neon grid line, which stays in sight; it hides the plain hex's ring and dot */
+    hex(.975);c.fillStyle=base?((x+y)&1?'#181540':'#1c1946'):'#000';c.fill();
+    if(spireOf(x,y)<0)armMarks(c,base,cx,cy,P,hex)}});
+  const mat=new THREE.MeshStandardMaterial({map:canvasTex(cv[0]),emissiveMap:canvasTex(cv[1]),emissive:0xffffff,emissiveIntensity:1.05,roughness:.3,metalness:.35,
+   transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh).rotateX(-Math.PI/2),mat);m.position.set((bx0+bx1)/2,.004,-(by1-bh/2));m.receiveShadow=true;m.renderOrder=-1;m.userData.y=y;arenaG.add(m)}
+ scene.add(arenaG)}
+/* the arena powers down: row by row, from the Gatekeeper's rail back toward the arena's near edge, each strip of six-way
+   marks flickers and goes out, leaving plain hexes. Fast speed halves it, a skip ends it at once, Reduce motion just
+   switches the marks off. */
+function dissolveArena(rm){const g=arenaG;if(!g)return Promise.resolve();
+ const rows=g.children.slice().sort((a,b)=>b.userData.y-a.userData.y),k=speedK(),GAP=150*k,DUR=560*k;
+ if(rm||CINE.skip){clearArenaMarks();sfx('armFlicker');return Promise.resolve()}
+ /* a stepped strobe: each value holds until the next key, like a failing tube, and its marks flare on the bright beats */
+ const KEYS=[[0,1],[.1,.15],[.2,.9],[.32,.1],[.44,.75],[.56,.05],[.7,.4],[.82,0]],at=u=>{let v=1;for(const[t,o]of KEYS)if(u>=t)v=o;return v};
+ const t0=performance.now(),heard=new Set();
+ return new Promise(res=>{const f=()=>{const t=performance.now()-t0;let live=false;
+  rows.forEach((m,i)=>{const u=CINE.skip?1:(t-i*GAP)/DUR;if(u>=0&&u<1&&!heard.has(i)){heard.add(i);sfx('armFlicker')}const o=u<0?1:u>=1?0:at(u);m.material.opacity=o;m.material.emissiveIntensity=u>0&&u<1?1.05+2.4*o:1.05;if(u<1)live=true});
+  if(live&&arenaG===g)requestAnimationFrame(f);else{if(arenaG===g)clearArenaMarks();res()}};f()})}
 
 /* ---- static pieces: walls & force fields ---- */
 /* the wall bands: one neon line per altitude level climbs each wall, leaving a fading trail below it. Every column of a
@@ -2535,7 +2572,7 @@ function defaultGuide(){const s=S.ship;
   const b=lz.k==='ent'?`${lz.e.type==='overmind'?`The Overmind's open spire ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target and pick Fire at.`:rayNote(lz,s)+(arm(s.y)?' Turn the ray with the arrows around your Skiff (Q / E), or end the turn.':' End the turn.');
   return{k:arm(s.y)?'All Range Mode':'Shoot',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Mission over',t:S.won?'The Overmind shut down':S.mode==='train'?'Cadet run complete':S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
- if(CINE.on)return{k:'The arena',t:'The Gatekeeper falls',b:'The sealed wall sinks into the deck and the way on opens. Click or press Space to skip ahead.'};
+ if(CINE.on)return{k:'The arena',t:'The Gatekeeper falls',b:'The sealed wall sinks into the deck and the way on opens, then the arena powers down to plain hexes. Click or press Space to skip ahead.'};
  return{k:'The Overmind responds',t:'The Overmind\'s turn',b:'Each enemy shot rolls one die; the roll pops up where it lands.'}}
 function renderGuide(){drawThrust();if(!S)return;let g=null,k='Navicomputer',scan=false;
  if(tipKey)g=tipFor(tipKey);
@@ -2918,6 +2955,9 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  await cWait(300);
  /* and back to the game */
  await cMove(CINE.c,cineIso(),rm?0:950);
+ /* before you get control back the arena powers down: its All Range Mode marks flicker out row by row, and from here on
+    it is plain hexes (arm() already reads it so: you fly forward and fire straight ahead, as anywhere outside a zone) */
+ await dissolveArena(rm);S.aim='N';log('The arena powers down: All Range Mode is off','sys');if(inArena(s.y))armBanner(false);
  CINE.on=false;CINE.skip=false;CINE.end=performance.now();cv_.classList.remove('on');cv_.hidden=true;document.body.classList.remove('cine');
  {const b=s.fuel;s.fuel=Math.min(TUNE.startFuel,b+TUNE.keeperFuel);ST().gained+=s.fuel-b;if(s.fuel>b){log(`Fuel +${s.fuel-b} from the Gatekeeper's wreck`,'good');sfx('fuelPickup',150)}}
  dropBanked(e.x,e.y);toast('The way on is open');ovKey='';refresh()}
@@ -3073,7 +3113,8 @@ const SC_MUSIC=[['title','Title screen','On the title screen'],['level','Level',
 const SC_SFX=[['Weapons',[['playerLaser','Skiff ray','You fire your ray'],['overchargeShot','Overcharged ray','You fire with the Overcharge perk'],
   ['enemyFire','Enemy fire','A turret, ion tower, spire or Dart fires'],['homingMissile','Homing rocket launch','A homing rocket rises out of a spire']]],
  ['Hits and explosions',[['hullHit','Hull hit','Your Skiff takes a hit'],['shieldBlock','Deflector','The Deflector absorbs a hit, or a spire\'s force field falls'],
-  ['explosion','Explosion','An enemy, pickup or your Skiff blows up'],['overmindExplosion','Boss destroyed','The Gatekeeper or the Overmind falls'],['wallRumble','Wall sinks','The sealed wall sinks into the deck after the Gatekeeper falls']]],
+  ['explosion','Explosion','An enemy, pickup or your Skiff blows up'],['overmindExplosion','Boss destroyed','The Gatekeeper or the Overmind falls'],['wallRumble','Wall sinks','The sealed wall sinks into the deck after the Gatekeeper falls'],
+  ['armFlicker','Arena powers down','The arena\'s All Range Mode marks flicker out, row by row, after the Gatekeeper falls']]],
  ['Pickups',[['fuelPickup','Fuel','You shoot a fuel pod or collect a fuel canister'],['shieldPickup','Shield repair','You shoot a repair cell or collect a shield canister'],
   ['perkPickup','Perk','You collect a perk canister'],['perkExpire','Perk wears off','Your perk runs out'],['bonus','Salvage and All Range Mode','Salvage drops, or All Range Mode switches on']]],
  ['Scanner',[['scanSweep','Scanner sweep','You scan a hex or a piece'],['scanLock','Scanner lock','The scanner locks on'],['scanThreat','Threat warning','What you scanned can shoot you']]],
@@ -3394,7 +3435,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
-if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,get cine(){return{on:CINE.on,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
+if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,get cine(){return{on:CINE.on,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}
