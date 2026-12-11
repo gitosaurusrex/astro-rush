@@ -100,12 +100,13 @@ const {open,start}=require('./lib');
  await park(4,D.A0+1,1,3);
  out.dis=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;k.hp=1;S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
   const trace=[];let done=false;const p=A.doFire().then(()=>done=true);
-  while(!done){const c=A.cine;if(c.on&&c.arenaOp.length)trace.push(c.arenaOp);await new Promise(r=>requestAnimationFrame(r))}
+  const camAt=[];while(!done){const c=A.cine;if(c.on&&c.arenaOp.length){trace.push(c.arenaOp);if(c.arenaOp.some(v=>v<1))camAt.push(c.cam)}await new Promise(r=>requestAnimationFrame(r))}
   const n=trace.length?trace[0].length:0,outAt=i=>{const j=trace.findIndex(t=>t[i]===0);return j<0?trace.length:j};
-  return{n,frames:trace.length,firstOut:outAt(n-1),lastOut:outAt(0),flicker:trace.some(t=>t.some(v=>v>0&&v<1)),after:A.cine.arena,on:A.cine.on}});
+  return{n,frames:trace.length,firstOut:outAt(n-1),lastOut:outAt(0),flicker:trace.some(t=>t.some(v=>v>0&&v<1)),gameCam:camAt.length>0&&camAt.every(c=>!c),fov:A.cine.fov,after:A.cine.arena,on:A.cine.on}});
  ok(out.dis.n===D.KY-D.A0+1&&out.dis.flicker,'the arena rows strobe before they go out (headless frames are too slow to catch every flicker)');
  ok(out.dis.firstOut>=0&&out.dis.firstOut<out.dis.lastOut,'row by row, from the rail back toward the near edge');
  ok(out.dis.after===0&&!out.dis.on,'the marks are gone before control returns');
+ ok(out.dis.gameCam,'the dissolve plays in the normal game view, after the scene camera hands back');ok(out.dis.fov===35,'the perspective lens is reset for free look');
  await page.evaluate(()=>__astroRush.setOpt('motion',false));
  out.errors=errors;ok(!errors.length,'no console errors');
  console.log(JSON.stringify({...out,fails},null,1));await browser.close();process.exit(fails.length?1:0)})();

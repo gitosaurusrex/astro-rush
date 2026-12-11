@@ -2115,7 +2115,7 @@ function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y
  const aspect=cw/ch;const halfH=Math.max(5.0,4.2/aspect)/zoomMul;camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
  shake=reduceMotion()?0:shake*.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
  camera.position.set(camT.x+CAMDIR.x*50+sx,CAMDIR.y*50,camT.z+CAMDIR.z*50+sz);camera.lookAt(camT.x+sx,0,camT.z+sz);
- if(FL.on)updateFreeCam();if(CINE.on)cineCam();const c=FL.on?FL.t:CINE.on?{x:CINE.c.x,z:CINE.c.z}:camT;
+ if(FL.on)updateFreeCam();if(CINE.cam)cineCam();const c=FL.on?FL.t:CINE.cam?{x:CINE.c.x,z:CINE.c.z}:camT;
  sun.position.set(c.x-9,15,c.z+4);sun.target.position.set(c.x,0,c.z);rim.position.set(c.x+5,7,c.z-11);rim.target.position.set(c.x,0,c.z);gridMat.uniforms.uC.value.copy(c)}
 
 /* ---- free look ----
@@ -2127,8 +2127,11 @@ const fcam=new THREE.PerspectiveCamera(35,1,.1,400);
 const FL_TAN=Math.tan(17.5*Math.PI/180),FL_AZ0=Math.atan2(CAMDIR.x,CAMDIR.z),FL_EL0=Math.asin(CAMDIR.y),FL_ELMAX=88*Math.PI/180,FL_DECK=.6;
 const FL={on:false,az:FL_AZ0,el:FL_EL0,d:16,t:new THREE.Vector3(),back:null,ptrs:new Map()};
 /* the Gatekeeper's fall plays on the same perspective camera, driven by CINE.c (see keeperFalls) */
-const CINE={on:false,skip:false,c:{x:0,z:0,ty:0,az:0,el:0,d:10}};
-const viewCam=()=>FL.on||CINE.on?fcam:camera;
+/* CINE.on spans the whole scene (input locked, skippable); CINE.cam only while the perspective camera has the view. c.f is
+   its field of view in degrees: c.d stays the distance a 35° lens would need, so narrowing f pulls the camera back and
+   flattens the view toward the isometric camera's, for a seamless cut back to it (v0.31.0) */
+const CINE={on:false,cam:false,skip:false,c:{x:0,z:0,ty:0,az:0,el:0,d:10,f:35}};
+const viewCam=()=>FL.on||CINE.cam?fcam:camera;
 /* the perspective distance that frames the board like the isometric camera at the current zoom */
 const flIsoD=()=>Math.max(5.0,4.2/(cw/ch))/zoomMul/FL_TAN;
 const flBlocked=()=>!S||titleOn||CINE.on||!$('ovl').hidden||!$('pov').hidden||!$('victory').hidden||!$('defeat').hidden;
@@ -2157,9 +2160,12 @@ function updateFreeCam(){
  const ty=FL_DECK*Math.max(0,1-FL.el/FL_EL0),ce=Math.cos(FL.el);
  fcam.aspect=cw/ch;fcam.updateProjectionMatrix();
  fcam.position.set(FL.t.x+FL.d*ce*Math.sin(FL.az),ty+FL.d*Math.sin(FL.el),FL.t.z+FL.d*ce*Math.cos(FL.az));fcam.lookAt(FL.t.x,ty,FL.t.z)}
-function cineCam(){const c=CINE.c,ce=Math.cos(c.el);fcam.aspect=cw/ch;fcam.updateProjectionMatrix();
+function cineCam(){const c=CINE.c,f=c.f||35,d=c.d*FL_TAN/Math.tan(f*Math.PI/360),ce=Math.cos(c.el);
+ fcam.aspect=cw/ch;fcam.fov=f;fcam.near=Math.max(.1,d-40);fcam.far=d+400;fcam.updateProjectionMatrix();
  const sh=reduceMotion()?0:shake*.012,sx=(Math.random()-.5)*sh,sy=(Math.random()-.5)*sh;
- fcam.position.set(c.x+c.d*ce*Math.sin(c.az)+sx,c.ty+c.d*Math.sin(c.el)+sy,c.z+c.d*ce*Math.cos(c.az));fcam.lookAt(c.x,c.ty,c.z)}
+ fcam.position.set(c.x+d*ce*Math.sin(c.az)+sx,c.ty+d*Math.sin(c.el)+sy,c.z+d*ce*Math.cos(c.az));fcam.lookAt(c.x,c.ty,c.z)}
+/* hand the view back from the cinematic's perspective camera to the isometric one, and reset the lens for free look */
+function cineCamOff(){CINE.cam=false;CINE.c.f=35;fcam.fov=35;fcam.near=.1;fcam.far=400;fcam.updateProjectionMatrix()}
 function flOrbit(dx,dy){FL.az-=dx*.008;FL.el=Math.max(0,Math.min(FL_ELMAX,FL.el+dy*.006))}
 function flZoom(f){FL.d=Math.max(2.5,Math.min(60,FL.d*f))}
 /* drag the look-at point over the board, in screen directions for the current heading */
@@ -2911,7 +2917,7 @@ function checkEnd(){const s=S.ship;
    the Gatekeeper (its warned lance fades out meanwhile); a beat; it bursts apart in a fireball; the sealed wall behind it
    sinks into the deck under a low rumble; the camera swings back and play resumes. Reduce motion turns the swings into
    cuts. A click or Space skips to the end. The wreck then gives back fuel and drops the banked perk's canister. ---- */
-const cineIso=()=>({x:camT.x,z:camT.z,ty:0,az:FL_AZ0,el:FL_EL0,d:flIsoD()});
+const cineIso=()=>({x:camT.x,z:camT.z,ty:0,az:FL_AZ0,el:FL_EL0,d:flIsoD(),f:35});
 /* animate CINE.c (or any object) to `to`, eased; a skip lands it at once */
 function cMove(o,to,ms){ms*=speedK();if(CINE.skip||ms<=0){Object.assign(o,to);return Promise.resolve()}
  const from={...o},t0=performance.now();return new Promise(res=>{const f=()=>{const k=CINE.skip?1:Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
@@ -2933,7 +2939,7 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  /* the music cuts, the lance fades, and the camera swings down to the deck in front of the Gatekeeper */
  if(AU.el){fadeOut(AU.el,250);AU.el=null}AU.mood='hush';
  /* the rail and the lance fade off the deck first, then the cinematic cuts in */
- fadeLance();await fadeRail(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;document.body.classList.add('cine');
+ fadeLance();await fadeRail(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;CINE.cam=true;document.body.classList.add('cine');
  const cv_=$('cine');cv_.hidden=false;void cv_.offsetWidth;cv_.classList.add('on');refresh();
  /* stand on the far side from the Skiff so it never fills the foreground */
  const side=s.x+.5<kx?1:s.x+.5>kx?-1:(kx<4.5?1:-1);
@@ -2955,10 +2961,14 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  await cWait(300);
  /* and back to the game */
  await cMove(CINE.c,cineIso(),rm?0:950);
- /* before you get control back the arena powers down: its All Range Mode marks flicker out row by row, and from here on
-    it is plain hexes (arm() already reads it so: you fly forward and fire straight ahead, as anywhere outside a zone) */
+ /* the lens narrows as the camera backs off, flattening the view into the isometric camera's, which then takes over
+    without a jump; the letterbox bars slide away */
+ await cMove(CINE.c,{f:1.2},rm?0:420);cineCamOff();cv_.classList.remove('on');
+ /* in the normal game view, before you get control back, the arena powers down: its All Range Mode marks flicker out row
+    by row, and from here on it is plain hexes (arm() already reads it so: you fly forward and fire straight ahead, as
+    anywhere outside a zone) */
  await dissolveArena(rm);S.aim='N';log('The arena powers down: All Range Mode is off','sys');if(inArena(s.y))armBanner(false);
- CINE.on=false;CINE.skip=false;CINE.end=performance.now();cv_.classList.remove('on');cv_.hidden=true;document.body.classList.remove('cine');
+ CINE.on=false;CINE.skip=false;CINE.end=performance.now();cv_.hidden=true;document.body.classList.remove('cine');
  {const b=s.fuel;s.fuel=Math.min(TUNE.startFuel,b+TUNE.keeperFuel);ST().gained+=s.fuel-b;if(s.fuel>b){log(`Fuel +${s.fuel-b} from the Gatekeeper's wreck`,'good');sfx('fuelPickup',150)}}
  dropBanked(e.x,e.y);toast('The way on is open');ovKey='';refresh()}
 /* ---- the Skiff's destruction (shields gone) and its dead-stick fall (fuel gone). Both resolve when the motion is over. ---- */
@@ -3435,7 +3445,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
-if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,get cine(){return{on:CINE.on,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
+if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}
