@@ -4,6 +4,18 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-11
+
+### Added
+- **Settings tabs: General and Audio.** Settings (☰ menu, or the Settings link on the title screen) now has two tabs. **Audio** holds the sound effects and music switches and volumes (they used to be all of Settings) and a new **Sound check**: a **Music** picker with each track named for where it plays (Title screen, Level, The Overmind, Victory, Defeat), with Play / Stop and a running time, and a **Sound effects** picker with all 22 sounds named for what they mean in play (Skiff ray, Hull hit, Threat warning, Low fuel and so on) in six groups, with the moment each one plays shown under it. Picking a sound plays it; picking another track while one plays switches to it.
+- Previews play at the Audio tab's volumes even when a switch is off, so you can check the mix before turning sound on. The game's own music fades out while a track previews and comes back when you stop it or close Settings. Arrow keys move between the tabs.
+- **Five new settings** on the General tab, under Gameplay and Display, all remembered between visits:
+  - **Game speed: Normal / Fast.** Fast halves every wait on flights, dice rolls and the Overmind's turn.
+  - **Hints.** Off drops the Navicomputer's numbered how-to steps, the coaching pop-ups (the mission-start prompt and "Still lined up... fire again"), the pulsing Fire ray and the first-time free-look help card. Facts about your move, such as costs and warnings, stay.
+  - **Graphics: Full / Lite.** A switch for the existing lite graphics (fewer shadows and less shine, for phones and older computers), which used to need `?lite` in the address. It takes over on the next reload, and Settings offers a Reload now button.
+  - **Reduce motion.** No screen shake, sweeping wall scans, moving chevrons, count-up tallies or sliding panels and menus. It starts out matching your device's reduce-motion setting and overrides it once changed.
+  - **Colour-blind board.** Clear hexes turn blue and hazard hexes amber with stripes, and the Overmind's crossfire hexes get a cross-hatch, so no hex depends on telling red from green. The board key and its tooltips match.
+
 ## [0.26.7] - 2026-12-11
 
 ### Fixed
