@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.29.2] - 2026-12-11
+
+### Changed
+- **The codex's unit pictures are portraits now.** Each piece (the Skiff, a Dart, the ray turret, ion tower, scanner dish, fuel pod, repair cell, Pylon, homing rocket and the Gatekeeper) stands alone on the box art's backdrop, the striped sunset over the neon hex deck, in a three-quarter view, instead of an in-game close-up crowded with other pieces, the scanner ring and the Skiff. Air pieces ride their holo tether as in play. The game renders them itself (`__astroRush.unitArt`, the `portraits` shot of `node tools/tests/codex.js`), and the alt text describes the new pictures.
+
 ## [0.29.1] - 2026-12-11
 
 ### Added

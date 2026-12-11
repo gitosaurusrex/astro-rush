@@ -868,7 +868,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.29.1';
+const VERSION='0.29.2';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -3247,6 +3247,75 @@ function drawTitle(){if(!titleOn)return;
    __astroRush.boxArt): the title scene with the box's own lettering, and no room left for the menu. */
 async function boxArt(w,h){if(document.fonts){await document.fonts.load('200px "Zen Dots"');await document.fonts.load('700 40px "Chakra Petch"')}
  const out=document.createElement('canvas');paintBox(out,w,h,1,true,true);if(!titleOn)dropTitleScene();titleKey='';drawTitle();return out.toDataURL('image/png')}
+/* The codex's unit portraits (tools/tests/codex.js calls it through __astroRush.unitArt): one piece alone on the box
+   art's backdrop, the striped sun behind it and the neon hex deck under it, three-quarter view, nothing else on the
+   board. Air pieces ride their holo tether a level above the deck, as in play. Health pips and the like stay off. */
+const ART={
+ ship:{make:buildShip,air:0xff4fd8,ry:2.9,bank:.35,el:.2,zoom:.74},
+ fighter:{make:buildDart,air:0x39ff8a,ry:-.55,zoom:.8},
+ missile:{make:buildMissile,air:0xff8a3d,ry:-.5,zoom:.92},
+ turret:{make:buildTurret,ry:-.2},
+ flak:{make:buildFlak,ry:-.35,zoom:1.06},
+ radar:{make:buildRadar,ry:-.3,zoom:1.06,set:g=>{g.userData.spin.rotation.y=.75}},
+ fuel:{make:buildFuel,ry:-.3,el:.24},
+ repair:{make:buildRepair,ry:.35,el:.26},
+ gen:{make:buildGen,ry:0,set:g=>{g.userData.up.visible=false}},
+ keeper:{make:buildKeeper,ry:0,zoom:1.12,frame:g=>g.userData.body}};
+async function unitArt(type,w=800,h=600,o={}){if(!ART[type])throw new Error('no portrait for '+type);const A={...ART[type],...(o.pose||{})};
+ const ss=o.ss||2,WD=w*ss,HT=h*ss,own=[],keep=x=>{own.push(x);return x};
+ const sc=new THREE.Scene();sc.environment=scene.environment;if(!scene.environment)sc.add(new THREE.AmbientLight(0xd8c8ff,.9));
+ sc.fog=new THREE.Fog(0x2a0838,9,26);
+ const floor=new THREE.Mesh(keep(new THREE.PlaneGeometry(200,200)),keep(new THREE.MeshStandardMaterial({color:0x12041f,roughness:.35,metalness:.3})));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+ /* the deck: the board's hexes at board scale, the piece's own hex in the middle */
+ {const pts=[];for(let i=-24;i<=24;i++)for(let j=-30;j<=8;j++){const cx=i,cz=-(i&1)*.5+j;
+   for(let e=0;e<3;e++){const a=HEXV[e],b=HEXV[e+1];pts.push(cx+a[0],.004,cz-a[1],cx+b[0],.004,cz-b[1])}}
+  const geo=keep(new THREE.BufferGeometry());geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  sc.add(new THREE.LineSegments(geo,keep(new THREE.LineBasicMaterial({color:0xff3ad0,fog:true,toneMapped:false}))))}
+ sc.add(new THREE.HemisphereLight(0xb8c8ff,0x401040,.8));
+ const key=new THREE.DirectionalLight(0xfff0e0,2.4);key.position.set(-8,12,10);key.castShadow=!lowPower;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;
+ Object.assign(key.shadow.camera,{left:-2.5,right:2.5,top:2.5,bottom:-2.5,near:1,far:40});sc.add(key);
+ const rimL=new THREE.DirectionalLight(0xff3ad0,3.2);rimL.position.set(2,6,-20);sc.add(rimL);
+ const cyanL=new THREE.DirectionalLight(0x3ad8ff,1.6);cyanL.position.set(14,4,4);sc.add(cyanL);
+ /* the piece */
+ const g=A.make();if(g.userData.pips)g.userData.pips.visible=false;if(A.set)A.set(g);
+ const lift=A.air?LV:0;g.position.y=lift;g.rotation.y=A.ry||0;if(A.bank)g.rotation.z=A.bank;sc.add(g);
+ if(A.air){const st=makeStand(A.air);st.base.position.y=.018;st.rod.position.y=.03;st.rod.scale.y=lift-.05;st.collar.position.y=lift-.03;st.notches.forEach(n=>n.visible=false);sc.add(st.g)}
+ /* frame the solid parts (light shafts and glows left out) */
+ sc.updateMatrixWorld(true);const box=new THREE.Box3();
+ (A.frame?A.frame(g):g).traverse(m=>{if(!m.isMesh||!m.visible)return;const mt=Array.isArray(m.material)?m.material[0]:m.material;if(mt.transparent&&mt.blending===THREE.AdditiveBlending)return;box.expandByObject(m)});
+ if(A.air)box.expandByPoint(new THREE.Vector3(0,0,0));
+ const ctr=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()),R=Math.max(.3,sz.length()/2);
+ const asp=WD/HT,fov=36,el=A.el!=null?A.el:.17,az=o.az!=null?o.az:.5,half=THREE.MathUtils.degToRad(fov/2);
+ const d=R/Math.sin(Math.min(half,Math.atan(Math.tan(half)*asp)))*(A.zoom||1)*1.12;
+ const cam=new THREE.PerspectiveCamera(fov,asp,.05,200);cam.position.set(ctr.x+Math.sin(az)*Math.cos(el)*d,ctr.y+Math.sin(el)*d,ctr.z+Math.cos(az)*Math.cos(el)*d);cam.lookAt(ctr);cam.setViewOffset(WD,HT,0,-HT*.045,WD,HT);cam.updateMatrixWorld();
+ key.target.position.copy(ctr);sc.add(key.target);key.position.copy(ctr).add(new THREE.Vector3(-8,12,10).normalize().multiplyScalar(16));
+ const hz=new THREE.Vector3(cam.position.x,cam.position.y,cam.position.z).add(new THREE.Vector3(ctr.x-cam.position.x,0,ctr.z-cam.position.z).normalize().multiplyScalar(1000)).project(cam);
+ const horizonY=(1-hz.y)/2*HT;
+ const sky=boxSky(WD,HT,horizonY,ss,true,{x:o.sunX!=null?o.sunX:.5,r:o.sunR!=null?o.sunR:.34});
+ const skyT=keep(new THREE.CanvasTexture(sky));skyT.colorSpace=THREE.SRGBColorSpace;sc.background=skyT;
+ const out=document.createElement('canvas');out.width=w;out.height=h;const c=out.getContext('2d');c.imageSmoothingQuality='high';
+ const pr=renderer.getPixelRatio(),exp=renderer.toneMappingExposure;
+ try{renderer.setPixelRatio(1);renderer.setSize(WD,HT,false);renderer.toneMappingExposure=1.08;renderer.render(sc,cam);c.drawImage(cv,0,0,WD,HT,0,0,w,h)}
+ finally{renderer.toneMappingExposure=exp;renderer.setPixelRatio(pr);renderer.setSize(cw,ch,false);own.forEach(x=>x.dispose());if(key.shadow.map)key.shadow.map.dispose()}
+ const vg=c.createRadialGradient(w/2,h*.55,Math.min(w,h)*.4,w/2,h*.55,Math.max(w,h)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,0,15,.5)');c.fillStyle=vg;c.fillRect(0,0,w,h);
+ return out.toDataURL(o.png?'image/png':'image/jpeg',o.quality||.9)}
+/* the box's sky: gradient, stars, the striped sun and a mountain line, down to the horizon (canvas pixels); sun = {x, r}
+   moves the sun (x as a share of the width, r of the height). Used by the box art and the codex's unit portraits. */
+function boxSky(WD,HT,horizonY,k,wide,sun){const sky=document.createElement('canvas');sky.width=WD;sky.height=HT;const c=sky.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,horizonY);g.addColorStop(0,'#07021a');g.addColorStop(.45,'#2b0b52');g.addColorStop(.78,'#a1198c');g.addColorStop(.93,'#ff4f7b');g.addColorStop(1,'#ffb24a');
+  c.fillStyle=g;c.fillRect(0,0,WD,horizonY+2);c.fillStyle='#1a0630';c.fillRect(0,horizonY,WD,HT);
+  const R=rng(7);for(let i=0;i<WD*HT/5600;i++){const y=R()*horizonY*.8,s=R();c.fillStyle=`rgba(255,255,255,${.25+s*.75*(1-y/horizonY)})`;c.beginPath();c.arc(R()*WD,y,(s>.96?2.2:.6+s)*k*.8,0,7);c.fill()}
+  const sx=sun&&sun.x!=null?WD*sun.x:wide?WD*.62:WD*.5,sr=sun&&sun.r!=null?HT*sun.r:wide?Math.min(HT*.42,WD*.17):Math.min(WD*.36,HT*.27);
+  const sunL=document.createElement('canvas');sunL.width=WD;sunL.height=HT;const s2=sunL.getContext('2d');
+  const sg=s2.createLinearGradient(0,horizonY-sr,0,horizonY);sg.addColorStop(0,'#fff27a');sg.addColorStop(.5,'#ffa24a');sg.addColorStop(1,'#ff2f8e');
+  s2.shadowColor='#ff4fb0';s2.shadowBlur=80*k/2;s2.fillStyle=sg;s2.beginPath();s2.arc(sx,horizonY,sr,Math.PI,0);s2.fill();s2.shadowBlur=0;
+  s2.save();s2.beginPath();s2.arc(sx,horizonY,sr,Math.PI,0);s2.closePath();s2.clip();s2.globalCompositeOperation='destination-out';
+  for(let q=0;q<9;q++){const t=q/9,y=horizonY-sr*.55+t*sr*.55,h=2+t*t*sr*.07;s2.fillRect(sx-sr,y,sr*2,h)}s2.restore();
+  c.save();c.beginPath();c.rect(0,0,WD,horizonY);c.clip();c.drawImage(sunL,0,0);c.restore();
+  const mh=x=>horizonY-((Math.sin(x/WD*1200*.011)+Math.sin(x/WD*1200*.027+2))*.5+1)*Math.min(HT,WD*1.4)*.035;
+  c.fillStyle='#14052a';c.beginPath();c.moveTo(0,horizonY);for(let x=0;x<=WD;x+=WD/40)c.lineTo(x,mh(x));c.lineTo(WD,horizonY);c.fill();
+  c.strokeStyle='rgba(255,90,220,.7)';c.lineWidth=2*k/2+.5;c.beginPath();for(let x=0;x<=WD;x+=WD/40)x?c.lineTo(x,mh(x)):c.moveTo(x,mh(x));c.stroke();
+ return sky}
 function paintBox(out,WD,HT,k,fontsOk,box){const asp=WD/HT,wide=asp>=1;
  const shipX=wide?Math.min(-3.6,-5.2+Math.max(0,2.5-asp)*1.5):0;
  if(!titleScene||titleScene.wide!==wide||titleScene.shipX!==shipX){dropTitleScene();titleScene=buildTitleScene(wide,shipX)}
@@ -3258,20 +3327,7 @@ function paintBox(out,WD,HT,k,fontsOk,box){const asp=WD/HT,wide=asp>=1;
  cam.updateMatrixWorld();
  const hz=new THREE.Vector3(cam.position.x,cam.position.y,cam.position.z-1000).project(cam);const horizonY=(1-hz.y)/2*HT;
  /* sky: gradient, stars, the striped sun and a mountain line, as on the box */
- const sky=document.createElement('canvas');sky.width=WD;sky.height=HT;{const c=sky.getContext('2d');
-  const g=c.createLinearGradient(0,0,0,horizonY);g.addColorStop(0,'#07021a');g.addColorStop(.45,'#2b0b52');g.addColorStop(.78,'#a1198c');g.addColorStop(.93,'#ff4f7b');g.addColorStop(1,'#ffb24a');
-  c.fillStyle=g;c.fillRect(0,0,WD,horizonY+2);c.fillStyle='#1a0630';c.fillRect(0,horizonY,WD,HT);
-  const R=rng(7);for(let i=0;i<WD*HT/5600;i++){const y=R()*horizonY*.8,s=R();c.fillStyle=`rgba(255,255,255,${.25+s*.75*(1-y/horizonY)})`;c.beginPath();c.arc(R()*WD,y,(s>.96?2.2:.6+s)*k*.8,0,7);c.fill()}
-  const sx=wide?WD*.62:WD*.5,sr=wide?Math.min(HT*.42,WD*.17):Math.min(WD*.36,HT*.27);
-  const sunL=document.createElement('canvas');sunL.width=WD;sunL.height=HT;const s2=sunL.getContext('2d');
-  const sg=s2.createLinearGradient(0,horizonY-sr,0,horizonY);sg.addColorStop(0,'#fff27a');sg.addColorStop(.5,'#ffa24a');sg.addColorStop(1,'#ff2f8e');
-  s2.shadowColor='#ff4fb0';s2.shadowBlur=80*k/2;s2.fillStyle=sg;s2.beginPath();s2.arc(sx,horizonY,sr,Math.PI,0);s2.fill();s2.shadowBlur=0;
-  s2.save();s2.beginPath();s2.arc(sx,horizonY,sr,Math.PI,0);s2.closePath();s2.clip();s2.globalCompositeOperation='destination-out';
-  for(let q=0;q<9;q++){const t=q/9,y=horizonY-sr*.55+t*sr*.55,h=2+t*t*sr*.07;s2.fillRect(sx-sr,y,sr*2,h)}s2.restore();
-  c.save();c.beginPath();c.rect(0,0,WD,horizonY);c.clip();c.drawImage(sunL,0,0);c.restore();
-  const mh=x=>horizonY-((Math.sin(x/WD*1200*.011)+Math.sin(x/WD*1200*.027+2))*.5+1)*Math.min(HT,WD*1.4)*.035;
-  c.fillStyle='#14052a';c.beginPath();c.moveTo(0,horizonY);for(let x=0;x<=WD;x+=WD/40)c.lineTo(x,mh(x));c.lineTo(WD,horizonY);c.fill();
-  c.strokeStyle='rgba(255,90,220,.7)';c.lineWidth=2*k/2+.5;c.beginPath();for(let x=0;x<=WD;x+=WD/40)x?c.lineTo(x,mh(x)):c.moveTo(x,mh(x));c.stroke()}
+ const sky=boxSky(WD,HT,horizonY,k,wide);
  if(titleScene.sky)titleScene.sky.dispose();const skyT=new THREE.CanvasTexture(sky);skyT.colorSpace=THREE.SRGBColorSpace;sc.background=skyT;titleScene.sky=skyT;
  /* one frame through the game's renderer, copied out before anything else draws */
  out.width=WD;out.height=HT;const c=out.getContext('2d');
@@ -3390,7 +3446,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
-window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
+window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
