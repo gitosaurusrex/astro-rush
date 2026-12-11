@@ -9,6 +9,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Added
 - **A favicon: the Chrome A.** The title's Zen Dots "A", in the logo's chrome-over-sunset colours with its magenta rim and lean, on a dark violet tile, so it reads the same on light and dark browser tabs. It ships as `icon.svg` for modern browsers, a 16 and 32 px `favicon.ico` for older ones, and a 180 px `apple-touch-icon.png` for phone home screens. The game and every codex page link all three. How it was made and how to rebuild it: `design/favicon/`.
 
+## [0.30.0] - 2026-12-11
+
+### Added
+- **About, in the ☰ menu.** Three parts: **THE STORY SO FAR**, a short and not very serious account of why you are flying into the Bastion alone; **INSPO AND VIBES**, the games and films Astro Rush draws on (moved here from the bottom of the Rules); and the version with its release date in the bottom-right corner, in the same small italic type the Rules footer used.
+- **A new nod:** the music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid. It is in About, the Credits panel and CREDITS.md.
+
+### Changed
+- **The top bar's level readout just says LEVEL.** The game type beside it (SOLO MISSION, PILOT 1 OF 2, CADET RUN) is gone; in a 2-pilot game the Score label still names the pilot at the controls.
+- **No cyan seam across the deck** where the Gatekeeper's arena and the approach zone start. Their six-way hex marks set All Range Mode apart on their own.
+- **The Rules sheet ends with Full codex ↗.** The inspiration line and version under it moved to About.
+
 ## [0.29.1] - 2026-12-11
 
 ### Added

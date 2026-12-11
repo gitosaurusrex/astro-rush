@@ -1,15 +1,16 @@
-// The top bar (v0.20.0): level, game type, turn and thrust-remaining pips, the three-step phase tracker, and the
-// menu (Settings, Rules, Restart level, New game), the sliding pill and the View button. Also checks that the old HUD pieces are gone from the side panel.
+// The top bar (v0.20.0): level (just LEVEL since v0.30.0, no game type), turn and thrust-remaining pips, the three-step phase tracker, and the
+// menu (Settings, Rules, About, Restart level, New game), the sliding pill and the View button. Also checks that the old HUD pieces are gone from the side panel,
+// and (v0.30.0) the About dialog: the story, INSPO AND VIBES, the version and its release date matching CHANGELOG.md, and no inspiration line left in Rules.
 // node topbar.js
-const {open,start}=require('./lib');
+const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('path');
 (async()=>{const {browser,page,errors}=await open();const out={},fail=[];const ok=(c,m)=>{if(!c)fail.push(m)};
  await start(page,'solo');await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move',null,{timeout:20000});
- const bar=()=>page.evaluate(()=>({lvl:document.getElementById('lvlV').textContent,mode:document.getElementById('modeLbl').textContent,turn:document.getElementById('turn').textContent,
+ const bar=()=>page.evaluate(()=>({lvl:document.getElementById('lvlV').textContent,label:document.querySelector('[data-tip=level] .tl').textContent,score:document.getElementById('pilotName').textContent,turn:document.getElementById('turn').textContent,
   pips:[...document.querySelectorAll('#tBar i')].map(i=>i.className.trim()||'-').join(' '),val:document.getElementById('tVal').textContent,
   steps:[...document.querySelectorAll('#steps .step')].map(s=>s.dataset.s+(s.classList.contains('on')?':on':s.classList.contains('done')?':done':'')).join(' ')}));
  await page.evaluate(()=>{const A=__astroRush,S=A.S;S.thrust=S.left=4;S.roll=4;A.refresh()});
  out.move=await bar();
- ok(out.move.lvl==='01'&&out.move.mode==='Solo mission'&&out.move.turn==='1','level, mode and turn');
+ ok(out.move.lvl==='01'&&out.move.label==='Level'&&out.move.turn==='1','level (label just LEVEL) and turn');
  ok(out.move.pips==='on on on on - -'&&out.move.val==='4/4','four lit pips of six, 4/4');
  ok(out.move.steps==='move:on fire enemy','move step lit');
  /* a move spends the thrust: the pips go to spent and the tracker moves on to Shoot with Move done */
@@ -23,7 +24,23 @@ const {open,start}=require('./lib');
  ok(!Object.values(out.panel).some(Boolean),'old HUD pieces removed');
  /* the menu: opens, Escape closes it, Restart level asks first and then restarts the same fortress */
  await page.click('#menuBtn');out.menu=await page.evaluate(()=>[...document.querySelectorAll('#menuList button')].map(b=>b.textContent.trim()));
- ok(out.menu.join('|')==='Settings|Rules|Debug view`|Restart level|New game','menu items (Debug view only with ?debug)');
+ ok(out.menu.join('|')==='Settings|Rules|About|Debug view`|Restart level|New game','menu items (Debug view only with ?debug)');
+ /* About: the story, the inspirations (Metroid included), and the version with its release date in the bottom-right corner */
+ await page.click('#aboutItem');out.about=await page.evaluate(()=>{const m=document.getElementById('modal'),c=m.querySelector('p.credit.about'),v=c&&c.lastElementChild,r=v&&v.getBoundingClientRect(),mr=m.getBoundingClientRect();
+  return{open:!document.getElementById('ovl').hidden,menuShut:document.getElementById('menuList').hidden,h:[...m.querySelectorAll('h2,h3')].map(h=>h.textContent),
+   metroid:/Metroid/.test(m.textContent),nods:['StarCraft','Quake II','Star Fox 64','Tron','Vex Network'].every(n=>m.textContent.includes(n)),
+   foot:v&&v.textContent,right:r?Math.round(mr.right-r.right):null,after:[...m.children].indexOf(c)===m.children.length-2}});
+ const ver=fs.readFileSync(path.join(ROOT,'index.html'),'utf8').match(/const VERSION='([\d.]+)',RELEASED='(\d{4}-\d\d-\d\d)'/);
+ const cl=fs.readFileSync(path.join(ROOT,'CHANGELOG.md'),'utf8');out.changelog=!!ver&&cl.includes(`## [${ver[1]}] - ${ver[2]}`);
+ ok(out.about.open&&out.about.menuShut&&out.about.h.join('|')==='About|THE STORY SO FAR|INSPO AND VIBES','About opens with its sections');
+ ok(out.about.metroid&&out.about.nods,'About lists every nod, Metroid included');
+ ok(ver&&out.about.foot===`v${ver[1]} · ${new Date(ver[2]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`,'version and release date in the footer');
+ ok(out.about.after&&out.about.right!==null&&out.about.right<60,'version sits at the bottom right, above the button');
+ ok(out.changelog,'RELEASED matches the CHANGELOG heading for VERSION');
+ await page.click('#modal [data-close]');await page.click('#rulesBtn');
+ out.rules=await page.evaluate(()=>{const m=document.getElementById('modal');return{credit:!!m.querySelector('p.credit'),inspo:/Zaxxon|StarCraft|Quake|Star Fox|Tron/.test(m.textContent),codexLast:[...m.children].at(-2).classList.contains('codex')}});
+ ok(!out.rules.credit&&!out.rules.inspo&&out.rules.codexLast,'Rules ends with Full codex, no inspiration line');
+ await page.click('#modal [data-close]');
  await page.keyboard.press('Escape');out.closed=await page.evaluate(()=>document.getElementById('menuList').hidden);ok(out.closed,'Escape closes the menu');
  const seed=await page.evaluate(()=>{const S=__astroRush.S;S.score=999;S.ship.fuel=3;return S.seed});
  await page.click('#menuBtn');await page.click('#restartBtn');out.ask=await page.evaluate(()=>document.querySelector('#modal h2').textContent);ok(out.ask==='Restart Level 1?','restart asks first');
@@ -38,7 +55,7 @@ const {open,start}=require('./lib');
  /* the sliding pill sits under the current step */
  out.pill=await page.evaluate(()=>{const p=document.getElementById('pslide'),on=document.querySelector('.step.on');return on?Math.abs(p.offsetLeft-on.offsetLeft)<=1&&Math.abs(p.offsetWidth-on.offsetWidth)<=1:null});
  ok(out.pill!==false,'pill under the current step');
- /* two pilots and the cadet run name themselves in the bar */
- await page.evaluate(()=>__astroRush.newGame(2));await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});out.duo=(await bar()).mode;ok(out.duo==='Pilot 1 of 2','duo label');
- await page.evaluate(()=>__astroRush.newTraining());await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});const t=await bar();out.train=t.lvl+' '+t.mode;ok(out.train==='00 Cadet run','cadet label');
+ /* the level readout stays just LEVEL for two pilots and the cadet run; the Score label still names the pilot */
+ await page.evaluate(()=>__astroRush.newGame(2));await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});const d=await bar();out.duo=d.label+' / '+d.score;ok(out.duo==='Level / Pilot 1 score','duo label');
+ await page.evaluate(()=>__astroRush.newTraining());await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});const t=await bar();out.train=t.lvl+' '+t.label;ok(out.train==='00 Level','cadet label');
  out.pass=!fail.length;out.fail=fail;console.log(JSON.stringify(out,null,1));console.log('errors',errors);await browser.close()})();
