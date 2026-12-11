@@ -40,7 +40,7 @@ debug-view.js       the top-down debug view and replay viewer (loads only with ?
 CHANGELOG.md        what changed in each version
 CREDITS.md          music licenses and attributions
 assets/             cover art, banner and screenshots
-assets/audio/music/ the five music tracks (see CREDITS.md)
+assets/audio/music/ the six music tracks (see CREDITS.md)
 docs/               these developer docs
 vercel.json         Vercel settings: static site, no build step
 .vercelignore       folders left out of the Vercel and GitHub Pages deployments

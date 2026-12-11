@@ -23,6 +23,7 @@ const {open,start}=require('./lib');
   for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type))q.alive=false;
   s.x=x;s.y=y;s.alt=alt;s.fuel=20;s.hull=4;S.shot=false;S.phase='move';S.thrust=thrust;S.plan=alt;S.cf=[];A.syncRP();A.refresh();return true},[x,y,alt,thrust]);
  await park(1,D.A0+1,1,3);
+ out.mood=await page.evaluate(()=>__astroRush.audio.mood);ok(out.mood==='keeper','the Gatekeeper\'s music plays in the arena');
  out.moves=await page.evaluate(()=>__astroRush.options().map(o=>[o.x,o.y,o.a]));
  ok(out.moves.length>0,'moves offered in the arena');
  ok(out.moves.every(([,y])=>y>=D.A0),'no move below the arena floor');

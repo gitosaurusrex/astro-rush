@@ -12,11 +12,11 @@ const {open,start}=require('./lib');
  ok(out.open.tabs==='General:on|Audio'&&out.open.gen&&!out.open.snd&&out.open.sw===3&&out.open.asw===2&&out.open.vol===2,'Settings opens on General; the sound and music switches and volumes are on the Audio tab');
  if(shot)await page.screenshot({path:shot+'-general.png'});
  await page.click('#stSndT');out.snd=await st();ok(out.snd.tabs==='General|Audio:on'&&!out.snd.gen&&out.snd.snd,'Audio tab shows');
- /* the pickers: five tracks by game context (a slot with no track yet, the Gatekeeper's, stays out), and every sound effect the game has, each once */
+ /* the pickers: six tracks by game context (a slot with no track yet stays out), and every sound effect the game has, each once */
  out.lists=await page.evaluate(()=>{const A=__astroRush.audio;return{mus:[...document.querySelectorAll('#scMus option')].map(o=>o.value+'='+o.textContent),
   sfx:[...document.querySelectorAll('#scSfx option')].map(o=>o.value),groups:[...document.querySelectorAll('#scSfx optgroup')].map(g=>g.label),
   all:Object.keys(A.SFX),tracks:Object.keys(A.MUSIC).filter(k=>A.MUSIC[k].src)}});
- ok(out.lists.mus.join('|')==='title=Title screen|level=Level|boss=The Overmind|victory=Victory|defeat=Defeat','music named by game context');
+ ok(out.lists.mus.join('|')==='title=Title screen|level=Level|keeper=The Gatekeeper|boss=The Overmind|victory=Victory|defeat=Defeat','music named by game context');
  ok(out.lists.mus.every(m=>!/Hella|Exploration|Rising|Tune|Space/.test(m)),'no song titles');
  ok(out.lists.tracks.every(k=>out.lists.mus.some(m=>m.startsWith(k+'='))),'every music track listed');
  ok(out.lists.sfx.length===out.lists.all.length&&new Set(out.lists.sfx).size===out.lists.sfx.length&&out.lists.all.every(k=>out.lists.sfx.includes(k)),'every sound effect listed once');
