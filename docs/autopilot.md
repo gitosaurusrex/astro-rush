@@ -8,18 +8,20 @@ Only what a player can see: the board, every piece and its hit points (a scan sh
 
 ## How it decides
 
-1. **Every plan for the turn.** It runs the game's own move search for the thrust it has (`moveSearch`: walls and ground pieces block, force fields and air units cost a shield, the path with the fewest hazards wins), and pairs each move with the best shot after it. Each shot it could take *before* moving is a plan too, with the best move to follow.
-2. **A quick score for each plan.** The Overmind's response to a Skiff ending its move on a hex is nearly all predictable: Darts and homing rockets fly fixed courses, the guns in range and the warned crossfire lines are known, and only the dice are open. So each plan gets the exact chance of every hit the Skiff would take, then the chance of losing 0, 1, 2… shields, then the expected *value* of where it ends up (below), with the shot's hit and miss weighed by its odds. This one-turn expectimax is level 0, and on its own it wins about half its missions.
+1. **Every plan for the turn.** It runs the game's own move search for the thrust it has (`moveSearch`: walls and ground pieces block, force fields and air units cost a shield, the path with the fewest hazards wins), adds the Somersault outside the zone, and pairs each move with the best shot after it. Each shot it could take *before* moving is a plan too, with the best move to follow.
+2. **A quick score for each plan.** The Overmind's response to a Skiff ending its move on a hex is nearly all predictable: Darts and homing rockets fly fixed courses, the guns in range and the warned crossfire lines are known, and only the dice are open. So each plan gets the exact chance of every hit the Skiff would take, then the chance of losing 0, 1, 2… shields, then the expected *value* of where it ends up (below), with the shot's hit and miss weighed by its odds. This one-turn expectimax is level 0.
 3. **Play the best few out.** The top plans are flown forward in the bot's model of the rules: this turn's dice, the Overmind's response, then a few more turns flown by the quick score, ending at the value estimate. Every plan sees the same imagined dice in the same order (common random numbers), so the comparison measures the plans, not the luck. Successive halving spends the playouts: each round drops the worse half of the plans and doubles the playouts for the rest.
 4. **Re-plan after each action.** A shot's result can change the best move, so the game calls it again after every action.
 
 ### The value estimate
 
-A position's chance to win is a logistic model over a few of its features: rows to the approach zone, fuel against what the rest of the mission is likely to need, shields, spires left, shields on the Overmind and open spires, Pylons and fuel pods and repair cells still ahead, a rocket close by, lining up with a wall's gap or an open spire, and a few of those weighted more as the Skiff nears the Overmind. The weights (`WV` in `autopilot.js`) were fitted by [`tools/hex-sim/fit.js`](../tools/hex-sim/fit.js) from missions the bot flew in its own model, labelled won or lost. If the rules or `TUNE` change a lot, re-run it and paste its weights in:
+A position's chance to win is a logistic model over a few of its features: rows to the approach zone, fuel against what the rest of the mission is likely to need, shields, spires left, shields on the Overmind and open spires, Pylons and fuel pods and repair cells still ahead, a rocket close by, lining up with a wall's gap or an open spire, and a few of those weighted more as the Skiff nears the Overmind. The weights (`WV` in `autopilot.js`) were fitted by [`tools/hex-sim/fit.js`](../tools/hex-sim/fit.js) from missions the bot flew in its own model, labelled won or lost. If the rules or `TUNE` change a lot, re-run it and paste its weights in, but only if they fly better: its first round flies the current weights, and it prints which round won most.
 
 ```
 node tools/hex-sim/fit.js 3000 6
 ```
+
+The quick score also docks a Somersault a little (`LOOP_TAX`, 0.03, `model.setLoopTax`): without it the bot loops to re-take good shots more often than its fuel can pay for. `LOOP_TAX=` on `bench.js` tries other values.
 
 ## Strength
 
@@ -39,14 +41,14 @@ The time cap only stops a search early on a slow device; the benchmark runs with
 ```js
 const ap = AstroAutopilot.create(rules);   // the game's rules: geometry, constants and helpers (RULE_KEYS)
 const act = ap.decide(S, {level: 1});      // in the move or fire step, when the game isn't busy
-// {type:'fire', dir} | {type:'move', x, y, a, path} | {type:'hold', x, y, a} | {type:'end'}; act.ms is the think time
+// {type:'fire', dir} | {type:'move', x, y, a, path} | {type:'hold', x, y, a} | {type:'somersault', x, y, a} | {type:'end'}; act.ms is the think time
 ```
 
-`decide` reads `S.phase` (`'move'` or `'fire'`), `S.shot`, `S.left` and the board, and never changes `S`. For a move, pick the game's own option with the same `x`, `y` and `a` from `options()` and fly it with `doMove`; for a shot, `setAim(dir)` in All Range Mode, then `doFire()`; for `end` in the fire step, `doHold()`. With `?debug` the game builds `rules` as `__astroRush.rules`. In Node, `require('./autopilot.js')` gives the same `create`.
+`decide` reads `S.phase` (`'move'` or `'fire'`), `S.shot`, `S.left` and the board, and never changes `S`. For a move, pick the game's own option with the same `x`, `y` and `a` from `options()` and fly it with `doMove`; for a Somersault, `setPlanTo(S.ship.alt)` then `doHold()` (it shares the Hold position button); for a shot, `setAim(dir)` in All Range Mode, then `doFire()`; for `end` in the fire step, `doHold()`. With `?debug` the game builds `rules` as `__astroRush.rules`. In Node, `require('./autopilot.js')` gives the same `create`.
 
 ## Checks and benchmarks
 
 - `node tools/tests/autopilot.js [missions] [level]` flies whole missions in the real game and fails on any action the game refuses. `THROTTLE=4` slows the page's CPU four times, about a mid-range phone, to measure think time.
-- `node tools/hex-sim/bench.js [runs] [level|greedy] [workers]` plays the simulator's missions (the same seeds as `sim.js`) with the bot or the simulator's own greedy bot, over several processes, and prints the win rate, causes of defeat and think time per turn. `MS=0` turns the time cap off; `CAND=`, `SIMS=` and `DEPTH=` try other budgets. `mismatch` counts actions the simulator couldn't carry out, a sign that the bot's model and the rules disagree; it should be 0.
+- `node tools/hex-sim/bench.js [runs] [level|greedy] [workers]` plays the simulator's missions (the same seeds as `sim.js`) with the bot or the simulator's own greedy bot, over several processes, and prints the win rate, causes of defeat and think time per turn. `MS=0` turns the time cap off; `CAND=`, `SIMS=`, `DEPTH=` and `LOOP_TAX=` try other settings. `mismatch` counts actions the simulator couldn't carry out, a sign that the bot's model and the rules disagree; it should be 0.
 
-The bot's model of the rules leaves out new salvage drops (they're rolled with `Math.random()` when a piece dies), but it does use canisters already on the board and the perks.
+The bot reads the board's rows (`WALLROWS`, `OM_Y`, `ROCKET_Y`), the tank (`TUNE.startFuel`) and the Dart rules (`nextDart`, `dartPath`) from the rules it is given, so a longer or shorter board needs no change to it. The bot's model of the rules leaves out new salvage drops (they're rolled with `Math.random()` when a piece dies), but it does use canisters already on the board and the perks.

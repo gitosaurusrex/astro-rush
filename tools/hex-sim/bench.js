@@ -12,7 +12,7 @@ if (process.argv[2] === '--worker') {
   const [, , , from, n, level] = process.argv;
   let st;
   if (level === 'greedy') { st = sim.runP2(0); st = runGreedy(+from, +n); }
-  else { const ap = AP.create(sim.rules()); st = sim.runP2Bot(+n, ap, Object.assign({ level: +level }, envOpt()), null, +from); }
+  else { const ap = AP.create(sim.rules()); if (process.env.LOOP_TAX != null) ap.model.setLoopTax(+process.env.LOOP_TAX); st = sim.runP2Bot(+n, ap, Object.assign({ level: +level }, envOpt()), null, +from); }
   process.send(st, () => process.exit(0));   // exit once the result is flushed: a large one can be cut off otherwise
 } else main();
 function runGreedy(from, n) {
