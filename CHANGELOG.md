@@ -4,6 +4,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-11
+
+### Added
+- **The Astro Rush codex**, the full pilot's manual, at `manual/` on the same site as the game: eleven chapters on the interface, the Bastion region by region, flight and altitude, combat (with every enemy's hit table), every unit, salvage and perks, hazards, the Gatekeeper, the Overmind, missions and scoring, and controls and settings. Every picture in it is rendered by the game, and its rule numbers are read from the game, so a balance change updates the codex in the same pull request (`node tools/tests/codex.js`, see [docs/codex.md](docs/codex.md)). Plain HTML styled like the game; it works on phones.
+- **Codex ↗** in the title screen's footer, beside Settings and Credits, and **Full codex ↗** at the bottom of the in-game Rules. Both open the codex in a new tab.
+- **A new nod in Credits, CREDITS.md, the README, the Rules footer and the codex:** the environment and unit designs mix the classic Tron film aesthetic with the Vex Network from Destiny.
+
+### Changed
+- **The Rules sheet keeps only the must-know rules:** the turn, the four altitudes, shields and fuel, All Range Mode, warned fire, the Gatekeeper and the Overmind. Every detail it used to carry (each enemy's numbers, salvage, scoring, levels) is in the codex.
+- **The README is slimmer:** what the game is, how to play, four screenshots and a link to the codex, instead of repeating the rules, the feature list and the controls table. It now recommends a laptop or desktop.
+
 ## [0.28.1] - 2026-12-11
 
 ### Changed

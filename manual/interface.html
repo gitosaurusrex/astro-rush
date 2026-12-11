@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface · Astro Rush codex</title>
+<meta name="description" content="The Astro Rush interface: the top bar, the board and its key, the side panel's Skiff, Command and info zones, the scanner and unit card, the ACTION menu, the aim ring, free look, and the title and end screens.">
+<meta name="theme-color" content="#0b0418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.29.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a href="./">Contents</a></li>
+ <li><a href="interface.html" aria-current="page">Interface</a><ul class="sub"><li><a href="#overview">The screen at a glance</a></li><li><a href="#topbar">The top bar</a></li><li><a href="#board">The board</a></li><li><a href="#panel">The side panel</a></li><li><a href="#scanner">The scanner and unit cards</a></li><li><a href="#action">The ACTION menu</a></li><li><a href="#aim">The reticle and the aim ring</a></li><li><a href="#dice">Dice on the board</a></li><li><a href="#view">Camera and free look</a></li><li><a href="#screens">Title screen and end screens</a></li></ul></li>
+ <li><a href="board.html">The Bastion</a></li>
+ <li><a href="flight.html">Flight and altitude</a></li>
+ <li><a href="combat.html">Combat</a></li>
+ <li><a href="units.html">Units</a></li>
+ <li><a href="salvage.html">Salvage and perks</a></li>
+ <li><a href="hazards.html">Hazards</a></li>
+ <li><a href="gatekeeper.html">The Gatekeeper</a></li>
+ <li><a href="overmind.html">The Overmind</a></li>
+ <li><a href="missions.html">Missions and scoring</a></li>
+ <li><a href="controls.html">Controls and settings</a></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Chapter 1</p>
+ <h1>Interface</h1>
+ <p class="lede">The board fills the left of the screen and a fixed side panel sits on the right. Nothing in the panel scrolls or moves around: your Skiff's numbers, your controls and the navicomputer are always in the same place. Hover anything and the navicomputer explains it.</p>
+</header>
+
+<section aria-labelledby="overview">
+ <h2 id="overview">The screen at a glance</h2>
+ <figure>
+  <img src="img/ui-overview.jpg" width="1400" height="900" alt="The game screen in the move step, with numbered markers: 1 the top bar's readouts, 2 the step tracker, 3 the Rules and menu buttons, 4 the board key, 5 the Skiff on the board with its lit flight hexes, 6 the Skiff zone, 7 the command card, 8 the info box, 9 the View button">
+  <figcaption>The game screen in the move step of the first turn.</figcaption>
+ </figure>
+ <ol>
+  <li><b>Readouts:</b> your level and the kind of game, the turn, and the thrust you have left this turn.</li>
+  <li><b>Step tracker:</b> a gold pill slides from <b>Move</b> to <b>Shoot</b> to <b>Overmind</b> as the turn goes on.</li>
+  <li><b>?</b> opens the Rules, and <b>☰</b> opens the menu.</li>
+  <li><b>Board key:</b> what the colours of the lit hexes mean.</li>
+  <li><b>The board:</b> your Skiff, every piece, and the hexes you can fly to this turn.</li>
+  <li><b>Skiff zone:</b> score, shields, fuel, and your perk when you have one.</li>
+  <li><b>Command card:</b> the altimeter, the readout, <b>Fire ray</b> and the end-turn button.</li>
+  <li><b>Info box:</b> the navicomputer or the action log, with the latest log line at the bottom.</li>
+  <li><b>View:</b> zoom, center and free look.</li>
+ </ol>
+ <div class="note"><b>Laptop or desktop recommended</b><p>The game runs on phones too, with the same controls rearranged into a dock under the board and a <b>Guide / Log</b> drawer you pull up. A full phone layout is planned; for now a bigger screen plays best.</p></div>
+</section>
+
+<section aria-labelledby="topbar">
+ <h2 id="topbar">The top bar</h2>
+ <figure>
+  <img src="img/ui-topbar.png" width="2800" height="144" alt="The top bar: Level 01, Solo mission, Turn 1, Thrust remaining 3 of 3 as parallelogram pips, the Move, Shoot and Overmind tracker with the gold pill on Move, and the ? and ☰ buttons">
+ </figure>
+ <h3 id="readouts">Level, turn and thrust</h3>
+ <p><b>Level</b> shows your level and the kind of game: a solo mission or a two-pilot game. <b>Turn</b> counts turns; there is no turn limit, because fuel is your clock. <b>Thrust remaining</b> shows this turn's thrust as a row of pips with the number beside it. While you preview a move, the pips it would spend turn white, so you can see what is left before you commit.</p>
+ <h3 id="tracker">The step tracker</h3>
+ <p>Every turn has three steps, and the gold pill shows which one you are in: <b>Move</b>, <b>Shoot</b>, then <b>Overmind</b> while the Overmind's forces respond. Steps already done are ticked. Hover a step for a reminder of what happens in it. See <a href="flight.html#turn">the turn</a>.</p>
+ <h3 id="menu">Rules and the menu</h3>
+ <p><b>?</b> opens the <b>Rules</b>: the must-know rules on one sheet, with a link to this codex at the bottom. <b>☰</b> opens the menu: <b>Settings</b>, <b>Rules</b>, <b>Restart level</b> (fly the same fortress again from the launch pad, with the shields, fuel and score you started the level with; it asks first) and <b>New game</b> (back to the title screen).</p>
+ <figure class="mid">
+  <img src="img/ui-rules.png" width="1240" height="720" alt="The bottom of the in-game Rules sheet: the winning rule, then a Full codex link that opens this codex in a new tab, and the Back to the board button">
+  <figcaption>The <b>Full codex ↗</b> link at the bottom of the Rules opens this codex in a new tab.</figcaption>
+ </figure>
+</section>
+
+<section aria-labelledby="board">
+ <h2 id="board">The board</h2>
+ <p>The board is a neon glass deck of hexes floating in the void. Columns are lettered <b>A</b> to <b>I</b> along the left edge and rows numbered along the right, starting from <b>1</b> where you launch. Every hex has a name, like <b>E12</b>. The <a href="board.html">Bastion chapter</a> walks through the board region by region.</p>
+ <h3 id="tethers">Pieces and holo tethers</h3>
+ <p>Ground pieces sit on the deck. Darts, rockets and your Skiff hover on <b>holo tethers</b>: the glowing ticks on a tether show its altitude, and its pad on the deck marks the hex it is over.</p>
+ <h3 id="lit">Lit hexes and the board key</h3>
+ <p>In the move step, every hex you can reach at your planned altitude lights up. The key at the top-left of the board says what the colours mean:</p>
+ <ul>
+  <li><span class="sw ok"></span><b>Clear</b> (green): a clear flight path within this turn's thrust.</li>
+  <li><span class="sw zap"></span><b>Hazard</b> (amber): you can get there, but every path crosses a force field or rams a Dart, at 1 shield each.</li>
+  <li><span class="sw cf"></span><b>Crossfire</b> (red, striped): the Overmind has warned it will fire along these hexes. See <a href="overmind.html#crossfire">crossfire</a>.</li>
+ </ul>
+ <p>A <b>red ring</b> on a lit hex means at least one turret or ion tower can shoot at it at your planned altitude. Which guns, and on what roll, is yours to work out by scanning them. The <b>Colour-blind board</b> setting swaps green for blue and amber for striped amber, and cross-hatches crossfire; see <a href="controls.html#settings">Settings</a>.</p>
+ <h3 id="preview">Previewing a flight</h3>
+ <figure>
+  <img src="img/flight-move.jpg" width="1040" height="900" alt="A move preview: a ghost Skiff on the hovered hex, a trail of chevrons creeping along the route from the Skiff, lit green hexes all around, and four white thrust pips in the top bar">
+  <figcaption>Hover a lit hex: a ghost Skiff appears there and a trail of chevrons creeps along the route.</figcaption>
+ </figure>
+ <p>Hover a lit hex and the game plots the flight: a <b>ghost Skiff</b> appears on it, a trail of <b>chevrons</b> creeps along the route, the thrust pips it would spend turn white, and the navicomputer lists the thrust, the fuel it burns and any hazards on the way. Click to fly. On a touch screen, tap once to preview and again to fly.</p>
+ <h3 id="seams">Seams and banners</h3>
+ <p>A <b>cyan seam</b> and six-way marks on the deck show where the approach zone starts. Crossing it flashes <b>ALL RANGE MODE</b> across the board; the same banner flashes in the Gatekeeper's arena. Leaving All Range Mode flashes <b>ALL RANGE MODE OFF</b>.</p>
+</section>
+
+<section aria-labelledby="panel">
+ <h2 id="panel">The side panel</h2>
+ <div class="side">
+  <div>
+   <p>The panel on the right has three zones that never change size, so nothing important can be pushed out of sight.</p>
+   <h3 id="skiff-zone">Skiff</h3>
+   <p><b>Score</b> in big numbers, then <b>Shields</b> (four segments; each turns dark when you lose a shield point) and <b>Fuel</b> (one stripe per unit; the gauge turns red when you run low). When you hold a perk, a <b>Perk</b> row appears under fuel with its name and turns left. See <a href="salvage.html#perks">perks</a>.</p>
+   <h3 id="command">Command</h3>
+   <p>The <b>altimeter</b> on the left: four buttons, <b>3</b> at the top down to <b>0</b>. Your Skiff's icon sits on its altitude; the outlined button is the altitude you plan to fly at. Click one, or press <kbd>0</kbd> to <kbd>3</kbd> or <kbd>W</kbd> / <kbd>S</kbd>.</p>
+   <p>The <b>readout</b> on the right shows what your ray needs to hit (like <b>Ray needs 4+</b>), or the fuel a previewed move will burn. Under it, <b>Fire ray</b> (<kbd>F</kbd>) and the turn button (<kbd>Space</kbd>), which changes with the situation: <b>Somersault</b>, <b>Climb to ALT n</b>, <b>Dive to ALT n</b>, <b>Hold position</b>, <b>End turn</b> or <b>Hold fire</b>.</p>
+  </div>
+  <figure>
+   <img src="img/ui-panel.png" width="720" height="1654" alt="The side panel: the Skiff zone with score, shields and fuel; the command card with the altimeter, Ray needs 4+, Fire ray and Somersault; and the info box on Navicomputer with the move instructions and the latest log line">
+  </figure>
+ </div>
+ <h3 id="info">Navicomputer and action log</h3>
+ <p>The info box has two tabs. The <b>Navicomputer</b> tells you what you can do right now, step by step, explains whatever you hover, and gives tactics for whatever you scan. The <b>Action log</b> lists everything that has happened this mission, newest first, turn by turn: each thrust roll, flight, shot and hit, with the roll and what it needed. Whichever tab is open, the newest log line always shows along the bottom, under <b>LATEST</b>.</p>
+ <figure class="mid">
+  <img src="../assets/screenshot-log.png" width="2800" height="1800" alt="The side panel switched to the action log: the mission so far, newest first, with each turn's thrust roll, flights, hits and misses">
+ </figure>
+ <p>The <b>Hints</b> setting switches off the step-by-step how-to lines once you know the ropes.</p>
+</section>
+
+<section aria-labelledby="scanner">
+ <h2 id="scanner">The scanner and unit cards</h2>
+ <p>Click any piece, a salvage canister or your own Skiff to <b>scan</b> it. A beam sweeps over it, and a <b>unit card</b> docks at the bottom-left of the board. Press <kbd>Esc</kbd> to stop scanning.</p>
+ <div class="side">
+  <div>
+   <ul>
+    <li>A spinning 3D <b>portrait</b>. Click it to center the camera on the piece (<kbd>C</kbd> comes back to your Skiff).</li>
+    <li>Its <b>coordinate</b> and its <b>bounty</b>: the points it is worth, or what a supply gives you.</li>
+    <li><b>HP</b> (hits to destroy it), its <b>ALT</b> and its <b>RANGE</b>.</li>
+    <li>The <b>hit table</b>: the roll it needs to hit you at each altitude, from 3 down to 0. <b>SAFE</b> means it can't reach you there.</li>
+    <li><b>Notes</b> for bonuses and effects, and in red, <b>Threat: can hit you this turn</b>.</li>
+    <li>A line of tactics in the navicomputer.</li>
+   </ul>
+   <p>When you scan a turret or ion tower, its reach is shaded on the board.</p>
+  </div>
+  <figure>
+   <img src="img/card-turret.png" width="888" height="344" alt="The unit card for a ray turret: a spinning portrait, its coordinate and a bounty of 150, HP 1 of 1, ALT 0, range 2 hexes, and a hit table of SAFE at ALT 3, 6+ at ALT 2, 5+ at ALT 1 and 4+ at ALT 0">
+  </figure>
+ </div>
+</section>
+
+<section aria-labelledby="action">
+ <h2 id="action">The ACTION menu</h2>
+ <p>When a click on a piece, a canister or your Skiff could mean more than one thing, a small <b>ACTION</b> menu pops up above it, and each option names its target: <b>Fire at Ray turret · 4+ to hit</b>, <b>Fly to F12 · ALT 1</b>, <b>Climb to ALT 2 · 2 thrusts</b>, <b>Somersault</b> or <b>Scan Ray turret</b>. A click with only one meaning acts at once. Click anywhere else, or press <kbd>Esc</kbd>, to close it.</p>
+ <figure class="mid">
+  <img src="../assets/screenshot-action.png" width="2800" height="1800" alt="A click on a fuel pod two hexes ahead opens the ACTION menu above it: Fire at Fuel pod 3+ to hit, Fly to D15 ALT 1, and Scan Fuel pod">
+ </figure>
+</section>
+
+<section aria-labelledby="aim">
+ <h2 id="aim">The reticle and the aim ring</h2>
+ <p>In the shoot step a segmented <b>reticle</b> in the ray's colour marks exactly where your shot will land. In All Range Mode, a <b>ring of six arrows</b> around your Skiff aims the ray along one of the six hex lines: lit arrows have a target down that line, and the red arrow is your current aim. Click an arrow, press <kbd>Q</kbd> / <kbd>E</kbd> (their key caps sit beside the arrows they turn to), or click a target in line. While you aim, the rest of the board dims so the six firing lines stand out.</p>
+ <div class="figs">
+  <figure><img src="../assets/screenshot-reticle.png" width="2800" height="1800" alt="The reticle locked on an open spire of the Overmind"><figcaption>The reticle locked on target.</figcaption></figure>
+  <figure><img src="img/ui-ring.jpg" width="900" height="600" alt="The ring of six aim arrows around the Skiff in All Range Mode, the current aim in red, with Q and E key caps beside the arrows they turn to"><figcaption>The aim ring in All Range Mode.</figcaption></figure>
+ </div>
+</section>
+
+<section aria-labelledby="dice">
+ <h2 id="dice">Dice on the board</h2>
+ <p>Every roll in the game is one six-sided die, and every roll pops up as a die on the board right where it matters: over the target for a shot, over your Skiff when something fires at you. <b>HIT</b> or <b>MISS</b> drifts up as it fades. The thrust die pops up at the start of each turn. The action log keeps every roll and what it needed.</p>
+ <figure class="mid">
+  <img src="img/combat-roll.jpg" width="900" height="600" alt="The roll card over a ray turret the Skiff just hit: needs 3+, rolled 6, with HIT rising above it">
+ </figure>
+</section>
+
+<section aria-labelledby="view">
+ <h2 id="view">Camera and free look</h2>
+ <p>The camera follows your Skiff. Drag the board to look around, and use the mouse wheel to zoom. <b>View</b> at the bottom-right of the board (top-right on phones) slides out zoom <b>+</b> / <b>−</b>, <b>Center</b> (<kbd>C</kbd>) and <b>Free look</b>; the U-turn button tucks them away again.</p>
+ <h3 id="freelook">Free look, the photo mode</h3>
+ <p><b>Free look</b> pauses the game, hides the top bar, the side panel and the board's markings, and lets you swing the camera anywhere: round the board, straight down, or down at deck level looking up at the spires. Hold <kbd>Ctrl</kbd> and drag the board to jump straight in. A help card shows the controls the first time; <b>?</b> beside <b>Reset view</b> brings it back. <b>Reset view</b> (<kbd>R</kbd> or <kbd>Esc</kbd>) flies the camera back and play resumes. The controls are listed in <a href="controls.html#freelook">Controls</a>.</p>
+ <figure>
+  <img src="../assets/screenshot-freelook.png" width="2800" height="1800" alt="Free look from just above the deck: the Skiff faces the Overmind's five crystal spires, with no HUD, only the FREE LOOK label over the view buttons">
+ </figure>
+</section>
+
+<section aria-labelledby="screens">
+ <h2 id="screens">Title screen and end screens</h2>
+ <h3 id="title">The title screen</h3>
+ <p>A new visit opens on the game box, floating and slowly turning; press any key or tap to open it. The title screen is the box art brought to life. Pick <b>Start 1 Player Game</b> or <b>Start 2 Player Game</b>. The footer holds <b>Settings</b>, <b>Credits</b> and <b>Codex ↗</b>, which opens this codex in a new tab.</p>
+ <figure>
+  <img src="img/ui-title.jpg" width="1400" height="900" alt="The title screen: the chrome Astro Rush logo over a striped sun, the Skiff firing at the Bastion's gate, Start 1 Player Game and Start 2 Player Game, and the footer with Settings, Credits and Codex links">
+ </figure>
+ <h3 id="end">Victory, defeat and the debrief</h3>
+ <p>Shut down the Overmind and a winged crest assembles over a gold <b>VICTORY</b>; lose and the Overmind rises behind a <b>DEFEAT</b> banner. Both lead to the <b>debrief</b>. They are covered in <a href="missions.html">Missions and scoring</a>.</p>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.29.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>

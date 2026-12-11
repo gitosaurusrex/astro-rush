@@ -80,8 +80,9 @@ body.cb .bkey .lg[data-tip=lg-cf] i{background:repeating-linear-gradient(45deg,#
 .scnote .t{font-variant-numeric:tabular-nums;white-space:nowrap;color:#e2d9f7}
 .schint{margin:6px 0 2px!important;font-size:14px!important;color:var(--dim)!important}
 .tlinks{display:inline-flex;gap:4px;margin-left:10px;vertical-align:middle}
-.tlinks button{font:italic 600 12px/1 Barlow,sans-serif!important;min-height:30px;padding:0 8px!important;background:none!important;border:0!important;box-shadow:none!important;color:rgba(226,217,247,.9);text-decoration:underline;text-underline-offset:3px;letter-spacing:0!important;text-transform:none!important}
-.tlinks button:hover{color:#fff}
+.tlinks button,.tlinks a{font:italic 600 12px/1 Barlow,sans-serif!important;min-height:30px;padding:0 8px!important;background:none!important;border:0!important;box-shadow:none!important;color:rgba(226,217,247,.9);text-decoration:underline;text-underline-offset:3px;letter-spacing:0!important;text-transform:none!important}
+.tlinks button:hover,.tlinks a:hover{color:#fff}
+.tlinks a{display:inline-flex;align-items:center}
 #stage{position:relative;overflow:hidden;background:#24170f;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px}
@@ -276,6 +277,10 @@ details.card summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;colo
 .modal ul{padding-left:20px;margin:4px 0}
 .modal .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .modal p.credit .ver{font-style:normal;font-weight:600;color:#b9a9dc;white-space:nowrap}
+.modal p.codex{margin:18px 0 0;padding:12px 14px;border:1px solid #4a2c86;border-left:4px solid var(--cyan);background:rgba(12,4,30,.55);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.modal p.codex a{font:600 16px "Chakra Petch",sans-serif;color:var(--cyan);white-space:nowrap}
+.modal p.codex span{font-size:14px;color:var(--dim)}
+.modal p a{color:var(--cyan)}
 .modal p.credit{margin:16px 0 0;padding-top:10px;border-top:1px solid #2d3742;font-size:13.5px;font-style:italic;color:var(--dim)}
 .modal table{border-collapse:collapse;width:100%;font-size:14.5px}
 .modal td{text-align:left;padding:5px 6px;border-bottom:1px solid #2d3742}
@@ -813,7 +818,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <button class="primary" data-solo><strong>Start 1 Player Game</strong><span>Solo mission · fresh fortress</span></button>
   <button data-duo><strong>Start 2 Player Game</strong><span>Two pilots · one console</span></button>
  </nav>
- <p class="tcredit"><span class="tct">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></span><span class="tlinks"><button data-tset>Settings</button><button data-tcred>Credits</button></span></p>
+ <p class="tcredit"><span class="tct">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. <span class="ver"></span></span><span class="tlinks"><button data-tset>Settings</button><button data-tcred>Credits</button><a href="manual/" target="_blank" rel="noopener" data-tcodex>Codex ↗</a></span></p>
  <div class="tbar"><b>1–2 PILOTS</b><i>PLAYS IN YOUR BROWSER</i></div>
 </section>
 <section class="splash" id="splash" hidden aria-label="Astro Rush. Press any key or click to start">
@@ -826,63 +831,36 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 
 <template id="rulesTpl">
  <h2>Flight manual</h2>
- <p>Somewhere past the asteroid belt floats the Bastion, a walled fortress that hides the Overmind, the supercomputer coordinating a massive offensive against Earth. You are the lone pilot sent in to shut it down. Fly your Skiff through the Bastion's walls and into the Overmind's approach zone, then break through its shields. Every piece hovers at one of four altitudes, and your altitude decides what you can fly over and what your ray gun can reach.</p>
- <h3>Altitudes</h3>
- <ul>
-  <li><b>ALT 0</b> skims the deck plating. Only from here can your ray gun reach turrets, fuel pods, repair cells, scanner dishes and Pylons.</li>
-  <li><b>ALT 1</b> clears turrets, fuel pods, repair cells, scanner dishes and Pylons. Your ray gun can hit ion towers.</li>
-  <li><b>ALT 2</b> clears ion towers.</li>
-  <li><b>ALT 3</b> is the ceiling. Turrets can't reach you up here, but ion towers can, and a force field caps every wall. Your ray passes over the Overmind's spires.</li>
- </ul>
- <p>The glowing ticks on each holo tether show its altitude; the tether's pad marks the hex it's over.</p>
+ <p>The must-know rules. Every unit, perk and hazard, with pictures, is in the <a href="manual/" target="_blank" rel="noopener">codex</a>.</p>
+ <p>Fly your Skiff through the Bastion and shut down the Overmind by knocking out its five crystal spires. Lose your last shield or run out of fuel and the mission is over.</p>
  <h3>Your turn</h3>
  <ul>
-  <li><b>Thrust die.</b> Each turn starts with a roll of one die: that much thrust to spend. Each hex step costs 1 and each altitude level costs 1, in any order and as many levels as you like. You may spend it all on altitude and hold your hex. Unspent thrust is lost.</li>
-  <li><b>Move.</b> Pick an altitude on the altimeter, then click a lit hex. To change altitude without leaving your hex, pick the altitude and click your Skiff, or press Climb (or Dive) to ALT n, or Space. Outside All Range Mode (the Gatekeeper's arena and the approach zone) every step goes straight ahead or diagonally forward. Walls and ground pieces block your path at the altitudes they fill.</li>
-  <li><b>Somersault.</b> Outside the approach zone you can't hover, but you can loop: 2 thrust (and the usual 1 fuel) takes the Skiff up and over through the altitude above (down and under from ALT 3) and back to the same hex and altitude, still lined up. Press Somersault (Space), or click your Skiff. A force field or Dart at the loop's top altitude zaps or rams you as usual.</li>
-  <li><b>All Range Mode.</b> Inside the Gatekeeper's arena (rows 31–35) and the approach zone (row 57 on), each marked by a cyan seam and six-way marks, you can step in any of the six directions or hold position (Hold position, or Space), and your ray fires along any of the six hex lines. A ring around your Skiff shows the six directions: click an arrow (or press Q / E) to aim, or click a target in line, then fire.</li>
-  <li><b>Fuel:</b> 1 per turn, +1 for each altitude level you climb. Zapping a fuel pod refills 4 (max 30).</li>
-  <li><b>Shields</b> never recharge on their own. Zapping a repair cell from ALT 0 restores 1 (max 4); each sector has one.</li>
-  <li><b>Force fields:</b> crossing a glowing beam costs 1 shield point. Each wall gate leaves only some altitudes open.</li>
-  <li><b>Rams:</b> flying through a Dart's or a homing rocket's hex at its altitude destroys it and costs 1 shield point.</li>
-  <li><b>Shoot</b> (one free shot per turn, before or after you move). Your ray gun fires 4 hexes straight ahead at your own altitude and hits the first thing there. Roll 3+ at range 1–2, 4+ at range 3–4. Walls and force fields block the ray. Press Fire ray (F), or click the target and pick Fire at.</li>
-  <li><b>The ACTION menu.</b> When a click on a piece, a salvage canister or your Skiff could mean more than one thing (shoot it, fly to its hex, climb in place, or scan it), a small ACTION menu above it asks which. A click with one meaning acts at once.</li>
+  <li><b>Thrust die.</b> Each turn starts with a roll of one die: that much thrust. Each hex step costs 1 and each altitude level costs 1, in any order. Unspent thrust is lost.</li>
+  <li><b>Move.</b> Pick an altitude on the altimeter, then click a lit hex. Outside All Range Mode you only fly forward, straight ahead or diagonally; a <b>Somersault</b> (2 thrust, Space) loops you back onto the same hex and altitude.</li>
+  <li><b>Shoot.</b> One free shot, before or after you move. Your ray fires 4 hexes straight ahead, at your own altitude only: 3+ to hit at range 1–2, 4+ at range 3–4.</li>
+  <li><b>The Overmind responds.</b> One Dart launches and hunting Darts fire straight down their column; turrets and ion towers within 2 hexes roll to hit you.</li>
  </ul>
- <h3>The Overmind responds</h3>
+ <h3>Altitudes</h3>
  <ul>
-  <li><b>Darts</b> are robot fighters. They launch one a turn, nearest first; a Dart waiting to launch holds its hex and doesn't fire. Once launched, a Dart hunts you for 2 turns: each turn it flies up to 3 hexes to get 3 hexes ahead of you in your column (it can turn back if you fly past it; one already lined up 1 or 2 ahead holds there, and two Darts never share a hex or fly through each other), climbing or diving up to 2 steps toward your altitude, then it breaks off. It fires straight down its own column, like your ray: from up to 3 hexes ahead in your column, at your altitude, it hits on 4+. Its shot stops at the first thing in the way, like yours: a Dart lined up behind another Dart at your altitude can't fire through it.</li>
-  <li><b>Ray turrets</b> cover 2 hexes in every direction: 4+ at ALT 0, 5+ at ALT 1, 6+ at ALT 2, nothing at ALT 3.</li>
-  <li><b>Ion towers</b> (2 hits to destroy) cover 2 hexes: no shot at ALT 0, 5+ at ALT 1, 4+ at ALT 2–3.</li>
-  <li><b>Scanner dishes:</b> zap a sector's dish and its turrets and ion towers need 1 more to hit.</li>
-  <li><b>Pylons</b> (2 hits, from ALT 0) are the Overmind's shield generators: one in Sector A, one in Sector B and one guarded in the approach zone. Each one you destroy takes one of the Overmind's shields away for good, while it has any left.</li>
+  <li><b>ALT 0</b> skims the deck: the only altitude where your ray reaches turrets, fuel pods, repair cells, scanner dishes and Pylons. Turrets hit you on 4+.</li>
+  <li><b>ALT 1</b> clears those pieces, and your ray can hit ion towers.</li>
+  <li><b>ALT 2</b> clears ion towers too.</li>
+  <li><b>ALT 3</b> is the ceiling: turrets can't reach you, ion towers can, and a force field caps every wall.</li>
  </ul>
- <h3>The Gatekeeper</h3>
+ <h3>Shields and fuel</h3>
  <ul>
-  <li>Halfway in, the end of Sector A is the Gatekeeper's arena (rows 31–35), with All Range Mode on: a practice ground for the Overmind. Once you're in, there's no flying back out the way you came, and the inner wall behind it (row 36) is sealed at every altitude until the Gatekeeper falls. No turret or ion tower reaches into the arena.</li>
-  <li>The Gatekeeper is a lone crystal spire riding a gold rail along row 35. Hit it 3 times, from ALT 0–2, along any of the six hex lines. Every turn a die slides it one hex along the rail: 1–2 left, 3–4 hold, 5–6 right.</li>
-  <li><b>Lance:</b> like the Overmind's crossfire, it fires along one of its two diagonals. Each turn it warns of the line passing nearest you with red hexes; anything on it when it fires, at any altitude, is hit on 4+ (5+ at ALT 3).</li>
-  <li>When it falls, the wall sinks into the deck, its wreck gives you 3 fuel, and it always drops a perk canister. That perk is <b>banked</b>: it waits in your Perk row until you tap it (or press P) on any later turn, then runs 3 turns. Save it for the Overmind, or use it when you need it.</li>
+  <li><b>Shields</b> (4) never recharge on their own. Every enemy hit, force field crossed and Dart or rocket rammed costs 1. Shoot a repair cell from ALT 0 for +1.</li>
+  <li><b>Fuel:</b> 1 per move, +1 for each altitude level you climb. Shoot a fuel pod from ALT 0 for +4.</li>
  </ul>
- <h3>The Overmind</h3>
+ <h3>The Gatekeeper and the Overmind</h3>
  <ul>
-  <li>Five hollow crystal spires stand on row 61 in columns A, C, E, G and I, in front of the Overmind's armour. Each spire has a red data crystal on every face you can shoot at: fire straight up its column, or along a diagonal into an angled face, from ALT 0–2. Armour absorbs your beam.</li>
-  <li><b>One hit per spire:</b> a hit on any crystal knocks that spire out. Its crystals go dark, its light dies and it never fires again. Knock out all five to shut the Overmind down.</li>
-  <li><b>Shields:</b> 2 shield sleeves cover two spires and absorb your ray. Every turn a die slides them all one live spire: 1–2 left, 3–4 hold, 5–6 right, wrapping round at the ends. At least one live spire always stays open: a shield with no spire left to guard powers down.</li>
-  <li><b>Crossfire:</b> each open spire fires along its two diagonals. Each turn the Overmind warns of its next line, the one passing nearest you, with red hexes; anything on it when it fires, at any altitude, is hit on 4+ (5+ at ALT 3).</li>
-  <li><b>Homing rockets:</b> once you reach row 55, the Overmind keeps one in flight, rising out of the open spire nearest you. Each turn it flies 3 hexes toward you, climbing or diving one step toward your altitude with each hex, so from 3 hexes away or closer it reaches you whatever your altitude, and hits on 3+. It has no fuel limit: it stays in flight until it reaches you, you shoot it down (one hit, at its altitude), you ram it, or it ends a move behind you and overshoots.</li>
+  <li><b>All Range Mode.</b> In the Gatekeeper's arena and the approach zone you can fly any way or hold position, and fire along any of the six hex lines: aim with the ring around your Skiff or Q / E.</li>
+  <li><b>Red striped hexes</b> are warned fire: the Gatekeeper's lance or the Overmind's crossfire. Get off them before your turn ends.</li>
+  <li><b>The Gatekeeper</b> rides a rail in front of the sealed inner wall, at the end of Sector A. Hit it 3 times from ALT 0–2 and the wall sinks away. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it.</li>
+  <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Its shields slide between spires; each Pylon you destroy takes one away for good.</li>
  </ul>
- <h3>Salvage</h3>
- <ul>
-  <li>A destroyed Dart, turret, ion tower or scanner dish sometimes leaves a <b>salvage canister</b> floating over its hex. The longer you go without one, the likelier the next.</li>
-  <li>Its band shows what's inside: <b>cyan</b> +1 shield, <b>orange</b> +3 fuel, <b>magenta</b> a perk. Scan it for the details. Running low on shields or fuel makes drops likelier, and they bring supplies instead of perks.</li>
-  <li>Fly through its hex at any altitude within 2 turns to collect it. It never blocks your ray or your flight, and nothing can destroy it.</li>
-  <li><b>Perks</b> last 3 turns, one at a time: Overcharge (ray range 6), Targeting lock (+1 to your rolls), Deflector (absorbs the next enemy hit), Cold burn (+1 thrust) and Ghost signal (turrets and ion towers need 1 more to hit you).</li>
- </ul>
- <h3>Winning and scoring</h3>
- <p>Run out of shields or fuel and the mission is over. Points: Dart 100, fuel pod 100, repair cell 100, ray turret 150, ion tower 250, scanner dish 300, Pylon 500, homing rocket 50, each of the Overmind's spires 400. Shutting down the Overmind also scores 25 per fuel and 150 per shield point left. With two pilots, both fly the same fortress in turn and the higher score wins.</p>
- <p><b>Defeat.</b> Lose your last shield or run dry and the Overmind rises over a DEFEAT banner. Retry the level straight away, or open the debrief: its death recap lists what hit you, the final blow (with the roll, and the altitude that would have been safer) and how far through the fortress you got.</p>
- <p><b>Levels.</b> Shut down the Overmind solo and you can fly on to the next level: a fresh fortress with one more Dart each level (up to seven) and extra turrets from Level 2. Your score carries over, your fuel is topped up to 30 and your Skiff gets one shield point back.</p>
- <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. The Overmind is a nod to StarCraft's Overmind, the lone run against it to Quake II, and All Range Mode to Star Fox 64. <span class="ver"></span></p>
+ <p class="codex"><a href="manual/" target="_blank" rel="noopener">Full codex ↗</a><span>Every rule in detail: the interface, the board, each unit, salvage and perks, hazards, the bosses and scoring. Opens in a new tab.</span></p>
+ <p class="credit">Inspired by the isometric arcade shooters of the early 1980s, especially Sega's Zaxxon. Not affiliated with or endorsed by Sega. The Overmind is a nod to StarCraft's Overmind, the lone run against it to Quake II, and All Range Mode to Star Fox 64; the look mixes Tron with Destiny's Vex Network. <span class="ver"></span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
 </template>
 
@@ -890,7 +868,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.28.1';
+const VERSION='0.29.0';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -2511,7 +2489,7 @@ function tipFor(k){const s=S.ship;
  case'center':return{t:'Center',b:'Snap the camera back onto your Skiff. Shortcut: C.'};
   case'freelook':return FL.on?{t:'Reset view',b:'Fly back to the isometric camera and resume play. Shortcut: R.'}:{t:'Free look',b:'A photo mode: pause the game, hide the HUD and swing the camera round the board, right down to deck level. Hold Ctrl and drag the board to jump straight in. Reset view resumes play.'};
   case'flhelp':return{t:'Free look help',b:'The controls for free look, and how to get back to the game.'};
- case'rules':return{t:'Rules',b:'The full rules sheet: altitudes, turn order, every enemy piece and scoring.'};
+ case'rules':return{t:'Rules',b:'The must-know rules on one sheet, with a link to the full codex: every unit, perk and hazard.'};
  case'new':return{t:'New game',b:'Back to the title screen, to start a 1 player game or a 2 player game on a freshly laid-out fortress.'};
  }return null}
 function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
@@ -3171,7 +3149,7 @@ const creditsHtml=()=>`<h2 id="pTitle">Credits</h2>
   <p><q>${esc2(c.title)}</q>. Music by ${esc2(c.by)} (${credLink(c.url)}). ${c.lic==='CC0'?'Dedicated to the public domain under':'Licensed under'} ${esc2(ln)} (${credLink(lu)}).</p>
   <p>Found on ${credLink(c.oga,'OpenGameArt.org')}.</p></li>`}).join('')}</ul>
  <h3>Sound effects</h3><p>Synthesized live in your browser with ${credLink('https://github.com/chr15m/jsfxr','jsfxr')} 1.4.1 (public domain, Unlicense).</p>
- <h3>Nods</h3><p>The Overmind is named in tribute to the Overmind of Blizzard's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is named for the free-flight mode of Nintendo's Star Fox 64. None of these companies is affiliated with or endorses Astro Rush.</p>
+ <h3>Nods</h3><p>The Overmind is named in tribute to the Overmind of Blizzard's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode is named for the free-flight mode of Nintendo's Star Fox 64. The environment and unit designs mix the classic Tron film aesthetic with the design of the Vex Network from Bungie's Destiny. None of these companies is affiliated with or endorses Astro Rush.</p>
  <h3>Code and type</h3><p>Rendered with ${credLink('https://threejs.org','three.js')} (MIT License). Fonts: Zen Dots, Chakra Petch and Barlow from ${credLink('https://fonts.google.com','Google Fonts')} (SIL Open Font License).</p>
  <div class="btns"><button class="primary" data-pclose>Close</button><button data-settings>Settings</button></div>`;
 function openCredits(from){if(SCK.el)scStop();openPanel(creditsHtml(),from)}
@@ -3416,7 +3394,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
 /* state-changing test helpers only load with ?debug in the address */
 if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,get cine(){return{on:CINE.on,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
-if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
+if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
