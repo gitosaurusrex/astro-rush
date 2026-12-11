@@ -4,7 +4,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.26.5] - 2026-12-11
+## [0.26.7] - 2026-12-11
 
 ### Fixed
 - **Darts can't shoot through each other.** When two Darts line up in your column to attack, only the front one can fire: the one behind it holds its fire, and the action log says so ("holds fire: another Dart at E23 is in its line"). A Dart's shot now stops at the first thing in its line, like your ray does: another Dart or a homing rocket at your altitude, a ground piece tall enough, a wall or a force field. A Dart at a different altitude doesn't block.

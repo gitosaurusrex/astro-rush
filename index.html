@@ -837,7 +837,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.26.5';
+const VERSION='0.26.7';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -902,7 +902,7 @@ function fwdTargets(sx,sy,maxF){const out=[];
 const dartStep=(x,y,tx)=>hexStep(x,y,tx>x?'SE':tx<x?'SW':'S');
 const passed=(e,s)=>hy(e.x,e.y)<hy(s.x,s.y);
 /* a Dart fires straight down its own column, like your ray: from up to 3 hexes ahead in your column (the altitude check is the caller's).
-   Its shot is stopped like your ray (v0.26.5): by another Dart or rocket at your altitude, a ground piece tall enough,
+   Its shot is stopped like your ray (v0.26.7): by another Dart or rocket at your altitude, a ground piece tall enough,
    a wall or a force field in a hex between it and you. Pass ents and cells to check that; dartBlock names what is in the way. */
 function dartBlock(f,s,ents,cells){if(!ents)return null;const a=s.alt;
  for(let y=s.y+1;y<f.y;y++){const x=s.x,c=cells&&cells[y]&&cells[y][x];
@@ -921,7 +921,7 @@ function nextDart(ents,s){let best=null,bd=1e9;
    instead of backing off (v0.26.1). It
    climbs or dives one step on each of its first two hexes, and never ends its flight in a hex another Dart or rocket
    holds: it stops at the last free hex on the way (v0.26.1). It doesn't fly through one either: it takes another hex
-   that brings it closer, or stops (v0.26.5). Returns the hexes it passes through, as [x,y,alt]. */
+   that brings it closer, or stops (v0.26.7). Returns the hexes it passes through, as [x,y,alt]. */
 function dartPath(f,s,ents){const out=[];let x=f.x,y=f.y,a=f.alt;
  const held=new Set();for(const e of ents||[])if(e!==f&&e.alive&&(e.type==='fighter'||e.type==='missile'))held.add(e.x+','+e.y);
  const free=(cx,cy)=>!held.has(cx+','+cy);
