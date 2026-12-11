@@ -65,4 +65,4 @@ The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real
 
 ## Versions and the changelog
 
-Every change that ships bumps `VERSION` in `index.html` and gets an entry in [CHANGELOG.md](../CHANGELOG.md). While the game is in 0.x, new features bump the middle number and fixes bump the last. The version also appears under the Play link at the top of the README.
+Every change that ships bumps `VERSION` in `index.html` and gets an entry in [CHANGELOG.md](../CHANGELOG.md). `RELEASED`, beside `VERSION`, is that entry's date (`## [x.y.z] - YYYY-MM-DD`); the About dialog shows both, and `node tools/tests/topbar.js` fails if they disagree. While the game is in 0.x, new features bump the middle number and fixes bump the last. The version also appears under the Play link at the top of the README.
