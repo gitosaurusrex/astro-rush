@@ -4,12 +4,39 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.30.0] - 2026-12-11
+## [0.32.0] - 2026-12-11
 
 ### Added
 - **The Skiff flies like it runs on thrust.** It banks into every column change, right wing down to go right, and the more columns a move crosses in a row the steeper the bank (about 27° for one, 40° for two, 52° for three, up to 63°), with a touch of yaw into the turn. It pitches its nose up to climb and down to dive, steeper for a climb or dive of more levels. It rolls back level once the move is over, or on a straight hex between column changes. The Somersault keeps its loop. Darts still hover and turn to face where they go.
 - The attitude runs on game time: it holds still in free look, keeps pace on Fast, and **Reduce motion** keeps the Skiff level, as before.
 - New check `tools/tests/attitude.js`.
+
+## [0.31.1] - 2026-12-11
+
+### Changed
+- **The codex's unit pictures are portraits now.** Each piece (the Skiff, a Dart, the ray turret, ion tower, scanner dish, fuel pod, repair cell, Pylon, homing rocket and the Gatekeeper) stands alone on the box art's backdrop, its dusk sky and mountains (without the sun) over the neon hex deck, in a three-quarter view, instead of an in-game close-up crowded with other pieces, the scanner ring and the Skiff. Air pieces ride their holo tether as in play. The game renders them itself (`__astroRush.unitArt`, the `portraits` shot of `node tools/tests/codex.js`), and the alt text describes the new pictures.
+
+## [0.31.0] - 2026-12-11
+
+### Changed
+- **The Gatekeeper's arena powers down when it falls.** At the end of the kill scene, once the camera has swung back but before you get control, the arena's All Range Mode marks flicker out row by row, from the Gatekeeper's rail back toward you, to a short buzzing sound, and **ALL RANGE MODE OFF** flashes if you're inside. From then on the arena is plain hexes like the rest of Sector A: you fly forward and fire straight up your column, with no Hold position. Until now you could stay inside the arena and hover there, picking off the guns beyond the sunken wall. Skipping the scene ends it at once, Fast game speed halves it, and with Reduce motion on the marks simply switch off. The new sound is listed in the Sound check as **Arena powers down**.
+- **No camera jump at the end of the Gatekeeper's kill scene.** The scene's camera used to cut from its perspective view to the flatter game view, so the picture visibly jumped. Now, once it has swung back, its lens narrows as it backs off until the view matches the game camera exactly, the letterbox bars slide away, and the arena powers down in the normal game view.
+
+## [0.30.1] - 2026-12-11
+
+### Added
+- **A favicon: the Chrome A.** The title's Zen Dots "A", in the logo's chrome-over-sunset colours with its magenta rim and lean, on a dark violet tile, so it reads the same on light and dark browser tabs. It ships as `icon.svg` for modern browsers, a 16 and 32 px `favicon.ico` for older ones, and a 180 px `apple-touch-icon.png` for phone home screens. The game and every codex page link all three. How it was made and how to rebuild it: `design/favicon/`.
+
+## [0.30.0] - 2026-12-11
+
+### Added
+- **About, in the ☰ menu.** Three parts: **THE STORY SO FAR**, a short and not very serious account of why you are flying into the Bastion alone; **INSPO AND VIBES**, the games and films Astro Rush draws on (moved here from the bottom of the Rules); and the version with its release date in the bottom-right corner, in the same small italic type the Rules footer used.
+- **A new nod:** the music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid. It is in About, the Credits panel and CREDITS.md.
+
+### Changed
+- **The top bar's level readout just says LEVEL.** The game type beside it (SOLO MISSION, PILOT 1 OF 2, CADET RUN) is gone; in a 2-pilot game the Score label still names the pilot at the controls.
+- **No cyan seam across the deck** where the Gatekeeper's arena and the approach zone start. Their six-way hex marks set All Range Mode apart on their own.
+- **The Rules sheet ends with Full codex ↗.** The inspiration line and version under it moved to About.
 
 ## [0.29.1] - 2026-12-11
 

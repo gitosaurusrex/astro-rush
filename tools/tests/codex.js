@@ -132,28 +132,24 @@ const SHOTS={
   const p=await settle(page);await page.mouse.move(5,300);
   await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doFire()});await sleep(Number(process.env.ROLL_MS||700));
   const tp=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),[t.x,t.y]);await shot(page,'combat-roll.jpg',around({x:(p.x+tp.x)/2,y:(p.y+tp.y)/2-60},900,600));await browser.close()},
- /* every piece: a close-up under the scanner and its unit card */
+ /* every piece's unit card, scanned on the board (its portrait is the portraits shot) */
  async units(){const {browser,page}=await game({dpr:2});
-  const shoot=async(type,sel,name,setup)=>{await page.evaluate(()=>__astroRush.setSel(null));if(setup)await setup();
+  const shoot=async(type,sel)=>{await page.evaluate(()=>__astroRush.setSel(null));
    await page.evaluate(s=>__astroRush.setSel(s),sel);await sleep(400);await page.evaluate(()=>document.getElementById('uport').click());
-   const id=sel.ship?'ship':sel.id;let p=await settle(page,id);await sleep(1400);p=await page.evaluate(id=>__astroRush.screenOf(id),id);
-   /* the close-up without the card over it (the card has its own picture) */
-   await page.addStyleTag({content:'#ucard{visibility:hidden!important}'}).then(h=>h.evaluate(n=>n.id='cxhide'));
-   await shot(page,`unit-${name}.jpg`,around({x:p.x,y:p.y+30},800,600),{css:true});
-   await page.evaluate(()=>{const n=document.getElementById('cxhide');if(n)n.remove()})};
-  /* zoom in two steps for the close-ups, and keep the move step's lit hexes off the board (shot spent, shoot step) */
+   await settle(page,sel.ship?'ship':sel.id);await sleep(1400)};
+  /* zoom in two steps, as for a close look, and keep the move step's lit hexes off the board (shot spent, shoot step) */
   await page.click('#zV');await sleep(400);await page.click('#zIn');await page.click('#zIn');await page.click('#zV');await sleep(300);
   const stage=async(type,zone,dx=1,dy=-3,alt=2)=>{const e=(await find(page,type,zone))[0];if(!e){console.log('  no',type);return null}await place(page,Math.max(0,Math.min(8,e.x+dx)),Math.max(0,e.y+dy),alt,{phase:'fire',shot:true});return e};
-  for(const [type,zone,alt] of [['turret','A',2],['flak','A',0],['radar','A',2],['fuel','A',2],['repair','A',2],['gen','A',2]]){const e=await stage(type,zone,1,-3,alt);if(!e)continue;await shoot(type,{id:e.id},type);
+  for(const [type,zone,alt] of [['turret','A',2],['flak','A',0],['radar','A',2],['fuel','A',2],['repair','A',2],['gen','A',2]]){const e=await stage(type,zone,1,-3,alt);if(!e)continue;await shoot(type,{id:e.id});
    await cardShot(page,`card-${type}.png`)}
   /* a Dart waiting in deep space */
-  {await place(page,4,1,2,{phase:'fire',shot:true});const d=(await find(page,'fighter')).sort((a,b)=>a.y-b.y)[0];await shoot('fighter',{id:d.id},'fighter');await cardShot(page,'card-fighter.png')}
+  {await place(page,4,1,2,{phase:'fire',shot:true});const d=(await find(page,'fighter')).sort((a,b)=>a.y-b.y)[0];await shoot('fighter',{id:d.id});await cardShot(page,'card-fighter.png')}
   /* the Skiff itself */
-  {await place(page,4,3,2,{phase:'fire',shot:true});await shoot('ship',{ship:true},'skiff');await cardShot(page,'card-skiff.png')}
+  {await place(page,4,3,2,{phase:'fire',shot:true});await shoot('ship',{ship:true});await cardShot(page,'card-skiff.png')}
   /* a homing rocket closing in near the Overmind */
   {const id=await page.evaluate(()=>{const A=__astroRush,S=A.S,Z=A.DBG.ZONE_Y;for(const q of S.ents)if(q.type==='fighter')q.alive=false;S.ship.x=4;S.ship.y=Z;S.ship.alt=1;S.plan=1;
     const m={type:'missile',x:4,y:Z+3,alt:2,id:S.nextId++,hp:1,alive:true,zone:'C'};S.ents.push(m);A.syncRP();A.refresh();return m.id});
-   await shoot('missile',{id},'missile');await cardShot(page,'card-missile.png');
+   await shoot('missile',{id});await cardShot(page,'card-missile.png');
    await page.evaluate(()=>__astroRush.setSel(null));await page.click('#zC').catch(()=>{});await settle(page);await sleep(800);
    await shot(page,'om-rocket.jpg',around(await page.evaluate(()=>__astroRush.screenOf('ship')),900,600),{css:true})}
   /* the Overmind's card */
@@ -215,13 +211,10 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
  const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
  await shot(page,'gk-arena.jpg',around({x:(p.x+k.x)/2,y:(p.y+k.y)/2+20},1040,585),{css:true});
- /* close-up and card */
+ /* its card (the close-up is the portraits shot) */
  await page.evaluate(()=>{const A=__astroRush;A.S.shot=true;A.S.phase='fire';A.refresh();A.setSel({id:A.keeper.id})});await sleep(400);
  await page.evaluate(()=>document.getElementById('uport').click());await settle(page,await page.evaluate(()=>__astroRush.keeper.id));await sleep(1400);
  await cardShot(page,'card-keeper.png');
- const kp=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
- const h=await page.addStyleTag({content:'#ucard{visibility:hidden!important}'});
- await shot(page,'gk-unit.jpg',around({x:kp.x,y:kp.y+40},800,600),{css:true});await h.evaluate(n=>n.remove());
  await page.evaluate(()=>__astroRush.setSel(null));
  /* three hits from straight below it: the third plays the fall; catch the wall sinking */
  await park(await page.evaluate(()=>__astroRush.keeper.x),D.A0+1,1);await page.evaluate(()=>{__astroRush.S.lance=[]});await settle(page);
@@ -235,6 +228,14 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  /* the banked perk in the Perk row */
  await page.evaluate(()=>{const A=__astroRush;A.S.bank={k:'deflector'};A.S.perk=null;A.S.phase='move';A.refresh()});await sleep(500);
  const r=await rect(page,'#panel .status');await shot(page,'gk-banked.png',{x:r.x-2,y:r.y-12,width:r.width+4,height:r.height+14});
+ await browser.close()};
+/* every piece alone on the box art's backdrop (the sunset, the neon hex deck), so it's clear what a page is about:
+   rendered by the game (__astroRush.unitArt), not staged on a busy board */
+SHOTS.portraits=async()=>{const {browser,page}=await open({});
+ for(const[type,name]of[['ship','unit-skiff.jpg'],['fighter','unit-fighter.jpg'],['turret','unit-turret.jpg'],['flak','unit-flak.jpg'],['radar','unit-radar.jpg'],
+  ['fuel','unit-fuel.jpg'],['repair','unit-repair.jpg'],['gen','unit-gen.jpg'],['missile','unit-missile.jpg'],['keeper','gk-unit.jpg']]){
+  const url=await page.evaluate(t=>__astroRush.unitArt(t,800,600,{quality:.88}),type);
+  fs.writeFileSync(path.join(IMG,name),Buffer.from(url.split(',')[1],'base64'));console.log('  wrote',name)}
  await browser.close()};
 /* the unit card, at the page's own pixel ratio (the units and salvage shots open at 2x, so cards are crisp) */
 async function cardShot(page,name){await sleep(300);const r=await rect(page,'#ucard');if(!r.width){console.log('  no unit card for',name);return}

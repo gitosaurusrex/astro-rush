@@ -1,4 +1,4 @@
-// The Skiff banks and pitches in flight (v0.30.0): node attitude.js
+// The Skiff banks and pitches in flight (v0.32.0): node attitude.js
 // A column change banks the Skiff into the turn (right wing down to the right), steeper the more columns in a row; a
 // climb pitches the nose up and a dive down, steeper for more levels; it is level again once the move is over. The
 // Somersault keeps its own loop, Reduce motion keeps the Skiff level, free look freezes the attitude with the move, and
