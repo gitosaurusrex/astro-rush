@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-12-11
+
+### Changed
+- **No tagline on the art.** The box cover, the README banner (and the link preview image), the splash screen's box and the title screen no longer carry the "BREACH THE BASTION · SHUT DOWN THE OVERMIND" line or the dark pill behind it, so the chrome logo stands on its own over the scene. `assets/cover.png`, `assets/banner.png` and the title screenshot are re-rendered from the game. The same line is also gone as text: from under the README banner, from the link preview's description (now "An outrun space game in neon 3D that plays in your browser.") and from the title screen's screen-reader heading (now just "Astro Rush").
+
 ## [0.28.0] - 2026-12-11
 
 ### Added
