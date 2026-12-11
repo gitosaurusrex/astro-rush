@@ -123,11 +123,14 @@ const SHOTS={
   await page.evaluate(()=>{const A=__astroRush;A.S.shot=true;A.refresh()});await page.mouse.move(5,300);await sleep(1200);
   await shot(page,'om-crossfire.jpg',around({x:p.x+120,y:p.y-120},900,600));await browser.close()},
  /* a roll popping up over a turret the Skiff fires at */
- async roll(){const {browser,page}=await game();const t=(await find(page,'turret','A'))[0];
-  await place(page,t.x,t.y-2,0,{shot:false,phase:'move',thrust:3,left:3,roll:3});
-  for(const q of await find(page,'fighter'))await page.evaluate(id=>{__astroRush.S.ents.find(e=>e.id===id).alive=false},q.id);
-  await page.evaluate(()=>__astroRush.syncRP());const p=await settle(page);
-  await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doFire()});await sleep(Number(process.env.ROLL_MS||900));
+ async roll(){const {browser,page}=await game();
+  /* a turret with a clear line from 2 hexes below it, so the ray lands on the turret itself */
+  const t=await page.evaluate(()=>{const A=__astroRush,S=A.S;for(const q of S.ents)if(q.type==='fighter')q.alive=false;
+   for(const t of S.ents.filter(e=>e.alive&&e.type==='turret'&&e.zone!=='C')){S.ship.x=t.x;S.ship.y=t.y-2;S.ship.alt=0;S.plan=0;S.shot=false;S.phase='move';S.thrust=S.left=3;S.roll=3;S.cf=[];
+    const l=A.laser('N');if(l.k==='ent'&&l.e===t){A.syncRP();A.refresh();return{x:t.x,y:t.y}}}return null});
+  if(!t){console.log('  no clear turret');await browser.close();return}
+  const p=await settle(page);await page.mouse.move(5,300);
+  await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doFire()});await sleep(Number(process.env.ROLL_MS||700));
   const tp=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),[t.x,t.y]);await shot(page,'combat-roll.jpg',around({x:(p.x+tp.x)/2,y:(p.y+tp.y)/2-60},900,600));await browser.close()},
  /* every piece: a close-up under the scanner and its unit card */
  async units(){const {browser,page}=await game({dpr:2});
@@ -173,27 +176,66 @@ const SHOTS={
   const p=await settle(page);const o=await page.evaluate(()=>{const o=__astroRush.options().find(q=>q.a===3&&q.status==='zap'&&q.y>__astroRush.DBG.OUTER_Y);return o&&[o.x,o.y]});
   if(o){const h=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),o);await page.mouse.move(h.x,h.y);await sleep(1500)}
   await shot(page,'hazard-field.jpg',around({x:p.x+40,y:p.y-60},900,600));await browser.close()},
- /* the Somersault, caught at the top of its loop */
+ /* the Somersault, caught at the top of its loop: animation frames run at a tenth of their speed while the loop plays
+    and stops once the loop is half way round (upside down over the hex), for the shot */
  async somersault(){const {browser,page}=await game();
-  await page.evaluate(()=>{const A=__astroRush,S=A.S;for(const q of S.ents)if(q.type==='fighter'&&q.y>4)q.alive=false;S.ship.x=4;S.ship.y=3;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;A.syncRP();A.refresh()});
-  const p=await settle(page);await page.evaluate(()=>{const A=__astroRush,o=A.loopOpt();if(o)A.doMove(o)});await sleep(Number(process.env.LOOP_MS||700));
-  await shot(page,'flight-somersault.jpg',around({x:p.x,y:p.y-60},900,600));await browser.close()},
- /* the board in free look: the regions, the Overmind's front and the whole fortress */
- async board(){const {browser,page}=await game();
-  const Z=await page.evaluate(()=>__astroRush.DBG);
+  await page.evaluate(()=>{const A=__astroRush,S=A.S;for(const q of S.ents)if(q.type==='fighter'&&q.y>4)q.alive=false;S.ship.x=4;S.ship.y=3;S.ship.alt=1;S.plan=1;S.phase='move';S.thrust=S.left=3;S.roll=3;A.syncRP();A.refresh()});
+  const p=await settle(page);await page.mouse.move(5,300);
+  const ok=await page.evaluate(()=>{const A=__astroRush,o=A.loopOpt();if(!o||!o.ok)return false;
+   const raf=window.requestAnimationFrame.bind(window);let last=null,v=0;window.__cxRate=.1;window.requestAnimationFrame=cb=>raf(ts=>{if(last==null){last=ts;v=ts}v+=(ts-last)*window.__cxRate;last=ts;cb(v)});A.doMove(o);return true});
+  if(!ok)throw new Error('no Somersault on offer');
+  await page.waitForFunction(()=>{if(__astroRush.loopFx.k<.46)return false;window.__cxRate=0;return true},null,{timeout:20000,polling:'raf'});
+  await shot(page,'flight-somersault.jpg',around({x:p.x,y:p.y-70},900,600));await browser.close()},
+ /* the regions as you see them in play: the Skiff parked in each, the usual camera, no lit hexes (shot spent) */
+ async board(){const {browser,page}=await game();const Z=await page.evaluate(()=>__astroRush.DBG);
+  const view=async(name,x,y,alt,dy=-90,kill)=>{await page.evaluate(([x,y,alt,kill])=>{const A=__astroRush,S=A.S;if(kill)for(const q of S.ents)if(q.type==='fighter'&&q.y>A.DBG.OUTER_Y-2)q.alive=false;
+    S.ship.x=x;S.ship.y=y;S.ship.alt=alt;S.plan=alt;S.cf=[];S.lance=[];S.phase='fire';S.shot=true;A.setSel(null);A.syncRP();A.refresh()},[x,y,alt,!!kill]);
+   const p=await settle(page);await page.mouse.move(5,300);await sleep(900);await shot(page,name,around({x:p.x+60,y:p.y+dy},900,600))};
+  await view('board-space.jpg',4,2,2,-120);
+  await view('board-outer.jpg',4,Z.OUTER_Y-3,1,-110,true);
+  await view('board-sector-a.jpg',4,Z.OUTER_Y+5,2,-120);
+  await view('board-sector-b.jpg',4,Z.INNER_Y+5,2,-120);
+  /* the Overmind's front at deck level, and the whole fortress from behind the launch pad, in free look */
   await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=1;S.ship.alt=2;S.plan=2;A.syncRP();A.refresh()});await settle(page);
-  await page.click('#zV');await sleep(400);await page.click('#zF');await sleep(600);await page.click('#ovl [data-close]').catch(()=>{});await sleep(300);
-  await page.mouse.move(5,300);
+  await page.click('#zV');await sleep(400);await page.click('#zF');await sleep(600);await page.click('#ovl [data-close]').catch(()=>{});await sleep(300);await page.mouse.move(5,300);
   const look=async(name,t,az,el,d,clip)=>{await page.evaluate(F=>__astroRush.freeLook({t:[F[0],0,F[1]],az:F[2],el:F[3],d:F[4]}),[t[0],-t[1],az,el,d]);await sleep(2200);await shot(page,name,clip)};
   const wide={x:0,y:56,width:1400,height:788};
-  await look('board-space.jpg',[4.5,6],.5,.62,11,around({x:700,y:450},900,600));
-  await look('board-outer.jpg',[4.5,Z.OUTER_Y+.5],.45,.42,8,around({x:700,y:450},900,600));
-  await look('board-sector-a.jpg',[4.5,Z.OUTER_Y+9],.5,.7,14,around({x:700,y:450},900,600));
-  await look('board-sector-b.jpg',[4.5,Z.INNER_Y+11],.5,.7,15,around({x:700,y:450},900,600));
   await look('om-front.jpg',[4.5,Z.ZONE_Y+2.8],.25,.3,7.5,wide);
   await look('board-overview.jpg',[4.5,Z.L/2],1.2,.5,46,wide);
   await browser.close()},
 };
+/* the Gatekeeper: its arena with a warned lance, a close-up and card, its fall, and the banked perk */
+SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
+ const D=await page.evaluate(()=>{const D=__astroRush.DBG;return{A0:D.ARENA_Y0,KY:D.KEEP_Y}});
+ const park=(x,y,alt)=>page.evaluate(([x,y,alt])=>{const A=__astroRush,S=A.S,s=S.ship;for(const q of S.ents)if(['missile','fighter'].includes(q.type))q.alive=false;
+  s.x=x;s.y=y;s.alt=alt;s.fuel=20;s.hull=4;S.shot=false;S.phase='move';S.thrust=S.left=3;S.roll=3;S.plan=alt;S.cf=[];A.syncRP();A.refresh()},[x,y,alt]);
+ await park(3,D.A0+1,1);
+ /* its turn: hold (3), then warn of the lance nearest the Skiff */
+ await page.evaluate(async()=>{const A=__astroRush;A.S.lance=[];A.clearRolls();A.forceRolls(3);await A.keeperPhase();A.setAim('N');A.refresh()});
+ let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
+ const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
+ await shot(page,'gk-arena.jpg',around({x:(p.x+k.x)/2,y:(p.y+k.y)/2+20},1040,585),{css:true});
+ /* close-up and card */
+ await page.evaluate(()=>{const A=__astroRush;A.S.shot=true;A.S.phase='fire';A.refresh();A.setSel({id:A.keeper.id})});await sleep(400);
+ await page.evaluate(()=>document.getElementById('uport').click());await settle(page,await page.evaluate(()=>__astroRush.keeper.id));await sleep(1400);
+ await cardShot(page,'card-keeper.png');
+ const kp=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
+ const h=await page.addStyleTag({content:'#ucard{visibility:hidden!important}'});
+ await shot(page,'gk-unit.jpg',around({x:kp.x,y:kp.y+40},800,600),{css:true});await h.evaluate(n=>n.remove());
+ await page.evaluate(()=>__astroRush.setSel(null));
+ /* three hits from straight below it: the third plays the fall; catch the wall sinking */
+ await park(await page.evaluate(()=>__astroRush.keeper.x),D.A0+1,1);await page.evaluate(()=>{__astroRush.S.lance=[]});await settle(page);
+ for(let i=0;i<3;i++){await page.evaluate(()=>{const A=__astroRush;A.S.shot=false;A.S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh()});
+  const f=page.evaluate(()=>__astroRush.doFire());
+  if(i<2){await f;await page.waitForFunction(()=>!__astroRush.busy&&['move','fire'].includes(__astroRush.S.phase),null,{timeout:60000});await page.evaluate(()=>{__astroRush.S.ship.hull=4});continue}
+  await page.waitForFunction(()=>__astroRush.cine.on,null,{timeout:15000});await sleep(Number(process.env.SINK_MS||4400));
+  await shot(page,'gk-fall.jpg',{x:0,y:110,width:1040,height:585},{css:true});
+  await page.keyboard.press('Space');await f}
+ await page.waitForFunction(()=>!__astroRush.busy&&!__astroRush.cine.on,null,{timeout:60000});
+ /* the banked perk in the Perk row */
+ await page.evaluate(()=>{const A=__astroRush;A.S.bank={k:'deflector'};A.S.perk=null;A.S.phase='move';A.refresh()});await sleep(500);
+ const r=await rect(page,'#panel .status');await shot(page,'gk-banked.png',{x:r.x-2,y:r.y-12,width:r.width+4,height:r.height+14});
+ await browser.close()};
 /* the unit card, at the page's own pixel ratio (the units and salvage shots open at 2x, so cards are crisp) */
 async function cardShot(page,name){await sleep(300);const r=await rect(page,'#ucard');if(!r.width){console.log('  no unit card for',name);return}
  await shot(page,name,{x:r.x-2,y:r.y-2,width:r.width+4,height:r.height+4})}
@@ -204,7 +246,7 @@ async function cardShot(page,name){await sleep(300);const r=await rect(page,'#uc
  let {problems,changed}=pages(F);
  if(!PAGES){const names=want.length?want:Object.keys(SHOTS);for(const n of names){if(!SHOTS[n]){console.log('no shot named',n);continue}console.log('shot',n);await SHOTS[n]()}
   ({problems,changed}=pages(F))}
- console.log(CHECK?'checked':'pages updated:',CHECK?'':changed);
+ console.log(CHECK?`checked ${CHAPTERS.length} pages: ${problems.length?'problems below':'all in step'}`:'pages updated:',CHECK?'':changed);
  if(problems.length){console.log(problems.join('\n'));if(CHECK)process.exit(1)}
  console.log('errors',errors);
 })();
