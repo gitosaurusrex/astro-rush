@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Astro Rush: an outrun space game in neon 3D. Fly your Skiff over the Bastion's walls, juggle altitude and fuel, and roll dice to shut down the Overmind.">
 <meta name="theme-color" content="#0b0418">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Astro Rush">
 <meta property="og:description" content="An outrun space game in neon 3D that plays in your browser.">
 <meta property="og:url" content="https://gitosaurusrex.github.io/astro-rush/">
@@ -889,7 +892,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.30.0',RELEASED='2026-12-11';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.30.1',RELEASED='2026-12-11';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
