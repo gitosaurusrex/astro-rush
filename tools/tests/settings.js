@@ -7,7 +7,7 @@ const {open,start}=require('./lib');
  await page.click('#menuBtn');await page.click('#setBtn');
  out.defaults=await page.evaluate(()=>({opt:{...__astroRush.opt},segs:[...document.querySelectorAll('[data-seg][aria-checked=true]')].map(b=>b.dataset.seg+'='+b.dataset.val).join(' '),
   sw:[...document.querySelectorAll('#stGen [data-sw]')].map(b=>b.dataset.sw+'='+b.getAttribute('aria-checked')).join(' ')}));
- ok(out.defaults.segs==='speed=normal gfx=full'&&out.defaults.sw==='sfx=true music=true hints=true motion=false cb=false','defaults: Normal, Full, hints on, motion and colour-blind off');
+ ok(out.defaults.segs==='speed=normal gfx=full'&&out.defaults.sw==='hints=true motion=false cb=false','defaults: Normal, Full, hints on, motion and colour-blind off');
  /* Game speed: Fast halves every wait */
  out.normal=await timeWait();await page.click('[data-seg=speed][data-val=fast]');out.fast=await timeWait();
  out.k=await page.evaluate(()=>__astroRush.speedK());ok(out.k===.5&&out.normal>=580&&out.fast>=280&&out.fast<out.normal*.75,'Fast halves the waits');

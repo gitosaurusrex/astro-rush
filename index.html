@@ -2895,13 +2895,8 @@ function applyMotion(){const q=OPT.motion==null?null:OPT.motion==='1'?'(min-widt
   for(const r of rules){if(!r.media||r.type!==4)continue;if(!RM_ORIG.has(r)){if(!/prefers-reduced-motion/.test(r.media.mediaText))continue;RM_ORIG.set(r,r.media.mediaText)}
    const o=RM_ORIG.get(r);r.media.mediaText=q?o.replace(/\(prefers-reduced-motion:\s*reduce\)/,q):o}}}
 const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
- <div class="ptog stabs" role="tablist" aria-label="Settings"><i class="ptslide" aria-hidden="true"></i><button role="tab" id="stGenT" aria-selected="true" aria-controls="stGen" data-stab="gen">General</button><button role="tab" id="stSndT" aria-selected="false" aria-controls="stSnd" tabindex="-1" data-stab="snd">Sound check</button></div>
+ <div class="ptog stabs" role="tablist" aria-label="Settings"><i class="ptslide" aria-hidden="true"></i><button role="tab" id="stGenT" aria-selected="true" aria-controls="stGen" data-stab="gen">General</button><button role="tab" id="stSndT" aria-selected="false" aria-controls="stSnd" tabindex="-1" data-stab="snd">Audio</button></div>
  <div class="stab" id="stGen" role="tabpanel" aria-labelledby="stGenT">
- <h3 class="seth">Sound</h3>
- <div class="setrow"><div><b>Sound effects</b><small>Lasers, explosions, pickups, scanner and menus</small></div><button class="tgl" role="switch" data-sw="sfx" aria-checked="true" aria-label="Sound effects"><span>On</span></button>
-  <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="sfx" value="${AU.sfxVol}" aria-label="Sound effects volume"></label></div>
- <div class="setrow"><div><b>Music</b><small>Title, level, Overmind, victory and defeat tracks. Press M in game to toggle.</small></div><button class="tgl" role="switch" data-sw="music" aria-checked="true" aria-label="Music"><span>On</span></button>
-  <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="music" value="${AU.musVol}" aria-label="Music volume"></label></div>
  <h3 class="seth">Gameplay</h3>
  <div class="setrow"><div><b>Game speed</b><small>Fast halves the wait on flights, dice rolls and the Overmind's turn</small></div>${segHtml('speed','Game speed',[['normal','Normal'],['fast','Fast']])}</div>
  <div class="setrow"><div><b>Hints</b><small>How-to steps in the Navicomputer, coaching pop-ups, the pulsing Fire ray and the free-look help card</small></div><button class="tgl" role="switch" data-sw="hints" aria-checked="true" aria-label="Hints"><span>On</span></button></div>
@@ -2911,7 +2906,12 @@ const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
  <div class="setrow"><div><b>Reduce motion</b><small>No screen shake, sweeping wall scans, moving chevrons or sliding panels. Follows your device until you change it.</small></div><button class="tgl" role="switch" data-sw="motion" aria-checked="false" aria-label="Reduce motion"><span>Off</span></button></div>
  <div class="setrow"><div><b>Colour-blind board</b><small>Blue and amber hexes, with stripes and cross-hatching, in place of green, yellow and red</small></div><button class="tgl" role="switch" data-sw="cb" aria-checked="false" aria-label="Colour-blind board"><span>Off</span></button></div></div>
  <div class="stab" id="stSnd" role="tabpanel" aria-labelledby="stSndT" hidden>
- <p class="schint">Hear every track and sound in the game. They play at the volumes on the General tab, even with a switch off.</p>
+ <div class="setrow"><div><b>Sound effects</b><small>Lasers, explosions, pickups, scanner and menus</small></div><button class="tgl" role="switch" data-sw="sfx" aria-checked="true" aria-label="Sound effects"><span>On</span></button>
+  <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="sfx" value="${AU.sfxVol}" aria-label="Sound effects volume"></label></div>
+ <div class="setrow"><div><b>Music</b><small>Title, level, Overmind, victory and defeat tracks. Press M in game to toggle.</small></div><button class="tgl" role="switch" data-sw="music" aria-checked="true" aria-label="Music"><span>On</span></button>
+  <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="music" value="${AU.musVol}" aria-label="Music volume"></label></div>
+ <h3 class="seth">Sound check</h3>
+ <p class="schint">Hear every track and sound in the game. They play at the volumes above, even with a switch off.</p>
  <div class="scrow"><label for="scMus"><b>Music</b><small>Named for where in the game it plays</small></label>
   <div class="scpick"><select id="scMus">${SC_MUSIC.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="scplay" data-scplay="music" aria-pressed="false" aria-label="Play music">${PLAY_SVG}<span>Play</span></button></div>
   <div class="scnote" id="scMusNote" aria-live="polite"><span class="w"></span><span class="t"></span></div></div>

@@ -1,4 +1,4 @@
-// Settings tabs and the Sound check (v0.27.0): General holds the switches and volumes, Sound check lists every music
+// Settings tabs and the Audio tab (v0.27.0): Audio holds the sound and music switches and volumes, and its Sound check lists every music
 // track (named for where it plays, never by song title) and every sound effect, and plays them even with a switch off.
 // The game's music fades for a preview and comes back when it stops or Settings closes. SHOT=<prefix> saves screenshots.
 // node soundcheck.js
@@ -7,11 +7,11 @@ const {open,start}=require('./lib');
  await start(page,'solo');await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move',null,{timeout:20000});
  await page.click('#menuBtn');await page.click('#setBtn');
  const st=()=>page.evaluate(()=>({tabs:[...document.querySelectorAll('#pmodal [role=tab]')].map(b=>b.textContent+(b.getAttribute('aria-selected')==='true'?':on':'')).join('|'),
-  gen:!document.getElementById('stGen').hidden,snd:!document.getElementById('stSnd').hidden,sw:document.querySelectorAll('#stGen [data-sw]').length,vol:document.querySelectorAll('#stGen [data-vol]').length}));
+  gen:!document.getElementById('stGen').hidden,snd:!document.getElementById('stSnd').hidden,sw:document.querySelectorAll('#stGen [data-sw]').length,vol:document.querySelectorAll('#stSnd [data-vol]').length,asw:document.querySelectorAll('#stSnd [data-sw]').length}));
  out.open=await st();
- ok(out.open.tabs==='General:on|Sound check'&&out.open.gen&&!out.open.snd&&out.open.sw===5&&out.open.vol===2,'Settings opens on General with all five switches and both volumes');
+ ok(out.open.tabs==='General:on|Audio'&&out.open.gen&&!out.open.snd&&out.open.sw===3&&out.open.asw===2&&out.open.vol===2,'Settings opens on General; the sound and music switches and volumes are on the Audio tab');
  if(shot)await page.screenshot({path:shot+'-general.png'});
- await page.click('#stSndT');out.snd=await st();ok(out.snd.tabs==='General|Sound check:on'&&!out.snd.gen&&out.snd.snd,'Sound check tab shows');
+ await page.click('#stSndT');out.snd=await st();ok(out.snd.tabs==='General|Audio:on'&&!out.snd.gen&&out.snd.snd,'Audio tab shows');
  /* the pickers: five tracks by game context, and every sound effect the game has, each once */
  out.lists=await page.evaluate(()=>{const A=__astroRush.audio;return{mus:[...document.querySelectorAll('#scMus option')].map(o=>o.value+'='+o.textContent),
   sfx:[...document.querySelectorAll('#scSfx option')].map(o=>o.value),groups:[...document.querySelectorAll('#scSfx optgroup')].map(g=>g.label),
@@ -22,12 +22,12 @@ const {open,start}=require('./lib');
  ok(out.lists.sfx.length===out.lists.all.length&&new Set(out.lists.sfx).size===out.lists.sfx.length&&out.lists.all.every(k=>out.lists.sfx.includes(k)),'every sound effect listed once');
  /* sound effects play even with the switch off; picking one plays it */
  await page.evaluate(()=>{window.__played=0;const f=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){__played++;return f.apply(this,a)};
-  if(__astroRush.audio.on.sfx)document.querySelector('#stGen [data-sw=sfx]').click()});
+  if(__astroRush.audio.on.sfx)document.querySelector('#stSnd [data-sw=sfx]').click()});
  out.sfxOff=!(await page.evaluate(()=>__astroRush.audio.on.sfx));
  await page.click('[data-scplay=sfx]');await page.selectOption('#scSfx','hullHit');
  out.played=await page.evaluate(()=>__played);out.sfxNote=await page.textContent('#scSfxNote .w');
  ok(out.sfxOff&&out.played===2&&out.sfxNote==='Your Skiff takes a hit','sound effects play with the switch off; a new pick plays');
- await page.evaluate(()=>document.querySelector('#stGen [data-sw=sfx]').click());
+ await page.evaluate(()=>document.querySelector('#stSnd [data-sw=sfx]').click());
  /* music: the preview replaces the game's music, then hands back when stopped */
  out.mood=await page.evaluate(()=>__astroRush.audio.mood);
  await page.selectOption('#scMus','boss');await page.click('[data-scplay=music]');await page.waitForTimeout(1200);
@@ -44,6 +44,6 @@ const {open,start}=require('./lib');
  ok(out.closed.k===null&&out.closed.hidden,'closing Settings stops the preview');
  await page.click('#menuBtn');await page.click('#setBtn');await page.focus('#stGenT');await page.keyboard.press('ArrowRight');
  out.keys=await page.evaluate(()=>({tabs:[...document.querySelectorAll('#pmodal [role=tab]')].map(b=>b.getAttribute('aria-selected')).join(','),focus:document.activeElement.id}));
- ok(out.keys.tabs==='false,true'&&out.keys.focus==='stSndT','ArrowRight moves to Sound check');
+ ok(out.keys.tabs==='false,true'&&out.keys.focus==='stSndT','ArrowRight moves to Audio');
  await page.keyboard.press('Escape');
  console.log(JSON.stringify({out,fail},null,1));console.log('errors',errors);await browser.close();process.exit(fail.length?1:0)})();
