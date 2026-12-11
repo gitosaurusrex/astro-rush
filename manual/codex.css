@@ -1,0 +1,159 @@
+/* The Astro Rush codex: plain HTML pages, styled like the game (index.html).
+   COLOUR deep indigo void, hot pink, sunset orange, laser cyan; threat red kept apart from ray pink
+   TYPE Zen Dots display + Chakra Petch labels + Barlow text, the game's three faces */
+:root{color-scheme:dark;--bg:#0b0418;--bg2:#120628;--card:#1a0c38;--edge:#3d2670;--edge2:#4a2c86;--ink:#f3eefc;--text:#e2d9f7;--dim:#a99bd0;
+ --pink:#ff4fd8;--hot:#ff3ea5;--cyan:#3ad8ff;--orange:#ff8a3d;--yellow:#ffd23a;--red:#ff4d5a;--green:#39ffb0;--navW:260px}
+*{box-sizing:border-box}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 Barlow,system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 120% 60% at 50% -10%,rgba(122,31,214,.35),transparent 60%),linear-gradient(180deg,#0b0418,#07021a)}
+a{color:var(--cyan);text-underline-offset:3px}
+a:hover{color:#8ff0ff}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+img{max-width:100%;height:auto;display:block}
+b,strong{color:var(--ink);font-weight:600}
+kbd{font:600 13px/1 "Chakra Petch",sans-serif;padding:3px 7px;border:1px solid #6a4fb0;border-bottom-width:2px;border-radius:4px;background:#140a2a;color:#d8ccff;white-space:nowrap}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;background:#140a2a;border:1px solid #2e1a57;padding:1px 5px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;z-index:99;background:var(--pink);color:#140428;padding:8px 12px;font:600 15px "Chakra Petch",sans-serif}
+.skip:focus{left:8px}
+
+/* the bar along the top: the logo, the codex name and the Play link */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);background:rgba(11,4,24,.92);
+ backdrop-filter:blur(8px);border-bottom:1px solid #2e1a57;box-shadow:0 1px 0 rgba(255,79,216,.25)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:linear-gradient(90deg,var(--orange),var(--pink),var(--cyan))}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}
+.brand b{font:400 22px/1 "Zen Dots",sans-serif;letter-spacing:.02em;background:linear-gradient(180deg,#fff 0,#ffd6f2 45%,#ff4fd8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{font:600 13px/1 "Chakra Petch",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan)}
+.top .grow{flex:1}
+.top .ver{font:600 13px "Chakra Petch",sans-serif;color:var(--dim)}
+.play{font:600 15px/1 "Chakra Petch",sans-serif;letter-spacing:.04em;text-decoration:none;color:#1b0f05;background:var(--orange);border:1px solid var(--orange);padding:10px 16px;white-space:nowrap}
+.play:hover{color:#1b0f05;background:#ffa060}
+.navbtn{display:none;font:600 14px/1 "Chakra Petch",sans-serif;color:var(--ink);background:#1a0c38;border:1px solid var(--edge2);padding:10px 12px;cursor:pointer}
+
+/* layout: chapter list on the left, the page on the right */
+.wrap{display:grid;grid-template-columns:var(--navW) minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.toc{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 62px);overflow-y:auto;padding:24px 14px 40px 22px}
+nav.toc h2{margin:0 0 10px;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:ch}
+nav.toc li{counter-increment:ch}
+nav.toc a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;margin:1px 0;text-decoration:none;color:var(--text);font:500 15px/1.3 "Chakra Petch",sans-serif;border-left:2px solid transparent}
+nav.toc a::before{content:counter(ch,decimal-leading-zero);font-size:12px;color:#7f6fa8;min-width:18px}
+nav.toc li.home{counter-increment:none}
+nav.toc li.home a::before{content:"▸"}
+nav.toc a:hover{background:rgba(255,79,216,.07);color:#fff}
+nav.toc a[aria-current=page]{border-left-color:var(--pink);background:linear-gradient(90deg,rgba(255,79,216,.16),transparent);color:#fff}
+nav.toc ul.sub{list-style:none;margin:2px 0 8px 30px;padding:0;border-left:1px solid #2e1a57}
+nav.toc ul.sub a{font:400 14px/1.3 Barlow,sans-serif;padding:4px 10px;color:var(--dim)}
+nav.toc ul.sub a::before{content:none}
+nav.toc ul.sub a:hover{color:#fff}
+
+main{padding:30px clamp(16px,4vw,48px) 60px;min-width:0}
+main>section,main>header,.page-foot{max-width:860px}
+.kicker{margin:0 0 6px;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--pink)}
+h1{margin:0 0 12px;font:400 clamp(30px,4.6vw,44px)/1.12 "Zen Dots",sans-serif;color:var(--ink);text-shadow:0 0 24px rgba(255,79,216,.35)}
+h2{margin:44px 0 10px;font:400 26px/1.2 "Zen Dots",sans-serif;color:var(--ink)}
+h3{margin:28px 0 6px;font:700 19px/1.3 "Chakra Petch",sans-serif;color:var(--pink);letter-spacing:.01em}
+h4{margin:18px 0 4px;font:600 15px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+h2 a.anchor,h3 a.anchor{opacity:0;margin-left:8px;text-decoration:none;font-size:.7em;color:var(--dim)}
+h2:hover a.anchor,h3:hover a.anchor{opacity:1}
+p{margin:0 0 12px}
+.lede{font-size:19px;color:#efe7ff;max-width:760px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:3px 0}
+li::marker{color:var(--pink)}
+
+/* figures: in-game pictures in a card frame, like the game's panels */
+figure{margin:18px 0 22px;background:linear-gradient(180deg,rgba(34,17,68,.92),rgba(22,11,44,.92));border:1px solid var(--edge);padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+figure img{width:100%;background:#07021a}
+figcaption{padding:8px 4px 2px;font:500 14.5px/1.45 Barlow,sans-serif;color:var(--dim)}
+figcaption b{font-family:"Chakra Petch",sans-serif;color:var(--cyan);font-weight:600}
+figure.narrow{max-width:420px}
+figure.mid{max-width:600px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}
+.figs figure{margin:0}
+.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,340px);gap:22px;align-items:start}
+.side figure{margin-top:4px}
+
+/* callouts: tip (cyan), warning (red), design note (gold) */
+.note{margin:16px 0;padding:12px 16px;border:1px solid #2e1a57;border-left:4px solid var(--cyan);background:rgba(20,8,44,.85)}
+.note p:last-child{margin:0}
+.note>b:first-child{font:600 13px "Chakra Petch",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);display:block;margin-bottom:2px}
+.note.warn{border-left-color:var(--red)}.note.warn>b:first-child{color:var(--red)}
+.note.gold{border-left-color:var(--yellow)}.note.gold>b:first-child{color:var(--yellow)}
+
+/* tables: altitude charts, hit tables, scoring */
+.tbl{overflow-x:auto;margin:14px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:rgba(12,4,30,.55);border:1px solid #2e1a57}
+th{text-align:left;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:9px 10px;border-bottom:1px solid var(--edge);background:rgba(34,17,68,.7)}
+td{padding:8px 10px;border-bottom:1px solid #2e1a57;vertical-align:top}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{font:700 16px "Chakra Petch",sans-serif;color:#fff}
+td.safe{color:var(--green);font:600 13px "Chakra Petch",sans-serif;letter-spacing:.1em}
+td.k{white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+/* unit stat blocks: the unit card's slots, on the page */
+.unit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;margin:22px 0 34px;padding-top:6px}
+.unit figure{margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;padding:0;list-style:none}
+.stats li{margin:0;background:#140a2a;border:1px solid #2e1a57;padding:6px 10px;display:grid;gap:1px;min-width:72px}
+.stats li span{font:600 11px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.stats li b{font:700 17px/1.2 "Chakra Petch",sans-serif;color:#fff}
+.stats li.bounty b{color:var(--yellow)}
+.hit{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 12px;max-width:340px}
+.hit div{background:#140a2a;border:1px solid #2e1a57;text-align:center;padding:5px 2px}
+.hit div span{display:block;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.12em;color:var(--dim)}
+.hit div b{font:700 17px "Chakra Petch",sans-serif;color:#ff8a9a}
+.hit div b.safe{color:var(--green);font-size:13px;letter-spacing:.1em}
+.hit-cap{font:600 12px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0}
+
+/* chapter cards on the contents page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:20px 0 10px;padding:0;list-style:none}
+.cards li{margin:0}
+.cards a{display:grid;grid-template-rows:auto 1fr;height:100%;text-decoration:none;color:var(--text);background:linear-gradient(180deg,rgba(34,17,68,.92),rgba(22,11,44,.92));border:1px solid var(--edge);transition:border-color .15s,transform .15s}
+.cards a:hover{border-color:var(--pink);transform:translateY(-2px);color:var(--text)}
+.cards img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.cards div{padding:10px 12px 12px}
+.cards b{display:block;font:400 17px/1.25 "Zen Dots",sans-serif;color:var(--ink);margin-bottom:4px}
+.cards small{font-size:14.5px;line-height:1.4;color:var(--dim)}
+
+/* the turn, as the top bar's three steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;padding:0;list-style:none;counter-reset:st}
+.steps li{margin:0;background:#140a2a;border:1px solid #2e1a57;border-top:3px solid var(--yellow);padding:10px 12px;counter-increment:st}
+.steps li::before{content:"Step " counter(st);display:block;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--yellow)}
+.steps li b{display:block;font:400 18px "Zen Dots",sans-serif;margin:2px 0 4px}
+.steps li.zero{counter-increment:none;border-top-color:var(--cyan)}
+.steps li.zero::before{content:"First";color:var(--cyan)}
+
+/* swatches for board colours */
+.sw{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(255,255,255,.35)}
+.sw.ok{background:#39ffb0}.sw.zap{background:#ffd23a}.sw.cf{background:repeating-linear-gradient(45deg,#ff4d5a 0 3px,#5a1020 3px 6px)}
+.sw.cyan{background:#3ad8ff}.sw.orange{background:#ff8a3d}.sw.mag{background:#ff4fd8}.sw.red{background:#ff2a48}
+
+/* prev / next at the foot of each chapter */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:48px 0 0;max-width:860px}
+.pager a{display:block;padding:12px 16px;border:1px solid var(--edge);background:rgba(20,8,44,.8);text-decoration:none;color:var(--ink);font:400 16px "Zen Dots",sans-serif}
+.pager a span{display:block;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+.pager a.next{text-align:right;grid-column:2}
+.pager a:hover{border-color:var(--pink)}
+.page-foot{margin-top:36px;padding-top:14px;border-top:1px solid #2e1a57;font-size:14px;color:var(--dim)}
+
+@media (max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .navbtn{display:inline-block}
+ nav.toc{display:none;position:fixed;top:58px;left:0;right:0;bottom:0;max-height:none;z-index:19;background:rgba(11,4,24,.97);padding:18px 20px 40px}
+ body.navopen nav.toc{display:block}
+ body.navopen{overflow:hidden}
+ .unit,.side{grid-template-columns:minmax(0,1fr)}
+ .steps{grid-template-columns:1fr}
+ .top .ver{display:none}
+}
+@media (max-width:520px){
+ body{font-size:16px}
+ .brand span{display:none}
+ .play{padding:9px 12px}
+ .pager{grid-template-columns:1fr}.pager a.next{grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){.cards a{transition:none}.cards a:hover{transform:none}}
+@media print{.top,nav.toc,.pager{display:none}.wrap{display:block}body{background:#fff;color:#000}figure{box-shadow:none}}

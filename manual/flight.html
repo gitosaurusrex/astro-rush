@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight and altitude · Astro Rush codex</title>
+<meta name="description" content="Flying the Skiff in Astro Rush: the four altitudes, the turn and the thrust die, moving forward, climbing and diving, the Somersault, All Range Mode, fuel and shields.">
+<meta name="theme-color" content="#0b0418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.29.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a href="./">Contents</a></li>
+ <li><a href="interface.html">Interface</a></li>
+ <li><a href="board.html">The Bastion</a></li>
+ <li><a href="flight.html" aria-current="page">Flight and altitude</a><ul class="sub"><li><a href="#altitude">The four altitudes</a></li><li><a href="#turn">The turn</a></li><li><a href="#thrust">The thrust die</a></li><li><a href="#moving">Moving</a></li><li><a href="#somersault">The Somersault</a></li><li><a href="#arm">All Range Mode</a></li><li><a href="#fuel">Fuel</a></li><li><a href="#shields">Shields</a></li></ul></li>
+ <li><a href="combat.html">Combat</a></li>
+ <li><a href="units.html">Units</a></li>
+ <li><a href="salvage.html">Salvage and perks</a></li>
+ <li><a href="hazards.html">Hazards</a></li>
+ <li><a href="gatekeeper.html">The Gatekeeper</a></li>
+ <li><a href="overmind.html">The Overmind</a></li>
+ <li><a href="missions.html">Missions and scoring</a></li>
+ <li><a href="controls.html">Controls and settings</a></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Chapter 3</p>
+ <h1>Flight and altitude</h1>
+ <p class="lede">Your Skiff flies forward through the Bastion one turn at a time. Each turn a die says how much thrust you have, and you spend it on hex steps and altitude. Altitude is the game's big decision: it decides what you can fly over, what your ray gun can reach and what can hit you.</p>
+</header>
+
+<section aria-labelledby="altitude">
+ <h2 id="altitude">The four altitudes</h2>
+ <p>Every piece in the game is at one of four altitudes, <b>ALT 0</b> (skimming the deck) to <b>ALT 3</b> (the ceiling). Ground pieces fill the altitudes from the deck up to their top: you fly over one at any altitude above it. Darts, rockets and your Skiff each fly at one altitude, shown by the ticks on their holo tether.</p>
+ <div class="tbl"><table>
+  <thead><tr><th class="n">ALT</th><th>Name</th><th>What it clears</th><th>Your ray can hit</th><th>Watch out for</th></tr></thead>
+  <tbody>
+   <tr><td class="n">3</td><td>Ceiling</td><td>Every ground piece</td><td>Darts and rockets at ALT 3. Your ray passes over the Overmind's spires.</td><td>Ion towers (4+). A force field caps every wall, so you can't cross a wall up here without losing a shield.</td></tr>
+   <tr><td class="n">2</td><td>High</td><td>Ion towers, and every other ground piece</td><td>Darts and rockets at ALT 2, the Overmind's open spires, the Gatekeeper</td><td>Turrets (6+), ion towers (4+)</td></tr>
+   <tr><td class="n">1</td><td>Low</td><td>Turrets, fuel pods, repair cells, scanner dishes, Pylons</td><td>Ion towers, Darts and rockets at ALT 1, the Overmind's open spires, the Gatekeeper</td><td>Turrets (5+), ion towers (5+)</td></tr>
+   <tr><td class="n">0</td><td>Deck</td><td>Nothing</td><td>Everything on the deck: turrets, ion towers, fuel pods, repair cells, scanner dishes, Pylons; Darts and rockets at ALT 0; open spires; the Gatekeeper</td><td>Turrets (4+). Ion towers can't reach the deck.</td></tr>
+  </tbody>
+ </table></div>
+ <p>Your ray gun only fires at your own altitude, so a ground piece can only be hit from an altitude it fills: ALT 0 for everything one level tall, ALT 0 or 1 for an ion tower. The full list of who hits you where is in <a href="combat.html#enemy-fire">Combat</a> and on each piece's page in <a href="units.html">Units</a>.</p>
+ <div class="note"><b>Pick it on the altimeter</b><p>The altimeter in the side panel is where you plan an altitude: click a level, or press <kbd>0</kbd>–<kbd>3</kbd>, <kbd>W</kbd> / <kbd>S</kbd> or <kbd>↑</kbd> / <kbd>↓</kbd>. The board then lights the hexes you can reach at that altitude.</p></div>
+</section>
+
+<section aria-labelledby="turn">
+ <h2 id="turn">The turn</h2>
+ <ol class="steps">
+  <li class="zero"><b>Thrust die</b>Roll one die: that much thrust to spend this turn.</li>
+  <li><b>Move</b>Spend the thrust on hex steps and altitude levels.</li>
+  <li><b>Shoot</b>One free shot, before or after you move.</li>
+ </ol>
+ <p>Then the Overmind responds: its Darts launch and hunt, its guns roll to hit you, and near the end the Overmind itself fires. The top bar's tracker follows along. The shot can come first: if something is lined up when your turn starts, you can fire, then move. See <a href="combat.html">Combat</a>.</p>
+</section>
+
+<section aria-labelledby="thrust">
+ <h2 id="thrust">The thrust die</h2>
+ <p>Every turn starts with a roll of one die, <b>1 to 6</b>: that much thrust to spend. Each <b>hex step costs 1</b> and each <b>altitude level costs 1</b>, in any order and as many levels as you like. You can spend it all on altitude and stay on your hex. <b>Unspent thrust is lost</b> at the end of the move.</p>
+ <p>A big roll is a sprint; a 1 is still a climb or a dive out of trouble. The <b>Cold burn</b> perk adds 1 to every roll while it lasts.</p>
+</section>
+
+<section aria-labelledby="moving">
+ <h2 id="moving">Moving</h2>
+ <figure>
+  <img src="img/flight-move.jpg" width="1040" height="900" alt="A four-thrust move preview in Sector A: the lit hexes fan out ahead of the Skiff, a ghost Skiff sits on the hovered hex with a trail of chevrons, and the top bar's thrust pips turn white">
+ </figure>
+ <p>Pick an altitude on the altimeter, then click a lit hex. Outside the approach zone every hex step goes <b>forward</b>: straight up your column, or diagonally forward to the left or right. A move needs at least one thrust; you can't stay put by doing nothing.</p>
+ <ul>
+  <li><b>Walls and ground pieces block</b> your path at the altitudes they fill. The game only lights hexes you can actually reach, by the cheapest safe path.</li>
+  <li><b>Force fields and Darts can be flown through</b>, at a cost: crossing a force field or ramming a Dart or rocket costs a shield point. Those hexes light up amber. See <a href="hazards.html">Hazards</a>.</li>
+  <li><b>Climbing and diving in place:</b> pick an altitude and click your own Skiff, or press <b>Climb to ALT n</b> / <b>Dive to ALT n</b> (<kbd>Space</kbd>).</li>
+ </ul>
+ <p>Hovering a hex shows the route, the thrust and the fuel it costs, and any hazard on the way. Which guns can reach that hex is yours to judge: a red ring warns that at least one can, and scanning a gun shows its reach.</p>
+</section>
+
+<section aria-labelledby="somersault">
+ <h2 id="somersault">The Somersault</h2>
+ <div class="side">
+  <div>
+   <p>Outside All Range Mode the Skiff can't hover, but it can loop. A <b>Somersault</b> costs <b>2 thrust</b> and the usual 1 fuel: the Skiff loops up and over through the altitude above (down and under from ALT 3) and comes back to the <b>same hex and altitude</b>, still lined up on whatever it was aiming at.</p>
+   <p>Press <b>Somersault</b> (<kbd>Space</kbd>) or click your Skiff. It is greyed out on a roll of 1. A force field or a Dart at the loop's top altitude zaps or rams you as usual.</p>
+   <p>Use it to stay lined up on a target you just missed, or to wait for a Dart to come to you.</p>
+  </div>
+  <figure><img src="img/flight-somersault.jpg" width="900" height="600" alt="The Skiff flipped belly-up at the top of a Somersault loop, above its own hex, with a Dart waiting ahead"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="arm">
+ <h2 id="arm">All Range Mode</h2>
+ <p>In the approach zone, and in the Gatekeeper's arena, the Skiff is in <b>All Range Mode</b>. A banner flashes <b>ALL RANGE MODE</b> as you cross in, and the deck shows six-way marks.</p>
+ <ul>
+  <li>You can step in <b>any of the six directions</b>, including back and to the sides.</li>
+  <li>You can <b>hold position</b>: press <b>Hold position</b> (<kbd>Space</kbd>) or click your Skiff to stay on your hex for 1 fuel, then shoot or end the turn.</li>
+  <li>Your ray fires along <b>any of the six hex lines</b>. Aim it with the ring of arrows around your Skiff or <kbd>Q</kbd> / <kbd>E</kbd>, or click a target in line. See <a href="interface.html#aim">the aim ring</a>.</li>
+ </ul>
+ <figure>
+  <img src="../assets/screenshot-approach.png" width="2800" height="1800" alt="The Skiff in the approach zone with hexes lit in every direction, red crossfire hexes, and the ring of six aim arrows around the Skiff">
+ </figure>
+</section>
+
+<section aria-labelledby="fuel">
+ <h2 id="fuel">Fuel</h2>
+ <p>You launch with a full tank of <b><span data-n="TUNE.startFuel">30</span></b>, which is also its limit. <b>Every move costs 1 fuel</b>, and <b>each altitude level you climb costs 1 more</b>. Diving costs nothing extra. Holding position in All Range Mode and a Somersault each cost 1.</p>
+ <ul>
+  <li>Shoot a <b>fuel pod</b> from ALT 0 for <b>+4</b> fuel.</li>
+  <li>An orange <b>salvage canister</b> holds <b>+<span data-n="SALVAGE.supply.fuel">3</span></b> fuel.</li>
+  <li>Destroying the Gatekeeper gives <b>+3</b> fuel.</li>
+  <li>Each new level tops the tank back up to <span data-n="TUNE.startFuel">30</span>.</li>
+ </ul>
+ <p>Run dry and your Skiff sputters, noses over and sinks onto the deck: the mission is over. Fuel is your clock, since there is no turn limit.</p>
+</section>
+
+<section aria-labelledby="shields">
+ <h2 id="shields">Shields</h2>
+ <p>Your Skiff has <b><span data-n="ship.shields">4</span> shield points</b>, and they <b>never recharge on their own</b>. Every enemy hit, every force field you cross and every Dart or rocket you ram costs 1.</p>
+ <ul>
+  <li>Shoot a <b>repair cell</b> from ALT 0 to restore 1. Each sector has one.</li>
+  <li>A cyan <b>salvage canister</b> restores <span data-n="SALVAGE.supply.shield">1</span>.</li>
+  <li>The <b>Deflector</b> perk absorbs the next enemy hit.</li>
+  <li>Clearing a level gives one shield point back for the next.</li>
+ </ul>
+ <p>Lose the last one and the Skiff bursts apart: the mission is over.</p>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="board.html"><span>◂ Previous</span>The Bastion</a><a class="next" href="combat.html"><span>Next ▸</span>Combat</a></nav><p class="page-foot">Astro Rush codex · version 0.29.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>

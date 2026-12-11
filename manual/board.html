@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bastion · Astro Rush codex</title>
+<meta name="description" content="The Astro Rush board: hex columns and rows, and every region of the Bastion from deep space, the outer wall and Sectors A and B to the Gatekeeper's arena, the approach zone and the Overmind.">
+<meta name="theme-color" content="#0b0418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.29.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a href="./">Contents</a></li>
+ <li><a href="interface.html">Interface</a></li>
+ <li><a href="board.html" aria-current="page">The Bastion</a><ul class="sub"><li><a href="#hexes">Hexes, columns and rows</a></li><li><a href="#regions">The regions, in flight order</a></li><li><a href="#space">Deep space</a></li><li><a href="#outer">The outer wall</a></li><li><a href="#sector-a">Sector A</a></li><li><a href="#arena">The Gatekeeper's arena</a></li><li><a href="#inner">The inner wall</a></li><li><a href="#sector-b">Sector B</a></li><li><a href="#zone">The approach zone</a></li><li><a href="#overmind">The Overmind</a></li><li><a href="#fair">A fresh fortress, never a dead end</a></li></ul></li>
+ <li><a href="flight.html">Flight and altitude</a></li>
+ <li><a href="combat.html">Combat</a></li>
+ <li><a href="units.html">Units</a></li>
+ <li><a href="salvage.html">Salvage and perks</a></li>
+ <li><a href="hazards.html">Hazards</a></li>
+ <li><a href="gatekeeper.html">The Gatekeeper</a></li>
+ <li><a href="overmind.html">The Overmind</a></li>
+ <li><a href="missions.html">Missions and scoring</a></li>
+ <li><a href="controls.html">Controls and settings</a></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Chapter 2</p>
+ <h1>The Bastion</h1>
+ <p class="lede">The Bastion is a long hex board, <span data-n="board.cols">9</span> columns wide and <span data-n="board.rows">63</span> rows deep, that you fly from one end to the other. Every mission lays it out afresh, but its regions always come in the same order.</p>
+</header>
+
+<section aria-labelledby="hexes">
+ <h2 id="hexes">Hexes, columns and rows</h2>
+ <p>The deck is made of flat-topped hexes in straight columns. Columns are lettered <b>A</b> to <b>I</b> from left to right, and rows are numbered from <b>1</b>, where you launch, up to <b><span data-n="board.rows">63</span></b> at the Overmind's armour. A hex's name is its column and row, like <b>E12</b>, and both are printed along the board's edges.</p>
+ <p>Because the hexes are flat-topped, the odd columns (<b>B</b>, <b>D</b>, <b>F</b> and <b>H</b>) sit half a row further forward than their neighbours. Each hex has six neighbours: straight ahead (north), straight back (south) and four diagonals. Every distance in the game, from a turret's reach to your ray's range, is counted in hex steps.</p>
+ <div class="note"><b>Forward is up the column</b><p>Outside the approach zone you only ever fly forward: straight up your column, or to one of the two forward diagonals. See <a href="flight.html#moving">Moving</a>.</p></div>
+</section>
+
+<section aria-labelledby="regions">
+ <h2 id="regions">The regions, in flight order</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>Rows</th><th>Region</th><th>What's there</th></tr></thead>
+  <tbody>
+   <tr><td class="k"><span data-n="rows.space">1–16</span></td><td><a href="#space">Deep space</a></td><td>Darts waiting to launch</td></tr>
+   <tr><td class="k"><span data-n="rows.outer">17</span></td><td><a href="#outer">The outer wall</a></td><td>A three-hex gate, open low</td></tr>
+   <tr><td class="k"><span data-n="rows.sectorA">18–30</span></td><td><a href="#sector-a">Sector A</a></td><td>Ground guns, supplies, a scanner dish and a Pylon</td></tr>
+   <tr><td class="k"><span data-n="rows.arena">31–35</span></td><td><a href="#arena">The Gatekeeper's arena</a></td><td>The Gatekeeper on its rail; All Range Mode</td></tr>
+   <tr><td class="k"><span data-n="rows.inner">36</span></td><td><a href="#inner">The inner wall</a></td><td>Sealed until the Gatekeeper falls</td></tr>
+   <tr><td class="k"><span data-n="rows.sectorB">37–56</span></td><td><a href="#sector-b">Sector B</a></td><td>More guns, more supplies, a scanner dish and a Pylon</td></tr>
+   <tr><td class="k"><span data-n="rows.zone">57–60</span></td><td><a href="#zone">The approach zone</a></td><td>All Range Mode, two turrets and the last Pylon</td></tr>
+   <tr><td class="k"><span data-n="rows.overmind">61–63</span></td><td><a href="#overmind">The Overmind</a></td><td>Five crystal spires in front of its armour</td></tr>
+  </tbody>
+ </table></div>
+ <figure>
+  <img src="img/board-overview.jpg" width="1400" height="788" alt="The whole Bastion seen from high above and behind the launch pad: deep space, the outer wall with its gate, Sectors A and B and the inner wall between them, the approach zone and the Overmind at the far end">
+  <figcaption>The whole Bastion, seen from behind the launch pad in free look.</figcaption>
+ </figure>
+</section>
+
+<section aria-labelledby="space">
+ <h2 id="space">Deep space</h2>
+ <div class="side">
+  <div>
+   <p>Rows <span data-n="rows.space">1–16</span>. You launch from <b>E1</b> at ALT 2, over a deck glowing with a purple nebula. There are no ground pieces out here, only <b>Darts</b>, the Overmind's robot fighters, waiting at random altitudes. One launches each turn, nearest first, and hunts you for a while before it breaks off. See <a href="units.html#dart">Darts</a>.</p>
+   <p>Each level adds a Dart: <span data-n="darts.l1">4</span> on Level 1, up to <span data-n="darts.max">7</span>.</p>
+  </div>
+  <figure><img src="img/board-space.jpg" width="900" height="600" alt="Deep space: the Skiff over the starry nebula deck, the launch pad ring behind it and a waiting Dart hovering ahead"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="outer">
+ <h2 id="outer">The outer wall</h2>
+ <div class="side">
+  <div>
+   <p>Row <span data-n="rows.outer">17</span>. A wall of hex columns with red scanning bands sweeping up them. It is solid from ALT 0 to ALT 2, and a crackling <b>force field</b> caps it at ALT 3, so the only clean way through is the <b>gate</b>: three hexes side by side, somewhere in the middle columns.</p>
+   <p>In the gate, force fields fill ALT 2 and ALT 3, so the gate is open at <b>ALT 0 and ALT 1</b>. You can still punch through a force field anywhere along the top of the wall, at 1 shield point. See <a href="hazards.html#fields">force fields</a>.</p>
+  </div>
+  <figure><img src="img/board-outer.jpg" width="900" height="600" alt="The outer wall: solid hex columns with red scanning bands and glassy force-field sections, with fuel pods, a ray turret and a repair capsule on the Sector A deck behind it and Darts around the Skiff"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="sector-a">
+ <h2 id="sector-a">Sector A</h2>
+ <div class="side">
+  <div>
+   <p>Rows <span data-n="rows.sectorA">18–30</span>. The first fortified sector. Its pieces are laid out afresh every mission:</p>
+   <ul>
+    <li><span data-n="sectorA.turrets">3</span> ray turrets (one more from Level 3)</li>
+    <li><span data-n="sectorA.flak">1</span> ion tower</li>
+    <li>1 scanner dish, which spots for this sector's guns</li>
+    <li>1 repair cell and <span data-n="TUNE.fuelPods">4</span> fuel pods</li>
+    <li>1 Pylon, one of the Overmind's shield generators</li>
+   </ul>
+  </div>
+  <figure><img src="img/board-sector-a.jpg" width="900" height="600" alt="Sector A: ray turrets, a scanner dish, a Pylon, an ion tower, fuel pods and a repair capsule spread across the magenta hex deck, with the Gatekeeper's arena rows glowing at the far edge"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="arena">
+ <h2 id="arena">The Gatekeeper's arena</h2>
+ <div class="side">
+  <div>
+   <p>Rows <span data-n="rows.arena">31–35</span>, the last rows of Sector A. No guns reach in here. The <b>Gatekeeper</b> slides along a rail in front of the inner wall, and the arena is in <b>All Range Mode</b>: you can fly and fire in any of the six directions, or hold your hex. It is the place to learn All Range Mode before the Overmind.</p>
+   <p>The Gatekeeper wakes once you reach row <span data-n="rows.keeperWake">29</span>, two rows short of the arena. Once you are in the arena you can't fly back out of it the way you came. The whole fight is in <a href="gatekeeper.html">The Gatekeeper</a>.</p>
+  </div>
+  <figure><img src="img/gk-arena.jpg" width="1040" height="585" alt="The Gatekeeper's arena: the Gatekeeper on its gold rail in front of the sealed red-banded inner wall, a warned lance in red hexes and the Skiff in All Range Mode"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="inner">
+ <h2 id="inner">The inner wall</h2>
+ <p>Row <span data-n="rows.inner">36</span>, between the two sectors. It is sealed right across, at every altitude, while the Gatekeeper stands: there is no gap and no flying over it. When the Gatekeeper falls, the wall sinks into the deck until it is level, and is gone: the way into Sector B is open at any altitude.</p>
+</section>
+
+<section aria-labelledby="sector-b">
+ <h2 id="sector-b">Sector B</h2>
+ <div class="side">
+  <div>
+   <p>Rows <span data-n="rows.sectorB">37–56</span>. The longer and better-defended sector:</p>
+   <ul>
+    <li><span data-n="sectorB.turrets">4</span> ray turrets (one more from Level 2)</li>
+    <li><span data-n="sectorB.flak">2</span> ion towers</li>
+    <li>1 scanner dish, 1 repair cell and <span data-n="TUNE.fuelPods">4</span> fuel pods</li>
+    <li>1 Pylon</li>
+   </ul>
+   <p>Near its end the Overmind wakes: from row <span data-n="rows.wake">52</span> it starts warning of crossfire and sliding its shields, and from row <span data-n="rows.rocket">55</span> it keeps a homing rocket in the air.</p>
+  </div>
+  <figure><img src="img/board-sector-b.jpg" width="900" height="600" alt="Sector B: ion towers, fuel pods, a Pylon, a repair capsule and a ray turret on the deck, with the Skiff flying high over an ion tower"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="zone">
+ <h2 id="zone">The approach zone</h2>
+ <div class="side">
+  <div>
+   <p>Rows <span data-n="rows.zone">57–60</span>, marked by a <b>cyan seam</b> across the deck and six-way marks on its hexes. Here the shackles come off: in <b>All Range Mode</b> you can fly in any of the six directions or hold your hex, and fire along any of the six hex lines. Row <span data-n="rows.maxRow">60</span> is as far as you can fly.</p>
+   <p>Two ray turrets flank the zone at <b>A<span data-n="rows.zoneTurret">58</span></b> and <b>I<span data-n="rows.zoneTurret">58</span></b>, guarding its Pylon on <b>B<span data-n="rows.zonePylon">59</span></b> or <b>H<span data-n="rows.zonePylon">59</span></b>.</p>
+  </div>
+  <figure><img src="../assets/screenshot-approach.png" width="2800" height="1800" alt="The Skiff in the approach zone with every direction lit, red crossfire hexes from one of the Overmind's open spires and the aim ring around the Skiff"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="overmind">
+ <h2 id="overmind">The Overmind</h2>
+ <p>Row <span data-n="rows.spire">61</span> holds the Overmind's five hollow crystal spires, in columns <b>A</b>, <b>C</b>, <b>E</b>, <b>G</b> and <b>I</b>. Behind them, its void-black armour fills rows <span data-n="rows.armour">62–63</span> across the whole board, with the red eye of its keep watching over it. Everything about fighting it is in <a href="overmind.html">The Overmind</a>.</p>
+ <figure>
+  <img src="img/om-front.jpg" width="1400" height="788" alt="The Overmind's front: five hollow crystal spires with red data crystals and red light shafts, two of them sleeved in honeycomb shields, in front of the black armour and the keep's red eye">
+ </figure>
+</section>
+
+<section aria-labelledby="fair">
+ <h2 id="fair">A fresh fortress, never a dead end</h2>
+ <p>Each mission the gate positions, the inner wall, the turret and ion tower placements, the supplies and the Darts' altitudes are shuffled, one region at a time. Before you see a region, the game checks it and rebuilds it if it breaks any of these rules:</p>
+ <ul>
+  <li>Every hex you can stop on has at least one altitude where no turret or ion tower can shoot you, and no turret and ion tower are close enough to cover the same hex.</li>
+  <li>Every gate can be reached.</li>
+  <li>Every fuel pod, repair cell and Pylon can be lined up and shot from ALT 0.</li>
+  <li>No two of them stand in the same firing lane, where the front one would hide the one behind.</li>
+  <li>No hex you can reach is a dead end: from anywhere you can fly, the approach zone can still be reached.</li>
+ </ul>
+ <p>That doesn't make a fortress easy, only fair: a bad run of dice or a greedy line can still end a mission.</p>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="interface.html"><span>◂ Previous</span>Interface</a><a class="next" href="flight.html"><span>Next ▸</span>Flight and altitude</a></nav><p class="page-foot">Astro Rush codex · version 0.29.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>
