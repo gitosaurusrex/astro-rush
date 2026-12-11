@@ -20,6 +20,9 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 **The board** is the whole level, flattened and turned on its side:
 
 - Forward runs left to right: rows 1–63 along the top and bottom (1–36 before v0.24.0), columns A–I down both sides. Every hex prints its own name (`E18`).
+- The board is wider than the window, so it is a strip that scrolls sideways on its own: use the mouse wheel, drag it, or use its scroll bar. The header, the history bar and the panels underneath stay where they are, and each panel scrolls up and down by itself. The column letters stay pinned to both edges, and a band above the row numbers names each stretch of the board and its rows.
+- The strip follows the Skiff: it scrolls to it when the view opens, at each new turn and when a replay step moves it off screen. **⌖ Skiff** in the bar scrolls back to it.
+- The **overview** between the bar and the board is the whole board in one thin strip, one cell per hex, with the Skiff in white and a white frame around the part the board shows. Click or drag it to scroll there.
 - Each piece is a chip with an ID: two letters for the type and its number. `TU28` is ray turret 28. Flying pieces add their altitude: `RK33@0` is a homing rocket at ALT 0, and `SK@1` is your Skiff at ALT 1.
 - `W3` is a wall 3 levels high. `F2–3` is a force field at ALT 2 and 3. A dashed cyan ring marks a force-field gate.
 - A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves, the dashed yellow line is where the ray goes, and red hatching marks the Overmind's crossfire lines (`XF1`, `XF2`).
