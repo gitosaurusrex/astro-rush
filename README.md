@@ -50,7 +50,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 - **Sound and music.** 22 retro sound effects synthesized live in the browser with jsfxr, for every shot, hit, explosion, pickup, scan and alarm. Five music tracks from OpenGameArt.org crossfade with the action: one for the title screen, one for the levels, a boss theme once the Overmind opens fire, and themes for victory and defeat.
 - **Settings and credits.** **Settings** in the ☰ menu (or on the title screen) switches sound effects and music on or off and sets their volumes, and remembers your choice. Credits lists every track with its author and license.
 - **Free look, a photo mode.** Pause the game and swing the camera anywhere: round the board, straight down, or down at deck level looking up at the spires. The top bar, the side panel and the board's markings step aside so nothing gets in the shot, and a help card shows the controls the first time (the **?** beside **Reset view** brings it back). One click flies it back to the isometric view and play resumes.
-- **Skiff HUD or action log.** A pill slider at the top of the side panel swaps the Skiff's controls for the action log, which then fills the panel with everything that has happened this mission, turn by turn.
+- **A HUD that stays put.** The side panel has three fixed zones: your Skiff (score, shields, fuel), the command card (altimeter, Fire ray, End turn, with their keys on them), and an info box that flips between the navicomputer and the action log, with the latest log line always in view. Nothing in it moves or scrolls out of reach. In All Range Mode a ring of six arrows around your Skiff aims the ray, right on the board.
 - **Endless levels.** From the debrief, fly on to Level 2 and beyond: each fortress is freshly laid out with more Darts and turrets, and your score carries over.
 - **Two pilots, one console.** Pass-and-play: both pilots fly the same fortress and the higher score wins.
 - **A box on the table to start.** A new visit opens on the game box itself, the cover art on its lid, floating and slowly turning over a scrolling neon hex grid. Press any key (or tap) and the title screen fades in with its music.
@@ -69,7 +69,7 @@ You have one **Skiff**, four shield points, a full tank of twenty units of fuel 
 
 | Plotting a course through Sector A | All Range Mode in the approach zone |
 |---|---|
-| ![The Skiff in Sector A previewing a 4-thrust move: all four thrust pips in the top bar turn white, and lit hexes, a ghost Skiff and a trail of chevrons mark the flight](assets/screenshot-sector.png) | ![The Skiff in the approach zone with every direction lit, red crossfire hexes from one of the Overmind's open spires and the six-arrow aim pad in the side panel](assets/screenshot-approach.png) |
+| ![The Skiff in Sector A previewing a 4-thrust move: all four thrust pips in the top bar turn white, and lit hexes, a ghost Skiff and a trail of chevrons mark the flight](assets/screenshot-sector.png) | ![The Skiff in the approach zone with every direction lit, red crossfire hexes from one of the Overmind's open spires and the ring of six aim arrows around the Skiff, with Q and E on the arrows they turn to](assets/screenshot-approach.png) |
 
 | A Pylon, one of the Overmind's shield generators | The ACTION menu |
 |---|---|
@@ -119,14 +119,14 @@ The full flight manual is under **?** (Rules) in the top bar.
 | Fly to a piece's hex | Click the piece and pick **Fly to** | |
 | Climb or dive in place | Pick the altitude, then click your Skiff or press **Climb to ALT n** / **Dive to ALT n** | `Space` |
 | Close the ACTION menu | Click anywhere else | `Esc` |
-| Aim (All Range Mode) | The six-arrow aim pad, or click a target in line | `Q` / `E` |
+| Aim (All Range Mode) | An arrow on the ring around your Skiff, or click a target in line | `Q` / `E` |
 | Stay on your hex | **Somersault** (2 thrust; **Hold position** in All Range Mode), or click your Skiff | `Space` |
 | End turn | **End turn / Hold fire** | `Space` |
 | Look around | Drag the board, wheel to zoom | `C` to re-center |
 | View controls | **View** (bottom right; top right on phones) slides out zoom **+** / **−**, **Center** and **Free look**; the U-turn button tucks them away | |
 | Free look (pauses the game) | Hold `Ctrl` and drag the board (or right-drag, or **View** → **Free look**). Then `Ctrl`+drag rotates and tilts down to deck level, drag pans, wheel zooms. On touch: one finger rotates, two fingers pan and pinch. **?** shows the controls | `←` `→` rotate, `↑` `↓` tilt, `+` `−` zoom |
 | Leave free look and resume play | **Reset view** | `R` or `Esc` |
-| Read the action log | **ACTION LOG** at the top of the side panel; **SKIFF HUD** switches back | |
+| Read the action log | **ACTION LOG** in the side panel's info box (**Guide / Log** on phones); **NAVICOMPUTER** switches back. The newest line always shows under the navicomputer | |
 | Skip the victory build-up | Click | `Enter` or `Space` |
 | Rules | **?** in the top bar | |
 | Settings, restart, new game | The ☰ menu in the top bar (Settings is on the title screen too) | `M` toggles music |

@@ -4,6 +4,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-11
+
+### Changed
+- **The side panel no longer moves or scrolls.** It has three fixed zones: **Skiff** (a big score, shields, fuel), **Command** (the altimeter, the move's cost, Fire ray, End turn) and an **info box** that flips between the **Navicomputer** and the **Action log**. Only the info box scrolls, so a long navicomputer note or a busy log can't push the controls out of view, and the panel's scrollbar no longer flickers in and out. Ideas taken from XCOM 2, Into the Breach and StarCraft II (fixed command card, information where you look, nothing important hidden behind a scroll).
+- **Action log without losing the controls.** The Navicomputer / Action log pill now swaps only the info box (it used to swap the whole panel), and a **LATEST** line under the navicomputer always shows the newest log entry.
+- **Aim on the board.** In All Range Mode a ring of six arrows around your Skiff replaces the aim pad in the side panel: click an arrow to aim (or press Q / E, whose key caps sit on the arrows they turn to), or click a target in line as before. The current aim is red, a line with a target in it is pink. In the fire step, and while the pointer is on the ring, the rest of the board dims so only your Skiff, its six firing lines and (in the move step) the hexes you can fly to stand out.
+- **Key caps on the buttons:** Fire ray shows F, End turn shows SPACE, and W / S · 0–3 sit under the altimeter.
+- **The board key** (Clear, Hazard, Crossfire) moved from the side panel onto the board, top left.
+- **Top bar alignment:** Level, Turn and Thrust labels share one line and their values another, and the ? and ☰ buttons are as tall as the readout.
+- **Phones:** the page no longer scrolls. The board keeps the screen and a two-row dock sits below it: score, shields and fuel as big coloured numbers (4/4, 27/30), then the altitude block, Fire ray (with the roll needed to hit), End turn and a Guide / Log button that opens the navicomputer and log in a pull-up drawer. The altitude block shows your planned altitude with chevrons; tap it and the full altimeter flies out above it.
+
 ## [0.24.2] - 2026-12-10
 
 ### Changed
