@@ -1432,9 +1432,6 @@ function drawBoardCanvas(){const PPC=96,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round(bw*P
  const polyline=(c,pts)=>{c.beginPath();pts.forEach(([u,v],i)=>i?c.lineTo(u,v):c.moveTo(u,v));c.stroke()};
  // a cyan seam where the approach zone starts, and one where the Gatekeeper's arena starts
  if(!train)both((c,base)=>{c.strokeStyle=base?'#3ad8ff':'#8ff0ff';c.lineWidth=base?6:7;c.lineJoin='round';polyline(c,rowEdge(ZONE_Y,0));polyline(c,rowEdge(ARENA_Y0,0))});
- // the Gatekeeper's rail: a gold track through the middle of each hex of its row
- if(!train)both((c,base)=>{c.strokeStyle=base?'rgba(255,207,90,.55)':'rgba(255,207,90,.7)';c.lineWidth=base?5:6;c.lineJoin='round';c.setLineDash([PPC*.16,PPC*.1]);
-  c.beginPath();for(let x=0;x<W;x++){const px=X(x+.5),py=Y(hy(x,KEEP_Y));x?c.lineTo(px,py):c.moveTo(X(.05),py)}c.lineTo(X(W-.05),Y(hy(W-1,KEEP_Y)));c.stroke();c.setLineDash([])});
  if(train){both((c,base)=>{const y0=Y(17);for(let i=0;i<W*4;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)&1?'#ffe6f6':(base?'#2a0f52':'#000');c.fillRect(X(0)+i*PPC/4,y0-PPC*.5+j*PPC/4,PPC/4,PPC/4)}});
   b.fillStyle='rgba(255,180,230,.1)';b.font='54px "Zen Dots"';b.textAlign='center';b.textBaseline='middle';for(let r=20;r<L;r+=5)b.fillText('END OF COURSE',X(4.5),Y(r))}
  // launch pad
@@ -1493,7 +1490,21 @@ function wallScan(t){const still=reduceMotion();wallScanU.uTrail.value=still?0:1
 const staticG=new THREE.Group();scene.add(staticG);
 /* the sealed wall behind the Gatekeeper is built in its own group, so it can sink into the deck when the Gatekeeper falls */
 let gateG=null;
-function buildStatic(){staticG.clear();gateG=new THREE.Group();staticG.add(gateG);
+/* the Gatekeeper's rail: a dashed gold track through the middle of each hex of its row. A mesh rather than paint on the
+   deck, so it can fade away the moment the Gatekeeper falls (fadeRail), before the cinematic starts. */
+let railG=null;
+function buildRail(){railG=null;const k=keeper();if(!k||!k.alive)return;railG=new THREE.Group();staticG.add(railG);
+ const m=new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.7,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ const geo=G('railDash',()=>new THREE.PlaneGeometry(1,.055).rotateX(-Math.PI/2)),DASH=.16,P=.26;
+ const pts=[[.05,hy(0,KEEP_Y)]];for(let x=0;x<W;x++)pts.push([x+.5,hy(x,KEEP_Y)]);pts.push([W-.05,hy(W-1,KEEP_Y)]);
+ let off=0;for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i],len=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/len,uy=(by-ay)/len;
+  for(let n=Math.floor(off/P);n*P<off+len;n++){const a=Math.max(off,n*P)-off,b=Math.min(off+len,n*P+DASH)-off;if(b<=a)continue;
+   const d=new THREE.Mesh(geo,m),c=(a+b)/2;d.scale.x=b-a;d.position.set(ax+ux*c,.012,-(ay+uy*c));d.rotation.y=Math.atan2(uy,ux);railG.add(d)}
+  off+=len}}
+function fadeRail(ms){const r=railG;if(!r)return Promise.resolve();railG=null;const m=r.children[0]&&r.children[0].material,o={v:m?m.opacity:0};
+ const f=()=>{if(m)m.opacity=o.v;if(o.v>0&&r.parent)requestAnimationFrame(f)};f();
+ return cMove(o,{v:0},ms).then(()=>{if(r.parent)r.parent.remove(r);if(m)m.dispose()})}
+function buildStatic(){staticG.clear();gateG=new THREE.Group();staticG.add(gateG);if(S.mode!=='train')buildRail();
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const c=S.cells[y][x];const cx=x+.5,cz=-hy(x,y),pg=c.seal?gateG:staticG;
   if(c.w){const m=c.seal?chrome('wallS',0x4a2f6e):y===8?chrome('wallA',0x5a4f86):y===18?chrome('wallB',0x4a3f78):chrome('wallC',0x5b2f78);const neon=glow('wtA',WALL_RED,1,false);
    /* a hex column per wall hex, one block per altitude level, with a neon band round each block */
@@ -2882,7 +2893,8 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  closeChoice();setSel(null);hover=null;
  /* the music cuts, the lance fades, and the camera swings down to the deck in front of the Gatekeeper */
  if(AU.el){fadeOut(AU.el,250);AU.el=null}AU.mood='hush';
- fadeLance();CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;document.body.classList.add('cine');
+ /* the rail and the lance fade off the deck first, then the cinematic cuts in */
+ fadeLance();await fadeRail(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;document.body.classList.add('cine');
  const cv_=$('cine');cv_.hidden=false;void cv_.offsetWidth;cv_.classList.add('on');refresh();
  /* stand on the far side from the Skiff so it never fills the foreground */
  const side=s.x+.5<kx?1:s.x+.5>kx?-1:(kx<4.5?1:-1);
@@ -3389,7 +3401,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
-if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,get cine(){return{on:CINE.on,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
+if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,get cine(){return{on:CINE.on,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}

@@ -3,7 +3,7 @@
 // the arena (ARENA_Y0..KEEP_Y) the Skiff flies six ways but never back below the arena's first row, and nothing reaches
 // past the sealed wall. The Gatekeeper's turn: a warned lance fires (a hit costs a shield), its red hexes fade out
 // instead of snapping off, the slide die moves it along the rail (never onto the Skiff's hex), and it aims the next lance.
-// Three hits play the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
+// Three hits fade the gold rail off the deck, then play the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
 // and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on for 3 turns.
 // Then again with Reduce motion on: the cinematic still runs, with cuts. SHOT=<prefix> saves frames.
 const {open,start}=require('./lib');
@@ -13,10 +13,11 @@ const {open,start}=require('./lib');
  const out={},fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
  const idle=()=>page.waitForFunction(()=>!__astroRush.busy&&['move','fire'].includes(__astroRush.S.phase)&&!__astroRush.cine.on,null,{timeout:60000});
  out.start=await page.evaluate(()=>{const A=__astroRush,S=A.S,D=A.DBG,k=A.keeper;
-  return{k:k&&{x:k.x,y:k.y,hp:k.hp,alive:k.alive},wall:S.cells[D.INNER_Y].map(c=>c.w+(c.seal?'s':'')),D:{A0:D.ARENA_Y0,KY:D.KEEP_Y,IY:D.INNER_Y,SW:D.SEAL_W}}});
+  return{k:k&&{x:k.x,y:k.y,hp:k.hp,alive:k.alive},wall:S.cells[D.INNER_Y].map(c=>c.w+(c.seal?'s':'')),rail:A.cine.rail,D:{A0:D.ARENA_Y0,KY:D.KEEP_Y,IY:D.INNER_Y,SW:D.SEAL_W}}});
  const D=out.start.D;
  ok(out.start.k&&out.start.k.x===4&&out.start.k.y===D.KY&&out.start.k.hp===3&&out.start.k.alive,'Gatekeeper on its rail at full HP');
  ok(out.start.wall.every(w=>w===D.SW+'s'),'inner wall sealed on every column');
+ ok(out.start.rail>20,'the gold rail is on the deck');
  // park the Skiff in the arena with nothing else around
  const park=(x,y,alt,thrust)=>page.evaluate(([x,y,alt,thrust])=>{const A=__astroRush,S=A.S,s=S.ship;
   for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type))q.alive=false;
@@ -49,7 +50,7 @@ const {open,start}=require('./lib');
   if(!last){await page.evaluate(()=>__astroRush.doFire());await idle();return}
   const p=page.evaluate(()=>__astroRush.doFire());
   await page.waitForFunction(()=>__astroRush.cine.on,null,{timeout:15000});
-  out.cine=await page.evaluate(()=>({bars:!document.getElementById('cine').hidden,body:document.body.classList.contains('cine'),mood:__astroRush.audio.mood,lance:__astroRush.S.lance.length}));
+  out.cine=await page.evaluate(()=>({rail:__astroRush.cine.rail,bars:!document.getElementById('cine').hidden,body:document.body.classList.contains('cine'),mood:__astroRush.audio.mood,lance:__astroRush.S.lance.length}));
   out.lockedFL=await page.evaluate(()=>{document.getElementById('zF').click();return __astroRush.freeLook().on});ok(!out.lockedFL,'free look locked during the cinematic');
   if(process.env.SHOT){await page.waitForTimeout(1800);await page.screenshot({path:process.env.SHOT+'-cine.png'});await page.waitForTimeout(2600);await page.screenshot({path:process.env.SHOT+'-sink.png'})}
   else await page.waitForTimeout(1200);
@@ -59,7 +60,7 @@ const {open,start}=require('./lib');
  out.hp=await page.evaluate(()=>__astroRush.keeper.hp);ok(out.hp===1,'two hits leave 1 HP');
  await hit(true);await idle();
  ok(out.cine&&out.cine.bars&&out.cine.body,'letterbox bars during the cinematic');
- ok(out.cine&&out.cine.mood==='hush','music cut');ok(out.cine&&out.cine.lance===0,'warned lance cleared (fading)');
+ ok(out.cine&&out.cine.mood==='hush','music cut');ok(out.cine&&out.cine.rail===0,'rail gone before the cinematic');ok(out.cine&&out.cine.lance===0,'warned lance cleared (fading)');
  ok(out.skipMs<4000,'Space skips the rest');
  out.after=await page.evaluate(()=>{const A=__astroRush,S=A.S;return{alive:A.keeper.alive,wall:S.cells[A.DBG.INNER_Y].map(c=>c.w),fuel:S.ship.fuel,salv:(S.salv||[]).filter(q=>q.bank).map(q=>({x:q.x,y:q.y,k:q.perk})),cine:A.cine,score:S.score,phase:S.phase}});
  ok(!out.after.alive,'Gatekeeper destroyed');ok(out.after.wall.every(w=>w===0),'sealed wall gone');ok(out.after.cine.gate!==null,'wall group exists');
