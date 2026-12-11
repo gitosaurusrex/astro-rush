@@ -892,7 +892,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.31.1',RELEASED='2026-12-11';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.32.0',RELEASED='2026-12-11';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -1853,7 +1853,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  const lth=loopFx.k*Math.PI*2,lr=.5,ly=sp.y+lr*Math.sin(lth),lz=sp.z+loopFx.dir*lr*(1-Math.cos(lth));
  shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone;shipStand.g.visible=!wreck.gone&&!wreck.down;
- shipG.rotation.z=wreck.roll;shipG.rotation.x=wreck.pitch+loopFx.dir*lth;
+ shipG.rotation.order='YXZ';shipG.rotation.set(wreck.pitch+loopFx.dir*lth+att.pitch,att.yaw,wreck.roll+att.bank);
  for(const f of shipG.userData.eng)f.scale.z=wreck.dead?.01:wreck.sputter?(Math.random()<.45?.01:.3+Math.random()*.6):.8+Math.random()*.5;
  const go=S.phase==='move'?ghostOpt():null;ghostG.visible=ghostStand.g.visible=!!go;
  if(go){ghostG.position.copy(wp(go.x+.5,hy(go.x,go.y),S.plan+.25));placeStand(ghostStand,go.x+.5,hy(go.x,go.y),S.plan+.25)}
@@ -2128,7 +2128,28 @@ let shake=0,flashT=0;
 const wreck={gone:false,down:false,sputter:false,dead:false,roll:0,pitch:0};
 /* the Somersault's vertical loop: k runs 0 to 1 round the circle, dir 1 loops up and over, -1 down and under */
 const loopFx={k:0,dir:1};
-function resetWreck(){const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
+/* The Skiff's attitude in flight (the user's, 2026-12-11). It flies on thrust and can't hover, so it banks into a column
+   change, steeper the more columns the move crosses, with a touch of yaw into the turn; it pitches nose-up to climb and
+   nose-down to dive, steeper for a bigger climb or dive; it levels out when the move ends. Darts hover, so they turn to
+   face instead (dartTurn). bank/pitch/yaw (radians) chase their targets tb/tp/ty in game time: they hold still while
+   paused (free look), settle twice as fast on Fast, and stay level with Reduce motion. The Somersault keeps its own loop. */
+const att={bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0};
+const ATT_MS=70,bankFor=n=>Math.min(1.1,.25+.22*n),pitchFor=n=>Math.min(.6,.2+.14*n);
+/* targets for each step of a path from (x0,a0): a run of same-way column changes (or climbs, or dives) holds one bank (or
+   pitch) sized by how many it holds, across at most one other step in between; a step outside any run flies level */
+function attPlan(path,x0,a0){const n=path.length,tg=path.map(()=>({b:0,p:0,y:0}));let px=x0,pa=a0;
+ const dx=[],da=[],fw=[];for(const[x,,a]of path){dx.push(Math.sign(x-px));da.push(Math.sign(a-pa));px=x;pa=a}
+ for(let i=0;i<n;i++)fw.push(i?path[i][1]>=path[i-1][1]:true);
+ const runs=v=>{const out=[];let r=null;for(let i=0;i<n;i++){if(!v[i])continue;if(r&&v[i]===r.s&&i-r.e<=2){r.e=i;r.c++}else{r={s:v[i],b:i,e:i,c:1};out.push(r)}}return out};
+ for(const r of runs(dx))for(let i=r.b;i<=r.e;i++){tg[i].b=-r.s*bankFor(r.c);tg[i].y=fw[i]?-r.s*bankFor(r.c)*.25:0}
+ for(const r of runs(da))for(let i=r.b;i<=r.e;i++)tg[i].p=r.s*pitchFor(r.c);
+ return tg}
+function attTo(t){att.tb=t?t.b:0;att.tp=t?t.p:0;att.ty=t?t.y:0}
+/* own clock, not the frame's 50 ms-capped step, so a slow frame rate can't leave the Skiff banked after the move */
+let attLast=0;
+function stepAtt(now){const dt=attLast?Math.min(500,Math.max(0,now-attLast)):0;attLast=now;if(PAUSE.on)return;const k=1-Math.exp(-dt/(ATT_MS*speedK())),still=reduceMotion();
+ att.bank+=((still?0:att.tb)-att.bank)*k;att.pitch+=((still?0:att.tp)-att.pitch)*k;att.yaw+=((still?0:att.ty)-att.yaw)*k}
+function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y+3.6)+pan.z;camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
  const aspect=cw/ch;const halfH=Math.max(5.0,4.2/aspect)/zoomMul;camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
@@ -2210,7 +2231,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -2758,14 +2779,15 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
  const what=o.cost===0?'Hold position':o.path.every(([x,y])=>x===s.x&&y===s.y)?'Change altitude':'Fly';
  log(o.loop?`Somersault on ${cn(o.x,o.y)} at ALT ${o.a}, looping through ALT ${o.top}: ${o.cost} of ${plural(S.thrust,'thrust')} (fuel −${c})`:`${what} to ${cn(o.x,o.y)} at ALT ${o.a}: ${o.cost} of ${plural(S.thrust,'thrust')} (${c?`fuel −${c}`:'free on the cadet run'})`);
  if(o.loop){ST().loops=(ST().loops||0)+1;loopFx.dir=o.top>o.a?1:-1;loopFx.k=0;sfx('menuConfirm')}
- for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y;
+ const plan=o.loop?null:attPlan(o.path,s.x,s.alt);
+ for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y;if(plan)attTo(plan[i]);
   if(o.loop)await tween(loopFx,{k:(i+1)/o.path.length},330);else await tween(sp,{x:x+.5,y:hy(x,y),z:a+.45},moved?190:170);s.x=x;s.y=y;s.alt=a;
   const air=at(x,y).find(e=>isAir(e)&&e.alt===a);
   if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,at:cn(x,y)});kill(air,true)}
   if(S.cells[y][x].f>>a&1){zap(x+.5,hy(x,y),a+.45);damage(1,`Force field at ${cn(x,y)}`,false,{name:'Force field',at:cn(x,y)})}
   if(s.hull>0&&moved){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)collect(sv)}
   if(s.hull<=0)break}
- loopFx.k=0;
+ loopFx.k=0;attTo(null);
  if(S.mode==='train'&&s.fuel<1){s.fuel=1;log('Cadet run: emergency reserve. In a real mission, an empty tank ends the run.','sys');toast('Empty tank! The course lends you 1 emergency fuel.')}
  if(arm(s.y)!==was&&s.hull>0)armBanner(arm(s.y));
  refresh();if(checkEnd())return;
@@ -3518,7 +3540,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
-window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
+window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
