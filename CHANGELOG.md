@@ -9,6 +9,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Fixed
 - **Debrief buttons on phones.** At the end of a mission the three buttons under the score (New fortress, Retry level, Look at the board after a defeat; Fly next level, Look at the board, Start over after a win) wrapped into an uneven two-and-one pile on a phone. On screens up to 520 px wide they now stack as full-width buttons, the main choice on top, each a comfortable 48 px tall. Desktop is unchanged.
 
+## [0.26.4] - 2026-12-11
+
+### Fixed
+- **The homing rocket tip no longer tells you to dodge by altitude.** It said to "change altitude so it overshoots", but a rocket climbs or dives a step with every hex it flies, so once it is within 3 hexes it reaches you at any altitude. The tip, the rocket's scan card and the rules now give the real counters: shoot it down at its altitude, or slip past it so it ends a move behind you and overshoots, and don't ram it (a ram always costs a shield; a strike hits on 3+). The rules also say a rocket has no fuel limit: it stays in flight until one of those things happens. The cadet course's rocket hints match. Text only: no rule changes.
+
 ## [0.26.1] - 2026-12-11
 
 ### Fixed
