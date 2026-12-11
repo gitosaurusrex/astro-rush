@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro Rush codex</title>
+<meta name="description" content="The Astro Rush codex: the complete pilot's manual for the interface, the Bastion, flight and altitude, combat, every unit, salvage and perks, hazards, the Gatekeeper and the Overmind.">
+<meta name="theme-color" content="#0b0418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the contents</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.27.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a href="./" aria-current="page">Contents</a><ul class="sub"><li><a href="#mission">A mission in one minute</a></li><li><a href="#chapters">Chapters</a></li><li><a href="#about">About this codex</a></li></ul></li>
+ <li><a href="interface.html">Interface</a></li>
+ <li><a href="board.html">The Bastion</a></li>
+ <li><a href="flight.html">Flight and altitude</a></li>
+ <li><a href="combat.html">Combat</a></li>
+ <li><a href="units.html">Units</a></li>
+ <li><a href="salvage.html">Salvage and perks</a></li>
+ <li><a href="hazards.html">Hazards</a></li>
+ <li><a href="gatekeeper.html">The Gatekeeper</a></li>
+ <li><a href="overmind.html">The Overmind</a></li>
+ <li><a href="missions.html">Missions and scoring</a></li>
+ <li><a href="controls.html">Controls and settings</a></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Pilot's codex</p>
+ <h1>Astro Rush codex</h1>
+ <p class="lede">Everything a pilot needs to breach the Bastion and shut down the Overmind: what every part of the screen does, how the board is laid out, how flight and altitude work, what each piece can do to you, and how to take down the Gatekeeper and the Overmind itself.</p>
+</header>
+
+<figure>
+ <img src="../assets/banner.png" width="1600" height="640" alt="Astro Rush: the chrome logo over a striped synthwave sun, the Skiff blasting a Dart over a neon hex deck, the Bastion's hex-column wall with red scanning bands, and the Overmind's crystal spires behind it">
+</figure>
+
+<section aria-labelledby="mission">
+ <h2 id="mission">A mission in one minute</h2>
+ <p>Somewhere past the asteroid belt floats <b>the Bastion</b>, a walled fortress housing <b>the Overmind</b>, the supercomputer coordinating a massive offensive against Earth. You fly one <b>Skiff</b> in, alone, with <span data-n="ship.shields">4</span> shield points, <span data-n="TUNE.startFuel">30</span> units of fuel and a ray gun that fires straight ahead.</p>
+ <p>The game is played on a hex board, one turn at a time, and a six-sided die decides every shot and how far you can fly. Every piece hovers at one of <b>four altitudes</b> (0 to 3), and the altitude you choose decides what you can fly over, what your ray gun can reach and how easy you are to hit.</p>
+ <ol class="steps">
+  <li class="zero"><b>Roll</b>The thrust die gives you 1 to 6 thrust to spend this turn.</li>
+  <li><b>Move</b>Spend thrust: 1 per hex step forward, 1 per altitude level.</li>
+  <li><b>Shoot</b>One free shot with your ray, before or after you move.</li>
+ </ol>
+ <p>Then the Overmind responds: its Darts, turrets and ion towers move and fire. Fly through deep space, slip through the gate in the outer wall, fight past Sector A, destroy the <b>Gatekeeper</b> to open the inner wall, cross Sector B and reach the approach zone, where <b>All Range Mode</b> lets you fly and fire in all six directions. Knock out the Overmind's five crystal spires to win. Run out of shields or fuel and the mission is over.</p>
+ <div class="note"><b>New pilot?</b><p>Read <a href="flight.html">Flight and altitude</a> and <a href="combat.html">Combat</a> first: together they cover every rule you need for your first mission. The in-game <b>Rules</b> (the <b>?</b> button in the top bar) is the short version of those two chapters.</p></div>
+</section>
+
+<section aria-labelledby="chapters">
+ <h2 id="chapters">Chapters</h2>
+ <ul class="cards">
+  <li><a href="interface.html"><img src="img/ui-overview.jpg" alt="" width="800" height="450" loading="lazy"><div><b>Interface</b><small>The top bar, the board, the side panel, the scanner, the ACTION menu, free look and the end screens.</small></div></a></li>
+  <li><a href="board.html"><img src="img/board-outer.jpg" alt="" width="800" height="450" loading="lazy"><div><b>The Bastion</b><small>The hex board, its coordinates and its regions, from deep space to the Overmind's armour.</small></div></a></li>
+  <li><a href="flight.html"><img src="img/flight-move.jpg" alt="" width="800" height="450" loading="lazy"><div><b>Flight and altitude</b><small>The four altitudes, the thrust die, moving, the Somersault, All Range Mode, fuel and shields.</small></div></a></li>
+  <li><a href="combat.html"><img src="img/combat-roll.jpg" alt="" width="800" height="450" loading="lazy"><div><b>Combat</b><small>Your ray gun, the dice, lining up, second chances, and how the Overmind's forces shoot back.</small></div></a></li>
+  <li><a href="units.html"><img src="img/unit-flak.jpg" alt="" width="800" height="450" loading="lazy"><div><b>Units</b><small>Every piece on the board: Darts, ray turrets, ion towers, scanner dishes, supplies, Pylons and rockets.</small></div></a></li>
+  <li><a href="salvage.html"><img src="img/salvage-board.jpg" alt="" width="800" height="450" loading="lazy"><div><b>Salvage and perks</b><small>Canisters dropped by wrecks, what is inside them, and the five perks.</small></div></a></li>
+  <li><a href="hazards.html"><img src="img/hazard-field.jpg" alt="" width="800" height="450" loading="lazy"><div><b>Hazards</b><small>Walls, force fields, rams, crossfire, running dry: everything that costs a shield besides a gun.</small></div></a></li>
+  <li><a href="gatekeeper.html"><img src="img/gk-arena.jpg" alt="" width="800" height="450" loading="lazy"><div><b>The Gatekeeper</b><small>The miniboss guarding the inner wall, its lance, and the perk you bank for later.</small></div></a></li>
+  <li><a href="overmind.html"><img src="img/om-front.jpg" alt="" width="800" height="450" loading="lazy"><div><b>The Overmind</b><small>Five crystal spires, two sliding shields, warned crossfire and the homing rocket.</small></div></a></li>
+  <li><a href="missions.html"><img src="../assets/screenshot-victory.png" alt="" width="800" height="450" loading="lazy"><div><b>Missions and scoring</b><small>Winning and losing, the debrief, points, levels and two-pilot games.</small></div></a></li>
+  <li><a href="controls.html"><img src="img/ui-settings.png" alt="" width="800" height="450" loading="lazy"><div><b>Controls and settings</b><small>Every mouse, touch and keyboard control, and what each setting does.</small></div></a></li>
+ </ul>
+</section>
+
+<section aria-labelledby="about">
+ <h2 id="about">About this codex</h2>
+ <p>This codex describes Astro Rush <b class="ver-n">version <span data-n="version">0.27.0</span></b>. Every picture in it is rendered by the game itself, and its rule numbers are read from the game, so it is updated in the same change that changes the game. The game's short <b>Rules</b> sheet is under <b>?</b> in the top bar; this codex is the full story.</p>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="next" href="interface.html"><span>Next ▸</span>Interface</a></nav><p class="page-foot">Astro Rush codex · version 0.27.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gatekeeper · Astro Rush codex</title>
+<meta name="description" content="The Gatekeeper, Astro Rush's miniboss: its arena at the end of Sector A, its rail and warned lance, how to hit it, and the fuel and banked perk it leaves behind.">
+<meta name="theme-color" content="#0b0418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.27.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a href="./">Contents</a></li>
+ <li><a href="interface.html">Interface</a></li>
+ <li><a href="board.html">The Bastion</a></li>
+ <li><a href="flight.html">Flight and altitude</a></li>
+ <li><a href="combat.html">Combat</a></li>
+ <li><a href="units.html">Units</a></li>
+ <li><a href="salvage.html">Salvage and perks</a></li>
+ <li><a href="hazards.html">Hazards</a></li>
+ <li><a href="gatekeeper.html" aria-current="page">The Gatekeeper</a><ul class="sub"><li><a href="#arena">The arena</a></li><li><a href="#gk">The Gatekeeper</a></li><li><a href="#lance">The lance</a></li><li><a href="#fall">When it falls</a></li><li><a href="#rewards">Rewards</a></li></ul></li>
+ <li><a href="overmind.html">The Overmind</a></li>
+ <li><a href="missions.html">Missions and scoring</a></li>
+ <li><a href="controls.html">Controls and settings</a></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Chapter 8</p>
+ <h1>The Gatekeeper</h1>
+ <p class="lede">Halfway through the Bastion, the inner wall is sealed and the Gatekeeper guards it. You can't go round it or over it: destroy it and the wall sinks into the deck. Its arena is also the place to learn All Range Mode before you face the Overmind.</p>
+</header>
+
+<figure>
+ <img src="img/gk-arena.jpg" width="1400" height="788" alt="The Gatekeeper's arena: the Gatekeeper on its rail in front of the sealed inner wall, its warned lance marked in red striped hexes, and the Skiff in All Range Mode">
+</figure>
+
+<section aria-labelledby="arena">
+ <h2 id="arena">The arena</h2>
+ <p>The arena is the last rows of Sector A, rows <span data-n="rows.arena">31–35</span>, in front of the inner wall. Sector A's guns stop a few rows short of it, so no turret or ion tower reaches in. Crossing its cyan seam flashes <b>ALL RANGE MODE</b>: you can fly in any of the six directions, hold position, and fire along any hex line.</p>
+ <ul>
+  <li><b>The wall is sealed.</b> The inner wall behind the arena, row <span data-n="rows.inner">36</span>, is closed at every altitude while the Gatekeeper stands. There is no gap and no flying over it: the fight is the only way on.</li>
+  <li><b>No way back.</b> Once you're in the arena, you can't fly back out below its first row.</li>
+  <li><b>It wakes early.</b> The Gatekeeper starts its turns once you reach row <span data-n="rows.keeperWake">29</span>, two rows short of the arena, so its first lance can be waiting for you as you cross in.</li>
+ </ul>
+</section>
+
+<section aria-labelledby="gk">
+ <h2 id="gk">The Gatekeeper</h2>
+ <div class="unit">
+  <figure><img src="img/gk-unit.jpg" width="800" height="600" alt="The Gatekeeper, a lone crystal spire with red data crystals, riding its gold rail in front of the sealed inner wall"></figure>
+  <div>
+   <ul class="stats"><li><span>HP</span><b><span data-n="SPEC.keeper.hp">3</span></b></li><li><span>ALT</span><b><span data-n="keeper.alt">0–2</span></b></li><li><span>Range</span><b>Lance</b></li><li class="bounty"><span>Bounty</span><b><span data-n="SPEC.keeper.pts">800</span></b></li></ul>
+   <p class="hit-cap">Hits you on (its lance)</p>
+   <div class="hit"><div><span>ALT 3</span><b><span data-n="keeper.lance3">5</span>+</b></div><div><span>ALT 2</span><b><span data-n="keeper.lance">4</span>+</b></div><div><span>ALT 1</span><b><span data-n="keeper.lance">4</span>+</b></div><div><span>ALT 0</span><b><span data-n="keeper.lance">4</span>+</b></div></div>
+   <p>A lone crystal spire of the Overmind's own kind, a little taller, riding a <b>gold rail</b> along row <span data-n="rows.rail">35</span>, right in front of the sealed wall, across all nine columns.</p>
+   <ul>
+    <li>Hit it from <b>ALT 0, 1 or 2</b>, along any of the six hex lines. At ALT 3 your ray passes over it.</li>
+    <li>It takes <b><span data-n="SPEC.keeper.hp">3</span> hits</b>. No shield protects it.</li>
+   </ul>
+  </div>
+ </div>
+ <figure><img src="img/card-keeper.png" width="640" height="420" alt="The Gatekeeper's unit card: bounty 800, HP 3, ALT 0 to 2, range Lance, its hit table, and notes that it drops a perk you bank, its wreck gives 3 fuel, and it holds the wall behind it sealed"></figure>
+ <h3 id="turn">Its turn</h3>
+ <p>Each turn, after your move and shot, the Gatekeeper:</p>
+ <ol>
+  <li><b>Fires the lance</b> it warned of last turn.</li>
+  <li><b>Slides along its rail</b> on a die roll, shown over it: <b>1–2</b> one hex left, <b>3–4</b> holds, <b>5–6</b> one hex right. It holds instead if the slide would run it off the board or into your Skiff.</li>
+  <li><b>Warns of its next lance</b> with red striped hexes.</li>
+ </ol>
+ <p>Because it slides, a line you set up this turn may be gone next turn. Line up again after it moves, on a diagonal if need be.</p>
+</section>
+
+<section aria-labelledby="lance">
+ <h2 id="lance">The lance</h2>
+ <p>The Gatekeeper has no guns. Its one weapon is the <b>lance</b>, which works like the Overmind's crossfire: it fires along one of its two diagonals back across the arena (down-left or down-right), the one passing nearest you. Each turn it warns of the next lance with red striped hexes, and fires it in its next turn. Anything on those hexes when it fires, at any altitude, is hit on <b><span data-n="keeper.lance">4</span>+</b>, or <b><span data-n="keeper.lance3">5</span>+</b> at ALT 3. Step off the line and it misses you completely.</p>
+ <div class="note"><b>Tactics</b><p>The lance is always warned, so the arena is a safe place to practise: line up straight up its column or along a diagonal, fire, and keep one eye on the red hexes. Learn to aim with the ring and <kbd>Q</kbd> / <kbd>E</kbd> here; you'll need it against the Overmind. The fight takes a few turns of fuel, and the Gatekeeper gives it back.</p></div>
+</section>
+
+<section aria-labelledby="fall">
+ <h2 id="fall">When it falls</h2>
+ <p>On the final hit the camera swings down to the deck to face the Gatekeeper, the music cuts, and it bursts apart in a fireball. Its warned lance fades away. Then, with a low rumble, the <b>sealed wall sinks</b> into the deck until it is level and gone, and the camera swings back to your Skiff. Click, or press <kbd>Space</kbd>, <kbd>Enter</kbd> or <kbd>Esc</kbd>, to skip ahead. <b>Fast</b> game speed halves the scene, and with <b>Reduce motion</b> on the camera cuts instead of swinging.</p>
+ <figure><img src="img/gk-fall.jpg" width="1400" height="788" alt="The inner wall sinking into the deck after the Gatekeeper is destroyed, seen from deck level"></figure>
+ <p>With the wall gone, the way into Sector B is open at every altitude.</p>
+</section>
+
+<section aria-labelledby="rewards">
+ <h2 id="rewards">Rewards</h2>
+ <ul>
+  <li><b><span data-n="SPEC.keeper.pts">800</span> points.</b></li>
+  <li><b>+<span data-n="keeper.fuel">3</span> fuel</b> from its wreck, straight into your tank: about what the fight costs.</li>
+  <li><b>A perk canister, every time.</b> It drops where the Gatekeeper stood. Fly through it within <span data-n="SALVAGE.lifetime">2</span> turns, like any salvage, and its perk is <b>banked</b>.</li>
+ </ul>
+ <h3 id="banked">The banked perk</h3>
+ <p>Unlike salvage, a banked perk doesn't start at once. It waits in the <b>Perk</b> row of the side panel, as a dashed button with a <b>Use</b> tag, until you choose. Tap it, or press <kbd>P</kbd>, on any later turn: it then runs <span data-n="SALVAGE.perkTurns">3</span> turns, counting that one, and replaces any perk running then. Save it for the Overmind, or use it when you need it. If you never use it, it is lost when the mission ends.</p>
+ <figure class="mid"><img src="img/gk-banked.png" width="720" height="300" alt="The Skiff zone of the side panel with a banked perk in the Perk row: a dashed button with the perk's name and a Use tag"></figure>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="hazards.html"><span>◂ Previous</span>Hazards</a><a class="next" href="overmind.html"><span>Next ▸</span>The Overmind</a></nav><p class="page-foot">Astro Rush codex · version 0.27.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>

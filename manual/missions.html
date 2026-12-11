@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missions and scoring · Astro Rush codex</title>
+<meta name="description" content="Winning and losing an Astro Rush mission: the victory and defeat screens, the debrief and death recap, points for every piece, levels, and two-pilot games.">
+<meta name="theme-color" content="#0b0418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.27.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a href="./">Contents</a></li>
+ <li><a href="interface.html">Interface</a></li>
+ <li><a href="board.html">The Bastion</a></li>
+ <li><a href="flight.html">Flight and altitude</a></li>
+ <li><a href="combat.html">Combat</a></li>
+ <li><a href="units.html">Units</a></li>
+ <li><a href="salvage.html">Salvage and perks</a></li>
+ <li><a href="hazards.html">Hazards</a></li>
+ <li><a href="gatekeeper.html">The Gatekeeper</a></li>
+ <li><a href="overmind.html">The Overmind</a></li>
+ <li><a href="missions.html" aria-current="page">Missions and scoring</a><ul class="sub"><li><a href="#win-lose">Winning and losing</a></li><li><a href="#victory">Victory</a></li><li><a href="#defeat">Defeat</a></li><li><a href="#scoring">Scoring</a></li><li><a href="#levels">Levels</a></li><li><a href="#two">Two pilots, one console</a></li></ul></li>
+ <li><a href="controls.html">Controls and settings</a></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Chapter 10</p>
+ <h1>Missions and scoring</h1>
+ <p class="lede">A mission is one run at the Bastion, from the launch pad to the Overmind. Win it and you fly on to the next level with your score; lose it and the debrief shows you exactly why.</p>
+</header>
+
+<section aria-labelledby="win-lose">
+ <h2 id="win-lose">Winning and losing</h2>
+ <ul>
+  <li><b>You win</b> when you knock out all five of the Overmind's spires.</li>
+  <li><b>You lose</b> when your last shield point goes, or your fuel runs out.</li>
+ </ul>
+ <p>There is no turn limit: fuel is the clock.</p>
+</section>
+
+<section aria-labelledby="victory">
+ <h2 id="victory">Victory</h2>
+ <p>Shut down the Overmind and a winged crest assembles while <b>VICTORY</b> materialises letter by letter and a gold shine sweeps across it. Click, or press <kbd>Enter</kbd> or <kbd>Space</kbd>, to skip the build-up. <b>Continue</b> opens the debrief.</p>
+ <figure><img src="../assets/screenshot-victory.png" width="2800" height="1800" alt="The gold VICTORY banner under a winged crest with light rays fanning out: Level 1 cleared, the Overmind is offline, and a Continue button"></figure>
+ <h3 id="debrief">The debrief</h3>
+ <p>The debrief's numbers count up in tiles: shots, hits, accuracy and best hit streak; enemy shots dodged and your closest call; fuel burned and recovered; salvage collected; your favourite altitude; and how kind the dice were. Then the score, and the jump to the next level.</p>
+ <figure><img src="../assets/screenshot-debrief.png" width="2560" height="1600" alt="The Level 1 cleared debrief: gunnery, survival, logistics and flight stat tiles, the score and the jump to Level 2"></figure>
+</section>
+
+<section aria-labelledby="defeat">
+ <h2 id="defeat">Defeat</h2>
+ <p>Lose your last shield and the Skiff bursts apart; run dry and it sputters, noses over and sinks onto the deck. Then the Overmind rises behind a <b>DEFEAT</b> banner, as it stood when you fell: the spires you didn't knock out light up and its shields fade in. <b>Retry</b> flies the same level again in one click, or open the debrief.</p>
+ <figure><img src="../assets/screenshot-defeat.png" width="2800" height="1800" alt="The DEFEAT banner with the Overmind rising behind it, reading The Overmind holds, out of fuel in the approach zone, with Retry Level 1 and Debrief buttons"></figure>
+ <h3 id="recap">The death recap</h3>
+ <p>A lost mission's debrief opens with the death recap: every source of damage that hit you, the <b>final blow</b> with its roll and an altitude that would have been safer, and a track showing how far through the fortress you got.</p>
+ <figure><img src="../assets/screenshot-death-recap.png" width="2560" height="1600" alt="The death recap: three hits from a ray turret in Sector B and one from a Dart, the final blow from a homing rocket, and a track showing the Skiff reached the approach zone"></figure>
+</section>
+
+<section aria-labelledby="scoring">
+ <h2 id="scoring">Scoring</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>Destroy</th><th class="n">Points</th></tr></thead>
+  <tbody>
+   <tr><td>Dart</td><td class="n"><span data-n="SPEC.fighter.pts">100</span></td></tr>
+   <tr><td>Fuel pod</td><td class="n"><span data-n="SPEC.fuel.pts">100</span></td></tr>
+   <tr><td>Repair cell</td><td class="n"><span data-n="SPEC.repair.pts">100</span></td></tr>
+   <tr><td>Ray turret</td><td class="n"><span data-n="SPEC.turret.pts">150</span></td></tr>
+   <tr><td>Ion tower</td><td class="n"><span data-n="SPEC.flak.pts">250</span></td></tr>
+   <tr><td>Scanner dish</td><td class="n"><span data-n="SPEC.radar.pts">300</span></td></tr>
+   <tr><td>Pylon</td><td class="n"><span data-n="SPEC.gen.pts">500</span></td></tr>
+   <tr><td>Homing rocket</td><td class="n"><span data-n="SPEC.missile.pts">50</span></td></tr>
+   <tr><td>The Gatekeeper</td><td class="n"><span data-n="SPEC.keeper.pts">—</span></td></tr>
+   <tr><td>Each of the Overmind's spires</td><td class="n"><span data-n="TUNE.spirePts">400</span></td></tr>
+  </tbody>
+ </table></div>
+ <p>Shutting down the Overmind also scores <b>25 per fuel</b> and <b>150 per shield point</b> you have left. Ramming a Dart or a rocket still scores it.</p>
+</section>
+
+<section aria-labelledby="levels">
+ <h2 id="levels">Levels</h2>
+ <p>Win a solo mission and the debrief offers the next level: a fresh fortress with one more Dart each level (from <span data-n="darts.l1">4</span> up to <span data-n="darts.max">7</span>), an extra turret in Sector B from Level 2 and another in Sector A from Level 3. Your score carries over, your fuel is topped up to <span data-n="TUNE.startFuel">30</span> and your Skiff gets one shield point back. You can also start over at Level 1.</p>
+ <p><b>Restart level</b> in the ☰ menu flies the same fortress again from the launch pad, with the shields, fuel and score you started the level with.</p>
+</section>
+
+<section aria-labelledby="two">
+ <h2 id="two">Two pilots, one console</h2>
+ <p><b>Start 2 Player Game</b> is pass-and-play: both pilots fly the same fortress, one after the other, and the higher score wins. The top bar shows whose turn it is.</p>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="overmind.html"><span>◂ Previous</span>The Overmind</a><a class="next" href="controls.html"><span>Next ▸</span>Controls and settings</a></nav><p class="page-foot">Astro Rush codex · version 0.27.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salvage and perks · Astro Rush codex</title>
+<meta name="description" content="Salvage canisters in Astro Rush: which wrecks drop them, the odds, what the cyan, orange and magenta canisters hold, how to collect them, and the five perks.">
+<meta name="theme-color" content="#0b0418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.27.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a href="./">Contents</a></li>
+ <li><a href="interface.html">Interface</a></li>
+ <li><a href="board.html">The Bastion</a></li>
+ <li><a href="flight.html">Flight and altitude</a></li>
+ <li><a href="combat.html">Combat</a></li>
+ <li><a href="units.html">Units</a></li>
+ <li><a href="salvage.html" aria-current="page">Salvage and perks</a><ul class="sub"><li><a href="#canisters">Salvage canisters</a></li><li><a href="#odds">What drops salvage, and how often</a></li><li><a href="#perks">Perks</a></li></ul></li>
+ <li><a href="hazards.html">Hazards</a></li>
+ <li><a href="gatekeeper.html">The Gatekeeper</a></li>
+ <li><a href="overmind.html">The Overmind</a></li>
+ <li><a href="missions.html">Missions and scoring</a></li>
+ <li><a href="controls.html">Controls and settings</a></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Chapter 6</p>
+ <h1>Salvage and perks</h1>
+ <p class="lede">Wrecks sometimes leave a salvage canister floating over their hex: a shield, fuel, or a short-lived perk. Scan it to see what's inside, then decide whether it's worth the detour.</p>
+</header>
+
+<section aria-labelledby="canisters">
+ <h2 id="canisters">Salvage canisters</h2>
+ <figure>
+  <img src="img/salvage-board.jpg" width="1200" height="675" alt="Three salvage canisters floating over the deck ahead of the Skiff: a cyan shield canister, an orange fuel canister and a magenta perk canister">
+  <figcaption>The band shows what's inside: <span class="sw cyan"></span><b>cyan</b> a shield, <span class="sw orange"></span><b>orange</b> fuel, <span class="sw mag"></span><b>magenta</b> a perk.</figcaption>
+ </figure>
+ <div class="tbl"><table>
+  <thead><tr><th>Band</th><th>Holds</th></tr></thead>
+  <tbody>
+   <tr><td class="k"><span class="sw cyan"></span>Cyan</td><td>+<span data-n="SALVAGE.supply.shield">1</span> shield point (up to 4)</td></tr>
+   <tr><td class="k"><span class="sw orange"></span>Orange</td><td>+<span data-n="SALVAGE.supply.fuel">3</span> fuel (up to <span data-n="TUNE.startFuel">30</span>)</td></tr>
+   <tr><td class="k"><span class="sw mag"></span>Magenta</td><td>A perk for <span data-n="SALVAGE.perkTurns">3</span> turns. See <a href="#perks">Perks</a>.</td></tr>
+  </tbody>
+ </table></div>
+ <h3 id="collect">Collecting one</h3>
+ <ul>
+  <li><b>Fly through its hex</b> at any altitude to collect it.</li>
+  <li>It lasts <b><span data-n="SALVAGE.lifetime">2</span> turns</b>. Its band flickers on its last turn, then it's gone.</li>
+  <li>It never blocks your ray or your flight, and nothing can destroy it.</li>
+  <li>At most <span data-n="SALVAGE.maxOnBoard">2</span> canisters float on the board at once.</li>
+ </ul>
+ <div class="side">
+  <div><p>Click a canister to scan it. Its card shows what it holds, what dropped it, and how many turns it has left.</p></div>
+  <figure><img src="img/card-salvage.png" width="640" height="420" alt="The unit card of a magenta salvage canister: Salvage, Perk, dropped by a ray turret, ALT any, expires in 2 turns, and Contains: Overcharge, ray range 6 rows for 3 turns"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="odds">
+ <h2 id="odds">What drops salvage, and how often</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>Wreck</th><th class="n">Chance per kill</th></tr></thead>
+  <tbody>
+   <tr><td>Dart</td><td class="n"><span data-n="SALVAGE.base.fighter">20</span>%</td></tr>
+   <tr><td>Ray turret</td><td class="n"><span data-n="SALVAGE.base.turret">20</span>%</td></tr>
+   <tr><td>Scanner dish</td><td class="n"><span data-n="SALVAGE.base.radar">30</span>%</td></tr>
+   <tr><td>Ion tower</td><td class="n"><span data-n="SALVAGE.base.flak">35</span>%</td></tr>
+  </tbody>
+ </table></div>
+ <ul>
+  <li><b>The longer you go without one, the likelier the next:</b> each kill that could have dropped salvage and didn't adds <span data-n="SALVAGE.pityStep">10</span>% to the next chance.</li>
+  <li><b>Running low helps:</b> with <span data-n="SALVAGE.low.shields">1</span> shield point or <span data-n="SALVAGE.low.fuel">4</span> fuel or less, drops are <span data-n="SALVAGE.lowBonus">15</span>% likelier, and they bring supplies instead of perks: a shield or fuel, whichever you are shorter of.</li>
+  <li>Otherwise a canister holds one of the five perks, at random.</li>
+  <li>Fuel pods, repair cells, Pylons, rockets and the bosses never drop salvage. The Gatekeeper gives its own rewards; see <a href="gatekeeper.html#rewards">The Gatekeeper</a>.</li>
+ </ul>
+</section>
+
+<section aria-labelledby="perks">
+ <h2 id="perks">Perks</h2>
+ <p>A perk lasts <b><span data-n="SALVAGE.perkTurns">3</span> turns</b>, counting the turn you collect it. You hold one perk at a time: collecting another replaces it. While you hold one, a <b>Perk</b> row in the side panel shows its name and the turns left.</p>
+ <div class="tbl"><table>
+  <thead><tr><th>Perk</th><th>Effect</th></tr></thead>
+  <tbody>
+   <tr><td class="k"><b><span data-n="PERKS.overcharge.n">Overcharge</span></b></td><td><span data-n="PERKS.overcharge.long">Your ray reaches 6 rows instead of 4, needing 3+ for the first 3 rows and 4+ beyond.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.lock.n">Targeting lock</span></b></td><td><span data-n="PERKS.lock.long">+1 to your attack rolls: every shot needs 1 less, and a 1 still misses.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.deflector.n">Deflector</span></b></td><td><span data-n="PERKS.deflector.long">The next enemy shot that hits you is absorbed. Crashes and force fields still hurt.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.coldburn.n">Cold burn</span></b></td><td><span data-n="PERKS.coldburn.long">Adds 1 to every thrust roll while it lasts.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.ghost.n">Ghost signal</span></b></td><td><span data-n="PERKS.ghost.long">Turrets and ion towers need 1 more to hit you.</span></td></tr>
+  </tbody>
+ </table></div>
+ <figure class="mid">
+  <img src="img/perk-row.png" width="658" height="300" alt="The Skiff zone of the side panel with a Perk row under fuel: Overcharge, three pips, 3 turns">
+  <figcaption>The <b>Perk</b> row under your fuel gauge. Hover it for the details.</figcaption>
+ </figure>
+ <h3 id="banked">The Gatekeeper's banked perk</h3>
+ <p>The Gatekeeper always drops a perk canister, whatever the odds and however many canisters are already out. Collect it and its perk is <b>banked</b>: it waits in the Perk row as a dashed <b>Use</b> button until you choose to fire it, by tapping the row or pressing <kbd>P</kbd>. See <a href="gatekeeper.html#banked">the banked perk</a>.</p>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="units.html"><span>◂ Previous</span>Units</a><a class="next" href="hazards.html"><span>Next ▸</span>Hazards</a></nav><p class="page-foot">Astro Rush codex · version 0.27.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>

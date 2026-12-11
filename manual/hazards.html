@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazards · Astro Rush codex</title>
+<meta name="description" content="Hazards in Astro Rush: walls, force fields, rams, warned crossfire and lances, homing rockets, gun reach and running out of fuel, and what each one costs.">
+<meta name="theme-color" content="#0b0418">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.27.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a href="./">Contents</a></li>
+ <li><a href="interface.html">Interface</a></li>
+ <li><a href="board.html">The Bastion</a></li>
+ <li><a href="flight.html">Flight and altitude</a></li>
+ <li><a href="combat.html">Combat</a></li>
+ <li><a href="units.html">Units</a></li>
+ <li><a href="salvage.html">Salvage and perks</a></li>
+ <li><a href="hazards.html" aria-current="page">Hazards</a><ul class="sub"><li><a href="#summary">At a glance</a></li><li><a href="#walls">Walls and ground pieces</a></li><li><a href="#fields">Force fields</a></li><li><a href="#rams">Rams</a></li><li><a href="#reach">Gun reach</a></li><li><a href="#warned">Warned fire: lances and crossfire</a></li><li><a href="#rocket">Homing rockets</a></li><li><a href="#dry">Running out of fuel</a></li></ul></li>
+ <li><a href="gatekeeper.html">The Gatekeeper</a></li>
+ <li><a href="overmind.html">The Overmind</a></li>
+ <li><a href="missions.html">Missions and scoring</a></li>
+ <li><a href="controls.html">Controls and settings</a></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Chapter 7</p>
+ <h1>Hazards</h1>
+ <p class="lede">Guns aren't the only thing that costs shields. This chapter collects everything else on the board that can hurt you or end a mission, what it costs, and whether a Deflector saves you.</p>
+</header>
+
+<section aria-labelledby="summary">
+ <h2 id="summary">At a glance</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>Hazard</th><th>Cost</th><th>Deflector absorbs it?</th></tr></thead>
+  <tbody>
+   <tr><td><a href="#walls">Walls and ground pieces</a></td><td>None: they block your path</td><td>—</td></tr>
+   <tr><td><a href="#fields">Crossing a force field</a></td><td>1 shield point, every time</td><td>No</td></tr>
+   <tr><td><a href="#rams">You ram a Dart or rocket</a></td><td>1 shield point; it is destroyed</td><td>No</td></tr>
+   <tr><td><a href="#rams">A Dart rams you</a></td><td>1 shield point; it is destroyed</td><td>Yes</td></tr>
+   <tr><td><a href="#reach">Turret and ion tower fire</a></td><td>1 shield point per hit</td><td>Yes</td></tr>
+   <tr><td><a href="#warned">The Gatekeeper's lance</a></td><td>1 shield point per hit</td><td>Yes</td></tr>
+   <tr><td><a href="#warned">The Overmind's crossfire</a></td><td>1 shield point per hit</td><td>Yes</td></tr>
+   <tr><td><a href="#rocket">A homing rocket reaching you</a></td><td>1 shield point on a 3+</td><td>Yes</td></tr>
+   <tr><td><a href="#dry">Running out of fuel</a></td><td>The mission</td><td>No</td></tr>
+  </tbody>
+ </table></div>
+</section>
+
+<section aria-labelledby="walls">
+ <h2 id="walls">Walls and ground pieces</h2>
+ <p>Walls and ground pieces fill the altitudes from the deck up to their top, and you can't fly through them: the game simply won't light a hex you can't reach. A ground piece one level tall (turrets, fuel pods, repair cells, scanner dishes, Pylons) blocks ALT 0; an ion tower blocks ALT 0 and 1. The outer wall is solid up to ALT 2, and the inner wall is sealed at every altitude until the Gatekeeper falls. They also block your ray, at the altitudes they fill.</p>
+</section>
+
+<section aria-labelledby="fields">
+ <h2 id="fields">Force fields</h2>
+ <div class="side">
+  <div>
+   <p>Glowing, crackling beams that cap the tops of walls and fill the upper altitudes of the outer wall's gate. You can fly through one, but <b>each force field you cross costs 1 shield point</b>, and a Deflector doesn't stop it. They also block your ray.</p>
+   <p>A path that crosses one lights its hex <b>amber</b>, and the navicomputer names the force field in the flight's hazards. The game always prefers a path with fewer hazards.</p>
+   <p>The usual places: the <b>top of every wall</b> at ALT 3, and the <b>outer wall's gate</b> at ALT 2 and 3. A Somersault that loops through a force field's altitude zaps you too.</p>
+  </div>
+  <figure><img src="img/hazard-field.jpg" width="900" height="600" alt="An amber-lit hex beyond the outer wall's force field: a flight there would cross the field and cost a shield"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="rams">
+ <h2 id="rams">Rams</h2>
+ <p>Darts and rockets don't block your path, but sharing a hex at the same altitude means a collision. <b>Fly into</b> a Dart's or a rocket's hex at its altitude and it is destroyed (you get its points) at the cost of 1 shield point. A Deflector doesn't help: you chose to ram. If a hunting <b>Dart flies into you</b>, it is destroyed too and you lose a shield point, but a Deflector absorbs that one.</p>
+</section>
+
+<section aria-labelledby="reach">
+ <h2 id="reach">Gun reach</h2>
+ <p>Every ray turret and ion tower reaches <b>2 hexes in every direction</b>, behind and beside as well as ahead, and rolls to hit you at the end of every turn you finish in its reach. A <b>red ring</b> on a lit hex warns that at least one gun can shoot at it at your planned altitude. Scan the guns to see their reach shaded on the board and their hit tables. The numbers are in <a href="combat.html#enemy-fire">Combat</a>.</p>
+</section>
+
+<section aria-labelledby="warned">
+ <h2 id="warned">Warned fire: lances and crossfire</h2>
+ <div class="side">
+  <div>
+   <p>The bosses don't fire at you directly. Each turn they <b>warn</b> of their next shot with a line of <b>red, striped hexes</b>, and fire along it at the end of your next turn. Anything on those hexes when they fire, at any altitude, is shot at.</p>
+   <ul>
+    <li>The <a href="gatekeeper.html#lance">Gatekeeper's lance</a>: one diagonal line from its rail.</li>
+    <li>The <a href="overmind.html#crossfire">Overmind's crossfire</a>: a diagonal line from one of its open spires, hitting on <span data-n="TUNE.crossfireNeed">4</span>+ (<span data-n="cf.alt3">5</span>+ at ALT 3).</li>
+   </ul>
+   <p>You always get one move to get off the line. The board key's <b>Crossfire</b> swatch marks it.</p>
+  </div>
+  <figure><img src="img/om-crossfire.jpg" width="900" height="600" alt="Red striped crossfire hexes running diagonally from one of the Overmind's open spires across the approach zone"></figure>
+ </div>
+</section>
+
+<section aria-labelledby="rocket">
+ <h2 id="rocket">Homing rockets</h2>
+ <p>Near the Overmind a homing rocket chases you, 3 hexes a turn, matching your altitude as it comes: from 3 hexes away or closer, it always reaches you. Shoot it down at its altitude, or slip past it so it ends a move behind you and overshoots. Details in <a href="units.html#rocket">Units</a>.</p>
+</section>
+
+<section aria-labelledby="dry">
+ <h2 id="dry">Running out of fuel</h2>
+ <p>Every move burns fuel, and climbing burns more. At zero your Skiff sputters, noses over and sinks onto the deck, and the mission is over, however many shields you have left. Watch the gauge: it turns red when you are low, and that is also when salvage starts bringing supplies. See <a href="flight.html#fuel">Fuel</a>.</p>
+ <figure>
+  <img src="../assets/screenshot-defeat.png" width="2800" height="1800" alt="The DEFEAT banner after running out of fuel in the approach zone, with the Overmind rising behind it">
+ </figure>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="salvage.html"><span>◂ Previous</span>Salvage and perks</a><a class="next" href="gatekeeper.html"><span>Next ▸</span>The Gatekeeper</a></nav><p class="page-foot">Astro Rush codex · version 0.27.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>
