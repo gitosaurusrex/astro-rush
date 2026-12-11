@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-11
+
+### Added
+- **A favicon: the Chrome A.** The title's Zen Dots "A", in the logo's chrome-over-sunset colours with its magenta rim and lean, on a dark violet tile, so it reads the same on light and dark browser tabs. It ships as `icon.svg` for modern browsers, a 16 and 32 px `favicon.ico` for older ones, and a 180 px `apple-touch-icon.png` for phone home screens. The game and every codex page link all three. How it was made and how to rebuild it: `design/favicon/`.
+
 ## [0.29.1] - 2026-12-11
 
 ### Added
