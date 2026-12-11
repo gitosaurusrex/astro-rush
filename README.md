@@ -68,7 +68,7 @@ The **Play** link above always runs the latest release, published to GitHub Page
 
 Inspired by the isometric arcade shooters of the early 1980s, especially Sega's *Zaxxon*. Deliberate nods: the Overmind's name to the Overmind of Blizzard's *StarCraft*, the lone run to shut down a supercomputer behind an offensive against Earth to id Software's *Quake II*, and All Range Mode to Nintendo's *Star Fox 64*. The look of the environment and units mixes the classic *Tron* film with the Vex Network of Bungie's *Destiny*. Not affiliated with or endorsed by any of them.
 
-Music by The Cynic Project, Cleyton Kauffman, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain).
+Music by The Cynic Project, Cleyton Kauffman, remaxim, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain).
 
 Built with [three.js](https://threejs.org/). Fonts: [Zen Dots](https://fonts.google.com/specimen/Zen+Dots), [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) and [Barlow](https://fonts.google.com/specimen/Barlow) from Google Fonts.
 

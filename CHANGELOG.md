@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-11
+
+### Added
+- **The Gatekeeper has its own music.** "Dark Fallout" by remaxim (CC-BY-SA 3.0, from OpenGameArt.org) plays from the moment the Gatekeeper wakes until it falls, then the level music returns. Its volume is set to sit level with the Overmind's theme. The Sound check lists it as **The Gatekeeper**, and the Credits panel, CREDITS.md and the README credit it in the same pattern as the other tracks.
+
 ## [0.29.0] - 2026-12-11
 
 ### Added
