@@ -4,6 +4,18 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-11
+
+### Fixed
+- **Darts no longer vanish mid-fight.** When a hunting Dart's 2 turns were up it was taken out of play before its exit animation ran, so it blinked out where it stood, often right in front of you. Now it visibly climbs away off the side of the board, and only then leaves play. A waiting Dart you have flown past sinks to the deck before it powers down, instead of disappearing.
+- **Darts bank and climb when they break off,** turning toward the side of the board they leave by instead of sliding off still facing you. A hunting Dart also turns to face the way it flies, then turns back to face you once it is in place.
+- **Two Darts no longer end up in the same hex.** A Dart never ends its flight in a hex another Dart or rocket holds: when its spot 3 ahead of you is taken it heads for the nearest free hex in your column, and it stops short rather than share a hex.
+- **A Dart lined up on you holds its spot.** One already in your column 1 or 2 hexes ahead stays there and fires, instead of backing off a hex to get exactly 3 ahead.
+- The action log warns when a Dart is on its last pass ("breaks off next turn"), and the break-off and power-down lines name the Dart's hex.
+
+### Balance
+- Simulated over 2,000 missions (`node tools/hex-sim/sim.js 2000 p2`): wins 27.9% → 27.1%, about the same; Dart damage 1.20 → 1.26 shields a mission.
+
 ## [0.26.0] - 2026-12-11
 
 ### Changed
