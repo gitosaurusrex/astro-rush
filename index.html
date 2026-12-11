@@ -266,6 +266,8 @@ button{background:#1c0f38;border-color:#40286f}
 button:hover:not(:disabled){border-color:var(--cyan);background:#26144b;box-shadow:0 0 0 1px rgba(58,216,255,.3),0 0 14px rgba(58,216,255,.2)}
 button.primary{background:linear-gradient(90deg,#ff8a3d,#ff3ea5);border-color:transparent;color:#1a0420;box-shadow:0 0 16px rgba(255,62,165,.35)}
 button.primary:hover:not(:disabled){background:linear-gradient(90deg,#ffa05c,#ff5cb6);border-color:transparent;box-shadow:0 0 22px rgba(255,62,165,.55)}
+/* the gradient starts under the transparent border, so no 1 px orange seam repeats down the right edge (v0.26.6) */
+button.primary,button.primary:hover:not(:disabled){background-origin:border-box}
 .top{position:relative;background:linear-gradient(180deg,#14062c,#1c0a3e);border-bottom:0}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sunset)}
 #stage{background:var(--bg)}
@@ -392,6 +394,8 @@ body.fl .flLbl{display:block}
 .debrief .dt b{font:700 22px/1.1 "Chakra Petch",sans-serif;color:#fff;font-variant-numeric:tabular-nums;transition:color .3s,opacity .3s}
 .debrief .dt b.tz{opacity:.35}.debrief .dt b.tick,.big.tick{color:var(--yellow);text-shadow:0 0 10px rgba(255,210,58,.6)}
 .debrief .dt small{font-size:11.5px;color:var(--dim);line-height:1.25}
+/* debrief buttons (end of mission): on phones, one full-width button per line, the main choice on top (v0.26.6) */
+@media (max-width:520px){.modal .btns.endb{flex-direction:column;gap:10px;margin-top:20px}.modal .btns.endb button{width:100%;min-height:48px;font-size:16px}}
 @media (max-width:520px){.debrief .dg{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.debrief .dt{padding:5px 7px}.debrief .dt span{font-size:10.5px;letter-spacing:.03em}.debrief .dt b{font-size:18px}.debrief .dt small{font-size:10.5px}}
 /* ===== defeat banner (see showDefeat): The Overmind rises behind DEFEAT ===== */
 .dft{position:fixed;inset:0;z-index:12;display:grid;place-items:center;overflow:hidden;cursor:pointer;-webkit-backdrop-filter:grayscale(.85) brightness(.55);backdrop-filter:grayscale(.85) brightness(.55);background:radial-gradient(ellipse at 50% 46%,rgba(40,6,30,.25),rgba(4,2,10,.92) 72%);animation:dftDim .9s ease-out both}
@@ -3037,12 +3041,12 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-debrief]')||!S
 function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;const rows=Object.keys(SPEC).filter(t=>k[t]).map(t=>`<tr><td>${SPEC[t].name} × ${k[t]}</td><td class="n">${(k[t]*SPEC[t].pts).toLocaleString()}</td></tr>`).join('');
  const bonusRow=won?`<tr><td>Bonus: ${S.ship.fuel} fuel, ${S.ship.hull} shields left</td><td class="n">${bonus.toLocaleString()}</td></tr>`:'';
  let tail='';
- if(S.pilots>1&&S.pilot===0)tail=`<p>Pilot 2 flies the same fortress next and has to beat <b>${S.score.toLocaleString()}</b>.</p><div class="btns"><button class="primary" data-next>Pilot 2, take the controls</button><button data-solo>Quit to solo</button></div>`;
+ if(S.pilots>1&&S.pilot===0)tail=`<p>Pilot 2 flies the same fortress next and has to beat <b>${S.score.toLocaleString()}</b>.</p><div class="btns endb"><button class="primary" data-next>Pilot 2, take the controls</button><button data-solo>Quit to solo</button></div>`;
  else if(S.pilots>1){const[a,b]=S.results;const w=a.score===b.score?'Dead heat.':a.score>b.score?'Pilot 1 wins.':'Pilot 2 wins.';
-  tail=`<h3>${w}</h3><table><tr><td>Pilot 1 ${a.won?'(Overmind down)':''}</td><td class="n">${a.score.toLocaleString()}</td></tr><tr><td>Pilot 2 ${b.won?'(Overmind down)':''}</td><td class="n">${b.score.toLocaleString()}</td></tr></table><div class="btns"><button class="primary" data-duo>New fortress</button><button data-again>Rematch, same fortress</button></div>`}
+  tail=`<h3>${w}</h3><table><tr><td>Pilot 1 ${a.won?'(Overmind down)':''}</td><td class="n">${a.score.toLocaleString()}</td></tr><tr><td>Pilot 2 ${b.won?'(Overmind down)':''}</td><td class="n">${b.score.toLocaleString()}</td></tr></table><div class="btns endb"><button class="primary" data-duo>New fortress</button><button data-again>Rematch, same fortress</button></div>`}
  else if(won){const lv=S.level||1,nx=lv+1;
-  tail=`<h3>Next: Level ${nx}</h3><p>A fresh fortress with ${dartsFor(nx)} Darts${nx===2?' and an extra turret in Sector B':nx>=3?' and an extra turret in each sector':''}. Your score carries over, your fuel is topped up to ${TUNE.startFuel} and your Skiff gets 1 shield point back (${Math.min(4,S.ship.hull+1)} of 4).</p><div class="btns"><button class="primary" data-nextlvl>Fly Level ${nx}</button><button data-close>Look at the board</button><button data-solo>Start over at Level 1</button></div>`}
- else tail=`<div class="btns"><button class="primary" data-solo>New fortress</button><button data-again>${(S.level||1)>1?`Retry Level ${S.level}`:'Same fortress again'}</button><button data-close>Look at the board</button></div>`;
+  tail=`<h3>Next: Level ${nx}</h3><p>A fresh fortress with ${dartsFor(nx)} Darts${nx===2?' and an extra turret in Sector B':nx>=3?' and an extra turret in each sector':''}. Your score carries over, your fuel is topped up to ${TUNE.startFuel} and your Skiff gets 1 shield point back (${Math.min(4,S.ship.hull+1)} of 4).</p><div class="btns endb"><button class="primary" data-nextlvl>Fly Level ${nx}</button><button data-close>Look at the board</button><button data-solo>Start over at Level 1</button></div>`}
+ else tail=`<div class="btns endb"><button class="primary" data-solo>New fortress</button><button data-again>${(S.level||1)>1?`Retry Level ${S.level}`:'Same fortress again'}</button><button data-close>Look at the board</button></div>`;
  const carried=S.start&&S.start.score?`<tr><td>Carried from earlier levels</td><td class="n">${S.start.score.toLocaleString()}</td></tr>`:'';
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, turn`:'Turn'} ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 

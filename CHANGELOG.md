@@ -13,6 +13,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Balance
 - Simulated over 2,000 missions (`node tools/hex-sim/sim.js 2000 p2`): wins 27.1% → 27.9%, about the same; Dart damage 1.26 → 1.19 shields a mission. About 1 lined-up Dart shot in 17 is now blocked by another Dart.
 
+## [0.26.6] - 2026-12-11
+
+### Fixed
+- **Debrief buttons on phones.** At the end of a mission the three buttons under the score (New fortress, Retry level, Look at the board after a defeat; Fly next level, Look at the board, Start over after a win) wrapped into an uneven two-and-one pile on a phone. On screens up to 520 px wide they now stack as full-width buttons, the main choice on top, each a comfortable 48 px tall. Desktop is unchanged.
+- **No orange seam on the orange-to-pink buttons.** A 1 px orange line ran down the right edge of every main-choice button (the gradient repeated under its transparent border). It showed most on the full-width phone buttons; it's gone everywhere now.
+
 ## [0.26.4] - 2026-12-11
 
 ### Fixed
