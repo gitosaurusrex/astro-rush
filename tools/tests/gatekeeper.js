@@ -53,7 +53,7 @@ const {open,start}=require('./lib');
   out.lockedFL=await page.evaluate(()=>{document.getElementById('zF').click();return __astroRush.freeLook().on});ok(!out.lockedFL,'free look locked during the cinematic');
   if(process.env.SHOT){await page.waitForTimeout(1800);await page.screenshot({path:process.env.SHOT+'-cine.png'});await page.waitForTimeout(2600);await page.screenshot({path:process.env.SHOT+'-sink.png'})}
   else await page.waitForTimeout(1200);
-  await page.keyboard.press('Space');out.skipped=Date.now();await p;out.skipMs=Date.now()-out.skipped};
+  if(await page.evaluate(()=>__astroRush.cine.on))await page.keyboard.press('Space');out.skipped=Date.now();await p;out.skipMs=Date.now()-out.skipped};
  out.fuel0=await page.evaluate(()=>{__astroRush.S.ship.fuel=20;return 20});
  await hit(false);await hit(false);
  out.hp=await page.evaluate(()=>__astroRush.keeper.hp);ok(out.hp===1,'two hits leave 1 HP');
@@ -69,7 +69,7 @@ const {open,start}=require('./lib');
  // collect it: banked, shown in the Perk row, P turns it on
  out.bank=await page.evaluate(()=>{const A=__astroRush,S=A.S,c=S.salv.find(q=>q.bank),s=S.ship;s.x=c.x;s.y=c.y-1;s.alt=0;S.plan=0;S.thrust=3;S.phase='move';A.syncRP();A.refresh();return{k:c.perk,x:c.x,y:c.y}});
  await page.evaluate(([x,y])=>__astroRush.doMove(__astroRush.options().find(o=>o.x===x&&o.y===y&&o.a===0)),[out.bank.x,out.bank.y]);await idle();
- out.row=await page.evaluate(()=>{const A=__astroRush,S=A.S,b=document.getElementById('perkBank');return{bank:S.bank&&S.bank.k,perk:S.perk&&S.perk.k,row:!document.getElementById('perkRow').hidden,btn:!b.hidden,on:!b.disabled,name:document.getElementById('bankName').textContent}});
+ out.row=await page.evaluate(()=>{const A=__astroRush,S=A.S,b=document.getElementById('perkBank');return{bank:S.bank&&S.bank.k,perk:S.perk&&S.perk.k,row:!document.getElementById('perkRow').hidden,btn:!b.hidden,on:!b.disabled,name:b.getAttribute('aria-label')||''}});
  ok(out.row.bank===out.bank.k&&!out.row.perk,'collected perk is banked, not running');
  ok(out.row.row&&out.row.btn&&/banked/.test(out.row.name),'Perk row shows the banked perk');
  if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'-bank.png'});

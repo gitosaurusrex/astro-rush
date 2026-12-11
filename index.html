@@ -612,7 +612,8 @@ body.fl .flLbl{display:block}
 button.perk.bank{width:100%;border-style:dashed;cursor:pointer;color:inherit;font:inherit;text-align:left}
 button.perk.bank:hover:not(:disabled),button.perk.bank:focus-visible{background:rgba(255,79,216,.2);box-shadow:0 0 14px rgba(255,79,216,.35)}
 button.perk.bank:disabled{cursor:default;opacity:.6}
-.perk .buse{margin-left:auto;padding:1px 8px;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#2a0626;background:var(--magenta);white-space:nowrap}
+.perk.bank #bankName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.perk .buse{margin-left:auto;flex:none;padding:1px 8px;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#2a0626;background:var(--magenta);white-space:nowrap}
 .perk .buse kbd{font:inherit;opacity:.7;margin-left:3px}
 /* custom cursors: one pointer everywhere, set on <html> and inherited */
 button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
@@ -837,7 +838,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <h3>Your turn</h3>
  <ul>
   <li><b>Thrust die.</b> Each turn starts with a roll of one die: that much thrust to spend. Each hex step costs 1 and each altitude level costs 1, in any order and as many levels as you like. You may spend it all on altitude and hold your hex. Unspent thrust is lost.</li>
-  <li><b>Move.</b> Pick an altitude on the altimeter, then click a lit hex. To change altitude without leaving your hex, pick the altitude and click your Skiff, or press Climb (or Dive) to ALT n, or Space. Outside the approach zone every step goes straight ahead or diagonally forward. Walls and ground pieces block your path at the altitudes they fill.</li>
+  <li><b>Move.</b> Pick an altitude on the altimeter, then click a lit hex. To change altitude without leaving your hex, pick the altitude and click your Skiff, or press Climb (or Dive) to ALT n, or Space. Outside All Range Mode (the Gatekeeper's arena and the approach zone) every step goes straight ahead or diagonally forward. Walls and ground pieces block your path at the altitudes they fill.</li>
   <li><b>Somersault.</b> Outside the approach zone you can't hover, but you can loop: 2 thrust (and the usual 1 fuel) takes the Skiff up and over through the altitude above (down and under from ALT 3) and back to the same hex and altitude, still lined up. Press Somersault (Space), or click your Skiff. A force field or Dart at the loop's top altitude zaps or rams you as usual.</li>
   <li><b>All Range Mode.</b> Inside the Gatekeeper's arena (rows 31–35) and the approach zone (row 57 on), each marked by a cyan seam and six-way marks, you can step in any of the six directions or hold position (Hold position, or Space), and your ray fires along any of the six hex lines. A ring around your Skiff shows the six directions: click an arrow (or press Q / E) to aim, or click a target in line, then fire.</li>
   <li><b>Fuel:</b> 1 per turn, +1 for each altitude level you climb. Zapping a fuel pod refills 4 (max 30).</li>
@@ -2414,7 +2415,7 @@ function refresh(){if(!S)return;const s=S.ship;
  $('hullN').innerHTML=`${s.hull}<small>/4</small>`;const fn=$('fuelN');fn.innerHTML=`${s.fuel}<small>/${TUNE.startFuel}</small>`;fn.classList.toggle('low',s.fuel<=4);
  drawThrust();
  $('perkRow').hidden=!S.perk&&!S.bank;$('perkBox').hidden=!S.perk;$('perkBank').hidden=!S.bank;$('perkRow').classList.toggle('both',!!(S.perk&&S.bank));
- if(S.bank){$('bankName').textContent=PERKS[S.bank.k].n+' · banked';$('perkBank').disabled=!canUseBank()}
+ if(S.bank){$('bankName').textContent=PERKS[S.bank.k].n;$('perkBank').setAttribute('aria-label',`Use banked perk: ${PERKS[S.bank.k].n} (P)`);$('perkBank').disabled=!canUseBank()}
  if(S.perk){const P=PERKS[S.perk.k];$('perkName').textContent=P.n;$('perkPips').innerHTML=pipsHTML(S.perk.left,SALVAGE.perkTurns);$('perkLeft').textContent=plural(S.perk.left,'turn')+' left'}
  const ph=S.phase==='anim'?(S.animOf||'enemy'):S.phase==='roll'?'move':S.phase;const order=['move','fire','enemy'];
  document.querySelectorAll('.step').forEach(el=>{const i=order.indexOf(el.dataset.s),j=order.indexOf(ph);el.classList.toggle('on',i===j);el.classList.toggle('done',j>i)});placePill();
@@ -2469,7 +2470,7 @@ function tipFor(k){const s=S.ship;
  case'aim':return{t:'Aim the ray',b:'All Range Mode: your ray fires along any of the six hex lines. Click an arrow on the ring around your Skiff (lit edges have a target down that line), or click a target in line, then fire. Q and E turn the ray.'};
  case'hull':return{t:'Shields',b:`${s.hull} of 4 left. Every enemy hit, force field and ram costs 1. Shields never recharge, but zapping a repair cell from ALT 0 restores 1. At zero the mission ends.${S.mode==='train'?' On the cadet run your shields never drop below 1.':''}`};
  case'fuel':return{t:'Fuel',b:`${s.fuel} of ${TUNE.startFuel} left. Every move costs 1, and each altitude level you climb costs 1 more. Shoot a fuel pod from ALT 0 for +4. At zero your Skiff drops out of the sky.`};
- case'step-move':return{t:'Step 1 · Move',b:'Spend your thrust: pick an altitude on the altimeter, then click a lit hex. Each hex step and each altitude level costs 1 thrust. Outside the approach zone you fly forward (straight or diagonally), or spend 2 thrust on a Somersault to stay on your hex; inside it, All Range Mode lets you fly any way or hold position (Hold position, or Space). Lined up on something? You can shoot first, then move.'};
+ case'step-move':return{t:'Step 1 · Move',b:'Spend your thrust: pick an altitude on the altimeter, then click a lit hex. Each hex step and each altitude level costs 1 thrust. Outside All Range Mode you fly forward (straight or diagonally), or spend 2 thrust on a Somersault to stay on your hex; inside it, All Range Mode lets you fly any way or hold position (Hold position, or Space). Lined up on something? You can shoot first, then move.'};
  case'step-fire':return{t:'Step 2 · Shoot',b:'One free shot every turn, before or after you move. Your ray fires up to 4 hexes straight ahead, at your own altitude; in All Range Mode it fires along any of the six hex lines. Fire if something is lined up, or end the turn.'};
  case'step-enemy':return{t:'Step 3 · The Overmind',b:'The Overmind\'s forces move and shoot: one waiting Dart launches (nearest first) and hunting Darts get in front of you, firing straight down their column, turrets and ion towers in range roll to hit, and the Overmind fires its warned crossfire, slides its shields and launches a homing rocket. Each roll pops up on the board where it lands.'};
  case'cost':return S.phase!=='move'||!ghostOpt()?{t:'Ray gun odds',b:'Roll this or higher on one die to hit. Range 1–2 needs 3+, range 3–4 needs 4+.'}:{t:'Fuel cost',b:'What the move you\'re previewing will burn: 1 per move, plus 1 for each altitude level climbed. Hover a lit hex to see its cost.'};
@@ -2477,7 +2478,7 @@ function tipFor(k){const s=S.ship;
  case'hold':{const ao=altOpt();if(ao){const c=moveFuel(ao);return{t:altWord(ao),b:`Change altitude without leaving ${cn(ao.x,ao.y)}: ${plural(ao.cost,'thrust')}, fuel −${c}. Clicking your Skiff does the same. Shortcut: Space.`}}}
   if(holdOpt())return{t:'Hold position',b:`All Range Mode: stay on this hex at ALT ${S.ship.alt} (fuel −1), then shoot or end the turn. Shortcut: Space.`};
   {const lp=loopOpt();if(lp){const z=lp.ev.filter(e=>e.k==='zap').length,rm=lp.ev.find(e=>e.k==='ram');
-   return{t:'Somersault',b:`Loop ${lp.top>lp.a?'up and over':'down and under'} through ALT ${lp.top} and come back to ${cn(lp.x,lp.y)} at ALT ${lp.a}, still lined up: ${plural(lp.cost,'thrust')}, fuel −1. Outside the approach zone it's the only way to stay on your hex.${z?` <span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`:''}${rm?` <span class="warn">Rams a ${esc(rm.what)}: −1 shield.</span>`:''}${lp.ok?' Shortcut: Space.':` <span class="bad">${loopNote()}</span>`}`}}}
+   return{t:'Somersault',b:`Loop ${lp.top>lp.a?'up and over':'down and under'} through ALT ${lp.top} and come back to ${cn(lp.x,lp.y)} at ALT ${lp.a}, still lined up: ${plural(lp.cost,'thrust')}, fuel −1. Outside All Range Mode it's the only way to stay on your hex.${z?` <span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`:''}${rm?` <span class="warn">Rams a ${esc(rm.what)}: −1 shield.</span>`:''}${lp.ok?' Shortcut: Space.':` <span class="bad">${loopNote()}</span>`}`}}}
   return{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let the Overmind respond. Shortcut: Space.'};
  case'lg-ok':return{t:OPT.cb?'Blue hex':'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust.'};
  case'lg-zap':return{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path crosses a force field or rams a Dart. Each costs 1 shield point.'};
@@ -2888,7 +2889,8 @@ function cMove(o,to,ms){ms*=speedK();if(CINE.skip||ms<=0){Object.assign(o,to);re
  const from={...o},t0=performance.now();return new Promise(res=>{const f=()=>{const k=CINE.skip?1:Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
   for(const p in to)o[p]=from[p]+(to[p]-from[p])*e;if(k<1)requestAnimationFrame(f);else res()};f()})}
 function cWait(ms){ms*=speedK();const t0=performance.now();return new Promise(res=>{const f=()=>{if(CINE.skip||performance.now()-t0>=ms)res();else setTimeout(f,30)};f()})}
-function cineSkip(e){if(!CINE.on)return;if(e.type==='keydown'&&![' ','Enter','Escape'].includes(e.key))return;CINE.skip=true;e.preventDefault();e.stopImmediatePropagation()}
+/* a skip key that lands just after the cinematic ends is swallowed too, so mashing Space to skip doesn't also end the turn */
+function cineSkip(e){if(e.type==='keydown'&&![' ','Enter','Escape'].includes(e.key))return;if(!CINE.on&&!(e.type==='keydown'&&performance.now()-(CINE.end||0)<500))return;CINE.skip=true;e.preventDefault();e.stopImmediatePropagation()}
 addEventListener('keydown',cineSkip,true);stage.addEventListener('pointerdown',cineSkip,true);
 function keeperDebris(x,y){const g=new THREE.Group();g.position.copy(wp(x,y,.6));
  const mk=(c,e)=>new THREE.MeshStandardMaterial({color:c,roughness:.3,metalness:.5,emissive:e||0x000000,transparent:true}),mats=[mk(0x05050b),mk(0x5a0010,0xd0001c),mk(0x0a0a14,0x123a55),addMat(0xffb040)];
@@ -2924,7 +2926,7 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  await cWait(300);
  /* and back to the game */
  await cMove(CINE.c,cineIso(),rm?0:950);
- CINE.on=false;CINE.skip=false;cv_.classList.remove('on');cv_.hidden=true;document.body.classList.remove('cine');
+ CINE.on=false;CINE.skip=false;CINE.end=performance.now();cv_.classList.remove('on');cv_.hidden=true;document.body.classList.remove('cine');
  {const b=s.fuel;s.fuel=Math.min(TUNE.startFuel,b+TUNE.keeperFuel);ST().gained+=s.fuel-b;if(s.fuel>b){log(`Fuel +${s.fuel-b} from the Gatekeeper's wreck`,'good');sfx('fuelPickup',150)}}
  dropBanked(e.x,e.y);toast('The way on is open');ovKey='';refresh()}
 /* ---- the Skiff's destruction (shields gone) and its dead-stick fall (fuel gone). Both resolve when the motion is over. ---- */
@@ -3073,9 +3075,9 @@ function openPanel(html,from){const pv=$('pov'),pm=$('pmodal');if(pv.hidden)pane
 function closePanel(){const pv=$('pov');if(pv.hidden)return;pv.hidden=true;if(SCK.el)scStop();const f=panelFrom;panelFrom=null;if(f&&f.isConnected)f.focus({preventScroll:true})}
 /* Settings has two tabs: General (sound and music switches, volumes) and Sound check, where the player can hear every
    music track and sound effect in the game. Tracks are named for where they play, never by song title. */
-const SC_MUSIC=[['title','Title screen','On the title screen'],['level','Level','While you fly a level'],['keeper','The Gatekeeper','During the Gatekeeper fight (no track yet: the level music plays on)'],
+const SC_MUSIC=[['title','Title screen','On the title screen'],['level','Level','While you fly a level'],['keeper','The Gatekeeper','During the Gatekeeper fight'],
  ['boss','The Overmind',"Once the Overmind's defenses open fire"],['victory','Victory','When the VICTORY banner rises'],
- ['defeat','Defeat','When the DEFEAT banner rises']];
+ ['defeat','Defeat','When the DEFEAT banner rises']].filter(([k])=>MUSIC[k]&&MUSIC[k].src);/* a slot with no track yet (the Gatekeeper's) stays out of the list */
 const SC_SFX=[['Weapons',[['playerLaser','Skiff ray','You fire your ray'],['overchargeShot','Overcharged ray','You fire with the Overcharge perk'],
   ['enemyFire','Enemy fire','A turret, ion tower, spire or Dart fires'],['homingMissile','Homing rocket launch','A homing rocket rises out of a spire']]],
  ['Hits and explosions',[['hullHit','Hull hit','Your Skiff takes a hit'],['shieldBlock','Deflector','The Deflector absorbs a hit, or a spire\'s force field falls'],
