@@ -14,6 +14,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Changed
 - **The Rules sheet keeps only the must-know rules:** the turn, the four altitudes, shields and fuel, All Range Mode, warned fire, the Gatekeeper and the Overmind. Every detail it used to carry (each enemy's numbers, salvage, scoring, levels) is in the codex.
 - **The README is slimmer:** what the game is, how to play, four screenshots and a link to the codex, instead of repeating the rules, the feature list and the controls table. It now recommends a laptop or desktop.
+
+## [0.28.1] - 2026-12-11
+
+### Changed
+- **No tagline on the art.** The box cover, the README banner (and the link preview image), the splash screen's box and the title screen no longer carry the "BREACH THE BASTION · SHUT DOWN THE OVERMIND" line or the dark pill behind it, so the chrome logo stands on its own over the scene. `assets/cover.png`, `assets/banner.png` and the title screenshot are re-rendered from the game. The same line is also gone as text: from under the README banner, from the link preview's description (now "An outrun space game in neon 3D that plays in your browser.") and from the title screen's screen-reader heading (now just "Astro Rush").
+
 ## [0.28.0] - 2026-12-11
 
 ### Added
@@ -37,11 +43,6 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Tests
 - New `tools/tests/gatekeeper.js` covers the sealed wall, the arena floor, the lance, the slide, the cinematic and its skip, the wall clearing, the fuel, the banked perk (Perk row and P) and Reduce motion. `stuck.js` now pins the Skiff against the outer wall, and `debugview.js` expects the arena band. `validate.js` treats the sealed wall as open, since the Gatekeeper can always be shot down from the arena.
-
-## [0.27.1] - 2026-12-11
-
-### Changed
-- **No tagline on the art.** The box cover, the README banner (and the link preview image), the splash screen's box and the title screen no longer carry the "BREACH THE BASTION · SHUT DOWN THE OVERMIND" line or the dark pill behind it, so the chrome logo stands on its own over the scene. `assets/cover.png`, `assets/banner.png` and the title screenshot are re-rendered from the game. The same line is also gone as text: from under the README banner, from the link preview's description (now "An outrun space game in neon 3D that plays in your browser.") and from the title screen's screen-reader heading (now just "Astro Rush").
 
 ## [0.27.0] - 2026-12-11
 
