@@ -1,0 +1,655 @@
+/* Astro Rush autopilot: a lookahead bot that plays one turn of a mission at a time.
+ *
+ * It plays the real rules: create() takes the game's own geometry, constants and helpers (rules), and the forward
+ * model below follows the game's turn: the thrust die, one free shot before or after the move, then the Overmind's
+ * response in the game's order (Darts, turrets and ion towers, homing rockets, crossfire, the shield slide, a new
+ * rocket and next turn's crossfire warning).
+ *
+ * It only knows what the player knows: the board, every piece and its hit points (a scan shows them), the shields,
+ * the warned crossfire lines, its shields, fuel and perk, and this turn's thrust. It never sees the game's random
+ * numbers: every future die it imagines comes from its own generator, so its lookahead is a guess about the dice,
+ * never a peek at them.
+ *
+ * How it decides: every plan for this turn (a move, and a shot before or after it) gets a quick score, a one-turn
+ * expectimax: the exact chance of each hit the Overmind's response could land on a Skiff ending its move there (Darts
+ * and rockets fly fixed courses, so only the dice are open), weighed with the shot's hit and miss, over a learned
+ * estimate of the chance to win from where it ends up (V, fitted by tools/hex-sim/fit.js). The best few plans are then
+ * played out many times in the model: this turn's dice, the response, a few more turns flown by the quick score, then
+ * V. Each plan sees the same imagined dice (common random numbers), so the comparison measures the plan, not the
+ * luck, and successive halving spends more playouts on the plans still in contention.
+ *
+ * Strength is set by the budget (see LEVELS): how many plans reach the playouts, how many playouts each gets, how many
+ * turns each looks ahead, and a time cap per decision for slow devices. Level 0 is the quick score alone.
+ * docs/autopilot.md has the details and the numbers.
+ *
+ * Use in the game:
+ *   const ap = AstroAutopilot.create(rules);              // rules: see RULE_KEYS
+ *   const act = ap.decide(S, {level: 2});                  // at the move or fire step
+ *   // act: {type:'fire', dir} | {type:'move', x, y, a} | {type:'hold'} | {type:'somersault'} | {type:'end'}, plus act.ms
+ * decide() reads S.phase ('move' or 'fire'), S.shot, S.left (thrust left, else S.thrust) and the board; it never
+ * changes S. Call it again after each action: a shot's result can change the best move.
+ */
+(function (root) {
+'use strict';
+
+const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 'SECTIONS', 'SPEC', 'TUNE',
+  'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire'];
+/* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn),
+   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y-5, ZONE_Y-2) */
+
+/* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
+   (later rounds double it for the survivors). depth: turns per playout after this one (Infinity = to the end).
+   ms: a soft cap on think time per decision (0 = none). */
+const LEVELS = [
+  { name: 'reflex', cand: 0, sims: 0, depth: 0, ms: 0 },
+  { name: 'steady', cand: 6, sims: 8, depth: 3, ms: 400 },
+  { name: 'sharp', cand: 8, sims: 16, depth: 3, ms: 1000 },
+  { name: 'ace', cand: 12, sims: 24, depth: 5, ms: 2500 }
+];
+
+/* a small fast generator for the bot's own imagined dice (mulberry32) */
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const now = (typeof performance !== 'undefined' && performance.now) ? () => performance.now() : () => Date.now();
+
+function create(R) {
+  for (const k of RULE_KEYS) if (R[k] === undefined) throw new Error('AstroAutopilot: rules.' + k + ' is missing');
+  const { W, L, MAXROW, ZONE_Y, WALL_Y, SPIRE_Y, SPIRES, SPEC } = R;
+  const SALV = R.SALVAGE || { ghostPenalty: 1, lockBonus: 1, overchargeRange: 6, supply: { shield: 1, fuel: 3 }, perkTurns: 3 };
+  const N = W * L;
+  /* rows the game keeps as numbers: the walls, where the Overmind starts to respond, where it launches rockets */
+  const WALLS = R.WALLROWS || (R.OUTER_Y != null ? [R.OUTER_Y, R.INNER_Y] : [8, 18]),
+    OM_Y = R.OM_Y || R.OM_WAKE_Y || ZONE_Y - 5, ROCKET_Y = R.ROCKET_Y || ZONE_Y - 2;
+  /* the tank holds what a level starts with (TUNE.startFuel; FUEL_MAX if the game names it) */
+  const TANK = () => R.FUEL_MAX || R.TUNE.startFuel || 20;
+  /* the game's direction orders matter: the move search keeps the first of equal paths, as the game's does */
+  const D = ['N', 'NE', 'SE', 'S', 'SW', 'NW'];
+  const FWD = [5, 0, 1];          // NW, N, NE (the game's FWD)
+  const ARM = [0, 1, 2, 3, 4, 5];   // the game's DIR6
+  const AIM = ['N', 'NE', 'NW', 'SE', 'SW', 'S'];
+  const STEP = new Int16Array(6 * N).fill(-1);
+  for (let y = 0; y < L; y++) for (let x = 0; x < W; x++) for (let d = 0; d < 6; d++) {
+    const [nx, ny] = R.hexStep(x, y, D[d]); if (nx >= 0 && nx < W && ny >= 0 && ny < L) STEP[d * N + y * W + x] = ny * W + nx;
+  }
+  const DIST = new Int8Array(N * N);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) DIST[i * N + j] = R.hexDist(i % W, (i / W) | 0, j % W, (j / W) | 0);
+  const HY = new Float64Array(N); for (let i = 0; i < N; i++) HY[i] = R.hy(i % W, (i / W) | 0);
+  const DIRI = {}; D.forEach((d, i) => { DIRI[d] = i; });
+  const inZone = y => y >= ZONE_Y;
+  const isAir = e => !!SPEC[e.type].air;
+  const pOf = need => need > 0 ? Math.max(0, Math.min(6, 7 - need)) / 6 : 0;
+  const spireOf = (x, y) => y === SPIRE_Y ? SPIRES.indexOf(x) : -1;
+  const liveSecs = om => SPIRES.map((_, i) => i).filter(i => !om.down.includes(i));
+  const closedSecs = om => om.shields.concat(om.down);
+
+  /* ---------------- the model's state ---------------- */
+  /* a plain copy of what the player can see. Works on the game's S and on the simulator's state alike. */
+  function snapshot(S) {
+    const ents = S.ents.map(e => {
+      const c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0 };
+      if (e.type === 'overmind') { c.shields = (e.shields || []).slice(); c.down = (e.down || []).slice(); }
+      return c;
+    });
+    const s = S.ship;
+    return {
+      ship: { x: s.x, y: s.y, alt: s.alt, hull: s.hull, fuel: s.fuel },
+      cells: S.cells, ents, radar: Object.assign({}, S.radar || {}),
+      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes })),
+      perk: S.perk ? { k: S.perk.k, left: S.perk.left } : null,
+      salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, born: c.born, left: c.left })),
+      turn: S.turn | 0, won: !!S.won, over: null
+    };
+  }
+  function clone(st) {
+    const ents = new Array(st.ents.length);
+    for (let i = 0; i < ents.length; i++) {
+      const e = st.ents[i], c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt };
+      if (e.type === 'overmind') { c.shields = e.shields.slice(); c.down = e.down.slice(); }
+      ents[i] = c;
+    }
+    return {
+      ship: { x: st.ship.x, y: st.ship.y, alt: st.ship.alt, hull: st.ship.hull, fuel: st.ship.fuel },
+      cells: st.cells, ents, radar: Object.assign({}, st.radar), cf: st.cf,
+      perk: st.perk ? { k: st.perk.k, left: st.perk.left } : null,
+      salv: st.salv.map(c => Object.assign({}, c)), turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
+    };
+  }
+  const omOf = st => { for (const e of st.ents) if (e.type === 'overmind') return e; return null; };
+  const perkOn = (st, k) => !!(st.perk && st.perk.k === k);
+
+  /* per-turn lookups: wall heights and force fields from the cells, ground pieces by hex, air units */
+  const statics = new WeakMap();
+  function cellInfo(cells) {
+    let c = statics.get(cells); if (c) return c;
+    const w = new Int8Array(N), f = new Uint8Array(N);
+    for (let y = 0; y < L; y++) for (let x = 0; x < W; x++) { w[y * W + x] = cells[y][x].w; f[y * W + x] = cells[y][x].f; }
+    /* how far (x,a) is from a way through each wall row: gate[wr][x*4+a] */
+    const gate = {};
+    for (const wr of WALLS) {
+      const g = new Float64Array(W * 4);
+      for (let x = 0; x < W; x++) for (let a = 0; a < 4; a++) {
+        let bd = 99;
+        for (let gx = 0; gx < W; gx++) for (let ga = 0; ga < 4; ga++) { const k = wr * W + gx; if (w[k] > ga || (f[k] >> ga & 1)) continue; const d = Math.abs(gx - x) + Math.abs(ga - a) * 0.4; if (d < bd) bd = d; }
+        g[x * 4 + a] = bd;
+      }
+      gate[wr] = g;
+    }
+    c = { w, f, gate }; statics.set(cells, c); return c;
+  }
+  const IXS = { g: new Int16Array(N), gh: new Int8Array(N), cfN: new Int8Array(N) };   // scratch for playouts
+  function index(st, scratch) {
+    const ci = cellInfo(st.cells), air = [];
+    let g, gh, cfN;
+    if (scratch) { g = scratch.g.fill(-1); gh = scratch.gh.fill(0); cfN = scratch.cfN.fill(0); }
+    else { g = new Int16Array(N).fill(-1); gh = new Int8Array(N); cfN = new Int8Array(N); }
+    const guns = [], darts = [], rockets = [], picks = [];
+    let nGens = 0, om = null, waiting = 0;
+    for (let i = 0; i < st.ents.length; i++) {
+      const e = st.ents[i];
+      if (e.type === 'overmind') { om = e; continue; }
+      if (!e.alive) continue;
+      if (isAir(e)) { air.push(i); if (e.type === 'fighter') { darts.push(i); if (e.wait) waiting++; } else rockets.push(i); continue; }
+      const k = e.y * W + e.x; if (g[k] < 0) g[k] = i; const h = SPEC[e.type].h; if (h > gh[k]) gh[k] = h;
+      if (e.type === 'turret' || e.type === 'flak') guns.push(i);
+      else if (e.type === 'fuel' || e.type === 'repair') picks.push(i);
+      else if (e.type === 'gen') nGens++;
+    }
+    for (const l of st.cf) for (const [hx, hy] of l.hexes) cfN[hy * W + hx]++;
+    const shut = om ? closedSecs(om) : [];
+    const nSh = om ? om.shields.length : 0, nOpen = om ? SPIRES.length - shut.length : 0;
+    return { w: ci.w, f: ci.f, gate: ci.gate, g, gh, air, om, guns, darts, rockets, picks, cfN, shut, nSh, nOpen, nGens, waiting };
+  }
+
+  /* ---------------- moves: the game's moveSearch ---------------- */
+  const MS = { bs: new Int32Array(N * 4), ns: new Int32Array(N * 4), best: new Array(N * 4), next: new Array(N * 4), t: 0 };
+  const better = (h, c, k, q) => h < q.haz || (h === q.haz && (c < q.climb || (c === q.climb && k < q.cost)));
+  function moves(st, ix, thrust) {
+    const s = st.ship, k0 = s.y * W + s.x, bs = MS.bs, ns = MS.ns, best = MS.best, next = MS.next;
+    const tb = ++MS.t; let tn;
+    const st0 = { k: k0, a: s.alt, cost: 0, haz: 0, zap: 0, ram: 0, climb: 0, rams: null, par: null };
+    const order = [k0 * 4 + s.alt]; bs[order[0]] = tb; best[order[0]] = st0;
+    let front = [st0];
+    for (let t = 0; t < thrust && front.length; t++) {
+      tn = ++MS.t; const nlist = [];
+      for (const n of front) {
+        const dirs = inZone((n.k / W) | 0) ? ARM : FWD, nd = dirs.length;
+        for (let j = 0; j < nd + 2; j++) {
+          let k = n.k, a = n.a;
+          if (j < nd) { k = STEP[dirs[j] * N + n.k]; if (k < 0 || k >= (MAXROW + 1) * W) continue; }
+          else if (j === nd) { if (a >= 3) continue; a++; } else { if (a <= 0) continue; a--; }
+          if (ix.w[k] > a || a < ix.gh[k]) continue;
+          let zap = n.zap, ram = n.ram, rams = n.rams;
+          if (ix.f[k] >> a & 1) zap++;
+          for (const ai of ix.air) {
+            const e = st.ents[ai];
+            if (e.alt === a && e.y * W + e.x === k && !(rams && rams.includes(e.id))) { ram++; rams = rams ? rams.concat([e.id]) : [e.id]; break; }
+          }
+          const haz = zap + ram, climb = n.climb + (a > n.a ? 1 : 0), cost = n.cost + 1, kk = k * 4 + a;
+          const inN = ns[kk] === tn, inB = bs[kk] === tb;
+          const bN = !inN || better(haz, climb, cost, next[kk]), bB = !inB || better(haz, climb, cost, best[kk]);
+          if (!bN && !bB) continue;
+          const nn = { k, a, cost, haz, zap, ram, climb, rams, par: n };
+          if (bN) { if (!inN) { ns[kk] = tn; nlist.push(kk); } next[kk] = nn; }
+          if (bB) { if (!inB) { bs[kk] = tb; order.push(kk); } best[kk] = nn; }
+        }
+      }
+      front = nlist.map(kk => next[kk]);
+    }
+    const out = [], hold = inZone(s.y);
+    for (const kk of order) {
+      const n = best[kk]; if (n.cost === 0 && !hold) continue;
+      n.x = n.k % W; n.y = (n.k / W) | 0; n.fuel = 1 + n.climb; out.push(n);
+    }
+    // the Somersault (rules with LOOP_COST): outside the zone, loop through the altitude above (below, from ALT 3) and
+    // back to the same hex and altitude, for LOOP_COST thrust and 1 fuel; zaps and rams on the way as on any path
+    if (R.LOOP_COST && !hold && thrust >= R.LOOP_COST) {
+      const top = s.alt < 3 ? s.alt + 1 : s.alt - 1;
+      if (!(ix.w[k0] > top || top < ix.gh[k0])) {
+        let zap = (ix.f[k0] >> top & 1) + (ix.f[k0] >> s.alt & 1), ram = 0, rams = null;
+        for (const ai of ix.air) { const e = st.ents[ai]; if (e.alt === top && e.y * W + e.x === k0) { ram = 1; rams = [e.id]; break; } }
+        const mid = { k: k0, a: top, cost: 1, haz: 0, zap: 0, ram: 0, climb: 0, rams: null, par: st0 };
+        out.push({ k: k0, a: s.alt, cost: R.LOOP_COST, haz: zap + ram, zap, ram, climb: 0, rams, par: mid, loop: true, x: s.x, y: s.y, fuel: 1 });
+      }
+    }
+    return out;
+  }
+  function pathOf(n) { const p = []; for (let q = n; q && q.par; q = q.par) p.push([q.k % W, (q.k / W) | 0, q.a]); return p.reverse(); }
+
+  /* ---------------- the ray: the game's laser() ---------------- */
+  function ray(st, ix, x, y, a, d) {
+    const over = perkOn(st, 'overcharge'), Rr = over ? SALV.overchargeRange : 4, near = over ? 3 : 2, lock = perkOn(st, 'lock');
+    let k = y * W + x;
+    for (let r = 1; r <= Rr; r++) {
+      k = STEP[d * N + k]; if (k < 0) return null;
+      const cx = k % W, cy = (k / W) | 0;
+      let need = r <= near ? 3 : 4; if (lock) need = Math.max(2, need - SALV.lockBonus);
+      if (cy >= SPIRE_Y) {
+        const sec = spireOf(cx, cy);
+        if (sec >= 0 || cy >= WALL_Y) {
+          const om = ix.om; if (!om || !om.alive) return null;
+          if (a >= 3 || sec < 0 || om.down.includes(sec) || om.shields.includes(sec)) return null;
+          return { e: om, i: st.ents.indexOf(om), sec, r, need, d };
+        }
+      }
+      if (ix.w[k] > a) return null;
+      let hit = -1;
+      if (ix.g[k] >= 0 && a < SPEC[st.ents[ix.g[k]].type].h) hit = ix.g[k];
+      for (const ai of ix.air) { const e = st.ents[ai]; if (e.alt === a && e.y * W + e.x === k && (hit < 0 || ai < hit)) hit = ai; }
+      if (hit >= 0) return { e: st.ents[hit], i: hit, sec: -1, r, need, d };
+      if (ix.f[k] >> a & 1) return null;
+    }
+    return null;
+  }
+  /* every line with a target from (x,y,a): N only outside the zone, six ways inside (All Range Mode) */
+  function shots(st, ix, x, y, a) {
+    const out = [];
+    for (const dn of inZone(y) ? AIM : ['N']) { const h = ray(st, ix, x, y, a, DIRI[dn]); if (h) { h.dir = dn; out.push(h); } }
+    return out;
+  }
+
+  /* ---------------- resolving a turn in the model ---------------- */
+  const d6 = rnd => 1 + Math.floor(rnd() * 6);
+  /* hit=true for enemy fire and Dart rams, which a Deflector absorbs */
+  function damage(st, hit) { if (hit && perkOn(st, 'deflector')) { st.perk = null; return; } st.ship.hull--; if (st.ship.hull <= 0) st.over = 'lost'; }
+  function capShields(st, om) {
+    const s = st.ship;
+    while (om.shields.length && om.shields.length >= liveSecs(om).length) {
+      let i = 0; om.shields.forEach((q, j) => { if (Math.abs(SPIRES[q] - s.x) < Math.abs(SPIRES[om.shields[i]] - s.x)) i = j; });
+      om.shields.splice(i, 1);
+    }
+  }
+  function kill(st, e) {
+    e.alive = false; const s = st.ship;
+    if (e.type === 'fuel') s.fuel = Math.max(s.fuel, Math.min(TANK(), s.fuel + 4));
+    else if (e.type === 'repair') s.hull = Math.min(4, s.hull + 1);
+    else if (e.type === 'radar') st.radar[e.zone] = true;
+    else if (e.type === 'gen') {
+      const om = omOf(st);
+      if (om && om.alive && om.shields.length) { let i = 0; om.shields.forEach((q, j) => { if (Math.abs(SPIRES[q] - s.x) < Math.abs(SPIRES[om.shields[i]] - s.x)) i = j; }); om.shields.splice(i, 1); }
+    } else if (e.type === 'overmind') { st.won = true; st.over = 'won'; }
+  }
+  function fire(st, h, v) {
+    if (v < h.need) return false;
+    const e = st.ents[h.i]; e.hp--;
+    if (e.type === 'overmind') { e.down.push(h.sec); if (e.hp <= 0) kill(st, e); else capShields(st, e); }
+    else if (e.hp <= 0) kill(st, e);
+    return true;
+  }
+  function fly(st, n) {
+    const s = st.ship, ci = cellInfo(st.cells);
+    s.fuel = Math.max(0, s.fuel - n.fuel);
+    for (const [x, y, a] of pathOf(n)) {
+      const moved = x !== s.x || y !== s.y; s.x = x; s.y = y; s.alt = a;
+      for (const e of st.ents) if (e.alive && isAir(e) && e.x === x && e.y === y && e.alt === a) { e.alive = false; s.hull--; if (s.hull <= 0) st.over = 'lost'; break; }
+      if (ci.f[y * W + x] >> a & 1) { s.hull--; if (s.hull <= 0) st.over = 'lost'; }
+      if (s.hull > 0 && moved) { const c = st.salv.findIndex(q => q.x === x && q.y === y); if (c >= 0) collect(st, c); }
+      if (s.hull <= 0) break;
+    }
+    if (!st.over && s.fuel <= 0) st.over = 'lost';
+  }
+  function collect(st, i) {
+    const c = st.salv[i], s = st.ship; st.salv.splice(i, 1);
+    if (c.kind === 'shield') s.hull = Math.min(4, s.hull + SALV.supply.shield);
+    else if (c.kind === 'fuel') s.fuel = Math.max(s.fuel, Math.min(TANK(), s.fuel + SALV.supply.fuel));
+    else if (c.perk) st.perk = { k: c.perk, left: SALV.perkTurns };
+  }
+  const stepTo = (a, b) => a + Math.sign(b - a);
+  function rocketToward(k, tk) {
+    if (k === tk) return k; let best = k, bd = DIST[k * N + tk];
+    for (let d = 0; d < 6; d++) { const nk = STEP[d * N + k]; if (nk < 0) continue; const dd = DIST[nk * N + tk]; if (dd < bd) { bd = dd; best = nk; } }
+    return best;
+  }
+  /* the Overmind's response, in the game's order. rnd: the bot's own dice. */
+  function enemy(st, rnd) {
+    const s = st.ship, T = R.TUNE, ci = cellInfo(st.cells), sk = s.y * W + s.x;
+    if (R.nextDart) {   // Darts that launch one a turn (rules with nextDart): drop waiting ones left behind, launch one
+      for (const f of st.ents) if (f.alive && f.type === 'fighter' && f.wait && R.passed(f, s)) f.alive = false;
+      const go = R.nextDart(st.ents, s); if (go) { go.wait = false; if (R.dartPath) go.hunt = T.dartHunt; }
+    }
+    for (const f of st.ents) {
+      if (!f.alive || f.type !== 'fighter' || f.wait || f.y - s.y > 8) continue;
+      if (R.dartPath) {   // hunting Darts (rules with dartPath): a few turns on dartPath's course, then they break off
+        if (!(f.hunt > 0)) { f.alive = false; continue; }
+        f.hunt--;
+        for (const [nx, ny, na] of R.dartPath(f, s)) {
+          f.x = nx; f.y = ny; f.alt = na;
+          if (nx === s.x && ny === s.y && na === s.alt) { damage(st, true); f.alive = false; break; }
+        }
+        if (!f.alive) { if (st.over) return; continue; }
+        if (f.alt === s.alt && R.dartFires(f, s)) { if (d6(rnd) >= 4) damage(st, true); if (st.over) return; }
+        continue;
+      }
+      for (let i = 0; i < 2 && f.alive; i++) {
+        const [nx, ny] = R.dartStep(f.x, f.y, s.x); f.x = nx; f.y = ny; f.alt = stepTo(f.alt, s.alt);
+        if (f.x === s.x && f.y === s.y && f.alt === s.alt) { damage(st, true); f.alive = false; }
+      }
+      if (!f.alive) { if (st.over) return; continue; }
+      if (R.passed(f, s) || f.y < 0) { f.alive = false; continue; }
+      if (f.alt === s.alt && R.dartFires(f, s)) { if (d6(rnd) >= 4) damage(st, true); if (st.over) return; }
+    }
+    const r0 = perkOn(st, 'ghost') ? SALV.ghostPenalty : 0;
+    for (const e of st.ents) {
+      if (!e.alive || (e.type !== 'turret' && e.type !== 'flak')) continue;
+      const need = R.gunNeed(e, s.x, s.y, s.alt, (st.radar[e.zone] ? 1 : 0) + r0);
+      if (need) { if (d6(rnd) >= need) damage(st, true); if (st.over) return; }
+    }
+    const om = omOf(st);
+    if (om && om.alive && s.y >= OM_Y) {
+      for (const m of st.ents) {
+        if (!m.alive || m.type !== 'missile') continue;
+        let mk = m.y * W + m.x;
+        for (let i = 0; i < 3 && m.alive; i++) {
+          mk = rocketToward(mk, sk); const na = stepTo(m.alt, s.alt); m.x = mk % W; m.y = (mk / W) | 0; m.alt = na;
+          if (ci.w[mk] > na || (ci.f[mk] >> na & 1)) { m.alive = false; break; }
+          if (mk === sk && na === s.alt) { m.alive = false; if (d6(rnd) >= 3) damage(st, true); break; }
+        }
+        if (m.alive && R.passed(m, s)) m.alive = false;
+        if (st.over) return;
+      }
+      for (const l of st.cf) {
+        if (l.hexes.some(([hx, hy]) => hx === s.x && hy === s.y)) { if (d6(rnd) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
+      }
+      st.cf = [];
+      const v = d6(rnd), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0;
+      if (dir) { const live = liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
+      let rockets = 0; for (const e of st.ents) if (e.alive && e.type === 'missile') rockets++;
+      if (s.y >= ROCKET_Y && rockets < T.liveRockets) {
+        const shut = closedSecs(om), open = SPIRES.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(SPIRES[a] - s.x) - Math.abs(SPIRES[b] - s.x));
+        if (open.length) {
+          const sx = SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1);
+          st.ents.push({ id: -(st.ents.length + 1), type: 'missile', x: mx, y: SPIRE_Y, alt: Math.floor(rnd() * 3), hp: 1, alive: true });
+        }
+      }
+    }
+    if (om && om.alive && s.y >= OM_Y) st.cf = R.pickCrossfire(s.x, s.y, closedSecs(om), T.crossfireLines);
+    for (let i = st.salv.length - 1; i >= 0; i--) { const c = st.salv[i]; if (c.born >= st.turn) continue; c.left--; if (c.left <= 0) st.salv.splice(i, 1); }
+    if (st.perk) { st.perk.left--; if (st.perk.left <= 0) st.perk = null; }
+    st.turn++;
+  }
+
+  /* ---------------- the one-turn heuristic ---------------- */
+  /* chance of losing at least k shields to independent hits with chances ps */
+  function tail(ps, k) {
+    if (k <= 0) return 1; const P = new Float64Array(k + 1); P[0] = 1;   // P[j] = chance of exactly j (P[k] = k or more)
+    for (const p of ps) { for (let j = k; j >= 1; j--) P[j] = j === k ? P[j] + P[j - 1] * p : P[j] * (1 - p) + P[j - 1] * p; P[0] *= 1 - p; }
+    return P[k];
+  }
+  /* what the Overmind's response would do to a Skiff that ends its move at (x,y,a): a list of {p, i} hit chances
+     (i: the piece's index, so a shot that kills it removes its threat). Dart and rocket flight is deterministic. */
+  const TP = new Float64Array(64), TI = new Int16Array(64), DF = { x: 0, y: 0, alt: 0 }, DS = { x: 0, y: 0, alt: 0 };
+  function threatsAt(st, ix, n) {
+    const x = n.k % W, y = (n.k / W) | 0, a = n.a, k = n.k; let c = 0;
+    let go = null;
+    if (R.nextDart && ix.waiting) { DS.x = x; DS.y = y; go = R.nextDart(st.ents, DS); }
+    for (const i of ix.darts) {
+      const f = st.ents[i]; if (f.y - y > 8 || (f.wait && f !== go)) continue;
+      if (n.rams && n.rams.includes(f.id)) continue;
+      if (R.dartPath) {
+        if (!f.wait && !(f.hunt > 0)) continue;   // breaks off this turn
+        DF.x = f.x; DF.y = f.y; DF.alt = f.alt; DS.x = x; DS.y = y; DS.alt = a;
+        let rammed = false;
+        for (const [nx, ny, na] of R.dartPath(DF, DS)) { DF.x = nx; DF.y = ny; DF.alt = na; if (nx === x && ny === y && na === a) { rammed = true; break; } }
+        if (rammed) { TP[c] = 1; TI[c++] = i; continue; }
+        if (DF.alt === a && R.dartFires(DF, DS)) { TP[c] = .5; TI[c++] = i; }
+        continue;
+      }
+      let fx = f.x, fy = f.y, fa = f.alt, rammed = false;
+      for (let j = 0; j < 2; j++) { fy--; if (x > fx) { if (fx & 1) fy++; fx++; } else if (x < fx) { if (fx & 1) fy++; fx--; } fa = stepTo(fa, a); if (fx === x && fy === y && fa === a) { rammed = true; break; } }
+      if (rammed) { TP[c] = 1; TI[c++] = i; continue; }
+      if (fy < 0 || fa !== a) continue; const fk = fy * W + fx; if (HY[fk] < HY[k]) continue;
+      DF.x = fx; DF.y = fy; DS.x = x; DS.y = y;
+      if (R.dartFires(DF, DS)) { TP[c] = .5; TI[c++] = i; }
+    }
+    const r0 = perkOn(st, 'ghost') ? SALV.ghostPenalty : 0;
+    for (const i of ix.guns) {
+      const e = st.ents[i]; if (DIST[(e.y * W + e.x) * N + k] > 2) continue;
+      const need = R.gunNeed(e, x, y, a, (st.radar[e.zone] ? 1 : 0) + r0); if (need) { TP[c] = pOf(need); TI[c++] = i; }
+    }
+    const om = ix.om;
+    if (om && om.alive && y >= OM_Y) {
+      for (const i of ix.rockets) {
+        const m = st.ents[i];
+        if (n.rams && n.rams.includes(m.id)) continue;
+        let mk = m.y * W + m.x, ma = m.alt;
+        for (let j = 0; j < 3; j++) {
+          mk = rocketToward(mk, k); ma = stepTo(ma, a);
+          if (ix.w[mk] > ma || (ix.f[mk] >> ma & 1)) break;
+          if (mk === k && ma === a) { TP[c] = 4 / 6; TI[c++] = i; break; }
+        }
+      }
+      if (ix.cfN[k]) { const p = pOf(R.TUNE.crossfireNeed + (a >= 3 ? 1 : 0)); for (let j = 0; j < ix.cfN[k]; j++) { TP[c] = p; TI[c++] = -1; } }
+    }
+    return c;
+  }
+  /* ---------------- the value estimate ---------------- */
+  /* A position's chance to win, as a logistic model over a few features of it. The weights were fitted by
+     tools/hex-sim/fit.js from missions flown in the model (outcome: won or not), so they say what the heuristic's
+     own continuation makes of a position. q: {x,y,a,fuel,hull,hp,sh,open,gens,pods,reps,rocket}. */
+  const FEATS = ['bias', 'rows', 'close', 'slackNeg', 'slackPos', 'fuel', 'h1', 'h2', 'h3', 'hp', 'shields', 'open', 'gens', 'pods', 'reps', 'rocket', 'gate', 'spire', 'podLine', 'alt3', 'closeHull', 'closeSlackNeg', 'closeHp', 'closeSpire'];
+  let WV = [1.33, -0.965, 0.871, 1.014, 0.389, 1.171, -1.863, -1.052, -0.363, -1.075, -1.438, -0.5, 0.844, 0.643, 0.081, -0.217, -0.556, 0.044, 0.219, -0.023, 1.29, 1.686, -1.401, -0.467];
+  const NF = FEATS.length, FV = new Float64Array(NF);
+  let LOOP_TAX = 0.03;
+  /* fuel pods on the board: TUNE.fuelPods in each of Sectors A and B (3 each before v0.24.0) */
+  const PODS = 2 * (R.TUNE.fuelPods || 3);
+  const fuelNeed = (y, hp) => Math.max(0, ZONE_Y - y) / 2.6 + 2 + hp * 1.6;
+  /* close ramps from 0 at row 21 to 1 at the approach zone, so no feature jumps at its edge */
+  function featsOf(q, f) {
+    const close = Math.max(0, Math.min(1, (q.y - (ZONE_Y - 8)) / 8)), slack = q.fuel - fuelNeed(q.y, q.hp);
+    f[0] = 1; f[1] = Math.max(0, ZONE_Y - q.y) / ZONE_Y; f[2] = close;
+    f[3] = Math.min(0, slack) / 5; f[4] = Math.min(6, Math.max(0, slack)) / 6; f[5] = q.fuel / TANK();
+    f[6] = q.hull === 1 ? 1 : 0; f[7] = q.hull === 2 ? 1 : 0; f[8] = q.hull === 3 ? 1 : 0;
+    f[9] = q.hp / 5; f[10] = q.sh / 2; f[11] = q.open / 5; f[12] = q.gens / 3; f[13] = q.pods / PODS; f[14] = q.reps / 3;
+    f[15] = q.rocket; f[16] = q.gate; f[17] = q.spire / 4; f[18] = q.podLine; f[19] = q.y >= ZONE_Y && q.a >= 3 ? 1 : 0;
+    f[20] = close * q.hull / 4; f[21] = close * f[3]; f[22] = close * f[9]; f[23] = close * f[17];
+    return f;
+  }
+  function V(q) {
+    if (q.hp <= 0) return 1; if (q.hull <= 0 || q.fuel <= 0) return 0;
+    featsOf(q, FV); let z = 0; for (let i = 0; i < NF; i++) z += WV[i] * FV[i];
+    return 1 / (1 + Math.exp(-z));
+  }
+  /* the features of the Skiff at (x,y,a) with this fuel and hull, given the per-decision counts in ix */
+  function qAt(st, ix, x, y, a, fuel, hull) {
+    const om = ix.om, k = y * W + x;
+    let pods = 0, reps = 0, podLine = 0;
+    for (const i of ix.picks) {
+      const e = st.ents[i]; if (e.y <= y) continue;
+      if (e.type === 'fuel') pods++; else reps++;
+      if (e.y - y <= 5 && Math.abs(e.x - x) <= 1 && (e.type === 'fuel' ? fuel <= TANK() - 6 : hull <= 3)) podLine = Math.max(podLine, (a === 0 ? 1 : a === 1 ? 0.5 : 0.2) * (e.x === x ? 1 : 0.5));
+    }
+    let rocket = 0;
+    for (const i of ix.rockets) { const m = st.ents[i]; if (DIST[(m.y * W + m.x) * N + k] <= 4) rocket = 1; }
+    let gate = 0;
+    if (y < ZONE_Y) for (const wr of WALLS) { if (y >= wr || wr - y > 5) continue; gate = ix.gate[wr][x * 4 + a] * (6 - (wr - y)) / 5; break; }
+    let spire = 0;
+    if (y >= ZONE_Y - 8 && om && om.alive) { let bd = 9; for (let i = 0; i < SPIRES.length; i++) if (!ix.shut.includes(i)) bd = Math.min(bd, DIST[(SPIRE_Y * W + SPIRES[i]) * N + k]); spire = Math.min(8, Math.max(0, bd - 2)); }
+    return { x, y, a, fuel, hull, hp: om && om.alive ? om.hp : 0, sh: ix.nSh, open: ix.nOpen, gens: ix.nGens, pods, reps, rocket, gate, spire, podLine };
+  }
+  /* what a hit on e does to the features (a kill where it has 1 hit point left), in place; false if nothing */
+  function hitQ(q, e) {
+    switch (e.type) {
+      case 'overmind': q.hp--; if (q.open > 0) q.open--; if (q.sh >= q.hp && q.sh > 0) { q.sh--; q.open++; } return true;
+      case 'gen': if (e.hp > 1) return false; q.gens--; if (q.sh > 0) { q.sh--; q.open++; } return true;
+      case 'fuel': q.fuel = Math.max(q.fuel, Math.min(TANK(), q.fuel + 4)); q.pods--; return true;
+      case 'repair': q.hull = Math.min(4, q.hull + 1); q.reps--; return true;
+    }
+    return false;
+  }
+  const SAVE = { fuel: 0, hull: 0, hp: 0, sh: 0, open: 0, gens: 0, pods: 0, reps: 0 };
+  const save = q => { SAVE.fuel = q.fuel; SAVE.hull = q.hull; SAVE.hp = q.hp; SAVE.sh = q.sh; SAVE.open = q.open; SAVE.gens = q.gens; SAVE.pods = q.pods; SAVE.reps = q.reps; };
+  const restore = q => { q.fuel = SAVE.fuel; q.hull = SAVE.hull; q.hp = SAVE.hp; q.sh = SAVE.sh; q.open = SAVE.open; q.gens = SAVE.gens; q.pods = SAVE.pods; q.reps = SAVE.reps; };
+  /* expected V over the response's damage: c hit chances in TP (skipping the piece at index skip), hull shields left */
+  const DP = new Float64Array(8);
+  function EV(q, c, skip, hull) {
+    if (q.hp <= 0) return 1;
+    const H = Math.min(hull, 7); DP.fill(0); DP[0] = 1;
+    for (let t = 0; t < c; t++) { if (skip >= 0 && TI[t] === skip) continue; const p = TP[t]; for (let j = H; j >= 1; j--) DP[j] = j === H ? DP[j] + DP[j - 1] * p : DP[j] * (1 - p) + DP[j - 1] * p; DP[0] *= 1 - p; }
+    let v = 0; const h0 = q.hull;
+    for (let j = 0; j < H; j++) if (DP[j] > 1e-9) { q.hull = hull - j; v += DP[j] * V(q); }
+    q.hull = h0; return v;
+  }
+  /* the value of shot h (hit or miss) on top of a move whose response is in TP/TI[0..c) */
+  function shotValue(q, h, c, base, hull) {
+    const p = pOf(h.need); let hv;
+    if (h.e.type === 'overmind' && h.e.hp <= 1) hv = 1;
+    else {
+      let kills = -1; if (h.e.hp <= 1) for (let t = 0; t < c; t++) if (TI[t] === h.i) { kills = h.i; break; }
+      save(q); const changed = hitQ(q, h.e);
+      hv = !changed && kills < 0 ? base : EV(q, c, kills, q.hull - SAVE.hull + hull);
+      restore(q);
+      if (h.e.type === 'radar' || (h.e.type === 'gen' && h.e.hp > 1)) hv += 0.004;   // progress the features can't see
+    }
+    return p * hv + (1 - p) * base;
+  }
+
+  /* Score a move n: the expected V after this turn's dice, the shot's (hit or miss) and the response's (every hit
+     chance from threatsAt). With canShoot, v includes the best shot after the move (post); pres are the shots that
+     could be taken before it instead, and pv[i] is the move's value with pres[i] taken first. */
+  function score(st, ix, n, canShoot, pres) {
+    const s = st.ship, x = n.k % W, y = (n.k / W) | 0, a = n.a;
+    const hull = s.hull - n.haz, fuel = s.fuel - n.fuel, dead = -1 + y * 1e-3;
+    const pv = pres.length ? new Array(pres.length) : null;
+    if (hull <= 0 || fuel <= 0) {
+      for (let i = 0; i < pres.length; i++) pv[i] = pres[i].e.type === 'overmind' && pres[i].e.hp <= 1 ? pOf(pres[i].need) : dead;
+      return { v: dead, post: null, pv };
+    }
+    const c = threatsAt(st, ix, n), q = qAt(st, ix, x, y, a, fuel, hull);
+    const base = EV(q, c, -1, hull);
+    let v = base, post = null;
+    if (canShoot) for (const h of shots(st, ix, x, y, a)) { const val = shotValue(q, h, c, base, hull); if (val > v + 1e-9) { v = val; post = h; } }
+    for (let i = 0; i < pres.length; i++) pv[i] = shotValue(q, pres[i], c, base, hull);
+    let bonus = 0; for (const cn of st.salv) if (cn.x === x && cn.y === y) bonus = 0.01;
+    // V can't see time: a Somersault looks as safe as standing still and costs only the fuel. Tax it, so the quick score
+    // loops to fire again rather than to wait (tuned with tools/hex-sim/bench.js; playouts weigh the rest).
+    if (n.loop) bonus -= LOOP_TAX;
+    if (pv) for (let i = 0; i < pv.length; i++) pv[i] += bonus;
+    return { v: v + bonus, post, pv };
+  }
+  /* every plan for this turn, scored: moves with their best shot after, and each shot before with its best move.
+     A plan: {pre, n, v, post}. A plan that shoots first is re-planned once the shot's die is known. */
+  function plans(st, ix, thrust, canShoot) {
+    const opts = moves(st, ix, thrust), out = [], s = st.ship;
+    const pres = canShoot ? shots(st, ix, s.x, s.y, s.alt) : [];
+    const bestPre = pres.map(h => ({ pre: h, n: null, v: -1e9, post: null }));
+    for (const n of opts) {
+      const r = score(st, ix, n, canShoot, pres);
+      out.push({ pre: null, n, v: r.v, post: r.post });
+      for (let i = 0; i < pres.length; i++) if (r.pv[i] > bestPre[i].v) { bestPre[i].v = r.pv[i]; bestPre[i].n = n; }
+    }
+    for (const b of bestPre) if (b.n) out.push(b);
+    out.sort((a, b) => b.v - a.v);
+    return out;
+  }
+  /* the heuristic flies a whole turn of the model, dice from rnd */
+  function greedyTurn(st, rnd) {
+    const thrust = d6(rnd) + (perkOn(st, 'coldburn') ? 1 : 0);
+    playPlan(st, null, thrust, rnd);
+  }
+  /* play a turn from its start: a given first plan (or the heuristic's), then the response */
+  function playPlan(st, plan, thrust, rnd) {
+    let ix = index(st, IXS);
+    if (!plan) { const ps = plans(st, ix, thrust, true); if (!ps.length) { st.over = 'lost'; return; } plan = ps[0]; }
+    let shot = false;
+    if (plan.pre) {
+      fire(st, plan.pre, d6(rnd)); shot = true; if (st.over) return;
+      ix = index(st, IXS); const ps = plans(st, ix, thrust, false); if (!ps.length) { st.over = 'lost'; return; }
+      plan = ps[0];
+    }
+    fly(st, plan.n); if (st.over) return;
+    if (!shot) {
+      ix = index(st, IXS); const s = st.ship;
+      // the shot after the move: the one the plan was scored with, if its line still has that target
+      if (plan.post) { const h = ray(st, ix, s.x, s.y, s.alt, DIRI[plan.post.dir]); if (h && h.e === plan.post.e) { fire(st, h, d6(rnd)); if (st.over) return; } }
+    }
+    enemy(st, rnd);
+  }
+
+  /* the chance to win from a state, for playouts that stop at a horizon */
+  function value(st) {
+    if (st.over === 'won') return 1; if (st.over) return 0;
+    const s = st.ship, ix = index(st, IXS);
+    return V(qAt(st, ix, s.x, s.y, s.alt, s.fuel, s.hull));
+  }
+  function playout(st, depth, rnd) {
+    for (let t = 0; t < depth && !st.over && st.turn < 200; t++) greedyTurn(st, rnd);
+    return value(st);
+  }
+
+  /* ---------------- the decision ---------------- */
+  /* S: the game's state (or a snapshot). opt.level picks a budget from LEVELS; opt.cand/sims/depth/ms override it;
+     opt.seed fixes the bot's own dice (for tests). */
+  function decide(S, opt) {
+    opt = opt || {};
+    const t0 = now(), L0 = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, opt.level == null ? 2 : opt.level))];
+    const B = { cand: opt.cand != null ? opt.cand : L0.cand, sims: opt.sims != null ? opt.sims : L0.sims, depth: opt.depth != null ? opt.depth : L0.depth, ms: opt.ms != null ? opt.ms : L0.ms };
+    const st = snapshot(S);
+    const phase = S.phase || 'move', shot = !!S.shot, thrust = S.left != null && S.left > 0 ? S.left : (S.thrust || 0);
+    const ix = index(st), s = st.ship;
+    const res = a => { a.ms = now() - t0; return a; };
+    if (phase === 'fire') {
+      const hs = shots(st, ix, s.x, s.y, s.alt);
+      if (!hs.length) return res({ type: 'end' });
+      if (hs.length === 1 || !B.cand) { const r = score(st, ix, { k: s.y * W + s.x, a: s.alt, haz: 0, fuel: 0, rams: null }, true, []); const best = r.post; return res(best ? { type: 'fire', dir: best.dir, target: best.e.type } : { type: 'end' }); }
+      // more than one target in All Range Mode: play each choice out
+      const cands = hs.map(h => ({ h })).concat([{ h: null }]);
+      const pick = search(cands, (c, seed) => { const x = clone(st), r = rng(seed); if (c.h) fire(x, c.h, d6(r)); if (!x.over) enemy(x, r); return playout(x, B.depth, r); }, B, t0, opt);
+      return res(pick.h ? { type: 'fire', dir: pick.h.dir, target: pick.h.e.type } : { type: 'end' });
+    }
+    // the move step
+    const ps = plans(st, ix, thrust, !shot);
+    if (!ps.length) return res({ type: 'end', stuck: true });
+    let choice = ps[0];
+    if (B.cand > 1 && B.sims > 0 && ps.length > 1) {
+      const cands = [];
+      for (const p of ps) { if (cands.length >= B.cand) break; cands.push(p); }
+      // keep the best plan that shoots first in the running too, if the heuristic left it out
+      const pre = ps.find(p => p.pre); if (pre && !cands.includes(pre)) cands[cands.length - 1] = pre;
+      choice = search(cands, (c, seed) => {
+        const x = clone(st), r = rng(seed);
+        if (c.pre) { fire(x, c.pre, d6(r)); if (x.over) return value(x); const ix2 = index(x, IXS), ps2 = plans(x, ix2, thrust, false); if (!ps2.length) return 0; fly(x, ps2[0].n); }
+        else { fly(x, c.n); if (!x.over && !shot && c.post) { const ix2 = index(x, IXS), h = ray(x, ix2, x.ship.x, x.ship.y, x.ship.alt, DIRI[c.post.dir]); if (h && h.e.id === c.post.e.id) fire(x, h, d6(r)); } }
+        if (!x.over) enemy(x, r);
+        return playout(x, B.depth, r);
+      }, B, t0, opt);
+    }
+    if (choice.pre) return res({ type: 'fire', dir: choice.pre.dir, target: choice.pre.e.type, v: choice.v });
+    const n = choice.n;
+    if (n.cost === 0) return res({ type: 'hold', x: n.x, y: n.y, a: n.a });
+    if (n.loop) return res({ type: 'somersault', x: n.x, y: n.y, a: n.a, cost: n.cost, path: pathOf(n) });
+    return res({ type: 'move', x: n.x, y: n.y, a: n.a, cost: n.cost, path: pathOf(n) });
+  }
+  /* successive halving with common random numbers: every candidate in a round sees the same seeds */
+  function search(cands, play, B, t0, opt) {
+    const base = opt.seed != null ? opt.seed >>> 0 : (Math.random() * 4294967296) >>> 0;
+    let pool = cands.map(c => ({ c, sum: 0, n: 0 })), sims = B.sims, seedAt = 0;
+    while (pool.length > 1) {
+      for (let i = 0; i < sims; i++) {
+        const seed = (base + 0x9E3779B1 * (seedAt + i + 1)) >>> 0;
+        for (const p of pool) { p.sum += play(p.c, seed); p.n++; }
+        if (B.ms && now() - t0 > B.ms && i >= 1) break;
+      }
+      seedAt += sims;
+      pool.sort((a, b) => b.sum / b.n - a.sum / a.n);
+      if (B.ms && now() - t0 > B.ms) break;
+      pool = pool.slice(0, Math.ceil(pool.length / 2)); sims *= 2;
+    }
+    return pool[0].c;
+  }
+
+  /* where the model expects every Dart and homing rocket to be after the Overmind's next response: with the Skiff where
+     it is, or after it flies the game's move to `to` ({x,y,a}, rams included). Their flight is fixed, so
+     tools/tests/autopilot.js compares this with the game to catch the model drifting from the rules. A new rocket's
+     altitude is rolled, so new rockets are left out. */
+  function predictAir(S, to) {
+    const st = snapshot(S), ids = new Set(st.ents.filter(e => e.alive && isAir(e)).map(e => e.id));
+    st.ship.hull = 99; st.ship.fuel = 99;   // the dice decide hits, not flight: keep the Skiff flying through them
+    if (to) { const n = moves(st, index(st), S.left || S.thrust || 0).find(o => o.x === to.x && o.y === to.y && o.a === to.a && !!o.loop === !!to.loop); if (n) fly(st, n); }
+    enemy(st, rng(1));
+    return st.ents.filter(e => ids.has(e.id)).map(e => ({ id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, alive: e.alive }));
+  }
+  return { decide, snapshot, predictAir, LEVELS, model: { V, qAt, featsOf, FEATS, setWeights: w => { WV = w.slice(); }, setLoopTax: t => { LOOP_TAX = t; }, clone, index, moves, pathOf, ray, shots, fire, fly, enemy, plans, score, playPlan, greedyTurn, value, rng } };
+}
+
+const API = { create, LEVELS, RULE_KEYS };
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+else root.AstroAutopilot = API;
+})(typeof self !== 'undefined' ? self : this);
