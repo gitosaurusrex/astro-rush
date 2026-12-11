@@ -392,7 +392,7 @@ body.fl .flLbl{display:block}
 .debrief .dt b{font:700 22px/1.1 "Chakra Petch",sans-serif;color:#fff;font-variant-numeric:tabular-nums;transition:color .3s,opacity .3s}
 .debrief .dt b.tz{opacity:.35}.debrief .dt b.tick,.big.tick{color:var(--yellow);text-shadow:0 0 10px rgba(255,210,58,.6)}
 .debrief .dt small{font-size:11.5px;color:var(--dim);line-height:1.25}
-/* debrief buttons (end of mission): on phones, one full-width button per line, the main choice on top (v0.26.3) */
+/* debrief buttons (end of mission): on phones, one full-width button per line, the main choice on top (v0.26.6) */
 @media (max-width:520px){.modal .btns.endb{flex-direction:column;gap:10px;margin-top:20px}.modal .btns.endb button{width:100%;min-height:48px;font-size:16px}}
 @media (max-width:520px){.debrief .dg{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.debrief .dt{padding:5px 7px}.debrief .dt span{font-size:10.5px;letter-spacing:.03em}.debrief .dt b{font-size:18px}.debrief .dt small{font-size:10.5px}}
 /* ===== defeat banner (see showDefeat): The Overmind rises behind DEFEAT ===== */
@@ -839,7 +839,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.26.3';
+const VERSION='0.26.6';
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)

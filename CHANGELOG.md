@@ -4,7 +4,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.26.3] - 2026-12-11
+## [0.26.6] - 2026-12-11
 
 ### Fixed
 - **Debrief buttons on phones.** At the end of a mission the three buttons under the score (New fortress, Retry level, Look at the board after a defeat; Fly next level, Look at the board, Start over after a win) wrapped into an uneven two-and-one pile on a phone. On screens up to 520 px wide they now stack as full-width buttons, the main choice on top, each a comfortable 48 px tall. Desktop is unchanged.
