@@ -16,6 +16,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
   - **Reduce motion.** No screen shake, sweeping wall scans, moving chevrons, count-up tallies or sliding panels and menus. It starts out matching your device's reduce-motion setting and overrides it once changed.
   - **Colour-blind board.** Clear hexes turn blue and hazard hexes amber with stripes, and the Overmind's crossfire hexes get a cross-hatch, so no hex depends on telling red from green. The board key and its tooltips match.
 
+## [0.26.7] - 2026-12-11
+
+### Fixed
+- **Darts can't shoot through each other.** When two Darts line up in your column to attack, only the front one can fire: the one behind it holds its fire, and the action log says so ("holds fire: another Dart at E23 is in its line"). A Dart's shot now stops at the first thing in its line, like your ray does: another Dart or a homing rocket at your altitude, a ground piece tall enough, a wall or a force field. A Dart at a different altitude doesn't block.
+- **Darts no longer fly through each other.** A hunting Dart used to pass straight through another Dart's hex on its way to its spot (about 160 times in 2,000 simulated missions), so two Darts briefly sat in one hex. Now it takes another hex that brings it closer, or stops short. It still never ends its flight in a held hex. Their hit-and-run attack is unchanged: they still launch one a turn, line up in front of you for 2 turns and break off.
+
+### Balance
+- Simulated over 2,000 missions (`node tools/hex-sim/sim.js 2000 p2`): wins 27.1% → 27.9%, about the same; Dart damage 1.26 → 1.19 shields a mission. About 1 lined-up Dart shot in 17 is now blocked by another Dart.
+
 ## [0.26.6] - 2026-12-11
 
 ### Fixed

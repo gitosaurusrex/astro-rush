@@ -520,7 +520,7 @@ function p2Turn(G, st) {
     f.hunt--;
     for (const [nx, ny, na] of g.dartPath(f, s, G.ents)) { f.x = nx; f.y = ny; f.alt = na; if (f.x === s.x && f.y === s.y && f.alt === s.alt) { dmg(G, 1, 'ram'); f.alive = false; break; } }
     if (!f.alive) { if (s.hull <= 0) return; continue; }
-    if (f.alt === s.alt && g.dartFires(f, s)) { if (d6(G) >= 4) dmg(G, 1, 'dart'); if (s.hull <= 0) return; }
+    if (f.alt === s.alt && g.dartFires(f, s, G.ents, G.cells)) { if (d6(G) >= 4) dmg(G, 1, 'dart'); if (s.hull <= 0) return; }
   }
   for (const { e, need } of p2Threats(G, s.x, s.y, s.alt)) { if (d6(G) >= need) dmg(G, 1, e.type === 'flak' ? 'ion tower' : e.type); if (s.hull <= 0) return; }
   p2KeeperPhase(G); if (s.hull <= 0) return;
