@@ -9,7 +9,7 @@ const {open,start}=require('./lib');
  const st=()=>page.evaluate(()=>({tabs:[...document.querySelectorAll('#pmodal [role=tab]')].map(b=>b.textContent+(b.getAttribute('aria-selected')==='true'?':on':'')).join('|'),
   gen:!document.getElementById('stGen').hidden,snd:!document.getElementById('stSnd').hidden,sw:document.querySelectorAll('#stGen [data-sw]').length,vol:document.querySelectorAll('#stGen [data-vol]').length}));
  out.open=await st();
- ok(out.open.tabs==='General:on|Sound check'&&out.open.gen&&!out.open.snd&&out.open.sw===2&&out.open.vol===2,'Settings opens on General with both switches and volumes');
+ ok(out.open.tabs==='General:on|Sound check'&&out.open.gen&&!out.open.snd&&out.open.sw===5&&out.open.vol===2,'Settings opens on General with all five switches and both volumes');
  if(shot)await page.screenshot({path:shot+'-general.png'});
  await page.click('#stSndT');out.snd=await st();ok(out.snd.tabs==='General|Sound check:on'&&!out.snd.gen&&out.snd.snd,'Sound check tab shows');
  /* the pickers: five tracks by game context, and every sound effect the game has, each once */

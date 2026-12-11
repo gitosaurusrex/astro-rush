@@ -1,0 +1,34 @@
+// The Settings General tab's options (v0.27.0): Game speed, Hints, Graphics, Reduce motion and Colour-blind board.
+// Each applies at once (Graphics on reload) and is remembered after a reload. node settings.js
+const {open,start}=require('./lib');
+(async()=>{const {browser,page,errors}=await open();const out={},fail=[];const ok=(c,m)=>{if(!c)fail.push(m)};
+ await start(page,'solo');await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move',null,{timeout:20000});
+ const timeWait=()=>page.evaluate(async()=>{let best=1e9;for(let i=0;i<3;i++){const t=performance.now();await __astroRush.wait(600);best=Math.min(best,performance.now()-t)}return Math.round(best)});  // best of 3: the headless page is busy rendering
+ await page.click('#menuBtn');await page.click('#setBtn');
+ out.defaults=await page.evaluate(()=>({opt:{...__astroRush.opt},segs:[...document.querySelectorAll('[data-seg][aria-checked=true]')].map(b=>b.dataset.seg+'='+b.dataset.val).join(' '),
+  sw:[...document.querySelectorAll('#stGen [data-sw]')].map(b=>b.dataset.sw+'='+b.getAttribute('aria-checked')).join(' ')}));
+ ok(out.defaults.segs==='speed=normal gfx=full'&&out.defaults.sw==='sfx=true music=true hints=true motion=false cb=false','defaults: Normal, Full, hints on, motion and colour-blind off');
+ /* Game speed: Fast halves every wait */
+ out.normal=await timeWait();await page.click('[data-seg=speed][data-val=fast]');out.fast=await timeWait();
+ out.k=await page.evaluate(()=>__astroRush.speedK());ok(out.k===.5&&out.normal>=580&&out.fast>=280&&out.fast<out.normal*.75,'Fast halves the waits');
+ /* Hints off: no how-to steps, no Fire ray pulse */
+ await page.click('[data-sw=hints]');out.hints=await page.evaluate(()=>({ol:!!document.querySelector('#gb ol'),pulse:document.getElementById('fire').classList.contains('pulse')}));
+ ok(!out.hints.ol&&!out.hints.pulse,'hints off hide the how-to steps and the pulse');
+ /* Colour-blind board: palette, body class and the board key */
+ await page.click('[data-sw=cb]');out.cb=await page.evaluate(()=>({cls:document.body.classList.contains('cb'),key:getComputedStyle(document.querySelector('.bkey [data-tip=lg-ok] i')).backgroundColor}));
+ ok(out.cb.cls&&out.cb.key==='rgb(74, 168, 255)','colour-blind board: blue Clear in the key');
+ /* Reduce motion: the CSS reduce-motion blocks switch on, and a hit no longer shakes the camera */
+ await page.click('[data-sw=motion]');
+ out.motion=await page.evaluate(()=>{const sh=[...document.styleSheets].find(s=>!s.href);const rs=[...sh.cssRules].filter(r=>r.type===4&&/min-width: 0px/.test(r.media.mediaText));
+  return{rm:__astroRush.reduceMotion(),rules:rs.length,die:getComputedStyle(Object.assign(document.createElement('div'),{className:'die spin'})).animationName}});
+ ok(out.motion.rm&&out.motion.rules>=8,'reduce motion switches the CSS blocks on');
+ out.shake=await page.evaluate(async()=>{__astroRush.shake=12;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return __astroRush.shake});ok(out.shake===0,'no screen shake');
+ /* Graphics: Lite is saved and offers a reload */
+ await page.click('[data-seg=gfx][data-val=lite]');out.gfx=await page.evaluate(()=>({ls:localStorage.getItem('astroRush.lite'),note:!document.getElementById('gfxNote').hidden,btn:document.querySelector('#gfxNote button').textContent}));
+ ok(out.gfx.ls==='1'&&out.gfx.note&&/restarts the mission/.test(out.gfx.btn),'Lite saved, reload offered');
+ /* everything is remembered after a reload */
+ await page.click('#gfxNote [data-reload]');await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
+ out.after=await page.evaluate(()=>({opt:{...__astroRush.opt},lite:__astroRush.lite,cb:document.body.classList.contains('cb'),rm:__astroRush.reduceMotion()}));
+ ok(out.after.opt.speed==='fast'&&!out.after.opt.hints&&out.after.opt.cb&&out.after.cb&&out.after.rm&&out.after.lite,'options remembered after a reload, lite graphics on');
+ await page.evaluate(()=>localStorage.clear());
+ console.log(JSON.stringify({out,fail},null,1));console.log('errors',errors);await browser.close();process.exit(fail.length?1:0)})();

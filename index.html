@@ -56,7 +56,15 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .credl .use{font:600 13px "Chakra Petch",sans-serif;color:var(--pink);display:block}.credl q{font-weight:600;color:var(--ink)}
 .credl p{margin:2px 0;color:var(--dim);font-size:14px;overflow-wrap:anywhere}.pmodal a{color:var(--cyan)}
 /* Settings tabs (General / Sound check): the same pill slider as the sidebar's Navicomputer / Action log switch */
-.stabs{margin:10px 0 4px}.stabs.on2 .ptslide{transform:translateX(100%)}
+.stabs{margin:10px 0 4px}
+.pmodal h3.seth{margin:18px 0 0;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9b4ff}
+.seg{display:flex;border:1px solid #4a2c86}.seg button{min-width:72px;min-height:40px;border:0!important;font:600 15px "Chakra Petch",sans-serif;padding:0 12px}
+.pmodal .seg button[aria-checked=true]{background:var(--pink)!important;color:#fff!important}
+.setnote{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--yellow)}.setnote[hidden]{display:none}
+.setnote button{min-height:36px;font:600 14px "Chakra Petch",sans-serif}
+body.cb .bkey .lg[data-tip=lg-ok] i{background:#4aa8ff!important}
+body.cb .bkey .lg[data-tip=lg-zap] i{background:repeating-linear-gradient(135deg,#ffa21a 0 3px,#3a2406 3px 6px)!important}
+body.cb .bkey .lg[data-tip=lg-cf] i{background:repeating-linear-gradient(45deg,#ff3b5c 0 2px,transparent 2px 5px),repeating-linear-gradient(135deg,#ff3b5c 0 2px,#3a0c1a 2px 5px)!important}.stabs.on2 .ptslide{transform:translateX(100%)}
 .stab[hidden]{display:none}
 /* Sound check: a picker and a play button per row; the line under it says where in the game you hear it */
 .scrow{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--edge)}
@@ -982,9 +990,16 @@ const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const $=id=>document.getElementById(id);
 /* PAUSE.on (free look) freezes the game: wait() only counts unpaused time, tweens and effects hold still */
 const PAUSE={on:false};
-const wait=ms=>new Promise(r=>{let left=ms,t0=performance.now();const tick=()=>{const n=performance.now();if(!PAUSE.on)left-=n-t0;t0=n;if(left<=0)r();else setTimeout(tick,Math.min(left,60))};setTimeout(tick,Math.min(ms,60))});
+const wait=ms=>new Promise(r=>{ms*=speedK();let left=ms,t0=performance.now();const tick=()=>{const n=performance.now();if(!PAUSE.on)left-=n-t0;t0=n;if(left<=0)r();else setTimeout(tick,Math.min(left,60))};setTimeout(tick,Math.min(ms,60))});
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* player options from Settings > General, remembered in localStorage. speed: 'fast' halves every animation wait.
+   motion: null follows the device's reduce-motion setting, '1' reduces motion, '0' keeps it. cb: colour-blind board.
+   hints: the Navicomputer's how-to steps, coaching toasts, the Fire ray pulse and first-time help cards. */
+const OPT={speed:store.get('astro.speed')==='fast'?'fast':'normal',motion:store.get('astro.motion'),cb:store.get('astro.cb')==='1',hints:store.get('astro.hints')!=='0'};
+const devRM=matchMedia('(prefers-reduced-motion:reduce)');
+const speedK=()=>OPT.speed==='fast'?.5:1;
+const reduceMotion=()=>OPT.motion==='1'||(OPT.motion!=='0'&&devRM.matches);
 /* ================= audio =================
  Sound effects: jsfxr (public domain) parameter sets picked on the Astro Rush soundboard. They are synthesized
  into Web Audio buffers the first time each one plays, after the first click or key press unlocks audio.
@@ -1055,8 +1070,11 @@ function setMusic(mood){if(SCK.el){AU.mood=mood;return}  // a sound check previe
 function auUnlock(){auCtx();if(AU.musOn&&AU.mood&&!AU.el){const m=AU.mood;AU.mood=null;setMusic(m)}}
 addEventListener('pointerdown',auUnlock,true);addEventListener('keydown',auUnlock,true);
 function auButtons(){const pm=$('pmodal');if(!pm)return;
- for(const b of pm.querySelectorAll('[data-sw]')){const on=b.dataset.sw==='sfx'?AU.sfxOn:AU.musOn;b.setAttribute('aria-checked',on);b.querySelector("span").textContent=on?'On':'Off'}
- for(const r of pm.querySelectorAll('[data-vol]')){const on=r.dataset.vol==='sfx'?AU.sfxOn:AU.musOn;r.disabled=!on;r.closest('.svol').classList.toggle('off',!on)}}
+ for(const b of pm.querySelectorAll('[data-sw]')){const k=b.dataset.sw,on=k==='sfx'?AU.sfxOn:k==='music'?AU.musOn:k==='motion'?reduceMotion():!!OPT[k];b.setAttribute('aria-checked',on);b.querySelector("span").textContent=on?'On':'Off'}
+ for(const r of pm.querySelectorAll('[data-vol]')){const on=r.dataset.vol==='sfx'?AU.sfxOn:AU.musOn;r.disabled=!on;r.closest('.svol').classList.toggle('off',!on)}
+ for(const b of pm.querySelectorAll('[data-seg]'))b.setAttribute('aria-checked',b.dataset.val===optVal(b.dataset.seg));
+ const gn=pm.querySelector('#gfxNote');if(gn){const want=optVal('gfx')==='lite';gn.hidden=want===LITE||LITE_URL;
+  gn.querySelector('span').textContent=`${want?'Lite':'Full'} graphics take over when the game reloads.`;gn.querySelector('button').textContent=S&&!titleOn&&S.phase!=='over'?'Reload now (restarts the mission)':'Reload now'}}
 function setVol(kind,v){v=Math.max(0,Math.min(1,v));if(kind==='sfx'){AU.sfxVol=v;store.set('astro.sfxVol',v);if(AU.bus)AU.bus.gain.value=.8*v}
  else{AU.musVol=v;store.set('astro.musVol',v);if(AU.el)AU.el.volume=musLevel();if(SCK.el)SCK.el.volume=MUSIC[SCK.k].volume*v}}
 function toggleMusic(){AU.musOn=!AU.musOn;store.set('astro.music',AU.musOn?'1':'0');if(AU.musOn){const m=AU.mood;AU.mood=null;setMusic(m)}else if(AU.el){fadeOut(AU.el,300);AU.el=null}auButtons()}
@@ -1257,7 +1275,7 @@ const cv=$('cv'),stage=$('stage');
 /* Graphics profiles. Phones get a lighter one; "lite" (after the browser has dropped the 3D view once, or ?lite)
    is lighter still. ?full clears the remembered lite setting. */
 if(/[?&]full\b/.test(location.search))store.set('astroRush.lite','');
-const LITE=/[?&]lite\b/.test(location.search)||store.get('astroRush.lite')==='1';
+const LITE_URL=/[?&]lite\b/.test(location.search),LITE=LITE_URL||store.get('astroRush.lite')==='1';
 const lowPower=LITE||matchMedia('(pointer:coarse)').matches;
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!lowPower,powerPreference:lowPower?'default':'high-performance'});
 renderer.setPixelRatio(Math.min(LITE?1:lowPower?1.25:2,window.devicePixelRatio||1));
@@ -1420,7 +1438,7 @@ function wallScanMat(c,k=1){const key='scan'+c+(k===1?'':'|'+k);return MC.get(ke
   gl_FragColor=vec4(c*fade,1.0);
   #include <colorspace_fragment>
  }`})),MC.get(key))}
-function wallScan(t){const still=rmMQ.matches;wallScanU.uTrail.value=still?0:1;wallScanU.uTime.value=still?.55:t*WALL_SCAN_SPEED%1e3}
+function wallScan(t){const still=reduceMotion();wallScanU.uTrail.value=still?0:1;wallScanU.uTime.value=still?.55:t*WALL_SCAN_SPEED%1e3}
 const staticG=new THREE.Group();scene.add(staticG);
 function buildStatic(){staticG.clear();
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const c=S.cells[y][x];const cx=x+.5,cz=-hy(x,y);
@@ -1722,7 +1740,7 @@ function movePath(pts){const segs=[];let tot=0;for(let i=0;i<pts.length-1;i++){c
  for(let i=0;i<n;i++){const g=new THREE.Group(),edge=new THREE.Mesh(chevGeo,om(0x14000a,.7)),fg=new THREE.Mesh(chevGeo,om(0xffffff,.95));
   edge.scale.setScalar(1.4);edge.renderOrder=3;fg.renderOrder=4;fg.position.y=.002;g.add(edge,fg);g.position.y=.022;ovG.add(g);ovPulse.push({m:g,k:'chev',path,i})}
  chevPlace(path,ovPulse.filter(p=>p.path===path),0)}
-function chevPlace(path,items,t){const{segs,tot,n}=path,go=rmMQ.matches?0:t*CHEV_SPEED;
+function chevPlace(path,items,t){const{segs,tot,n}=path,go=reduceMotion()?0:t*CHEV_SPEED;
  for(const p of items){const d=((p.i+.5)/n*tot+go)%tot;const sg=segs.find(q=>d<=q.s0+q.len)||segs[segs.length-1],k=(d-sg.s0)/sg.len;
   const x=sg.a[0]+(sg.b[0]-sg.a[0])*k,y=sg.a[1]+(sg.b[1]-sg.a[1])*k;p.m.position.x=x;p.m.position.z=-y;
   p.m.rotation.y=Math.atan2(-(sg.b[0]-sg.a[0]),sg.b[1]-sg.a[1]);
@@ -1731,6 +1749,16 @@ const markGeo=new THREE.OctahedronGeometry(.08);
 function tile(x,y,c,op,h=.012,geo=tileGeo){const m=new THREE.Mesh(geo,geo===tileGeo&&op<1?new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,toneMapped:false}):om(c,op));m.position.set(x+.5,h,-hy(x,y));m.renderOrder=2;ovG.add(m);return m}
 function beamMesh(a,b,r,m){const d=new THREE.Vector3().subVectors(b,a);const len=d.length();const o=new THREE.Mesh(G('bcyl',()=>new THREE.CylinderGeometry(1,1,1,10,1,true)),m);o.scale.set(r,len,r);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
 const SC={ok:0x39ffb0,zap:0xffd23a,crash:0xff4d5a};
+/* colour-blind board (Settings): blue / amber instead of green / yellow, and patterns on top of colour: stripes on
+   hazard hexes, a cross-hatch on crossfire and crash hexes, so no state depends on telling red from green */
+const SC_STD={...SC},SC_CB={ok:0x4aa8ff,zap:0xffa21a,crash:0xff4d5a};
+const PAT={};
+function patTex(k){if(PAT[k])return PAT[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,64);
+ g.strokeStyle='#fff';g.lineWidth=11;const ln=(a,b,cc,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(cc,d);g.stroke()};
+ for(let o=-64;o<=128;o+=32){ln(o,64,o+64,0);if(k==='cross')ln(o,0,o+64,64)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3.2,3.2);return PAT[k]=t}
+function patTile(m,k,op){m.material.alphaMap=patTex(k);m.material.opacity=op;m.material.needsUpdate=true;return m}
+function applyCb(){Object.assign(SC,OPT.cb?SC_CB:SC_STD);document.body.classList.toggle('cb',OPT.cb);ovKey=''}
 const RAY=0xff3b6b;
 function makeReticle(){const g=new THREE.Group();
  const mk=(col,op)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
@@ -1750,9 +1778,9 @@ function updateOverlays(t){
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
   for(const o of hoverOpts){if(o.a!==S.plan)continue;const on=hover&&hover.x===o.x&&hover.y===o.y;
-   if(tal!==null&&!(tal&&o.x===tal.x&&o.y===tal.y)){tile(o.x,o.y,0x8a96a3,.07);tile(o.x,o.y,0x8a96a3,.28,.014,frameGeo);continue}tile(o.x,o.y,SC[o.status],on?.5:.2);tile(o.x,o.y,SC[o.status],on?1:.8,.014,frameGeo);if(o.th.length&&S.mode==='train'){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
+   if(tal!==null&&!(tal&&o.x===tal.x&&o.y===tal.y)){tile(o.x,o.y,0x8a96a3,.07);tile(o.x,o.y,0x8a96a3,.28,.014,frameGeo);continue}{const f=tile(o.x,o.y,SC[o.status],on?.5:.2);if(OPT.cb&&o.status!=='ok')patTile(f,o.status==='zap'?'stripe':'cross',on?.9:.6)}tile(o.x,o.y,SC[o.status],on?1:.8,.014,frameGeo);if(o.th.length&&S.mode==='train'){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
   /* the Overmind's warned crossfire: red hexes and a faint beam from the wall along each line */
-  for(const l of S.cf){for(const[x,y]of l.hexes){const m=tile(x,y,0xff3b5c,.2,.016);m.scale.set(.62,1,.62);ovPulse.push({m,k:'cf'});const f=tile(x,y,0xff3b5c,.95,.017,frameGeo);f.scale.set(.7,1,.7)}
+  for(const l of S.cf){for(const[x,y]of l.hexes){const m=tile(x,y,0xff3b5c,.2,.016);m.scale.set(.62,1,.62);if(OPT.cb){patTile(m,'cross',.75);m.scale.set(.8,1,.8)}ovPulse.push({m,k:'cf'});const f=tile(x,y,0xff3b5c,.95,.017,frameGeo);f.scale.set(.7,1,.7)}
    const e=l.hexes[l.hexes.length-1],[ox,oy]=hexFace(l.x,SPIRE_Y,l.d,.9);ovG.add(beamMesh(wp(ox,oy,1.3),wp(e[0]+.5,hy(e[0],e[1]),1.3),.014,om(0xff3b5c,.45)))}
   const g=ghostOpt();
   if(g){const s=S.ship;const pts=[[s.x+.5,hy(s.x,s.y)],...g.path.filter(([x,y],i,p)=>i===0?x!==s.x||y!==s.y:x!==p[i-1][0]||y!==p[i-1][1]).map(([x,y])=>[x+.5,hy(x,y)])];
@@ -1946,7 +1974,7 @@ function resetWreck(){const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';c
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y+3.6)+pan.z;camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
  const aspect=cw/ch;const halfH=Math.max(5.0,4.2/aspect)/zoomMul;camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
- shake*=.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
+ shake=reduceMotion()?0:shake*.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
  camera.position.set(camT.x+CAMDIR.x*50+sx,CAMDIR.y*50,camT.z+CAMDIR.z*50+sz);camera.lookAt(camT.x+sx,0,camT.z+sz);
  if(FL.on)updateFreeCam();const c=FL.on?FL.t:camT;
  sun.position.set(c.x-9,15,c.z+4);sun.target.position.set(c.x,0,c.z);rim.position.set(c.x+5,7,c.z-11);rim.target.position.set(c.x,0,c.z);gridMat.uniforms.uC.value.copy(c)}
@@ -1967,7 +1995,7 @@ function flUI(on){document.body.classList.toggle('fl',on);if(on&&innerWidth<=860
 function enterFreeLook(){if(FL.on)return true;if(flBlocked())return false;
  Object.assign(FL,{on:true,back:null,az:FL_AZ0,el:FL_EL0,d:flIsoD()});FL.t.set(camT.x,0,camT.z);
  PAUSE.on=true;hover=null;tapSel=null;flUI(true);sfx('menuMove');renderGuide();refresh();
- if(!flHelpSeen){flHelpSeen=true;flHelp()}return true}
+ if(!flHelpSeen&&OPT.hints){flHelpSeen=true;flHelp()}return true}
 /* the free-look help: shown the first time free look opens in a play session, and from the ? in the view controls */
 let flHelpSeen=false;
 function flHelp(){flHelpSeen=true;const mouse=`<h3>Mouse and keys</h3><dl><dt>Drag</dt><dd>Pan across the board</dd><dt>Ctrl+drag or right-drag</dt><dd>Orbit: swing round and tilt, down to deck level</dd><dt>Arrow keys</dt><dd>Orbit and tilt</dd><dt>Wheel, + and −</dt><dd>Zoom</dd></dl>`,
@@ -2008,7 +2036,7 @@ async function dartTurn(p,wx,wy,ms=220){dartRig(p);const yaw=yawTo(p,wx,wy),d=ya
 async function dartLeave(p,tx,ty){dartRig(p);const yaw=yawTo(p,tx,ty),d=yaw-p.yaw,b=-(Math.sign(d)||1);
  await tween(p,{yaw,bank:b*.95,x:p.x+(tx-p.x)*.08,y:p.y+(ty-p.y)*.08,z:p.z+.25},480);
  await tween(p,{x:tx,y:ty,z:7,pitch:-.6,bank:b*.4},1100)}
-function tween(obj,to,ms){return new Promise(res=>{tweens.push({obj,from:{...obj},to,t0:performance.now(),ms,res})})}
+function tween(obj,to,ms){ms*=speedK();return new Promise(res=>{tweens.push({obj,from:{...obj},to,t0:performance.now(),ms,res})})}
 let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
@@ -2256,7 +2284,7 @@ function drawThrust(){if(!S)return;const rolling=S.phase==='roll',tot=rolling?0:
 /* the phase tracker's sliding pill: sits under the current step, gliding across when the step changes */
 let pillOn=null;
 function placePill(){const el=document.querySelector('.step.on'),sl=$('pslide');if(!el){sl.style.width='0';return}
- const still=pillOn===null||rmMQ.matches;sl.classList.toggle('still',still);sl.style.left=el.offsetLeft+'px';sl.style.width=el.offsetWidth+'px';pillOn=el.dataset.s;
+ const still=pillOn===null||reduceMotion();sl.classList.toggle('still',still);sl.style.left=el.offsetLeft+'px';sl.style.width=el.offsetWidth+'px';pillOn=el.dataset.s;
  if(still)requestAnimationFrame(()=>sl.classList.remove('still'))}
 new ResizeObserver(()=>{pillOn=null;placePill()}).observe($('steps'));
 function refresh(){if(!S)return;const s=S.ship;
@@ -2284,7 +2312,7 @@ function refresh(){if(!S)return;const s=S.ship;
  if(tst){fireOK=fireOK&&tst.kind==='fire'&&lz&&lz.e===tutTarget(tst);holdOK=holdOK&&tst.kind!=='fire'}
  $('fire').disabled=!fireOK;$('fire').textContent=S.shot?'Shot used':'Fire ray';$('hold').disabled=!holdOK;$('hold').textContent=ao?altWord(ao):hp?'Hold position':lp?'Somersault':fi&&!S.shot&&lz.k==='ent'?'Hold fire':'End turn';
  /* lined up at the start of the move step: the shot can come first, so the Fire ray button pulses */
- $('fire').classList.toggle('pulse',fireOK&&S.phase==='move'&&!S.tut);
+ $('fire').classList.toggle('pulse',fireOK&&S.phase==='move'&&!S.tut&&OPT.hints);
  $('lgGun').hidden=S.mode!=='train';
  updateReadout();tutTick();renderGuide();if(typeof updateCursor==='function'&&ptr)updateCursor()}
 function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const lz=!busy&&!S.shot&&(S.phase==='fire'||S.phase==='move')?laser():null;
@@ -2333,9 +2361,9 @@ function tipFor(k){const s=S.ship;
   {const lp=loopOpt();if(lp){const z=lp.ev.filter(e=>e.k==='zap').length,rm=lp.ev.find(e=>e.k==='ram');
    return{t:'Somersault',b:`Loop ${lp.top>lp.a?'up and over':'down and under'} through ALT ${lp.top} and come back to ${cn(lp.x,lp.y)} at ALT ${lp.a}, still lined up: ${plural(lp.cost,'thrust')}, fuel −1. Outside the approach zone it's the only way to stay on your hex.${z?` <span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`:''}${rm?` <span class="warn">Rams a ${esc(rm.what)}: −1 shield.</span>`:''}${lp.ok?' Shortcut: Space.':` <span class="bad">${loopNote()}</span>`}`}}}
   return{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let the Overmind respond. Shortcut: Space.'};
- case'lg-ok':return{t:'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust.'};
- case'lg-zap':return{t:'Amber hex',b:'You can get there, but every path crosses a force field or rams a Dart. Each costs 1 shield point.'};
- case'lg-cf':return{t:'Crossfire',b:`The Overmind warns of its next crossfire with red hexes along each line. Anything on those hexes when the Overmind fires, at any altitude, is hit on ${TUNE.crossfireNeed}+ (${TUNE.crossfireNeed+1}+ at ALT 3).`};
+ case'lg-ok':return{t:OPT.cb?'Blue hex':'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust.'};
+ case'lg-zap':return{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path crosses a force field or rams a Dart. Each costs 1 shield point.'};
+ case'lg-cf':return{t:'Crossfire',b:`The Overmind warns of its next crossfire with red${OPT.cb?' cross-hatched':''} hexes along each line. Anything on those hexes when the Overmind fires, at any altitude, is hit on ${TUNE.crossfireNeed}+ (${TUNE.crossfireNeed+1}+ at ALT 3).`};
  case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that hex at your planned altitude. Click a turret or ion tower on the board to scan it and see its reach.'};
  case'u-port':return{t:'Center on it',b:'Click the portrait to swing the camera onto this piece. Press C to come back to your Skiff.'};
  case'u-coord':return{t:'Coordinate',b:'Column letter and row number, as printed along the board\'s edges.'};
@@ -2390,7 +2418,7 @@ function defaultGuide(){const s=S.ship;
   const lz=S.shot?null:laser(),shot=lz&&lz.k==='ent'?`<p>Your shot is ready: ${lz.e.type==='overmind'?'the Overmind':'the '+esc(SPEC[lz.e.type].name.toLowerCase())} is lined up (${lz.need}+). Fire now or after you move.</p>`:'';
   const lpo=loopOpt(),loopP=lpo?`<p>${lpo.ok?`To stay on this hex, press Somersault (Space): ${plural(lpo.cost,'thrust')}, fuel −1.`:loopNote()}</p>`:'';
   const ao=altOpt(),inPlace=ao?`<p class="ok">To ${ao.a>s.alt?'climb':'dive'} without moving, ${touchy?'tap':'click'} your Skiff or press ${altWord(ao)} (Space).</p>`:'';
-  return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${inPlace||wallNote()}${shot}${inPlace?'':loopP}`}}
+  return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`${OPT.hints?'':'<!--'}<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${OPT.hints?'':'-->'}${inPlace||wallNote()}${shot}${inPlace?'':loopP}`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
   const b=lz.k==='ent'?`${lz.e.type==='overmind'?`The Overmind's open spire ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target and pick Fire at.`:rayNote(lz,s)+(arm(s.y)?' Turn the ray with the arrows around your Skiff (Q / E), or end the turn.':' End the turn.');
   return{k:arm(s.y)?'All Range Mode':'Shoot',t,b}}
@@ -2527,7 +2555,7 @@ async function startTurn(){if(!S||S.phase==='over')return;const me=S;S.phase='ro
  if(S!==me)return;
  S.roll=v;S.thrust=S.left=v+cb;S.phase='move';busy=false;autoAim();
  /* last turn's shot missed and the target is still lined up: say the shot can come before the move */
- {const lm=S.lastMiss,lz=laser();if(lm&&lm.turn===S.turn-1&&lz.k==='ent'&&lz.e.id===lm.id&&!S.tut)setTimeout(()=>{if(S===me&&S.phase==='move'&&!S.shot)toast(`Still lined up on the ${lz.e.type==='overmind'?'Overmind':SPEC[lz.e.type].name.toLowerCase()}: fire again before you move.`)},250)}
+ {const lm=S.lastMiss,lz=laser();if(lm&&lm.turn===S.turn-1&&lz.k==='ent'&&lz.e.id===lm.id&&!S.tut&&OPT.hints)setTimeout(()=>{if(S===me&&S.phase==='move'&&!S.shot)toast(`Still lined up on the ${lz.e.type==='overmind'?'Overmind':SPEC[lz.e.type].name.toLowerCase()}: fire again before you move.`)},250)}
  log(S.mode==='train'?'Cadet course: full thrust (6)':`Thrust die gave you ${plural(v,'thrust')}${cb?`, +1 Cold burn: ${plural(S.thrust,'thrust')}`:''}`,'sys');
  if(S.ship.fuel<=3&&!S.tut){sfx('lowFuel',420);toast(`Fuel low: ${S.ship.fuel} left. Shoot a fuel pod from ALT 0.`)}
  mark();refresh();window.__astroRush?.onTurn?.()}  // the debug view's per-turn snapshot (?debug only)
@@ -2852,13 +2880,36 @@ const SC_SFX=[['Weapons',[['playerLaser','Skiff ray','You fire your ray'],['over
   ['menuMove','Menu move','You open a menu or move between options'],['menuConfirm','Menu confirm','You press a button']]]];
 const scSfxOf=k=>{for(const[,l]of SC_SFX)for(const r of l)if(r[0]===k)return r;return null};
 const PLAY_SVG='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z"/></svg>',STOP_SVG='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2h10v10H2z"/></svg>';
+const segHtml=(k,lbl,opts,dis)=>`<div class="seg" role="radiogroup" aria-label="${lbl}">${opts.map(([v,n])=>`<button role="radio" data-seg="${k}" data-val="${v}" aria-checked="false"${dis?' disabled':''}>${n}</button>`).join('')}</div>`;
+const optVal=k=>k==='gfx'?(LITE_URL||store.get('astroRush.lite')==='1'?'lite':'full'):OPT[k];
+/* options that apply at once; graphics need a reload because the renderer is built for one or the other */
+function setOpt(k,v){if(k==='gfx'){store.set('astroRush.lite',v==='lite'?'1':'0')}
+ else{OPT[k]=k==='motion'?(v?'1':'0'):v;const key={speed:'astro.speed',hints:'astro.hints',cb:'astro.cb',motion:'astro.motion'}[k];store.set(key,k==='speed'?v:v?'1':'0');
+  if(k==='motion')applyMotion();if(k==='cb')applyCb();if(k==='hints'||k==='cb'){ovKey='';if(S)refresh()}}
+ auButtons()}
+/* Reduce motion also overrides the device setting for the CSS: every (prefers-reduced-motion:reduce) block is switched
+   on or off to match the option */
+const RM_ORIG=new WeakMap();
+function applyMotion(){const q=OPT.motion==null?null:OPT.motion==='1'?'(min-width: 0px)':'(max-width: 0px)';
+ for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch(e){continue}
+  for(const r of rules){if(!r.media||r.type!==4)continue;if(!RM_ORIG.has(r)){if(!/prefers-reduced-motion/.test(r.media.mediaText))continue;RM_ORIG.set(r,r.media.mediaText)}
+   const o=RM_ORIG.get(r);r.media.mediaText=q?o.replace(/\(prefers-reduced-motion:\s*reduce\)/,q):o}}}
 const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
  <div class="ptog stabs" role="tablist" aria-label="Settings"><i class="ptslide" aria-hidden="true"></i><button role="tab" id="stGenT" aria-selected="true" aria-controls="stGen" data-stab="gen">General</button><button role="tab" id="stSndT" aria-selected="false" aria-controls="stSnd" tabindex="-1" data-stab="snd">Sound check</button></div>
  <div class="stab" id="stGen" role="tabpanel" aria-labelledby="stGenT">
+ <h3 class="seth">Sound</h3>
  <div class="setrow"><div><b>Sound effects</b><small>Lasers, explosions, pickups, scanner and menus</small></div><button class="tgl" role="switch" data-sw="sfx" aria-checked="true" aria-label="Sound effects"><span>On</span></button>
   <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="sfx" value="${AU.sfxVol}" aria-label="Sound effects volume"></label></div>
  <div class="setrow"><div><b>Music</b><small>Title, level, Overmind, victory and defeat tracks. Press M in game to toggle.</small></div><button class="tgl" role="switch" data-sw="music" aria-checked="true" aria-label="Music"><span>On</span></button>
-  <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="music" value="${AU.musVol}" aria-label="Music volume"></label></div></div>
+  <label class="svol">Volume <input type="range" min="0" max="1" step="0.05" data-vol="music" value="${AU.musVol}" aria-label="Music volume"></label></div>
+ <h3 class="seth">Gameplay</h3>
+ <div class="setrow"><div><b>Game speed</b><small>Fast halves the wait on flights, dice rolls and the Overmind's turn</small></div>${segHtml('speed','Game speed',[['normal','Normal'],['fast','Fast']])}</div>
+ <div class="setrow"><div><b>Hints</b><small>How-to steps in the Navicomputer, coaching pop-ups, the pulsing Fire ray and the free-look help card</small></div><button class="tgl" role="switch" data-sw="hints" aria-checked="true" aria-label="Hints"><span>On</span></button></div>
+ <h3 class="seth">Display</h3>
+ <div class="setrow"><div><b>Graphics</b><small>${LITE_URL?'Lite is on because the address ends in ?lite':'Lite drops shadows and shine, for phones and older computers'}</small></div>${segHtml('gfx','Graphics',[['full','Full'],['lite','Lite']],LITE_URL)}
+  <div class="setnote" id="gfxNote" hidden><span></span><button data-reload>Reload now</button></div></div>
+ <div class="setrow"><div><b>Reduce motion</b><small>No screen shake, sweeping wall scans, moving chevrons or sliding panels. Follows your device until you change it.</small></div><button class="tgl" role="switch" data-sw="motion" aria-checked="false" aria-label="Reduce motion"><span>Off</span></button></div>
+ <div class="setrow"><div><b>Colour-blind board</b><small>Blue and amber hexes, with stripes and cross-hatching, in place of green, yellow and red</small></div><button class="tgl" role="switch" data-sw="cb" aria-checked="false" aria-label="Colour-blind board"><span>Off</span></button></div></div>
  <div class="stab" id="stSnd" role="tabpanel" aria-labelledby="stSndT" hidden>
  <p class="schint">Hear every track and sound in the game. They play at the volumes on the General tab, even with a switch off.</p>
  <div class="scrow"><label for="scMus"><b>Music</b><small>Named for where in the game it plays</small></label>
@@ -2905,6 +2956,10 @@ $('pov').addEventListener('click',e=>{if(e.target.id==='pov'){closePanel();retur
  if(b.dataset.stab){if(b.getAttribute('aria-selected')!=='true'){sfx('menuMove');settingsTab(b.dataset.stab)}return}
  if(b.dataset.scplay==='music'){if(SCK.el)scStop();else scMusic($('scMus').value);return}
  if(b.dataset.scplay==='sfx'){scSfx($('scSfx').value);return}
+ if(b.dataset.seg){if(b.getAttribute('aria-checked')!=='true'){sfx('menuMove');setOpt(b.dataset.seg,b.dataset.val)}return}
+ if(b.dataset.reload!==undefined){location.reload();return}
+ if(b.dataset.sw==='hints'||b.dataset.sw==='cb'){setOpt(b.dataset.sw,!OPT[b.dataset.sw]);sfx('menuConfirm');return}
+ if(b.dataset.sw==='motion'){setOpt('motion',!reduceMotion());sfx('menuConfirm');return}
  if(b.dataset.sw==='sfx')toggleSfx();else if(b.dataset.sw==='music'){toggleMusic();sfx('menuConfirm')}
  else{sfx('menuConfirm');if(b.dataset.pclose!==undefined)closePanel();else if(b.dataset.credits!==undefined)openCredits();else if(b.dataset.settings!==undefined)openSettings()}});
 $('pov').addEventListener('input',e=>{const r=e.target.closest('[data-vol]');if(r)setVol(r.dataset.vol,+r.value)});
@@ -3090,7 +3145,7 @@ function debriefHtml(){const t=ST(),k=S.kills,n=(v,suf='')=>`<b data-count="${v}
  <h3>Logistics</h3><div class="dg">${tile('Fuel burned',n(t.burned))}${tile('Fuel recovered',n(t.gained))}${tile('Salvage grabbed',n(t.salv))}${tile('Perks used',n(t.perks))}</div>
  <h3>Flight</h3><div class="dg">${tile('Turns',n(S.turn))}${tile('Enemies destroyed',n(kills))}${tile('Favourite altitude',`<b>${fav}</b>`)}${tile('Dice luck',t.rn?`<b>${luck.toFixed(1)}</b>`:'<b>–</b>',`avg roll vs 3.5: ${lw}`)}</div>
  <h3>Score</h3></div>`}
-function tallyUp(root){const els=[...root.querySelectorAll('[data-count]')],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tallyUp(root){const els=[...root.querySelectorAll('[data-count]')],rm=reduceMotion();
  if(rm)return;els.forEach(e=>{e.textContent='0'+e.dataset.suf;e.classList.add('tz')});
  els.forEach((e,i)=>setTimeout(()=>{const to=+e.dataset.count,suf=e.dataset.suf,t0=performance.now(),d=Math.min(900,300+to*25);e.classList.remove('tz');e.classList.add('tick');
   const f=now=>{const p=Math.max(0,Math.min(1,(now-t0)/d)),v=Math.round(to*(1-Math.pow(1-p,3)));e.textContent=v.toLocaleString()+suf;if(p<1&&e.isConnected)requestAnimationFrame(f);else e.classList.remove('tick')};requestAnimationFrame(f)},150+i*110))}
@@ -3112,7 +3167,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
 function resetView(){flOff();document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
- mark();refresh();if(mode!=='train')toast(pilots>1?`Pilot ${pilot+1}: roll for thrust, then pick an altitude and a hex`:'Roll for thrust, then pick an altitude and a hex to fly to');startTurn()}
+ mark();refresh();if(mode!=='train'&&OPT.hints)toast(pilots>1?`Pilot ${pilot+1}: roll for thrust, then pick an altitude and a hex`:'Roll for thrust, then pick an altitude and a hex to fly to');startTurn()}
 function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
 function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
@@ -3137,7 +3192,8 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
   const back={N:'S',S:'N',NE:'SW',SW:'NE',NW:'SE',SE:'NW'}[d],e=l[2],r=hexLine(e[0],e[1],back,3);ok(r[2][0]===x&&r[2][1]===15,`line ${d} reverses`)}
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
-window.__astroRush={boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,closedSecs,canFire,TUNE,SECTIONS,SPIRES,SPIRE_Y,
+applyMotion();applyCb();
+window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},boxArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,closedSecs,canFire,TUNE,SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
