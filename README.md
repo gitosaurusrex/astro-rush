@@ -3,7 +3,6 @@
 </p>
 
 <p align="center">
-  <b>Breach the Bastion. Shut down the Overmind.</b><br>
   An outrun space game in glorious neon 3D that plays right in your browser.
 </p>
 
