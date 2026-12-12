@@ -30,7 +30,7 @@ async function facts(page){return page.evaluate(()=>{const A=__astroRush,D=A.DBG
   zoneTurret:r(D.ZONE_Y+1),zonePylon:r(D.ZONE_Y+2)};
  /* the Gatekeeper's arena (v0.28.0): the last rows of Sector A, with its rail on the row before the inner wall */
  if(D.KEEP_Y!=null){f.rows.sectorA=span(r(D.OUTER_Y+1),r(D.ARENA_Y0-1));f.rows.arena=span(r(D.ARENA_Y0),r(D.KEEP_Y));f.rows.arenaFirst=r(D.ARENA_Y0);
-  f.rows.rail=r(D.KEEP_Y);f.rows.keeperWake=r(D.KEEP_WAKE);f.keeper={fuel:T.keeperFuel,lance:T.crossfireNeed,lance3:T.crossfireNeed+1,alt:'0–2'}}
+  f.rows.rail=r(D.KEEP_Y);f.rows.keeperWake=r(D.KEEP_WAKE);f.keeper={fuel:T.keeperFuel,lance:T.lanceNeed,lance3:T.lanceNeed+1,alt:'0–2'}}
  else f.rows.sectorA=span(r(D.OUTER_Y+1),r(D.INNER_Y-1));
  return f})}
 const pick=(o,k)=>k.split('.').reduce((v,p)=>v==null?v:v[p],o);
@@ -208,7 +208,7 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  const park=(x,y,alt)=>page.evaluate(([x,y,alt])=>{const A=__astroRush,S=A.S,s=S.ship;for(const q of S.ents)if(['missile','fighter'].includes(q.type))q.alive=false;
   s.x=x;s.y=y;s.alt=alt;s.fuel=20;s.hull=4;S.shot=false;S.phase='move';S.thrust=S.left=3;S.roll=3;S.plan=alt;S.cf=[];A.syncRP();A.refresh()},[x,y,alt]);
  await park(3,D.A0+1,1);
- /* its turn: hold (3), then warn of the lance nearest the Skiff */
+ /* its turn: hold (3), then warn of its fan of three lances (v0.33.0) */
  await page.evaluate(async()=>{const A=__astroRush;A.S.lance=[];A.clearRolls();A.forceRolls(3);await A.keeperPhase();A.setAim('N');A.refresh()});
  let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
  const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
