@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-12
+
+### Added
+- **Sound effects can carry effects.** A sound in the `SFX` object can now have an `fx` object from the new `sfx-fx.js`: reverb, echo (which can climb or fall in pitch with each repeat), drive, bitcrush, tremolo, reverse and fade out are applied once, when the game first builds the sound, so they cost nothing per play; pitch variety (each play a little higher or lower) and pan are applied as it plays. No sound uses one yet, so the game sounds the same until one is added. The reverb is Freeverb's public-domain design (eight comb filters into four allpasses), in mono.
+- **The sound workbench, `tools/sfx.html`**, a developer page for auditing and editing every sound effect. It reads the `SFX` object live from `index.html` and says exactly when each sound plays, checked against every `sfx()` call (which it also lists live). Every jsfxr parameter has a slider, with A/B against the game's version, waveforms, loudness, layers, mutate and randomize with locks, pitch, length and volume steps, and undo. **Add effect** puts any of them on a sound in one click, starting from a preset and opening its own sliders; **Quick shapes** set a few jsfxr sliders at once (warble, wobble, stutter, chime, octave drop, pitch drop or rise, punch, swell, muffle, radio, jet, lo-fi rate). There is also a 57-sound starter library plus jsfxr's generators, 21 "play in context" scenes at the game's timing, a loudness table, and exports to paste back into the game. See `docs/sound-effects.md`. New check `tools/tests/sfxbench.js`.
+
 ## [0.33.1] - 2026-12-12
 
 ### Changed

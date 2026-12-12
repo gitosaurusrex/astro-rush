@@ -20,6 +20,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/riffwave.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/sfxr.js"></script>
+<script src="sfx-fx.js"></script>
 <style>
 /* VOICE occasion: an outrun arcade game with a hint of vaporwave, matching the box art
    IDEA a neon glass deck floating in a synthwave void under a striped sunset sun, chrome pieces on holo tethers
@@ -893,7 +894,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.33.1',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.34.0',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -1064,7 +1065,10 @@ const speedK=()=>OPT.speed==='fast'?.5:1;
 const reduceMotion=()=>OPT.motion==='1'||(OPT.motion!=='0'&&devRM.matches);
 /* ================= audio =================
  Sound effects: jsfxr (public domain) parameter sets picked on the Astro Rush soundboard. They are synthesized
- into Web Audio buffers the first time each one plays, after the first click or key press unlocks audio.
+ into Web Audio buffers the first time each one plays, after the first click or key press unlocks audio. A sound can
+ carry an "fx" object (reverb, echo, drive, bitcrush, tremolo, reverse, fade: see sfx-fx.js), applied once as it is built,
+ plus pitch variety and pan, applied on each play.
+ Edit them in the sound workbench, tools/sfx.html.
  Music: one OpenGameArt track per mood, crossfaded by setMusic(mood). Put each file in assets/audio/music/ and set
  its src below; an empty src just means silence for that mood. The header's Sound and Music buttons mute each,
  and the choice is remembered. The 'astro:victory' and 'astro:defeat' window events still fire for other code. */
@@ -1126,13 +1130,14 @@ const SCK={el:null,k:null};  // the Settings sound check's music preview (see sc
 const musLevel=()=>(MUSIC[AU.mood]?MUSIC[AU.mood].volume:.5)*AU.musVol;
 function auCtx(){if(!AU.ctx){try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A();AU.bus=AU.ctx.createGain();AU.bus.gain.value=.8*AU.sfxVol;AU.bus.connect(AU.ctx.destination)}catch(e){return null}}
  if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return AU.ctx}
-function sfxBuf(p){try{return window.jsfxr.sfxr.toWebAudio(p,AU.ctx).buffer}catch(e){return null}}
+function sfxBuf(p){try{const b=window.jsfxr.sfxr.toWebAudio(p,AU.ctx).buffer;return p.fx&&window.SFXFX?SFXFX.applyBuffer(b,p.fx,AU.ctx):b}catch(e){return null}}
 function sfx(name,delay=0,rate=1){if(!AU.sfxOn||AU.quiet)return;sfxPlay(name,delay,rate)}
-/* play a sound whatever the switch says (the Settings sound check uses this directly) */
-function sfxPlay(name,delay=0,rate=1){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;
- if(!AU.buf[name])AU.buf[name]=Array.isArray(p)?p.map(([t,q])=>[t,sfxBuf(q)]):[[0,sfxBuf(p)]];
- const now=AU.ctx.currentTime+delay/1000;
- for(const[t,b]of AU.buf[name]){if(!b)continue;const s=AU.ctx.createBufferSource();s.buffer=b;if(rate!==1)s.playbackRate.value=rate;s.connect(AU.bus);s.start(now+t/1000/rate)}}
+/* play a sound whatever the switch says (the Settings sound check uses this directly); rate speeds it up (Fast) */
+function sfxPlay(name,delay=0,rate=1){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;const L=Array.isArray(p)?p:[[0,p]];
+ if(!AU.buf[name])AU.buf[name]=L.map(([t,q])=>[t,sfxBuf(q)]);
+ const now=AU.ctx.currentTime+delay/1000,u=Math.random()*2-1;  // one pitch-variety roll per play, shared by the layers
+ AU.buf[name].forEach(([t,b],i)=>{if(!b)return;const s=AU.ctx.createBufferSource();s.buffer=b;if(rate!==1)s.playbackRate.value=rate;const fx=L[i][1].fx;
+  (fx&&window.SFXFX?SFXFX.route(AU.ctx,s,fx,u):s).connect(AU.bus);s.start(now+t/1000/rate)})}
 function fadeOut(a,ms=700){const v0=a.volume,t0=performance.now();const f=()=>{const k=(performance.now()-t0)/ms;if(k>=1){a.pause();return}a.volume=v0*(1-k);requestAnimationFrame(f)};f()}
 function fadeIn(a,to,ms=700){const t0=performance.now();a.volume=0;const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=to*k;if(k<1)requestAnimationFrame(f)};f()}
 function setMusic(mood){if(SCK.el){AU.mood=mood;return}  // a sound check preview is playing: take this mood up when it stops

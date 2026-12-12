@@ -47,6 +47,7 @@ vercel.json         Vercel settings: static site, no build step
 .github/workflows/  deploy-pages.yml (publish on release) and release-check.yml (checks release PRs)
 tools/cover.html    renders the box art from the game in a browser
 tools/replay.html   opens replay files exported from the debug view
+tools/sfx.html      the sound workbench: audit, edit and export every sound effect (see docs/sound-effects.md)
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
 design/choice-popup/ the ACTION menu: how it looks in each step
