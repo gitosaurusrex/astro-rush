@@ -892,7 +892,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.33.0',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.33.1',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -940,6 +940,10 @@ const ARENA_Y0=INNER_Y-5,KEEP_Y=INNER_Y-1,SEAL_W=4;
 const inArena=y=>y>=ARENA_Y0&&y<=KEEP_Y;
 /* rows where All Range Mode is on (in a real mission: the cadet course has neither) */
 const armRow=y=>inZone(y)||inArena(y);
+/* A ray fired in All Range Mode stays inside the zone it is fired from (v0.33.1): from the arena it can't reach back into
+   Sector A, from the approach zone it can't reach back into Sector B. armClip cuts a line (from hexLine) off at the first
+   hex outside the zone that row y0 sits in. */
+const armClip=(line,y0)=>{const inside=inZone(y0)?y=>inZone(y):inArena(y0)?inArena:()=>true,i=line.findIndex(([,y])=>!inside(y));return i<0?line:line.slice(0,i)};
 const COLS='ABCDEFGHI';
 const cn=(x,y)=>COLS[x]+(y+1);
 /* ---- hex board: flat-topped hexes in offset columns. Odd columns sit half a row further forward, and
@@ -1167,7 +1171,7 @@ function reach(cells,ents){const seen=new Set(['4,0,2']),out=new Set(),q=[[4,0,2
  const clear=(x,y,a)=>{const c=cells[y][x];return(c.seal||c.w<=a&&!(c.f>>a&1))&&a>=(block.get(x+','+y)||0)};
  const rayClear=(x,y,a)=>{const c=cells[y][x];return c.seal||c.w<=a&&!(c.f>>a&1)};
  while(q.length){const[sx,sy,sa]=q.pop();
-  if(sa===0)for(const d of armRow(sy)?DIR6:['N'])for(const[x,y]of hexLine(sx,sy,d,4)){if(y>MAXROW||!rayClear(x,y,0))break;out.add(x+','+y)}
+  if(sa===0)for(const d of armRow(sy)?DIR6:['N'])for(const[x,y]of armRow(sy)?armClip(hexLine(sx,sy,d,4),sy):hexLine(sx,sy,d,4)){if(y>MAXROW||!rayClear(x,y,0))break;out.add(x+','+y)}
   for(const[x,y,a]of stepsFrom(sx,sy,sa,armRow(sy))){const k=x+','+y+','+a;if(seen.has(k)||!clear(x,y,a))continue;seen.add(k);q.push([x,y,a])}}
  return{states:seen,shoot:out}}
 const SHOOT=new Map();
@@ -1316,7 +1320,11 @@ const moveFuel=o=>S.tut&&o.cost===0?0:1+o.climb;
    at your altitude, stopping at the first wall, piece or force field. A live spire of the Overmind is hit from ALT 0-2
    (at ALT 3 the beam passes over the spires); its shield, a knocked-out spire or the armour behind absorbs it. */
 const aimDir=()=>arm(S.ship.y)?S.aim||'N':'N';
-function laser(d){const s=S.ship,R=rayRange();d=d||aimDir();const line=hexLine(s.x,s.y,d,R);
+/* the hexes the ray crosses along line d, before walls and pieces: in All Range Mode it stops at the zone's edge */
+const rayLine=d=>{const s=S.ship,ln=hexLine(s.x,s.y,d,rayRange());return arm(s.y)?armClip(ln,s.y):ln};
+/* the lines you can aim along: in All Range Mode, the six that have at least one hex inside the zone and the board */
+const aimDirs=()=>arm(S.ship.y)?DIR6.filter(d=>rayLine(d).length):['N'];
+function laser(d){const s=S.ship,R=rayRange();d=d||aimDir();const line=rayLine(d);
  const needOf=r=>{let n=r<=(R>4?3:2)?3:4;if(perkOn('lock'))n=Math.max(2,n-SALVAGE.lockBonus);return n};
  for(let i=0;i<line.length;i++){const[x,y]=line[i],r=i+1,c=S.cells[y][x];
   const sec=spireOf(x,y);
@@ -1330,7 +1338,7 @@ function laser(d){const s=S.ship,R=rayRange();d=d||aimDir();const line=hexLine(s
  const last=line[line.length-1]||[s.x,s.y];return{k:'none',r:line.length,x:last[0],y:last[1],d}}
 /* in All Range Mode, aim at something worth shooting: the current line if it has a target, else the first line that
    does (the Overmind first) */
-function autoAim(){if(!arm(S.ship.y)){S.aim='N';return}const cur=laser(S.aim);if(cur.k==='ent')return;
+function autoAim(){if(!arm(S.ship.y)){S.aim='N';return}const ok=aimDirs();if(!ok.includes(S.aim))S.aim=ok.includes('N')?'N':ok[0]||'N';const cur=laser(S.aim);if(cur.k==='ent')return;
  const ls=['N','NE','NW','SE','SW','S'].map(d=>laser(d)).filter(l=>l.k==='ent');const pick=ls.find(l=>l.e.type==='overmind')||ls.find(l=>l.e.type==='keeper')||ls[0];if(pick)S.aim=pick.d}
 const canFire=()=>!!S&&!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire')&&laser().k==='ent';
 /* the Overmind's crossfire. Each open, live spire fires along its two diagonals, SW and SE. A line covers the
@@ -1936,8 +1944,8 @@ function updateOverlays(t){
    for(const ev of g.ev){const m=new THREE.Mesh(markGeo,om(0xf4c534,1));m.position.copy(wp(ev.x+.5,hy(ev.x,ev.y),ev.a+.5));m.scale.set(1.3,1.3,1.3);ovG.add(m);ovPulse.push({m,k:'spin'})}}
   const aimOn=(S.phase==='fire'||S.phase==='move')&&!busy&&!S.shot&&!(S.phase==='move'&&g);
   if(aimOn){const s=S.ship,lz=laser(),R=rayRange(),sy=hy(s.x,s.y);
-   if(arm(s.y))for(const d of DIR6)if(d!==lz.d)for(const[x,y]of hexLine(s.x,s.y,d,R))if(y<WALL_Y)tile(x,y,RAY,.16,.013,frameGeo);
-   for(const[x,y]of hexLine(s.x,s.y,lz.d,lz.k==='none'?R:lz.r))if(y<WALL_Y)tile(x,y,RAY,S.phase==='fire'?.45:.28,.014,frameGeo);
+   if(arm(s.y))for(const d of DIR6)if(d!==lz.d)for(const[x,y]of rayLine(d))if(y<WALL_Y)tile(x,y,RAY,.16,.013,frameGeo);
+   for(const[x,y]of rayLine(lz.d).slice(0,lz.k==='none'?R:lz.r))if(y<WALL_Y)tile(x,y,RAY,S.phase==='fire'?.45:.28,.014,frameGeo);
    const[ex,ey]=lz.k==='none'?[lz.x+.5,hy(lz.x,lz.y)]:shotAt(lz),dx=ex-(s.x+.5),dy=ey-sy,dl=Math.hypot(dx,dy)||1;
    ovG.add(beamMesh(wp(s.x+.5+dx/dl*.45,sy+dy/dl*.45,s.alt+.27),wp(ex,ey,s.alt+.27),.012,om(lz.k==='ent'?RAY:0xffffff,lz.k==='ent'?.75:.35)));
    if(lz.k==='ent'){const r=makeReticle();const[tx,ty]=shotAt(lz);r.position.copy(wp(tx,ty,s.alt+.45));r.userData.base=lz.e.type==='overmind'?.5:.36;ovG.add(r);ovPulse.push({m:r,k:'reticle'})}}
@@ -2333,7 +2341,7 @@ function placeRing(){const el=$('aring');
  const opts=S.phase==='move'&&mute?hoverOpts.filter(o=>o.a===S.plan):[];
  const key=[c.x.toFixed(1),c.y.toFixed(1),step.toFixed(1),cur,mute,fade,tg.join(''),sr.width,sr.height,opts.map(o=>o.x+','+o.y).join(' ')].join('|');
  if(key===ringKey)return;ringKey=key;
- const lines=DIR6.map(d=>hexLine(s.x,s.y,d,R).map(([x,y])=>P(x,y))),ci=DIR6.indexOf(cur),pts=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+ const lines=DIR6.map(d=>rayLine(d).map(([x,y])=>P(x,y))),ci=DIR6.indexOf(cur),pts=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
  const cor=DIR6.map((d,i)=>{const p=nbs[i],q=nbs[(i+1)%6];return{x:(c.x+p.x+q.x)/3,y:(c.y+p.y+q.y)/3}});
  let h='<defs><filter id="rgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
  if(mute){h+=`<mask id="rgMask"><rect width="${sr.width}" height="${sr.height}" fill="#fff"/>`;
@@ -2347,11 +2355,14 @@ function placeRing(){const el=$('aring');
   h+=`<polyline points="${pts([c,...ln])}" fill="none" stroke="${col}" stroke-width="${on?2.5:1.5}" ${on?'':'stroke-dasharray="3 6"'} stroke-opacity="${on?.9:.7}"/>`;
   for(const p of ln)h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${on?3.2:2.2}" fill="${col}"/>`});
  h+=`<polygon points="${pts(cor)}" fill="rgba(255,59,107,.08)" stroke="rgba(255,160,190,.6)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
- DIR6.forEach((d,i)=>{const p0=cor[(i+5)%6],p1=cor[i],vx=nbs[i].x-c.x,vy=nbs[i].y-c.y,ang=Math.atan2(vy,vx)*180/Math.PI,on=i===ci,t=tg[i];
+ /* no arrow points where the ray can't go: off the board, or out of the zone (v0.33.1). Q and E sit on the arrows they
+    turn to, skipping the missing ones */
+ const ok=DIR6.map((d,i)=>lines[i].length>0),turn=k=>{for(let n=1;n<6;n++){const j=(ci+(k>0?n:6-n))%6;if(ok[j])return j}return-1},qi=turn(-1),ei=turn(1);
+ DIR6.forEach((d,i)=>{if(!ok[i])return;const p0=cor[(i+5)%6],p1=cor[i],vx=nbs[i].x-c.x,vy=nbs[i].y-c.y,ang=Math.atan2(vy,vx)*180/Math.PI,on=i===ci,t=tg[i];
   if(on||t)h+=`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${on?'#ff3b6b':'#ff7da0'}" stroke-width="${on?5:3}" stroke-linecap="round" ${on?'filter="url(#rgGlow)"':''}/>`;
   const fill=on?'#ff3b6b':t?'rgba(255,59,107,.4)':'rgba(20,10,44,.85)',stc=on?'#ffe0e8':t?'#ff9ab5':'rgba(201,180,255,.8)';
   h+=`<g class="ra" data-d="${d}" data-tip="aim" role="button" aria-label="Aim ${d}${t?', target in line':''}${on?', current aim':''}" transform="translate(${(c.x+vx*.74).toFixed(1)},${(c.y+vy*.74).toFixed(1)})"><circle r="17" fill="transparent"/><g transform="rotate(${ang.toFixed(1)}) scale(${on?1.5:1.15})" ${on?'filter="url(#rgGlow)"':''}><path d="M-8 -11 L9 0 L-8 11 L-3 0 Z" fill="${fill}" stroke="${stc}" stroke-width="1.8" stroke-linejoin="round"/></g></g>`;
-  if(i===(ci+5)%6||i===(ci+1)%6){const k=i===(ci+5)%6?'Q':'E';
+  if(i!==ci&&(i===qi||i===ei)){const k=i===qi?'Q':'E';
    h+=`<g transform="translate(${(c.x+vx*1.08).toFixed(1)},${(c.y+vy*1.08).toFixed(1)})" pointer-events="none"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="rgba(12,4,32,.92)" stroke="#c9b4ff" stroke-width="1.3"/><text y="4.5" text-anchor="middle" fill="#fff">${k}</text></g>`}});
  el.innerHTML=h+'</g>'}
 $('aring').addEventListener('click',e=>{const g=e.target.closest('.ra');if(g)setAim(g.dataset.d)});
@@ -2406,7 +2417,7 @@ $('zH').onclick=()=>flHelp();
 $('fire').onclick=()=>doFire();$('hold').onclick=()=>doHold();
 $('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(!b)return;if(phoneMQ.matches){if(!$('altim').classList.contains('one')){sfx('menuMove');altFly($('afly').hidden)}return}setPlanTo(+b.dataset.l)});
 $('afly').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(!b||b.disabled)return;altFly(false);setPlanTo(+b.dataset.l)});
-function setAim(d){if(!S||PAUSE.on||busy||S.shot||!arm(S.ship.y)||!DIR6.includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;refresh()}
+function setAim(d){if(!S||PAUSE.on||busy||S.shot||!arm(S.ship.y)||!aimDirs().includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;refresh()}
 document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('titleBack').hidden)hideTitle();return}if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
  if(FL.on){if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
   if(k==='r'||k==='escape'){e.preventDefault();exitFreeLook()}
@@ -2417,7 +2428,7 @@ document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('tit
  if(e.key==='Escape'&&sel){setSel(null);return}
  if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
  if(k==='arrowup'||k==='w'){e.preventDefault();for(let a=S.plan+1;a<=3;a++)if(planOK(a)){setPlanTo(a);break}}else if(k==='arrowdown'||k==='s'){e.preventDefault();for(let a=S.plan-1;a>=0;a--)if(planOK(a)){setPlanTo(a);break}}
- else if(k==='q'||k==='e'){const i=DIR6.indexOf(S.aim);setAim(DIR6[(i+(k==='e'?1:5))%6])}
+ else if(k==='q'||k==='e'){const ok=aimDirs();if(ok.length){const i=DIR6.indexOf(S.aim);for(let n=1;n<6;n++){const d=DIR6[(i+(k==='e'?n:6-n))%6];if(ok.includes(d)){setAim(d);break}}}}
  else if(k>='0'&&k<='3'){setPlanTo(+k)}
  else if(k==='f'){doFire()}else if(k==='p'){useBank()}else if(k===' '||k==='h'||k==='enter'){if(S.phase==='fire'||altOpt()||holdOpt()||loopOpt()){e.preventDefault();doHold()}}
  else if(k==='c'){pan.set(0,0,0)}});

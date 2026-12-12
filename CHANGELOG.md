@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.33.1] - 2026-12-12
+
+### Fixed
+- **All Range Mode keeps your ray inside the zone.** From the Gatekeeper's arena or the approach zone your ray used to reach back past the zone's first row, so a fuel pod a few rows behind the arena could be lined up and blasted by firing backwards. The ray now stops at the zone's edge: nothing outside the zone can be aimed at, fired at or offered in the ACTION menu while you're inside it. The level generator's pickup check follows the same rule (0 rerolls over 500 levels), and so does the hex sim.
+- **The aim ring drops arrows that point nowhere.** On the zone's first row the arrows pointing back out of it are gone (S, SW and SE on columns A, C, E, G and I; S on the others), and so are the arrows off the board's sides. Q and E skip the missing arrows, and the aim falls back to straight ahead if your line is no longer there after a move. New check `tools/tests/armedge.js`.
+
 ## [0.33.0] - 2026-12-12
 
 ### Changed

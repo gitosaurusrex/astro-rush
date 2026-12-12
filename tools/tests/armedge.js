@@ -1,0 +1,48 @@
+// All Range Mode's edges (v0.33.1): node armedge.js
+// Inside the Gatekeeper's arena or the approach zone, the ray only reaches hexes inside that zone: a fuel pod a few rows
+// behind the arena's first row, in the Skiff's column, can't be lined up, fired at or offered in the ACTION menu. On the
+// arena's first row the aim ring has no arrows pointing back out of it (S, SW, SE on an even column), nor off the board
+// at the board's side, and Q / E skip the missing arrows. SHOT=<prefix> saves the ring at the edge.
+const {open,start}=require('./lib');
+(async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
+ await start(page,'solo');
+ await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move');
+ const out={},fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
+ const park=(x,y,alt)=>page.evaluate(([x,y,alt])=>{const A=__astroRush,S=A.S,s=S.ship;
+  for(const q of S.ents)if(['missile','fighter','turret','flak','fuel','repair','radar','gen'].includes(q.type)&&q.y<A.DBG.ZONE_Y)q.alive=false;
+  s.x=x;s.y=y;s.alt=alt;s.fuel=20;s.hull=4;S.shot=false;S.phase='move';S.thrust=3;S.plan=alt;S.cf=[];S.aim='N';A.syncRP();A.refresh();return true},[x,y,alt]).then(()=>page.waitForTimeout(250));
+ const D=await page.evaluate(()=>{const D=__astroRush.DBG;return{A0:D.ARENA_Y0,KY:D.KEEP_Y,Z:D.ZONE_Y}});
+ // a fuel pod 2 rows behind the arena's first row, straight behind a Skiff on the arena's first row, at ALT 0
+ await park(4,D.A0,0);
+ out.pod=await page.evaluate(D=>{const A=__astroRush,S=A.S;let f=S.ents.find(e=>e.type==='fuel');f.alive=true;f.x=4;f.y=D.A0-2;A.refresh();
+  const lz=A.laser('S'),acts=A.choicesFor({id:f.id}).map(a=>a.k);return{k:lz.k,r:lz.r,acts}},D);
+ ok(!out.pod.acts.includes('fire'),'no Fire at in the pod\'s ACTION menu');
+ ok(out.pod.k==='none','the ray fired back (S) from the arena stops at its edge and finds nothing');
+ out.aimS=await page.evaluate(()=>{const A=__astroRush;A.setAim('S');return A.S.aim});
+ ok(out.aimS==='N','S is not a line you can aim along on the arena\'s first row');
+ out.ring=await page.evaluate(()=>[...document.querySelectorAll('#aring .ra')].map(g=>g.dataset.d));
+ ok(out.ring.join()==='N,NE,NW','even column on the arena\'s first row: only N, NE and NW arrows ('+out.ring+')');
+ if(process.env.SHOT){await page.waitForTimeout(400);await page.screenshot({path:process.env.SHOT+'-arena-edge.png'})}
+ // odd columns sit half a row higher: SW and SE stay inside the arena, only S leaves it
+ await park(3,D.A0,0);
+ out.ringOdd=await page.evaluate(()=>[...document.querySelectorAll('#aring .ra')].map(g=>g.dataset.d));
+ ok(out.ringOdd.join()==='N,NE,SE,SW,NW','odd column on the first row: no S arrow ('+out.ringOdd+')');
+ // the board's side: column A has no SW or NW line
+ await park(0,D.A0+1,0);
+ out.ringA=await page.evaluate(()=>[...document.querySelectorAll('#aring .ra')].map(g=>g.dataset.d));
+ ok(!out.ringA.includes('SW')&&!out.ringA.includes('NW'),'column A: no arrows off the board ('+out.ringA+')');
+ // Q and E skip the missing arrows
+ await park(4,D.A0,0);
+ out.qe=[];for(const k of['e','e','e','q']){await page.keyboard.press(k);out.qe.push(await page.evaluate(()=>__astroRush.S.aim))}
+ ok(out.qe.join()==='NE,NW,N,NW','E turns N > NE > NW > N and Q back to NW ('+out.qe+')');
+ // the approach zone: no shot back into Sector B
+ await park(4,D.Z,0);
+ out.zone=await page.evaluate(D=>{const A=__astroRush,S=A.S;const f=S.ents.find(e=>e.type==='fuel');f.alive=true;f.x=4;f.y=D.Z-2;A.refresh();return{k:A.laser('S').k,ring:[...document.querySelectorAll('#aring .ra')].map(g=>g.dataset.d)}},D);
+ ok(out.zone.k==='none','the ray fired back from the approach zone\'s first row stops at its edge');
+ ok(!out.zone.ring.includes('S'),'no S arrow on the approach zone\'s first row');
+ // deeper in the arena the ray still reaches back to the arena's first row
+ await park(4,D.A0+2,0);
+ out.deep=await page.evaluate(()=>__astroRush.laser('S').r);
+ ok(out.deep===2,'two rows in, the ray back reaches the 2 arena hexes behind ('+out.deep+')');
+ console.log(JSON.stringify({out,fails},null,0));console.log('errors',JSON.stringify(errors));
+ await browser.close();process.exit(fails.length||errors.length?1:0)})();
