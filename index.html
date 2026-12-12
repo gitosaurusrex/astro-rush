@@ -1923,12 +1923,12 @@ const armDimMat=new THREE.MeshBasicMaterial({color:0x07041a,transparent:true,opa
 const ARMI={};
 function armIconMat(k,hot){const key=k+(hot?'+':'');if(ARMI[key])return ARMI[key];const P=160,c=document.createElement('canvas');c.width=c.height=P;const g=c.getContext('2d'),cx=P/2,cy=P/2;
  const hex=s=>{g.beginPath();HEXV.forEach(([u,v],j)=>{const px=cx+u*s*P,py=cy-v*s*P;j?g.lineTo(px,py):g.moveTo(px,py)});g.closePath()};
- const col=k==='warn'?'255,92,124':k==='zap'?'255,206,64':'110,236,255';g.lineCap='round';g.shadowColor=`rgba(${col},.9)`;g.shadowBlur=P*.05;
+ const col=k==='warn'?'255,92,124':k==='zap'?'255,206,64':'110,236,255';g.lineCap='round';g.shadowColor=`rgba(${col},.9)`;g.shadowBlur=P*.03;
  if(hot){hex(.8);g.fillStyle=`rgba(${col},.16)`;g.fill()}
  hex(.56);g.strokeStyle=`rgb(${col})`;g.lineWidth=.03*P;g.stroke();g.lineWidth=.036*P;
  for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6,ux=Math.cos(a),uy=-Math.sin(a)*.75;g.beginPath();g.moveTo(cx+ux*.13*P,cy+uy*.13*P);g.lineTo(cx+ux*.24*P,cy+uy*.24*P);g.stroke()}
  g.fillStyle=`rgb(${col})`;g.beginPath();g.arc(cx,cy,.045*P,0,7);g.fill();
- return ARMI[key]=new THREE.MeshBasicMaterial({map:canvasTex(c),transparent:true,opacity:hot?1:.85,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})}
+ return ARMI[key]=new THREE.MeshBasicMaterial({map:canvasTex(c),transparent:true,opacity:hot?.55:.42,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})}
 function armDim(x,y){const m=new THREE.Mesh(armDimGeo,armDimMat);m.position.set(x+.5,.008,-hy(x,y));m.renderOrder=2;ovG.add(m)}
 function armLit(x,y,st,hot){const m=new THREE.Mesh(armIconGeo,armIconMat(st,hot));m.position.set(x+.5,.013,-hy(x,y));m.renderOrder=3;ovG.add(m);
  if(OPT.cb&&st==='zap')patTile(tile(x,y,SC.zap,.5,.011),'stripe',hot?.7:.45)}
