@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-12
+
+### Changed
+- **The Gatekeeper fans its lances.** Each turn it now warns of three lances at once, down-left, straight down its column and down-right, instead of the one diagonal nearest you. Those are the only lines you can hit it along from inside the arena, so sitting straight in front of it and chasing it column by column is no longer safe: shoot first, then fly off the red hexes before your turn ends. To keep the fight fair the lance now hits on **5+** (6+ at ALT 3), down from 4+. The tip, the course plotter, its unit card, the log and the codex say so. The knobs are `TUNE.lanceFan`, `TUNE.lanceNeed` and `TUNE.lanceReach`.
+- **All Range Mode's move step is quieter.** Instead of green fills with heavy frames, every six-way mark in the zone dims and the marks on the hexes you can reach light up: cyan for a clear path, amber for a hazard, red where warned fire (crossfire or the Gatekeeper's lances) will land; the one under the pointer glows brighter. The lit marks are kept soft, about half as bright as a full glow, so they don't drown the board. A hex outside the zone you can step back to gets a thin cyan frame, and the board key's Clear swatch turns cyan. Outside All Range Mode nothing changes.
+- **Settings has an Assists tab.** It holds **Hints** (moved from General) and a new **Fire warning lines** switch: off, warned crossfire and the Gatekeeper's lances show only their red hexes, without the thin red line along them. It also has **Auto-aim**, **Course plotter warnings** and **Threat notes** switches (on by default) and **Threat rings** (off by default): the red rings on hexes a gun covers, until now only in the cadet run, can now be shown in missions too, with the guns listed in the course plotter. The codex's Settings section lists them all.
+- The hex sim's new `keeper` report compares the Gatekeeper's attacks (`node tools/hex-sim/sim.js 2000 keeper`): bot win rate 35.3% with the old lance, 30.1% with the fan at 5+ (0.08 shields lost to the lance per mission, now 0.46).
+
 ## [0.32.1] - 2026-12-11
 
 ### Changed
