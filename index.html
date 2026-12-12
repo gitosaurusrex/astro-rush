@@ -174,6 +174,7 @@ body.cb .bkey .lg[data-tip=lg-cf] i{background:repeating-linear-gradient(45deg,#
 /* All Range Mode aim ring, drawn over the board around the Skiff */
 .aring{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .aring .ra{pointer-events:auto;cursor:inherit}
+.aring .ra.quiet{pointer-events:none}
 .aring .ra:hover path{stroke:#fff}
 .aring text{font:700 13px "Chakra Petch",sans-serif}
 .lg{display:flex;align-items:center;gap:6px;font:600 13.5px "Chakra Petch",sans-serif;color:var(--dim);padding:3px 4px;border-radius:6px;cursor:help}
@@ -1429,6 +1430,39 @@ const hazTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height
 const fenceTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(85,216,255,0)');gr.addColorStop(.5,'rgba(85,216,255,.22)');gr.addColorStop(1,'rgba(85,216,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,128);
  for(const y of[30,64,98]){g.fillStyle='rgba(190,245,255,.95)';g.fillRect(0,y-2,64,4);g.fillStyle='rgba(120,230,255,.35)';g.fillRect(0,y-6,64,12)}const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t})();
 const fenceMat=new THREE.MeshBasicMaterial({map:fenceTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+/* The arena's edge field (v0.33.1, the user's design): when you fly into the Gatekeeper's arena, a force field rises behind
+   you along the arena's near edge, the zigzag between its first row and the plain hexes of Sector A: the same banded
+   curtain that caps the walls, one band per altitude, over a glowing seam on the deck. It marks the border and explains
+   why nothing crosses it: your ray stops at the zone's edge, and the Gatekeeper's lances that run out of the arena end on
+   it in a hex ripple. It sinks once the arena powers down. Only the arena has one (not the approach zone, not the board's
+   sides). */
+const EDGE={g:null,y0:-1,k:0};
+/* the edge's corners in board space: row y0's lower edges (S, SW and SE on even columns, which sit half a row lower; S on odd) */
+function edgePts(y0){const pts=[],c=(x,dx,dy)=>[x+.5+dx,hy(x,y0)+dy];
+ for(let x=0;x<W;x++){if(x&1)pts.push(c(x,1/3,-.5));else{if(!x)pts.push(c(x,-2/3,0));pts.push(c(x,-1/3,-.5),c(x,1/3,-.5),c(x,2/3,0))}}return pts}
+/* one altitude band of the curtain: a ribbon along the edge, sized like a wall-top field (LV*.8 tall, from (a+.1)*LV) */
+function edgeGeo(y0,a){const pts=edgePts(y0),pos=[],uv=[],idx=[],b0=(a+.1)*LV,b1=b0+LV*.8;let u=0;
+ pts.forEach(([x,y],i)=>{if(i)u+=Math.hypot(x-pts[i-1][0],y-pts[i-1][1]);pos.push(x,b0,-y,x,b1,-y);uv.push(u*.9,0,u*.9,1);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g}
+function buildEdge(y0){clearEdge();const g=new THREE.Group(),mat=fenceMat.clone();EDGE.g=g;EDGE.y0=y0;EDGE.k=0;
+ for(let a=0;a<4;a++){const m=new THREE.Mesh(edgeGeo(y0,a),mat);m.renderOrder=3;m.userData.a=a;g.add(m)}
+ const pts=edgePts(y0),seam=new THREE.MeshBasicMaterial({color:0x7fe6ff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+ for(let i=1;i<pts.length;i++){const a=wp(pts[i-1][0],pts[i-1][1],.012/LV),b=wp(pts[i][0],pts[i][1],.012/LV),d=b.clone().sub(a),q=new THREE.Mesh(G('edgeSeam',()=>new THREE.BoxGeometry(1,.012,.05)),seam);
+  q.scale.x=d.length();q.position.copy(a).addScaledVector(d,.5);q.rotation.y=-Math.atan2(d.z,d.x);g.add(q)}
+ g.userData.mat=mat;g.userData.seam=seam;scene.add(g);setEdge(0);return g}
+function clearEdge(){const g=EDGE.g;EDGE.g=null;EDGE.y0=-1;EDGE.k=0;if(!g)return;scene.remove(g);g.children.forEach(m=>{if(m.userData.a!==undefined)m.geometry.dispose()});g.userData.mat.dispose();g.userData.seam.dispose()}
+/* k from 0 (in the deck) to 1 (full height): the bands rise one after another, bottom first, each out of the one below */
+function setEdge(k){const g=EDGE.g;if(!g)return;EDGE.k=k;for(const m of g.children){const a=m.userData.a;if(a===undefined)continue;
+  const t=Math.max(0,Math.min(1,k*4-a*.75));m.visible=t>0;m.scale.y=t<1?.05+.95*t*t*(3-2*t):1}
+ g.userData.seam.opacity=Math.min(1,k*3)*.9}
+function edgeTo(k1,ms){const k0=EDGE.k;if(reduceMotion()||CINE.skip){setEdge(k1);return Promise.resolve()}
+ return new Promise(res=>{const t0=performance.now(),d=ms*speedK(),f=()=>{const u=Math.min(1,(performance.now()-t0)/d);if(EDGE.g)setEdge(k0+(k1-k0)*u);if(u<1&&EDGE.g)requestAnimationFrame(f);else res()};f()})}
+function raiseEdge(y0){if(!EDGE.g||EDGE.y0!==y0)buildEdge(y0);if(EDGE.k>=1)return Promise.resolve();sfx('shieldBlock');return edgeTo(1,900)}
+function lowerEdge(){if(!EDGE.g)return Promise.resolve();return edgeTo(0,600).then(clearEdge)}
+/* a shot ending on the field: a bright hex ripple spreading where it lands */
+function edgeHit(x,y,z){if(!EDGE.g)return;const m=new THREE.MeshBasicMaterial({color:0xbff6ff,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,side:THREE.DoubleSide,toneMapped:false});
+ const r=new THREE.Mesh(G('edgeRip',()=>new THREE.RingGeometry(.08,.14,6)),m),c=new THREE.Mesh(G('edgeRipC',()=>new THREE.CircleGeometry(.1,6)),m);
+ const g=new THREE.Group();g.add(r,c);g.position.copy(wp(x,y,z));r.renderOrder=c.renderOrder=27;scene.add(g);FX.push({g,age:0,d:700,k:'rip',r,c,mats:[m]})}
 
 /* ---- table & board ---- */
 /* the deck's edges in board space; on a mission it runs on under the Overmind and ends cleanly behind its pillars */
@@ -1869,7 +1903,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
  for(const f of shipG.userData.eng)f.scale.z=wreck.dead?.01:wreck.sputter?(Math.random()<.45?.01:.3+Math.random()*.6):.8+Math.random()*.5;
  const go=S.phase==='move'?ghostOpt():null;ghostG.visible=ghostStand.g.visible=!!go;
  if(go){ghostG.position.copy(wp(go.x+.5,hy(go.x,go.y),S.plan+.25));placeStand(ghostStand,go.x+.5,hy(go.x,go.y),S.plan+.25)}
- fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6;
+ fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6;if(EDGE.g)EDGE.g.userData.mat.opacity=fenceMat.opacity*(.85+.15*Math.sin(t*2.3));
  /* salvage canisters bob around mid-height (between ALT 1 and 2), turning slowly; the band flickers on the last turn */
  for(const[id,rec]of CM)if(!S.salv.some(c=>c.id===id)){dynG.remove(rec.g,rec.mk);CM.delete(id)}
  for(const c of S.salv){let rec=CM.get(c.id);
@@ -1998,6 +2032,7 @@ function updateFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.age+=dt;co
  if(k>=1){scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}FX.splice(i,1);continue}
  if(f.k==='boom'){f.m1.scale.setScalar(1+k*3);f.m1.material.opacity=1-k;f.m2.scale.setScalar(.6+k*1.4);f.m2.material.opacity=(1-k)*.9;if(f.light)f.light.intensity=8*(1-k);for(const s of f.sparks){s.s.position.copy(s.v).multiplyScalar(k*.5);s.s.position.y-=k*k*.3}}
  else if(f.k==='zap'){f.g.scale.setScalar(1+k*2.5);f.mats[0].opacity=1-k}
+ else if(f.k==='rip'){f.r.scale.setScalar(1+k*5);f.c.scale.setScalar(1+k*1.5);f.mats[0].opacity=(1-k)*(1-k);f.g.lookAt(viewCam().position)}
  else if(f.k==='ring'){f.g.scale.setScalar(.3+k*f.r);f.mats[0].opacity=(1-k)*.9}
  else if(f.k==='fade'){const o=1-k*k*(3-2*k);for(const m of f.mats)m.opacity=m.userData.op0*o}
  else if(f.k==='debris'){const s=dt/1000,fade=k>.8?1-(k-.8)/.2:1;f.mats.forEach(m=>m.opacity=fade);if(f.light)f.light.intensity=10*Math.max(0,1-k*4);
@@ -2354,15 +2389,21 @@ function placeRing(){const el=$('aring');
  lines.forEach((ln,i)=>{if(!ln.length)return;const on=i===ci,t=tg[i];if(!on&&!t&&!mute)return;const col=on?'#ff3b6b':t?'#ff8fb0':'rgba(201,180,255,.5)';
   h+=`<polyline points="${pts([c,...ln])}" fill="none" stroke="${col}" stroke-width="${on?2.5:1.5}" ${on?'':'stroke-dasharray="3 6"'} stroke-opacity="${on?.9:.7}"/>`;
   for(const p of ln)h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${on?3.2:2.2}" fill="${col}"/>`});
- h+=`<polygon points="${pts(cor)}" fill="rgba(255,59,107,.08)" stroke="rgba(255,160,190,.6)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ /* In the move step the ring goes quiet (v0.33.1, the user's pick): faded, smaller, no key caps, and taps pass through it to
+    the hexes beneath, so a 1- or 2-hex move never lands on an arrow. You can still aim before moving by clicking a target
+    or with Q / E. In the shoot step the full ring is back. */
+ const quiet=S.phase==='move';
+ if(!quiet)h+=`<polygon points="${pts(cor)}" fill="rgba(255,59,107,.08)" stroke="rgba(255,160,190,.6)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
  /* no arrow points where the ray can't go: off the board, or out of the zone (v0.33.1). Q and E sit on the arrows they
     turn to, skipping the missing ones */
  const ok=DIR6.map((d,i)=>lines[i].length>0),turn=k=>{for(let n=1;n<6;n++){const j=(ci+(k>0?n:6-n))%6;if(ok[j])return j}return-1},qi=turn(-1),ei=turn(1);
  DIR6.forEach((d,i)=>{if(!ok[i])return;const p0=cor[(i+5)%6],p1=cor[i],vx=nbs[i].x-c.x,vy=nbs[i].y-c.y,ang=Math.atan2(vy,vx)*180/Math.PI,on=i===ci,t=tg[i];
-  if(on||t)h+=`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${on?'#ff3b6b':'#ff7da0'}" stroke-width="${on?5:3}" stroke-linecap="round" ${on?'filter="url(#rgGlow)"':''}/>`;
+  if((on||t)&&!quiet)h+=`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${on?'#ff3b6b':'#ff7da0'}" stroke-width="${on?5:3}" stroke-linecap="round" ${on?'filter="url(#rgGlow)"':''}/>`;
   const fill=on?'#ff3b6b':t?'rgba(255,59,107,.4)':'rgba(20,10,44,.85)',stc=on?'#ffe0e8':t?'#ff9ab5':'rgba(201,180,255,.8)';
-  h+=`<g class="ra" data-d="${d}" data-tip="aim" role="button" aria-label="Aim ${d}${t?', target in line':''}${on?', current aim':''}" transform="translate(${(c.x+vx*.74).toFixed(1)},${(c.y+vy*.74).toFixed(1)})"><circle r="17" fill="transparent"/><g transform="rotate(${ang.toFixed(1)}) scale(${on?1.5:1.15})" ${on?'filter="url(#rgGlow)"':''}><path d="M-8 -11 L9 0 L-8 11 L-3 0 Z" fill="${fill}" stroke="${stc}" stroke-width="1.8" stroke-linejoin="round"/></g></g>`;
-  if(i!==ci&&(i===qi||i===ei)){const k=i===qi?'Q':'E';
+  h+=quiet?`<g class="ra quiet" data-d="${d}" aria-hidden="true" opacity="${on?.55:t?.5:.35}" transform="translate(${(c.x+vx*.74).toFixed(1)},${(c.y+vy*.74).toFixed(1)})"><g transform="rotate(${ang.toFixed(1)}) scale(${on?1.05:.85})">`
+   :`<g class="ra" data-d="${d}" data-tip="aim" role="button" aria-label="Aim ${d}${t?', target in line':''}${on?', current aim':''}" transform="translate(${(c.x+vx*.74).toFixed(1)},${(c.y+vy*.74).toFixed(1)})"><circle r="17" fill="transparent"/><g transform="rotate(${ang.toFixed(1)}) scale(${on?1.5:1.15})" ${on?'filter="url(#rgGlow)"':''}>`;
+  h+=`<path d="M-8 -11 L9 0 L-8 11 L-3 0 Z" fill="${fill}" stroke="${stc}" stroke-width="1.8" stroke-linejoin="round"/></g></g>`;
+  if(!quiet&&i!==ci&&(i===qi||i===ei)){const k=i===qi?'Q':'E';
    h+=`<g transform="translate(${(c.x+vx*1.08).toFixed(1)},${(c.y+vy*1.08).toFixed(1)})" pointer-events="none"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="rgba(12,4,32,.92)" stroke="#c9b4ff" stroke-width="1.3"/><text y="4.5" text-anchor="middle" fill="#fff">${k}</text></g>`}});
  el.innerHTML=h+'</g>'}
 $('aring').addEventListener('click',e=>{const g=e.target.closest('.ra');if(g)setAim(g.dataset.d)});
@@ -2556,7 +2597,7 @@ function tipFor(k){const s=S.ship;
  case'settings':return{t:'Settings',b:'Sound effects and music: switch them on or off and set their volumes.'};
  case'debugview':return{t:'Debug view',b:'A flat top-down map of the whole board with every piece listed, plus a turn-by-turn replay. Read-only. Shortcut: ` (backquote).'};
  case'restart':return{t:'Restart level',b:'Fly this fortress again from the launch pad, with the shields, fuel and score you started the level with.'};
- case'aim':return{t:'Aim the ray',b:'All Range Mode: your ray fires along any of the six hex lines. Click an arrow on the ring around your Skiff (lit edges have a target down that line), or click a target in line, then fire. Q and E turn the ray.'};
+ case'aim':return{t:'Aim the ray',b:'All Range Mode: your ray fires along any of the six hex lines. In the shoot step, click an arrow on the ring around your Skiff (lit edges have a target down that line); any time, click a target in line or press Q and E to turn the ray. In the move step the ring stays quiet, so clicks reach the hexes beneath it.'};
  case'hull':return{t:'Shields',b:`${s.hull} of 4 left. Every enemy hit, force field and ram costs 1. Shields never recharge, but zapping a repair cell from ALT 0 restores 1. At zero the mission ends.${S.mode==='train'?' On the cadet run your shields never drop below 1.':''}`};
  case'fuel':return{t:'Fuel',b:`${s.fuel} of ${TUNE.startFuel} left. Every move costs 1, and each altitude level you climb costs 1 more. Shoot a fuel pod from ALT 0 for +4. At zero your Skiff drops out of the sky.`};
  case'step-move':return{t:'Step 1 · Move',b:'Spend your thrust: pick an altitude on the altimeter, then click a lit hex. Each hex step and each altitude level costs 1 thrust. Outside All Range Mode you fly forward (straight or diagonally), or spend 2 thrust on a Somersault to stay on your hex; inside it, All Range Mode lets you fly any way or hold position (Hold position, or Space). Lined up on something? You can shoot first, then move.'};
@@ -2804,7 +2845,7 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
   if(s.hull<=0)break}
  loopFx.k=0;attTo(null);
  if(S.mode==='train'&&s.fuel<1){s.fuel=1;log('Cadet run: emergency reserve. In a real mission, an empty tank ends the run.','sys');toast('Empty tank! The course lends you 1 emergency fuel.')}
- if(arm(s.y)!==was&&s.hull>0)armBanner(arm(s.y));
+ if(arm(s.y)!==was&&s.hull>0){armBanner(arm(s.y));if(arm(s.y)&&inArena(s.y))raiseEdge(ARENA_Y0)}
  refresh();if(checkEnd())return;
  if(S.shot){await enemyPhase();return}
  autoAim();S.phase='fire';busy=false;mark();refresh()}
@@ -2948,7 +2989,9 @@ async function keeperPhase(){const s=S.ship,k=keeper();
  if(!S.keeperSeen){S.keeperSeen=true;log('The Gatekeeper wakes on its rail. The wall behind it stays sealed until it falls.','bad');toast('The Gatekeeper: shoot it down to open the wall')}
  const p=RP.get(k.id)||{x:k.x+.5,y:hy(k.x,KEEP_Y)};RP.set(k.id,p);
  for(const ln of S.lance){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:.9,end=ln.hexes[ln.hexes.length-1];
-  const[ox,oy]=hexFace(k.x,KEEP_Y,ln.d,.8);beam([ox,oy,.9],on?[s.x+.5,hy(s.x,s.y),z]:[end[0]+.5,hy(end[0],end[1]),z],0xff3b5c);
+  /* a lance that runs out of the arena's near edge ends on the edge field, not in midair */
+  const[ox,oy]=hexFace(k.x,KEEP_Y,ln.d,.8),out=!on&&!!EDGE.g&&hexStep(end[0],end[1],ln.d)[1]<ARENA_Y0,[fx,fy]=out?hexFace(end[0],end[1],ln.d,1):[end[0]+.5,hy(end[0],end[1])];
+  beam([ox,oy,.9],on?[s.x+.5,hy(s.x,s.y),z]:[fx,fy,z],0xff3b5c);if(out)edgeHit(fx,fy,z);
   if(on){const need=TUNE.lanceNeed+(s.alt>=3?1:0),v=await roll('Gatekeeper lance',need,false);
    if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,"The Gatekeeper's lance hits you",true,{name:'Gatekeeper lance',type:'keeper',id:k.id,at:cn(s.x,s.y),need,v})}else log("The Gatekeeper's lance misses")}
   else await wait(260);
@@ -3023,7 +3066,7 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  /* in the normal game view, before you get control back, the arena powers down: its All Range Mode marks flicker out row
     by row, and from here on it is plain hexes (arm() already reads it so: you fly forward and fire straight ahead, as
     anywhere outside a zone) */
- await dissolveArena(rm);S.aim='N';log('The arena powers down: All Range Mode is off','sys');if(inArena(s.y))armBanner(false);
+ await dissolveArena(rm);await lowerEdge();S.aim='N';log('The arena powers down: All Range Mode is off','sys');if(inArena(s.y))armBanner(false);
  CINE.on=false;CINE.skip=false;CINE.end=performance.now();cv_.hidden=true;document.body.classList.remove('cine');
  {const b=s.fuel;s.fuel=Math.min(TUNE.startFuel,b+TUNE.keeperFuel);ST().gained+=s.fuel-b;if(s.fuel>b){log(`Fuel +${s.fuel-b} from the Gatekeeper's wreck`,'good');sfx('fuelPickup',150)}}
  dropBanked(e.x,e.y);toast('The way on is open');ovKey='';refresh()}
@@ -3524,7 +3567,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, turn`:'Turn'} ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
-function resetView(){flOff();document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}
+function resetView(){flOff();clearEdge();document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train'&&OPT.hints)toast(pilots>1?`Pilot ${pilot+1}: roll for thrust, then pick an altitude and a hex`:'Roll for thrust, then pick an altitude and a hex to fly to');startTurn()}
@@ -3559,7 +3602,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
-if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
+if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,raiseEdge,get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}

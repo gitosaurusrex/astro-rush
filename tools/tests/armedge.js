@@ -2,7 +2,8 @@
 // Inside the Gatekeeper's arena or the approach zone, the ray only reaches hexes inside that zone: a fuel pod a few rows
 // behind the arena's first row, in the Skiff's column, can't be lined up, fired at or offered in the ACTION menu. On the
 // arena's first row the aim ring has no arrows pointing back out of it (S, SW, SE on an even column), nor off the board
-// at the board's side, and Q / E skip the missing arrows. SHOT=<prefix> saves the ring at the edge.
+// at the board's side, and Q / E skip the missing arrows. Flying into the arena raises the edge field behind you, and the
+// Gatekeeper's straight lance ends on it in a ripple; the approach zone gets none. SHOT=<prefix> saves the ring at the edge.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
  await start(page,'solo');
@@ -44,5 +45,21 @@ const {open,start}=require('./lib');
  await park(4,D.A0+2,0);
  out.deep=await page.evaluate(()=>__astroRush.laser('S').r);
  ok(out.deep===2,'two rows in, the ray back reaches the 2 arena hexes behind ('+out.deep+')');
+ // v0.33.1: flying into the arena raises the edge field behind you; a lance that runs out of the arena ends on it
+ await park(4,D.A0-2,1);
+ out.edge0=await page.evaluate(()=>__astroRush.edge);ok(!out.edge0.on,'no edge field outside the arena');
+ await page.evaluate(D=>{const A=__astroRush;A.S.thrust=A.S.left=2;A.doMove(A.options().find(o=>o.x===4&&o.y===D.A0&&o.a===1))},D);
+ await page.waitForFunction(()=>__astroRush.edge.k===1,null,{timeout:15000}).catch(()=>{});
+ out.edge1=await page.evaluate(()=>__astroRush.edge);ok(out.edge1.on&&out.edge1.k===1&&out.edge1.y0===D.A0,'the edge field rises along the arena\'s first row');
+ await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:15000});
+ out.rip=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;s.x=1;s.y=A.DBG.ARENA_Y0+2;A.syncRP();S.lance=A.pickLance(A.keeper.x,s.x,s.y);
+  const S0=S.lance.find(l=>l.d==='S');A.clearRolls();A.forceRolls(1,1,1,3);let done=false,rips=0;const p=A.keeperPhase().then(()=>done=true);
+  while(!done){rips=Math.max(rips,A.edge.fx);await new Promise(r=>setTimeout(r,30))}return{rips,sEnd:S0&&S0.hexes[S0.hexes.length-1]}});
+ ok(out.rip.rips>0,'the straight lance strikes the edge field ('+JSON.stringify(out.rip)+')');
+ // the approach zone has no field (the user's call)
+ await park(4,D.Z-1,1);
+ await page.evaluate(D=>{const A=__astroRush;A.S.thrust=A.S.left=2;A.doMove(A.options().find(o=>o.x===4&&o.y===D.Z+1&&o.a===1))},D);
+ await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:15000});await page.waitForTimeout(500);
+ out.edgeZ=await page.evaluate(()=>__astroRush.edge);ok(out.edgeZ.y0!==D.Z,'no edge field on the approach zone');
  console.log(JSON.stringify({out,fails},null,0));console.log('errors',JSON.stringify(errors));
  await browser.close();process.exit(fails.length||errors.length?1:0)})();

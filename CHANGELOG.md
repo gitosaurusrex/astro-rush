@@ -6,8 +6,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [0.33.1] - 2026-12-12
 
+### Added
+- **A force field seals the Gatekeeper's arena behind you.** As you fly into the arena, a force field rises along its first row, band by band, the same banded curtain that caps the walls, over a glowing seam on the deck. It marks the border, explains why you can't fly or shoot back out, and the Gatekeeper's straight lance now ends on it in a hex ripple instead of stopping in midair. It sinks after the arena powers down. The approach zone and the board's sides get none (your call). Clip in `design/arm-edge/`.
+
 ### Fixed
 - **All Range Mode keeps your ray inside the zone.** From the Gatekeeper's arena or the approach zone your ray used to reach back past the zone's first row, so a fuel pod a few rows behind the arena could be lined up and blasted by firing backwards. The ray now stops at the zone's edge: nothing outside the zone can be aimed at, fired at or offered in the ACTION menu while you're inside it. The level generator's pickup check follows the same rule (0 rerolls over 500 levels), and so does the hex sim.
+- **The aim ring no longer gets in the way of short moves.** In the move step the ring goes quiet: its arrows fade, the key caps go, and a click passes straight through to the hex beneath, so a 1- or 2-hex move never lands on the big aim arrow. You can still aim before you move by clicking a target in line or with Q / E. In the shoot step the ring comes alive as before (your pick of four options).
 - **The aim ring drops arrows that point nowhere.** On the zone's first row the arrows pointing back out of it are gone (S, SW and SE on columns A, C, E, G and I; S on the others), and so are the arrows off the board's sides. Q and E skip the missing arrows, and the aim falls back to straight ahead if your line is no longer there after a move. New check `tools/tests/armedge.js`.
 
 ## [0.33.0] - 2026-12-12
