@@ -17,7 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.32.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.33.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a href="./">Contents</a></li>
@@ -41,7 +41,7 @@
 </header>
 
 <figure>
- <img src="img/gk-arena.jpg" width="1040" height="585" alt="The Gatekeeper's arena: the Gatekeeper, a black spire with red gems and a red light shaft, on its gold dashed rail in front of the sealed inner wall; its warned lance is a diagonal of red hexes, and the Skiff in All Range Mode has its aim ring locked on the Gatekeeper">
+ <img src="img/gk-arena.jpg" width="1040" height="585" alt="The Gatekeeper's arena: the Gatekeeper, a black spire with red gems and a red light shaft, on its gold dashed rail in front of the sealed inner wall; its warned fan of three lances runs out in lines of red hexes, down-left, straight down and down-right, and the Skiff in All Range Mode has its aim ring locked on the Gatekeeper">
 </figure>
 
 <section aria-labelledby="arena">
@@ -61,7 +61,7 @@
   <div>
    <ul class="stats"><li><span>HP</span><b><span data-n="SPEC.keeper.hp">3</span></b></li><li><span>ALT</span><b><span data-n="keeper.alt">0–2</span></b></li><li><span>Range</span><b>Lance</b></li><li class="bounty"><span>Bounty</span><b><span data-n="SPEC.keeper.pts">800</span></b></li></ul>
    <p class="hit-cap">Hits you on (its lance)</p>
-   <div class="hit"><div><span>ALT 3</span><b><span data-n="keeper.lance3">5</span>+</b></div><div><span>ALT 2</span><b><span data-n="keeper.lance">4</span>+</b></div><div><span>ALT 1</span><b><span data-n="keeper.lance">4</span>+</b></div><div><span>ALT 0</span><b><span data-n="keeper.lance">4</span>+</b></div></div>
+   <div class="hit"><div><span>ALT 3</span><b><span data-n="keeper.lance3">6</span>+</b></div><div><span>ALT 2</span><b><span data-n="keeper.lance">5</span>+</b></div><div><span>ALT 1</span><b><span data-n="keeper.lance">5</span>+</b></div><div><span>ALT 0</span><b><span data-n="keeper.lance">5</span>+</b></div></div>
    <p>A lone spire of the Overmind's own kind, void-black with red gems and a little taller than the Overmind's, riding a <b>gold rail</b> along row <span data-n="rows.rail">35</span>, right in front of the sealed wall, across all nine columns.</p>
    <ul>
     <li>Hit it from <b>ALT 0, 1 or 2</b>, along any of the six hex lines. At ALT 3 your ray passes over it.</li>
@@ -73,17 +73,18 @@
  <h3 id="turn">Its turn</h3>
  <p>Each turn, after your move and shot, the Gatekeeper:</p>
  <ol>
-  <li><b>Fires the lance</b> it warned of last turn.</li>
+  <li><b>Fires the lances</b> it warned of last turn.</li>
   <li><b>Slides along its rail</b> on a die roll, shown over it: <b>1–2</b> one hex left, <b>3–4</b> holds, <b>5–6</b> one hex right. It holds instead if the slide would run it off the board or into your Skiff.</li>
-  <li><b>Warns of its next lance</b> with red striped hexes.</li>
+  <li><b>Warns of its next lances</b> with red striped hexes.</li>
  </ol>
  <p>Because it slides, a line you set up this turn may be gone next turn. Line up again after it moves, on a diagonal if need be.</p>
 </section>
 
 <section aria-labelledby="lance">
  <h2 id="lance">The lance</h2>
- <p>The Gatekeeper has no guns. Its one weapon is the <b>lance</b>, which works like the Overmind's crossfire: it fires along one of its two diagonals back across the arena (down-left or down-right), the one passing nearest you. Each turn it warns of the next lance with red striped hexes, and fires it in its next turn. Anything on those hexes when it fires, at any altitude, is hit on <b><span data-n="keeper.lance">4</span>+</b>, or <b><span data-n="keeper.lance3">5</span>+</b> at ALT 3. Step off the line and it misses you completely.</p>
- <div class="note"><b>Tactics</b><p>The lance is always warned, so the arena is a safe place to practise: line up straight up its column or along a diagonal, fire, and keep one eye on the red hexes. Learn to aim with the ring and <kbd>Q</kbd> / <kbd>E</kbd> here; you'll need it against the Overmind. The fight takes a few turns of fuel, and the Gatekeeper gives it back.</p></div>
+ <p>The Gatekeeper has no guns. Its one weapon is the <b>lance</b>, which works like the Overmind's crossfire: it fires a <b>fan of three</b> lines back across the arena: down-left, straight down its column, and down-right. Each turn it warns of the next fan with red striped hexes, and fires it in its next turn. Anything on those hexes when it fires, at any altitude, is hit on <b><span data-n="keeper.lance">5</span>+</b>, or <b><span data-n="keeper.lance3">6</span>+</b> at ALT 3. Step off the lines and it misses you completely.</p>
+ <p>Those three lines are the only ones you can hit it along from inside the arena, so wherever you line up, you're on a red hex. The way through is to <b>shoot first, then move</b> off the fan before your turn ends.</p>
+ <div class="note"><b>Tactics</b><p>The fan is always warned, so the arena is a fair place to practise: start your turn lined up on it, fire, then spend your thrust getting off the red hexes. If you have to fly onto a line to shoot, you'll take the roll. Since it slides after it fires, the hex you dodged to may be on its next fan. Learn to aim with the ring and <kbd>Q</kbd> / <kbd>E</kbd> here; you'll need it against the Overmind. The fight takes a few turns of fuel, and the Gatekeeper gives it back.</p></div>
 </section>
 
 <section aria-labelledby="fall">
@@ -105,7 +106,7 @@
  <figure class="mid"><img src="img/gk-banked.png" width="666" height="328" alt="The Skiff zone of the side panel with a banked perk in the Perk row: a dashed button with the perk's name and a Use tag"></figure>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="hazards.html"><span>◂ Previous</span>Hazards</a><a class="next" href="overmind.html"><span>Next ▸</span>The Overmind</a></nav><p class="page-foot">Astro Rush codex · version 0.32.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="hazards.html"><span>◂ Previous</span>Hazards</a><a class="next" href="overmind.html"><span>Next ▸</span>The Overmind</a></nav><p class="page-foot">Astro Rush codex · version 0.33.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>

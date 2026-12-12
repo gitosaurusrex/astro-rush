@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-12
+
+### Changed
+- **The Gatekeeper fans its lances.** Each turn it now warns of three lances at once, down-left, straight down its column and down-right, instead of the one diagonal nearest you. Those are the only lines you can hit it along from inside the arena, so sitting straight in front of it and chasing it column by column is no longer safe: shoot first, then fly off the red hexes before your turn ends. To keep the fight fair the lance now hits on **5+** (6+ at ALT 3), down from 4+. The tip, the course plotter, its unit card, the log and the codex say so. The knobs are `TUNE.lanceFan`, `TUNE.lanceNeed` and `TUNE.lanceReach`.
+- The hex sim's new `keeper` report compares the Gatekeeper's attacks (`node tools/hex-sim/sim.js 2000 keeper`): bot win rate 35.3% with the old lance, 30.1% with the fan at 5+ (0.08 shields lost to the lance per mission, now 0.46).
+
 ## [0.32.1] - 2026-12-11
 
 ### Changed

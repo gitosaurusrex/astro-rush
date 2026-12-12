@@ -892,7 +892,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.32.1',RELEASED='2026-12-11';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.33.0',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
@@ -909,6 +909,9 @@ const TUNE={
  keeperHits:3,       // hits to destroy the Gatekeeper, the mid-level miniboss (v0.28.0)
  keeperPts:800,      // points for the Gatekeeper
  keeperFuel:3,       // fuel the Gatekeeper's wreck gives back (the fight costs about 3)
+ lanceFan:1,         // 1: the Gatekeeper warns a fan of three lances each turn (down-left, straight down its column, down-right); 0: only the diagonal nearest you (until v0.33.0)
+ lanceNeed:5,        // the Gatekeeper's lance to-hit roll, 1 more at ALT 3 (4, like crossfire, until v0.33.0)
+ lanceReach:12,      // hexes each lance reaches across the arena (12: all of it)
  crossfireNeed:4     // crossfire to-hit roll (1 more at ALT 3, which is above the spires)
 };
 /* The board, in flight order (internal rows; the board labels add 1): deep space, the outer wall, Sector A, the inner
@@ -1340,12 +1343,13 @@ function crossLines(closed){const out=[];
 function pickCrossfire(sx,sy,closed,n){
  return crossLines(closed).map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist||Math.abs(a.x-sx)-Math.abs(b.x-sx)).slice(0,Math.min(3,n))}
 const onCrossfire=(x,y)=>S.cf.filter(l=>l.hexes.some(([hx,hy_])=>hx===x&&hy_===y));
-/* The Gatekeeper's lance: like a spire's crossfire, one of its two diagonals (SW or SE) across the arena, every altitude.
-   Each turn it warns of the line passing nearest the Skiff (red hexes) and fires it in its next turn, at
-   TUNE.crossfireNeed (1 more at ALT 3, above it). It wakes once the Skiff is 2 rows short of the arena. */
+/* The Gatekeeper's lance: like a spire's crossfire, a line back across the arena from its rail, every altitude. Since
+   v0.33.0 it fans three at once (TUNE.lanceFan): down-left, straight down its column and down-right, which are the only
+   lines you can hit it from, so you shoot first and then fly off the red hexes. Each turn it warns of them (red hexes)
+   and fires them in its next turn, at TUNE.lanceNeed (1 more at ALT 3, above it). It wakes once the Skiff is 2 rows short of the arena. */
 const KEEP_WAKE=ARENA_Y0-2;
-function lanceLines(kx){const out=[];for(const d of['SW','SE']){const hexes=hexLine(kx,KEEP_Y,d,12).filter(([,y])=>inArena(y));if(hexes.length)out.push({d,x:kx,hexes})}return out}
-function pickLance(kx,sx,sy){const ls=lanceLines(kx).map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist);return ls.slice(0,1)}
+function lanceLines(kx){const out=[];for(const d of TUNE.lanceFan?['SW','S','SE']:['SW','SE']){const hexes=hexLine(kx,KEEP_Y,d,TUNE.lanceReach).filter(([,y])=>inArena(y));if(hexes.length)out.push({d,x:kx,hexes})}return out}
+function pickLance(kx,sx,sy){const ls=lanceLines(kx);if(TUNE.lanceFan)return ls;return ls.map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist).slice(0,1)}
 const onLance=(x,y)=>(S.lance||[]).filter(l=>l.hexes.some(([hx,hy_])=>hx===x&&hy_===y));
 const keeperAwake=k=>!!k&&k.alive&&S.ship.y>=KEEP_WAKE&&S.ship.y<=KEEP_Y;
 
@@ -2061,7 +2065,7 @@ const TACTICS={
  fighter:'Change altitude to slip it, or match its altitude and shoot first.',
  missile:'Altitude won\'t shake it: it climbs or dives a step with every hex, so within 3 hexes it reaches you at any altitude. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Each Pylon powers one of the Overmind\'s shields. Line up from ALT 0 and hit it twice: that shield goes dark for good.',
- keeper:'All Range Mode is on in its arena: fire along any of the six hex lines, from ALT 0–2. It slides along its rail on a die roll, so line up again after it moves, on a diagonal if need be. Stay off its red lance hexes. Three hits bring it down, and the wall behind it sinks.',
+ keeper:'All Range Mode is on in its arena: fire along any of the six hex lines, from ALT 0–2. It slides along its rail on a die roll, so line up again after it moves, on a diagonal if need be. Its lances fan out down its column and both diagonals, the very lines you hit it from: shoot first, then fly off the red hexes. Three hits bring it down, and the wall behind it sinks.',
  overmind:'Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. Stay off the red crossfire hexes.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:'3 / turn',overmind:'Crossfire',keeper:'Lance'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots) */
@@ -2070,7 +2074,7 @@ function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='tu
  if(e.type==='flak')return[3,2,1,0].map(a=>a>=1?cap((a===1?5:4)+r):null);
  if(e.type==='fighter')return e.script?null:[3,2,1,0].map(a=>Math.abs(a-e.alt)<=2?'4+':null);
  if(e.type==='missile')return[3,2,1,0].map(()=>'3+');
- if(e.type==='overmind'||e.type==='keeper')return[3,2,1,0].map(a=>(TUNE.crossfireNeed+(a>=3?1:0))+'+');
+ if(e.type==='overmind'||e.type==='keeper')return[3,2,1,0].map(a=>((e.type==='keeper'?TUNE.lanceNeed:TUNE.crossfireNeed)+(a>=3?1:0))+'+');
  return null}
 /* reactive: could this piece land a hit on you where you are, if the Overmind responded now? */
 function isThreat(e){const s=S.ship;
@@ -2606,7 +2610,7 @@ function defaultGuide(){const s=S.ship;
    if(!z&&!rm)items.push('<span class="ok">Clear flight path.</span>');
    for(const c of S.salv)if(g.path.some(([x,y])=>x===c.x&&y===c.y))items.push(`<span class="ok">Picks up the salvage canister at ${cn(c.x,c.y)}.</span>`);
    if(onCrossfire(g.x,g.y).length)items.push(`<span class="bad">On the Overmind's warned crossfire: ${TUNE.crossfireNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
-   if(onLance(g.x,g.y).length)items.push(`<span class="bad">On the Gatekeeper's warned lance: ${TUNE.crossfireNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
+   if(onLance(g.x,g.y).length)items.push(`<span class="bad">On the Gatekeeper's warned lance: ${TUNE.lanceNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
    if(!arm(s.y)&&arm(g.y))items.push('<span class="ok">Enters the approach zone: All Range Mode.</span>');
    if(S.mode==='train')items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that hex at this altitude.');
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at ALT ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
@@ -2927,14 +2931,14 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
  await startTurn()}
 /* The Gatekeeper's turn, once you're 2 rows short of its arena: it fires the lance it warned of last turn, slides one hex
    along its rail on a d6 (1-2 left, 3-4 hold, 5-6 right; it holds rather than run into the Skiff or off the board), then
-   warns of its next lance, the diagonal passing nearest you. */
+   warns of its next lance: the fan of three (TUNE.lanceFan; before v0.33.0, the diagonal passing nearest you). */
 async function keeperPhase(){const s=S.ship,k=keeper();
  if(!keeperAwake(k)){S.lance=[];return}
  if(!S.keeperSeen){S.keeperSeen=true;log('The Gatekeeper wakes on its rail. The wall behind it stays sealed until it falls.','bad');toast('The Gatekeeper: shoot it down to open the wall')}
  const p=RP.get(k.id)||{x:k.x+.5,y:hy(k.x,KEEP_Y)};RP.set(k.id,p);
  for(const ln of S.lance){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:.9,end=ln.hexes[ln.hexes.length-1];
   const[ox,oy]=hexFace(k.x,KEEP_Y,ln.d,.8);beam([ox,oy,.9],on?[s.x+.5,hy(s.x,s.y),z]:[end[0]+.5,hy(end[0],end[1]),z],0xff3b5c);
-  if(on){const need=TUNE.crossfireNeed+(s.alt>=3?1:0),v=await roll('Gatekeeper lance',need,false);
+  if(on){const need=TUNE.lanceNeed+(s.alt>=3?1:0),v=await roll('Gatekeeper lance',need,false);
    if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,"The Gatekeeper's lance hits you",true,{name:'Gatekeeper lance',type:'keeper',id:k.id,at:cn(s.x,s.y),need,v})}else log("The Gatekeeper's lance misses")}
   else await wait(260);
   if(s.hull<=0)break}
@@ -2943,7 +2947,7 @@ async function keeperPhase(){const s=S.ship,k=keeper();
  const dir=v<=2?-1:v>=5?1:0,nx=k.x+dir,blocked=nx<0||nx>=W||(s.x===nx&&s.y===KEEP_Y);
  if(dir&&!blocked){sfx('shieldBlock');await tween(p,{x:nx+.5,y:hy(nx,KEEP_Y)},420);k.x=nx;log(`The Gatekeeper slides ${dir<0?'left':'right'} to ${cn(k.x,k.y)} (rolled ${v})`,'sys')}
  else log(`The Gatekeeper holds at ${cn(k.x,k.y)} (rolled ${v})`,'sys');
- S.lance=pickLance(k.x,s.x,s.y);if(S.lance.length)log('The Gatekeeper aims its lance: get off the red hexes','bad')}
+ S.lance=pickLance(k.x,s.x,s.y);if(S.lance.length)log(S.lance.length>1?'The Gatekeeper fans its lances: shoot, then get off the red hexes':'The Gatekeeper aims its lance: get off the red hexes','bad')}
 const openNames=om=>SECT_NAME.filter((_,i)=>!closedSecs(om).includes(i)).join(', ')||'none';
 const downNames=om=>(om.down||[]).slice().sort().map(i=>SECT_NAME[i]).join(', ')||'none';
 /* the board x of a section's spire */

@@ -449,7 +449,8 @@ function p2Exp(G, x, y, a) {
   const g = game(); let d = 0;
   for (const t of p2Threats(G, x, y, a)) d += pHit(t.need);
   for (const f of G.ents) { if (!f.alive || f.type !== 'fighter') continue; const dy = f.y - y; if (dy > 0 && dy <= 5 && Math.abs(f.x - x) <= 2 && Math.abs(f.alt - a) <= 1) d += 0.25; }
-  for (const l of G.cf.concat(G.lance || [])) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) d += pHit(g.TUNE.crossfireNeed + (a >= 3 ? 1 : 0));
+  for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) d += pHit(g.TUNE.crossfireNeed + (a >= 3 ? 1 : 0));
+  for (const l of G.lance || []) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) d += pHit((g.TUNE.lanceNeed || g.TUNE.crossfireNeed) + (a >= 3 ? 1 : 0));
   return d;
 }
 function p2Score(G, o, shotNow) {
@@ -476,7 +477,7 @@ function p2Kill(G, e) {
   if (e.type === 'keeper') { // the wall sinks, +TUNE.keeperFuel, and a perk is banked for later
     for (const c of G.cells[g.INNER_Y]) if (c.seal) { c.w = 0; c.f = 0; c.seal = false; }
     s.fuel = Math.min(g.TUNE.startFuel, s.fuel + (g.TUNE.keeperFuel || 0)); G.lance = [];
-    G.bank = ['overcharge', 'lock', 'deflector', 'coldburn', 'ghost'][Math.floor(G.R() * 5)]; G.keeperDown = G.turn;
+    G.bank = ['overcharge', 'lock', 'deflector', 'coldburn', 'ghost'][Math.floor(G.R() * 5)]; G.keeperDown = G.turn; G.fuelAtKill = s.fuel;
   }
 }
 function p2Fire(G, st, sh) {
@@ -548,7 +549,8 @@ function p2Turn(G, st) {
 function p2KeeperPhase(G) {
   const g = game(), T = g.TUNE, s = G.ship, k = p2keeper(G);
   if (!k || !k.alive || s.y < g.KEEP_WAKE || s.y > g.KEEP_Y) { G.lance = []; return; }
-  for (const l of G.lance || []) if (l.hexes.some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'lance'); if (s.hull <= 0) return; }
+  G.kTurns = (G.kTurns || 0) + 1;
+  for (const l of G.lance || []) if (l.hexes.some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { G.lanceRolls = (G.lanceRolls || 0) + 1; if (d6(G) >= (T.lanceNeed || T.crossfireNeed) + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'lance'); if (s.hull <= 0) return; }
   const v = d6(G), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0, nx = k.x + dir;
   if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === g.KEEP_Y)) k.x = nx;
   G.lance = g.pickLance(k.x, s.x, s.y);
@@ -563,6 +565,9 @@ function runP2(n, tune, loop) {
     else { const c = G.turn >= 150 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
     if (G.ship.y >= game().ZONE_Y) st.reachVault++;
     st.gens += G.gensDown; if (G.keeperDown) st.keeperKills++; st.banksUsed += G.banksUsed || 0;
+    st.kTurns = (st.kTurns || 0) + (G.kTurns || 0); st.lanceRolls = (st.lanceRolls || 0) + (G.lanceRolls || 0);
+    if (G.keeperDown) { st.fuelAtKill = (st.fuelAtKill || 0) + G.fuelAtKill; st.killTurns = (st.killTurns || 0) + (G.kTurns || 0); }
+    else if (G.kTurns && !G.won) { const c = G.turn >= 150 ? 'timeout' : G.cause || '?'; st.arenaDeaths = st.arenaDeaths || {}; st.arenaDeaths[c] = (st.arenaDeaths[c] || 0) + 1; }
     for (const k in G.log) st.dmgBy[k] = (st.dmgBy[k] || 0) + G.log[k];
   }
   Object.assign(T, keep);
@@ -574,6 +579,12 @@ if (require.main === module) {
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];
   const res = [];
   if (process.argv[3] === 'p2') { console.log(JSON.stringify([(st => ({ ...report('Today: v0.28.0 rules (the Gatekeeper\'s arena and sealed wall, five spires, Darts launch one a turn and hunt from in front)', st), gatekeeperKills: (100 * st.keeperKills / st.runs).toFixed(1) + '%', bankedPerksUsed: (st.banksUsed / st.runs).toFixed(2) }))(runP2(n))], null, 1)); process.exit(0); }
+  if (process.argv[3] === 'keeper') { // the Gatekeeper's attack: today's one diagonal vs the fan of three (v0.33.0)
+    const r = (name, tune) => { const st = runP2(n, tune), pct = x => (100 * x / st.runs).toFixed(1) + '%', rep = report(name, st), k = st.keeperKills || 1;
+      return { name, win: rep.win, gatekeeperKills: pct(st.keeperKills), shieldsToLance: rep.dmgPerGame.lance || '0.00', lanceRollsPerMission: (st.lanceRolls / st.runs).toFixed(2), keeperTurnsToKill: (st.killTurns / k).toFixed(1), fuelAtKill: (st.fuelAtKill / k).toFixed(1), diedInArena: Object.fromEntries(Object.entries(st.arenaDeaths || {}).map(([c, v]) => [c, pct(v)])), losses: rep.losses, avgHullOnWin: rep.avgHullOnWin }; };
+    const sets = { today: ['Today: one diagonal, 4+', { lanceFan: 0, lanceNeed: 4, lanceReach: 12 }], fan4: ['Fan of three, 4+', { lanceFan: 1, lanceNeed: 4, lanceReach: 12 }], fan5: ['Fan of three, 5+', { lanceFan: 1, lanceNeed: 5, lanceReach: 12 }], fan6: ['Fan of three, 6+', { lanceFan: 1, lanceNeed: 6, lanceReach: 12 }], fan4r3: ['Fan of three, 4+, lances reach 3 hexes', { lanceFan: 1, lanceNeed: 4, lanceReach: 3 }], fan4r2: ['Fan of three, 4+, lances reach 2 hexes', { lanceFan: 1, lanceNeed: 4, lanceReach: 2 }] };
+    const pick = (process.argv[4] || Object.keys(sets).join(',')).split(',');
+    console.log(JSON.stringify(pick.map(k => r(...sets[k])), null, 1)); process.exit(0); }
   if (process.argv[3] === 'loop') { const r = (name, loop) => { const st = runP2(n, null, loop); return { ...report(name, st), somersaultsPerGame: (st.loops / st.runs).toFixed(2), shotsPerGame: (st.shots / st.runs).toFixed(1) }; };
     console.log(JSON.stringify([r('v0.22 rules, no Somersault'), r('  Somersault: 2 thrust, 1 fuel', { fuel: 1 }), r('  Somersault: 2 thrust, 2 fuel', { fuel: 2 }), r('  1 fuel, camping pilot (loops whenever lined up)', { fuel: 1, camp: true }), r('  2 fuel, camping pilot', { fuel: 2, camp: true })], null, 1)); process.exit(0); }
   if (process.argv[3] === 'tune') { console.log(JSON.stringify([report('v0.21.0 rules', runP2(n)), report('  1 crossfire line', runP2(n, { crossfireLines: 1 })), report('  2 shields', runP2(n, { wallShields: 2 })), report('  1 line and 2 shields', runP2(n, { crossfireLines: 1, wallShields: 2 }))], null, 1)); process.exit(0); }

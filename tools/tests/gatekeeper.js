@@ -1,7 +1,7 @@
 // The Gatekeeper, its arena and the sealed wall (v0.28.0): node gatekeeper.js
 // The inner wall is sealed (every hex SEAL_W tall) and the Gatekeeper waits on its rail in front of it at full HP. Inside
 // the arena (ARENA_Y0..KEEP_Y) the Skiff flies six ways but never back below the arena's first row, and nothing reaches
-// past the sealed wall. The Gatekeeper's turn: a warned lance fires (a hit costs a shield), its red hexes fade out
+// past the sealed wall. The Gatekeeper's turn: its warned fan of three lances fires (v0.33.0; one diagonal before) (a hit costs a shield), its red hexes fade out
 // instead of snapping off, the slide die moves it along the rail (never onto the Skiff's hex), and it aims the next lance.
 // Three hits fade the gold rail off the deck, then play the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
 // and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on for 3 turns.
@@ -37,7 +37,12 @@ const {open,start}=require('./lib');
  out.slide=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.lance=[];A.clearRolls();A.forceRolls(6);await A.keeperPhase();
   return{x:A.keeper.x,lance:S.lance.map(l=>({d:l.d,n:l.hexes.length,ys:l.hexes.map(h=>h[1])}))}});
  ok(out.slide.x===5,'slide die 6 moves it right');
- ok(out.slide.lance.length===1&&out.slide.lance[0].ys.every(y=>y>=D.A0&&y<=D.KY),'one warned lance, inside the arena');
+ ok(out.slide.lance.map(l=>l.d).join()==='SW,S,SE'&&out.slide.lance.every(l=>l.ys.every(y=>y>=D.A0&&y<=D.KY)),'a fan of three warned lances (down-left, straight down, down-right), inside the arena');
+ ok((out.slide.lance.find(l=>l.d==='S')||{n:0}).n===D.KY-D.A0,'the straight lance runs down its column to the arena floor');
+ // v0.33.0: every hex you can hit it from is on the fan, and the lance needs TUNE.lanceNeed (5+)
+ out.fanCover=await page.evaluate(()=>{const A=__astroRush,S=A.S,k=A.keeper,D=A.DBG,on=new Set(S.lance.flatMap(l=>l.hexes.map(h=>h+'')));let lined=0,off=0;
+  for(const d of['S','SW','SE'])for(const[x,y]of A.hex.hexLine(k.x,D.KEEP_Y,d,4))if(y>=D.ARENA_Y0){lined++;if(!on.has(x+','+y))off++}return{lined,off,need:A.TUNE.lanceNeed}});
+ ok(out.fanCover.lined>0&&out.fanCover.off===0,'no hex in ray range of the Gatekeeper is left off the fan');ok(out.fanCover.need===5,'the lance hits on 5+');
  if(process.env.SHOT){await page.waitForTimeout(400);await page.screenshot({path:process.env.SHOT+'-lance.png'})}
  // stand on the lance: it fires (6 hits), the slide holds (3), and the old hexes fade
  out.hit=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,[x,y]=S.lance[0].hexes[0];s.x=x;s.y=y;s.alt=1;A.syncRP();
