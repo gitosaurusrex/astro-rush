@@ -134,6 +134,9 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/js
    const cp=BaseAudioContext.prototype.createStereoPanner;BaseAudioContext.prototype.createStereoPanner=function(){__pans++;return cp.call(this)};
    for(let i=0;i<4;i++)sfxPlay('menuConfirm');return{rates:__rates.map(r=>+r.toFixed(3)),pans:__pans}});
   ok(new Set(out.gamePlay.rates).size>1&&out.gamePlay.pans===4,'the game varies the pitch and pans on each play: '+JSON.stringify(out.gamePlay));
+  /* the Fast-speed rate argument (v0.33.1, laserCharge) stacks with pitch variety: every play at rate 2 lands within 4 semitones of 2 */
+  out.gameRate=await g.page.evaluate(()=>{window.__rates=[];for(let i=0;i<4;i++)sfxPlay('menuConfirm',0,2);__astroRush.audio.SFX.menuConfirm.fx=undefined;sfxPlay('laserCharge',0,2);return __rates.map(r=>+r.toFixed(3))});
+  ok(out.gameRate.slice(0,4).every(r=>r>1.58&&r<2.52)&&new Set(out.gameRate.slice(0,4)).size>1&&out.gameRate[4]===2,'the rate argument stacks with pitch variety: '+JSON.stringify(out.gameRate));
   errors.push(...g.errors);await g.browser.close()}
  console.log(JSON.stringify(out,null,1));console.log('errors',JSON.stringify(errors));
  if(errors.length)fail.push('console errors');

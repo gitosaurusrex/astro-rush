@@ -89,7 +89,8 @@
   <li><span class="sw zap"></span><b>Hazard</b> (amber): you can get there, but every path crosses a force field or rams a Dart, at 1 shield each.</li>
   <li><span class="sw cf"></span><b>Crossfire</b> (red, striped): the Overmind has warned it will fire along these hexes. See <a href="overmind.html#crossfire">crossfire</a>.</li>
  </ul>
- <p>A <b>red ring</b> on a lit hex means at least one turret or ion tower can shoot at it at your planned altitude. Which guns, and on what roll, is yours to work out by scanning them. The <b>Colour-blind board</b> setting swaps green for blue and amber for striped amber, and cross-hatches crossfire; see <a href="controls.html#settings">Settings</a>.</p>
+ <p>In <a href="flight.html#arm">All Range Mode</a> the move step looks different, so the board stays quiet: every six-way mark in the zone dims, and the marks on the hexes you can reach light up, <b>cyan</b> for a clear path, <b>amber</b> for a hazard, and <b>red</b> where warned fire (crossfire or the Gatekeeper's lances) will land. A hex outside the zone you can step back to gets a thin cyan frame.</p>
+ <p>With the <b>Threat rings</b> assist on (always in the cadet run), a <b>red ring</b> on a lit hex means at least one turret or ion tower can shoot at it at your planned altitude. Which guns, and on what roll, is yours to work out by scanning them. The <b>Colour-blind board</b> setting swaps green for blue and amber for striped amber, and cross-hatches crossfire; see <a href="controls.html#settings">Settings</a>.</p>
  <h3 id="preview">Previewing a flight</h3>
  <figure>
   <img src="img/flight-move.jpg" width="1040" height="900" alt="A move preview: a ghost Skiff on the hovered hex, a trail of chevrons creeping along the route from the Skiff, lit green hexes all around, and four white thrust pips in the top bar">
@@ -154,10 +155,10 @@
 
 <section aria-labelledby="aim">
  <h2 id="aim">The reticle and the aim ring</h2>
- <p>In the shoot step a segmented <b>reticle</b> in the ray's colour marks exactly where your shot will land. In All Range Mode, a <b>ring of six arrows</b> around your Skiff aims the ray along one of the six hex lines: lit arrows have a target down that line, and the red arrow is your current aim. Click an arrow, press <kbd>Q</kbd> / <kbd>E</kbd> (their key caps sit beside the arrows they turn to), or click a target in line. While you aim, the rest of the board dims so the six firing lines stand out.</p>
+ <p>In the shoot step a segmented <b>reticle</b> in the ray's colour marks exactly where your shot will land. In All Range Mode, a <b>ring of six arrows</b> drawn on the deck, on the edges of your Skiff's hex, aims the ray along one of the six hex lines: the glowing red arrow is your current aim, pink arrows have a target down their line, and violet arrows are open lines. In the move step the ring stays <b>quiet</b>: dimmer, without key caps, and a click goes straight to the hex beneath, so a short move never lands on an arrow. You can still aim before you move by clicking a target in line or pressing <kbd>Q</kbd> / <kbd>E</kbd>. In the shoot step the ring comes alive: click an arrow, press <kbd>Q</kbd> / <kbd>E</kbd> (their key caps sit beside the arrows they turn to), or click a target in line. At the zone's edge, and at the board's sides, an edge whose line would leave the zone stays a plain dim edge with no arrow, because the ray can't leave it. While you aim, the rest of the board dims so the six firing lines stand out.</p>
  <div class="figs">
   <figure><img src="../assets/screenshot-reticle.png" width="2800" height="1800" alt="The reticle locked on an open spire of the Overmind"><figcaption>The reticle locked on target.</figcaption></figure>
-  <figure><img src="img/ui-ring.jpg" width="900" height="600" alt="The ring of six aim arrows around the Skiff in All Range Mode, the current aim in red, with Q and E key caps beside the arrows they turn to"><figcaption>The aim ring in All Range Mode.</figcaption></figure>
+  <figure><img src="img/ui-ring.jpg" width="900" height="600" alt="The six aim arrows on the edges of the Skiff's hex in All Range Mode, drawn on the deck: the current aim glowing red, the other lines violet, with Q and E key caps beside the arrows they turn to"><figcaption>The aim ring in All Range Mode.</figcaption></figure>
  </div>
 </section>
 

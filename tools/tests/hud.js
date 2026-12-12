@@ -1,7 +1,8 @@
 // The fixed-zone HUD (v0.26.0). Desktop: the right rail's three zones (Skiff, Command, info box) keep their sizes in
 // every state and the rail never scrolls; the top bar's labels share a ceiling, its values a floor, and ? / ☰ match the
-// readout's height. All Range Mode: the aim ring around the Skiff shows only when aiming applies, its arrows aim the
-// ray, Q / E caps sit beside the current aim, and the board dims in the fire step. Phone: nothing scrolls, the
+// readout's height. All Range Mode: the aim ring around the Skiff shows only when aiming applies, in the move step its arrows
+// are quiet (faded, no key caps, taps pass through to the hexes, v0.33.1) while Q / E still turn the ray; in the fire step they
+// aim the ray, Q / E caps sit beside the current aim, and the board dims. Phone: nothing scrolls, the
 // altitude block flies out the full altimeter, and the Guide/Log drawer opens and closes.
 // node hud.js
 const {open,start}=require('./lib');
@@ -11,7 +12,7 @@ const {open,start}=require('./lib');
   await start(page,'solo');await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move',null,{timeout:20000});
   const rail=()=>page.evaluate(()=>{const h=s=>Math.round(document.querySelector(s).getBoundingClientRect().height),P=document.getElementById('panel');
    return{zones:[h('#panel .status'),h('#panel .controls'),h('#info')].join(' '),scroll:P.scrollHeight-P.clientHeight,doc:document.documentElement.scrollHeight-innerHeight}});
-  const ring=()=>page.evaluate(()=>{const R=document.getElementById('aring');return{arrows:R.querySelectorAll('.ra').length,mask:!!R.querySelector('mask'),
+  const ring=()=>page.evaluate(()=>{const R=document.getElementById('aring');return{arrows:R.querySelectorAll('.ra').length,quiet:R.querySelectorAll('.ra.quiet').length,mask:!!R.querySelector('mask'),
    caps:[...R.querySelectorAll('text')].map(t=>t.textContent).join('')}});
   out.move=await rail();
   ok(out.move.scroll===0&&out.move.doc===0,'rail and page do not scroll');
@@ -32,7 +33,15 @@ const {open,start}=require('./lib');
   out.arm=await rail();out.ringMove=await ring();
   ok(out.arm.zones===out.move.zones&&out.arm.scroll===0,'rail zones keep their size in All Range Mode');
   ok(out.ringMove.arrows===6&&!out.ringMove.mask,'six arrows in the move step, board not dimmed');
-  ok(out.ringMove.caps==='QE'||out.ringMove.caps==='EQ','Q and E caps on the ring');
+  /* v0.33.1: in the move step the ring is quiet, so taps on the hexes next to the Skiff reach the board */
+  ok(out.ringMove.quiet===6&&out.ringMove.caps==='','move step: the arrows are quiet, with no key caps');
+  out.through=await page.evaluate(()=>[...document.querySelectorAll('#aring .ra')].every(g=>{const b=g.getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return e&&!e.closest('#aring')}));
+  ok(out.through,'move step: a tap on an arrow reaches the hex beneath it');
+  await page.keyboard.press('q');await page.waitForTimeout(200);ok(await page.evaluate(()=>__astroRush.S.aim)==='N','move step: Q still turns the ray');
+  await page.keyboard.press('e');await page.waitForTimeout(200);
+  /* the shoot step: the full ring */
+  await page.evaluate(()=>{__astroRush.S.phase='fire';__astroRush.refresh()});await page.waitForTimeout(300);
+  out.ringFire0=await ring();ok(out.ringFire0.quiet===0&&(out.ringFire0.caps==='QE'||out.ringFire0.caps==='EQ'),'fire step: live arrows with Q and E caps');
   /* the Q cap sits beside the arrow Q turns to, E beside E's */
   out.caps=await page.evaluate(()=>{const R=document.getElementById('aring'),D=['N','NE','SE','S','SW','NW'],i=D.indexOf(__astroRush.S.aim);
    const c=s=>{const b=R.querySelector(s).getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2]},cap=k=>{const t=[...R.querySelectorAll('text')].find(t=>t.textContent===k).parentNode.getBoundingClientRect();return[t.x+t.width/2,t.y+t.height/2]};
@@ -40,10 +49,10 @@ const {open,start}=require('./lib');
    return near('Q',D[(i+5)%6])&&near('E',D[(i+1)%6])});
   ok(out.caps,'Q / E caps beside the arrows they turn to');
   const at=await page.evaluate(()=>{const b=document.querySelector('#aring .ra[data-d="S"]').getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2}});
-  await page.mouse.move(at.x,at.y);await page.waitForTimeout(200);out.hover=await ring();ok(out.hover.mask,'hovering the ring dims the board');
+  await page.mouse.move(at.x,at.y);await page.waitForTimeout(200);out.hover=await ring();ok(out.hover.mask,'the board is dimmed with the pointer on the ring');
   await page.mouse.click(at.x,at.y);await page.waitForTimeout(200);out.aim=await page.evaluate(()=>__astroRush.S.aim);ok(out.aim==='S','clicking an arrow aims the ray');
   await page.keyboard.press('e');await page.waitForTimeout(200);ok(await page.evaluate(()=>__astroRush.S.aim)==='SW','E still turns the ray');
-  await page.mouse.move(1340,740);await page.evaluate(()=>{__astroRush.S.phase='fire';__astroRush.refresh()});await page.waitForTimeout(300);
+  await page.mouse.move(1340,740);await page.waitForTimeout(300);
   out.ringFire=await ring();ok(out.ringFire.arrows===6&&out.ringFire.mask,'fire step: ring shown, board dimmed');
   ok((await rail()).zones===out.move.zones,'rail zones keep their size in the fire step');
   await page.evaluate(()=>__astroRush.panelView('log'));await page.waitForTimeout(300);ok((await rail()).zones===out.move.zones,'rail zones keep their size in the log view');

@@ -9,9 +9,9 @@ const {open,start}=require('./lib');
  const st=()=>page.evaluate(()=>({tabs:[...document.querySelectorAll('#pmodal [role=tab]')].map(b=>b.textContent+(b.getAttribute('aria-selected')==='true'?':on':'')).join('|'),
   gen:!document.getElementById('stGen').hidden,snd:!document.getElementById('stSnd').hidden,sw:document.querySelectorAll('#stGen [data-sw]').length,vol:document.querySelectorAll('#stSnd [data-vol]').length,asw:document.querySelectorAll('#stSnd [data-sw]').length}));
  out.open=await st();
- ok(out.open.tabs==='General:on|Audio'&&out.open.gen&&!out.open.snd&&out.open.sw===3&&out.open.asw===2&&out.open.vol===2,'Settings opens on General; the sound and music switches and volumes are on the Audio tab');
+ ok(out.open.tabs==='General:on|Assists|Audio'&&out.open.gen&&!out.open.snd&&out.open.sw===2&&out.open.asw===2&&out.open.vol===2,'Settings opens on General; the sound and music switches and volumes are on the Audio tab');
  if(shot)await page.screenshot({path:shot+'-general.png'});
- await page.click('#stSndT');out.snd=await st();ok(out.snd.tabs==='General|Audio:on'&&!out.snd.gen&&out.snd.snd,'Audio tab shows');
+ await page.click('#stSndT');out.snd=await st();ok(out.snd.tabs==='General|Assists|Audio:on'&&!out.snd.gen&&out.snd.snd,'Audio tab shows');
  /* the pickers: six tracks by game context (a slot with no track yet stays out), and every sound effect the game has, each once */
  out.lists=await page.evaluate(()=>{const A=__astroRush.audio;return{mus:[...document.querySelectorAll('#scMus option')].map(o=>o.value+'='+o.textContent),
   sfx:[...document.querySelectorAll('#scSfx option')].map(o=>o.value),groups:[...document.querySelectorAll('#scSfx optgroup')].map(g=>g.label),
@@ -44,6 +44,7 @@ const {open,start}=require('./lib');
  ok(out.closed.k===null&&out.closed.hidden,'closing Settings stops the preview');
  await page.click('#menuBtn');await page.click('#setBtn');await page.focus('#stGenT');await page.keyboard.press('ArrowRight');
  out.keys=await page.evaluate(()=>({tabs:[...document.querySelectorAll('#pmodal [role=tab]')].map(b=>b.getAttribute('aria-selected')).join(','),focus:document.activeElement.id}));
- ok(out.keys.tabs==='false,true'&&out.keys.focus==='stSndT','ArrowRight moves to Audio');
+ ok(out.keys.tabs==='false,true,false'&&out.keys.focus==='stAstT','ArrowRight moves to Assists');
+ await page.keyboard.press('End');out.end=await page.evaluate(()=>document.activeElement.id);ok(out.end==='stSndT','End moves to Audio');
  await page.keyboard.press('Escape');
  console.log(JSON.stringify({out,fail},null,1));console.log('errors',errors);await browser.close();process.exit(fail.length?1:0)})();

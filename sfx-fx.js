@@ -91,7 +91,7 @@ const has=fx=>!!fx&&ORDER.some(k=>fx[k]);
 /* the play-time part: set a buffer source's rate for Pitch variety (u is one random number in -1..1 per play, shared by
    every layer of the sound so they stay in tune) and put a panner after it for Pan; returns the node to connect onward */
 function route(ctx,src,fx,u){if(!fx)return src;
- if(fx.vary){const{semi}=val(fx.vary,'vary');if(semi)src.playbackRate.value=Math.pow(2,u*semi/12)}
+ if(fx.vary){const{semi}=val(fx.vary,'vary');if(semi)src.playbackRate.value*=Math.pow(2,u*semi/12)}
  if(fx.pan&&ctx.createStereoPanner){const{pan}=val(fx.pan,'pan');if(pan){const p=ctx.createStereoPanner();p.pan.value=pan;src.connect(p);return p}}
  return src}
 /* the game's side: an AudioBuffer in, an AudioBuffer out */
