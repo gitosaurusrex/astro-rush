@@ -860,7 +860,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <h3>The Gatekeeper and the Overmind</h3>
  <ul>
   <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can fly any way or hold position, and fire along any of the six hex lines: aim with the ring around your Skiff or Q / E.</li>
-  <li><b>Red striped hexes</b> are warned fire: the Gatekeeper's lance or the Overmind's crossfire. Get off them before your turn ends.</li>
+  <li><b>Red striped hexes</b> are warned fire: the Gatekeeper's laser beams or the Overmind's crossfire. Get off them before your turn ends.</li>
   <li><b>The Gatekeeper</b> rides a rail in front of the sealed inner wall, at the end of Sector A. Hit it 3 times from ALT 0–2 and the wall sinks away. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it.</li>
   <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Its shields slide between spires; each Pylon you destroy takes one away for good.</li>
  </ul>
@@ -1357,6 +1357,16 @@ const onCrossfire=(x,y)=>S.cf.filter(l=>l.hexes.some(([hx,hy_])=>hx===x&&hy_===y
    lines you can hit it from, so you shoot first and then fly off the red hexes. Each turn it warns of them (red hexes)
    and fires them in its next turn, at TUNE.lanceNeed (1 more at ALT 3, above it). It wakes once the Skiff is 2 rows short of the arena. */
 const KEEP_WAKE=ARENA_Y0-2;
+/* the Gatekeeper's data crystals charge before they fire (v0.33.1, the user's ask): the crystal facing each warned beam
+   glows up toward an intense red, the beam fires from it, and the crystal settles back. KCH holds each face's charge, 0 to 1 */
+const KCH={S:0,SW:0,SE:0},GEM_E0=new THREE.Color(0xd0001c),GEM_HOT=new THREE.Color(0xff0000),GEM_I0=new THREE.Color(0xff1030),GEM_IHOT=new THREE.Color(0xe00000),GEM_H0=new THREE.Color(0xff2e63),GEM_HHOT=new THREE.Color(0xff0000);
+/* a soft round falloff for the charging glow, so it blooms instead of showing a hard disc */
+let softTex=null;function softDot(){if(!softTex){const n=64,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
+ g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,n,n);softTex=new THREE.CanvasTexture(c)}return softTex}
+function keeperCharge(dirs,v,ms){const to={};for(const d of dirs)to[d]=v;
+ /* a newer charge tween takes over its crystals from any older one, so two never pull the same glow */
+ for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];if(w.obj!==KCH)continue;for(const d of dirs)delete w.to[d];if(!Object.keys(w.to).length){tweens.splice(i,1);w.res()}}
+ return tween(KCH,to,ms)}
 function lanceLines(kx){const out=[];for(const d of TUNE.lanceFan?['SW','S','SE']:['SW','SE']){const hexes=hexLine(kx,KEEP_Y,d,TUNE.lanceReach).filter(([,y])=>inArena(y));if(hexes.length)out.push({d,x:kx,hexes})}return out}
 function pickLance(kx,sx,sy){const ls=lanceLines(kx);if(TUNE.lanceFan)return ls;return ls.map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist).slice(0,1)}
 const onLance=(x,y)=>(S.lance||[]).filter(l=>l.hexes.some(([hx,hy_])=>hx===x&&hy_===y));
@@ -1764,7 +1774,7 @@ function buildSpire(sec,parent,streaks){const x=SPIRES[sec],[lx,lz]=omLocal(x+.5
 /* The Gatekeeper: a lone crystal spire of the Overmind's kind, a little taller, riding its rail a hand's width above the
    deck on a gold collar. Red data crystals sit on every face a shot can reach (all but the one toward the wall), a red
    light shaft strobes out of its open top, and three health pips float over it. */
-function buildKeeper(){const g=new THREE.Group(),streaks=[],H=SPIRE_H*1.1,R=SP_R,lift=.09;
+function buildKeeper(){const g=new THREE.Group(),streaks=[],H=SPIRE_H*1.1,R=SP_R,lift=.09,gemDir={};
  const body=new THREE.Group();body.position.y=lift;g.add(body);
  body.add(new THREE.Mesh(hexPrism(R,H,true),voidMat(171,1.3,H/2.4,streaks,THREE.DoubleSide)));
  body.add(new THREE.LineSegments(G('keepE',()=>new THREE.EdgesGeometry(hexPrism(R,H))),voidEdge));
@@ -1774,10 +1784,13 @@ function buildKeeper(){const g=new THREE.Group(),streaks=[],H=SPIRE_H*1.1,R=SP_R
  const pad=new THREE.Mesh(G('keepPad',()=>new THREE.CircleGeometry(R*1.25,6).rotateX(-Math.PI/2).scale(1,1,.866)),glow('keepPad',0xffcf5a,.18));pad.position.y=.016;g.add(pad);
  const gems=[];for(const d of['S','SW','SE','NW','NE']){const[wx,wz]=hexDirW(0,0,d),f=new THREE.Group();f.position.set(wx*.5*.86,0,wz*.5*.86);f.rotation.y=Math.atan2(wx,wz);body.add(f);
   const cy=H*.48,hole=new THREE.Mesh(G('spHole',()=>new THREE.PlaneGeometry(.3,.62)),mat('omHole',0x010103,{roughness:1}));hole.position.set(0,cy,.004);f.add(hole);
-  const hal=new THREE.Mesh(G('spHal',()=>new THREE.CircleGeometry(.2,24)),glow('gemHal',0xff2e63,.14));hal.position.set(0,cy,.01);f.add(hal);gems.push(redGem(f,0,cy,.05,.13,1,1.6,.7,0))}
+  const hal=new THREE.Mesh(G('spHal',()=>new THREE.CircleGeometry(.2,24)),glow('gemHal',0xff2e63,.14));hal.position.set(0,cy,.01);f.add(hal);const core=redGem(f,0,cy,.05,.13,1,1.6,.7,0);gems.push(core);
+  /* each data crystal gets its own materials, so the three that fire can charge up on their own (keeperCharge) */
+  const inner=core.userData.inner;core.material=core.material.clone();inner.material=inner.material.clone();hal.material=hal.material.clone();hal.material.map=softDot();
+  gemDir[d]={core,inner,hal,s0:inner.scale.clone()}}
  setShadow(g);shaft.castShadow=shaft.receiveShadow=false;floor.castShadow=false;pad.castShadow=false;
  const pips=hpPips(TUNE.keeperHits,lift+H+.32);g.add(pips);
- g.userData={streaks,shaft,floor,pips,gems,body};return g}
+ g.userData={streaks,shaft,floor,pips,gems,body,gemDir};return g}
 /* an armour tower: the hexes of one merged block, outlined as one shape and raised to height h */
 function hexUnionShape(cells){const key=([a,b])=>a.toFixed(3)+','+b.toFixed(3),edges=new Map();
  for(const[x,y]of cells){const cx=x+.5,cy=hy(x,y),vs=HEXV.map(([u,v])=>[cx+u,cy+v]);
@@ -1893,6 +1906,9 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(u.pips)u.pips.children.forEach((p,i)=>{p.visible=i<e.hp;p.rotation.y=t*2});
   if(u.halo&&e.type==='gen')u.halo.scale.setScalar(1+.18*Math.sin(t*3+e.id));
   if(u.spires)syncOvermind(e,u,t);
+  if(e.type==='keeper'&&u.gemDir)for(const d in u.gemDir){const q=u.gemDir[d],c=KCH[d]||0;
+   q.core.material.emissive.copy(GEM_E0).lerp(GEM_HOT,c);q.core.material.emissiveIntensity=1.3;q.inner.material.color.copy(GEM_I0).lerp(GEM_IHOT,c);
+   q.inner.scale.copy(q.s0).multiplyScalar(1+.15*c);q.hal.material.color.copy(GEM_H0).lerp(GEM_HHOT,c);q.hal.material.opacity=.2+.6*c;q.hal.scale.setScalar(1.15+1.5*c)}
   if(e.type==='keeper'){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y)};g.position.set(p.x,0,-p.y);for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1;
    const pulse=.35+.65*Math.pow(.5+.5*Math.sin(t*1.9),3),awake=S.ship.y>=KEEP_WAKE;u.shaft.material.opacity=awake?pulse:pulse*.35;u.floor.material.color.setScalar(.12+.88*(.55+.45*pulse)*(awake?1:.5))}}
  overmindLight.intensity=wl;if(S.mode!=='train'){const o=overmind();if(o&&o.alive){overmindLight.intensity=1.8+.6*Math.sin(t*2.2)}}
@@ -2018,8 +2034,15 @@ function boom(x,y,z,col=0xff8a2a){const g=new THREE.Group();g.position.copy(wp(x
  scene.add(g);FX.push({g,age:0,d:650,k:'boom',m1,m2,sparks,light,mats:[m1.material,m2.material]})}
 /* A shot: solid ray-coloured core, white-hot centre, soft glow, muzzle and impact flashes.
    Drawn on top of the scene so a hull or the target's own model can't hide it. */
-function beam(a,b,col){if(!AU.quiet)sfx(col===RAY?(perkOn('overcharge')?'overchargeShot':'playerLaser'):'enemyFire');return beam0(a,b,col)}
-function beam0(a,b,col){const A=wp(...a),Bv=wp(...b),g=new THREE.Group();
+function beam(a,b,col,opt){if(!AU.quiet)sfx(col===RAY?(perkOn('overcharge')?'overchargeShot':'playerLaser'):'enemyFire');return beam0(a,b,col,opt)}
+/* opt.laser (the Gatekeeper's laser beams, v0.33.1): it strikes thicker, a red beam round a thin white-hot core, then at
+   once thins out and fades (updateFx 'laser') */
+function beam0(a,b,col,opt){const A=wp(...a),Bv=wp(...b),g=new THREE.Group();
+ if(opt&&opt.laser){const top=(c,add)=>new THREE.MeshBasicMaterial({color:c,transparent:true,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthTest:false,depthWrite:false,toneMapped:false});
+  const glowM=top(col,true),colM=top(col,false),coreM=top(0xfff4f0,false),parts=[];
+  for(const[o,r,ord]of[[beamMesh(A,Bv,.15,glowM),.15,24],[beamMesh(A,Bv,.058,colM),.058,25],[beamMesh(A,Bv,.016,coreM),.016,26]]){o.renderOrder=ord;g.add(o);parts.push({o,r})}
+  for(const ep of[A,Bv]){const f=new THREE.Mesh(G('bflash',()=>new THREE.SphereGeometry(.1,16,12)),glowM);f.position.copy(ep);f.scale.setScalar(1.5);f.renderOrder=24;g.add(f);parts.push({o:f,s:1.5})}
+  scene.add(g);FX.push({g,age:0,d:700,k:'laser',parts,mats:[glowM,colM,coreM]});return}
  const top=(c,add)=>new THREE.MeshBasicMaterial({color:c,transparent:true,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthTest:false,depthWrite:false,toneMapped:false});
  const glowM=top(col,true),colM=top(col,false),coreM=top(0xffffff,false);
  const parts=[[beamMesh(A,Bv,.08,glowM),24],[beamMesh(A,Bv,.032,colM),25],[beamMesh(A,Bv,.013,coreM),26]];
@@ -2032,6 +2055,8 @@ function updateFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.age+=dt;co
  if(k>=1){scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}FX.splice(i,1);continue}
  if(f.k==='boom'){f.m1.scale.setScalar(1+k*3);f.m1.material.opacity=1-k;f.m2.scale.setScalar(.6+k*1.4);f.m2.material.opacity=(1-k)*.9;if(f.light)f.light.intensity=8*(1-k);for(const s of f.sparks){s.s.position.copy(s.v).multiplyScalar(k*.5);s.s.position.y-=k*k*.3}}
  else if(f.k==='zap'){f.g.scale.setScalar(1+k*2.5);f.mats[0].opacity=1-k}
+ else if(f.k==='laser'){const u=Math.max(0,(k-.1)/.9),th=.28+.72*Math.pow(1-Math.min(1,u*2.4),2),o=Math.pow(1-u,1.6);
+  for(const p of f.parts){if(p.r)p.o.scale.x=p.o.scale.z=p.r*th;else p.o.scale.setScalar(p.s*th)}f.mats[0].opacity=o*.75;f.mats[1].opacity=o;f.mats[2].opacity=Math.min(1,o*1.3)}
  else if(f.k==='rip'){f.r.scale.setScalar(1+k*5);f.c.scale.setScalar(1+k*1.5);f.mats[0].opacity=(1-k)*(1-k);f.g.lookAt(viewCam().position)}
  else if(f.k==='ring'){f.g.scale.setScalar(.3+k*f.r);f.mats[0].opacity=(1-k)*.9}
  else if(f.k==='fade'){const o=1-k*k*(3-2*k);for(const m of f.mats)m.opacity=m.userData.op0*o}
@@ -2108,9 +2133,9 @@ const TACTICS={
  fighter:'Change altitude to slip it, or match its altitude and shoot first.',
  missile:'Altitude won\'t shake it: it climbs or dives a step with every hex, so within 3 hexes it reaches you at any altitude. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Each Pylon powers one of the Overmind\'s shields. Line up from ALT 0 and hit it twice: that shield goes dark for good.',
- keeper:'All Range Mode is on in its arena: fire along any of the six hex lines, from ALT 0–2. It slides along its rail on a die roll, so line up again after it moves, on a diagonal if need be. Its lances fan out down its column and both diagonals, the very lines you hit it from: shoot first, then fly off the red hexes. Three hits bring it down, and the wall behind it sinks.',
+ keeper:'All Range Mode is on in its arena: fire along any of the six hex lines, from ALT 0–2. It slides along its rail on a die roll, so line up again after it moves, on a diagonal if need be. Its laser beams fan out down its column and both diagonals, the very lines you hit it from: shoot first, then fly off the red hexes. Three hits bring it down, and the wall behind it sinks.',
  overmind:'Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. Stay off the red crossfire hexes.'};
-function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:'3 / turn',overmind:'Crossfire',keeper:'Lance'}[e.type]||null}
+function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:'3 / turn',overmind:'Crossfire',keeper:'Laser beams'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots) */
 function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='turret'||e.type==='flak')?SALVAGE.ghostPenalty:0),cap=n=>n&&n<=6?n+'+':null;
  if(e.type==='turret')return[3,2,1,0].map(a=>cap(4+a+r));
@@ -2662,7 +2687,7 @@ function defaultGuide(){const s=S.ship;
    if(!z&&!rm)items.push('<span class="ok">Clear flight path.</span>');
    for(const c of S.salv)if(g.path.some(([x,y])=>x===c.x&&y===c.y))items.push(`<span class="ok">Picks up the salvage canister at ${cn(c.x,c.y)}.</span>`);
    if(onCrossfire(g.x,g.y).length)items.push(`<span class="bad">On the Overmind's warned crossfire: ${TUNE.crossfireNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
-   if(onLance(g.x,g.y).length)items.push(`<span class="bad">On the Gatekeeper's warned lance: ${TUNE.lanceNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
+   if(onLance(g.x,g.y).length)items.push(`<span class="bad">On the Gatekeeper's warned laser beam: ${TUNE.lanceNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
    if(!arm(s.y)&&arm(g.y))items.push('<span class="ok">Enters the approach zone: All Range Mode.</span>');
    if(S.mode==='train')items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that hex at this altitude.');
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at ALT ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
@@ -2988,20 +3013,21 @@ async function keeperPhase(){const s=S.ship,k=keeper();
  if(!keeperAwake(k)){S.lance=[];return}
  if(!S.keeperSeen){S.keeperSeen=true;log('The Gatekeeper wakes on its rail. The wall behind it stays sealed until it falls.','bad');toast('The Gatekeeper: shoot it down to open the wall')}
  const p=RP.get(k.id)||{x:k.x+.5,y:hy(k.x,KEEP_Y)};RP.set(k.id,p);
+ if(S.lance.length)await keeperCharge(S.lance.map(l=>l.d),1,520);
  for(const ln of S.lance){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:.9,end=ln.hexes[ln.hexes.length-1];
   /* a lance that runs out of the arena's near edge ends on the edge field, not in midair */
   const[ox,oy]=hexFace(k.x,KEEP_Y,ln.d,.8),out=!on&&!!EDGE.g&&hexStep(end[0],end[1],ln.d)[1]<ARENA_Y0,[fx,fy]=out?hexFace(end[0],end[1],ln.d,1):[end[0]+.5,hy(end[0],end[1])];
-  beam([ox,oy,.9],on?[s.x+.5,hy(s.x,s.y),z]:[fx,fy,z],0xff3b5c);if(out)edgeHit(fx,fy,z);
-  if(on){const need=TUNE.lanceNeed+(s.alt>=3?1:0),v=await roll('Gatekeeper lance',need,false);
-   if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,"The Gatekeeper's lance hits you",true,{name:'Gatekeeper lance',type:'keeper',id:k.id,at:cn(s.x,s.y),need,v})}else log("The Gatekeeper's lance misses")}
+  beam([ox,oy,.9],on?[s.x+.5,hy(s.x,s.y),z]:[fx,fy,z],0xff3b5c,{laser:true});if(out)edgeHit(fx,fy,z);keeperCharge([ln.d],0,420);
+  if(on){const need=TUNE.lanceNeed+(s.alt>=3?1:0),v=await roll('Gatekeeper laser',need,false);
+   if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,"The Gatekeeper's laser beam hits you",true,{name:'Gatekeeper laser beam',type:'keeper',id:k.id,at:cn(s.x,s.y),need,v})}else log("The Gatekeeper's laser beam misses")}
   else await wait(260);
   if(s.hull<=0)break}
- fadeLance();if(s.hull<=0)return;
+ fadeLance();keeperCharge(['S','SW','SE'],0,300);if(s.hull<=0)return;
  const v=await roll('Gatekeeper',0,false,{at:[k.x+.5,hy(k.x,KEEP_Y)-.2,2.6],word:n=>n<=2?'◀ SLIDE LEFT':n>=5?'SLIDE RIGHT ▶':'HOLD'});pendingRoll='';
  const dir=v<=2?-1:v>=5?1:0,nx=k.x+dir,blocked=nx<0||nx>=W||(s.x===nx&&s.y===KEEP_Y);
  if(dir&&!blocked){sfx('shieldBlock');await tween(p,{x:nx+.5,y:hy(nx,KEEP_Y)},420);k.x=nx;log(`The Gatekeeper slides ${dir<0?'left':'right'} to ${cn(k.x,k.y)} (rolled ${v})`,'sys')}
  else log(`The Gatekeeper holds at ${cn(k.x,k.y)} (rolled ${v})`,'sys');
- S.lance=pickLance(k.x,s.x,s.y);if(S.lance.length)log(S.lance.length>1?'The Gatekeeper fans its lances: shoot, then get off the red hexes':'The Gatekeeper aims its lance: get off the red hexes','bad')}
+ S.lance=pickLance(k.x,s.x,s.y);if(S.lance.length)log(S.lance.length>1?'The Gatekeeper fans its laser beams: shoot, then get off the red hexes':'The Gatekeeper aims its laser beam: get off the red hexes','bad')}
 const openNames=om=>SECT_NAME.filter((_,i)=>!closedSecs(om).includes(i)).join(', ')||'none';
 const downNames=om=>(om.down||[]).slice().sort().map(i=>SECT_NAME[i]).join(', ')||'none';
 /* the board x of a section's spire */
@@ -3602,7 +3628,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
-if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,raiseEdge,get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
+if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,raiseEdge,get kch(){return{...KCH}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}

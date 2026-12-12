@@ -6,8 +6,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [0.33.1] - 2026-12-12
 
+### Changed
+- **The Gatekeeper fires laser beams.** What the game, the codex and the README called its "lance" is now its laser beams, everywhere you read it: the tip, the course plotter, the unit card's range, the log, the roll pop-up, the death recap and the codex (the codex section is now `gatekeeper.html#laser`). The code's `TUNE.lance*` names stay as they are.
+- **Its data crystals charge up before they fire.** The crystals facing the three warned beams glow up toward an intense red in a soft red bloom, then fire. Each beam strikes thicker, a red beam round a thin white-hot core, then at once thins out and fades, and its crystal settles back. Clip `design/arm-edge/laser-beams.gif`.
+
 ### Added
-- **A force field seals the Gatekeeper's arena behind you.** As you fly into the arena, a force field rises along its first row, band by band, the same banded curtain that caps the walls, over a glowing seam on the deck. It marks the border, explains why you can't fly or shoot back out, and the Gatekeeper's straight lance now ends on it in a hex ripple instead of stopping in midair. It sinks after the arena powers down. The approach zone and the board's sides get none (your call). Clip in `design/arm-edge/`.
+- **A force field seals the Gatekeeper's arena behind you.** As you fly into the arena, a force field rises along its first row, band by band, the same banded curtain that caps the walls, over a glowing seam on the deck. It marks the border, explains why you can't fly or shoot back out, and the Gatekeeper's straight laser beam now ends on it in a hex ripple instead of stopping in midair. It sinks after the arena powers down. The approach zone and the board's sides get none (your call). Clip in `design/arm-edge/`.
 
 ### Fixed
 - **All Range Mode keeps your ray inside the zone.** From the Gatekeeper's arena or the approach zone your ray used to reach back past the zone's first row, so a fuel pod a few rows behind the arena could be lined up and blasted by firing backwards. The ray now stops at the zone's edge: nothing outside the zone can be aimed at, fired at or offered in the ACTION menu while you're inside it. The level generator's pickup check follows the same rule (0 rerolls over 500 levels), and so does the hex sim.
