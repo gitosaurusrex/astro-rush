@@ -4,6 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.34.1] - 2026-12-12
+
+### Changed
+- **The Overmind's spires fire laser beams, like the Gatekeeper.** Its crossfire now charges and strikes exactly as the Gatekeeper's beams do: the data crystal facing the warned line glows up toward an intense red for about a second, in the same flickering red bloom and soft red halo, then the line fires as a thick laser beam with a white-hot core that thins out and fades, and the crystal settles back. The warning line and the beam start from the centre of the crystal, and the spent red hexes fade out instead of snapping off. It uses the Gatekeeper's code (`chargeGem`, `gemGlow`, `gemCharge`, `fadeLines`), not a copy. The rules are unchanged: the same lines, the same warning, the same roll for each line you're on.
+- **The same sounds.** The rising charge-up whine and the crackling volley zap now play for the Overmind's crossfire too, and it no longer uses the generic enemy fire sound. Settings > Sound check calls them **Laser charge-up** and **Laser beams**; the sound workbench's notes and "The Overmind's turn" scene follow.
+- **Shields power down and up instead of flying across.** When the shield die moves the Overmind's shields, a shield leaving a spire dismantles from the top down, then the spire it moves to builds a new one from the deck upward, with a bright band riding the build line. A spire that keeps a shield keeps it standing. A shield that goes dark for good (its Pylon destroyed, or no spire left to guard) dismantles the same way. Fast plays it twice as quickly; with Reduce motion on, the shields simply switch. The die's pop-up and the log now say the shields *move*. New check `tools/tests/overmindfx.js`; codex Overmind and Combat chapters updated.
+
 ## [0.34.0] - 2026-12-12
 
 ### Added
