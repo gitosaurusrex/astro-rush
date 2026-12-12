@@ -86,7 +86,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance};')({}, {}, {}, () => ({ matches: false }), () => {});
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip};')({}, {}, {}, () => ({ matches: false }), () => {});
   return GAME;
 }
 function newGame(seed, hex, opt, stats) {
@@ -428,7 +428,7 @@ function p2Options(G, thrust) {
   return out;
 }
 function p2Ray(G, x, y, a, d) {
-  const g = game(), line = g.hexLine(x, y, d, rangeOf(G));
+  const g = game(), ln = g.hexLine(x, y, d, rangeOf(G)), line = g.armClip && armY(G, y) ? g.armClip(ln, y) : ln;   // v0.33.1: the ray stays inside its zone
   for (let i = 0; i < line.length; i++) {
     const [cx, cy] = line[i], r = i + 1, c = G.cells[cy][cx];
     const sec = g.spireOf(cx, cy);

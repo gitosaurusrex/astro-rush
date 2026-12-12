@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hazards · Astro Rush codex</title>
-<meta name="description" content="Hazards in Astro Rush: walls, force fields, rams, warned crossfire and lances, homing rockets, gun reach and running out of fuel, and what each one costs.">
+<meta name="description" content="Hazards in Astro Rush: walls, force fields, rams, warned crossfire and laser beams, homing rockets, gun reach and running out of fuel, and what each one costs.">
 <meta name="theme-color" content="#0b0418">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.33.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.33.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a href="./">Contents</a></li>
@@ -27,7 +27,7 @@
  <li><a href="combat.html">Combat</a></li>
  <li><a href="units.html">Units</a></li>
  <li><a href="salvage.html">Salvage and perks</a></li>
- <li><a href="hazards.html" aria-current="page">Hazards</a><ul class="sub"><li><a href="#summary">At a glance</a></li><li><a href="#walls">Walls and ground pieces</a></li><li><a href="#fields">Force fields</a></li><li><a href="#rams">Rams</a></li><li><a href="#reach">Gun reach</a></li><li><a href="#warned">Warned fire: lances and crossfire</a></li><li><a href="#rocket">Homing rockets</a></li><li><a href="#dry">Running out of fuel</a></li></ul></li>
+ <li><a href="hazards.html" aria-current="page">Hazards</a><ul class="sub"><li><a href="#summary">At a glance</a></li><li><a href="#walls">Walls and ground pieces</a></li><li><a href="#fields">Force fields</a></li><li><a href="#rams">Rams</a></li><li><a href="#reach">Gun reach</a></li><li><a href="#warned">Warned fire: laser beams and crossfire</a></li><li><a href="#rocket">Homing rockets</a></li><li><a href="#dry">Running out of fuel</a></li></ul></li>
  <li><a href="gatekeeper.html">The Gatekeeper</a></li>
  <li><a href="overmind.html">The Overmind</a></li>
  <li><a href="missions.html">Missions and scoring</a></li>
@@ -50,7 +50,7 @@
    <tr><td><a href="#rams">You ram a Dart or rocket</a></td><td>1 shield point; it is destroyed</td><td>No</td></tr>
    <tr><td><a href="#rams">A Dart rams you</a></td><td>1 shield point; it is destroyed</td><td>Yes</td></tr>
    <tr><td><a href="#reach">Turret and ion tower fire</a></td><td>1 shield point per hit</td><td>Yes</td></tr>
-   <tr><td><a href="#warned">The Gatekeeper's lance</a></td><td>1 shield point per hit</td><td>Yes</td></tr>
+   <tr><td><a href="#warned">The Gatekeeper's laser beams</a></td><td>1 shield point per hit</td><td>Yes</td></tr>
    <tr><td><a href="#warned">The Overmind's crossfire</a></td><td>1 shield point per hit</td><td>Yes</td></tr>
    <tr><td><a href="#rocket">A homing rocket reaching you</a></td><td>1 shield point on a 3+</td><td>Yes</td></tr>
    <tr><td><a href="#dry">Running out of fuel</a></td><td>The mission</td><td>No</td></tr>
@@ -86,12 +86,12 @@
 </section>
 
 <section aria-labelledby="warned">
- <h2 id="warned">Warned fire: lances and crossfire</h2>
+ <h2 id="warned">Warned fire: laser beams and crossfire</h2>
  <div class="side">
   <div>
    <p>The bosses don't fire at you directly. Each turn they <b>warn</b> of their next shot with a line of <b>red, striped hexes</b>, and fire along it at the end of your next turn. Anything on those hexes when they fire, at any altitude, is shot at.</p>
    <ul>
-    <li>The <a href="gatekeeper.html#lance">Gatekeeper's lances</a>: a fan of three lines from its rail (down-left, straight down, down-right), hitting on <span data-n="keeper.lance">5</span>+ (<span data-n="keeper.lance3">6</span>+ at ALT 3).</li>
+    <li>The <a href="gatekeeper.html#laser">Gatekeeper's laser beams</a>: a fan of three lines from its rail (down-left, straight down, down-right), hitting on <span data-n="keeper.lance">5</span>+ (<span data-n="keeper.lance3">6</span>+ at ALT 3).</li>
     <li>The <a href="overmind.html#crossfire">Overmind's crossfire</a>: a diagonal line from one of its open spires, hitting on <span data-n="TUNE.crossfireNeed">4</span>+ (<span data-n="cf.alt3">5</span>+ at ALT 3).</li>
    </ul>
    <p>You always get one move to get off the line. The board key's <b>Crossfire</b> swatch marks it.</p>
@@ -113,7 +113,7 @@
  </figure>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="salvage.html"><span>◂ Previous</span>Salvage and perks</a><a class="next" href="gatekeeper.html"><span>Next ▸</span>The Gatekeeper</a></nav><p class="page-foot">Astro Rush codex · version 0.33.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="salvage.html"><span>◂ Previous</span>Salvage and perks</a><a class="next" href="gatekeeper.html"><span>Next ▸</span>The Gatekeeper</a></nav><p class="page-foot">Astro Rush codex · version 0.33.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>

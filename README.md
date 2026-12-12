@@ -43,7 +43,7 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 | [Units](https://gitosaurusrex.github.io/astro-rush/manual/units.html) | Every piece on the board and its hit table |
 | [Salvage and perks](https://gitosaurusrex.github.io/astro-rush/manual/salvage.html) | What wrecks drop, and the five perks |
 | [Hazards](https://gitosaurusrex.github.io/astro-rush/manual/hazards.html) | Walls, force fields, rams, crossfire and running dry |
-| [The Gatekeeper](https://gitosaurusrex.github.io/astro-rush/manual/gatekeeper.html) | The miniboss, its arena and its lance |
+| [The Gatekeeper](https://gitosaurusrex.github.io/astro-rush/manual/gatekeeper.html) | The miniboss, its arena and its laser beams |
 | [The Overmind](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html) | Its spires, shields, crossfire and homing rockets |
 | [Missions and scoring](https://gitosaurusrex.github.io/astro-rush/manual/missions.html) | Winning and losing, the debrief, points, levels and two-pilot games |
 | [Controls and settings](https://gitosaurusrex.github.io/astro-rush/manual/controls.html) | Every mouse, touch and keyboard control, and every setting |
