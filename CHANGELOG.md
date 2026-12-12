@@ -4,6 +4,9 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+### Added
+- **The sound workbench, `tools/sfx.html`**, a developer page for auditing and editing every sound effect. It reads the `SFX` object live from `index.html`, says exactly when each sound plays (checked against every `sfx()` call, which it also lists live), and gives every jsfxr parameter a slider, with A/B against the game's version, waveforms, loudness, layers, mutate and randomize with locks, pitch, length and volume steps, undo, a 52-sound starter library plus jsfxr's generators, 19 "play in context" scenes at the game's timing, a loudness table, and exports to paste back into the game. The game itself is unchanged. See `docs/sound-effects.md`. New check `tools/tests/sfxbench.js`.
+
 ## [0.32.1] - 2026-12-11
 
 ### Changed
