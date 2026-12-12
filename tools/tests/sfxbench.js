@@ -100,13 +100,25 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/js
  await page.click('[data-fxpre="reverb|Small room"]');out.fxPre=await page.evaluate(()=>__sfxBench.S.edit.menuConfirm.fx.reverb);ok(out.fxPre.room===.35&&out.fxPre.mix===.2,'a preset sets the effect');
  await page.click('[data-fxby=reverb]');const lenBy=await len();ok(lenBy===len0,'Bypass plays it without the effect');await page.click('[data-fxby=reverb]');
  await page.click('[data-fxadd=echo]');out.fxOrder=await page.evaluate(()=>Object.keys(__sfxBench.S.edit.menuConfirm.fx).join());ok(out.fxOrder==='echo,reverb','effects keep their order');
- out.fxExp=await page.evaluate(()=>{const B=__sfxBench,c=B.exportClaude(),SFX=Function(B.exportBlock()+'return SFX')();return{line:/^ menuConfirm:\{.*"fx":\{"echo":\{"time":90,"fb":0.15,"damp":0.2,"mix":0.35\},"reverb":\{"room":0.35,"damp":0.6,"mix":0.2\}\}\},$/m.test(c),
-  said:/menuConfirm \(Menu confirm\): echo added \(delay 90, repeats 0.15, darkness 0.2, mix 0.35\); reverb added/.test(c),block:SFX.menuConfirm.fx.reverb.room===.35}});
+ out.fxExp=await page.evaluate(()=>{const B=__sfxBench,c=B.exportClaude(),SFX=Function(B.exportBlock()+'return SFX')();return{line:/^ menuConfirm:\{.*"fx":\{"echo":\{"time":90,"fb":0.15,"damp":0.2,"mix":0.35,"shift":0\},"reverb":\{"room":0.35,"damp":0.6,"mix":0.2\}\}\},$/m.test(c),
+  said:/menuConfirm \(Menu confirm\): echo added \(delay 90, repeats 0.15, darkness 0.2, mix 0.35, pitch per repeat 0\); reverb added/.test(c),block:SFX.menuConfirm.fx.reverb.room===.35}});
  ok(out.fxExp.line&&out.fxExp.said&&out.fxExp.block,'effects export in the SFX line, the change list and the block: '+JSON.stringify(out.fxExp));
  await page.click('[data-fxrm=echo]');await page.click('[data-shape=warble]');
  out.shape=await page.evaluate(()=>{const e=__sfxBench.S.edit.menuConfirm;return[e.p_vib_strength,e.p_vib_speed,!!document.querySelector('[data-shape=warble].on')]});
  await page.click('[data-shape=warble]');out.shapeOff=await page.evaluate(()=>{const e=__sfxBench.S.edit.menuConfirm;return[e.p_vib_strength,e.p_vib_speed]});
  ok(out.shape[0]===.3&&out.shape[1]===.55&&out.shape[2]&&out.shapeOff.join()==='0,0','a quick shape sets its sliders and a second click puts them back');
+ /* the second batch: echo that climbs in pitch, fade out, pitch variety and pan */
+ await page.click('[data-fxadd=echo]');await page.click('[data-fxpre="echo|Rising"]');out.rise=await page.evaluate(()=>__sfxBench.S.edit.menuConfirm.fx.echo);
+ ok(out.rise.shift===2&&out.rise.time===120,'the Rising echo preset climbs 2 semitones a repeat');
+ const lenEcho=await len();await page.click('[data-fxadd=fade]');const lenFade=await len();ok(lenFade<=Math.round(.65*44100)+2&&lenFade<lenEcho,'Fade out cuts the tail: '+lenEcho+'→'+lenFade);
+ await page.click('[data-fxadd=vary]');await page.click('[data-fxpre="vary|Wild"]');await page.click('[data-fxadd=pan]');
+ await page.evaluate(()=>{window.__rates=[];window.__pans=0;const st=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){__rates.push(this.playbackRate.value);return st.apply(this,a)};
+  const cp=BaseAudioContext.prototype.createStereoPanner;BaseAudioContext.prototype.createStereoPanner=function(){__pans++;return cp.call(this)}});
+ for(let i=0;i<4;i++)await page.click('[data-ab=b]');
+ out.play=await page.evaluate(()=>({rates:__rates.map(r=>+r.toFixed(3)),pans:__pans,fx:Object.keys(__sfxBench.S.edit.menuConfirm.fx).join()}));
+ ok(new Set(out.play.rates).size>1&&out.play.rates.every(r=>r>=.79&&r<=1.27)&&out.play.pans===4,'Pitch variety changes the pitch each play and Pan adds a panner: '+JSON.stringify(out.play));
+ ok(out.play.fx==='echo,reverb,fade,vary,pan','every effect keeps its place in the order: '+out.play.fx);
+ out.fx2Exp=await page.evaluate(()=>/"fade":\{"at":400,"len":250\},"vary":\{"semi":4\},"pan":\{"pan":0.3\}\}/.test(__sfxBench.exportClaude()));ok(out.fx2Exp,'the new effects export');
  if(shot)await page.screenshot({path:shot+'-effects.png'});
  out.fxLib=await page.evaluate(()=>Object.entries(__sfxBench.LIBMAP).filter(([,v])=>v.p.fx).map(([k])=>k).length);ok(out.fxLib>=5,'starters with effects');
  /* every sound plays without an error */
@@ -117,6 +129,11 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/js
  {const {open}=require('./lib');const g=await open({q:''});
   out.game=await g.page.evaluate(()=>{auCtx();const S=__astroRush.audio.SFX,p=S.menuConfirm,a=sfxBuf(p).length,b=sfxBuf({...p,fx:{reverb:{room:.75,damp:.45,mix:.3}}}).length,c=sfxBuf({...p,fx:{}}).length;return{fx:!!window.SFXFX,a,b,c}});
   ok(out.game.fx&&out.game.b>out.game.a*5&&out.game.c===out.game.a,'the game applies a sound\'s fx: '+JSON.stringify(out.game));
+  out.gamePlay=await g.page.evaluate(()=>{const S=__astroRush.audio.SFX;S.menuConfirm.fx={vary:{semi:4},pan:{pan:-.6}};window.__rates=[];window.__pans=0;
+   const st=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){__rates.push(this.playbackRate.value);return st.apply(this,a)};
+   const cp=BaseAudioContext.prototype.createStereoPanner;BaseAudioContext.prototype.createStereoPanner=function(){__pans++;return cp.call(this)};
+   for(let i=0;i<4;i++)sfxPlay('menuConfirm');return{rates:__rates.map(r=>+r.toFixed(3)),pans:__pans}});
+  ok(new Set(out.gamePlay.rates).size>1&&out.gamePlay.pans===4,'the game varies the pitch and pans on each play: '+JSON.stringify(out.gamePlay));
   errors.push(...g.errors);await g.browser.close()}
  console.log(JSON.stringify(out,null,1));console.log('errors',JSON.stringify(errors));
  if(errors.length)fail.push('console errors');

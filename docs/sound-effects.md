@@ -2,7 +2,7 @@
 
 Astro Rush's sound effects are [jsfxr](https://github.com/chr15m/jsfxr) 1.4.1 parameter sets, synthesized in the browser. They live in the `SFX` object in `index.html`, one entry per sound. An entry is either one jsfxr parameter object or a list of layers, `[[delayMs, params], ...]`, played together (`sfxPlay` handles both). The game plays them with `sfx('name', delayMs)`.
 
-Since v0.34.0 any parameter object can also carry an `fx` object of post effects from [`sfx-fx.js`](../sfx-fx.js), for example `"fx":{"reverb":{"room":0.6,"damp":0.5,"mix":0.3}}`. The game renders the jsfxr sound, runs it through the effects once in `sfxBuf`, and caches the result, so effects cost nothing per play. They run in a fixed order: reverse, drive, bitcrush, tremolo, echo, reverb.
+Since v0.34.0 any parameter object can also carry an `fx` object of post effects from [`sfx-fx.js`](../sfx-fx.js), for example `"fx":{"reverb":{"room":0.6,"damp":0.5,"mix":0.3}}`. The game renders the jsfxr sound, runs it through the effects once in `sfxBuf`, and caches the result, so effects cost nothing per play. They run in a fixed order: reverse, drive, bitcrush, tremolo, echo, reverb, fade. Two more, `vary` and `pan`, act as the sound plays (`SFXFX.route` in `sfxPlay`): the game rolls one random number per play, shared by every layer of the sound, so its layers stay in tune.
 
 | Effect | Params | What it does |
 |---|---|---|
@@ -10,8 +10,11 @@ Since v0.34.0 any parameter object can also carry an `fx` object of post effects
 | `drive` | `amount` | Overdrive (tanh), with the peak level kept the same |
 | `crush` | `bits`, `rate` | Bitcrusher: fewer bits and sample-and-hold downsampling |
 | `tremolo` | `rate` (Hz), `depth` | Volume flutter |
-| `echo` | `time` (ms), `fb`, `damp`, `mix` | Feedback delay, each repeat darker |
+| `echo` | `time` (ms), `fb`, `damp`, `mix`, `shift` | Repeats, each one quieter and darker; `shift` pitches every repeat that many semitones from the last, so the echo climbs or falls |
 | `reverb` | `room`, `damp`, `mix` | Freeverb (public domain): eight comb filters into four allpasses, mono, tail capped at 4 s |
+| `fade` | `at` (ms), `len` (ms) | Fades out from `at` over `len` and cuts the rest: trims long tails |
+| `vary` | `semi` | Pitch variety: each play picks a playback rate up to `semi` semitones up or down, so a sound heard all the time doesn't tire the ear |
+| `pan` | `pan` (−1 to 1) | Places the sound left or right (a StereoPannerNode) |
 
 ## The workbench
 
@@ -23,7 +26,7 @@ What it does:
 - **Where each sound plays**: a summary, the exact situations that trigger it (with any delay), the sounds heard with it, how often a player hears it, and a design tip. These notes are in [`tools/sfx-notes.js`](../tools/sfx-notes.js). Under them, **In the code** lists every `sfx()` call that names the sound, read live from `index.html`, with the function it sits in.
 - **A and B**: A is the game's sound, B your edit. Play either, or A then B, and compare their waveforms, length, loudness and peak.
 - **Every jsfxr parameter** as a slider with a number box, its unit (Hz, seconds, dB) and a tooltip, grouped as Wave, Envelope, Pitch, Vibrato, Pitch jump, Square duty, Retrigger, Flanger, Low-pass, High-pass and Output. A blue tick marks A's value and ↺ puts one slider back. Lock a slider to keep **Mutate** (subtle, medium or wild) and **Randomize** off it. **Pitch** steps by a semitone or an octave, **Length** stretches the envelope, **Volume** steps in decibels, **= A** and **= group** match loudness.
-- **One-click effects**: **Add effect** puts reverb, echo, drive, bitcrush, tremolo or reverse on a sound with a preset (Hall, Slapback, Crunch, 8-bit, Pulse), then opens its own card with presets and sliders; **Bypass** hears it without the effect for a moment. **Quick shapes** set a few jsfxr sliders in one click (warble, wobble, stutter, chime, octave drop, pitch drop or rise, punch, swell, muffle, radio, jet, lo-fi rate); a second click puts them back.
+- **One-click effects**: **Add effect** puts reverb, echo (Rising and Falling presets climb or fall in pitch), drive, bitcrush, tremolo, reverse, fade out, pitch variety or pan on a sound with a preset (Hall, Slapback, Crunch, 8-bit, Pulse, Medium, Subtle, Slight right), then opens its own card with presets and sliders; **Bypass** hears it without the effect for a moment. **Quick shapes** set a few jsfxr sliders in one click (warble, wobble, stutter, chime, octave drop, pitch drop or rise, punch, swell, muffle, radio, jet, lo-fi rate); a second click puts them back.
 - **Layers**: edit each layer and its start delay, mute or solo layers while listening, add or remove layers.
 - **Starter library** ([`tools/sfx-library.js`](../tools/sfx-library.js)): 57 hand-built starters (five of them use effects) for a space shooter in seven groups (weapons, impacts and explosions, shields and force fields, pickups and power, scanner and alerts, interface, engines and machinery), jsfxr's own 11 random generators (as on sfxr.me), and the game's own sounds. **Use** puts one in B, keeping the slot's volume if you like.
 - **Play in context**: 19 scenes play sounds the way the game strings them together, at its timing (a die roll takes about 850 ms), with your edits or the game's, at Normal or Fast speed. Shoot a fuel pod, an enemy turn, the scanner chirp, the Skiff destroyed, the Gatekeeper's whole kill scene, and more.

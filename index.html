@@ -1058,7 +1058,8 @@ const reduceMotion=()=>OPT.motion==='1'||(OPT.motion!=='0'&&devRM.matches);
 /* ================= audio =================
  Sound effects: jsfxr (public domain) parameter sets picked on the Astro Rush soundboard. They are synthesized
  into Web Audio buffers the first time each one plays, after the first click or key press unlocks audio. A sound can
- carry an "fx" object (reverb, echo, drive, bitcrush, tremolo, reverse: see sfx-fx.js), applied once as it is built.
+ carry an "fx" object (reverb, echo, drive, bitcrush, tremolo, reverse, fade: see sfx-fx.js), applied once as it is built,
+ plus pitch variety and pan, applied on each play.
  Edit them in the sound workbench, tools/sfx.html.
  Music: one OpenGameArt track per mood, crossfaded by setMusic(mood). Put each file in assets/audio/music/ and set
  its src below; an empty src just means silence for that mood. The header's Sound and Music buttons mute each,
@@ -1120,10 +1121,11 @@ function auCtx(){if(!AU.ctx){try{const A=window.AudioContext||window.webkitAudio
 function sfxBuf(p){try{const b=window.jsfxr.sfxr.toWebAudio(p,AU.ctx).buffer;return p.fx&&window.SFXFX?SFXFX.applyBuffer(b,p.fx,AU.ctx):b}catch(e){return null}}
 function sfx(name,delay=0){if(!AU.sfxOn||AU.quiet)return;sfxPlay(name,delay)}
 /* play a sound whatever the switch says (the Settings sound check uses this directly) */
-function sfxPlay(name,delay=0){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;
- if(!AU.buf[name])AU.buf[name]=Array.isArray(p)?p.map(([t,q])=>[t,sfxBuf(q)]):[[0,sfxBuf(p)]];
- const now=AU.ctx.currentTime+delay/1000;
- for(const[t,b]of AU.buf[name]){if(!b)continue;const s=AU.ctx.createBufferSource();s.buffer=b;s.connect(AU.bus);s.start(now+t/1000)}}
+function sfxPlay(name,delay=0){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;const L=Array.isArray(p)?p:[[0,p]];
+ if(!AU.buf[name])AU.buf[name]=L.map(([t,q])=>[t,sfxBuf(q)]);
+ const now=AU.ctx.currentTime+delay/1000,u=Math.random()*2-1;  // one pitch-variety roll per play, shared by the layers
+ AU.buf[name].forEach(([t,b],i)=>{if(!b)return;const s=AU.ctx.createBufferSource();s.buffer=b;const fx=L[i][1].fx;
+  (fx&&window.SFXFX?SFXFX.route(AU.ctx,s,fx,u):s).connect(AU.bus);s.start(now+t/1000)})}
 function fadeOut(a,ms=700){const v0=a.volume,t0=performance.now();const f=()=>{const k=(performance.now()-t0)/ms;if(k>=1){a.pause();return}a.volume=v0*(1-k);requestAnimationFrame(f)};f()}
 function fadeIn(a,to,ms=700){const t0=performance.now();a.volume=0;const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=to*k;if(k<1)requestAnimationFrame(f)};f()}
 function setMusic(mood){if(SCK.el){AU.mood=mood;return}  // a sound check preview is playing: take this mood up when it stops
