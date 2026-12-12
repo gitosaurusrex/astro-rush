@@ -7,6 +7,7 @@
 // and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on for 3 turns.
 // Since v0.31.0 the arena then powers down before control returns: its All Range Mode marks flicker out row by row, from
 // the rail back, and the arena is plain hexes (forward moves only, no Hold position, the ray straight ahead).
+// The move step in All Range Mode lights the reachable hexes' six-way marks instead of green fills (v0.33.0).
 // Then again with Reduce motion on: the cinematic still runs, with cuts, and the marks just switch off. SHOT=<prefix> saves frames.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
@@ -32,6 +33,9 @@ const {open,start}=require('./lib');
  ok(out.moves.every(([,y])=>y>=D.A0),'no move below the arena floor');
  ok(out.moves.every(([,y])=>y<D.IY),'nothing reaches past the sealed wall');
  ok(out.moves.some(([,y])=>y===D.A0),'All Range Mode: can step back toward the floor row');
+ // v0.33.0: the move step lights the six-way marks on the hexes you can reach and dims the rest, with no green fills
+ out.ov=await page.evaluate(()=>{const A=__astroRush;A.refresh();return{...A.ovInfo(),opts:A.options().filter(o=>o.a===A.S.plan).length}});
+ ok(out.ov.lit>0&&out.ov.dim>=out.ov.lit&&out.ov.fill===0,'All Range Mode move hexes: lit marks, the rest dimmed, no green fills');
  out.arm=await page.evaluate(()=>document.querySelector('#guide')?.textContent.includes('All Range Mode')??null);
  // the Gatekeeper's turn: slide right (die 6), aim a lance
  out.slide=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.lance=[];A.clearRolls();A.forceRolls(6);await A.keeperPhase();
