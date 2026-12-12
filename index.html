@@ -2002,6 +2002,28 @@ function armIconMat(k,hot){const key=k+(hot?'+':'');if(ARMI[key])return ARMI[key
 function armDim(x,y){const m=new THREE.Mesh(armDimGeo,armDimMat);m.position.set(x+.5,.008,-hy(x,y));m.renderOrder=2;ovG.add(m)}
 function armLit(x,y,st,hot){const m=new THREE.Mesh(armIconGeo,armIconMat(st,hot));m.position.set(x+.5,.013,-hy(x,y));m.renderOrder=3;ovG.add(m);
  if(OPT.cb&&st==='zap')patTile(tile(x,y,SC.zap,.5,.011),'stripe',hot?.7:.45)}
+/* The aim arrows, flattened into the deck (v0.33.1, user pick): in All Range Mode the six edges of the Skiff's hex bend
+   outward into chevrons, one per hex line. The aim lights hot pink with a glow, a line with a target in it pink, the
+   rest a dim lavender; a line the ray can't take (off the board or out of the zone) stays a plain flat edge. */
+const AIM_EDGE=[[1,2],[0,1],[5,0],[4,5],[3,4],[2,3]];   // HEXV corners of the edge facing N, NE, SE, S, SW, NW (DIR6 order)
+const AIM_CHEV={};
+function aimChevGeo(i,flat,k0,k1,t){const key=[i,flat,k0,k1,t].join();if(AIM_CHEV[key])return AIM_CHEV[key];const[a,b]=AIM_EDGE[i].map(j=>HEXV[j]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,n=Math.hypot(mx,my),ux=mx/n,uy=my/n;
+ const pt=(k,tt)=>[[a[0]*k,a[1]*k],[mx*k+ux*tt,my*k+uy*tt],[b[0]*k,b[1]*k]],o=pt(k1,flat?0:t),q=pt(k0,flat?0:t),sh=new THREE.Shape();
+ sh.moveTo(...o[0]);sh.lineTo(...o[1]);sh.lineTo(...o[2]);sh.lineTo(...q[2]);sh.lineTo(...q[1]);sh.lineTo(...q[0]);sh.closePath();
+ return AIM_CHEV[key]=new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2)}
+let AIMF=null;   // what the floor arrows show, per direction (aim / target / line / off), for the checks
+function aimFloor(){const s=S.ship,cur=DIR6.includes(S.aim)?S.aim:'N',quiet=S.phase==='move',ok=aimDirs();AIMF={quiet,dirs:{}};
+ DIR6.forEach((d,i)=>{const can=ok.includes(d),on=can&&d===cur,l=can&&!on?laser(d):null,t=!!l&&(l.k==='ent'||l.k==='over');
+  const add=(geo,c,op,h,ro)=>{const m=new THREE.Mesh(geo,aimMat(c,op));m.position.set(s.x+.5,h,-hy(s.x,s.y));m.renderOrder=ro;ovG.add(m)};
+  AIMF.dirs[d]=!can?'off':on?'aim':t?'target':'line';
+  if(!can){add(aimChevGeo(i,1,.9,1,0),0x8a5cff,.35,.018,4);return}
+  const c=on?0xff1f5a:t?0xff4f9a:0x9a5bff;
+  add(aimChevGeo(i,0,on?.66:.8,on?1.26:1.12,on?.6:.38),c,on?(quiet?.35:.45):t?.3:.22,.016,4);   // the glow under each arrowhead
+  if(on)add(aimChevGeo(i,0,.56,1.4,.68),c,quiet?.14:.2,.015,4);
+  add(aimChevGeo(i,0,on?.8:.88,on?1.12:1.04,on?.52:.34),c,1,.019,5);
+  add(aimChevGeo(i,0,on?.9:.93,on?1.02:.99,on?.48:.32),on?0xffd0dc:t?0xffc0dc:0xd9c2ff,on?.95:.7,.02,6)})}   // a hot core line
+/* the floor arrows glow: additive, so they read over the lit marks and the dark deck alike */
+const AIMM=new Map();function aimMat(c,op){const k=c+'|'+op;let m=AIMM.get(k);if(!m){m=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});AIMM.set(k,m)}return m}
 function clearOv(){ovG.traverse(o=>{if(o.isMesh&&o.material&&![...OM.values()].includes(o.material)&&o.geometry===tileGeo)o.material.dispose()});ovG.clear()}
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
@@ -2024,7 +2046,9 @@ function updateOverlays(t){
   /* the Overmind's warned crossfire: red hexes and a faint beam from the wall along each line */
   for(const l of S.cf){for(const[x,y]of l.hexes){const m=tile(x,y,0xff3b5c,.2,.016);m.scale.set(.62,1,.62);if(OPT.cb){patTile(m,'cross',.75);m.scale.set(.8,1,.8)}ovPulse.push({m,k:'cf'});const f=tile(x,y,0xff3b5c,.95,.017,frameGeo);f.scale.set(.7,1,.7)}
    const e=l.hexes[l.hexes.length-1],[ox,oy]=hexFace(l.x,SPIRE_Y,l.d,.9);if(OPT.warn)ovG.add(beamMesh(wp(ox,oy,1.3),wp(e[0]+.5,hy(e[0],e[1]),1.3),.014,om(0xff3b5c,.45)))}
-  /* the Gatekeeper's warned lance, drawn the same way */
+  /* the aim arrows on the Skiff's hex edges, in All Range Mode */
+  AIMF=null;if(!titleOn&&!FL.on&&!PAUSE.on&&!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire')&&arm(S.ship.y))aimFloor();
+  /* the Gatekeeper's warned laser beams, drawn the same way */
   for(const l of S.lance||[]){lanceTiles(l,ovG,(m,f)=>{ovPulse.push({m,k:'cf'})});
    const e=l.hexes[l.hexes.length-1];if(OPT.warn)ovG.add(beamMesh(wp(...keeperGem(l.x,l.d)),wp(e[0]+.5,hy(e[0],e[1]),gemZ()),.014,om(0xff3b5c,.45)))}
   const g=ghostOpt();
@@ -2457,16 +2481,13 @@ function placeRing(){const el=$('aring');
     the hexes beneath, so a 1- or 2-hex move never lands on an arrow. You can still aim before moving by clicking a target
     or with Q / E. In the shoot step the full ring is back. */
  const quiet=S.phase==='move';
- if(!quiet)h+=`<polygon points="${pts(cor)}" fill="rgba(255,59,107,.08)" stroke="rgba(255,160,190,.6)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
  /* no arrow points where the ray can't go: off the board, or out of the zone (v0.33.1). Q and E sit on the arrows they
     turn to, skipping the missing ones */
  const ok=DIR6.map((d,i)=>lines[i].length>0),turn=k=>{for(let n=1;n<6;n++){const j=(ci+(k>0?n:6-n))%6;if(ok[j])return j}return-1},qi=turn(-1),ei=turn(1);
  DIR6.forEach((d,i)=>{if(!ok[i])return;const p0=cor[(i+5)%6],p1=cor[i],vx=nbs[i].x-c.x,vy=nbs[i].y-c.y,ang=Math.atan2(vy,vx)*180/Math.PI,on=i===ci,t=tg[i];
-  if((on||t)&&!quiet)h+=`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${on?'#ff3b6b':'#ff7da0'}" stroke-width="${on?5:3}" stroke-linecap="round" ${on?'filter="url(#rgGlow)"':''}/>`;
-  const fill=on?'#ff3b6b':t?'rgba(255,59,107,.4)':'rgba(20,10,44,.85)',stc=on?'#ffe0e8':t?'#ff9ab5':'rgba(201,180,255,.8)';
   h+=quiet?`<g class="ra quiet" data-d="${d}" aria-hidden="true" opacity="${on?.55:t?.5:.35}" transform="translate(${(c.x+vx*.74).toFixed(1)},${(c.y+vy*.74).toFixed(1)})"><g transform="rotate(${ang.toFixed(1)}) scale(${on?1.05:.85})">`
-   :`<g class="ra" data-d="${d}" data-tip="aim" role="button" aria-label="Aim ${d}${t?', target in line':''}${on?', current aim':''}" transform="translate(${(c.x+vx*.74).toFixed(1)},${(c.y+vy*.74).toFixed(1)})"><circle r="17" fill="transparent"/><g transform="rotate(${ang.toFixed(1)}) scale(${on?1.5:1.15})" ${on?'filter="url(#rgGlow)"':''}>`;
-  h+=`<path d="M-8 -11 L9 0 L-8 11 L-3 0 Z" fill="${fill}" stroke="${stc}" stroke-width="1.8" stroke-linejoin="round"/></g></g>`;
+   :`<g class="ra" data-d="${d}" data-tip="aim" role="button" aria-label="Aim ${d}${t?', target in line':''}${on?', current aim':''}" transform="translate(${(c.x+vx*.62).toFixed(1)},${(c.y+vy*.62).toFixed(1)})"><circle r="15" fill="transparent"/><g transform="rotate(${ang.toFixed(1)}) scale(${on?1.5:1.15})" ${on?'filter="url(#rgGlow)"':''}>`;
+  h+=`</g></g>`;   /* the arrows themselves are on the deck now (aimFloor); this keeps their tap targets */
   if(!quiet&&i!==ci&&(i===qi||i===ei)){const k=i===qi?'Q':'E';
    h+=`<g transform="translate(${(c.x+vx*1.08).toFixed(1)},${(c.y+vy*1.08).toFixed(1)})" pointer-events="none"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="rgba(12,4,32,.92)" stroke="#c9b4ff" stroke-width="1.3"/><text y="4.5" text-anchor="middle" fill="#fff">${k}</text></g>`}});
  el.innerHTML=h+'</g>'}
@@ -3678,7 +3699,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
-if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,raiseEdge,get kch(){return{...KCH}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
+if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,raiseEdge,get kch(){return{...KCH}},get aimFloor(){return AIMF&&{quiet:AIMF.quiet,dirs:{...AIMF.dirs}}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length}}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}
