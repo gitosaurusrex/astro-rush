@@ -1,4 +1,5 @@
-// The Overmind's laser beams and shields (v0.34.1): node overmindfx.js
+// The Overmind's laser beams and shields (v0.34.1) and its fan of three (v0.35.0): node overmindfx.js
+// Each turn one spire warns of its whole fan (SW, S, SE): the spire whose line passes nearest the Skiff.
 // The spires' crossfire looks and sounds like the Gatekeeper's laser beams: the crystal facing the warned line charges
 // up (OCH), then the line fires as a laser beam (FX 'laser') and the crystal settles back. The shields no longer fly
 // from spire to spire: a shield leaving a spire dismantles from the top, then the spire it moves to builds one up from
@@ -13,22 +14,25 @@ const {open,start}=require('./lib');
   for(const q of S.ents)if(['missile','fighter','turret','flak','radar','keeper'].includes(q.type))q.alive=false;
   const om=A.overmind;om.shields=[1,3];om.down=[];
   s.x=3;s.y=D.ZONE_Y+1;s.alt=1;s.fuel=20;s.hull=4;S.shot=true;S.phase='fire';S.thrust=0;S.left=0;S.plan=1;S.aim='N';A.syncRP();
-  S.cf=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2&&l.d==='SW');A.refresh();return S.cf.length});
- ok(await setup()===1,'one warned line from spire E');
+  S.cf=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2);A.refresh();return{n:S.cf.length,dirs:S.cf.map(l=>l.d).join(),on:S.cf.some(l=>l.hexes.some(([x,y])=>x===s.x&&y===s.y))}});
+ out.fan=await page.evaluate(()=>{const A=__astroRush,D=A.DBG,r={};for(const[x,y]of[[3,D.ZONE_Y+1],[4,D.ZONE_Y],[0,D.ZONE_Y+3],[8,D.ZONE_Y+2]]){const ls=A.pickCrossfire(x,y,[1,3],1);r[x+','+y]=ls.map(l=>A.SPIRES[l.sec]+l.d).join(' ')}return r});
+ ok(Object.values(out.fan).every(v=>{const p=v.split(' ');return p.length>=2&&new Set(p.map(q=>q[0])).size===1&&p.some(q=>/\dS$/.test(q))}),'each turn one open spire warns of its whole fan, straight line included ('+JSON.stringify(out.fan)+')');
+ {const f=await setup();out.setup=f;ok(f.n===3&&f.dirs==='SW,S,SE'&&!f.on,'spire E warns of its fan of three, the Skiff off it ('+JSON.stringify(f)+')')}
  await page.waitForTimeout(600);
  out.idle=await page.evaluate(()=>({sleeves:__astroRush.shieldSleeves(),och:__astroRush.och}));
  ok(JSON.stringify(out.idle.sleeves.filter(q=>q.vis).map(q=>[q.sec,q.b]))==='[[1,1],[3,1]]','sleeves stand whole on spires B and D ('+JSON.stringify(out.idle.sleeves)+')');
  // the Overmind's turn: the line fires (you are off it), the shield die rolls 6 (move right)
  await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doHold()});
  const tl=[];let shot1=false,shot2=false;const t0=Date.now();
- while(Date.now()-t0<25000){const q=await page.evaluate(()=>{const A=__astroRush;return{t:0,ph:A.S.phase,busy:A.busy,och:A.och['2SW']||0,laser:A.fxInfo().filter(f=>/^laser/.test(f)).length,shb:A.shb,sl:(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' '),sh:A.overmind.shields.join('')}});
+ while(Date.now()-t0<25000){const q=await page.evaluate(()=>{const A=__astroRush;return{t:0,ph:A.S.phase,busy:A.busy,och:Math.min(A.och['2SW']||0,A.och['2S']||0,A.och['2SE']||0),laser:A.fxInfo().filter(f=>/^laser/.test(f)).length,shb:A.shb,sl:(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' '),sh:A.overmind.shields.join('')}});
   q.t=Date.now()-t0;tl.push(q);
   if(process.env.SHOT&&!shot1&&q.och>.6){shot1=true;await page.screenshot({path:process.env.SHOT+'-charge.png'})}
   if(process.env.SHOT&&!shot2&&Object.values(q.shb).some(b=>b>.3&&b<.8)&&q.sh==='24'&&/2:0\.[3-7]/.test(q.sl)){shot2=true;await page.screenshot({path:process.env.SHOT+'-build.png'})}
   if(q.ph==='move'&&!q.busy&&q.t>1500)break;await page.waitForTimeout(60)}
  out.timeline=tl.map(q=>`${q.t} ${q.ph} och=${q.och.toFixed(2)} laser=${q.laser} sh=${q.sh} shb=${JSON.stringify(q.shb)} sleeves=[${q.sl}]`);
  const firstLaser=tl.findIndex(q=>q.laser>0);
- ok(tl.some(q=>q.och>.6&&q.laser===0),'the crystal facing the line charges up before it fires');
+ ok(tl.some(q=>q.och>.6&&q.laser===0),'all three crystals charge up together before they fire');
+ ok(tl.some(q=>q.laser===3),'three laser beams fire in one volley');
  ok(firstLaser>=0,'the crossfire fires as a laser beam');
  ok(tl[tl.length-1].och===0,'the crystal settles back after the volley');
  ok(tl.some(q=>/(^| )1:0\.\d/.test(q.sl)),'the shield leaving spire B dismantles (part-built sleeve on B)');

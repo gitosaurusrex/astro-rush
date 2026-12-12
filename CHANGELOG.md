@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-12
+
+### Changed
+- **One spire fires a fan of three.** Each turn the Overmind warns of one spire's whole fan of crossfire, like the Gatekeeper's: both diagonals and, new, straight down the spire's own column. It's the spire whose line passes nearest you. The three crystals charge together and all three laser beams strike at once; you roll once if you're on a line. Before, it was a single diagonal. The straight line runs up the column you shoot a spire from, so every shot at a spire is now "fire, then get off the red hexes". It's harder: in 2,000 bot runs (`node tools/hex-sim/sim.js 2000 cf`) the win rate goes from about 30% to about 19%, and crossfire's share of losses goes from 11% to 26% (your pick of four options, over every open spire firing). `TUNE.crossfireFan` (0 puts the single diagonal back). Codex Overmind, Hazards and Combat chapters, the Rules sheet and the Overmind's tip updated.
+
 ## [0.34.1] - 2026-12-12
 
 ### Changed

@@ -863,7 +863,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can fly any way or hold position, and fire along any of the six hex lines: aim with the ring around your Skiff or Q / E.</li>
   <li><b>Red striped hexes</b> are warned fire: the Gatekeeper's laser beams or the Overmind's crossfire. Get off them before your turn ends.</li>
   <li><b>The Gatekeeper</b> rides a rail in front of the sealed inner wall, at the end of Sector A. Hit it 3 times from ALT 0–2 and the wall sinks away. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it.</li>
-  <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Its shields move between spires; each Pylon you destroy takes one away for good.</li>
+  <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Each turn one open spire fires a fan of three laser beams (both diagonals and straight down its column). Its shields move between spires; each Pylon you destroy takes one away for good.</li>
  </ul>
  <p class="codex"><a href="manual/" target="_blank" rel="noopener">Full codex ↗</a><span>Every rule in detail: the interface, the board, each unit, salvage and perks, hazards, the bosses and scoring. Opens in a new tab.</span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
@@ -894,10 +894,11 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.34.1',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.35.0',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
- crossfireLines:1,   // the Overmind's crossfire lines each turn (the cap is 3; 2 until v0.21.0)
+ crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
+ crossfireFan:1,     // 1: one spire fires a fan of three each turn, both diagonals and straight down its column (v0.35.0, the user's pick); 0: crossfireLines diagonals
  liveRockets:1,      // homing rockets in flight at once
  dartSpeed:3,        // hexes a hunting Dart flies each turn (v0.24.0)
  dartLead:3,         // a hunting Dart heads for the hex this far ahead of you in your column
@@ -1353,13 +1354,18 @@ function autoAim(){if(!arm(S.ship.y)){S.aim='N';return}const ok=aimDirs();if(!ok
 const canFire=()=>!!S&&!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire')&&laser().k==='ent';
 /* the Overmind's crossfire. Each open, live spire fires along its two diagonals, SW and SE. A line covers the
    approach-zone hexes (rows ZONE_Y to MAXROW) it crosses, at every altitude. Each turn the Overmind warns of TUNE.crossfireLines
-   lines, the ones passing nearest the Skiff, and fires them in its next turn. */
+   lines, the ones passing nearest the Skiff, and fires them in its next turn. Since v0.35.0 (TUNE.crossfireFan, the user's
+   pick) a spire also fires straight down its column (S), and each turn ONE spire fires its whole fan of three: the spire
+   whose line passes nearest the Skiff, like the Gatekeeper's fan. */
+const cfDirs=()=>TUNE.crossfireFan?['SW','S','SE']:['SW','SE'];
 function crossLines(closed){const out=[];
  SPIRES.forEach((x,sec)=>{if(closed.includes(sec))return;
-  for(const d of['SW','SE']){const hexes=hexLine(x,SPIRE_Y,d,12).filter(([,y])=>y<=MAXROW&&y>=ZONE_Y);if(hexes.length)out.push({sec,d,x,hexes})}});
+  for(const d of cfDirs()){const hexes=hexLine(x,SPIRE_Y,d,12).filter(([,y])=>y<=MAXROW&&y>=ZONE_Y);if(hexes.length)out.push({sec,d,x,hexes})}});
  return out}
 function pickCrossfire(sx,sy,closed,n){
- return crossLines(closed).map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist||Math.abs(a.x-sx)-Math.abs(b.x-sx)).slice(0,Math.min(3,n))}
+ const ls=crossLines(closed).map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist||Math.abs(a.x-sx)-Math.abs(b.x-sx));
+ if(TUNE.crossfireFan)return ls.length?ls.filter(l=>l.sec===ls[0].sec):[];
+ return ls.slice(0,Math.min(3,n))}
 const onCrossfire=(x,y)=>S.cf.filter(l=>l.hexes.some(([hx,hy_])=>hx===x&&hy_===y));
 /* The Gatekeeper's lance: like a spire's crossfire, a line back across the arena from its rail, every altitude. Since
    v0.33.0 it fans three at once (TUNE.lanceFan): down-left, straight down its column and down-right, which are the only
@@ -2234,7 +2240,7 @@ const TACTICS={
  missile:'Altitude won\'t shake it: it climbs or dives a step with every hex, so within 3 hexes it reaches you at any altitude. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Each Pylon powers one of the Overmind\'s shields. Line up from ALT 0 and hit it twice: that shield goes dark for good.',
  keeper:'All Range Mode is on in its arena: fire along any of the six hex lines, from ALT 0–2. It slides along its rail on a die roll, so line up again after it moves, on a diagonal if need be. Its laser beams fan out down its column and both diagonals, the very lines you hit it from: shoot first, then fly off the red hexes. Three hits bring it down, and the wall behind it sinks.',
- overmind:'Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. Stay off the red crossfire hexes.'};
+ overmind:'Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. Each turn one open spire fires a fan of three: shoot, then get off the red crossfire hexes.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:'3 / turn',overmind:'Crossfire',keeper:'Laser beams'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots) */
 function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='turret'||e.type==='flak')?SALVAGE.ghostPenalty:0),cap=n=>n&&n<=6?n+'+':null;
@@ -3105,7 +3111,7 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
    if(open.length){const sec=open[0],sx=SPIRES[sec],mx=sx===0?1:sx===W-1?W-2:sx+(s.x>=sx?1:-1),my=SPIRE_Y,m={type:'missile',x:mx,y:my,alt:Math.floor(Math.random()*3),id:S.nextId++,hp:1,alive:true};S.ents.push(m);
     sfx('homingMissile');const p={x:sx+.5,y:hy(sx,SPIRE_Y),z:4.2};RP.set(m.id,p);await tween(p,{x:mx+.5,y:hy(mx,my),z:m.alt+.45},420);log(`A homing rocket rises out of spire ${SECT_NAME[sec]}, ALT ${m.alt}`,'bad')}}}
  if(checkEnd())return;
- if(om&&om.alive&&s.y>=OM_WAKE_Y){S.cf=pickCrossfire(s.x,s.y,closedSecs(om),TUNE.crossfireLines);if(S.cf.length&&s.y>=ZONE_Y-2)log(`The Overmind targets ${plural(S.cf.length,'crossfire line')}: get off the red hexes`,'bad')}
+ if(om&&om.alive&&s.y>=OM_WAKE_Y){S.cf=pickCrossfire(s.x,s.y,closedSecs(om),TUNE.crossfireLines);if(S.cf.length&&s.y>=ZONE_Y-2)log(TUNE.crossfireFan?`Spire ${SECT_NAME[S.cf[0].sec]} aims its fan of ${plural(S.cf.length,'crossfire line')}: shoot, then get off the red hexes`:`The Overmind targets ${plural(S.cf.length,'crossfire line')}: get off the red hexes`,'bad')}
  salvageTick();
  ST().alt[s.alt]++;S.turn++;sfx('turnEnd');
  await startTurn()}

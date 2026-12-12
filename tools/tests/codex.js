@@ -116,10 +116,10 @@ const SHOTS={
   await page.keyboard.press('Escape');await sleep(300);
   await page.click('#menuBtn');await sleep(300);await page.evaluate(()=>[...document.querySelectorAll('#menuList button')].find(b=>/Settings/.test(b.textContent)).click());await sleep(700);
   await shot(page,'ui-settings.png',await rect(page,'#pmodal'));await browser.close()},
- /* the aim ring and the crossfire in the approach zone */
+ /* the aim ring and the crossfire in the approach zone (since v0.35.0 the centre spire's fan of three) */
  async zone(){const {browser,page}=await game();
   await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=A.DBG.ZONE_Y+1;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;const om=A.overmind;om.shields=[1,3];om.down=[];
-   for(const q of S.ents)if(q.type==='fighter')q.alive=false;S.cf=A.pickCrossfire(3,A.DBG.ZONE_Y+1,A.closedSecs(om),A.TUNE.crossfireLines);S.phase='fire';A.syncRP();A.setAim('NE');A.refresh()});   // the shoot step: the full ring, with key caps
+   for(const q of S.ents)if(q.type==='fighter')q.alive=false;S.cf=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2);S.phase='fire';A.syncRP();A.setAim('NE');A.refresh()});   // the shoot step: the full ring, with key caps
   const p=await settle(page);await sleep(800);await shot(page,'ui-ring.jpg',around(p,900,600));
   /* the warned crossfire on its own: shot spent, so the aim ring and its red firing line are gone */
   await page.evaluate(()=>{const A=__astroRush;A.S.shot=true;A.refresh()});await page.mouse.move(5,300);await sleep(1200);

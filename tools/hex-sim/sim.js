@@ -545,18 +545,12 @@ function p2Turn(G, st) {
     G.cf = cfPick(g, s, om, T);
   }
 }
-/* the crossfire the Overmind warns of (2026-12-12 options): cfMode unset is the game's rule (TUNE.crossfireLines lines
-   passing nearest you); 'fan1' = the spire whose line passes nearest fires its fan of three (both diagonals and straight
-   down its column); 'alldiag' = every open spire fires both diagonals; 'allfan' = every open spire fires its fan of three */
+/* the crossfire the Overmind warns of: the game's own rule (pickCrossfire: since v0.35.0 one spire's fan of three; with
+   TUNE.crossfireFan 0, TUNE.crossfireLines diagonals). cfMode 'all' (2026-12-12 option, not built) makes every open spire
+   fire every line it has (its two diagonals, or its fan with crossfireFan 1). */
 function cfPick(g, s, om, T) {
-  const shut = g.closedSecs(om), mode = T.cfMode;
-  if (!mode) return g.pickCrossfire(s.x, s.y, shut, T.crossfireLines);
-  const fan = sec => ['SW', 'SE', 'S'].map(d => ({ sec, d, x: g.SPIRES[sec], hexes: g.hexLine(g.SPIRES[sec], g.SPIRE_Y, d, 12).filter(([, y]) => y <= g.MAXROW && y >= g.ZONE_Y) })).filter(l => l.hexes.length);
-  const open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i));
-  if (mode === 'fan1') { const near = g.pickCrossfire(s.x, s.y, shut, 1)[0]; return near ? fan(near.sec) : []; }
-  if (mode === 'alldiag') return g.crossLines(shut);
-  if (mode === 'allfan') return open.flatMap(fan);
-  return [];
+  const shut = g.closedSecs(om);
+  return T.cfMode === 'all' ? g.crossLines(shut) : g.pickCrossfire(s.x, s.y, shut, T.crossfireLines);
 }
 // the Gatekeeper's turn, as keeperPhase in index.html: the warned lance fires, the slide die, then the next lance
 function p2KeeperPhase(G) {
@@ -600,9 +594,9 @@ if (require.main === module) {
     console.log(JSON.stringify(pick.map(k => r(...sets[k])), null, 1)); process.exit(0); }
   if (process.argv[3] === 'loop') { const r = (name, loop) => { const st = runP2(n, null, loop); return { ...report(name, st), somersaultsPerGame: (st.loops / st.runs).toFixed(2), shotsPerGame: (st.shots / st.runs).toFixed(1) }; };
     console.log(JSON.stringify([r('v0.22 rules, no Somersault'), r('  Somersault: 2 thrust, 1 fuel', { fuel: 1 }), r('  Somersault: 2 thrust, 2 fuel', { fuel: 2 }), r('  1 fuel, camping pilot (loops whenever lined up)', { fuel: 1, camp: true }), r('  2 fuel, camping pilot', { fuel: 2, camp: true })], null, 1)); process.exit(0); }
-  if (process.argv[3] === 'cf') { // the crossfire options (2026-12-12): one line today vs a spire's fan vs every open spire
+  if (process.argv[3] === 'cf') { // the crossfire options (2026-12-12): one line (v0.34) vs a spire's fan (v0.35.0, the user's pick) vs every open spire
     const r = (name, tune) => { const st = runP2(n, tune), rep = report(name, st); return { name, win: rep.win, losses: rep.losses, crossfirePerGame: rep.dmgPerGame.crossfire || '0.00', reachVault: rep.reachVault }; };
-    console.log(JSON.stringify([r('Today: one diagonal line', {}), r('One spire fires its fan of three', { cfMode: 'fan1' }), r('Every open spire, both diagonals', { cfMode: 'alldiag' }), r('Every open spire, its fan of three', { cfMode: 'allfan' })], null, 1)); process.exit(0); }
+    console.log(JSON.stringify([r('v0.34: one diagonal line', { crossfireFan: 0 }), r('Today (v0.35.0): one spire fires its fan of three', {}), r('Every open spire, both diagonals', { crossfireFan: 0, cfMode: 'all' }), r('Every open spire, its fan of three', { cfMode: 'all' })], null, 1)); process.exit(0); }
   if (process.argv[3] === 'tune') { console.log(JSON.stringify([report('v0.21.0 rules', runP2(n)), report('  1 crossfire line', runP2(n, { crossfireLines: 1 })), report('  2 shields', runP2(n, { wallShields: 2 })), report('  1 line and 2 shields', runP2(n, { crossfireLines: 1, wallShields: 2 }))], null, 1)); process.exit(0); }
   res.push(report('Today (squares)', run(n, false, {})));
   res.push(report('Phase 1: hex board at parity (v0.16.0 rules + generator)', run(n, true, { p1: true })));
