@@ -8,6 +8,7 @@
      (Vercel preview or Pages) or any local web server; opened as a file, use "Load index.html" instead. -->
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/riffwave.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/sfxr.js"></script>
+<script src="../sfx-fx.js"></script>
 <script src="sfx-notes.js"></script>
 <script src="sfx-library.js"></script>
 <style>
@@ -95,6 +96,20 @@ details.code li span{color:var(--dim)}
 .pr.diff .rs{visibility:visible}.pr.diff .n{color:var(--b)}
 .pr .rail{position:relative}
 .pr .ga{position:absolute;top:-1px;width:2px;height:7px;background:var(--a);pointer-events:none;border-radius:1px}
+.fxbox{background:var(--p1);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin-top:10px}
+.fxbox .fxrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:3px 0}
+.fxbox .fxrow>b{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;min-width:118px}
+.fxbox .fxrow button{font-size:12px;padding:2px 9px}
+.fxbox button.on{background:#2a2540;border-color:#b18cff;color:#d7c4ff}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin-top:8px}
+.fxc{background:#1a1726;border:1px solid #4a3d73;border-radius:8px;padding:8px 10px}
+.fxc.by{opacity:.55}
+.fxc h4{margin:0;font-size:13px;display:flex;align-items:center;gap:6px;color:#d7c4ff}
+.fxc h4 span{flex:1}.fxc h4 button{font-size:11px;padding:0 7px}
+.fxc .gh{color:var(--dim);font-size:12px;margin:2px 0 4px}
+.fxc .pres{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}.fxc .pres button{font-size:11px;padding:0 7px}
+.fxc .pr{grid-template-columns:110px 1fr 66px}
+.fxc input[type=range]{accent-color:#b18cff}
 .waves{display:flex;gap:4px}.waves button{flex:1;padding:3px 4px}
 .waves button[aria-pressed=true]{background:#3a3220;color:var(--b)}
 .tabs{display:flex;border-bottom:1px solid var(--ln);background:var(--p1)}
@@ -171,7 +186,7 @@ kbd{font:11px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--ln);b
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NOTES=window.SFX_NOTES,LIB=window.SFX_LIB,J=window.jsfxr;
+const NOTES=window.SFX_NOTES,LIB=window.SFX_LIB,J=window.jsfxr,FXL=window.SFXFX;
 /* ---------------- parameters ---------------- */
 const ORDER=['wave_type','p_env_attack','p_env_sustain','p_env_punch','p_env_decay','p_base_freq','p_freq_limit','p_freq_ramp','p_freq_dramp','p_vib_strength','p_vib_speed','p_arp_mod','p_arp_speed','p_duty','p_duty_ramp','p_repeat_speed','p_pha_offset','p_pha_ramp','p_lpf_freq','p_lpf_ramp','p_lpf_resonance','p_hpf_freq','p_hpf_ramp','sound_vol','sample_rate','sample_size'];
 const SIGNED=new Set(['p_freq_ramp','p_freq_dramp','p_arp_mod','p_duty_ramp','p_pha_offset','p_pha_ramp','p_lpf_ramp','p_hpf_ramp']);
@@ -219,14 +234,16 @@ const unitOf=(k,v)=>{try{if(k==='p_freq_limit'&&v===0)return'off';if(k==='p_lpf_
 const hzOf=v=>3528*(v*v+.001);
 const clamp=(k,v)=>Math.max(SIGNED.has(k)?-1:0,Math.min(1,v));
 const r4=v=>Math.round(v*1e4)/1e4;
-function full(p){const o={};for(const k of ORDER)o[k]=p&&p[k]!=null?p[k]:DEF[k];return o}
-function fromShort(s){const o={};for(const k in LIB.keys){o[LIB.keys[k]]=s[k]!=null?s[k]:LIB.defaults[k]}return full(o)}
+function full(p){const o={};for(const k of ORDER)o[k]=p&&p[k]!=null?p[k]:DEF[k];const f=p&&canonFx(p.fx);if(f)o.fx=f;return o}
+/* a sound's post effects (sfx-fx.js) in a fixed order, every param present and rounded; null when there are none */
+function canonFx(fx){if(!fx||!FXL)return null;const o={};for(const k of FXL.ORDER)if(fx[k]){const v=FXL.val(fx[k],k),r={};for(const[pk]of FXL.DEFS[k].params)r[pk]=r4(v[pk]);o[k]=r}return Object.keys(o).length?o:null}
+function fromShort(s){const o={};for(const k in LIB.keys){o[LIB.keys[k]]=s[k]!=null?s[k]:LIB.defaults[k]}if(s.fx)o.fx=s.fx;return full(o)}
 /* values: a sound is a param object, or layers [[delayMs, params], ...] (the game's sfxPlay plays both) */
 const layersOf=v=>Array.isArray(v)?v:[[0,v]];
 const clone=v=>JSON.parse(JSON.stringify(v));
 const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
 function canon(v){if(Array.isArray(v)){if(v.length===1&&!v[0][0])return canonP(v[0][1]);return v.map(([t,p])=>[Math.round(t),canonP(p)])}return canonP(v)}
-function canonP(p){const o={};for(const k of ORDER)o[k]=k==='wave_type'||k==='sample_rate'||k==='sample_size'?p[k]:r4(p[k]);return o}
+function canonP(p){const o={};for(const k of ORDER)o[k]=k==='wave_type'||k==='sample_rate'||k==='sample_size'?p[k]:r4(p[k]);const f=canonFx(p.fx);if(f)o.fx=f;return o}
 /* ---------------- reading the game's index.html ---------------- */
 function objectAt(src,i){/* the {...} starting at src[i], skipping strings and comments */
  let d=0,q=null;for(let j=i;j<src.length;j++){const c=src[j];
@@ -254,7 +271,7 @@ function codeRefs(src,key){/* every sfx(...) call that names this key, with the 
  return out}
 /* ---------------- state ---------------- */
 const STORE='astroRush.sfxbench.v1';
-const S={src:'',version:'',from:'',block:null,game:{},edit:{},base:{},keys:[],sel:null,layer:0,hist:{},locks:new Set(),mute:{},solo:{},auto:true,keepVol:true,mut:.05,master:1,refs:{},speed:1,rolled:null,ctxOn:'b'};
+const S={src:'',version:'',from:'',block:null,game:{},edit:{},base:{},keys:[],sel:null,layer:0,hist:{},locks:new Set(),mute:{},solo:{},auto:true,keepVol:true,mut:.05,master:1,refs:{},speed:1,rolled:null,ctxOn:'b',bypass:{}};
 function saveLocal(){try{localStorage.setItem(STORE,JSON.stringify({edit:S.edit,base:S.base,locks:[...S.locks],auto:S.auto,keepVol:S.keepVol,mut:S.mut,master:S.master,sel:S.sel}))}catch(e){}}
 function loadLocal(){try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(e){return{}}}
 const cur=k=>S.edit[k]!=null?S.edit[k]:S.game[k];
@@ -270,11 +287,13 @@ function setMaster(){if(BUS)BUS.gain.value=.8*S.master}
 const RCACHE=new Map();
 function renderP(p){const key=JSON.stringify(canonP(p));if(RCACHE.has(key))return RCACHE.get(key);
  let a;try{a=J.SoundEffect?new J.SoundEffect(full(p)).getRawBuffer().normalized:[]}catch(e){a=[]}
- const rate=p.sample_rate||44100,k=Math.max(1,Math.round(44100/rate)),out=new Float32Array(a.length*k);for(let i=0;i<out.length;i++)out[i]=a[(i/k)|0];
+ const rate=p.sample_rate||44100,k=Math.max(1,Math.round(44100/rate));let out=new Float32Array(a.length*k);for(let i=0;i<out.length;i++)out[i]=a[(i/k)|0];
+ if(p.fx&&FXL){const y=FXL.apply(out,p.fx,44100);out=y instanceof Float32Array?y:Float32Array.from(y)}
  if(RCACHE.size>400)RCACHE.clear();RCACHE.set(key,out);return out}
 /* mix a sound's layers at 44.1 kHz; skip muted layers, or all but the solo one */
 function renderV(v,key){const L=layersOf(v),m=key&&S.mute[key]||new Set(),so=key!=null?S.solo[key]:null;
- const parts=L.map(([t,p],i)=>so!=null&&so!==i||so==null&&m.has(i)?null:[Math.round(t*44.1),renderP(p)]).filter(Boolean);
+ const by=key&&S.bypass[key]||{};
+ const parts=L.map(([t,p],i)=>{if(so!=null&&so!==i||so==null&&m.has(i))return null;let q=p;if(by[i]&&p.fx){q={...p,fx:{...p.fx}};for(const f of by[i])delete q.fx[f]}return[Math.round(t*44.1),renderP(q)]}).filter(Boolean);
  const n=parts.reduce((a,[o,b])=>Math.max(a,o+b.length),1),out=new Float32Array(n);for(const[o,b]of parts)for(let i=0;i<b.length;i++)out[o+i]+=b[i];return out}
 function stats(a){/* peak and loudness (the loudest 50 ms, RMS) as the game hears them: through its 0.8 bus */
  let pk=0;for(const x of a)pk=Math.max(pk,Math.abs(x));const W=2205;let best=0,s=0;
@@ -295,7 +314,7 @@ function fixLayer(){const n=layersOf(cur(S.sel)).length;if(S.layer>=n)S.layer=n-
 const curP=()=>layersOf(cur(S.sel))[S.layer][1];
 /* change the current layer's params with f(params) */
 function editP(f,{noSnap,noPlay,noRender}={}){const k=S.sel;if(!noSnap)snap(k);const v=clone(cur(k)),L=Array.isArray(v)?v:null,p=L?L[S.layer][1]:v;const np=f(full(p))||p;
- if(L)L[S.layer][1]=np;setEdit(k,L||np);if(!noRender){renderEditor();syncHead()}renderList();if(!noPlay&&S.auto)playSel()}
+ if(L)L[S.layer][1]=np;setEdit(k,L||np);if(!noRender){renderEditor();syncHead();renderLoud()}renderList();if(!noPlay&&S.auto)playSel()}
 /* the bits of the main panel outside the sliders that follow an edit */
 function syncHead(){const k=S.sel,u=document.querySelector('[data-act=undo]'),r=document.querySelector('[data-act=redo]'),x=document.querySelector('[data-act=reset]');
  if(u)u.disabled=!hist(k).u.length;if(r)r.disabled=!hist(k).r.length;if(x)x.disabled=!edited(k)}
@@ -312,13 +331,16 @@ function randomize(p){const r=new J.Params().random();for(const k of MUTABLE)if(
 function matchLoud(v,target,key){const st=stats(renderV(v)),d=target-st.loud;const L=layersOf(clone(v));for(const l of L)volBy(l[1],d);return Array.isArray(v)?L:L[0][1]}
 function median(a){const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:0}
 /* ---------------- formatting / export ---------------- */
-const fmtP=p=>'{'+ORDER.map(k=>JSON.stringify(k)+':'+(k==='wave_type'||k==='sample_rate'||k==='sample_size'?p[k]:r4(p[k]))).join(',')+'}';
+const fmtP=p=>{const f=canonFx(p.fx);return'{'+ORDER.map(k=>JSON.stringify(k)+':'+(k==='wave_type'||k==='sample_rate'||k==='sample_size'?p[k]:r4(p[k]))).join(',')+(f?',"fx":'+JSON.stringify(f):'')+'}'};
 function fmtV(v){const c=canon(v);if(!Array.isArray(c))return fmtP(c);return'['+c.map(([t,p])=>'['+t+','+fmtP(p)+']').join(',\n  ')+']'}
 const changedKeys=()=>S.keys.filter(edited);
 function describeChange(k){const a=layersOf(S.game[k]),b=layersOf(cur(k)),out=[];
  if(a.length!==b.length)out.push(`layers ${a.length} → ${b.length}`);
  b.forEach(([t,p],i)=>{const o=a[i]?a[i][1]:null,pre=b.length>1?`layer ${i+1} `:'';if(a[i]&&a[i][0]!==t)out.push(`${pre}delay ${a[i][0]} → ${t} ms`);
-  if(!o){out.push(`${pre}new`);return}const d=ORDER.filter(x=>r4(o[x])!==r4(p[x]));if(d.length>8)out.push(`${pre}${d.length} params changed`);else for(const x of d)out.push(`${pre}${PNAME[x]||x} ${x==='wave_type'?WAVES[o[x]]:r4(o[x])} → ${x==='wave_type'?WAVES[p[x]]:r4(p[x])}`)});
+  if(!o){out.push(`${pre}new`);return}
+  {const fa=canonFx(o.fx)||{},fb=canonFx(p.fx)||{};for(const f of FXL?FXL.ORDER:[]){const nm=FXL.DEFS[f].label.toLowerCase(),A=fa[f],B=fb[f],ps=v=>FXL.DEFS[f].params.map(([k,n])=>`${n.replace(/ \(.*\)/,'').toLowerCase()} ${v[k]}`).join(', ');
+   if(B&&!A)out.push(`${pre}${nm} added${ps(B)?' ('+ps(B)+')':''}`);else if(A&&!B)out.push(`${pre}${nm} removed`);else if(A&&B){const ch=FXL.DEFS[f].params.filter(([k])=>A[k]!==B[k]).map(([k,n])=>`${n.replace(/ \(.*\)/,'').toLowerCase()} ${A[k]} → ${B[k]}`);if(ch.length)out.push(`${pre}${nm} ${ch.join(', ')}`)}}}
+  const d=ORDER.filter(x=>r4(o[x])!==r4(p[x]));if(d.length>8)out.push(`${pre}${d.length} params changed`);else for(const x of d)out.push(`${pre}${PNAME[x]||x} ${x==='wave_type'?WAVES[o[x]]:r4(o[x])} → ${x==='wave_type'?WAVES[p[x]]:r4(p[x])}`)});
  return out.join('; ')}
 function exportClaude(){const ks=changedKeys();if(!ks.length)return'// No sounds changed yet.';
  return`Astro Rush sound workbench: please update ${ks.length===1?'this sound':'these '+ks.length+' sounds'} in the SFX object in index.html (edited against v${S.version}${S.from?', '+S.from:''}). Replace each entry's value with the one below, keep every other sound as it is, and update any comment above a changed entry if it describes the old sound.\n\n`+
@@ -377,6 +399,7 @@ function renderMain(){const k=S.sel,n=noteOf(k);if(!k){$('main').innerHTML='';re
   Pitch <button data-pitch="-1" title="Down a semitone">−</button><button data-pitch="1" title="Up a semitone">+</button><button data-pitch="-12" title="Down an octave">−8va</button><button data-pitch="12" title="Up an octave">+8va</button><span class="gap"></span>
   Length <button data-len="0.8" title="20% shorter">−</button><button data-len="1.25" title="25% longer">+</button><span class="gap"></span>
   Volume <button data-vol="-1">−1 dB</button><button data-vol="1">+1 dB</button><button data-act="matchA" title="Make B as loud as A">= A</button><button data-act="matchG" title="Make B as loud as the middle of its group (game versions)">= group</button></div>
+ <div id="fxbox"></div>
  <div class="pgrid" id="pgrid"></div>`;
  drawWaves();renderLayers();renderEditor()}
 const chk=(id,on)=>`<input type="checkbox" id="${id}"${on?' checked':''}>`;
@@ -391,7 +414,7 @@ function renderLayers(){const k=S.sel,L=layersOf(cur(k)),m=S.mute[k]||new Set(),
  $('layers').innerHTML=(L.length>1?L.map(([t],i)=>`<span class="layer${i===S.layer?' on':''}"><button data-layer="${i}">Layer ${i+1} · ${t} ms</button><button class="ms" data-mute="${i}" aria-pressed="${m.has(i)}" title="Mute this layer">M</button><button class="ms" data-solo="${i}" aria-pressed="${so===i}" title="Hear only this layer">S</button></span>`).join(''):'')+
   (L.length>1?`<label class="note">Starts at <input type="number" id="ldelay" min="0" max="5000" step="10" value="${L[S.layer][0]}" style="width:70px"> ms</label><button data-act="ldel" title="Remove this layer">Remove layer</button>`:'')+
   `<button data-act="ladd" title="Layer a second sound on top, e.g. a rumble under a blast">+ Add layer</button>`+(L.length>1?'<span class="note">Each layer has its own sliders below. Delays are from the start.</span>':'')}
-function renderEditor(){const g=$('pgrid');if(!g)return;const p=full(curP()),aL=layersOf(S.game[S.sel]),a=aL[S.layer]?full(aL[S.layer][1]):null;
+function renderEditor(){const g=$('pgrid');if(!g)return;renderFx();const p=full(curP()),aL=layersOf(S.game[S.sel]),a=aL[S.layer]?full(aL[S.layer][1]):null;
  const row=(k,n,help)=>{const v=p[k],mn=SIGNED.has(k)?-1:0,d=a&&r4(a[k])!==r4(v),ga=a?((a[k]-mn)/(1-mn))*100:null;
   return`<div class="pr${d?' diff':''}" data-k="${k}"><button class="lk" data-lock="${k}" aria-pressed="${S.locks.has(k)}" title="Lock: Mutate and Randomize leave it alone">🔒</button><span class="n" title="${esc(help)}">${esc(n)}<small>${esc(unitOf(k,v))}</small></span>
   <span class="rail"><input type="range" min="${mn}" max="1" step="0.0001" value="${v}" data-p="${k}" aria-label="${esc(n)}">${d?`<i class="ga" style="left:calc(${ga}% - 1px)" title="A: ${r4(a[k])}"></i>`:''}</span><input type="number" min="${mn}" max="1" step="0.01" value="${r4(v)}" data-pn="${k}" aria-label="${esc(n)} value"><button class="rs" data-rs="${k}" title="Back to A (${a?r4(a[k]):''})">↺</button></div>`};
@@ -400,6 +423,32 @@ function renderEditor(){const g=$('pgrid');if(!g)return;const p=full(curP()),aL=
  g.innerHTML=wv+PG.map(([gn,gh,items])=>`<div class="pg"><h4>${esc(gn)}${gn==='Envelope'?` <small>${Math.round(env)} ms in all${p.p_freq_limit>0?', unless the pitch floor ends it sooner':''}</small>`:''}${gn==='Pitch'?` <small>${Math.round(hzOf(p.p_base_freq))} Hz start</small>`:''}</h4>${gh?`<p class="gh">${esc(gh)}</p>`:''}${items.map(([k,n,h])=>row(k,n,h)).join('')}
   ${gn==='Output'?`<div class="pr"><span></span><span class="n" title="Lower rates sound grittier">Sample rate</span><select data-sel-p="sample_rate">${[44100,22050,11025,5512].map(r=>`<option${p.sample_rate===r?' selected':''}>${r}</option>`).join('')}</select><span></span><span></span></div>
   <div class="pr"><span></span><span class="n" title="The game plays jsfxr's floating-point samples, so bit depth makes no difference in the game">Bit depth</span><select data-sel-p="sample_size">${[8,16].map(r=>`<option${p.sample_size===r?' selected':''}>${r}</option>`).join('')}</select><span class="note" style="grid-column:4/6">no effect in game</span></div>`:''}</div>`).join('')}
+/* ---------------- one-click effects ---------------- */
+/* Quick shapes set a few jsfxr sliders at once (click again to put them back to A); effects come from sfx-fx.js and
+   play in the game too, applied once when the sound is built. Each effect opens its own card of sliders and presets. */
+const SHAPES=[['warble','Warble','A quick pitch wobble (vibrato)',{p_vib_strength:.3,p_vib_speed:.55}],
+ ['wobble','Wobble','A slow, deep pitch wobble',{p_vib_strength:.5,p_vib_speed:.25}],
+ ['stutter','Stutter','Retriggers the sound rapidly',{p_repeat_speed:.65}],
+ ['chime','Chime','Jumps up a third partway through',{p_arp_mod:.5,p_arp_speed:.65}],
+ ['octdrop','Octave drop','Jumps down an octave partway through',{p_arp_mod:-.3,p_arp_speed:.6}],
+ ['drop','Pitch drop','Slides the pitch down',{p_freq_ramp:-.25}],
+ ['rise','Pitch rise','Slides the pitch up',{p_freq_ramp:.25}],
+ ['punch','Punch','Instant start with a snap',{p_env_attack:0,p_env_punch:.5}],
+ ['swell','Swell','Fades in instead of starting at once',{p_env_attack:.3}],
+ ['muffle','Muffle','Dark and distant (low-pass)',{p_lpf_freq:.35,p_lpf_resonance:0}],
+ ['radio','Radio','Thin and boxy, like a speaker (high- and low-pass)',{p_hpf_freq:.35,p_lpf_freq:.7}],
+ ['jet','Jet','A sweeping flanger whoosh',{p_pha_offset:.2,p_pha_ramp:.15}],
+ ['lofi','Lo-fi rate','Drops the sample rate to 11 kHz for grit',{sample_rate:11025}]];
+const shapeOn=(p,r)=>Object.entries(r).every(([k,v])=>r4(p[k])===r4(v));
+function renderFx(){const box=$('fxbox');if(!box)return;const p=full(curP()),fx=p.fx||{},k=S.sel,by=(S.bypass[k]||{})[S.layer]||new Set(),aL=layersOf(S.game[k])[S.layer],afx=aL&&aL[1].fx||{};
+ const lay=layersOf(cur(k)).length>1?` <span class="note">(layer ${S.layer+1})</span>`:'';
+ box.innerHTML=`<div class="fxbox"><div class="fxrow"><b>Add effect${lay}</b>${FXL?FXL.ORDER.map(f=>`<button data-fxadd="${f}" class="${fx[f]?'on':''}" title="${esc(FXL.DEFS[f].blurb)}${fx[f]?' (on: click to remove)':''}">${fx[f]?'✓ ':'+ '}${esc(FXL.DEFS[f].label)}</button>`).join(''):'<span class="note">sfx-fx.js did not load</span>'}</div>
+ <div class="fxrow"><b>Quick shapes</b>${SHAPES.map(([id,n,t,r])=>`<button data-shape="${id}" class="${shapeOn(p,r)?'on':''}" title="${esc(t)}: sets ${Object.keys(r).map(x=>PNAME[x]).join(', ')}${shapeOn(p,r)?' (on: click to put back)':''}">${esc(n)}</button>`).join('')}</div>
+ ${Object.keys(fx).length?`<div class="fxgrid">${FXL.ORDER.filter(f=>fx[f]).map(f=>{const D=FXL.DEFS[f],v=FXL.val(fx[f],f),off=by.has(f),diff=JSON.stringify(canonFx({[f]:fx[f]}))!==JSON.stringify(canonFx({[f]:afx[f]}));
+  return`<div class="fxc${off?' by':''}"><h4><span>${esc(D.label)}${afx[f]&&!diff?' <small style="color:var(--dim);font-weight:400">as in A</small>':''}</span><button data-fxby="${f}" aria-pressed="${off}" title="Hear the sound without this effect for a moment (not saved)">${off?'Bypassed':'Bypass'}</button><button data-fxrm="${f}" title="Remove this effect">✕</button></h4><p class="gh">${esc(D.blurb)}</p>
+  ${Object.keys(D.presets).length?`<div class="pres">${Object.entries(D.presets).map(([n,pv])=>`<button data-fxpre="${f}|${esc(n)}" aria-pressed="${D.params.every(([pk])=>r4(v[pk])===r4(pv[pk]!=null?pv[pk]:v[pk]))}">${esc(n)}</button>`).join('')}</div>`:''}
+  ${D.params.map(([pk,n,mn,mx,st,,h])=>`<div class="pr"><span class="n" title="${esc(h)}">${esc(n)}</span><span class="rail"><input type="range" min="${mn}" max="${mx}" step="${st}" value="${v[pk]}" data-fxp="${f}.${pk}" aria-label="${esc(D.label+' '+n)}"></span><input type="number" min="${mn}" max="${mx}" step="${st}" value="${r4(v[pk])}" data-fxpn="${f}.${pk}" aria-label="${esc(D.label+' '+n)} value"></div>`).join('')}</div>`}).join('')}</div>`:''}</div>`}
+function setFx(f,pk,v){editP(p=>{p.fx=p.fx||{};p.fx[f]={...FXL.val(p.fx[f],f),[pk]:v};return p},{noSnap:true,noPlay:true,noRender:true});syncHead()}
 /* main panel events */
 let dragging=false;
 $('main').addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range][data-p]')){snap();dragging=true}});
@@ -409,10 +458,12 @@ $('main').addEventListener('input',e=>{const t=e.target;
   const row=document.querySelector(`.pr[data-k="${k}"]`);if(row){const r=row.querySelector('[data-p]'),n=row.querySelector('[data-pn]');if(t!==r)r.value=v;if(t!==n)n.value=r4(v);
    row.querySelector('.n small').textContent=unitOf(k,v);const aL=layersOf(S.game[S.sel])[S.layer];row.classList.toggle('diff',!!aL&&r4(full(aL[1])[k])!==r4(v))}
   drawWaves()}
+ if(t.dataset.fxp||t.dataset.fxpn){const[f,pk]=(t.dataset.fxp||t.dataset.fxpn).split('.'),v=parseFloat(t.value);if(!isFinite(v))return;if(!dragging){snap();dragging=true}setFx(f,pk,v);
+  const pair=document.querySelector(t.dataset.fxp?`[data-fxpn="${f}.${pk}"]`:`[data-fxp="${f}.${pk}"]`);if(pair)pair.value=t.dataset.fxp?r4(v):v;drawWaves()}
  if(t.id==='ldelay'){const v=Math.max(0,Math.min(5000,+t.value||0));const k=S.sel;const val=clone(cur(k));val[S.layer][0]=v;setEdit(k,val);drawWaves();renderList();renderLayersLabels()}});
 function renderLayersLabels(){const L=layersOf(cur(S.sel));document.querySelectorAll('[data-layer]').forEach(b=>{const i=+b.dataset.layer;b.textContent=`Layer ${i+1} · ${L[i][0]} ms`})}
 $('main').addEventListener('change',e=>{const t=e.target;
- if(t.dataset.p||t.dataset.pn){dragging=false;renderEditor();drawWaves();if(S.auto)playSel()}
+ if(t.dataset.p||t.dataset.pn||t.dataset.fxp||t.dataset.fxpn){dragging=false;renderEditor();drawWaves();renderList();renderLoud();if(S.auto)playSel()}
  if(t.dataset.selP){const k=t.dataset.selP;editP(p=>{p[k]=+t.value;return p});drawWaves()}
  if(t.id==='auto'){S.auto=t.checked;saveLocal()}
  if(t.id==='mutAmt'){S.mut=+t.value;saveLocal()}
@@ -426,6 +477,11 @@ $('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(d.pitch){editP(p=>pitchBy(p,+d.pitch));drawWaves();return}
  if(d.len){editP(p=>lengthBy(p,+d.len));drawWaves();return}
  if(d.vol){editP(p=>volBy(p,+d.vol));drawWaves();return}
+ if(d.fxadd){const f=d.fxadd;editP(p=>{p.fx=p.fx||{};if(p.fx[f])delete p.fx[f];else{const D=FXL.DEFS[f],pr=D.presets[D.def]||{};p.fx[f]=FXL.val(pr,f)}p.fx=canonFx(p.fx);if(!p.fx)delete p.fx;return p});drawWaves();return}
+ if(d.fxrm){editP(p=>{if(p.fx){delete p.fx[d.fxrm];if(!Object.keys(p.fx).length)delete p.fx}return p});drawWaves();return}
+ if(d.fxpre){const[f,n]=d.fxpre.split('|');editP(p=>{p.fx=p.fx||{};p.fx[f]=FXL.val({...FXL.val(p.fx[f],f),...FXL.DEFS[f].presets[n]},f);return p});drawWaves();return}
+ if(d.fxby){const b=S.bypass[k]||(S.bypass[k]={}),s=b[S.layer]||(b[S.layer]=new Set());s.has(d.fxby)?s.delete(d.fxby):s.add(d.fxby);renderFx();drawWaves();if(S.auto)playSel();return}
+ if(d.shape){const r=SHAPES.find(x=>x[0]===d.shape)[3];editP(p=>{const aL=layersOf(S.game[k])[S.layer],a=aL?full(aL[1]):DEF;if(shapeOn(p,r))for(const x in r)p[x]=r4(a[x])===r4(r[x])?DEF[x]:a[x];else Object.assign(p,r);return p});drawWaves();return}
  if(d.layer!=null){S.layer=+d.layer;renderLayers();renderEditor();return}
  if(d.mute!=null){const m=S.mute[k]||(S.mute[k]=new Set()),i=+d.mute;m.has(i)?m.delete(i):m.add(i);renderLayers();drawWaves();return}
  if(d.solo!=null){const i=+d.solo;S.solo[k]=S.solo[k]===i?null:i;renderLayers();drawWaves();return}
@@ -504,6 +560,7 @@ function openHelp(){const d=$('dlg');d.innerHTML=`<h2>How to use the workbench</
  <dt>A and B</dt><dd><b>A</b> is the sound in the game now, read from <code>index.html</code>. <b>B</b> is your edit. The blue tick on a slider marks A's value; ↺ puts that one slider back.</dd>
  <dt>Start from a starter</dt><dd>Pick a sound on the left, then a starter in the <b>Starter library</b> and press <b>Use</b>. "Keep this sound's volume" stops a starter from changing how loud the slot plays.</dd>
  <dt>Shape it</dt><dd>Drag the sliders (hover a name for what it does), or use <b>Pitch</b> (a semitone or an octave), <b>Length</b>, <b>Volume</b> (in dB) and <b>Mutate</b> for small random nudges. Lock 🔒 a slider to keep Mutate and Randomize off it.</dd>
+ <dt>One-click effects</dt><dd><b>Add effect</b> puts reverb, echo, drive, bitcrush, tremolo or reverse on the sound with a sensible preset, then opens its own sliders and presets to fine-tune. <b>Bypass</b> lets you hear it without the effect for a moment. Effects play in the game too (sfx-fx.js). <b>Quick shapes</b> set a few jsfxr sliders at once (warble, stutter, chime, muffle and so on); click one again to put those sliders back.</dd>
  <dt>Layers</dt><dd>Layered sounds (Boss destroyed, Wall sinks) play several jsfxr sounds with start delays. <b>M</b> mutes a layer and <b>S</b> solos it while you work; both are only for listening. <b>+ Add layer</b> layers any sound.</dd>
  <dt>Check it in the mix</dt><dd><b>Play in context</b> plays the sound with its neighbours at the game's timing (your edits, or the game's). <b>Loudness</b> compares every sound's level.</dd>
  <dt>Send it to the game</dt><dd><b>Export → For Claude</b>, copy, and paste it into the project: Claude updates <code>index.html</code>. Your edits stay saved in this browser until you <b>Reset</b> them; <b>Backup</b> saves them to a file.</dd>

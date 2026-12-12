@@ -1,7 +1,8 @@
 // The sound workbench (tools/sfx.html): it reads every sound from index.html, every sound has notes in
 // tools/sfx-notes.js and is played by at least one sfx() call, every sfx('...') call names a real sound, the scenes
 // and starters are valid, and an edit round-trips through Export (For Claude, the whole SFX block, the backup) and
-// Import, with Undo, Reset, layers and the loudness table. The page is served from a fake origin, so ../index.html
+// Import, with Undo, Reset, layers, the one-click effects and quick shapes, and the loudness table; then the game itself
+// builds a sound with its fx (sfx-fx.js). The page is served from a fake origin, so ../index.html
 // loads as it does on the deployed site. SHOT=<prefix> saves screenshots. node sfxbench.js
 const {chromium}=require('playwright');
 const path=require('path'),fs=require('fs');
@@ -37,8 +38,8 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/js
  ok(!out.cov.badGroup.length&&!out.cov.badWith.length&&!out.cov.badScene.length,'groups, "heard with" and scenes name real sounds');
  ok(out.cov.banners===0,'no warnings on load');
  /* starters: all render to something audible and not absurdly long */
- out.lib=await page.evaluate(()=>{const B=__sfxBench,r=[];for(const[k,{p}]of Object.entries(B.LIBMAP)){const st=B.stats(B.renderV(p));r.push([k,st.ms,+st.loud.toFixed(1),+st.peak.toFixed(1)])}return r});
- const badLib=out.lib.filter(([,ms,l])=>ms<15||ms>2500||l<-30);ok(out.lib.length>=40&&!badLib.length,'every starter is audible and a sensible length: '+JSON.stringify(badLib));
+ out.lib=await page.evaluate(()=>{const B=__sfxBench,r=[];/* lengths include effect tails */for(const[k,{p}]of Object.entries(B.LIBMAP)){const st=B.stats(B.renderV(p));r.push([k,st.ms,+st.loud.toFixed(1),+st.peak.toFixed(1)])}return r});
+ const badLib=out.lib.filter(([,ms,l,pk])=>ms<15||ms>5000||l<-30||pk>0);ok(out.lib.length>=40&&!badLib.length,'every starter is audible and a sensible length: '+JSON.stringify(badLib));
  /* the code references for a sound name the right function */
  out.refs=await page.evaluate(()=>__sfxBench.S.refs.fuelPickup.map(r=>r.where));ok(out.refs.includes('kill()')&&out.refs.includes('collect()'),'code references find the functions: '+out.refs);
  if(shot)await page.screenshot({path:shot+'-open.png'});
@@ -88,10 +89,36 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/js
  await page.click('[data-tab=loud]');out.loud=await page.evaluate(()=>document.querySelectorAll('#pane-loud tr[data-sel]').length);ok(out.loud===out.cov.keys,'Loudness lists every sound');
  if(shot)await page.screenshot({path:shot+'-loudness.png'});
  await page.click('#expBtn');if(shot)await page.screenshot({path:shot+'-export.png'});await page.click('[data-ec=close]');
+ /* one-click effects: add reverb to Menu confirm, tune it, bypass it, export it; a quick shape toggles on and off */
+ await page.evaluate(()=>__sfxBench.select('menuConfirm',{noPlay:true}));
+ const len=()=>page.evaluate(()=>__sfxBench.renderV(__sfxBench.S.edit.menuConfirm||__sfxBench.S.game.menuConfirm,'menuConfirm').length);
+ const len0=await len();await page.click('[data-fxadd=reverb]');
+ out.fx=await page.evaluate(()=>({fx:__sfxBench.S.edit.menuConfirm.fx,cards:document.querySelectorAll('.fxc').length}));
+ const len1=await len();ok(out.fx.fx&&out.fx.fx.reverb&&out.fx.fx.reverb.room===.75&&out.fx.cards===1&&len1>len0*5,'Add effect puts a Hall reverb on and opens its card: '+JSON.stringify(out.fx)+' '+len0+'→'+len1);
+ await page.evaluate(()=>{const r=document.querySelector('input[data-fxp="reverb.mix"]');r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));r.value='0.5';r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))});
+ out.fxMix=await page.evaluate(()=>__sfxBench.S.edit.menuConfirm.fx.reverb.mix);ok(out.fxMix===.5,'an effect slider tunes it');
+ await page.click('[data-fxpre="reverb|Small room"]');out.fxPre=await page.evaluate(()=>__sfxBench.S.edit.menuConfirm.fx.reverb);ok(out.fxPre.room===.35&&out.fxPre.mix===.2,'a preset sets the effect');
+ await page.click('[data-fxby=reverb]');const lenBy=await len();ok(lenBy===len0,'Bypass plays it without the effect');await page.click('[data-fxby=reverb]');
+ await page.click('[data-fxadd=echo]');out.fxOrder=await page.evaluate(()=>Object.keys(__sfxBench.S.edit.menuConfirm.fx).join());ok(out.fxOrder==='echo,reverb','effects keep their order');
+ out.fxExp=await page.evaluate(()=>{const B=__sfxBench,c=B.exportClaude(),SFX=Function(B.exportBlock()+'return SFX')();return{line:/^ menuConfirm:\{.*"fx":\{"echo":\{"time":90,"fb":0.15,"damp":0.2,"mix":0.35\},"reverb":\{"room":0.35,"damp":0.6,"mix":0.2\}\}\},$/m.test(c),
+  said:/menuConfirm \(Menu confirm\): echo added \(delay 90, repeats 0.15, darkness 0.2, mix 0.35\); reverb added/.test(c),block:SFX.menuConfirm.fx.reverb.room===.35}});
+ ok(out.fxExp.line&&out.fxExp.said&&out.fxExp.block,'effects export in the SFX line, the change list and the block: '+JSON.stringify(out.fxExp));
+ await page.click('[data-fxrm=echo]');await page.click('[data-shape=warble]');
+ out.shape=await page.evaluate(()=>{const e=__sfxBench.S.edit.menuConfirm;return[e.p_vib_strength,e.p_vib_speed,!!document.querySelector('[data-shape=warble].on')]});
+ await page.click('[data-shape=warble]');out.shapeOff=await page.evaluate(()=>{const e=__sfxBench.S.edit.menuConfirm;return[e.p_vib_strength,e.p_vib_speed]});
+ ok(out.shape[0]===.3&&out.shape[1]===.55&&out.shape[2]&&out.shapeOff.join()==='0,0','a quick shape sets its sliders and a second click puts them back');
+ if(shot)await page.screenshot({path:shot+'-effects.png'});
+ out.fxLib=await page.evaluate(()=>Object.entries(__sfxBench.LIBMAP).filter(([,v])=>v.p.fx).map(([k])=>k).length);ok(out.fxLib>=5,'starters with effects');
  /* every sound plays without an error */
  out.played=await page.evaluate(()=>{const B=__sfxBench;let n=0;for(const k of B.S.keys){B.select(k,{noPlay:true});document.querySelector('[data-ab=b]').click();document.querySelector('[data-ab=a]').click();n++}return n});
  await page.waitForTimeout(300);
+ await browser.close();
+ /* the game builds a sound with its fx: longer for a reverb, the same without */
+ {const {open}=require('./lib');const g=await open({q:''});
+  out.game=await g.page.evaluate(()=>{auCtx();const S=__astroRush.audio.SFX,p=S.menuConfirm,a=sfxBuf(p).length,b=sfxBuf({...p,fx:{reverb:{room:.75,damp:.45,mix:.3}}}).length,c=sfxBuf({...p,fx:{}}).length;return{fx:!!window.SFXFX,a,b,c}});
+  ok(out.game.fx&&out.game.b>out.game.a*5&&out.game.c===out.game.a,'the game applies a sound\'s fx: '+JSON.stringify(out.game));
+  errors.push(...g.errors);await g.browser.close()}
  console.log(JSON.stringify(out,null,1));console.log('errors',JSON.stringify(errors));
  if(errors.length)fail.push('console errors');
  console.log(fail.length?'FAIL:\n - '+fail.join('\n - '):'PASS');
- await browser.close();process.exit(fail.length?1:0)})();
+ process.exit(fail.length?1:0)})();
