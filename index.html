@@ -1981,6 +1981,23 @@ function makeReticle(){const g=new THREE.Group();
   const l=new THREE.Group();l.add(ring,spikes);l.position.z=z;l.scale.setScalar(sc);l.userData.ring=ring;return l};
  const back=layer(sh,-.001,1.12,20),front=layer(fg,0,1,21);g.add(back,front);g.userData.rings=[back.userData.ring,front.userData.ring];return g}
 let hoverOpts=[];
+/* All Range Mode's move marks (v0.33.0): a dark disc over a hex's six-way mark dims it; a bright copy of the mark (cyan,
+   or amber for a hazard on the way) lights a hex you can fly to (red where warned fire lands), brighter under the pointer. Shared geometry and
+   materials, so clearOv leaves them be. */
+const armDimGeo=new THREE.ShapeGeometry(hexShape(.66)).rotateX(-Math.PI/2),armIconGeo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+const armDimMat=new THREE.MeshBasicMaterial({color:0x07041a,transparent:true,opacity:.72,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const ARMI={};
+function armIconMat(k,hot){const key=k+(hot?'+':'');if(ARMI[key])return ARMI[key];const P=160,c=document.createElement('canvas');c.width=c.height=P;const g=c.getContext('2d'),cx=P/2,cy=P/2;
+ const hex=s=>{g.beginPath();HEXV.forEach(([u,v],j)=>{const px=cx+u*s*P,py=cy-v*s*P;j?g.lineTo(px,py):g.moveTo(px,py)});g.closePath()};
+ const col=k==='warn'?'255,92,124':k==='zap'?'255,206,64':'110,236,255';g.lineCap='round';g.shadowColor=`rgba(${col},.9)`;g.shadowBlur=P*.05;
+ if(hot){hex(.8);g.fillStyle=`rgba(${col},.16)`;g.fill()}
+ hex(.56);g.strokeStyle=`rgb(${col})`;g.lineWidth=.03*P;g.stroke();g.lineWidth=.036*P;
+ for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6,ux=Math.cos(a),uy=-Math.sin(a)*.75;g.beginPath();g.moveTo(cx+ux*.13*P,cy+uy*.13*P);g.lineTo(cx+ux*.24*P,cy+uy*.24*P);g.stroke()}
+ g.fillStyle=`rgb(${col})`;g.beginPath();g.arc(cx,cy,.045*P,0,7);g.fill();
+ return ARMI[key]=new THREE.MeshBasicMaterial({map:canvasTex(c),transparent:true,opacity:hot?1:.85,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})}
+function armDim(x,y){const m=new THREE.Mesh(armDimGeo,armDimMat);m.position.set(x+.5,.008,-hy(x,y));m.renderOrder=2;ovG.add(m)}
+function armLit(x,y,st,hot){const m=new THREE.Mesh(armIconGeo,armIconMat(st,hot));m.position.set(x+.5,.013,-hy(x,y));m.renderOrder=3;ovG.add(m);
+ if(OPT.cb&&st==='zap')patTile(tile(x,y,SC.zap,.5,.011),'stripe',hot?.7:.45)}
 function clearOv(){ovG.traverse(o=>{if(o.isMesh&&o.material&&![...OM.values()].includes(o.material)&&o.geometry===tileGeo)o.material.dispose()});ovG.clear()}
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
@@ -1988,7 +2005,16 @@ function updateOverlays(t){
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
-  for(const o of hoverOpts){if(o.a!==S.plan)continue;const on=hover&&hover.x===o.x&&hover.y===o.y;
+  /* All Range Mode (v0.33.0): the move step dims every hex's six-way mark in the region you can reach, and lights the
+     marks on the hexes you can fly to (amber where the path is a hazard), instead of green fills and heavy frames */
+  const armOpt=o=>tal===null&&arm(o.y)&&spireOf(o.x,o.y)<0,lit=hoverOpts.filter(o=>o.a===S.plan&&armOpt(o));
+  if(lit.length){const zoneR=lit.some(o=>inZone(o.y)),arenaR=lit.some(o=>!inZone(o.y));
+   for(let y=0;y<L;y++){if(!(zoneR&&inZone(y)&&y<=SPIRE_Y||arenaR&&inArena(y)))continue;for(let x=0;x<W;x++)if(spireOf(x,y)<0&&hy(x,y)<=WALL_Y)armDim(x,y)}
+   for(const o of lit)armLit(o.x,o.y,onLance(o.x,o.y).length||onCrossfire(o.x,o.y).length?'warn':o.status,!!(hover&&hover.x===o.x&&hover.y===o.y))}
+  {const sw=document.querySelector('[data-tip="lg-ok"] i');if(sw)sw.style.background=lit.length?'#6eecff':''}
+  for(const o of hoverOpts){if(o.a!==S.plan||(lit.length&&armOpt(o)))continue;const on=hover&&hover.x===o.x&&hover.y===o.y;
+   /* a hex outside All Range Mode you can step back to from inside it: a thin frame in the lit marks' colour */
+   if(lit.length){tile(o.x,o.y,o.status==='ok'?0x6eecff:SC.zap,on?.9:.45,.014,frameGeo);if(on)tile(o.x,o.y,o.status==='ok'?0x6eecff:SC.zap,.14);continue}
    if(tal!==null&&!(tal&&o.x===tal.x&&o.y===tal.y)){tile(o.x,o.y,0x8a96a3,.07);tile(o.x,o.y,0x8a96a3,.28,.014,frameGeo);continue}{const f=tile(o.x,o.y,SC[o.status],on?.5:.2);if(OPT.cb&&o.status!=='ok')patTile(f,o.status==='zap'?'stripe':'cross',on?.9:.6)}tile(o.x,o.y,SC[o.status],on?1:.8,.014,frameGeo);if(o.th.length&&S.mode==='train'){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
   /* the Overmind's warned crossfire: red hexes and a faint beam from the wall along each line */
   for(const l of S.cf){for(const[x,y]of l.hexes){const m=tile(x,y,0xff3b5c,.2,.016);m.scale.set(.62,1,.62);if(OPT.cb){patTile(m,'cross',.75);m.scale.set(.8,1,.8)}ovPulse.push({m,k:'cf'});const f=tile(x,y,0xff3b5c,.95,.017,frameGeo);f.scale.set(.7,1,.7)}
@@ -2643,7 +2669,7 @@ function tipFor(k){const s=S.ship;
   {const lp=loopOpt();if(lp){const z=lp.ev.filter(e=>e.k==='zap').length,rm=lp.ev.find(e=>e.k==='ram');
    return{t:'Somersault',b:`Loop ${lp.top>lp.a?'up and over':'down and under'} through ALT ${lp.top} and come back to ${cn(lp.x,lp.y)} at ALT ${lp.a}, still lined up: ${plural(lp.cost,'thrust')}, fuel −1. Outside All Range Mode it's the only way to stay on your hex.${z?` <span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`:''}${rm?` <span class="warn">Rams a ${esc(rm.what)}: −1 shield.</span>`:''}${lp.ok?' Shortcut: Space.':` <span class="bad">${loopNote()}</span>`}`}}}
   return{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let the Overmind respond. Shortcut: Space.'};
- case'lg-ok':return{t:OPT.cb?'Blue hex':'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust.'};
+ case'lg-ok':return{t:OPT.cb?'Blue hex':'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust. In All Range Mode the hex\'s six-way mark lights up instead (red on warned fire).'};
  case'lg-zap':return{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path crosses a force field or rams a Dart. Each costs 1 shield point.'};
  case'lg-cf':return{t:'Crossfire',b:`The Overmind warns of its next crossfire with red${OPT.cb?' cross-hatched':''} hexes along each line. Anything on those hexes when the Overmind fires, at any altitude, is hit on ${TUNE.crossfireNeed}+ (${TUNE.crossfireNeed+1}+ at ALT 3).`};
  case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that hex at your planned altitude. Click a turret or ion tower on the board to scan it and see its reach.'};
@@ -3632,7 +3658,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
-window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
+window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,ovInfo:()=>{const n={lit:0,dim:0,fill:0};ovG.children.forEach(m=>{if(m.geometry===armIconGeo)n.lit++;else if(m.geometry===armDimGeo)n.dim++;else if(m.geometry===tileGeo&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
