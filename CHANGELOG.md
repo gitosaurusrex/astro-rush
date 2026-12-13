@@ -4,11 +4,298 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.25.0] - 2026-12-11
+## [0.38.0] - 2026-12-13
 
 ### Added
 - **An autopilot bot, `autopilot.js`.** It plays a mission one decision at a time (aim and fire, fly) by the game's own rules, and is the engine for the planned Autopilot toggle. It isn't in the game's UI yet: the game loads it only with `?debug`, and `__astroRush.rules` hands it the game's rules. It knows only what a player can see and never reads the dice: when it looks ahead, every future roll comes from its own random number generator. Each turn it scores every plan with a one-turn expectimax (the exact chance of each hit the Overmind's response could land, over a learned estimate of the chance to win from where the Skiff ends up), then plays the best few out in its model of the rules with the same imagined dice for each. Four strength levels set its budget (0 reflex, 1 steady, 2 sharp, 3 ace). Over 2,000 simulated missions on today's board it wins 71.9% at level 0, 79.8% at level 1 and 87.1% at level 2 (89.2% at level 3, over 500), against 28.1% for the simulator's greedy bot; rockets are still its main cause of defeat. At 4x CPU throttling, about a mid-range phone, it thinks a median 132 ms a turn at level 1 and 324 ms at level 2. See [docs/autopilot.md](docs/autopilot.md).
 - `tools/tests/autopilot.js` flies whole missions in the real game with the bot, fails on any move or shot the game refuses, and checks the bot's predicted Dart and rocket flight against the game's. `tools/hex-sim/bench.js` benchmarks the bot (or the greedy bot) in the simulator over several processes; `tools/hex-sim/fit.js` refits its win-chance estimate.
+
+## [0.37.3] - 2026-12-13
+
+### Changed
+- **Climbing in place is your move.** You asked whether a climb or dive at the start of a turn should stop you from flying on. That's the rule: you get one move a turn, and climbing or diving in place uses it up, with any thrust left over lost. To climb and fly in the same turn, pick the altitude first and then click a lit hex, which does both in one move. The in-game move hint, the Rules sheet and the codex's Flight and altitude chapter now say so.
+
+## [0.37.2] - 2026-12-13
+
+### Fixed
+- **Codex: the chapter list scrolls on phones.** The Chapters panel slid up under the top bar and stopped at the screen's edge, so the last chapters couldn't be reached. It now sits right under the top bar, scrolls on its own (the page behind it stays put), keeps clear of the notch and the home bar, and opens with the current chapter in view. Checked on phone sizes in portrait and landscape.
+- **Codex: on a phone, tapping a chapter opens its sections.** In the Chapters panel a chapter used to be a link, so a tap left the page before you could see what was in it. Now a tap opens the chapter's sections in place (one chapter at a time, with ▸ / ▾), and the first link inside, **Start of chapter**, goes to the chapter itself. The panel lists every chapter's sections, not just the open page's, and its rows are thumb-sized. The desktop sidebar is unchanged: chapters are links and only the open page's sections show.
+- **Codex: chapter numbers in the list.** The open page's section links counted as chapters, so the chapters after it were numbered too high (on Contents, Interface showed 05). Each chapter keeps its own number now.
+- **Codex: the Contents heading.** It read "Pilot's codex" over "Astro Rush codex"; it now reads "Astro Rush" over "The pilot's codex".
+
+## [0.37.1] - 2026-12-13
+
+### Changed
+- **Debug view: every piece added since v0.28.0.** You asked to bring the debug tool up to date with everything that has changed since it was last reworked. The board, the piece table, Copy state and replay files now show:
+  - **The Gatekeeper's arena:** its rail (gold dashes on row 35), the sealed inner wall (`SEAL W4` in violet, gone once it sinks), the warned fan of laser beams named `GL SW 5+`, `GL S 5+`, `GL SE 5+`, and whether the Gatekeeper is awake or asleep until row 29. The arena's purple All Range Mode floor goes back to plain hexes when the Gatekeeper falls, and the header says the arena powered down.
+  - **The edge force fields:** a cyan bar behind row 31 in the arena and behind row 57 in the approach zone, where no move goes back.
+  - **The Overmind's crossfire fan:** lines are named by spire and direction with their roll (`XF E-S 4+`) instead of `XF1`–`XF3`; the header lists the rows where crossfire and rockets start.
+  - **On a warned line:** the header says `ON WARNED LINE GL S (hits 5+)`, and the Gatekeeper's or Overmind's row turns red.
+  - **Salvage:** each gun, scanner dish and Dart shows the d20 a kill needs to drop a canister (`salvage 17+`), and a canister says when its perk goes to the bank.
+  - **Die rolls:** the header shows the Die rolls setting and, while a roll is on screen, the roll's name, die and result. Shields still building or dismantling show in Copy state.
+  - **OVERMIND** is written in large letters down the Overmind's blank armour hexes at the end of the board.
+  - The header has a line of its own for the Gatekeeper and the Overmind, and "lance" is now "laser beam" everywhere in the view.
+- **Replay files are format 2.** They carry the new rules and each turn's salvage needs and Die rolls setting. `tools/replay.html` still opens format 1 files.
+
+## [0.37.0] - 2026-12-13
+
+### Changed
+- **Perks last for uses, not turns.** A perk used to run 3 turns, counting the turn you collected it, so an Overcharge often ran out before anything was in range. Now it counts down only when it does something, and it waits for you while you hunt for a target:
+  - **Overcharge** and **Targeting lock**: 3 shots. Each shot you fire uses one, hit or miss.
+  - **Cold burn**: 3 thrust rolls, starting with your next.
+  - **Ghost signal**: 3 volleys. Each enemy turn in which turrets or ion towers fire at you uses one, however many fire.
+  - **Deflector**: until it absorbs a hit.
+  A perk still ends when another replaces it or when the mission ends. The Gatekeeper's banked perk works the same way once you press Use (or P).
+- **The Perk row counts uses.** One pip per use left, and the text says what's left: "2 shots left", "1 roll left", "until hit". The Skiff's card, the perk's tip, the canister's card and the action log say the same, and the log says "Overcharge used up" when the last use goes. The **Perk wears off** sound is now **Perk used up** and plays right after the last use.
+- **Cold burn's +1 thrust pip** now shows only on turns the perk added it (not on the turn you pick it up, when your roll came before it).
+- **Debug view:** the header shows a perk's uses left ("perk overcharge (2 shots left)", "until hit" for a Deflector) and a banked perk; Copy state and replays say the same.
+- **Codex:** Salvage and perks has a **Lasts** column and explains uses; Combat, Flight, Interface and the Gatekeeper's banked perk say how long each perk lasts; the Perk row picture and the salvage canister's card are re-rendered. The README has no perk durations, so it is unchanged.
+
+### Added
+- **`tools/hex-sim/perks.js`**: salvage and perks in the hex sim (drops, canisters, the five perks), comparing perk timing rules. 10,000 bot missions each: with 3 turns, 35% of perks did nothing (Deflector 65%, Ghost signal 78%); with uses, 10%. The bot's win rate goes from 23.9% to 25.7% (`node perks.js 10000`, results in `tools/hex-sim/out-perks.json`). `sim.js` runs without it exactly as before.
+
+## [0.36.2] - 2026-12-13
+
+### Fixed
+- **Codex and README sweep after v0.32.1.** You asked for a full check that the codex, the README and the Rules sheet still match the game after PRs 48 to 54. Most chapters had been updated as each change landed; what had slipped:
+  - **Threat rings are an assist, off by default in a mission.** Flight, Combat ("Judge it yourself") and Hazards still said a red ring always warns you of a gun. They now say the rings show only with the Threat rings assist on, and that scanning the guns is how you read their reach otherwise.
+  - **All Range Mode's edge force field in Hazards.** The Force fields section listed only the wall caps and the gate. It now covers the field that rises behind you in the Gatekeeper's arena and the approach zone: it costs nothing because you can't cross it, it stops your ray, and warned laser beams end on it.
+  - **The Overmind's turn, in order.** Combat now lists it as the game plays it: the rocket steers, the crossfire fires, the shields move, a new rocket launches if none is in flight, then the next fan is warned.
+  - **Reduce motion** in Controls and settings now also lists the edge force fields and the Overmind's shields appearing and vanishing at once, and the debrief's numbers showing without counting up.
+  - The Interface chapter called the Gatekeeper's weapon "lances" in one place; it is laser beams. It also says the board key's Clear swatch turns cyan in All Range Mode.
+  - **Rules sheet:** All Range Mode's line said to aim "with the ring around your Skiff"; since v0.33.1 the arrows sit on the edges of your Skiff's hex, and it says so. The aim ring's hover help says the same, and that pink arrows have a target down their line.
+- **Pictures re-taken** where the game has moved on: the README's approach zone and reticle screenshots (both still showed green move hexes, the old floating aim ring and no force field; the approach zone one also showed a single crossfire diagonal), and in the codex the aim ring, the crossfire fan, the homing rocket and the Gatekeeper's arena (now with the zone's force field behind the Skiff), the Gatekeeper's fall, and the foot of the Rules sheet. Their descriptions say what they show now. The rocket picture is its own shot (`node codex.js rocket`), at 1x: at 2x the force field made the headless screenshot time out.
+- `tools/tests/README.md` no longer says the approach zone has no force field, and calls the Gatekeeper's weapon laser beams.
+
+## [0.36.1] - 2026-12-13
+
+### Fixed
+- **A hit that doesn't destroy now makes a sound.** Your ray's zap played when you fired, but if the die roll hit a piece that takes more than one hit and it survived, nothing followed: only a kill played a sound (the Explosion). So the first hit on an ion tower, the first hit on a Pylon and the first two hits on the Gatekeeper were silent. They now play a new **Armour hit** sound: a short crack and a metallic clang that drops an octave. Knocking out one of the Overmind's spires (other than the last, which plays Boss destroyed) was silent too and now plays the Explosion. The new sound is in Settings > Audio > Sound check and in the sound workbench (`tools/sfx.html`) with its notes and a "Wing an ion tower" scene, so you can tune it there.
+- **The sound workbench follows the die-roll void.** Its notes and Play in context scenes still timed every die roll at v0.35's 0.85 s; since v0.36.0 a roll's void takes about 2 s at Normal. Scenes now count rolls separately (`SFX_NOTES.roll`, checked against the game's `VT` by `tools/tests/sfxbench.js`), and Play in context has a **Die rolls** choice (Off, Fast, Normal, Slow) beside Speed, which, as in the game, no longer changes rolls.
+
+## [0.36.0] - 2026-12-13
+
+### Changed
+- **Die rolls open a void.** Every roll now opens a round black void in the middle of the board, about half the play area, with a soft edge. A 3D die tumbles in it and lands on the rolled face, the outcome flashes across it, then the void swallows the die and closes and the game carries on. A white line under the die says whose roll it is (YOUR RAY · RAY TURRET, DART FIRES, THRUST, OVERMIND SHIELDS, GATEKEEPER). It replaces the little roll cards that popped up over the board, and it explains why the game pauses on a roll. At Normal a roll takes about 2 seconds.
+- **One die look for every roll:** a rounded six-sided die with nebula faces, muted stars and bright white pips or numbers.
+- **The outcome word says whether the roll went your way.** Green when it did (your HIT, an enemy's MISS), red when it didn't (your MISS, an enemy's HIT). Rolls with no pass or fail use their own colour: THRUST n in cyan, the Overmind's shield moves and the Gatekeeper's slides (◀ SLIDE LEFT, HOLD, SLIDE RIGHT ▶) in violet. The streaks beside the word take the roll's colour: pink for your ray, red for enemy fire. The Gatekeeper's slide reads HOLD when the slide is blocked.
+- **Salvage drops roll a d20,** at once and without a void, so a kill doesn't make you sit through a second roll (the action log shows it; the void for it is still in the code, behind `SALVAGE_VOID`). Each 5% of drop chance is one face, so the odds are exactly the same as before: a Dart or ray turret needs 17+, a scanner dish 15+, an ion tower 14+; each dry kill takes 2 off the roll it needs and running low takes 3 off. At 100% it drops without a roll. A miss now logs "No salvage from the Dart".
+- **Game speed** no longer changes die rolls; the new Die rolls setting does.
+
+### Added
+- **Settings › General › Die rolls:** a slider with Off · Fast · Normal · Slow. Fast halves the void, Slow makes it 1.5 times as long, and Off skips it altogether: no pause, and the action log still shows every roll. It is remembered on this device.
+- **Skip a roll** with a click, Space or Enter: the word slides out and the void closes at once; a second press ends it. The key press doesn't reach the game.
+- **Reduce motion:** the void fades in and out instead of growing, and the die is shown already landed, without tumbling, streaks or a slam.
+
+## [0.35.2] - 2026-12-13
+
+### Fixed
+- **No holes in the move highlight on the way into All Range Mode.** Flying up to the Gatekeeper's arena (or the approach zone), the hexes you could reach past the zone's first row showed All Range Mode's lit six-way marks instead of the cyan highlight, so the reachable region looked like it had holes in it. The lit marks now take over only once the Skiff is inside All Range Mode; until then every hex you can reach gets the normal highlight. `tools/tests/gatekeeper.js` checks both sides of the arena's edge; codex Interface chapter updated.
+- **The legend's Clear swatch no longer goes blank** after you leave All Range Mode's move step: it went back to no colour at all instead of green.
+
+## [0.35.1] - 2026-12-13
+
+### Changed
+- **A force field seals the approach zone behind you.** You asked to reverse v0.33.1's call: flying into the approach zone now raises the same banded force field the Gatekeeper's arena has, band by band over a glowing seam, along the zone's first row. It behaves the same way. You can't fly back out of the zone (from its first row the moves back to the row behind are gone), your ray already stopped at the zone's edge, and the Overmind's crossfire laser beams that run out of the back of the zone (such as a spire's straight line) end on it in a hex ripple instead of in midair. The field also comes back up if you reload mid-fight. `tools/tests/armedge.js` checks the field, the lost back moves and the ripple; codex Flight, Bastion and Overmind chapters and the Rules sheet updated.
+
+## [0.35.0] - 2026-12-12
+
+### Changed
+- **One spire fires a fan of three.** Each turn the Overmind warns of one spire's whole fan of crossfire, like the Gatekeeper's: both diagonals and, new, straight down the spire's own column. It's the spire whose line passes nearest you. The three crystals charge together and all three laser beams strike at once; you roll once if you're on a line. Before, it was a single diagonal. The straight line runs up the column you shoot a spire from, so every shot at a spire is now "fire, then get off the red hexes". It's harder: in 2,000 bot runs (`node tools/hex-sim/sim.js 2000 cf`) the win rate goes from about 30% to about 19%, and crossfire's share of losses goes from 11% to 26% (your pick of four options, over every open spire firing). `TUNE.crossfireFan` (0 puts the single diagonal back). Codex Overmind, Hazards and Combat chapters, the Rules sheet and the Overmind's tip updated.
+
+## [0.34.1] - 2026-12-12
+
+### Changed
+- **The Overmind's spires fire laser beams, like the Gatekeeper.** Its crossfire now charges and strikes exactly as the Gatekeeper's beams do: the data crystal facing the warned line glows up toward an intense red for about a second, in the same flickering red bloom and soft red halo, then the line fires as a thick laser beam with a white-hot core that thins out and fades, and the crystal settles back. The warning line and the beam start from the centre of the crystal, and the spent red hexes fade out instead of snapping off. It uses the Gatekeeper's code (`chargeGem`, `gemGlow`, `gemCharge`, `fadeLines`), not a copy. The rules are unchanged: the same lines, the same warning, the same roll for each line you're on.
+- **The same sounds.** The rising charge-up whine and the crackling volley zap now play for the Overmind's crossfire too, and it no longer uses the generic enemy fire sound. Settings > Sound check calls them **Laser charge-up** and **Laser beams**; the sound workbench's notes and "The Overmind's turn" scene follow.
+- **Shields power down and up instead of flying across.** When the shield die moves the Overmind's shields, a shield leaving a spire dismantles from the top down, then the spire it moves to builds a new one from the deck upward, with a bright band riding the build line. A spire that keeps a shield keeps it standing. A shield that goes dark for good (its Pylon destroyed, or no spire left to guard) dismantles the same way. Fast plays it twice as quickly; with Reduce motion on, the shields simply switch. The die's pop-up and the log now say the shields *move*. New check `tools/tests/overmindfx.js`; codex Overmind and Combat chapters updated.
+
+## [0.34.0] - 2026-12-12
+
+### Added
+- **Sound effects can carry effects.** A sound in the `SFX` object can now have an `fx` object from the new `sfx-fx.js`: reverb, echo (which can climb or fall in pitch with each repeat), drive, bitcrush, tremolo, reverse and fade out are applied once, when the game first builds the sound, so they cost nothing per play; pitch variety (each play a little higher or lower) and pan are applied as it plays. No sound uses one yet, so the game sounds the same until one is added. The reverb is Freeverb's public-domain design (eight comb filters into four allpasses), in mono.
+- **The sound workbench, `tools/sfx.html`**, a developer page for auditing and editing every sound effect. It reads the `SFX` object live from `index.html` and says exactly when each sound plays, checked against every `sfx()` call (which it also lists live). Every jsfxr parameter has a slider, with A/B against the game's version, waveforms, loudness, layers, mutate and randomize with locks, pitch, length and volume steps, and undo. **Add effect** puts any of them on a sound in one click, starting from a preset and opening its own sliders; **Quick shapes** set a few jsfxr sliders at once (warble, wobble, stutter, chime, octave drop, pitch drop or rise, punch, swell, muffle, radio, jet, lo-fi rate). There is also a 57-sound starter library plus jsfxr's generators, 21 "play in context" scenes at the game's timing, a loudness table, and exports to paste back into the game. See `docs/sound-effects.md`. New check `tools/tests/sfxbench.js`.
+
+## [0.33.1] - 2026-12-12
+
+### Changed
+- **The aim arrows lie on the deck.** In All Range Mode the six aim arrows are chevrons on the edges of your Skiff's hex instead of a floating ring: the aim glows hot red, a line with a target in it is pink, other open lines are violet, and an edge whose line would leave the zone stays a plain dim edge. The arrows' tap targets and the Q / E key caps stay; the dashed corner outline and the edge highlight are gone. (Your pick, prototyped in the Gatekeeper fan thread.) New check in `tools/tests/armedge.js`; codex Interface, Flight and Controls updated, `ui-ring.jpg` re-rendered.
+- **The Gatekeeper fires laser beams.** What the game, the codex and the README called its "lance" is now its laser beams, everywhere you read it: the tip, the course plotter, the unit card's range, the log, the roll pop-up, the death recap and the codex (the codex section is now `gatekeeper.html#laser`). The code's `TUNE.lance*` names stay as they are.
+- **Its data crystals charge up before they fire.** For about a second the crystals facing the three warned beams glow up toward an intense red, in a flickering red bloom ringed by a red halo, then fire. The beams, and the faint red lines that warn of them, start from the centre of the crystals. All three fire at once in one volley (your call: more dramatic, and a shorter fight), and you roll once if you're on a line. Each beam strikes thicker, a red beam round a thin white-hot core, then at once thins out and fades, and its crystal settles back. Clip `design/arm-edge/laser-beams.gif`.
+- **The charge and the volley have their own sounds.** A rising whine plays while the crystals charge (about 1 s, the length of the charge, sped up to match on Fast), and one crackling zap for the whole volley dies away with the beams (about 0.7 s). New sound slots `laserCharge` and `laserFire` (in Settings > Sound check under Weapons); the Gatekeeper's beams no longer use the generic enemy fire sound. `sfx()` takes an optional playback rate.
+
+### Added
+- **A force field seals the Gatekeeper's arena behind you.** As you fly into the arena, a force field rises along its first row, band by band, the same banded curtain that caps the walls, over a glowing seam on the deck. It marks the border, explains why you can't fly or shoot back out, and the Gatekeeper's straight laser beam now ends on it in a hex ripple instead of stopping in midair. It sinks after the arena powers down. The approach zone and the board's sides get none (your call). Clip in `design/arm-edge/`.
+
+### Fixed
+- **All Range Mode keeps your ray inside the zone.** From the Gatekeeper's arena or the approach zone your ray used to reach back past the zone's first row, so a fuel pod a few rows behind the arena could be lined up and blasted by firing backwards. The ray now stops at the zone's edge: nothing outside the zone can be aimed at, fired at or offered in the ACTION menu while you're inside it. The level generator's pickup check follows the same rule (0 rerolls over 500 levels), and so does the hex sim.
+- **The aim ring no longer gets in the way of short moves.** In the move step the ring goes quiet: its arrows fade, the key caps go, and a click passes straight through to the hex beneath, so a 1- or 2-hex move never lands on the big aim arrow. You can still aim before you move by clicking a target in line or with Q / E. In the shoot step the ring comes alive as before (your pick of four options).
+- **The aim ring drops arrows that point nowhere.** On the zone's first row the arrows pointing back out of it are gone (S, SW and SE on columns A, C, E, G and I; S on the others), and so are the arrows off the board's sides. Q and E skip the missing arrows, and the aim falls back to straight ahead if your line is no longer there after a move. New check `tools/tests/armedge.js`.
+
+## [0.33.0] - 2026-12-12
+
+### Changed
+- **The Gatekeeper fans its lances.** Each turn it now warns of three lances at once, down-left, straight down its column and down-right, instead of the one diagonal nearest you. Those are the only lines you can hit it along from inside the arena, so sitting straight in front of it and chasing it column by column is no longer safe: shoot first, then fly off the red hexes before your turn ends. To keep the fight fair the lance now hits on **5+** (6+ at ALT 3), down from 4+. The tip, the course plotter, its unit card, the log and the codex say so. The knobs are `TUNE.lanceFan`, `TUNE.lanceNeed` and `TUNE.lanceReach`.
+- **All Range Mode's move step is quieter.** Instead of green fills with heavy frames, every six-way mark in the zone dims and the marks on the hexes you can reach light up: cyan for a clear path, amber for a hazard, red where warned fire (crossfire or the Gatekeeper's lances) will land; the one under the pointer glows brighter. The lit marks are kept soft, about half as bright as a full glow, so they don't drown the board. A hex outside the zone you can step back to gets a thin cyan frame, and the board key's Clear swatch turns cyan. Outside All Range Mode nothing changes.
+- **Settings has an Assists tab.** It holds **Hints** (moved from General) and a new **Fire warning lines** switch: off, warned crossfire and the Gatekeeper's lances show only their red hexes, without the thin red line along them. It also has **Auto-aim**, **Course plotter warnings** and **Threat notes** switches (on by default) and **Threat rings** (off by default): the red rings on hexes a gun covers, until now only in the cadet run, can now be shown in missions too, with the guns listed in the course plotter. The codex's Settings section lists them all.
+- The hex sim's new `keeper` report compares the Gatekeeper's attacks (`node tools/hex-sim/sim.js 2000 keeper`): bot win rate 35.3% with the old lance, 30.1% with the fan at 5+ (0.08 shields lost to the lance per mission, now 0.46).
+
+## [0.32.1] - 2026-12-11
+
+### Changed
+- **The README is thinner.** It keeps what the game is, a short how-to-play, four screenshots and the credits, and points to the codex, with a table of its chapters, for everything else, so the rules are written down in one place. Its credits list every inspiration, matching the About sheet.
+- **The codex catches up with v0.30.0 to v0.32.0.** The top bar's readout is just LEVEL; the ☰ menu has About; All Range Mode is shown by six-way hex marks, with no cyan seam; the Gatekeeper's arena powers down when it falls; the Skiff banks and pitches in flight (Flight and altitude), and Reduce motion keeps it level; two-pilot games show whose turn it is in the score label. Its pictures of the top bar, the whole screen, the approach zone, the board, the Gatekeeper's arena, the Rules and Settings are re-rendered, the screenshots in `assets/` that showed the old top bar or the seam are re-taken (approach, reticle, victory, defeat, debrief, death recap, ACTION menu, log, Pylon, scanner), and the Inspirations add the Metroid nod. The codex's top-bar picture now always shows a roll of 4.
+- **Every list of inspirations now matches.** The Credits panel and CREDITS.md name the Somersault alongside All Range Mode as Star Fox 64 nods; the README, codex, About sheet, Credits panel and CREDITS.md all list StarCraft, Quake II, Star Fox 64, Tron and the Vex Network, and Metroid.
+- The Settings sheet's Reduce motion line says the Skiff flies level.
+
+## [0.32.0] - 2026-12-11
+
+### Added
+- **The Skiff flies like it runs on thrust.** It banks into every column change, right wing down to go right, and the more columns a move crosses in a row the steeper the bank (about 27° for one, 40° for two, 52° for three, up to 63°), with a touch of yaw into the turn. It pitches its nose up to climb and down to dive, steeper for a climb or dive of more levels. It rolls back level once the move is over, or on a straight hex between column changes. The Somersault keeps its loop. Darts still hover and turn to face where they go.
+- The attitude runs on game time: it holds still in free look, keeps pace on Fast, and **Reduce motion** keeps the Skiff level, as before.
+- New check `tools/tests/attitude.js`.
+
+## [0.31.1] - 2026-12-11
+
+### Changed
+- **The codex's unit pictures are portraits now.** Each piece (the Skiff, a Dart, the ray turret, ion tower, scanner dish, fuel pod, repair cell, Pylon, homing rocket and the Gatekeeper) stands alone on the box art's backdrop, its dusk sky and mountains (without the sun) over the neon hex deck, in a three-quarter view, instead of an in-game close-up crowded with other pieces, the scanner ring and the Skiff. Air pieces ride their holo tether as in play. The game renders them itself (`__astroRush.unitArt`, the `portraits` shot of `node tools/tests/codex.js`), and the alt text describes the new pictures.
+
+## [0.31.0] - 2026-12-11
+
+### Changed
+- **The Gatekeeper's arena powers down when it falls.** At the end of the kill scene, once the camera has swung back but before you get control, the arena's All Range Mode marks flicker out row by row, from the Gatekeeper's rail back toward you, to a short buzzing sound, and **ALL RANGE MODE OFF** flashes if you're inside. From then on the arena is plain hexes like the rest of Sector A: you fly forward and fire straight up your column, with no Hold position. Until now you could stay inside the arena and hover there, picking off the guns beyond the sunken wall. Skipping the scene ends it at once, Fast game speed halves it, and with Reduce motion on the marks simply switch off. The new sound is listed in the Sound check as **Arena powers down**.
+- **No camera jump at the end of the Gatekeeper's kill scene.** The scene's camera used to cut from its perspective view to the flatter game view, so the picture visibly jumped. Now, once it has swung back, its lens narrows as it backs off until the view matches the game camera exactly, the letterbox bars slide away, and the arena powers down in the normal game view.
+
+## [0.30.1] - 2026-12-11
+
+### Added
+- **A favicon: the Chrome A.** The title's Zen Dots "A", in the logo's chrome-over-sunset colours with its magenta rim and lean, on a dark violet tile, so it reads the same on light and dark browser tabs. It ships as `icon.svg` for modern browsers, a 16 and 32 px `favicon.ico` for older ones, and a 180 px `apple-touch-icon.png` for phone home screens. The game and every codex page link all three. How it was made and how to rebuild it: `design/favicon/`.
+
+## [0.30.0] - 2026-12-11
+
+### Added
+- **About, in the ☰ menu.** Three parts: **THE STORY SO FAR**, a short and not very serious account of why you are flying into the Bastion alone; **INSPO AND VIBES**, the games and films Astro Rush draws on (moved here from the bottom of the Rules); and the version with its release date in the bottom-right corner, in the same small italic type the Rules footer used.
+- **A new nod:** the music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid. It is in About, the Credits panel and CREDITS.md.
+
+### Changed
+- **The top bar's level readout just says LEVEL.** The game type beside it (SOLO MISSION, PILOT 1 OF 2, CADET RUN) is gone; in a 2-pilot game the Score label still names the pilot at the controls.
+- **No cyan seam across the deck** where the Gatekeeper's arena and the approach zone start. Their six-way hex marks set All Range Mode apart on their own.
+- **The Rules sheet ends with Full codex ↗.** The inspiration line and version under it moved to About.
+
+## [0.29.1] - 2026-12-11
+
+### Added
+- **The Gatekeeper has its own music.** "Dark Fallout" by remaxim (CC-BY-SA 3.0, from OpenGameArt.org) plays from the moment the Gatekeeper wakes until it falls, then the level music returns. Its volume is set to sit level with the Overmind's theme. The Sound check lists it as **The Gatekeeper**, and the Credits panel, CREDITS.md and the README credit it in the same pattern as the other tracks.
+
+## [0.29.0] - 2026-12-11
+
+### Added
+- **The Astro Rush codex**, the full pilot's manual, at `manual/` on the same site as the game: eleven chapters on the interface, the Bastion region by region, flight and altitude, combat (with every enemy's hit table), every unit, salvage and perks, hazards, the Gatekeeper, the Overmind, missions and scoring, and controls and settings. Every picture in it is rendered by the game, and its rule numbers are read from the game, so a balance change updates the codex in the same pull request (`node tools/tests/codex.js`, see [docs/codex.md](docs/codex.md)). Plain HTML styled like the game; it works on phones.
+- **Codex ↗** in the title screen's footer, beside Settings and Credits, and **Full codex ↗** at the bottom of the in-game Rules. Both open the codex in a new tab.
+- **A new nod in Credits, CREDITS.md, the README, the Rules footer and the codex:** the environment and unit designs mix the classic Tron film aesthetic with the Vex Network from Destiny.
+
+### Changed
+- **The Rules sheet keeps only the must-know rules:** the turn, the four altitudes, shields and fuel, All Range Mode, warned fire, the Gatekeeper and the Overmind. Every detail it used to carry (each enemy's numbers, salvage, scoring, levels) is in the codex.
+- **The README is slimmer:** what the game is, how to play, four screenshots and a link to the codex, instead of repeating the rules, the feature list and the controls table. It now recommends a laptop or desktop.
+
+## [0.28.1] - 2026-12-11
+
+### Changed
+- **No tagline on the art.** The box cover, the README banner (and the link preview image), the splash screen's box and the title screen no longer carry the "BREACH THE BASTION · SHUT DOWN THE OVERMIND" line or the dark pill behind it, so the chrome logo stands on its own over the scene. `assets/cover.png`, `assets/banner.png` and the title screenshot are re-rendered from the game. The same line is also gone as text: from under the README banner, from the link preview's description (now "An outrun space game in neon 3D that plays in your browser.") and from the title screen's screen-reader heading (now just "Astro Rush").
+
+## [0.28.0] - 2026-12-11
+
+### Added
+- **The Gatekeeper, a miniboss halfway in.** The last five rows of Sector A (rows 31–35) are now the Gatekeeper's arena, an All Range Mode area in front of the inner wall, which is sealed from edge to edge. It's a lower-stakes place to learn All Range Mode before the Overmind: no guns reach the arena, and there are no rockets or crossfire.
+  - Inside the arena you fly and fire along all six hex lines and can hold your hex, but you can't fly back below its first row. A cyan seam, an ARENA label and a gold rail along the wall's foot mark it on the board.
+  - The Gatekeeper is a void-black spire with red gems, 3 HP, hit from ALT 0–2. Each of its turns it fires the lance it warned of, rolls a die to slide along its rail (1–2 left, 3–4 hold, 5–6 right; it never slides onto your hex), then aims the next lance down the diagonal (SW or SE) nearest you. A lance hits on 4+ (5+ at ALT 3), like crossfire. The red hexes of a spent lance fade out instead of vanishing.
+  - **Its fall is a short cinematic.** On the final hit its gold rail and any warned lance fade off the deck. Then the music cuts, the camera swings down to the deck facing the Gatekeeper, it bursts apart in a fireball and debris, and the sealed wall sinks into the deck under a low rumble until it's gone, then the camera swings back and you have control again. Click or press Space, Enter or Esc to skip it. Fast game speed shortens it, and Reduce motion replaces the camera swings with cuts and the shake with stillness.
+  - **Its wreck pays out:** +3 fuel, 800 points and a perk canister that always drops. Collect it and the perk is **banked**: the Perk row in the sidebar shows it with a dashed border and a Use tag. Tap it, or press **P**, on any of your turns to start its 3 turns. It replaces a perk that's running at the time. A banked perk you never use is lost when the mission ends.
+- A music slot for the Gatekeeper's own theme. Once a track is added it plays from the moment the Gatekeeper wakes, and the Sound check lists it as **The Gatekeeper**. Until then the level music carries on.
+- Two sounds in the Sound check: **Wall sinks** (the rumble) and **Boss destroyed** (the Overmind's explosion, now also the Gatekeeper's).
+- Debug view: the arena gets its own band, the Gatekeeper is listed as GK with its HP and lance, and its lance shows on the board as GL.
+
+### Changed
+- The inner wall no longer has gaps: it opens only when the Gatekeeper falls, so the fight can't be skipped. Pilots no longer spend fuel crossing the arena to reach a gap.
+- Sector A's own pieces now end three rows before the arena.
+- The rules and the unit card cover the arena and the Gatekeeper. ALT 2 no longer lists "the inner wall" as something it clears.
+- Saves from before v0.28.0 start a new mission, because their fortress has no arena.
+
+### Balance
+- Simulated over 2,000 missions (`node tools/hex-sim/sim.js 2000 p2`, which now plays the arena and uses its banked perk in the approach zone, or a Deflector when down to one shield): wins 27.9% → 35.3%. The bot brings the Gatekeeper down in 94% of missions, and its lance costs 0.08 shields a mission. Fuel losses are 3.6%, and no simulated mission ran dry inside the arena.
+
+### Tests
+- New `tools/tests/gatekeeper.js` covers the sealed wall, the arena floor, the lance, the slide, the cinematic and its skip, the wall clearing, the fuel, the banked perk (Perk row and P) and Reduce motion. `stuck.js` now pins the Skiff against the outer wall, and `debugview.js` expects the arena band. `validate.js` treats the sealed wall as open, since the Gatekeeper can always be shot down from the arena.
+
+## [0.27.0] - 2026-12-11
+
+### Added
+- **Settings tabs: General and Audio.** Settings (☰ menu, or the Settings link on the title screen) now has two tabs. **Audio** holds the sound effects and music switches and volumes (they used to be all of Settings) and a new **Sound check**: a **Music** picker with each track named for where it plays (Title screen, Level, The Overmind, Victory, Defeat), with Play / Stop and a running time, and a **Sound effects** picker with all 22 sounds named for what they mean in play (Skiff ray, Hull hit, Threat warning, Low fuel and so on) in six groups, with the moment each one plays shown under it. Picking a sound plays it; picking another track while one plays switches to it.
+- Previews play at the Audio tab's volumes even when a switch is off, so you can check the mix before turning sound on. The game's own music fades out while a track previews and comes back when you stop it or close Settings. Arrow keys move between the tabs.
+- **Five new settings** on the General tab, under Gameplay and Display, all remembered between visits:
+  - **Game speed: Normal / Fast.** Fast halves every wait on flights, dice rolls and the Overmind's turn.
+  - **Hints.** Off drops the Navicomputer's numbered how-to steps, the coaching pop-ups (the mission-start prompt and "Still lined up... fire again"), the pulsing Fire ray and the first-time free-look help card. Facts about your move, such as costs and warnings, stay.
+  - **Graphics: Full / Lite.** A switch for the existing lite graphics (fewer shadows and less shine, for phones and older computers), which used to need `?lite` in the address. It takes over on the next reload, and Settings offers a Reload now button.
+  - **Reduce motion.** No screen shake, sweeping wall scans, moving chevrons, count-up tallies or sliding panels and menus. It starts out matching your device's reduce-motion setting and overrides it once changed.
+  - **Colour-blind board.** Clear hexes turn blue and hazard hexes amber with stripes, and the Overmind's crossfire hexes get a cross-hatch, so no hex depends on telling red from green. The board key and its tooltips match.
+
+## [0.26.7] - 2026-12-11
+
+### Fixed
+- **Darts can't shoot through each other.** When two Darts line up in your column to attack, only the front one can fire: the one behind it holds its fire, and the action log says so ("holds fire: another Dart at E23 is in its line"). A Dart's shot now stops at the first thing in its line, like your ray does: another Dart or a homing rocket at your altitude, a ground piece tall enough, a wall or a force field. A Dart at a different altitude doesn't block.
+- **Darts no longer fly through each other.** A hunting Dart used to pass straight through another Dart's hex on its way to its spot (about 160 times in 2,000 simulated missions), so two Darts briefly sat in one hex. Now it takes another hex that brings it closer, or stops short. It still never ends its flight in a held hex. Their hit-and-run attack is unchanged: they still launch one a turn, line up in front of you for 2 turns and break off.
+
+### Balance
+- Simulated over 2,000 missions (`node tools/hex-sim/sim.js 2000 p2`): wins 27.1% → 27.9%, about the same; Dart damage 1.26 → 1.19 shields a mission. About 1 lined-up Dart shot in 17 is now blocked by another Dart.
+
+## [0.26.6] - 2026-12-11
+
+### Fixed
+- **Debrief buttons on phones.** At the end of a mission the three buttons under the score (New fortress, Retry level, Look at the board after a defeat; Fly next level, Look at the board, Start over after a win) wrapped into an uneven two-and-one pile on a phone. On screens up to 520 px wide they now stack as full-width buttons, the main choice on top, each a comfortable 48 px tall. Desktop is unchanged.
+- **No orange seam on the orange-to-pink buttons.** A 1 px orange line ran down the right edge of every main-choice button (the gradient repeated under its transparent border). It showed most on the full-width phone buttons; it's gone everywhere now.
+
+## [0.26.4] - 2026-12-11
+
+### Fixed
+- **The homing rocket tip no longer tells you to dodge by altitude.** It said to "change altitude so it overshoots", but a rocket climbs or dives a step with every hex it flies, so once it is within 3 hexes it reaches you at any altitude. The tip, the rocket's scan card and the rules now give the real counters: shoot it down at its altitude, or slip past it so it ends a move behind you and overshoots, and don't ram it (a ram always costs a shield; a strike hits on 3+). The rules also say a rocket has no fuel limit: it stays in flight until one of those things happens. The cadet course's rocket hints match. Text only: no rule changes.
+
+## [0.26.1] - 2026-12-11
+
+### Fixed
+- **Darts no longer vanish mid-fight.** When a hunting Dart's 2 turns were up it was taken out of play before its exit animation ran, so it blinked out where it stood, often right in front of you. Now it visibly climbs away off the side of the board, and only then leaves play. A waiting Dart you have flown past sinks to the deck before it powers down, instead of disappearing.
+- **Darts bank and climb when they break off,** turning toward the side of the board they leave by instead of sliding off still facing you. A hunting Dart also turns to face the way it flies, then turns back to face you once it is in place.
+- **Two Darts no longer end up in the same hex.** A Dart never ends its flight in a hex another Dart or rocket holds: when its spot 3 ahead of you is taken it heads for the nearest free hex in your column, and it stops short rather than share a hex.
+- **A Dart lined up on you holds its spot.** One already in your column 1 or 2 hexes ahead stays there and fires, instead of backing off a hex to get exactly 3 ahead.
+- The action log warns when a Dart is on its last pass ("breaks off next turn"), and the break-off and power-down lines name the Dart's hex.
+
+### Balance
+- Simulated over 2,000 missions (`node tools/hex-sim/sim.js 2000 p2`): wins 27.9% → 27.1%, about the same; Dart damage 1.20 → 1.26 shields a mission.
+
+## [0.26.0] - 2026-12-11
+
+### Changed
+- **The side panel no longer moves or scrolls.** It has three fixed zones: **Skiff** (a big score, shields, fuel), **Command** (the altimeter, the move's cost, Fire ray, End turn) and an **info box** that flips between the **Navicomputer** and the **Action log**. Only the info box scrolls, so a long navicomputer note or a busy log can't push the controls out of view, and the panel's scrollbar no longer flickers in and out. Ideas taken from XCOM 2, Into the Breach and StarCraft II (fixed command card, information where you look, nothing important hidden behind a scroll).
+- **Action log without losing the controls.** The Navicomputer / Action log pill now swaps only the info box (it used to swap the whole panel), and a **LATEST** line under the navicomputer always shows the newest log entry.
+- **Aim on the board.** In All Range Mode a ring of six arrows around your Skiff replaces the aim pad in the side panel: click an arrow to aim (or press Q / E, whose key caps sit on the arrows they turn to), or click a target in line as before. The current aim is red, a line with a target in it is pink. In the fire step, and while the pointer is on the ring, the rest of the board dims so only your Skiff, its six firing lines and (in the move step) the hexes you can fly to stand out.
+- **Key caps on the buttons:** Fire ray shows F, End turn shows SPACE, and W / S · 0–3 sit under the altimeter.
+- **The board key** (Clear, Hazard, Crossfire) moved from the side panel onto the board, top left.
+- **Top bar alignment:** Level, Turn and Thrust labels share one line and their values another, and the ? and ☰ buttons are as tall as the readout.
+- **Phones:** the page no longer scrolls. The board keeps the screen and a two-row dock sits below it: score, shields and fuel as big coloured numbers (4/4, 27/30), then the altitude block, Fire ray (with the roll needed to hit), End turn and a Guide / Log button that opens the navicomputer and log in a pull-up drawer. The altitude block shows your planned altitude with chevrons; tap it and the full altimeter flies out above it.
+
+## [0.24.2] - 2026-12-10
+
+### Changed
+- **The debug view fits the longer board.** With 63 rows the whole board no longer fits across the window, so the board is now a strip that scrolls sideways on its own, while the header, the history bar and the panels under it (every piece in play, the key, the events by turn) stay put. Each panel scrolls up and down by itself. Hexes are sized from the window's height, so every hex name stays legible (at least 9 px) instead of shrinking to fit the width.
+- The strip **follows the Skiff**: it scrolls to it when the view opens, when a new turn starts and when a replay step moves it off screen. **⌖ Skiff** scrolls back to it any time.
+- The column letters A–I stay pinned to both edges of the strip, and a zone band above the row numbers names each stretch (Space, Sector A, Sector B, approach zone, Overmind) with its rows; the names slide along so they stay in sight.
+- A new **overview** under the bar shows the whole board at a glance, one cell per hex (walls, guns' reach, pieces, the Skiff), with a white frame around the part the strip shows. Click or drag it to scroll there. The mouse wheel scrolls the strip sideways, and you can drag it with the mouse.
+- `tools/replay.html` gets the same layout.
+
+### Fixed
+- The debug view's zone caption still gave the v0.23 rows (Space 1–9 … Approach zone 30–33). The zone band reads them from the game, or from the replay file.
+
+### Checks
+- `tools/tests/debugview.js` checks the layout: the strip scrolls while the view and the panels stay put, the column letters stay in sight, every hex is named in at least 9 px, the zone band's rows come from `__astroRush.DBG`, the mouse wheel and ⌖ Skiff scroll the strip, opening the view and replaying turn 1 bring the Skiff into sight, and the replay viewer does the same.
 
 ## [0.24.0] - 2026-12-10
 

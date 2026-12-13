@@ -1,12 +1,12 @@
 /* Astro Rush autopilot: a lookahead bot that plays one turn of a mission at a time.
  *
  * It plays the real rules: create() takes the game's own geometry, constants and helpers (rules), and the forward
- * model below follows the game's turn: the thrust die, one free shot before or after the move, then the Overmind's
- * response in the game's order (Darts, turrets and ion towers, homing rockets, crossfire, the shield slide, a new
- * rocket and next turn's crossfire warning).
+ * model below follows the game's turn: the thrust die, one free shot before or after the move, then the response in
+ * the game's order (Darts, turrets and ion towers, the Gatekeeper's laser beams and rail slide, then the Overmind's
+ * homing rockets, crossfire, the shield slide, a new rocket and next turn's crossfire warning).
  *
  * It only knows what the player knows: the board, every piece and its hit points (a scan shows them), the shields,
- * the warned crossfire lines, its shields, fuel and perk, and this turn's thrust. It never sees the game's random
+ * the warned crossfire lines and laser beams, its shields, fuel, perk and banked perk, and this turn's thrust. It never sees the game's random
  * numbers: every future die it imagines comes from its own generator, so its lookahead is a guess about the dice,
  * never a peek at them.
  *
@@ -25,7 +25,8 @@
  * Use in the game:
  *   const ap = AstroAutopilot.create(rules);              // rules: see RULE_KEYS
  *   const act = ap.decide(S, {level: 2});                  // at the move or fire step
- *   // act: {type:'fire', dir} | {type:'move', x, y, a} | {type:'hold'} | {type:'somersault'} | {type:'end'}, plus act.ms
+ *   // act: {type:'fire', dir} | {type:'move', x, y, a} | {type:'hold'} | {type:'somersault'} | {type:'perk'} | {type:'end'}, plus act.ms
+ *   // 'perk' means press Use on the banked perk (useBank), then ask again
  * decide() reads S.phase ('move' or 'fire'), S.shot, S.left (thrust left, else S.thrust) and the board; it never
  * changes S. Call it again after each action: a shot's result can change the best move.
  */
@@ -35,7 +36,8 @@
 const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 'SECTIONS', 'SPEC', 'TUNE',
   'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire'];
 /* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn),
-   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y-5, ZONE_Y-2) */
+   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y-5, ZONE_Y-2),
+   and the Gatekeeper's arena: ARENA_Y0, KEEP_Y, KEEP_WAKE, INNER_Y and pickLance (v0.28.0; without them there's no arena) */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
    (later rounds double it for the survivors). depth: turns per playout after this one (Infinity = to the end).
@@ -54,13 +56,17 @@ const now = (typeof performance !== 'undefined' && performance.now) ? () => perf
 function create(R) {
   for (const k of RULE_KEYS) if (R[k] === undefined) throw new Error('AstroAutopilot: rules.' + k + ' is missing');
   const { W, L, MAXROW, ZONE_Y, WALL_Y, SPIRE_Y, SPIRES, SPEC } = R;
-  const SALV = R.SALVAGE || { ghostPenalty: 1, lockBonus: 1, overchargeRange: 6, supply: { shield: 1, fuel: 3 }, perkTurns: 3 };
+  const SALV = R.SALVAGE || { ghostPenalty: 1, lockBonus: 1, overchargeRange: 6, supply: { shield: 1, fuel: 3 }, lifetime: 2 };
   const N = W * L;
   /* rows the game keeps as numbers: the walls, where the Overmind starts to respond, where it launches rockets */
   const WALLS = R.WALLROWS || (R.OUTER_Y != null ? [R.OUTER_Y, R.INNER_Y] : [8, 18]),
     OM_Y = R.OM_Y || R.OM_WAKE_Y || ZONE_Y - 5, ROCKET_Y = R.ROCKET_Y || ZONE_Y - 2;
   /* the tank holds what a level starts with (TUNE.startFuel; FUEL_MAX if the game names it) */
   const TANK = () => R.FUEL_MAX || R.TUNE.startFuel || 20;
+  /* the Gatekeeper's arena (rules with ARENA_Y0): All Range Mode while it stands, a sealed wall behind it */
+  const ARENA = R.ARENA_Y0 != null && R.KEEP_Y != null && !!R.pickLance;
+  const ARENA_Y0 = ARENA ? R.ARENA_Y0 : -1, KEEP_Y = ARENA ? R.KEEP_Y : -1, KEEP_WAKE = ARENA ? (R.KEEP_WAKE != null ? R.KEEP_WAKE : R.ARENA_Y0 - 2) : -1;
+  const USES = (R.SALVAGE && R.SALVAGE.perkUses) || { overcharge: 3, lock: 3, deflector: 1, coldburn: 3, ghost: 3 };
   /* the game's direction orders matter: the move search keeps the first of equal paths, as the game's does */
   const D = ['N', 'NE', 'SE', 'S', 'SW', 'NW'];
   const FWD = [5, 0, 1];          // NW, N, NE (the game's FWD)
@@ -75,6 +81,9 @@ function create(R) {
   const HY = new Float64Array(N); for (let i = 0; i < N; i++) HY[i] = R.hy(i % W, (i / W) | 0);
   const DIRI = {}; D.forEach((d, i) => { DIRI[d] = i; });
   const inZone = y => y >= ZONE_Y;
+  const inArena = y => ARENA && y >= ARENA_Y0 && y <= KEEP_Y;
+  /* All Range Mode at row y: the approach zone, and the arena while the Gatekeeper stands (ix.arena) */
+  const armAt = (ix, y) => inZone(y) || (ix.arena && inArena(y));
   const isAir = e => !!SPEC[e.type].air;
   const pOf = need => need > 0 ? Math.max(0, Math.min(6, 7 - need)) / 6 : 0;
   const spireOf = (x, y) => y === SPIRE_Y ? SPIRES.indexOf(x) : -1;
@@ -93,9 +102,10 @@ function create(R) {
     return {
       ship: { x: s.x, y: s.y, alt: s.alt, hull: s.hull, fuel: s.fuel },
       cells: S.cells, ents, radar: Object.assign({}, S.radar || {}),
-      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes })),
-      perk: S.perk ? { k: S.perk.k, left: S.perk.left } : null,
-      salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, born: c.born, left: c.left })),
+      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes })),
+      perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
+      bank: S.bank ? { k: S.bank.k || S.bank } : null,
+      salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
       turn: S.turn | 0, won: !!S.won, over: null
     };
   }
@@ -108,36 +118,47 @@ function create(R) {
     }
     return {
       ship: { x: st.ship.x, y: st.ship.y, alt: st.ship.alt, hull: st.ship.hull, fuel: st.ship.fuel },
-      cells: st.cells, ents, radar: Object.assign({}, st.radar), cf: st.cf,
-      perk: st.perk ? { k: st.perk.k, left: st.perk.left } : null,
+      cells: st.cells, ents, radar: Object.assign({}, st.radar), cf: st.cf, lance: st.lance,
+      perk: st.perk ? { k: st.perk.k, left: st.perk.left, cb: st.perk.cb } : null, bank: st.bank,
       salv: st.salv.map(c => Object.assign({}, c)), turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
     };
   }
   const omOf = st => { for (const e of st.ents) if (e.type === 'overmind') return e; return null; };
+  const keeperOf = st => { for (const e of st.ents) if (e.type === 'keeper') return e; return null; };
   const perkOn = (st, k) => !!(st.perk && st.perk.k === k);
 
   /* per-turn lookups: wall heights and force fields from the cells, ground pieces by hex, air units */
   const statics = new WeakMap();
+  /* The board as the Gatekeeper's fall leaves it: the sealed wall's cells (c.seal) gone. Both variants are kept, so a
+     playout can kill the Gatekeeper without touching the shared cells; index() picks one by whether it stands. */
   function cellInfo(cells) {
     let c = statics.get(cells); if (c) return c;
-    const w = new Int8Array(N), f = new Uint8Array(N);
-    for (let y = 0; y < L; y++) for (let x = 0; x < W; x++) { w[y * W + x] = cells[y][x].w; f[y * W + x] = cells[y][x].f; }
+    const w = new Int8Array(N), f = new Uint8Array(N), seal = [];
+    for (let y = 0; y < L; y++) for (let x = 0; x < W; x++) { const q = cells[y][x]; w[y * W + x] = q.w; f[y * W + x] = q.f; if (q.seal) seal.push(y * W + x); }
     /* how far (x,a) is from a way through each wall row: gate[wr][x*4+a] */
-    const gate = {};
-    for (const wr of WALLS) {
-      const g = new Float64Array(W * 4);
-      for (let x = 0; x < W; x++) for (let a = 0; a < 4; a++) {
-        let bd = 99;
-        for (let gx = 0; gx < W; gx++) for (let ga = 0; ga < 4; ga++) { const k = wr * W + gx; if (w[k] > ga || (f[k] >> ga & 1)) continue; const d = Math.abs(gx - x) + Math.abs(ga - a) * 0.4; if (d < bd) bd = d; }
-        g[x * 4 + a] = bd;
+    const gates = (w, f) => {
+      const gate = {};
+      for (const wr of WALLS) {
+        const g = new Float64Array(W * 4);
+        for (let x = 0; x < W; x++) for (let a = 0; a < 4; a++) {
+          let bd = 99;
+          for (let gx = 0; gx < W; gx++) for (let ga = 0; ga < 4; ga++) { const k = wr * W + gx; if (w[k] > ga || (f[k] >> ga & 1)) continue; const d = Math.abs(gx - x) + Math.abs(ga - a) * 0.4; if (d < bd) bd = d; }
+          g[x * 4 + a] = bd;
+        }
+        gate[wr] = g;
       }
-      gate[wr] = g;
-    }
-    c = { w, f, gate }; statics.set(cells, c); return c;
+      return gate;
+    };
+    c = { w, f, gate: gates(w, f), sealed: seal.length > 0 };
+    if (seal.length) { const w2 = w.slice(), f2 = f.slice(); for (const k of seal) { w2[k] = 0; f2[k] = 0; } c.open = { w: w2, f: f2, gate: gates(w2, f2) }; }
+    else c.open = c;
+    statics.set(cells, c); return c;
   }
   const IXS = { g: new Int16Array(N), gh: new Int8Array(N), cfN: new Int8Array(N) };   // scratch for playouts
   function index(st, scratch) {
-    const ci = cellInfo(st.cells), air = [];
+    const cs = cellInfo(st.cells), air = [];
+    let kp = null; for (const e of st.ents) if (e.type === 'keeper') { kp = e; break; }
+    const arena = ARENA && (!kp || kp.alive), ci = kp && !kp.alive ? cs.open : cs;
     let g, gh, cfN;
     if (scratch) { g = scratch.g.fill(-1); gh = scratch.gh.fill(0); cfN = scratch.cfN.fill(0); }
     else { g = new Int16Array(N).fill(-1); gh = new Int8Array(N); cfN = new Int8Array(N); }
@@ -147,6 +168,7 @@ function create(R) {
       const e = st.ents[i];
       if (e.type === 'overmind') { om = e; continue; }
       if (!e.alive) continue;
+      if (e.type === 'keeper') { const k = e.y * W + e.x; g[k] = i; gh[k] = SPEC.keeper ? SPEC.keeper.h : 3; continue; }
       if (isAir(e)) { air.push(i); if (e.type === 'fighter') { darts.push(i); if (e.wait) waiting++; } else rockets.push(i); continue; }
       const k = e.y * W + e.x; if (g[k] < 0) g[k] = i; const h = SPEC[e.type].h; if (h > gh[k]) gh[k] = h;
       if (e.type === 'turret' || e.type === 'flak') guns.push(i);
@@ -154,9 +176,11 @@ function create(R) {
       else if (e.type === 'gen') nGens++;
     }
     for (const l of st.cf) for (const [hx, hy] of l.hexes) cfN[hy * W + hx]++;
+    // the warned laser beams fire in one volley, one roll if you're on any of them: lnN marks their hexes
+    const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of l.hexes) lnN[hy * W + hx] = 1;
     const shut = om ? closedSecs(om) : [];
     const nSh = om ? om.shields.length : 0, nOpen = om ? SPIRES.length - shut.length : 0;
-    return { w: ci.w, f: ci.f, gate: ci.gate, g, gh, air, om, guns, darts, rockets, picks, cfN, shut, nSh, nOpen, nGens, waiting };
+    return { w: ci.w, f: ci.f, gate: ci.gate, sealed: cs.sealed && !(kp && !kp.alive), g, gh, air, om, kp, kpI: kp ? st.ents.indexOf(kp) : -1, arena, guns, darts, rockets, picks, cfN, lnN, shut, nSh, nOpen, nGens, waiting };
   }
 
   /* ---------------- moves: the game's moveSearch ---------------- */
@@ -171,10 +195,12 @@ function create(R) {
     for (let t = 0; t < thrust && front.length; t++) {
       tn = ++MS.t; const nlist = [];
       for (const n of front) {
-        const dirs = inZone((n.k / W) | 0) ? ARM : FWD, nd = dirs.length;
+        const ny0 = (n.k / W) | 0, am = armAt(ix, ny0), dirs = am ? ARM : FWD, nd = dirs.length;
+        // no step leaves the arena or the approach zone backwards (their edge force field)
+        const floor = am && inArena(ny0) ? ARENA_Y0 * W : am && inZone(ny0) ? ZONE_Y * W : 0;
         for (let j = 0; j < nd + 2; j++) {
           let k = n.k, a = n.a;
-          if (j < nd) { k = STEP[dirs[j] * N + n.k]; if (k < 0 || k >= (MAXROW + 1) * W) continue; }
+          if (j < nd) { k = STEP[dirs[j] * N + n.k]; if (k < floor || k >= (MAXROW + 1) * W) continue; }
           else if (j === nd) { if (a >= 3) continue; a++; } else { if (a <= 0) continue; a--; }
           if (ix.w[k] > a || a < ix.gh[k]) continue;
           let zap = n.zap, ram = n.ram, rams = n.rams;
@@ -194,7 +220,7 @@ function create(R) {
       }
       front = nlist.map(kk => next[kk]);
     }
-    const out = [], hold = inZone(s.y);
+    const out = [], hold = armAt(ix, s.y);
     for (const kk of order) {
       const n = best[kk]; if (n.cost === 0 && !hold) continue;
       n.x = n.k % W; n.y = (n.k / W) | 0; n.fuel = 1 + n.climb; out.push(n);
@@ -217,10 +243,13 @@ function create(R) {
   /* ---------------- the ray: the game's laser() ---------------- */
   function ray(st, ix, x, y, a, d) {
     const over = perkOn(st, 'overcharge'), Rr = over ? SALV.overchargeRange : 4, near = over ? 3 : 2, lock = perkOn(st, 'lock');
+    // in All Range Mode the ray stays inside the zone it's fired from (the game's armClip)
+    const clip = !armAt(ix, y) ? 0 : inZone(y) ? 1 : 2;
     let k = y * W + x;
     for (let r = 1; r <= Rr; r++) {
       k = STEP[d * N + k]; if (k < 0) return null;
       const cx = k % W, cy = (k / W) | 0;
+      if (clip === 1 ? !inZone(cy) : clip === 2 ? !inArena(cy) : false) return null;
       let need = r <= near ? 3 : 4; if (lock) need = Math.max(2, need - SALV.lockBonus);
       if (cy >= SPIRE_Y) {
         const sec = spireOf(cx, cy);
@@ -239,10 +268,10 @@ function create(R) {
     }
     return null;
   }
-  /* every line with a target from (x,y,a): N only outside the zone, six ways inside (All Range Mode) */
+  /* every line with a target from (x,y,a): N only outside All Range Mode, six ways inside */
   function shots(st, ix, x, y, a) {
     const out = [];
-    for (const dn of inZone(y) ? AIM : ['N']) { const h = ray(st, ix, x, y, a, DIRI[dn]); if (h) { h.dir = dn; out.push(h); } }
+    for (const dn of armAt(ix, y) ? AIM : ['N']) { const h = ray(st, ix, x, y, a, DIRI[dn]); if (h) { h.dir = dn; out.push(h); } }
     return out;
   }
 
@@ -266,8 +295,16 @@ function create(R) {
       const om = omOf(st);
       if (om && om.alive && om.shields.length) { let i = 0; om.shields.forEach((q, j) => { if (Math.abs(SPIRES[q] - s.x) < Math.abs(SPIRES[om.shields[i]] - s.x)) i = j; }); om.shields.splice(i, 1); }
     } else if (e.type === 'overmind') { st.won = true; st.over = 'won'; }
+    else if (e.type === 'keeper') {
+      // the wall sinks (index() switches to the open board), the wreck gives fuel, the banked perk drops in a canister
+      s.fuel = Math.min(TANK(), s.fuel + (R.TUNE.keeperFuel || 0)); st.lance = [];
+      st.salv = st.salv.concat([{ x: e.x, y: e.y, kind: 'perk', perk: '?', bank: true, born: st.turn, left: SALV.lifetime || 2 }]);
+    }
   }
+  /* one use of the running perk k; the last one ends it */
+  function spend(st, k) { if (perkOn(st, k) && --st.perk.left <= 0) st.perk = null; }
   function fire(st, h, v) {
+    if (st.perk && (st.perk.k === 'overcharge' || st.perk.k === 'lock') && --st.perk.left <= 0) st.perk = null;   // a shot, hit or miss
     if (v < h.need) return false;
     const e = st.ents[h.i]; e.hp--;
     if (e.type === 'overmind') { e.down.push(h.sec); if (e.hp <= 0) kill(st, e); else capShields(st, e); }
@@ -290,8 +327,13 @@ function create(R) {
     const c = st.salv[i], s = st.ship; st.salv.splice(i, 1);
     if (c.kind === 'shield') s.hull = Math.min(4, s.hull + SALV.supply.shield);
     else if (c.kind === 'fuel') s.fuel = Math.max(s.fuel, Math.min(TANK(), s.fuel + SALV.supply.fuel));
-    else if (c.perk) st.perk = { k: c.perk, left: SALV.perkTurns };
+    else if (c.bank) st.bank = { k: c.perk };
+    else if (c.perk) st.perk = { k: c.perk, left: USES[c.perk] || 1 };
   }
+  /* press Use on the banked perk (an unknown one, '?', does nothing in the model) */
+  function useBank(st) { const b = st.bank; if (!b) return; st.bank = null; st.perk = b.k === '?' ? null : { k: b.k, left: USES[b.k] || 1 }; }
+  /* the bot's habit with a banked perk, the simulator's greedy bot's: in the Overmind's zone, or a Deflector at 1 shield */
+  const bankNow = st => !!st.bank && (inZone(st.ship.y) || (st.bank.k === 'deflector' && st.ship.hull <= 1));
   const stepTo = (a, b) => a + Math.sign(b - a);
   function rocketToward(k, tk) {
     if (k === tk) return k; let best = k, bd = DIST[k * N + tk];
@@ -310,12 +352,13 @@ function create(R) {
       if (R.dartPath) {   // hunting Darts (rules with dartPath): a few turns on dartPath's course, then they break off
         if (!(f.hunt > 0)) { f.alive = false; continue; }
         f.hunt--;
-        for (const [nx, ny, na] of R.dartPath(f, s)) {
+        for (const [nx, ny, na] of R.dartPath(f, s, st.ents)) {
           f.x = nx; f.y = ny; f.alt = na;
           if (nx === s.x && ny === s.y && na === s.alt) { damage(st, true); f.alive = false; break; }
         }
         if (!f.alive) { if (st.over) return; continue; }
-        if (f.alt === s.alt && R.dartFires(f, s)) { if (d6(rnd) >= 4) damage(st, true); if (st.over) return; }
+        // its shot is stopped like your ray (v0.26.7): another piece, a wall or a force field in its line
+        if (f.alt === s.alt && R.dartFires(f, s, st.ents, st.cells)) { if (d6(rnd) >= 4) damage(st, true); if (st.over) return; }
         continue;
       }
       for (let i = 0; i < 2 && f.alive; i++) {
@@ -327,11 +370,24 @@ function create(R) {
       if (f.alt === s.alt && R.dartFires(f, s)) { if (d6(rnd) >= 4) damage(st, true); if (st.over) return; }
     }
     const r0 = perkOn(st, 'ghost') ? SALV.ghostPenalty : 0;
+    let fired = false;
     for (const e of st.ents) {
       if (!e.alive || (e.type !== 'turret' && e.type !== 'flak')) continue;
       const need = R.gunNeed(e, s.x, s.y, s.alt, (st.radar[e.zone] ? 1 : 0) + r0);
-      if (need) { if (d6(rnd) >= need) damage(st, true); if (st.over) return; }
+      if (need) { fired = true; if (d6(rnd) >= need) damage(st, true); if (st.over) return; }
     }
+    if (fired) spend(st, 'ghost');   // one use a turn the guns fire at you, however many
+    // the Gatekeeper, once you're 2 rows short of its arena: last turn's warned beams fire in one volley (one roll if
+    // you're on any of them), it slides along its rail on a d6 (holding rather than run into you or off the board),
+    // then it warns of its next fan
+    const kp = ARENA ? keeperOf(st) : null;
+    if (kp && kp.alive && s.y >= KEEP_WAKE && s.y <= KEEP_Y) {
+      let on = false; for (const l of st.lance || []) { for (const [hx, hy] of l.hexes) if (hx === s.x && hy === s.y) { on = true; break; } if (on) break; }
+      if (on) { if (d6(rnd) >= R.TUNE.lanceNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
+      const v = d6(rnd), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0, nx = kp.x + dir;
+      if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === KEEP_Y)) kp.x = nx;
+      st.lance = R.pickLance(kp.x, s.x, s.y);
+    } else st.lance = [];
     const om = omOf(st);
     if (om && om.alive && s.y >= OM_Y) {
       for (const m of st.ents) {
@@ -362,7 +418,8 @@ function create(R) {
     }
     if (om && om.alive && s.y >= OM_Y) st.cf = R.pickCrossfire(s.x, s.y, closedSecs(om), T.crossfireLines);
     for (let i = st.salv.length - 1; i >= 0; i--) { const c = st.salv[i]; if (c.born >= st.turn) continue; c.left--; if (c.left <= 0) st.salv.splice(i, 1); }
-    if (st.perk) { st.perk.left--; if (st.perk.left <= 0) st.perk = null; }
+    // perks count uses (v0.37.0), not turns: Cold burn spends the roll it boosted, here at the end of the turn
+    if (st.perk && st.perk.k === 'coldburn' && st.perk.cb === st.turn) spend(st, 'coldburn');
     st.turn++;
   }
 
@@ -385,11 +442,15 @@ function create(R) {
       if (n.rams && n.rams.includes(f.id)) continue;
       if (R.dartPath) {
         if (!f.wait && !(f.hunt > 0)) continue;   // breaks off this turn
-        DF.x = f.x; DF.y = f.y; DF.alt = f.alt; DS.x = x; DS.y = y; DS.alt = a;
-        let rammed = false;
-        for (const [nx, ny, na] of R.dartPath(DF, DS)) { DF.x = nx; DF.y = ny; DF.alt = na; if (nx === x && ny === y && na === a) { rammed = true; break; } }
+        DS.x = x; DS.y = y; DS.alt = a;
+        let rammed = false, ex = f.x, ey = f.y, ea = f.alt;
+        for (const [nx, ny, na] of R.dartPath(f, DS, st.ents)) { ex = nx; ey = ny; ea = na; if (nx === x && ny === y && na === a) { rammed = true; break; } }
         if (rammed) { TP[c] = 1; TI[c++] = i; continue; }
-        if (DF.alt === a && R.dartFires(DF, DS)) { TP[c] = .5; TI[c++] = i; }
+        if (ea === a) {   // fire from where it ends up: move it there for the check, then put it back
+          const ox = f.x, oy = f.y, oa = f.alt; f.x = ex; f.y = ey; f.alt = ea;
+          const fires = R.dartFires(f, DS, st.ents, st.cells); f.x = ox; f.y = oy; f.alt = oa;
+          if (fires) { TP[c] = .5; TI[c++] = i; }
+        }
         continue;
       }
       let fx = f.x, fy = f.y, fa = f.alt, rammed = false;
@@ -400,6 +461,7 @@ function create(R) {
       if (R.dartFires(DF, DS)) { TP[c] = .5; TI[c++] = i; }
     }
     const r0 = perkOn(st, 'ghost') ? SALV.ghostPenalty : 0;
+    if (ix.kp && ix.kp.alive && ix.lnN[k] && y >= KEEP_WAKE && y <= KEEP_Y) { TP[c] = pOf(R.TUNE.lanceNeed + (a >= 3 ? 1 : 0)); TI[c++] = ix.kpI; }
     for (const i of ix.guns) {
       const e = st.ents[i]; if (DIST[(e.y * W + e.x) * N + k] > 2) continue;
       const need = R.gunNeed(e, x, y, a, (st.radar[e.zone] ? 1 : 0) + r0); if (need) { TP[c] = pOf(need); TI[c++] = i; }
@@ -424,22 +486,35 @@ function create(R) {
   /* A position's chance to win, as a logistic model over a few features of it. The weights were fitted by
      tools/hex-sim/fit.js from missions flown in the model (outcome: won or not), so they say what the heuristic's
      own continuation makes of a position. q: {x,y,a,fuel,hull,hp,sh,open,gens,pods,reps,rocket}. */
-  const FEATS = ['bias', 'rows', 'close', 'slackNeg', 'slackPos', 'fuel', 'h1', 'h2', 'h3', 'hp', 'shields', 'open', 'gens', 'pods', 'reps', 'rocket', 'gate', 'spire', 'podLine', 'alt3', 'closeHull', 'closeSlackNeg', 'closeHp', 'closeSpire'];
-  let WV = [1.33, -0.965, 0.871, 1.014, 0.389, 1.171, -1.863, -1.052, -0.363, -1.075, -1.438, -0.5, 0.844, 0.643, 0.081, -0.217, -0.556, 0.044, 0.219, -0.023, 1.29, 1.686, -1.401, -0.467];
+  const FEATS = ['bias', 'rows', 'close', 'slackNeg', 'slackPos', 'fuel', 'h1', 'h2', 'h3', 'hp', 'shields', 'open', 'gens', 'pods', 'reps', 'rocket', 'gate', 'spire', 'podLine', 'alt3', 'closeHull', 'closeSlackNeg', 'closeHp', 'closeSpire',
+    'keeperHp', 'keeperLine', 'bank'];
+  let WV = [1.33, -0.965, 0.871, 1.014, 0.389, 1.171, -1.863, -1.052, -0.363, -1.075, -1.438, -0.5, 0.844, 0.643, 0.081, -0.217, -0.556, 0.044, 0.219, -0.023, 1.29, 1.686, -1.401, -0.467,
+    -0.8, -0.3, 0.3];
   const NF = FEATS.length, FV = new Float64Array(NF);
   let LOOP_TAX = 0.03;
   /* fuel pods on the board: TUNE.fuelPods in each of Sectors A and B (3 each before v0.24.0) */
   const PODS = 2 * (R.TUNE.fuelPods || 3);
-  const fuelNeed = (y, hp) => Math.max(0, ZONE_Y - y) / 2.6 + 2 + hp * 1.6;
+  const fuelNeed = (y, hp, khp) => Math.max(0, ZONE_Y - y) / 2.6 + 2 + hp * 1.6 + khp * 1.5;
+  /* KD[kx*N+k]: hexes from k to the nearest arena hex with a clear line (N, NE or NW, 4 hexes) to a Gatekeeper at column kx */
+  const KD = new Int8Array(ARENA ? W * N : 0);
+  if (ARENA) for (let kx = 0; kx < W; kx++) {
+    const kk = KEEP_Y * W + kx, on = [];
+    for (let y = ARENA_Y0; y < KEEP_Y; y++) for (let x = 0; x < W; x++) {
+      const k0 = y * W + x;
+      for (const d of [0, 1, 5]) { let k = k0; for (let r = 1; r <= 4; r++) { k = STEP[d * N + k]; if (k < 0 || !inArena((k / W) | 0)) break; if (k === kk) { on.push(k0); break; } } }
+    }
+    for (let k = 0; k < N; k++) { let bd = 9; for (const h of on) bd = Math.min(bd, DIST[k * N + h]); KD[kx * N + k] = bd; }
+  }
   /* close ramps from 0 at row 21 to 1 at the approach zone, so no feature jumps at its edge */
   function featsOf(q, f) {
-    const close = Math.max(0, Math.min(1, (q.y - (ZONE_Y - 8)) / 8)), slack = q.fuel - fuelNeed(q.y, q.hp);
+    const close = Math.max(0, Math.min(1, (q.y - (ZONE_Y - 8)) / 8)), slack = q.fuel - fuelNeed(q.y, q.hp, q.khp);
     f[0] = 1; f[1] = Math.max(0, ZONE_Y - q.y) / ZONE_Y; f[2] = close;
     f[3] = Math.min(0, slack) / 5; f[4] = Math.min(6, Math.max(0, slack)) / 6; f[5] = q.fuel / TANK();
     f[6] = q.hull === 1 ? 1 : 0; f[7] = q.hull === 2 ? 1 : 0; f[8] = q.hull === 3 ? 1 : 0;
     f[9] = q.hp / 5; f[10] = q.sh / 2; f[11] = q.open / 5; f[12] = q.gens / 3; f[13] = q.pods / PODS; f[14] = q.reps / 3;
     f[15] = q.rocket; f[16] = q.gate; f[17] = q.spire / 4; f[18] = q.podLine; f[19] = q.y >= ZONE_Y && q.a >= 3 ? 1 : 0;
     f[20] = close * q.hull / 4; f[21] = close * f[3]; f[22] = close * f[9]; f[23] = close * f[17];
+    f[24] = q.khp / 3; f[25] = q.kline / 3; f[26] = q.bank;
     return f;
   }
   function V(q) {
@@ -459,10 +534,14 @@ function create(R) {
     let rocket = 0;
     for (const i of ix.rockets) { const m = st.ents[i]; if (DIST[(m.y * W + m.x) * N + k] <= 4) rocket = 1; }
     let gate = 0;
-    if (y < ZONE_Y) for (const wr of WALLS) { if (y >= wr || wr - y > 5) continue; gate = ix.gate[wr][x * 4 + a] * (6 - (wr - y)) / 5; break; }
+    // the sealed wall has no gate while the Gatekeeper stands: the keeper features weigh the fight instead
+    if (y < ZONE_Y) for (const wr of WALLS) { if (y >= wr || wr - y > 5) continue; if (!(ix.sealed && wr === R.INNER_Y)) gate = ix.gate[wr][x * 4 + a] * (6 - (wr - y)) / 5; break; }
+    const kp = ix.kp, kAlive = !!(kp && kp.alive);
+    const kline = kAlive && y >= KEEP_WAKE - 2 && y <= KEEP_Y ? Math.min(3, KD[kp.x * N + k]) : 0;
     let spire = 0;
     if (y >= ZONE_Y - 8 && om && om.alive) { let bd = 9; for (let i = 0; i < SPIRES.length; i++) if (!ix.shut.includes(i)) bd = Math.min(bd, DIST[(SPIRE_Y * W + SPIRES[i]) * N + k]); spire = Math.min(8, Math.max(0, bd - 2)); }
-    return { x, y, a, fuel, hull, hp: om && om.alive ? om.hp : 0, sh: ix.nSh, open: ix.nOpen, gens: ix.nGens, pods, reps, rocket, gate, spire, podLine };
+    return { x, y, a, fuel, hull, hp: om && om.alive ? om.hp : 0, sh: ix.nSh, open: ix.nOpen, gens: ix.nGens, pods, reps, rocket, gate, spire, podLine,
+      khp: kAlive ? kp.hp : 0, kline, bank: st.bank ? 1 : 0, defl: perkOn(st, 'deflector') ? 1 : 0 };
   }
   /* what a hit on e does to the features (a kill where it has 1 hit point left), in place; false if nothing */
   function hitQ(q, e) {
@@ -471,20 +550,22 @@ function create(R) {
       case 'gen': if (e.hp > 1) return false; q.gens--; if (q.sh > 0) { q.sh--; q.open++; } return true;
       case 'fuel': q.fuel = Math.max(q.fuel, Math.min(TANK(), q.fuel + 4)); q.pods--; return true;
       case 'repair': q.hull = Math.min(4, q.hull + 1); q.reps--; return true;
+      case 'keeper': q.khp--; if (q.khp <= 0) { q.fuel = Math.min(TANK(), q.fuel + (R.TUNE.keeperFuel || 0)); q.kline = 0; q.bank = 1; } return true;
     }
     return false;
   }
-  const SAVE = { fuel: 0, hull: 0, hp: 0, sh: 0, open: 0, gens: 0, pods: 0, reps: 0 };
-  const save = q => { SAVE.fuel = q.fuel; SAVE.hull = q.hull; SAVE.hp = q.hp; SAVE.sh = q.sh; SAVE.open = q.open; SAVE.gens = q.gens; SAVE.pods = q.pods; SAVE.reps = q.reps; };
-  const restore = q => { q.fuel = SAVE.fuel; q.hull = SAVE.hull; q.hp = SAVE.hp; q.sh = SAVE.sh; q.open = SAVE.open; q.gens = SAVE.gens; q.pods = SAVE.pods; q.reps = SAVE.reps; };
+  const SAVE = { fuel: 0, hull: 0, hp: 0, sh: 0, open: 0, gens: 0, pods: 0, reps: 0, khp: 0, kline: 0, bank: 0 };
+  const save = q => { for (const k in SAVE) SAVE[k] = q[k]; };
+  const restore = q => { for (const k in SAVE) q[k] = SAVE[k]; };
   /* expected V over the response's damage: c hit chances in TP (skipping the piece at index skip), hull shields left */
   const DP = new Float64Array(8);
+  /* (a Deflector absorbs the first hit) */
   function EV(q, c, skip, hull) {
     if (q.hp <= 0) return 1;
-    const H = Math.min(hull, 7); DP.fill(0); DP[0] = 1;
+    const D0 = q.defl | 0, H = Math.min(hull + D0, 7); DP.fill(0); DP[0] = 1;
     for (let t = 0; t < c; t++) { if (skip >= 0 && TI[t] === skip) continue; const p = TP[t]; for (let j = H; j >= 1; j--) DP[j] = j === H ? DP[j] + DP[j - 1] * p : DP[j] * (1 - p) + DP[j - 1] * p; DP[0] *= 1 - p; }
     let v = 0; const h0 = q.hull;
-    for (let j = 0; j < H; j++) if (DP[j] > 1e-9) { q.hull = hull - j; v += DP[j] * V(q); }
+    for (let j = 0; j < H; j++) if (DP[j] > 1e-9) { q.hull = hull - Math.max(0, j - D0); v += DP[j] * V(q); }
     q.hull = h0; return v;
   }
   /* the value of shot h (hit or miss) on top of a move whose response is in TP/TI[0..c) */
@@ -506,18 +587,30 @@ function create(R) {
      could be taken before it instead, and pv[i] is the move's value with pres[i] taken first. */
   function score(st, ix, n, canShoot, pres) {
     const s = st.ship, x = n.k % W, y = (n.k / W) | 0, a = n.a;
-    const hull = s.hull - n.haz, fuel = s.fuel - n.fuel, dead = -1 + y * 1e-3;
+    let hull = s.hull - n.haz; const fuel = s.fuel - n.fuel, dead = -1 + y * 1e-3;
     const pv = pres.length ? new Array(pres.length) : null;
     if (hull <= 0 || fuel <= 0) {
       for (let i = 0; i < pres.length; i++) pv[i] = pres[i].e.type === 'overmind' && pres[i].e.hp <= 1 ? pOf(pres[i].need) : dead;
       return { v: dead, post: null, pv };
     }
     const c = threatsAt(st, ix, n), q = qAt(st, ix, x, y, a, fuel, hull);
+    // salvage canisters the move flies through (not the hex it starts on): supplies, a perk, or the Gatekeeper's banked perk
+    let bonus = 0;
+    if (st.salv.length) {
+      let px = s.x, py = s.y;
+      for (const [hx, hy] of pathOf(n)) {
+        if (hx !== px || hy !== py) for (const cn of st.salv) if (cn.x === hx && cn.y === hy) {
+          if (cn.kind === 'shield') { q.hull = Math.min(4, q.hull + 1); hull = q.hull; }
+          else if (cn.kind === 'fuel') q.fuel = Math.max(q.fuel, Math.min(TANK(), q.fuel + (SALV.supply ? SALV.supply.fuel : 3)));
+          else if (cn.bank) q.bank = 1; else bonus += 0.01;
+        }
+        px = hx; py = hy;
+      }
+    }
     const base = EV(q, c, -1, hull);
     let v = base, post = null;
     if (canShoot) for (const h of shots(st, ix, x, y, a)) { const val = shotValue(q, h, c, base, hull); if (val > v + 1e-9) { v = val; post = h; } }
     for (let i = 0; i < pres.length; i++) pv[i] = shotValue(q, pres[i], c, base, hull);
-    let bonus = 0; for (const cn of st.salv) if (cn.x === x && cn.y === y) bonus = 0.01;
     // V can't see time: a Somersault looks as safe as standing still and costs only the fuel. Tax it, so the quick score
     // loops to fire again rather than to wait (tuned with tools/hex-sim/bench.js; playouts weigh the rest).
     if (n.loop) bonus -= LOOP_TAX;
@@ -541,8 +634,9 @@ function create(R) {
   }
   /* the heuristic flies a whole turn of the model, dice from rnd */
   function greedyTurn(st, rnd) {
-    const thrust = d6(rnd) + (perkOn(st, 'coldburn') ? 1 : 0);
-    playPlan(st, null, thrust, rnd);
+    if (bankNow(st)) useBank(st);
+    const cb = perkOn(st, 'coldburn'); if (cb) st.perk.cb = st.turn;
+    playPlan(st, null, Math.min(7, d6(rnd) + (cb ? 1 : 0)), rnd);
   }
   /* play a turn from its start: a given first plan (or the heuristic's), then the response */
   function playPlan(st, plan, thrust, rnd) {
@@ -585,6 +679,8 @@ function create(R) {
     const phase = S.phase || 'move', shot = !!S.shot, thrust = S.left != null && S.left > 0 ? S.left : (S.thrust || 0);
     const ix = index(st), s = st.ship;
     const res = a => { a.ms = now() - t0; return a; };
+    // a banked perk: press Use by the habit in bankNow (the move step, or a Deflector in the fire step too)
+    if (st.bank && bankNow(st) && (phase === 'move' || st.bank.k === 'deflector')) return res({ type: 'perk', perk: st.bank.k });
     if (phase === 'fire') {
       const hs = shots(st, ix, s.x, s.y, s.alt);
       if (!hs.length) return res({ type: 'end' });
@@ -646,7 +742,7 @@ function create(R) {
     enemy(st, rng(1));
     return st.ents.filter(e => ids.has(e.id)).map(e => ({ id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, alive: e.alive }));
   }
-  return { decide, snapshot, predictAir, LEVELS, model: { V, qAt, featsOf, FEATS, setWeights: w => { WV = w.slice(); }, setLoopTax: t => { LOOP_TAX = t; }, clone, index, moves, pathOf, ray, shots, fire, fly, enemy, plans, score, playPlan, greedyTurn, value, rng } };
+  return { decide, snapshot, predictAir, LEVELS, model: { V, qAt, featsOf, FEATS, get WV() { return WV.slice(); }, setWeights: w => { WV = w.slice(); }, setLoopTax: t => { LOOP_TAX = t; }, clone, index, moves, pathOf, ray, shots, fire, fly, enemy, plans, score, playPlan, greedyTurn, value, rng, useBank } };
 }
 
 const API = { create, LEVELS, RULE_KEYS };

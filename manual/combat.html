@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat · Astro Rush codex</title>
+<meta name="description" content="Combat in Astro Rush: your ray gun's range and rolls, lining up, firing before you move, what blocks a shot, how the Overmind's forces respond, and every enemy's hit table.">
+<meta name="theme-color" content="#0b0418">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="codex.css">
+<script src="codex.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chapter</a>
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<div class="wrap">
+<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+ <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+ <li><a class="chap" href="interface.html">Interface</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-interface">Interface</button><ul class="sub" id="sub-interface"><li class="start"><a href="interface.html">Start of chapter</a></li><li><a href="interface.html#overview">The screen at a glance</a></li><li><a href="interface.html#topbar">The top bar</a></li><li><a href="interface.html#board">The board</a></li><li><a href="interface.html#panel">The side panel</a></li><li><a href="interface.html#scanner">The scanner and unit cards</a></li><li><a href="interface.html#action">The ACTION menu</a></li><li><a href="interface.html#aim">The reticle and the aim ring</a></li><li><a href="interface.html#dice">Die rolls</a></li><li><a href="interface.html#view">Camera and free look</a></li><li><a href="interface.html#screens">Title screen and end screens</a></li></ul></li>
+ <li><a class="chap" href="board.html">The Bastion</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-board">The Bastion</button><ul class="sub" id="sub-board"><li class="start"><a href="board.html">Start of chapter</a></li><li><a href="board.html#hexes">Hexes, columns and rows</a></li><li><a href="board.html#regions">The regions, in flight order</a></li><li><a href="board.html#space">Deep space</a></li><li><a href="board.html#outer">The outer wall</a></li><li><a href="board.html#sector-a">Sector A</a></li><li><a href="board.html#arena">The Gatekeeper's arena</a></li><li><a href="board.html#inner">The inner wall</a></li><li><a href="board.html#sector-b">Sector B</a></li><li><a href="board.html#zone">The approach zone</a></li><li><a href="board.html#overmind">The Overmind</a></li><li><a href="board.html#fair">A fresh fortress, never a dead end</a></li></ul></li>
+ <li><a class="chap" href="flight.html">Flight and altitude</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-flight">Flight and altitude</button><ul class="sub" id="sub-flight"><li class="start"><a href="flight.html">Start of chapter</a></li><li><a href="flight.html#altitude">The four altitudes</a></li><li><a href="flight.html#turn">The turn</a></li><li><a href="flight.html#thrust">The thrust die</a></li><li><a href="flight.html#moving">Moving</a></li><li><a href="flight.html#somersault">The Somersault</a></li><li><a href="flight.html#arm">All Range Mode</a></li><li><a href="flight.html#fuel">Fuel</a></li><li><a href="flight.html#shields">Shields</a></li></ul></li>
+ <li class="cur open"><a class="chap" href="combat.html" aria-current="page">Combat</a><button class="exp" type="button" aria-expanded="true" aria-controls="sub-combat">Combat</button><ul class="sub" id="sub-combat"><li class="start"><a href="#main">Start of chapter</a></li><li><a href="#ray">Your ray gun</a></li><li><a href="#firing">Taking your shot</a></li><li><a href="#respond">The Overmind responds</a></li><li><a href="#enemy-fire">Who hits you, and where</a></li></ul></li>
+ <li><a class="chap" href="units.html">Units</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-units">Units</button><ul class="sub" id="sub-units"><li class="start"><a href="units.html">Start of chapter</a></li><li><a href="units.html#skiff">Your Skiff</a></li><li><a href="units.html#dart">Dart</a></li><li><a href="units.html#turret">Ray turret</a></li><li><a href="units.html#ion-tower">Ion tower</a></li><li><a href="units.html#dish">Scanner dish</a></li><li><a href="units.html#fuel-pod">Fuel pod</a></li><li><a href="units.html#repair">Repair cell</a></li><li><a href="units.html#pylon">Pylon</a></li><li><a href="units.html#rocket">Homing rocket</a></li><li><a href="units.html#bosses">The bosses</a></li></ul></li>
+ <li><a class="chap" href="salvage.html">Salvage and perks</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-salvage">Salvage and perks</button><ul class="sub" id="sub-salvage"><li class="start"><a href="salvage.html">Start of chapter</a></li><li><a href="salvage.html#canisters">Salvage canisters</a></li><li><a href="salvage.html#odds">What drops salvage, and how often</a></li><li><a href="salvage.html#perks">Perks</a></li></ul></li>
+ <li><a class="chap" href="hazards.html">Hazards</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-hazards">Hazards</button><ul class="sub" id="sub-hazards"><li class="start"><a href="hazards.html">Start of chapter</a></li><li><a href="hazards.html#summary">At a glance</a></li><li><a href="hazards.html#walls">Walls and ground pieces</a></li><li><a href="hazards.html#fields">Force fields</a></li><li><a href="hazards.html#rams">Rams</a></li><li><a href="hazards.html#reach">Gun reach</a></li><li><a href="hazards.html#warned">Warned fire: laser beams and crossfire</a></li><li><a href="hazards.html#rocket">Homing rockets</a></li><li><a href="hazards.html#dry">Running out of fuel</a></li></ul></li>
+ <li><a class="chap" href="gatekeeper.html">The Gatekeeper</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-gatekeeper">The Gatekeeper</button><ul class="sub" id="sub-gatekeeper"><li class="start"><a href="gatekeeper.html">Start of chapter</a></li><li><a href="gatekeeper.html#arena">The arena</a></li><li><a href="gatekeeper.html#gk">The Gatekeeper</a></li><li><a href="gatekeeper.html#laser">Laser beams</a></li><li><a href="gatekeeper.html#fall">When it falls</a></li><li><a href="gatekeeper.html#rewards">Rewards</a></li></ul></li>
+ <li><a class="chap" href="overmind.html">The Overmind</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-overmind">The Overmind</button><ul class="sub" id="sub-overmind"><li class="start"><a href="overmind.html">Start of chapter</a></li><li><a href="overmind.html#wake">When it wakes</a></li><li><a href="overmind.html#spires">The spires</a></li><li><a href="overmind.html#shields">Shields and Pylons</a></li><li><a href="overmind.html#crossfire">Crossfire</a></li><li><a href="overmind.html#rocket">The homing rocket</a></li><li><a href="overmind.html#guards">The approach zone's guards</a></li><li><a href="overmind.html#win">Shutting it down</a></li></ul></li>
+ <li><a class="chap" href="missions.html">Missions and scoring</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-missions">Missions and scoring</button><ul class="sub" id="sub-missions"><li class="start"><a href="missions.html">Start of chapter</a></li><li><a href="missions.html#win-lose">Winning and losing</a></li><li><a href="missions.html#victory">Victory</a></li><li><a href="missions.html#defeat">Defeat</a></li><li><a href="missions.html#scoring">Scoring</a></li><li><a href="missions.html#levels">Levels</a></li><li><a href="missions.html#two">Two pilots, one console</a></li></ul></li>
+ <li><a class="chap" href="controls.html">Controls and settings</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-controls">Controls and settings</button><ul class="sub" id="sub-controls"><li class="start"><a href="controls.html">Start of chapter</a></li><li><a href="controls.html#play">Flying and fighting</a></li><li><a href="controls.html#camera">Camera and screens</a></li><li><a href="controls.html#freelook">Free look</a></li><li><a href="controls.html#settings">Settings</a></li></ul></li>
+</ol></nav><!-- /codex:nav -->
+<main id="main">
+<header>
+ <p class="kicker">Chapter 4</p>
+ <h1>Combat</h1>
+ <p class="lede">Every shot in Astro Rush, yours or the enemy's, is one roll of a six-sided die against a number. You get one free shot a turn; the Overmind's forces answer at the end of it.</p>
+</header>
+
+<section aria-labelledby="ray">
+ <h2 id="ray">Your ray gun</h2>
+ <ul>
+  <li>It fires <b>4 hexes</b> straight ahead, up your column, and hits the <b>first thing</b> in line. In All Range Mode it fires along any of the six hex lines.</li>
+  <li>It fires at <b>your own altitude only</b>. To hit a ground piece you must fly at an altitude it fills: ALT 0 for turrets, scanner dishes, Pylons and supplies; ALT 0 or 1 for ion towers. To hit a Dart or a rocket, match its altitude.</li>
+  <li>Roll <b>3+</b> at range 1–2 and <b>4+</b> at range 3–4.</li>
+  <li><b>Walls and force fields block</b> the ray, and so does any piece in front of your target at your altitude.</li>
+ </ul>
+ <p>When something is lined up, <b>Fire ray</b> lights up and the readout shows the roll you need. In the shoot step a segmented <b>reticle</b> marks exactly where the shot will land.</p>
+ <figure>
+  <img src="../assets/screenshot-pylon.png" width="2800" height="1800" alt="The Skiff lined up on a Pylon from the deck, with the reticle on the Pylon and its unit card showing 2 hits to destroy">
+  <figcaption>Lined up on a Pylon from ALT 0: the reticle shows where the ray will land.</figcaption>
+ </figure>
+ <h3 id="perks-ray">Perks that change it</h3>
+ <ul>
+  <li><b>Overcharge:</b> range 6, needing 3+ for the first 3 hexes and 4+ beyond, for <span data-n="SALVAGE.perkUses.overcharge">3</span> shots.</li>
+  <li><b>Targeting lock:</b> every shot needs 1 less (a 1 still misses), for <span data-n="SALVAGE.perkUses.lock">3</span> shots.</li>
+ </ul>
+</section>
+
+<section aria-labelledby="firing">
+ <h2 id="firing">Taking your shot</h2>
+ <p>You get <b>one free shot every turn</b>, before or after you move. Press <b>Fire ray</b> (<kbd>F</kbd>), or click the lined-up target and pick <b>Fire at</b> from the ACTION menu. If nothing is worth shooting, <b>End turn</b> (or <b>Hold fire</b>) passes to the Overmind.</p>
+ <h3 id="fire-first">Fire before you move</h3>
+ <p>If a target is lined up when your turn starts, shoot first, then move. That is often the best order: you shoot from where you are safe, then fly on. The navicomputer says so when it applies.</p>
+ <h3 id="missed">Missed? Fire again</h3>
+ <p>If you miss and the target is still lined up when your next turn starts, <b>Fire ray</b> pulses and a reminder pops up: fire again before you move. A <a href="flight.html#somersault">Somersault</a> keeps you on your hex and lined up while you wait.</p>
+ <figure class="mid">
+  <img src="img/combat-roll.jpg" width="900" height="600" alt="A die roll in the void: a round black hole in the middle of the board, a nebula die showing six, HIT flashing green across it, and YOUR RAY · RAY TURRET under it">
+  <figcaption>Every roll opens a void in the middle of the board: the die lands, then <b>HIT</b> or <b>MISS</b> flashes, green when it goes your way.</figcaption>
+ </figure>
+</section>
+
+<section aria-labelledby="respond">
+ <h2 id="respond">The Overmind responds</h2>
+ <p>After your move and shot, the Overmind's forces take their turn, in this order:</p>
+ <ol>
+  <li><b>Darts:</b> one waiting Dart launches, the one nearest you. Hunting Darts fly to get in front of you, then fire straight down their own column if you are lined up at their altitude.</li>
+  <li><b>Ground guns:</b> every ray turret and ion tower within 2 hexes rolls to hit you.</li>
+  <li><b>The Gatekeeper</b>, in its arena: fires the fan of laser beams it warned of, slides along its rail, and warns of its next fan.</li>
+  <li><b>The Overmind</b>, once you are near it: steers its homing rocket, fires its warned crossfire laser beams, moves its shields, launches a new rocket if none is in flight, and warns of its next fan.</li>
+ </ol>
+ <p>Each roll plays out in the void, and the action log keeps every one. See <a href="interface.html#dice">Die rolls</a>.</p>
+</section>
+
+<section aria-labelledby="enemy-fire">
+ <h2 id="enemy-fire">Who hits you, and where</h2>
+ <p>The roll each enemy needs to hit you at each altitude. <b>SAFE</b> means it can't reach you there. These are the numbers on each piece's unit card.</p>
+ <div class="tbl"><table>
+  <thead><tr><th>Enemy</th><th>Reach</th><th class="n">ALT 3</th><th class="n">ALT 2</th><th class="n">ALT 1</th><th class="n">ALT 0</th></tr></thead>
+  <tbody>
+   <tr><td><a href="units.html#turret">Ray turret</a></td><td>2 hexes, every direction</td><td class="safe n">SAFE</td><td class="n">6+</td><td class="n">5+</td><td class="n">4+</td></tr>
+   <tr><td><a href="units.html#ion-tower">Ion tower</a></td><td>2 hexes, every direction</td><td class="n">4+</td><td class="n">4+</td><td class="n">5+</td><td class="safe n">SAFE</td></tr>
+   <tr><td><a href="units.html#dart">Dart</a></td><td>Up to 3 hexes ahead of you, in your column, at its altitude</td><td class="n" colspan="4">4+, at the Dart's own altitude only</td></tr>
+   <tr><td><a href="units.html#rocket">Homing rocket</a></td><td>Flies 3 hexes a turn into you</td><td class="n">3+</td><td class="n">3+</td><td class="n">3+</td><td class="n">3+</td></tr>
+   <tr><td><a href="overmind.html#crossfire">Crossfire</a></td><td>The warned red hexes</td><td class="n"><span data-n="cf.alt3">5</span>+</td><td class="n"><span data-n="TUNE.crossfireNeed">4</span>+</td><td class="n"><span data-n="TUNE.crossfireNeed">4</span>+</td><td class="n"><span data-n="TUNE.crossfireNeed">4</span>+</td></tr>
+   <tr><td><a href="gatekeeper.html#laser">The Gatekeeper's laser beams</a></td><td>The warned red hexes</td><td class="n" colspan="4">See <a href="gatekeeper.html#laser">the laser beams</a></td></tr>
+  </tbody>
+ </table></div>
+ <p>A turret's or ion tower's 2-hex reach goes every way: beside you and behind you as well as ahead. Fly past one and it can still shoot at your back until you are 3 hexes clear.</p>
+ <h3 id="worse-aim">Making them miss</h3>
+ <ul>
+  <li><b>Scanner dishes:</b> destroy a sector's dish and every turret and ion tower in that sector needs 1 more to hit you for the rest of the mission. A gun that would need a 7 can't hit you at all.</li>
+  <li><b>Ghost signal</b> (a perk): turrets and ion towers need 1 more, for <span data-n="SALVAGE.perkUses.ghost">3</span> turns that they fire at you.</li>
+  <li><b>Deflector</b> (a perk): the next enemy shot that hits you is absorbed.</li>
+ </ul>
+ <div class="note"><b>Judge it yourself</b><p>The board doesn't add up the odds for you, and in a mission it doesn't even mark which hexes a gun covers unless you switch on the <b>Threat rings</b> assist in <a href="controls.html#assists">Settings</a>. Scan the guns: their reach is shaded on the board, and their cards show the roll they need at each altitude.</p></div>
+ <figure>
+  <img src="../assets/screenshot-scanner.png" width="2560" height="1520" alt="An ion tower under the scanner beam, its 2-hex reach shaded red on the board, and its unit card with the hit table">
+ </figure>
+</section>
+
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="flight.html"><span>◂ Previous</span>Flight and altitude</a><a class="next" href="units.html"><span>Next ▸</span>Units</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+</main>
+</div>
+</body>
+</html>

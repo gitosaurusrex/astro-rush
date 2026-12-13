@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astro Rush sound workbench</title>
+<link rel="icon" href="../favicon.ico">
+<!-- Audit and edit every jsfxr sound effect in Astro Rush. Reads the game's SFX object live from ../index.html, says
+     where each sound plays (tools/sfx-notes.js), offers starter sounds (tools/sfx-library.js), and exports code to paste
+     back into the game. Edits are kept in this browser's localStorage until exported. Open it from the deployed site
+     (Vercel preview or Pages) or any local web server; opened as a file, use "Load index.html" instead. -->
+<script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/riffwave.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/sfxr.js"></script>
+<script src="../sfx-fx.js"></script>
+<script src="sfx-notes.js"></script>
+<script src="sfx-library.js"></script>
+<style>
+:root{--bg:#0f1117;--p1:#161a24;--p2:#1d2230;--p3:#262c3d;--ln:#2e3547;--tx:#e6e8ee;--mu:#9aa3b5;--dim:#6c7488;--au:#f5c542;--a:#58d5ff;--b:#f5c542;--bad:#ff6b80;--ok:#6be3a0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+select,input[type=number]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:3px 6px}
+button{background:var(--p3);border:1px solid var(--ln);border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#4a5370}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--au);outline-offset:1px}
+button.pri{background:var(--au);color:#111;border-color:var(--au);font-weight:700}
+button.ab-a{border-color:var(--a);color:var(--a)}button.ab-b{border-color:var(--b);color:var(--b)}
+button[aria-pressed=true]{background:#3a3220;border-color:var(--au);color:var(--au)}
+button:disabled{opacity:.4;cursor:default}
+a{color:var(--a)}
+code{color:#d8dbe4;background:#0b0d12;border-radius:4px;padding:0 4px}
+h1{margin:0;font-size:17px;color:var(--au);letter-spacing:.02em}
+h2{margin:0 0 2px;font-size:20px}
+h3{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--ln);background:var(--p1);position:sticky;top:0;z-index:5}
+.top .src{color:var(--mu);font-size:13px;flex:1;min-width:220px}
+.top .src b{color:var(--tx)}.top .src .warn{color:var(--bad)}
+.top label.vol{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:270px minmax(420px,1fr) 360px;min-height:calc(100vh - 54px)}
+.col{border-right:1px solid var(--ln);min-width:0}
+.col:last-child{border-right:0}
+.list{position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;padding:8px 0}
+.side{position:sticky;top:54px;height:calc(100vh - 54px);display:flex;flex-direction:column}
+.search{margin:0 10px 6px;display:block;width:calc(100% - 20px);background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:5px 8px}
+.grp{margin:8px 0 2px;padding:0 10px;display:flex;align-items:center;gap:6px}
+.grp b{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);flex:1}
+.grp button{padding:0 7px;font-size:12px}
+.item{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 12px;cursor:pointer;border-left:3px solid transparent}
+.item:hover{background:var(--p2)}.item.on{background:var(--p3);border-left-color:var(--au)}
+.item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .k{font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--dim)}
+.item .dot{width:8px;height:8px;border-radius:50%;background:var(--b);flex:none;visibility:hidden}
+.item.ed .dot{visibility:visible}.item.stale .dot{background:var(--bad)}
+.item .pl{padding:0 6px;font-size:11px;line-height:18px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--ln);border-radius:10px;padding:0 7px;color:var(--mu);margin-right:4px;white-space:nowrap}
+.tag.f-constant{border-color:#ff9f43;color:#ffb76b}.tag.f-turn{border-color:#f5c542;color:#f5c542}.tag.f-often{border-color:#58d5ff;color:#8fe3ff}
+.tag.layered{border-color:#b18cff;color:#c8adff}.tag.bad{border-color:var(--bad);color:var(--bad)}
+.main{padding:14px 18px 60px;min-width:0}
+.head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.head .t{flex:1;min-width:240px}
+.head .key{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--dim)}
+.when{font-size:15px;margin:8px 0 4px}
+.trig{margin:4px 0 0;padding-left:20px}.trig li{margin:2px 0;color:#d4d8e2}
+.with{margin-top:8px;color:var(--mu);font-size:13px}
+.with button{padding:0 8px;font-size:12px;margin:2px 3px 2px 0}
+.tip{margin-top:8px;color:var(--mu);font-size:13px;border-left:3px solid var(--ln);padding-left:10px}
+details.code{margin-top:8px;font-size:13px;color:var(--mu)}
+details.code summary{cursor:pointer}
+details.code ol{margin:6px 0 0;padding-left:18px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#b8bfcc}
+details.code li span{color:var(--dim)}
+.abbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 8px;padding:8px;background:var(--p1);border:1px solid var(--ln);border-radius:8px}
+.abbar .sp{flex:1}
+.wave{display:grid;grid-template-columns:24px 1fr 210px;gap:4px 8px;align-items:center;margin-bottom:6px}
+.wave canvas{width:100%;height:54px;background:#0b0d12;border-radius:6px;display:block}
+.wave .lb{font-weight:700;text-align:center;border-radius:4px}
+.wave .la{color:var(--a)}.wave .lbb{color:var(--b)}
+.wave .st{font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--mu)}
+.wave .st b{color:var(--tx);font-weight:600}.wave .st .clip{color:var(--bad)}
+.layers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.layer{display:flex;align-items:center;gap:2px;border:1px solid var(--ln);border-radius:6px;padding:2px;background:var(--p1)}
+.layer.on{border-color:var(--au)}
+.layer>button{border:0;background:none;padding:2px 8px}.layer .ms{padding:0 5px;font-size:11px;border:1px solid var(--ln);border-radius:4px;background:var(--p2)}
+.layer .ms[aria-pressed=true]{background:#3a3220;color:var(--au);border-color:var(--au)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
+.tools .gap{width:10px}
+.tools label{color:var(--mu);font-size:13px;display:flex;align-items:center;gap:4px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin-top:10px}
+.pg{background:var(--p1);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
+.pg h4{margin:0 0 2px;font-size:13px;display:flex;align-items:center;gap:6px}
+.pg h4 small{font-weight:400;color:var(--dim)}
+.pg .gh{color:var(--dim);font-size:12px;margin:0 0 4px}
+.pr{display:grid;grid-template-columns:18px 98px 1fr 66px 18px;gap:6px;align-items:center;margin:3px 0}
+.pr .lk{cursor:pointer;opacity:.35;font-size:12px;border:0;background:none;padding:0}
+.pr .lk[aria-pressed=true]{opacity:1}
+.pr .n{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help}
+.pr .n small{display:block;color:var(--dim);font-size:11px;line-height:1.1}
+.pr input[type=range]{width:100%;accent-color:var(--b)}
+.pr input[type=number]{width:66px;background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:1px 4px;font-size:12px}
+.pr .rs{border:0;background:none;padding:0;color:var(--a);visibility:hidden;font-size:13px}
+.pr.diff .rs{visibility:visible}.pr.diff .n{color:var(--b)}
+.pr .rail{position:relative}
+.pr .ga{position:absolute;top:-1px;width:2px;height:7px;background:var(--a);pointer-events:none;border-radius:1px}
+.fxbox{background:var(--p1);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin-top:10px}
+.fxbox .fxrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:3px 0}
+.fxbox .fxrow>b{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;min-width:118px}
+.fxbox .fxrow button{font-size:12px;padding:2px 9px}
+.fxbox button.on{background:#2a2540;border-color:#b18cff;color:#d7c4ff}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin-top:8px}
+.fxc{background:#1a1726;border:1px solid #4a3d73;border-radius:8px;padding:8px 10px}
+.fxc.by{opacity:.55}
+.fxc h4{margin:0;font-size:13px;display:flex;align-items:center;gap:6px;color:#d7c4ff}
+.fxc h4 span{flex:1}.fxc h4 button{font-size:11px;padding:0 7px}
+.fxc .gh{color:var(--dim);font-size:12px;margin:2px 0 4px}
+.fxc .pres{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}.fxc .pres button{font-size:11px;padding:0 7px}
+.fxc .pr{grid-template-columns:110px 1fr 66px}
+.fxc input[type=range]{accent-color:#b18cff}
+.waves{display:flex;gap:4px}.waves button{flex:1;padding:3px 4px}
+.waves button[aria-pressed=true]{background:#3a3220;color:var(--b)}
+.tabs{display:flex;border-bottom:1px solid var(--ln);background:var(--p1)}
+.tabs button{flex:1;border:0;border-radius:0;background:none;padding:9px 4px;color:var(--mu);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--au);border-bottom-color:var(--au)}
+.pane{flex:1;overflow:auto;padding:10px 12px 40px}
+.pane[hidden]{display:none}
+.lg{margin:12px 0 4px}.lg h3{margin:0}.lg p{margin:2px 0 6px;color:var(--dim);font-size:12px}
+.lib{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px}
+.lib:hover{background:var(--p2)}
+.lib .tx{flex:1;min-width:0}.lib .tx b{font-weight:600}.lib .tx small{display:block;color:var(--dim);font-size:12px;line-height:1.2}
+.lib button{padding:1px 8px;font-size:12px}
+.gens{display:flex;flex-wrap:wrap;gap:5px}
+.gens button{font-size:12px;padding:3px 8px}
+.rolled{margin-top:6px;display:flex;gap:6px;align-items:center;color:var(--mu);font-size:13px}
+.opt{color:var(--mu);font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.scene{border:1px solid var(--ln);border-radius:8px;padding:8px;margin:0 0 8px;background:var(--p1)}
+.scene.has{border-color:#5d5130}
+.scene .sh{display:flex;align-items:center;gap:6px}.scene .sh b{flex:1}
+.scene p{margin:3px 0 6px;color:var(--dim);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11px;border:1px solid var(--ln);border-radius:10px;padding:0 7px;background:var(--p2);cursor:pointer}
+.chip.cur{border-color:var(--au);color:var(--au)}.chip.ed{box-shadow:inset 0 -2px 0 var(--b)}
+.lt{width:100%;border-collapse:collapse;font-size:12px}
+.lt td{padding:2px 4px;border-bottom:1px solid #20263a;vertical-align:middle}
+.lt tr.g td{color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;padding-top:10px}
+.lt tr.cur td{background:var(--p3)}
+.lt .bar{position:relative;height:14px;background:#0b0d12;border-radius:3px;min-width:110px}
+.lt .bar i{position:absolute;top:2px;height:4px;border-radius:2px}
+.lt .bar i.a{background:var(--a)}.lt .bar i.b{top:8px;background:var(--b)}
+.lt .bar u{position:absolute;top:0;bottom:0;width:1px;background:#4a5370}
+.lt .num{font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--mu);white-space:nowrap;text-align:right}
+.lt .clip{color:var(--bad)}
+.note{color:var(--mu);font-size:12px}
+.banner{margin:10px 14px 0;padding:8px 12px;border:1px solid #5d5130;background:#211d12;border-radius:8px;color:#f0dfa8;font-size:13px}
+.banner.bad{border-color:#6b2b38;background:#24131a;color:#ffc2cd}
+.banner input{display:none}.banner label{text-decoration:underline;cursor:pointer;color:var(--au)}
+dialog{background:var(--p1);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:16px 18px;width:min(900px,94vw);max-height:90vh}
+dialog::backdrop{background:#0008}
+dialog textarea{width:100%;height:46vh;background:#0b0d12;border:1px solid var(--ln);border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical;white-space:pre;color:#d8dbe4}
+dialog .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+dialog .row .sp{flex:1}
+dialog .seg button[aria-selected=true]{background:#3a3220;border-color:var(--au);color:var(--au)}
+.help dt{font-weight:700;margin-top:8px}.help dd{margin:2px 0 0 0;color:var(--mu)}
+kbd{font:11px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--ln);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--p2)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--au);color:#111;font-weight:700;padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+@media (max-width:1180px){.grid{grid-template-columns:240px 1fr}.side{grid-column:1/-1;position:static;height:auto;border-top:1px solid var(--ln)}.pane{max-height:none}}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.list{position:static;height:auto;max-height:40vh}.wave{grid-template-columns:20px 1fr}.wave .st{grid-column:2}}
+</style></head>
+<body>
+<div class="top">
+ <h1>Astro Rush · Sound workbench</h1>
+ <div class="src" id="src">Loading the game's sounds…</div>
+ <label class="vol" title="Your listening level. The game plays sound effects through a 0.8 gain at full volume; this mirrors it at 100%.">Level <input type="range" id="master" min="0" max="1.5" step="0.05" value="1"></label>
+ <button id="impBtn">Import</button>
+ <button id="expBtn" class="pri">Export <span id="expN"></span></button>
+ <button id="helpBtn" aria-label="Help">?</button>
+</div>
+<div id="banners"></div>
+<div class="grid">
+ <nav class="col"><div class="list" id="list"><input class="search" id="q" type="search" placeholder="Find a sound or situation…" aria-label="Find a sound"><div id="items"></div></div></nav>
+ <main class="col main" id="main"></main>
+ <aside class="col"><div class="side">
+  <div class="tabs" role="tablist"><button role="tab" data-tab="lib" aria-selected="true">Starter library</button><button role="tab" data-tab="ctx" aria-selected="false">Play in context</button><button role="tab" data-tab="loud" aria-selected="false">Loudness</button></div>
+  <div class="pane" id="pane-lib"></div>
+  <div class="pane" id="pane-ctx" hidden></div>
+  <div class="pane" id="pane-loud" hidden></div>
+ </div></aside>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOTES=window.SFX_NOTES,LIB=window.SFX_LIB,J=window.jsfxr,FXL=window.SFXFX;
+/* ---------------- parameters ---------------- */
+const ORDER=['wave_type','p_env_attack','p_env_sustain','p_env_punch','p_env_decay','p_base_freq','p_freq_limit','p_freq_ramp','p_freq_dramp','p_vib_strength','p_vib_speed','p_arp_mod','p_arp_speed','p_duty','p_duty_ramp','p_repeat_speed','p_pha_offset','p_pha_ramp','p_lpf_freq','p_lpf_ramp','p_lpf_resonance','p_hpf_freq','p_hpf_ramp','sound_vol','sample_rate','sample_size'];
+const SIGNED=new Set(['p_freq_ramp','p_freq_dramp','p_arp_mod','p_duty_ramp','p_pha_offset','p_pha_ramp','p_lpf_ramp','p_hpf_ramp']);
+const DEF={wave_type:0,p_env_attack:0,p_env_sustain:.3,p_env_punch:0,p_env_decay:.4,p_base_freq:.3,p_freq_limit:0,p_freq_ramp:0,p_freq_dramp:0,p_vib_strength:0,p_vib_speed:0,p_arp_mod:0,p_arp_speed:0,p_duty:0,p_duty_ramp:0,p_repeat_speed:0,p_pha_offset:0,p_pha_ramp:0,p_lpf_freq:1,p_lpf_ramp:0,p_lpf_resonance:0,p_hpf_freq:0,p_hpf_ramp:0,sound_vol:.25,sample_rate:44100,sample_size:8};
+const WAVES=['Square','Saw','Sine','Noise'];
+const PG=[
+ ['Envelope','How the volume moves: fade in, hold, fade out. The total sets the length.',[
+  ['p_env_attack','Attack','Fade-in time. 0 starts at once (punchy); more swells in.'],
+  ['p_env_sustain','Sustain','How long it holds at full volume.'],
+  ['p_env_punch','Punch','A boost at the start of the hold that falls away: the snap of a hit or shot.'],
+  ['p_env_decay','Decay','Fade-out time.']]],
+ ['Pitch','Where the pitch starts and where it goes. For noise, pitch sets how bright the hiss is.',[
+  ['p_base_freq','Start pitch','The pitch it starts at.'],
+  ['p_freq_limit','Pitch floor','A falling slide that drops below this pitch ends the sound. 0 = off.'],
+  ['p_freq_ramp','Slide','Glides the pitch up (+) or down (−). Shots fall; pickups rise.'],
+  ['p_freq_dramp','Slide change','Speeds the slide up (+) or slows it (−) as it goes.']]],
+ ['Vibrato','A wobble in pitch. Best on longer sounds.',[
+  ['p_vib_strength','Depth','How far the pitch wobbles.'],
+  ['p_vib_speed','Speed','How fast it wobbles.']]],
+ ['Pitch jump','A single jump in pitch partway through: the second note of a chime.',[
+  ['p_arp_mod','Jump','Up (+) or down (−). About +0.5 is a third, +0.6 a fifth, −0.3 an octave down.'],
+  ['p_arp_speed','Jump time','How soon the jump comes: higher is sooner. Must land before the sound ends.']]],
+ ['Square duty','The shape of square and saw waves. No effect on sine or noise.',[
+  ['p_duty','Duty','0 is a hollow, full square; higher is thinner and more nasal. On saw, 1 is a clean ramp.'],
+  ['p_duty_ramp','Duty sweep','Changes the duty over time for a moving, phasey tone.']]],
+ ['Retrigger','Restarts the pitch (slide and jump) again and again.',[
+  ['p_repeat_speed','Repeat','0 = off; higher repeats faster. Bubbly pickups, stutters, rapid beeps.']]],
+ ['Flanger','Mixes in a slightly delayed copy.',[
+  ['p_pha_offset','Offset','A hollow, phasey tone; small values comb the sound.'],
+  ['p_pha_ramp','Sweep','Moves the delay over time: a jet-like whoosh.']]],
+ ['Low-pass filter','Cuts the highs. Lower is darker and more muffled.',[
+  ['p_lpf_freq','Cutoff','1 = off.'],
+  ['p_lpf_ramp','Sweep','Opens (+) or closes (−) the filter as the sound plays.'],
+  ['p_lpf_resonance','Resonance','Rings at the cutoff: a whistly, synthy edge.']]],
+ ['High-pass filter','Cuts the lows. Higher is thinner; good for clicks and keeping small sounds out of the bass.',[
+  ['p_hpf_freq','Cutoff','0 = off.'],
+  ['p_hpf_ramp','Sweep','Moves the cutoff up (+) or down (−) as the sound plays.']]],
+ ['Output','',[
+  ['sound_vol','Volume','The sound\'s own volume. Use the Volume steps above to move it in decibels.']]]];
+const PNAME={};for(const[,,l]of PG)for(const[k,n]of l)PNAME[k]=n;PNAME.wave_type='Wave';PNAME.sample_rate='Sample rate';PNAME.sample_size='Bit depth';
+const unitOf=(k,v)=>{try{if(k==='p_freq_limit'&&v===0)return'off';if(k==='p_lpf_freq'&&v===1)return'off';if(k==='p_hpf_freq'&&v===0)return'off';
+ if(k==='p_arp_mod'&&v===0)return'off';if(k==='p_freq_ramp'||k==='p_freq_dramp'||k==='p_lpf_ramp'||k==='p_hpf_ramp'||k==='p_duty_ramp'||k==='p_pha_ramp')return v===0?'off':'';
+ if(k==='p_arp_speed')return'';
+ return J.convert.units[k](J.convert.sliders[k](v)).replace('&plusmn;','±')}catch(e){return''}};
+const hzOf=v=>3528*(v*v+.001);
+const clamp=(k,v)=>Math.max(SIGNED.has(k)?-1:0,Math.min(1,v));
+const r4=v=>Math.round(v*1e4)/1e4;
+function full(p){const o={};for(const k of ORDER)o[k]=p&&p[k]!=null?p[k]:DEF[k];const f=p&&canonFx(p.fx);if(f)o.fx=f;return o}
+/* a sound's post effects (sfx-fx.js) in a fixed order, every param present and rounded; null when there are none */
+function canonFx(fx){if(!fx||!FXL)return null;const o={};for(const k of FXL.ALL)if(fx[k]){const v=FXL.val(fx[k],k),r={};for(const[pk]of FXL.DEFS[k].params)r[pk]=r4(v[pk]);o[k]=r}return Object.keys(o).length?o:null}
+function fromShort(s){const o={};for(const k in LIB.keys){o[LIB.keys[k]]=s[k]!=null?s[k]:LIB.defaults[k]}if(s.fx)o.fx=s.fx;return full(o)}
+/* values: a sound is a param object, or layers [[delayMs, params], ...] (the game's sfxPlay plays both) */
+const layersOf=v=>Array.isArray(v)?v:[[0,v]];
+const clone=v=>JSON.parse(JSON.stringify(v));
+const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
+function canon(v){if(Array.isArray(v)){if(v.length===1&&!v[0][0])return canonP(v[0][1]);return v.map(([t,p])=>[Math.round(t),canonP(p)])}return canonP(v)}
+function canonP(p){const o={};for(const k of ORDER)o[k]=k==='wave_type'||k==='sample_rate'||k==='sample_size'?p[k]:r4(p[k]);const f=canonFx(p.fx);if(f)o.fx=f;return o}
+/* ---------------- reading the game's index.html ---------------- */
+function objectAt(src,i){/* the {...} starting at src[i], skipping strings and comments */
+ let d=0,q=null;for(let j=i;j<src.length;j++){const c=src[j];
+  if(q){if(c==='\\')j++;else if(c===q)q=null;continue}
+  if(c==='"'||c==="'"||c==='`'){q=c;continue}
+  if(c==='/'&&src[j+1]==='*'){j=src.indexOf('*/',j+2)+1;continue}
+  if(c==='/'&&src[j+1]==='/'){j=src.indexOf('\n',j);continue}
+  if(c==='{'||c==='[')d++;else if(c==='}'||c===']'){d--;if(!d)return src.slice(i,j+1)}}
+ throw new Error('unbalanced')}
+/* a JS object literal of numbers and quoted keys (the SFX format) to JSON, without running it */
+function litToJSON(t){return t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:"'\w])\/\/[^\n]*/g,'$1').replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/,(\s*[}\]])/g,'$1')}
+function parseSfxBlock(src){const i=src.indexOf('const SFX=');if(i<0)throw new Error('no const SFX= in the file');const text=objectAt(src,src.indexOf('{',i));
+ return{text,start:src.indexOf('{',i),obj:JSON.parse(litToJSON(text))}}
+function codeRefs(src,key){/* every sfx(...) call that names this key, with the function it sits in */
+ const out=[],lines=src.split('\n');let fn='';
+ for(let n=0;n<lines.length;n++){const l=lines[n];const fm=l.match(/(?:async\s+)?function\s+(\w+)\s*\(/g);
+  const re=new RegExp("'"+key+"'",'g');let m;
+  while((m=re.exec(l))){const before=l.slice(0,m.index),call=Math.max(before.lastIndexOf('sfx('),before.lastIndexOf('sfxPlay('));
+   if(call<0||before.slice(call).split('(').length-before.slice(call).split(')').length<1)continue;
+   let where=fn;{const own=[...before.matchAll(/function\s+(\w+)\s*\(|(\$\('[\w-]+'\)|\w+)\.(?:addEventListener\('(\w+)'|on(\w+)\s*=)/g)];
+    if(own.length){const m=own[own.length-1];where=m[1]?m[1]+'()':`${m[2].replace(/\$\('([\w-]+)'\)/,'#$1')} ${m[3]||m[4]} handler`}else if(fn)where=fn+'()'}
+   const s=Math.max(0,call-70),e=Math.min(l.length,m.index+key.length+60);
+   out.push({line:n+1,where,snip:(s>0?'…':'')+l.slice(s,e).trim()+(e<l.length?'…':'')})}
+  if(fm){const last=fm[fm.length-1].match(/function\s+(\w+)/)[1];fn=last}}
+ return out}
+/* ---------------- state ---------------- */
+const STORE='astroRush.sfxbench.v1';
+const S={src:'',version:'',from:'',block:null,game:{},edit:{},base:{},keys:[],sel:null,layer:0,hist:{},locks:new Set(),mute:{},solo:{},auto:true,keepVol:true,mut:.05,master:1,refs:{},speed:1,rolled:null,ctxOn:'b',bypass:{}};
+function saveLocal(){try{localStorage.setItem(STORE,JSON.stringify({edit:S.edit,base:S.base,locks:[...S.locks],auto:S.auto,keepVol:S.keepVol,mut:S.mut,master:S.master,sel:S.sel}))}catch(e){}}
+function loadLocal(){try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(e){return{}}}
+const cur=k=>S.edit[k]!=null?S.edit[k]:S.game[k];
+const edited=k=>S.edit[k]!=null&&!same(S.edit[k],S.game[k]);
+const stale=k=>edited(k)&&S.base[k]&&S.game[k]&&!same(S.base[k],S.game[k]);
+const noteOf=k=>NOTES.sounds[k]||{name:k,group:'New sounds',often:'',when:'This sound is in the game but has no notes in tools/sfx-notes.js yet.',triggers:[],with:[],tip:''};
+const groupsAll=()=>{const g=NOTES.groups.map(([n])=>n);for(const k of S.keys){const n=noteOf(k).group;if(!g.includes(n))g.push(n)}return g};
+const keysIn=g=>S.keys.filter(k=>noteOf(k).group===g);
+/* ---------------- audio ---------------- */
+let AC=null,BUS=null,playing=[];
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();BUS=AC.createGain();BUS.connect(AC.destination);setMaster()}if(AC.state==='suspended')AC.resume();return AC}
+function setMaster(){if(BUS)BUS.gain.value=.8*S.master}
+const RCACHE=new Map();
+function renderP(p){const key=JSON.stringify(canonP(p));if(RCACHE.has(key))return RCACHE.get(key);
+ let a;try{a=J.SoundEffect?new J.SoundEffect(full(p)).getRawBuffer().normalized:[]}catch(e){a=[]}
+ const rate=p.sample_rate||44100,k=Math.max(1,Math.round(44100/rate));let out=new Float32Array(a.length*k);for(let i=0;i<out.length;i++)out[i]=a[(i/k)|0];
+ if(p.fx&&FXL){const y=FXL.apply(out,p.fx,44100);out=y instanceof Float32Array?y:Float32Array.from(y)}
+ if(RCACHE.size>400)RCACHE.clear();RCACHE.set(key,out);return out}
+/* mix a sound's layers at 44.1 kHz; skip muted layers, or all but the solo one */
+/* the layers to hear: skips muted ones (or all but the solo one) and leaves out bypassed effects */
+function layerParts(v,key){const L=layersOf(v),m=key&&S.mute[key]||new Set(),so=key!=null?S.solo[key]:null,by=key&&S.bypass[key]||{};
+ return L.map(([t,p],i)=>{if(so!=null&&so!==i||so==null&&m.has(i))return null;let q=p;if(by[i]&&p.fx){q={...p,fx:{...p.fx}};for(const f of by[i])delete q.fx[f]}return{t,p:q}}).filter(Boolean)}
+function renderV(v,key){const L=layersOf(v),m=key&&S.mute[key]||new Set(),so=key!=null?S.solo[key]:null;
+ const parts=layerParts(v,key).map(({t,p})=>[Math.round(t*44.1),renderP(p)]);
+ const n=parts.reduce((a,[o,b])=>Math.max(a,o+b.length),1),out=new Float32Array(n);for(const[o,b]of parts)for(let i=0;i<b.length;i++)out[o+i]+=b[i];return out}
+function stats(a){/* peak and loudness (the loudest 50 ms, RMS) as the game hears them: through its 0.8 bus */
+ let pk=0;for(const x of a)pk=Math.max(pk,Math.abs(x));const W=2205;let best=0,s=0;
+ for(let i=0;i<a.length;i++){s+=a[i]*a[i];if(i>=W)s-=a[i-W]*a[i-W];if(i>=W-1||i===a.length-1)best=Math.max(best,s/Math.min(W,i+1))}
+ const db=x=>x>0?20*Math.log10(x*.8):-99;return{ms:Math.round(a.length/44.1),peak:db(pk),loud:db(Math.sqrt(best))}}
+function playBuf(a,when=0,tag){const c=ac();if(!a.length)return 0;const b=c.createBuffer(1,a.length,44100);b.copyToChannel(a,0);const s=c.createBufferSource();s.buffer=b;s.connect(BUS);
+ const at=c.currentTime+.01+when/1000;s.start(at);const rec={s,at,len:a.length/44100,tag};playing.push(rec);s.onended=()=>{playing=playing.filter(r=>r!==rec)};return a.length/44.1}
+function stopAll(){for(const r of playing)try{r.s.stop()}catch(e){}playing=[]}
+/* play a sound the way the game does: each layer its own source at its delay, through SFXFX.route() for Pitch variety
+   and Pan, with one random roll per play shared by the layers. Mute, solo and bypass apply to the edit's view. */
+function playLayers(v,key,when=0,tag='x'){const c=ac(),u=Math.random()*2-1;let end=0;
+ for(const{t,p}of layerParts(v,key)){const a=renderP(p);if(!a.length)continue;const b=c.createBuffer(1,a.length,44100);b.copyToChannel(a,0);const s=c.createBufferSource();s.buffer=b;
+  (FXL&&p.fx?FXL.route(c,s,p.fx,u):s).connect(BUS);const at=c.currentTime+.01+(when+t)/1000;s.start(at);const rec={s,at,len:a.length/44100,tag};playing.push(rec);s.onended=()=>{playing=playing.filter(r=>r!==rec)};
+  end=Math.max(end,t+a.length/44.1/(s.playbackRate.value||1))}
+ return end}
+function play(key,which='b',when=0){const v=which==='a'?S.game[key]:cur(key);if(!v)return 0;return playLayers(v,which==='a'?null:key,when,key+':'+which)}
+function playV(v,when=0){return playLayers(v,null,when)}
+/* ---------------- edits, undo ---------------- */
+function hist(k){return S.hist[k]||(S.hist[k]={u:[],r:[]})}
+function snap(k=S.sel){const h=hist(k),c=JSON.stringify(cur(k));if(h.u[h.u.length-1]!==c){h.u.push(c);if(h.u.length>200)h.u.shift()}h.r=[]}
+function setEdit(k,v){if(same(v,S.game[k])){delete S.edit[k];delete S.base[k]}else{S.edit[k]=v;S.base[k]=clone(S.game[k])}saveLocal()}
+function undo(){const k=S.sel,h=hist(k);if(!h.u.length)return;h.r.push(JSON.stringify(cur(k)));setEdit(k,JSON.parse(h.u.pop()));fixLayer();renderAll()}
+function redo(){const k=S.sel,h=hist(k);if(!h.r.length)return;h.u.push(JSON.stringify(cur(k)));setEdit(k,JSON.parse(h.r.pop()));fixLayer();renderAll()}
+function fixLayer(){const n=layersOf(cur(S.sel)).length;if(S.layer>=n)S.layer=n-1}
+const curP=()=>layersOf(cur(S.sel))[S.layer][1];
+/* change the current layer's params with f(params) */
+function editP(f,{noSnap,noPlay,noRender}={}){const k=S.sel;if(!noSnap)snap(k);const v=clone(cur(k)),L=Array.isArray(v)?v:null,p=L?L[S.layer][1]:v;const np=f(full(p))||p;
+ if(L)L[S.layer][1]=np;setEdit(k,L||np);if(!noRender){renderEditor();syncHead();renderLoud()}renderList();if(!noPlay&&S.auto)playSel()}
+/* the bits of the main panel outside the sliders that follow an edit */
+function syncHead(){const k=S.sel,u=document.querySelector('[data-act=undo]'),r=document.querySelector('[data-act=redo]'),x=document.querySelector('[data-act=reset]');
+ if(u)u.disabled=!hist(k).u.length;if(r)r.disabled=!hist(k).r.length;if(x)x.disabled=!edited(k)}
+function editV(f,{noPlay}={}){const k=S.sel;snap(k);const v=f(clone(cur(k)));setEdit(k,v);fixLayer();renderAll();if(!noPlay&&S.auto)playSel()}
+function playSel(){stopAll();play(S.sel,'b')}
+/* ---------------- shaping helpers ---------------- */
+function pitchBy(p,semi){const r=Math.pow(2,semi/12),f=v=>v<=0?v:Math.max(0,Math.min(1,Math.sqrt(Math.max(0,(v*v+.001)*r-.001))));p.p_base_freq=r4(f(p.p_base_freq));if(p.p_freq_limit>0)p.p_freq_limit=r4(f(p.p_freq_limit));return p}
+function lengthBy(p,k){for(const e of['p_env_attack','p_env_sustain','p_env_decay'])p[e]=r4(Math.min(1,p[e]*Math.sqrt(k)));return p}
+function volBy(p,db){const g=(Math.exp(p.sound_vol)-1)*Math.pow(10,db/20);p.sound_vol=r4(Math.max(0,Math.min(1,Math.log(1+g))));return p}
+const MUTABLE=ORDER.filter(k=>k.startsWith('p_'));
+function mutate(p,amt){for(const k of MUTABLE){if(S.locks.has(k)||Math.random()<.5)continue;p[k]=r4(clamp(k,p[k]+(Math.random()*2-1)*amt))}return p}
+function randomize(p){const r=new J.Params().random();for(const k of MUTABLE)if(!S.locks.has(k))p[k]=r4(clamp(k,r[k]));if(!S.locks.has('wave_type'))p.wave_type=r.wave_type;return p}
+/* set every layer's volume so the sound's loudness hits target dB */
+function matchLoud(v,target,key){const st=stats(renderV(v)),d=target-st.loud;const L=layersOf(clone(v));for(const l of L)volBy(l[1],d);return Array.isArray(v)?L:L[0][1]}
+function median(a){const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:0}
+/* ---------------- formatting / export ---------------- */
+const fmtP=p=>{const f=canonFx(p.fx);return'{'+ORDER.map(k=>JSON.stringify(k)+':'+(k==='wave_type'||k==='sample_rate'||k==='sample_size'?p[k]:r4(p[k]))).join(',')+(f?',"fx":'+JSON.stringify(f):'')+'}'};
+function fmtV(v){const c=canon(v);if(!Array.isArray(c))return fmtP(c);return'['+c.map(([t,p])=>'['+t+','+fmtP(p)+']').join(',\n  ')+']'}
+const changedKeys=()=>S.keys.filter(edited);
+function describeChange(k){const a=layersOf(S.game[k]),b=layersOf(cur(k)),out=[];
+ if(a.length!==b.length)out.push(`layers ${a.length} → ${b.length}`);
+ b.forEach(([t,p],i)=>{const o=a[i]?a[i][1]:null,pre=b.length>1?`layer ${i+1} `:'';if(a[i]&&a[i][0]!==t)out.push(`${pre}delay ${a[i][0]} → ${t} ms`);
+  if(!o){out.push(`${pre}new`);return}
+  {const fa=canonFx(o.fx)||{},fb=canonFx(p.fx)||{};for(const f of FXL?FXL.ALL:[]){const nm=FXL.DEFS[f].label.toLowerCase(),A=fa[f],B=fb[f],ps=v=>FXL.DEFS[f].params.map(([k,n])=>`${n.replace(/ \(.*\)/,'').toLowerCase()} ${v[k]}`).join(', ');
+   if(B&&!A)out.push(`${pre}${nm} added${ps(B)?' ('+ps(B)+')':''}`);else if(A&&!B)out.push(`${pre}${nm} removed`);else if(A&&B){const ch=FXL.DEFS[f].params.filter(([k])=>A[k]!==B[k]).map(([k,n])=>`${n.replace(/ \(.*\)/,'').toLowerCase()} ${A[k]} → ${B[k]}`);if(ch.length)out.push(`${pre}${nm} ${ch.join(', ')}`)}}}
+  const d=ORDER.filter(x=>r4(o[x])!==r4(p[x]));if(d.length>8)out.push(`${pre}${d.length} params changed`);else for(const x of d)out.push(`${pre}${PNAME[x]||x} ${x==='wave_type'?WAVES[o[x]]:r4(o[x])} → ${x==='wave_type'?WAVES[p[x]]:r4(p[x])}`)});
+ return out.join('; ')}
+function exportClaude(){const ks=changedKeys();if(!ks.length)return'// No sounds changed yet.';
+ return`Astro Rush sound workbench: please update ${ks.length===1?'this sound':'these '+ks.length+' sounds'} in the SFX object in index.html (edited against v${S.version}${S.from?', '+S.from:''}). Replace each entry's value with the one below, keep every other sound as it is, and update any comment above a changed entry if it describes the old sound.\n\n`+
+ ks.map(k=>` ${k}:${fmtV(cur(k))},`).join('\n')+`\n\nWhat changed:\n`+ks.map(k=>`- ${k} (${noteOf(k).name}): ${describeChange(k)}`).join('\n')+'\n'}
+function exportBlock(){/* the whole SFX block with changed values swapped in place, comments kept */
+ let t=S.block.text;const pos=S.keys.map(k=>{const m=new RegExp('(^[ \\t]*|[{,]\\s*)'+k+'\\s*:','m').exec(t);return{k,i:m?m.index+m[1].length:-1}}).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i);
+ const segs=[];for(let n=0;n<pos.length;n++){const{k,i}=pos[n],vs=t.indexOf(':',i)+1,ve=vs+objectAt(t,vs).length;segs.push({k,vs,ve})}
+ for(const s of segs.reverse())if(edited(s.k))t=t.slice(0,s.vs)+fmtV(cur(s.k))+t.slice(s.ve);
+ return'const SFX='+t+';\n'}
+function exportJSON(){return JSON.stringify({format:'astro-rush-sfx',version:1,game:S.version,saved:new Date().toISOString(),sounds:Object.fromEntries(changedKeys().map(k=>[k,canon(cur(k))]))},null,1)}
+function copy(t,msg='Copied'){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('Copy failed: select the text and copy it')}ta.remove()})}
+function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function wav(a){const n=a.length,b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,44100,true);d.setUint32(28,88200,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,a[i]*.8))*32767,true);return b}
+/* ---------------- import ---------------- */
+function parseImport(t){t=t.trim();if(!t)throw new Error('Nothing to import.');
+ const b58=t.match(/^(?:https?:\/\/[^#\s]*#)?([1-9A-HJ-NP-Za-km-z]{40,})$/);if(b58){const p=J.sfxr.b58decode(b58[1]);return{single:full(p),b58:true}}
+ let o;try{o=JSON.parse(t)}catch(e){/* JS text: every "key:{...}" or "key:[...]" that starts a line (an SFX block, the For Claude text, pasted lines) */
+  o={};for(const m of t.matchAll(/^[ \t]*(?:const\s+SFX\s*=\s*\{\s*)?([A-Za-z_$][\w$]*)\s*:\s*(?=[\[{])/gm)){const v=objectAt(t,m.index+m[0].length);o[m[1]]=JSON.parse(litToJSON(v))}
+  if(!Object.keys(o).length)throw new Error('No sounds found in that text.')}
+ if(o&&o.format==='astro-rush-sfx')return{many:o.sounds};
+ if(o&&o.wave_type!=null)return{single:full(o)};
+ if(o&&typeof o==='object')return{many:o};throw new Error('That is not a sound.')}
+function validV(v){const L=layersOf(v);return L.length&&L.every(l=>Array.isArray(l)&&l.length===2&&typeof l[0]==='number'&&l[1]&&l[1].wave_type!=null)}
+/* ---------------- UI: list ---------------- */
+let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1600)}
+function renderList(){const q=$('q').value.trim().toLowerCase();let h='';
+ for(const g of groupsAll()){const ks=keysIn(g).filter(k=>{if(!q)return true;const n=noteOf(k);return(k+' '+n.name+' '+n.when+' '+(n.triggers||[]).join(' ')).toLowerCase().includes(q)});if(!ks.length)continue;
+  h+=`<div class="grp"><b>${esc(g)}</b><button data-pgrp="${esc(g)}" title="Play every sound in this group, one after another">▶ all</button></div>`;
+  for(const k of ks){const n=noteOf(k);h+=`<div class="item${k===S.sel?' on':''}${edited(k)?' ed':''}${stale(k)?' stale':''}" data-sel="${k}" title="${esc(n.when)}"><i class="dot" title="${stale(k)?'Edited, and the game\'s version changed since':'Edited'}"></i><span class="nm">${esc(n.name)}<br><span class="k">${k}</span></span><button class="pl" data-play="${k}" aria-label="Play ${esc(n.name)}">▶</button></div>`}}
+ $('items').innerHTML=h||'<p class="note" style="padding:0 12px">No sound matches.</p>';
+ const n=changedKeys().length;$('expN').textContent=n?`(${n})`:''}
+$('items').addEventListener('click',e=>{const p=e.target.closest('[data-play]');if(p){e.stopPropagation();stopAll();play(p.dataset.play,'b');return}
+ const g=e.target.closest('[data-pgrp]');if(g){stopAll();let t=0;for(const k of keysIn(g.dataset.pgrp)){const ms=play(k,'b',t);t+=ms+350}return}
+ const it=e.target.closest('[data-sel]');if(it)select(it.dataset.sel)});
+$('q').addEventListener('input',renderList);
+function select(k,{noPlay}={}){if(!S.game[k])return;S.sel=k;S.layer=0;saveLocal();renderAll();const el=document.querySelector(`.item[data-sel="${k}"]`);if(el)el.scrollIntoView({block:'nearest'});if(!noPlay&&S.auto){stopAll();play(k,'b')}}
+/* ---------------- UI: main ---------------- */
+function renderAll(){renderList();renderMain();renderSide()}
+function renderMain(){const k=S.sel,n=noteOf(k);if(!k){$('main').innerHTML='';return}
+ const refs=S.refs[k]||[],L=layersOf(cur(k)),lay=Array.isArray(cur(k))||Array.isArray(S.game[k]);
+ $('main').innerHTML=`<div class="head"><div class="t"><h2>${esc(n.name)}</h2><span class="key">${k}</span> · <span class="tag">${esc(n.group)}</span>${n.often?`<span class="tag f-${n.often}">${esc(NOTES.often[n.often])}</span>`:''}${lay?`<span class="tag layered">${L.length} layers</span>`:''}${stale(k)?'<span class="tag bad" title="You edited this sound, then the game\'s own version changed. A is the new game version.">game changed since your edit</span>':''}</div></div>
+ <p class="when">${esc(n.when)}</p>${(n.triggers||[]).length?`<ul class="trig">${n.triggers.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+ ${(n.with||[]).length?`<div class="with">Heard with: ${n.with.filter(w=>S.game[w]).map(w=>`<button data-sel="${w}">${esc(noteOf(w).name)}</button>`).join('')}</div>`:''}
+ ${n.tip?`<div class="tip">${esc(n.tip)}</div>`:''}
+ <details class="code"><summary>In the code: ${refs.length?`${refs.length} call${refs.length>1?'s':''} in index.html`:'<span style="color:var(--bad)">no sfx() call names it</span>'} (read live)</summary><ol>${refs.map(r=>`<li>line ${r.line}${r.where?` <span>in ${esc(r.where)}</span>`:''}<br>${esc(r.snip)}</li>`).join('')}</ol></details>
+ <div class="abbar"><button class="ab-a" data-ab="a" title="Play the game's version (A)">▶ A · game</button><button class="ab-b" data-ab="b" title="Play your edit (B). Space">▶ B · edit</button><button data-ab="ab" title="A, then B">A then B</button><button data-ab="stop">■</button>
+  <span class="sp"></span><button data-act="undo" title="Undo (Z)" ${hist(k).u.length?'':'disabled'}>↶</button><button data-act="redo" title="Redo (Shift+Z)" ${hist(k).r.length?'':'disabled'}>↷</button>
+  <button data-act="reset" ${edited(k)?'':'disabled'} title="Throw away your edit of this sound">Reset to game</button><button data-act="copy1" title="Copy this sound as a line of the SFX object">Copy</button><button data-act="wav" title="Download B as a .wav file">.wav</button>${L.length===1?'<button data-act="sfxrme" title="Open B on sfxr.me (sfxr.me links leave out the volume)">sfxr.me ↗</button>':''}</div>
+ <div class="wave"><span class="lb la">A</span><canvas id="cvA" height="108"></canvas><div class="st" id="stA"></div><span class="lb lbb">B</span><canvas id="cvB" height="108"></canvas><div class="st" id="stB"></div></div>
+ <div class="layers" id="layers"></div>
+ <div class="tools"><label title="Play B whenever you change it">${chk('auto',S.auto)} Play on change</label><span class="gap"></span>
+  <button data-act="mut" title="Nudge the unlocked sliders a little (M)">Mutate</button><select id="mutAmt" aria-label="Mutate strength">${[[.02,'subtle'],[.05,'medium'],[.12,'wild']].map(([v,n])=>`<option value="${v}"${S.mut===v?' selected':''}>${n}</option>`).join('')}</select>
+  <button data-act="rnd" title="Random values for every unlocked slider (keeps the volume)">Randomize</button><span class="gap"></span>
+  Pitch <button data-pitch="-1" title="Down a semitone">−</button><button data-pitch="1" title="Up a semitone">+</button><button data-pitch="-12" title="Down an octave">−8va</button><button data-pitch="12" title="Up an octave">+8va</button><span class="gap"></span>
+  Length <button data-len="0.8" title="20% shorter">−</button><button data-len="1.25" title="25% longer">+</button><span class="gap"></span>
+  Volume <button data-vol="-1">−1 dB</button><button data-vol="1">+1 dB</button><button data-act="matchA" title="Make B as loud as A">= A</button><button data-act="matchG" title="Make B as loud as the middle of its group (game versions)">= group</button></div>
+ <div id="fxbox"></div>
+ <div class="pgrid" id="pgrid"></div>`;
+ drawWaves();renderLayers();renderEditor()}
+const chk=(id,on)=>`<input type="checkbox" id="${id}"${on?' checked':''}>`;
+function drawWave(cv,a,col,scaleN,ghost){const W=cv.width=cv.clientWidth*2,H=cv.height,c=cv.getContext('2d');c.clearRect(0,0,W,H);c.strokeStyle='#1f2536';c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();
+ for(let s=0;s<scaleN/441;s++){const x=s*441/scaleN*W;c.fillStyle=s%10?'#151a26':'#232a3c';c.fillRect(x,0,1,s%10?4:H)}
+ const draw=(arr,colr)=>{if(!arr||!arr.length)return;c.fillStyle=colr;const step=scaleN/W;for(let x=0;x<W;x++){const i0=Math.floor(x*step),i1=Math.min(arr.length,Math.floor((x+1)*step)+1);if(i0>=arr.length)break;let mn=0,mx=0;for(let i=i0;i<i1;i++){const v=arr[i];if(v<mn)mn=v;if(v>mx)mx=v}c.fillRect(x,H/2-mx*.8*H/2,1,Math.max(1,(mx-mn)*.8*H/2))}};
+ draw(ghost,'#ffffff14');draw(a,col)}
+function stHtml(st,lay){return`<b>${st.ms} ms</b>${lay>1?` · ${lay} layers`:''}<br>loudness <b>${st.loud.toFixed(1)} dB</b><br>peak <b class="${st.peak>-.5?'clip':''}">${st.peak.toFixed(1)} dB</b>${st.peak>-.5?' <span class="clip">clips</span>':''}`}
+function drawWaves(){const k=S.sel;if(!$('cvA'))return;const a=renderV(S.game[k]),b=renderV(cur(k),k),n=Math.max(a.length,b.length,4410);
+ drawWave($('cvA'),a,'#58d5ff',n);drawWave($('cvB'),b,'#f5c542',n,a);$('stA').innerHTML=stHtml(stats(a),layersOf(S.game[k]).length);$('stB').innerHTML=stHtml(stats(b),layersOf(cur(k)).length)}
+function renderLayers(){const k=S.sel,L=layersOf(cur(k)),m=S.mute[k]||new Set(),so=S.solo[k];
+ $('layers').innerHTML=(L.length>1?L.map(([t],i)=>`<span class="layer${i===S.layer?' on':''}"><button data-layer="${i}">Layer ${i+1} · ${t} ms</button><button class="ms" data-mute="${i}" aria-pressed="${m.has(i)}" title="Mute this layer">M</button><button class="ms" data-solo="${i}" aria-pressed="${so===i}" title="Hear only this layer">S</button></span>`).join(''):'')+
+  (L.length>1?`<label class="note">Starts at <input type="number" id="ldelay" min="0" max="5000" step="10" value="${L[S.layer][0]}" style="width:70px"> ms</label><button data-act="ldel" title="Remove this layer">Remove layer</button>`:'')+
+  `<button data-act="ladd" title="Layer a second sound on top, e.g. a rumble under a blast">+ Add layer</button>`+(L.length>1?'<span class="note">Each layer has its own sliders below. Delays are from the start.</span>':'')}
+function renderEditor(){const g=$('pgrid');if(!g)return;renderFx();const p=full(curP()),aL=layersOf(S.game[S.sel]),a=aL[S.layer]?full(aL[S.layer][1]):null;
+ const row=(k,n,help)=>{const v=p[k],mn=SIGNED.has(k)?-1:0,d=a&&r4(a[k])!==r4(v),ga=a?((a[k]-mn)/(1-mn))*100:null;
+  return`<div class="pr${d?' diff':''}" data-k="${k}"><button class="lk" data-lock="${k}" aria-pressed="${S.locks.has(k)}" title="Lock: Mutate and Randomize leave it alone">🔒</button><span class="n" title="${esc(help)}">${esc(n)}<small>${esc(unitOf(k,v))}</small></span>
+  <span class="rail"><input type="range" min="${mn}" max="1" step="0.0001" value="${v}" data-p="${k}" aria-label="${esc(n)}">${d?`<i class="ga" style="left:calc(${ga}% - 1px)" title="A: ${r4(a[k])}"></i>`:''}</span><input type="number" min="${mn}" max="1" step="0.01" value="${r4(v)}" data-pn="${k}" aria-label="${esc(n)} value"><button class="rs" data-rs="${k}" title="Back to A (${a?r4(a[k]):''})">↺</button></div>`};
+ const wv=`<div class="pg"><h4>Wave <small>${S.locks.has('wave_type')?'locked':''}</small><span style="flex:1"></span><button class="lk" data-lock="wave_type" aria-pressed="${S.locks.has('wave_type')}" title="Lock the wave" style="opacity:${S.locks.has('wave_type')?1:.35};border:0;background:none;padding:0">🔒</button></h4><p class="gh">Square and saw are buzzy and retro, sine is soft and pure, noise is for blasts, hiss and crunch.</p><div class="waves">${WAVES.map((w,i)=>`<button data-wave="${i}" aria-pressed="${p.wave_type===i}"${a&&a.wave_type===i&&p.wave_type!==i?' title="A uses this"':''}>${w}${a&&a.wave_type===i&&p.wave_type!==i?' ·A':''}</button>`).join('')}</div></div>`;
+ const env=(p.p_env_attack**2+p.p_env_sustain**2+p.p_env_decay**2)*1e5/44.1;
+ g.innerHTML=wv+PG.map(([gn,gh,items])=>`<div class="pg"><h4>${esc(gn)}${gn==='Envelope'?` <small>${Math.round(env)} ms in all${p.p_freq_limit>0?', unless the pitch floor ends it sooner':''}</small>`:''}${gn==='Pitch'?` <small>${Math.round(hzOf(p.p_base_freq))} Hz start</small>`:''}</h4>${gh?`<p class="gh">${esc(gh)}</p>`:''}${items.map(([k,n,h])=>row(k,n,h)).join('')}
+  ${gn==='Output'?`<div class="pr"><span></span><span class="n" title="Lower rates sound grittier">Sample rate</span><select data-sel-p="sample_rate">${[44100,22050,11025,5512].map(r=>`<option${p.sample_rate===r?' selected':''}>${r}</option>`).join('')}</select><span></span><span></span></div>
+  <div class="pr"><span></span><span class="n" title="The game plays jsfxr's floating-point samples, so bit depth makes no difference in the game">Bit depth</span><select data-sel-p="sample_size">${[8,16].map(r=>`<option${p.sample_size===r?' selected':''}>${r}</option>`).join('')}</select><span class="note" style="grid-column:4/6">no effect in game</span></div>`:''}</div>`).join('')}
+/* ---------------- one-click effects ---------------- */
+/* Quick shapes set a few jsfxr sliders at once (click again to put them back to A); effects come from sfx-fx.js and
+   play in the game too, applied once when the sound is built. Each effect opens its own card of sliders and presets. */
+const SHAPES=[['warble','Warble','A quick pitch wobble (vibrato)',{p_vib_strength:.3,p_vib_speed:.55}],
+ ['wobble','Wobble','A slow, deep pitch wobble',{p_vib_strength:.5,p_vib_speed:.25}],
+ ['stutter','Stutter','Retriggers the sound rapidly',{p_repeat_speed:.65}],
+ ['chime','Chime','Jumps up a third partway through',{p_arp_mod:.5,p_arp_speed:.65}],
+ ['octdrop','Octave drop','Jumps down an octave partway through',{p_arp_mod:-.3,p_arp_speed:.6}],
+ ['drop','Pitch drop','Slides the pitch down',{p_freq_ramp:-.25}],
+ ['rise','Pitch rise','Slides the pitch up',{p_freq_ramp:.25}],
+ ['punch','Punch','Instant start with a snap',{p_env_attack:0,p_env_punch:.5}],
+ ['swell','Swell','Fades in instead of starting at once',{p_env_attack:.3}],
+ ['muffle','Muffle','Dark and distant (low-pass)',{p_lpf_freq:.35,p_lpf_resonance:0}],
+ ['radio','Radio','Thin and boxy, like a speaker (high- and low-pass)',{p_hpf_freq:.35,p_lpf_freq:.7}],
+ ['jet','Jet','A sweeping flanger whoosh',{p_pha_offset:.2,p_pha_ramp:.15}],
+ ['lofi','Lo-fi rate','Drops the sample rate to 11 kHz for grit',{sample_rate:11025}]];
+const shapeOn=(p,r)=>Object.entries(r).every(([k,v])=>r4(p[k])===r4(v));
+function renderFx(){const box=$('fxbox');if(!box)return;const p=full(curP()),fx=p.fx||{},k=S.sel,by=(S.bypass[k]||{})[S.layer]||new Set(),aL=layersOf(S.game[k])[S.layer],afx=aL&&aL[1].fx||{};
+ const lay=layersOf(cur(k)).length>1?` <span class="note">(layer ${S.layer+1})</span>`:'';
+ box.innerHTML=`<div class="fxbox"><div class="fxrow"><b>Add effect${lay}</b>${FXL?FXL.ALL.map(f=>`<button data-fxadd="${f}" class="${fx[f]?'on':''}" title="${esc(FXL.DEFS[f].blurb)}${fx[f]?' (on: click to remove)':''}">${fx[f]?'✓ ':'+ '}${esc(FXL.DEFS[f].label)}</button>`).join(''):'<span class="note">sfx-fx.js did not load</span>'}</div>
+ <div class="fxrow"><b>Quick shapes</b>${SHAPES.map(([id,n,t,r])=>`<button data-shape="${id}" class="${shapeOn(p,r)?'on':''}" title="${esc(t)}: sets ${Object.keys(r).map(x=>PNAME[x]).join(', ')}${shapeOn(p,r)?' (on: click to put back)':''}">${esc(n)}</button>`).join('')}</div>
+ ${Object.keys(fx).length?`<div class="fxgrid">${FXL.ALL.filter(f=>fx[f]).map(f=>{const D=FXL.DEFS[f],v=FXL.val(fx[f],f),off=by.has(f),diff=JSON.stringify(canonFx({[f]:fx[f]}))!==JSON.stringify(canonFx({[f]:afx[f]}));
+  return`<div class="fxc${off?' by':''}"><h4><span>${esc(D.label)}${afx[f]&&!diff?' <small style="color:var(--dim);font-weight:400">as in A</small>':''}</span><button data-fxby="${f}" aria-pressed="${off}" title="Hear the sound without this effect for a moment (not saved)">${off?'Bypassed':'Bypass'}</button><button data-fxrm="${f}" title="Remove this effect">✕</button></h4><p class="gh">${esc(D.blurb)}${D.play?' Changes each play, so the waveform and loudness above leave it out.':''}</p>
+  ${Object.keys(D.presets).length?`<div class="pres">${Object.entries(D.presets).map(([n,pv])=>`<button data-fxpre="${f}|${esc(n)}" aria-pressed="${D.params.every(([pk])=>r4(v[pk])===r4(FXL.val(pv,f)[pk]))}">${esc(n)}</button>`).join('')}</div>`:''}
+  ${D.params.map(([pk,n,mn,mx,st,,h])=>`<div class="pr"><span class="n" title="${esc(h)}">${esc(n)}</span><span class="rail"><input type="range" min="${mn}" max="${mx}" step="${st}" value="${v[pk]}" data-fxp="${f}.${pk}" aria-label="${esc(D.label+' '+n)}"></span><input type="number" min="${mn}" max="${mx}" step="${st}" value="${r4(v[pk])}" data-fxpn="${f}.${pk}" aria-label="${esc(D.label+' '+n)} value"></div>`).join('')}</div>`}).join('')}</div>`:''}</div>`}
+function setFx(f,pk,v){editP(p=>{p.fx=p.fx||{};p.fx[f]={...FXL.val(p.fx[f],f),[pk]:v};return p},{noSnap:true,noPlay:true,noRender:true});syncHead()}
+/* main panel events */
+let dragging=false;
+$('main').addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range][data-p]')){snap();dragging=true}});
+$('main').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.p||t.dataset.pn){const k=t.dataset.p||t.dataset.pn,v=clamp(k,parseFloat(t.value));if(!isFinite(v))return;if(!dragging){snap();dragging=true}
+  editP(p=>{p[k]=r4(v);return p},{noSnap:true,noPlay:true,noRender:true});syncHead();
+  const row=document.querySelector(`.pr[data-k="${k}"]`);if(row){const r=row.querySelector('[data-p]'),n=row.querySelector('[data-pn]');if(t!==r)r.value=v;if(t!==n)n.value=r4(v);
+   row.querySelector('.n small').textContent=unitOf(k,v);const aL=layersOf(S.game[S.sel])[S.layer];row.classList.toggle('diff',!!aL&&r4(full(aL[1])[k])!==r4(v))}
+  drawWaves()}
+ if(t.dataset.fxp||t.dataset.fxpn){const[f,pk]=(t.dataset.fxp||t.dataset.fxpn).split('.'),v=parseFloat(t.value);if(!isFinite(v))return;if(!dragging){snap();dragging=true}setFx(f,pk,v);
+  const pair=document.querySelector(t.dataset.fxp?`[data-fxpn="${f}.${pk}"]`:`[data-fxp="${f}.${pk}"]`);if(pair)pair.value=t.dataset.fxp?r4(v):v;drawWaves()}
+ if(t.id==='ldelay'){const v=Math.max(0,Math.min(5000,+t.value||0));const k=S.sel;const val=clone(cur(k));val[S.layer][0]=v;setEdit(k,val);drawWaves();renderList();renderLayersLabels()}});
+function renderLayersLabels(){const L=layersOf(cur(S.sel));document.querySelectorAll('[data-layer]').forEach(b=>{const i=+b.dataset.layer;b.textContent=`Layer ${i+1} · ${L[i][0]} ms`})}
+$('main').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.p||t.dataset.pn||t.dataset.fxp||t.dataset.fxpn){dragging=false;renderEditor();drawWaves();renderList();renderLoud();if(S.auto)playSel()}
+ if(t.dataset.selP){const k=t.dataset.selP;editP(p=>{p[k]=+t.value;return p});drawWaves()}
+ if(t.id==='auto'){S.auto=t.checked;saveLocal()}
+ if(t.id==='mutAmt'){S.mut=+t.value;saveLocal()}
+ if(t.id==='ldelay'){snap();if(S.auto)playSel()}});
+$('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=S.sel,d=b.dataset;
+ if(d.sel){select(d.sel);return}
+ if(d.ab){stopAll();if(d.ab==='a')play(k,'a');else if(d.ab==='b')play(k,'b');else if(d.ab==='ab'){const ms=play(k,'a');play(k,'b',ms+350)}return}
+ if(d.lock){S.locks.has(d.lock)?S.locks.delete(d.lock):S.locks.add(d.lock);saveLocal();renderEditor();return}
+ if(d.rs){editP(p=>{const a=layersOf(S.game[k])[S.layer];p[d.rs]=a?full(a[1])[d.rs]:DEF[d.rs];return p});drawWaves();return}
+ if(d.wave!=null){editP(p=>{p.wave_type=+d.wave;return p});drawWaves();return}
+ if(d.pitch){editP(p=>pitchBy(p,+d.pitch));drawWaves();return}
+ if(d.len){editP(p=>lengthBy(p,+d.len));drawWaves();return}
+ if(d.vol){editP(p=>volBy(p,+d.vol));drawWaves();return}
+ if(d.fxadd){const f=d.fxadd;editP(p=>{p.fx=p.fx||{};if(p.fx[f])delete p.fx[f];else{const D=FXL.DEFS[f],pr=D.presets[D.def]||{};p.fx[f]=FXL.val(pr,f)}p.fx=canonFx(p.fx);if(!p.fx)delete p.fx;return p});drawWaves();return}
+ if(d.fxrm){editP(p=>{if(p.fx){delete p.fx[d.fxrm];if(!Object.keys(p.fx).length)delete p.fx}return p});drawWaves();return}
+ if(d.fxpre){const[f,n]=d.fxpre.split('|');editP(p=>{p.fx=p.fx||{};p.fx[f]=FXL.val(FXL.DEFS[f].presets[n],f);return p});drawWaves();return}
+ if(d.fxby){const b=S.bypass[k]||(S.bypass[k]={}),s=b[S.layer]||(b[S.layer]=new Set());s.has(d.fxby)?s.delete(d.fxby):s.add(d.fxby);renderFx();drawWaves();if(S.auto)playSel();return}
+ if(d.shape){const r=SHAPES.find(x=>x[0]===d.shape)[3];editP(p=>{const aL=layersOf(S.game[k])[S.layer],a=aL?full(aL[1]):DEF;if(shapeOn(p,r))for(const x in r)p[x]=r4(a[x])===r4(r[x])?DEF[x]:a[x];else Object.assign(p,r);return p});drawWaves();return}
+ if(d.layer!=null){S.layer=+d.layer;renderLayers();renderEditor();return}
+ if(d.mute!=null){const m=S.mute[k]||(S.mute[k]=new Set()),i=+d.mute;m.has(i)?m.delete(i):m.add(i);renderLayers();drawWaves();return}
+ if(d.solo!=null){const i=+d.solo;S.solo[k]=S.solo[k]===i?null:i;renderLayers();drawWaves();return}
+ switch(d.act){
+  case'undo':undo();break;case'redo':redo();break;
+  case'reset':snap();delete S.edit[k];delete S.base[k];saveLocal();fixLayer();renderAll();toast('Back to the game version');break;
+  case'copy1':copy(` ${k}:${fmtV(cur(k))},`,'Copied '+k);break;
+  case'wav':download(`astro-rush-${k}${edited(k)?'-edit':''}.wav`,wav(renderV(cur(k),k)),'audio/wav');break;
+  case'sfxrme':window.open('https://sfxr.me/#'+J.sfxr.b58encode(full(curP())),'_blank','noopener');break;
+  case'mut':editP(p=>mutate(p,S.mut));drawWaves();break;
+  case'rnd':editP(p=>randomize(p));drawWaves();break;
+  case'matchA':{const t=stats(renderV(S.game[k])).loud;editV(v=>matchLoud(v,t));break}
+  case'matchG':{const t=median(keysIn(noteOf(k).group).map(x=>stats(renderV(S.game[x])).loud));editV(v=>matchLoud(v,t));toast(`Matched to ${t.toFixed(1)} dB`);break}
+  case'ladd':editV(v=>{const L=layersOf(v);L.push([0,full(L[S.layer][1])]);S.layer=L.length-1;return L},{noPlay:true});toast('Layer added: a copy of the one you were on');break;
+  case'ldel':editV(v=>{const L=layersOf(v);L.splice(S.layer,1);S.mute[k]=new Set();S.solo[k]=null;return L.length===1&&!L[0][0]&&!Array.isArray(S.game[k])?L[0][1]:L});break}});
+/* ---------------- side: library ---------------- */
+function renderSide(){renderLib();renderCtx();renderLoud()}
+function renderLib(){const g=S.game;
+ let h=`<div class="opt"><label>${chk('keepVol',S.keepVol)} Keep this sound's volume</label></div><p class="note" style="margin:0 0 6px">▶ hears a starter; <b>Use</b> puts it in B${layersOf(cur(S.sel)||{}).length>1?` (layer ${S.layer+1})`:''} for <b>${esc(noteOf(S.sel).name)}</b>, where you can shape it. Undo brings back what was there.</p>
+ <div class="lg"><h3>Generators</h3><p>jsfxr's own buttons, as on sfxr.me: a new random take every click.</p><div class="gens">${LIB.generators.map(([k,n,t])=>`<button data-gen="${k}" title="${esc(t)}">${esc(n)}</button>`).join('')}</div>
+ ${S.rolled?`<div class="rolled">Last roll: <b>${esc(S.rolled.n)}</b><button data-lplay="rolled">▶</button><button data-luse="rolled" class="pri">Use</button></div>`:''}</div>`;
+ for(const[gn,gt,list]of LIB.groups)h+=`<div class="lg"><h3>${esc(gn)}</h3><p>${esc(gt)}</p>${list.map(([k,n,t])=>`<div class="lib"><button data-lplay="${k}" aria-label="Play ${esc(n)}">▶</button><span class="tx"><b>${esc(n)}</b><small>${esc(t)}</small></span><button data-luse="${k}">Use</button></div>`).join('')}</div>`;
+ h+=`<div class="lg"><h3>This game's sounds</h3><p>Start from another sound in the game (its game version, A).</p>${S.keys.map(k=>`<div class="lib"><button data-lplay="game:${k}" aria-label="Play ${esc(noteOf(k).name)}">▶</button><span class="tx"><b>${esc(noteOf(k).name)}</b><small>${k}${Array.isArray(g[k])?' · layered':''}</small></span><button data-luse="game:${k}">Use</button></div>`).join('')}</div>`;
+ $('pane-lib').innerHTML=h}
+const LIBMAP={};for(const[,,list]of LIB.groups)for(const[k,n,,s]of list)LIBMAP[k]={n,p:fromShort(s)};
+function libValue(id){if(id==='rolled')return S.rolled&&S.rolled.p;if(id.startsWith('game:'))return S.game[id.slice(5)];return LIBMAP[id]&&LIBMAP[id].p}
+$('pane-lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.gen){const p=full(J.sfxr.generate(d.gen));for(const k of ORDER)if(k!=='wave_type'&&k.startsWith('p_'))p[k]=r4(p[k]);S.rolled={n:b.textContent,p};stopAll();playV(p);renderLib();return}
+ if(d.lplay){stopAll();playV(libValue(d.lplay));return}
+ if(d.luse){const v=clone(libValue(d.luse));if(!v)return;const k=S.sel;
+  if(Array.isArray(v)){editV(()=>v);S.layer=0}
+  else editP(p=>{const np=full(v);if(S.keepVol)np.sound_vol=p.sound_vol;return np});
+  drawWaves();renderLib();toast(`B is now ${d.luse==='rolled'?S.rolled.n:d.luse.startsWith('game:')?noteOf(d.luse.slice(5)).name:LIBMAP[d.luse].n}`)}});
+$('pane-lib').addEventListener('change',e=>{if(e.target.id==='keepVol'){S.keepVol=e.target.checked;saveLocal()}});
+/* ---------------- side: play in context ---------------- */
+/* a step is [sound, game waits, sfx() delay, die rolls]: Speed scales the waits, Die rolls the rolls (as in the game since v0.36.0) */
+const DICE={off:0,fast:.5,normal:1,slow:1.5};
+function sceneTimes(sc){return sc.steps.map(([k,w,d=0,r=0])=>({k,t:w*S.speed+r*(NOTES.roll||0)*DICE[S.dice||'normal']+d}))}
+function renderCtx(){const k=S.sel,sc=NOTES.scenes.slice().sort((a,b)=>(b.steps.some(s=>s[0]===k)?1:0)-(a.steps.some(s=>s[0]===k)?1:0));
+ $('pane-ctx').innerHTML=`<p class="note" style="margin:0 0 6px">Hear sounds the way the game strings them together, at its timing. Scenes with <b>${esc(noteOf(k).name)}</b> come first.</p>
+ <div class="opt">Play <button data-cw="b" aria-pressed="${S.ctxOn==='b'}">B · your edits</button><button data-cw="a" aria-pressed="${S.ctxOn==='a'}">A · the game</button> Speed <button data-cs="1" aria-pressed="${S.speed===1}">Normal</button><button data-cs="0.5" aria-pressed="${S.speed===.5}">Fast</button> Die rolls ${['off','fast','normal','slow'].map(v=>`<button data-cd="${v}" aria-pressed="${(S.dice||'normal')===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div>`+
+ sc.map(s=>{const i=NOTES.scenes.indexOf(s),has=s.steps.some(x=>x[0]===k),ok=s.steps.every(x=>S.game[x[0]]);return`<div class="scene${has?' has':''}"><div class="sh"><b>${esc(s.name)}</b><button data-scene="${i}"${ok?'':' disabled title="A sound in this scene is missing from the game"'}>▶ Play</button></div><p>${esc(s.note)}</p><div class="chips">${sceneTimes(s).map(({k:x,t})=>`<span class="chip${x===k?' cur':''}${edited(x)?' ed':''}" data-sel="${x}" title="${esc(noteOf(x).name)} at ${Math.round(t)} ms${edited(x)?' (edited)':''}">${esc(noteOf(x).name)} <span style="color:var(--dim)">${(t/1000).toFixed(2)}s</span></span>`).join('')}</div></div>`}).join('')}
+$('pane-ctx').addEventListener('click',e=>{const b=e.target.closest('[data-scene],[data-cw],[data-cs],[data-cd],[data-sel]');if(!b)return;const d=b.dataset;
+ if(d.sel){select(d.sel,{noPlay:true});return}
+ if(d.cw){S.ctxOn=d.cw;renderCtx();return}if(d.cs){S.speed=+d.cs;renderCtx();return}if(d.cd){S.dice=d.cd;renderCtx();return}
+ if(d.scene!=null){stopAll();for(const{k,t}of sceneTimes(NOTES.scenes[+d.scene]))play(k,S.ctxOn,t)}});
+/* ---------------- side: loudness ---------------- */
+const LO=-36,HI=0,pct=db=>Math.max(0,Math.min(100,(db-LO)/(HI-LO)*100));
+function renderLoud(){const rows=[];let all=[];
+ for(const g of groupsAll()){const ks=keysIn(g);if(!ks.length)continue;const med=median(ks.map(k=>stats(renderV(S.game[k])).loud));rows.push(`<tr class="g"><td colspan="3">${esc(g)} <span style="font-weight:400;text-transform:none;letter-spacing:0">· middle ${med.toFixed(1)} dB</span></td></tr>`);
+  for(const k of ks){const a=stats(renderV(S.game[k])),b=edited(k)?stats(renderV(cur(k))):null;all.push(a.loud);
+   rows.push(`<tr class="${k===S.sel?'cur':''}" data-sel="${k}" style="cursor:pointer"><td>${esc(noteOf(k).name)}</td><td><div class="bar"><u style="left:${pct(med)}%"></u><i class="a" style="left:0;width:${pct(a.loud)}%"></i>${b?`<i class="b" style="left:0;width:${pct(b.loud)}%"></i>`:''}</div></td><td class="num">${a.loud.toFixed(1)}${b?` → <span style="color:var(--b)">${b.loud.toFixed(1)}</span>`:''}${(b||a).peak>-.5?' <span class="clip" title="Peak at or over full scale: may distort when other sounds play at once">clip</span>':''}</td></tr>`)}}
+ $('pane-loud').innerHTML=`<p class="note" style="margin:0 0 6px">How loud each sound plays in the game: the loudest 50 ms, in dB below full scale, through the game's sound bus at full volume. <span style="color:var(--a)">Blue</span> is the game (A), <span style="color:var(--b)">amber</span> your edit (B); the tick is the group's middle. Sounds heard many times a turn usually sit a little under the rest. Use the <b>Volume</b> steps or <b>= group</b> to even them out.</p><table class="lt">${rows.join('')}</table><p class="note">Across the game: ${Math.min(...all).toFixed(1)} to ${Math.max(...all).toFixed(1)} dB, middle ${median(all).toFixed(1)} dB.</p>`}
+$('pane-loud').addEventListener('click',e=>{const r=e.target.closest('[data-sel]');if(r)select(r.dataset.sel)});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const t of document.querySelectorAll('.tabs [data-tab]')){const on=t===b;t.setAttribute('aria-selected',on);$('pane-'+t.dataset.tab).hidden=!on}});
+/* ---------------- dialogs ---------------- */
+function openExport(){const n=changedKeys().length;let mode='claude';
+ const d=$('dlg');d.innerHTML=`<h2>Export</h2><p class="note">${n?`${n} sound${n>1?'s':''} changed: ${changedKeys().map(k=>esc(noteOf(k).name)).join(', ')}.`:'No sounds changed yet: edit one first.'}</p>
+ <div class="row seg"><button data-em="claude" aria-selected="true">For Claude</button><button data-em="block" aria-selected="false">Whole SFX block</button><button data-em="json" aria-selected="false">Backup (.json)</button><span class="sp"></span><button data-ec="copy" class="pri">Copy</button><button data-ec="dl">Download</button><button data-ec="close">Close</button></div>
+ <p class="note" id="emNote"></p><textarea id="emText" readonly spellcheck="false"></textarea>`;
+ const NOTE={claude:'Paste this into the Astro Rush project and Claude updates the game: just the changed sounds, plus a plain list of what changed.',
+  block:'The whole const SFX={...}; block from index.html with your changes swapped in and its comments kept: paste it over the old block yourself.',
+  json:'Your edits as a file you can Import later, here or in another browser.'};
+ const show=()=>{d.querySelectorAll('[data-em]').forEach(b=>b.setAttribute('aria-selected',b.dataset.em===mode));$('emNote').textContent=NOTE[mode];$('emText').value=mode==='claude'?exportClaude():mode==='block'?exportBlock():exportJSON()};
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.em){mode=b.dataset.em;show()}
+  if(b.dataset.ec==='copy')copy($('emText').value);if(b.dataset.ec==='close')d.close();
+  if(b.dataset.ec==='dl')download(mode==='json'?'astro-rush-sfx-edits.json':mode==='block'?'astro-rush-SFX.js':'astro-rush-sfx-for-claude.txt',$('emText').value,'text/plain')};
+ show();d.showModal()}
+function openImport(){const d=$('dlg');d.innerHTML=`<h2>Import</h2><p class="note">Paste any of: a backup from Export, the text from <b>For Claude</b>, a whole <code>const SFX={...}</code> block, one or more <code>key:{...},</code> lines, one sound's JSON, or an sfxr.me link. Sounds named by key go into B for those sounds; a single sound without a name goes into B for <b>${esc(noteOf(S.sel).name)}</b>. Nothing changes in the game until you export.</p>
+ <div class="row"><label class="note"><input type="file" id="impFile" accept=".json,.txt,.js,application/json,text/plain"> or pick a file</label><span class="sp"></span><button id="impGo" class="pri">Import</button><button id="impX">Close</button></div><textarea id="impText" spellcheck="false" placeholder="Paste here"></textarea><p class="note" id="impErr" style="color:var(--bad)"></p>`;
+ $('impFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('impText').value=t)};$('impX').onclick=()=>d.close();
+ $('impGo').onclick=()=>{try{const r=parseImport($('impText').value);let n=0,skip=[];
+   if(r.single){const k=S.sel;snap(k);const v=clone(cur(k)),L=Array.isArray(v)?v:null;const p=r.single;if(r.b58&&S.keepVol)p.sound_vol=full(L?L[S.layer][1]:v).sound_vol;if(L)L[S.layer][1]=p;setEdit(k,L||p);n=1}
+   else for(const[k,v]of Object.entries(r.many)){if(!S.game[k]||!validV(v)){skip.push(k);continue}snap(k);setEdit(k,Array.isArray(v)?v.map(([t,p])=>[t,full(p)]):full(v));n++}
+   d.close();renderAll();toast(`Imported ${n} sound${n===1?'':'s'}${skip.length?`; skipped ${skip.join(', ')}`:''}`)}catch(e){$('impErr').textContent=e.message}};
+ d.showModal()}
+function openHelp(){const d=$('dlg');d.innerHTML=`<h2>How to use the workbench</h2><dl class="help">
+ <dt>A and B</dt><dd><b>A</b> is the sound in the game now, read from <code>index.html</code>. <b>B</b> is your edit. The blue tick on a slider marks A's value; ↺ puts that one slider back.</dd>
+ <dt>Start from a starter</dt><dd>Pick a sound on the left, then a starter in the <b>Starter library</b> and press <b>Use</b>. "Keep this sound's volume" stops a starter from changing how loud the slot plays.</dd>
+ <dt>Shape it</dt><dd>Drag the sliders (hover a name for what it does), or use <b>Pitch</b> (a semitone or an octave), <b>Length</b>, <b>Volume</b> (in dB) and <b>Mutate</b> for small random nudges. Lock 🔒 a slider to keep Mutate and Randomize off it.</dd>
+ <dt>One-click effects</dt><dd><b>Add effect</b> puts reverb, echo (which can climb or fall in pitch with each repeat), drive, bitcrush, tremolo, reverse, a fade-out, pitch variety (each play a little higher or lower) or pan on the sound with a sensible preset, then opens its own sliders and presets to fine-tune. <b>Bypass</b> lets you hear it without the effect for a moment. Effects play in the game too (sfx-fx.js). <b>Quick shapes</b> set a few jsfxr sliders at once (warble, stutter, chime, muffle and so on); click one again to put those sliders back.</dd>
+ <dt>Layers</dt><dd>Layered sounds (Boss destroyed, Wall sinks) play several jsfxr sounds with start delays. <b>M</b> mutes a layer and <b>S</b> solos it while you work; both are only for listening. <b>+ Add layer</b> layers any sound.</dd>
+ <dt>Check it in the mix</dt><dd><b>Play in context</b> plays the sound with its neighbours at the game's timing (your edits, or the game's). <b>Loudness</b> compares every sound's level.</dd>
+ <dt>Send it to the game</dt><dd><b>Export → For Claude</b>, copy, and paste it into the project: Claude updates <code>index.html</code>. Your edits stay saved in this browser until you <b>Reset</b> them; <b>Backup</b> saves them to a file.</dd>
+ <dt>Keys</dt><dd><kbd>Space</kbd> play B · <kbd>A</kbd> play A · <kbd>B</kbd> A then B · <kbd>M</kbd> mutate · <kbd>Z</kbd> undo · <kbd>Shift</kbd>+<kbd>Z</kbd> redo · <kbd>↑</kbd> <kbd>↓</kbd> previous or next sound · <kbd>Esc</kbd> stop</dd>
+ <dt>Good to know</dt><dd>Noise-based sounds come out a little different on every render, in the game too. The game renders each sound once per session. Sounds are read from <code>../index.html</code>; open this page from the deployed site or a local web server (opened straight from disk, use <b>Load index.html</b>).</dd></dl>
+ <div class="row"><span class="sp"></span><button class="pri" id="hx">Close</button></div>`;$('hx').onclick=()=>d.close();d.showModal()}
+$('expBtn').onclick=openExport;$('impBtn').onclick=openImport;$('helpBtn').onclick=openHelp;
+$('master').addEventListener('input',e=>{S.master=+e.target.value;setMaster();saveLocal()});
+/* keys */
+addEventListener('keydown',e=>{if($('dlg').open)return;const t=e.target;if(t.matches('input[type=text],input[type=search],input[type=number],textarea,select'))return;if(e.ctrlKey||e.metaKey){if(e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}return}
+ const k=e.key;if(k===' '){e.preventDefault();stopAll();play(S.sel,'b')}else if(k==='a'||k==='A'){stopAll();play(S.sel,'a')}else if(k==='b'||k==='B'){stopAll();const ms=play(S.sel,'a');play(S.sel,'b',ms+350)}
+ else if(k==='m'||k==='M')document.querySelector('[data-act=mut]')?.click();else if(k==='z'||k==='Z')e.shiftKey?redo():undo();else if(k==='Escape')stopAll();
+ else if(k==='ArrowDown'||k==='ArrowUp'){if(t.matches('input[type=range]'))return;e.preventDefault();const ks=[...document.querySelectorAll('#items [data-sel]')].map(x=>x.dataset.sel),i=ks.indexOf(S.sel);const n=ks[Math.max(0,Math.min(ks.length-1,i+(k==='ArrowDown'?1:-1)))];if(n&&n!==S.sel)select(n)}});
+/* ---------------- start ---------------- */
+function banner(html,bad){const b=document.createElement('div');b.className='banner'+(bad?' bad':'');b.innerHTML=html;$('banners').appendChild(b);return b}
+function useSource(src,from){S.src=src;S.from=from;S.block=parseSfxBlock(src);S.game={};
+ for(const[k,v]of Object.entries(S.block.obj))S.game[k]=Array.isArray(v)?v.map(([t,p])=>[t,full(p)]):full(v);
+ S.keys=Object.keys(S.game);const vm=src.match(/const VERSION='([^']+)'/);S.version=vm?vm[1]:'?';
+ for(const k of S.keys)S.refs[k]=codeRefs(src,k);
+ const L=loadLocal();S.edit={};S.base={};for(const[k,v]of Object.entries(L.edit||{}))if(S.game[k]&&validV(v)){S.edit[k]=v;S.base[k]=(L.base||{})[k]}
+ S.locks=new Set(L.locks||[]);if(L.auto!=null)S.auto=L.auto;if(L.keepVol!=null)S.keepVol=L.keepVol;if(L.mut)S.mut=L.mut;if(L.master!=null){S.master=L.master;$('master').value=L.master}
+ S.sel=S.game[L.sel]?L.sel:S.keys[0];
+ $('banners').innerHTML='';
+ const missing=S.keys.filter(k=>!NOTES.sounds[k]),gone=Object.keys(NOTES.sounds).filter(k=>!S.game[k]),uncalled=S.keys.filter(k=>!S.refs[k].length),st=S.keys.filter(stale);
+ $('src').innerHTML=`Reading <b>${S.keys.length} sounds</b> live from <b>${esc(from)}</b> · v${esc(S.version)}`+(missing.length?` · <span class="warn">${missing.length} without notes</span>`:'');
+ if(missing.length)banner(`New in the game, with no notes yet in <code>tools/sfx-notes.js</code>: ${missing.map(esc).join(', ')}. They are listed under New sounds.`,true);
+ if(gone.length)banner(`In the notes but no longer in the game: ${gone.map(esc).join(', ')}.`);
+ if(uncalled.length)banner(`In the SFX object but never played by an sfx() call: ${uncalled.map(esc).join(', ')}.`);
+ if(st.length)banner(`The game's version of ${st.map(k=>esc(noteOf(k).name)).join(', ')} changed since you edited ${st.length>1?'them':'it'}: A is the new game version, B is still your edit.`);
+ renderAll()}
+function needFile(msg){$('src').innerHTML=`<span class="warn">${esc(msg)}</span>`;
+ const b=banner(`Couldn't read the game's sounds from <code>../index.html</code> (${esc(msg)}). This happens when the page is opened straight from disk. <label>Load index.html<input type="file" id="idxFile" accept=".html,text/html"></label> from the repo, or open this page through the deployed site or a local web server (for example <code>npx serve</code> in the repo).`,true);
+ b.querySelector('#idxFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{try{useSource(t,f.name)}catch(err){toast('That file has no SFX object')}})}}
+if(!J){document.body.innerHTML='<p style="padding:20px">Could not load jsfxr from jsDelivr. Check your connection and reload.</p>'}
+else fetch('../index.html',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>useSource(t,'index.html')).catch(e=>needFile(e.message||'fetch failed'));
+window.__sfxBench={S,sceneTimes,exportClaude,exportBlock,exportJSON,parseImport,stats,renderV,codeRefs,select,useSource,pitchBy,volBy,lengthBy,hzOf,LIBMAP,undo,redo};
+</script>
+</body></html>

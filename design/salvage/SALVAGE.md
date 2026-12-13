@@ -2,7 +2,7 @@
 
 This is the durable copy of the salvage system's numbers. Change the numbers here first, add a row to the **History** table at the bottom, then mirror them in the `SALVAGE` config object in `index.html`. The code should never hold a number that isn't in this file.
 
-Status: **in the game since v0.10.0** (model v1.1).
+Status: **in the game since v0.10.0** (model v1.2 since v0.37.0: perks count uses, not turns).
 
 ## Why
 
@@ -56,20 +56,20 @@ So with v1 numbers roughly one kill in three drops something. The pity step matt
 - **Low** (shields ≤ 1 or fuel ≤ 4): a supply.
   - **+1 shield** or **+3 fuel**, whichever gauge is lower as a fraction of full (shields out of 4, fuel out of 20). Ties go to shields.
   - Supplies never exceed the gauge's maximum.
-- **Healthy:** a **perk**, chosen evenly from the list below. A perk lasts **3 turns**, counting the turn it's collected.
+- **Healthy:** a **perk**, chosen evenly from the list below. A perk lasts for a number of **uses**, not turns (v1.2): it counts down only when it acts, and doesn't wear off with time. It ends when its last use is spent, when a new perk replaces it, or when the mission ends.
 
 ### Perks
 
-| Perk | Effect |
-|---|---|
-| Overcharge | Your ray reaches 6 rows instead of 4. Range bands stretch with it: 3+ for the first 3 rows, 4+ beyond. |
-| Targeting lock | +1 to your attack rolls (a natural 1 still misses). |
-| Deflector | The next enemy hit on you is absorbed: Dart fire, turret and ion tower fire, rockets, the shock pulse, a Dart ramming you. Crashes, force fields and rams you fly into still hurt. Ends when it absorbs a hit or when time runs out. |
-| Cold burn | 3-row burns cost no extra fuel. |
-| Ghost signal | Turrets and ion towers need +1 to hit you. |
+| Perk | Effect | Lasts |
+|---|---|---|
+| Overcharge | Your ray reaches 6 rows instead of 4. Range bands stretch with it: 3+ for the first 3 rows, 4+ beyond. | 3 shots (each shot you fire, hit or miss) |
+| Targeting lock | +1 to your attack rolls (a natural 1 still misses). | 3 shots |
+| Deflector | The next enemy hit on you is absorbed: Dart fire, turret and ion tower fire, rockets, crossfire, the Gatekeeper's laser beams, a Dart ramming you. Crashes, force fields and rams you fly into still hurt. | until it absorbs a hit |
+| Cold burn | +1 to every thrust roll. | 3 thrust rolls, starting with the next |
+| Ghost signal | Turrets and ion towers need +1 to hit you. | 3 volleys: each enemy turn in which turrets or ion towers fire at you, however many |
 
 - **One perk at a time.** Collecting a new perk replaces the active one, and the log says so. Supplies always apply.
-- An active perk shows as a third row in the status card (name, one pip per turn left) and as a note on the Skiff's card. The perk's effect shows wherever the changed stat appears, such as the reticle lane for Overcharge.
+- An active perk shows as a Perk row in the side panel (name, one pip per use left, and "2 shots left" or "until hit") and as a note on the Skiff's card. The perk's effect shows wherever the changed stat appears, such as the reticle lane for Overcharge.
 
 ## The cadet run
 
@@ -88,7 +88,7 @@ const SALVAGE={
   low:{shields:1,fuel:4},                       // at or below either = low
   lifetime:2, maxOnBoard:2,                     // moves to collect it, canisters at once
   supply:{shield:1,fuel:3},
-  perkTurns:3,
+  perkUses:{overcharge:3, lock:3, deflector:1, coldburn:3, ghost:3}, // v1.2: uses, not turns
   perks:['overcharge','lock','deflector','coldburn','ghost'],
   overchargeRange:6, lockBonus:1, ghostPenalty:1
 };
@@ -100,10 +100,10 @@ const SALVAGE={
 |---|---|---|---|
 | v1 | 2026-12-02 | First approved model: the odds, contents, perks and canister rules above. | A run of missed shots could end a voyage with no way to recover. |
 | v1.1 | 2026-12-02 | A canister lasts for your next 2 moves, not "the turn it drops and the next one". Deflector absorbs enemy hits only. Canister rendered in 3D, floating at mid-height. Shipped in v0.10.0. | With the old count, a kill at range 4 dropped a canister one move could never reach. |
+| v1.2 | 2026-12-13 | Perks last for uses, not turns: Overcharge and Targeting lock 3 shots, Cold burn 3 thrust rolls, Ghost signal 3 volleys of turret or ion tower fire, Deflector until it absorbs a hit. Shipped in v0.37.0. | Perks ran out before you found a target: in the bot sim 35% of perks did nothing (Deflector 65%, Ghost signal 78%). With uses, 10%. See `tools/hex-sim/perks.js`. |
 
 ## Open questions for playtesting
 
 - Is one drop every ~3 kills too generous? If so, try pity +5% first.
 - Should Deflector, which is stronger than the others, last fewer turns or appear less often?
-- Should the perk's 3 turns start when it's collected (v1) or when the canister drops?
 - Is a ~1.5-altitude bob the right height, or should the canister sit lower so it reads closer to the deck pieces that drop it?
