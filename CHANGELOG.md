@@ -15,6 +15,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
   A perk still ends when another replaces it or when the mission ends. The Gatekeeper's banked perk works the same way once you press Use (or P).
 - **The Perk row counts uses.** One pip per use left, and the text says what's left: "2 shots left", "1 roll left", "until hit". The Skiff's card, the perk's tip, the canister's card and the action log say the same, and the log says "Overcharge used up" when the last use goes. The **Perk wears off** sound is now **Perk used up** and plays right after the last use.
 - **Cold burn's +1 thrust pip** now shows only on turns the perk added it (not on the turn you pick it up, when your roll came before it).
+- **Codex:** Salvage and perks has a **Lasts** column and explains uses; Combat, Flight, Interface and the Gatekeeper's banked perk say how long each perk lasts; the Perk row picture and the salvage canister's card are re-rendered. The README has no perk durations, so it is unchanged.
 
 ### Added
 - **`tools/hex-sim/perks.js`**: salvage and perks in the hex sim (drops, canisters, the five perks), comparing perk timing rules. 10,000 bot missions each: with 3 turns, 35% of perks did nothing (Deflector 65%, Ghost signal 78%); with uses, 10%. The bot's win rate goes from 23.9% to 25.7% (`node perks.js 10000`, results in `tools/hex-sim/out-perks.json`). `sim.js` runs without it exactly as before.
