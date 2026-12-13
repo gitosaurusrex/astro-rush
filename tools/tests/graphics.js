@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const shot=process.env.SHOT;
 async function check(name,touch,lite){
  const {browser,page,errors}=await open({q:'?debug'+(lite?'&lite':''),touch,dpr:touch?3:1,
-  viewport:touch?{width:390,height:844}:{width:1024,height:700},hideDebug:true});
+  viewport:touch?{width:390,height:844}:{width:1024,height:700},hideDebug:true,http:name==='touch'});   // touch reloads to read a saved setting (see lib.js)
  try{
   assert.equal(await page.evaluate(()=>__astroRush.graphicsMode),lite?'lite':touch?'standard':'full');
   await start(page);
