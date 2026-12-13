@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.35.3] - 2026-12-13
+
+### Fixed
+- **A hit that doesn't destroy now makes a sound.** Your ray's zap played when you fired, but if the die roll hit a piece that takes more than one hit and it survived, nothing followed: only a kill played a sound (the Explosion). So the first hit on an ion tower, the first hit on a Pylon and the first two hits on the Gatekeeper were silent. They now play a new **Armour hit** sound: a short crack and a metallic clang that drops an octave. Knocking out one of the Overmind's spires (other than the last, which plays Boss destroyed) was silent too and now plays the Explosion. The new sound is in Settings > Audio > Sound check and in the sound workbench (`tools/sfx.html`) with its notes and a "Wing an ion tower" scene, so you can tune it there.
+
 ## [0.35.2] - 2026-12-13
 
 ### Fixed
