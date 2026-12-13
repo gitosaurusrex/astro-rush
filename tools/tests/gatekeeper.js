@@ -56,7 +56,8 @@ const {open,start}=require('./lib');
  if(process.env.SHOT){await page.waitForTimeout(400);await page.screenshot({path:process.env.SHOT+'-lance.png'})}
  // stand on the lance: it fires (6 hits), the slide holds (3), and the old hexes fade
  out.hit=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,[x,y]=S.lance[0].hexes[0];s.x=x;s.y=y;s.alt=1;A.syncRP();
-  const h0=s.hull;A.clearRolls();A.forceRolls(6,3);let done=false;const fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);await new Promise(r=>setTimeout(r,40))}return{lost:h0-s.hull,x:A.keeper.x,fx:[...fx]}});
+  const h0=s.hull;A.clearRolls();A.forceRolls(6,3);let done=false;const fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);await new Promise(r=>setTimeout(r,40))}
+  for(const f of A.fxInfo())fx.add(f.split(':')[0]);return{lost:h0-s.hull,x:A.keeper.x,fx:[...fx]}});   // the fade can outlast the phase when die rolls are Off
  ok(out.hit.lost===1,'lance hit costs a shield');ok(out.hit.x===5,'die 3 holds');
  ok(out.hit.fx.includes('fade'),'spent lance fades out');
  // the slide never lands on the Skiff
