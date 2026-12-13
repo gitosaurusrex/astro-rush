@@ -17,7 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.36.2</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a href="./">Contents</a></li>
@@ -51,7 +51,7 @@
   <tbody>
    <tr><td class="k"><span class="sw cyan"></span>Cyan</td><td>+<span data-n="SALVAGE.supply.shield">1</span> shield point (up to 4)</td></tr>
    <tr><td class="k"><span class="sw orange"></span>Orange</td><td>+<span data-n="SALVAGE.supply.fuel">3</span> fuel (up to <span data-n="TUNE.startFuel">30</span>)</td></tr>
-   <tr><td class="k"><span class="sw mag"></span>Magenta</td><td>A perk for <span data-n="SALVAGE.perkTurns">3</span> turns. See <a href="#perks">Perks</a>.</td></tr>
+   <tr><td class="k"><span class="sw mag"></span>Magenta</td><td>A perk, which lasts for a few uses. See <a href="#perks">Perks</a>.</td></tr>
   </tbody>
  </table></div>
  <h3 id="collect">Collecting one</h3>
@@ -89,26 +89,26 @@
 
 <section aria-labelledby="perks">
  <h2 id="perks">Perks</h2>
- <p>A perk lasts <b><span data-n="SALVAGE.perkTurns">3</span> turns</b>, counting the turn you collect it. You hold one perk at a time: collecting another replaces it. While you hold one, a <b>Perk</b> row in the side panel shows its name and the turns left.</p>
+ <p>A perk lasts for a number of <b>uses</b>, not turns: it counts down only when it does something, so it waits for you while you hunt for a target. It ends when its last use is spent, when another perk replaces it (you hold one at a time) or when the mission ends. While you hold one, a <b>Perk</b> row in the side panel shows its name, one pip per use left, and what is left, such as <b>2 shots left</b>.</p>
  <div class="tbl"><table>
-  <thead><tr><th>Perk</th><th>Effect</th></tr></thead>
+  <thead><tr><th>Perk</th><th>Effect</th><th>Lasts</th></tr></thead>
   <tbody>
-   <tr><td class="k"><b><span data-n="PERKS.overcharge.n">Overcharge</span></b></td><td><span data-n="PERKS.overcharge.long">Your ray reaches 6 rows instead of 4, needing 3+ for the first 3 rows and 4+ beyond.</span></td></tr>
-   <tr><td class="k"><b><span data-n="PERKS.lock.n">Targeting lock</span></b></td><td><span data-n="PERKS.lock.long">+1 to your attack rolls: every shot needs 1 less, and a 1 still misses.</span></td></tr>
-   <tr><td class="k"><b><span data-n="PERKS.deflector.n">Deflector</span></b></td><td><span data-n="PERKS.deflector.long">The next enemy shot that hits you is absorbed. Crashes and force fields still hurt.</span></td></tr>
-   <tr><td class="k"><b><span data-n="PERKS.coldburn.n">Cold burn</span></b></td><td><span data-n="PERKS.coldburn.long">Adds 1 to every thrust roll while it lasts.</span></td></tr>
-   <tr><td class="k"><b><span data-n="PERKS.ghost.n">Ghost signal</span></b></td><td><span data-n="PERKS.ghost.long">Turrets and ion towers need 1 more to hit you.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.overcharge.n">Overcharge</span></b></td><td><span data-n="PERKS.overcharge.long">Your ray reaches 6 rows instead of 4, needing 3+ for the first 3 rows and 4+ beyond.</span></td><td><span data-n="SALVAGE.perkUses.overcharge">3</span> shots. <span data-n="PERKS.overcharge.how">Each shot you fire uses one, hit or miss.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.lock.n">Targeting lock</span></b></td><td><span data-n="PERKS.lock.long">+1 to your attack rolls: every shot needs 1 less, and a 1 still misses.</span></td><td><span data-n="SALVAGE.perkUses.lock">3</span> shots. <span data-n="PERKS.lock.how">Each shot you fire uses one, hit or miss.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.deflector.n">Deflector</span></b></td><td><span data-n="PERKS.deflector.long">The next enemy shot that hits you is absorbed. Crashes and force fields still hurt.</span></td><td><span data-n="PERKS.deflector.how">It lasts until it absorbs a hit.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.coldburn.n">Cold burn</span></b></td><td><span data-n="PERKS.coldburn.long">Adds 1 to every thrust roll while it lasts.</span></td><td><span data-n="SALVAGE.perkUses.coldburn">3</span> thrust rolls. <span data-n="PERKS.coldburn.how">Each thrust roll uses one, starting with your next.</span></td></tr>
+   <tr><td class="k"><b><span data-n="PERKS.ghost.n">Ghost signal</span></b></td><td><span data-n="PERKS.ghost.long">Turrets and ion towers need 1 more to hit you.</span></td><td><span data-n="SALVAGE.perkUses.ghost">3</span> volleys. <span data-n="PERKS.ghost.how">Each turn that turrets or ion towers fire at you uses one, however many fire.</span></td></tr>
   </tbody>
  </table></div>
  <figure class="mid">
-  <img src="img/perk-row.png" width="666" height="328" alt="The Skiff zone of the side panel with a Perk row under fuel: Overcharge, three pips, 3 turns">
+  <img src="img/perk-row.png" width="666" height="328" alt="The Skiff zone of the side panel with a Perk row under fuel: Overcharge, three pips, 3 shots left">
   <figcaption>The <b>Perk</b> row under your fuel gauge. Hover it for the details.</figcaption>
  </figure>
  <h3 id="banked">The Gatekeeper's banked perk</h3>
  <p>The Gatekeeper always drops a perk canister, whatever the odds and however many canisters are already out. Collect it and its perk is <b>banked</b>: it waits in the Perk row as a dashed <b>Use</b> button until you choose to fire it, by tapping the row or pressing <kbd>P</kbd>. See <a href="gatekeeper.html#banked">the banked perk</a>.</p>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="units.html"><span>◂ Previous</span>Units</a><a class="next" href="hazards.html"><span>Next ▸</span>Hazards</a></nav><p class="page-foot">Astro Rush codex · version 0.36.2 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="units.html"><span>◂ Previous</span>Units</a><a class="next" href="hazards.html"><span>Next ▸</span>Hazards</a></nav><p class="page-foot">Astro Rush codex · version 0.37.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>

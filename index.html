@@ -879,7 +879,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.36.2',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.37.0',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1021,15 +1021,21 @@ const SALVAGE={
  low:{shields:1,fuel:4},                          // at or below either = low
  lifetime:2,maxOnBoard:2,                         // moves to collect it, canisters at once
  supply:{shield:1,fuel:3},
- perkTurns:3,
+ perkUses:{overcharge:3,lock:3,deflector:1,coldburn:3,ghost:3},   // v0.37.0: perks count uses, not turns (see PERKS[k].u)
  perks:['overcharge','lock','deflector','coldburn','ghost'],
  overchargeRange:6,lockBonus:1,ghostPenalty:1};
+/* u: what one use is (SALVAGE.perkUses of them): a shot you fire, a thrust roll, an enemy turn in which turrets or ion
+   towers fire at you (however many), or the hit the Deflector absorbs. how: when a use is spent, for tips and the codex. */
 const PERKS={
- overcharge:{n:'Overcharge',d:'ray range 6 rows',long:'Your ray reaches 6 rows instead of 4, needing 3+ for the first 3 rows and 4+ beyond.'},
- lock:{n:'Targeting lock',d:'+1 to your rolls',long:'+1 to your attack rolls: every shot needs 1 less, and a 1 still misses.'},
- deflector:{n:'Deflector',d:'absorbs the next hit',long:'The next enemy shot that hits you is absorbed. Crashes and force fields still hurt.'},
- coldburn:{n:'Cold burn',d:'+1 thrust',long:'Adds 1 to every thrust roll while it lasts.'},
- ghost:{n:'Ghost signal',d:'turrets and ion towers need +1',long:'Turrets and ion towers need 1 more to hit you.'}};
+ overcharge:{n:'Overcharge',d:'ray range 6 rows',long:'Your ray reaches 6 rows instead of 4, needing 3+ for the first 3 rows and 4+ beyond.',u:['shot','shots'],how:'Each shot you fire uses one, hit or miss.'},
+ lock:{n:'Targeting lock',d:'+1 to your rolls',long:'+1 to your attack rolls: every shot needs 1 less, and a 1 still misses.',u:['shot','shots'],how:'Each shot you fire uses one, hit or miss.'},
+ deflector:{n:'Deflector',d:'absorbs the next hit',long:'The next enemy shot that hits you is absorbed. Crashes and force fields still hurt.',u:['hit','hits'],how:'It lasts until it absorbs a hit.'},
+ coldburn:{n:'Cold burn',d:'+1 thrust',long:'Adds 1 to every thrust roll while it lasts.',u:['roll','rolls'],how:'Each thrust roll uses one, starting with your next.'},
+ ghost:{n:'Ghost signal',d:'turrets and ion towers need +1',long:'Turrets and ion towers need 1 more to hit you.',u:['volley','volleys'],how:'Each turn that turrets or ion towers fire at you uses one, however many fire.'}};
+/* how long a perk lasts, in words: "3 shots", "until it absorbs a hit"; and what's left of a running one: "2 shots left" */
+const perkSpan=k=>k==='deflector'?'until it absorbs a hit':`${SALVAGE.perkUses[k]} ${PERKS[k].u[SALVAGE.perkUses[k]===1?0:1]}`;
+const perkLeft=p=>p.k==='deflector'?'until hit':`${p.left} ${PERKS[p.k].u[p.left===1?0:1]} left`;
+const newPerk=k=>({k,left:SALVAGE.perkUses[k]});
 const SALV_COL={shield:0x3ad8ff,fuel:0xff8a3d,perk:0xff4fd8};
 const SALV_NAME={shield:'Shield',fuel:'Fuel',perk:'Perk'};
 const perkOn=k=>!!(S&&S.perk&&S.perk.k===k);
@@ -2254,12 +2260,12 @@ function isThreat(e){const s=S.ship;
  return false}
 function unitData(){const s=S.ship;
  if(sel.ship){const notes=[];if(s.hull<2)notes.push(['amber','Warning: shields low']);if(s.fuel<5)notes.push(['amber','Warning: fuel low']);
-  if(S.perk){const P=PERKS[S.perk.k];notes.push(['mag',`Perk: ${P.n} · ${P.d} · ${plural(S.perk.left,'turn')}`])}
+  if(S.perk){const P=PERKS[S.perk.k];notes.push(['mag',`Perk: ${P.n} · ${P.d} · ${perkLeft(S.perk)}`])}
   return{name:'Your Skiff',sub:'Your ship',coord:cn(s.x,s.y),tag:'',hp:null,meta:[['RANGE',rayRange()+' rows','u-range']],row:null,notes,
    tactic:arm(s.y)?`All Range Mode: your ray fires ${rayRange()} hexes along any of the six hex lines, at your own altitude only.`:`Your ray fires straight down column ${COLS[s.x]} for ${rayRange()} hexes, at your own altitude only.`}}
  const sv=selSalv();
  if(sv){const src=SPEC[sv.src].name.toLowerCase(),P=sv.perk?PERKS[sv.perk]:null;
-  const has=sv.kind==='shield'?`+${SALVAGE.supply.shield} shield`:sv.kind==='fuel'?`+${SALVAGE.supply.fuel} fuel`:sv.bank?`${P.n} · ${P.d}, banked: ${SALVAGE.perkTurns} turns from when you use it`:`${P.n} · ${P.d} for ${SALVAGE.perkTurns} turns`;
+  const has=sv.kind==='shield'?`+${SALVAGE.supply.shield} shield`:sv.kind==='fuel'?`+${SALVAGE.supply.fuel} fuel`:sv.bank?`${P.n} · ${P.d}, banked: ${perkSpan(sv.perk)} once you use it`:`${P.n} · ${P.d} · lasts ${perkSpan(sv.perk)}`;
   return{name:'Salvage canister',sub:`${SALV_NAME[sv.kind]} · dropped by ${/^[aeiou]/.test(src)?'an':'a'} ${src}`,coord:cn(sv.x,sv.y),tag:'SALVAGE',tagCls:'k-'+sv.kind,hp:null,
    meta:[['ALT','any','u-salt'],['EXPIRES',`${plural(sv.left,'turn')}<span class="uexp k-${sv.kind}">${pipsHTML(sv.left,SALVAGE.lifetime)}</span>`,'u-exp',true]],row:null,
    notes:[[{shield:'cyan',fuel:'fuel',perk:'mag'}[sv.kind],'Contains: '+has]],
@@ -2740,7 +2746,7 @@ const touchy=matchMedia('(pointer:coarse)').matches;
 const SHIPSVG='<svg class="me" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8 L24 2 L19 8 L24 14 Z" fill="#ff7a1a"/><path d="M8 8 L22 5 L22 11 Z" fill="#fff"/></svg>';
 /* the top bar's thrust remaining: one pip per point of the roll, lit while unspent; a move being previewed turns the pips it
    would spend white. Drawn on every refresh and on every hover change, so the preview follows the pointer. */
-function drawThrust(){if(!S)return;const rolling=S.phase==='roll',tot=rolling?0:S.thrust||0,left=rolling?0:Math.min(tot,S.left??(S.phase==='move'?tot:0)),g=S.phase==='move'&&!busy?ghostOpt():null,use=g?Math.min(left,g.cost):0,cb=perkOn('coldburn')&&S.mode!=='train'?1:0;
+function drawThrust(){if(!S)return;const rolling=S.phase==='roll',tot=rolling?0:S.thrust||0,left=rolling?0:Math.min(tot,S.left??(S.phase==='move'?tot:0)),g=S.phase==='move'&&!busy?ghostOpt():null,use=g?Math.min(left,g.cost):0,cb=perkOn('coldburn')&&S.perk.cb===S.turn&&S.mode!=='train'?1:0;
   $('tBar').innerHTML=Array.from({length:Math.max(6,tot)},(_,i)=>`<i class="${i<left-use?'on':i<left?'use':i<tot?'spent':''}${cb&&i===tot-1?' bonus':''}"></i>`).join('');
   $('tVal').innerHTML=rolling?'…':S.thrust?`${left}<small>/${tot}</small>`:'–';$('tBar').parentNode.classList.toggle('roll',rolling)}
 /* the phase tracker's sliding pill: sits under the current step, gliding across when the step changes */
@@ -2761,7 +2767,7 @@ function refresh(){if(!S)return;const s=S.ship;
  drawThrust();
  $('perkRow').hidden=!S.perk&&!S.bank;$('perkBox').hidden=!S.perk;$('perkBank').hidden=!S.bank;$('perkRow').classList.toggle('both',!!(S.perk&&S.bank));
  if(S.bank){$('bankName').textContent=PERKS[S.bank.k].n;$('perkBank').setAttribute('aria-label',`Use banked perk: ${PERKS[S.bank.k].n} (P)`);$('perkBank').disabled=!canUseBank()}
- if(S.perk){const P=PERKS[S.perk.k];$('perkName').textContent=P.n;$('perkPips').innerHTML=pipsHTML(S.perk.left,SALVAGE.perkTurns);$('perkLeft').textContent=plural(S.perk.left,'turn')+' left'}
+ if(S.perk){const P=PERKS[S.perk.k];$('perkName').textContent=P.n;$('perkPips').innerHTML=pipsHTML(S.perk.left,SALVAGE.perkUses[S.perk.k]);$('perkLeft').textContent=perkLeft(S.perk)}
  const ph=S.phase==='anim'?(S.animOf||'enemy'):S.phase==='roll'?'move':S.phase;const order=['move','fire','enemy'];
  document.querySelectorAll('.step').forEach(el=>{const i=order.indexOf(el.dataset.s),j=order.indexOf(ph);el.classList.toggle('on',i===j);el.classList.toggle('done',j>i)});placePill();
  const cur=s.alt,pl=S.phase==='move'?S.plan:s.alt,mv=S.phase==='move'&&!busy;
@@ -2835,8 +2841,8 @@ function tipFor(k){const s=S.ship;
  case'u-tag':return selSalv()?{t:'Salvage',b:'Its colour shows what\'s inside: cyan a shield, orange fuel, magenta a perk. The note below says exactly what.'}:{t:'Bounty',b:'What destroying it is worth. Supplies show what they give you instead.'};
  case'u-salt':return{t:'Altitude',b:'Salvage floats free of the deck: fly through its hex at any altitude to collect it.'};
  case'u-exp':return{t:'Expires',b:'Moves left to collect it. Its band flickers on its last turn.'};
- case'bank':{if(!S.bank)return null;const P=PERKS[S.bank.k];return{t:'Banked perk · '+P.n,b:`${P.long} The Gatekeeper's drop waits until you choose: press Use (or P) on your turn and it runs ${plural(SALVAGE.perkTurns,'turn')}, counting that one. It replaces any perk running then. Unused, it's lost when the mission ends.`}}
- case'perk':{if(!S.perk)return null;const P=PERKS[S.perk.k];return{t:'Perk · '+P.n,b:`${P.long} ${plural(S.perk.left,'turn')} left, counting this one. One perk at a time: collecting another replaces it.`}}
+ case'bank':{if(!S.bank)return null;const P=PERKS[S.bank.k];return{t:'Banked perk · '+P.n,b:`${P.long} The Gatekeeper's drop waits until you choose: press Use (or P) on your turn and it lasts ${perkSpan(S.bank.k)}. ${P.how} It replaces any perk running then. Unused, it's lost when the mission ends.`}}
+ case'perk':{if(!S.perk)return null;const P=PERKS[S.perk.k];return{t:'Perk · '+P.n,b:`${P.long} ${P.how}${S.perk.k==='deflector'?'':` ${perkLeft(S.perk).replace(/^./,c=>c.toUpperCase())}.`} It doesn't wear off with time, only when it's used up or the mission ends. One perk at a time: collecting another replaces it.`}}
  case'u-hp':return{t:'HP',b:'Hit points: how many ray hits it takes to destroy. Empty segments are hits already landed.'};
  case'u-alt':return{t:'Altitude',b:'The altitudes this piece occupies. You fly over a ground piece at any altitude above its top.'};
  case'u-range':return{t:'Range',b:sel&&sel.ship?`Your ray covers ${rayRange()} rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
@@ -3015,23 +3021,27 @@ function dropBanked(x,y){const perk=SALVAGE.perks[Math.floor(Math.random()*SALVA
  log(`The Gatekeeper drops a perk canister at ${cn(x,y)}: ${PERKS[perk].n}. Fly through it within ${plural(c.left,'turn')} to bank it`,'good');sfx('bonus',200);
  const s=S.ship;if(s.x===x&&s.y===y)collect(c)}
 const canUseBank=()=>!!(S&&S.bank&&!busy&&!PAUSE.on&&(S.phase==='move'||S.phase==='fire'));
-function useBank(){if(!canUseBank())return;const P=PERKS[S.bank.k],old=S.perk;S.perk={k:S.bank.k,left:SALVAGE.perkTurns};S.bank=null;
+function useBank(){if(!canUseBank())return;const P=PERKS[S.bank.k],old=S.perk;S.perk=newPerk(S.bank.k);S.bank=null;
  /* Cold burn adds its thrust at once if you haven't moved yet this turn */
- if(S.perk.k==='coldburn'&&S.phase==='move'){S.thrust++;S.left=(S.left||0)+1}
+ if(S.perk.k==='coldburn'&&S.phase==='move'){S.thrust++;S.left=(S.left||0)+1;S.perk.cb=S.turn}
  const t=ST();t.banked=(t.banked||0)+1;sfx('perkPickup');const s=S.ship;zap(s.x+.5,hy(s.x,s.y),s.alt+.45);
- log(`Banked perk on: ${P.n}, ${plural(SALVAGE.perkTurns,'turn')}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`);ovKey='';refresh()}
+ log(`Banked perk on: ${P.n}, ${perkSpan(S.perk.k)}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`);ovKey='';refresh()}
 $('perkBank').onclick=()=>useBank();
 function collect(c){const s=S.ship;{const t=ST();t.salv++;if(c.kind==='perk')t.perks++}S.salv=S.salv.filter(q=>q!==c);zap(s.x+.5,hy(s.x,s.y),s.alt+.45);
  sfx(c.kind==='shield'?'shieldPickup':c.kind==='fuel'?'fuelPickup':'perkPickup');
  if(c.kind==='shield'){const b=s.hull;s.hull=Math.min(4,s.hull+SALVAGE.supply.shield);log(`Salvage collected: shields +${s.hull-b}`,'good')}
  else if(c.kind==='fuel'){const b=s.fuel;s.fuel=Math.max(b,Math.min(TUNE.startFuel,b+SALVAGE.supply.fuel));ST().gained+=s.fuel-b;log(`Salvage collected: fuel +${s.fuel-b}`,'good')}
- else if(c.bank){const P=PERKS[c.perk];S.bank={k:c.perk};log(`Salvage collected: ${P.n}, banked. Press Use (or P) on any turn to start its ${plural(SALVAGE.perkTurns,'turn')}`,'good');toast(`${P.n} banked: use it when you choose`)}
- else{const old=S.perk,P=PERKS[c.perk];S.perk={k:c.perk,left:SALVAGE.perkTurns};
-  log(`Salvage collected: ${P.n}, ${plural(SALVAGE.perkTurns,'turn')}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`)}
+ else if(c.bank){const P=PERKS[c.perk];S.bank={k:c.perk};log(`Salvage collected: ${P.n}, banked. Press Use (or P) on any turn to start it (${perkSpan(c.perk)})`,'good');toast(`${P.n} banked: use it when you choose`)}
+ else{const old=S.perk,P=PERKS[c.perk];S.perk=newPerk(c.perk);
+  log(`Salvage collected: ${P.n}, ${perkSpan(c.perk)}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`)}
  if(sel&&sel.salv===c.id)setSel(null);ovKey='';refresh()}
-/* end of the Overmind's turn: canisters dropped before this turn age by one move, and the perk by one turn */
+/* end of the Overmind's turn: canisters dropped before this turn age by one move. Perks don't age (v0.37.0): they spend a
+   use when they act (spendPerk). Cold burn spends this turn's roll here, so the thrust pips show its +1 until the turn ends. */
 function salvageTick(){for(const c of[...S.salv]){if(c.born>=S.turn)continue;c.left--;if(c.left<=0){S.salv=S.salv.filter(q=>q!==c);log(`Salvage at ${cn(c.x,c.y)} expired`)}}
- if(S.perk){S.perk.left--;if(S.perk.left<=0){log(`${PERKS[S.perk.k].n} wears off`);sfx('perkExpire',450);S.perk=null}}}
+ if(S.perk&&S.perk.k==='coldburn'&&S.perk.cb===S.turn)spendPerk('coldburn')}
+/* one use of the running perk k, if it's running; the last one ends it */
+function spendPerk(k){if(!perkOn(k)||S.mode==='train')return;const p=S.perk;p.left--;
+ if(p.left<=0){log(`${PERKS[k].n} used up`);sfx('perkExpire',450);S.perk=null}ovKey='';refresh()}
 /* hit=true for enemy fire and rams; a Deflector perk absorbs one of those (not crashes or force fields) */
 function damage(n,why,hit,src){const s=S.ship;if(hit&&perkOn('deflector')){sfx('shieldBlock');S.perk=null;zap(s.x+.5,hy(s.x,s.y),s.alt+.45);ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);if(s.hull<b||S.mode==='train')sfx('hullHit');const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull);
   if(src&&b>s.hull){t.src=t.src||{};t.src[src.name]=(t.src[src.name]||0)+(b-s.hull);t.last={...src,alt:s.alt,x:s.x,y:s.y}}}log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
@@ -3041,7 +3051,7 @@ async function startTurn(){if(!S||S.phase==='over')return;const me=S;S.phase='ro
  if(S.mode==='train')v=6;
  else{v=await roll('Thrust',0,true,{kind:'thrust',word:n=>`THRUST ${n+cb}`});pendingRoll=''}
  if(S!==me)return;
- S.roll=v;S.thrust=S.left=v+cb;S.phase='move';busy=false;autoAim();
+ S.roll=v;S.thrust=S.left=v+cb;if(cb&&S.mode!=='train')S.perk.cb=S.turn;S.phase='move';busy=false;autoAim();
  /* last turn's shot missed and the target is still lined up: say the shot can come before the move */
  {const lm=S.lastMiss,lz=laser();if(lm&&lm.turn===S.turn-1&&lz.k==='ent'&&lz.e.id===lm.id&&!S.tut&&OPT.hints)setTimeout(()=>{if(S===me&&S.phase==='move'&&!S.shot)toast(`Still lined up on the ${lz.e.type==='overmind'?'Overmind':SPEC[lz.e.type].name.toLowerCase()}: fire again before you move.`)},250)}
  log(S.mode==='train'?'Cadet course: full thrust (6)':`Thrust die gave you ${plural(v,'thrust')}${cb?`, +1 Cold burn: ${plural(S.thrust,'thrust')}`:''}`,'sys');
@@ -3089,6 +3099,7 @@ async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
    else{sfx('explosion');S.score+=SPEC.overmind.pts;log(`Spire ${SECT_NAME[lz.sec]} knocked out: +${SPEC.overmind.pts}. ${plural(e.hp,'spire')} to go`,'good');capShields(e);refresh()}}
   else if(e.hp<=0){if(e.type==='keeper'&&S.mode!=='train')await keeperFalls(e);else await kill(e,true)}else{sfx('armourHit');log(`${SPEC[e.type].name} hit, ${e.hp} left`,'good')}}
  else{log('The ray misses');S.lastMiss={id:e.id,turn:S.turn}}
+ spendPerk('overcharge');spendPerk('lock');
  refresh();if(checkEnd())return;
  if(after){await enemyPhase();return}
  S.phase='move';busy=false;mark();refresh()}
@@ -3163,11 +3174,13 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
    const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Dart fire hits you',true,{name:'Dart',at:cn(f.x,f.y),need:4,v})}else log('Dart fire misses');if(s.hull<=0)break}
   if(f.alive&&f.hunt===0)log(`The Dart at ${cn(f.x,f.y)} is on its last pass: it breaks off next turn`)}
  if(checkEnd())return;
- for(const{e,need}of threats(s.x,s.y,s.alt)){
+ const guns=threats(s.x,s.y,s.alt);
+ for(const{e,need}of guns){
   beam([e.x+.5,hy(e.x,e.y),e.type==='flak'?1.95:.75],[s.x+.5,hy(s.x,s.y),s.alt+.3],e.type==='flak'?0xffd34a:0xffae5a);
   const v=await roll(`${SPEC[e.type].name} fires`,need,false);
   if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,`${SPEC[e.type].name} at ${cn(e.x,e.y)} hits you`,true,{name:`${SPEC[e.type].name} · ${ZONE(e.zone)}`,type:e.type,id:e.id,at:cn(e.x,e.y),need,v})}else log(`${SPEC[e.type].name} at ${cn(e.x,e.y)} misses`);
   if(s.hull<=0)break}
+ if(guns.length)spendPerk('ghost');   // Ghost signal: one use per turn that turrets or ion towers fire at you, however many
  if(checkEnd())return;
  await keeperPhase();
  if(checkEnd())return;
@@ -3460,7 +3473,7 @@ const SC_SFX=[['Weapons',[['playerLaser','Skiff ray','You fire your ray'],['over
   ['explosion','Explosion','An enemy, pickup or your Skiff blows up'],['overmindExplosion','Boss destroyed','The Gatekeeper or the Overmind falls'],['wallRumble','Wall sinks','The sealed wall sinks into the deck after the Gatekeeper falls'],
   ['armFlicker','Arena powers down','The arena\'s All Range Mode marks flicker out, row by row, after the Gatekeeper falls']]],
  ['Pickups',[['fuelPickup','Fuel','You shoot a fuel pod or collect a fuel canister'],['shieldPickup','Shield repair','You shoot a repair cell or collect a shield canister'],
-  ['perkPickup','Perk','You collect a perk canister'],['perkExpire','Perk wears off','Your perk runs out'],['bonus','Salvage and All Range Mode','Salvage drops, or All Range Mode switches on']]],
+  ['perkPickup','Perk','You collect a perk canister'],['perkExpire','Perk used up','Your perk spends its last use'],['bonus','Salvage and All Range Mode','Salvage drops, or All Range Mode switches on']]],
  ['Scanner',[['scanSweep','Scanner sweep','You scan a hex or a piece'],['scanLock','Scanner lock','The scanner locks on'],['scanThreat','Threat warning','What you scanned can shoot you']]],
  ['Alerts',[['lowFuel','Low fuel','Your fuel is 3 or less, or the Skiff runs dry'],['turnEnd','Turn end','Your turn ends and the enemy moves']]],
  ['Menus',[['titleSelect','Title menu','You point at an option on the title screen'],['titleStart','Launch','You start a game from the title screen'],

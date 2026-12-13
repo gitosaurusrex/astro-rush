@@ -1,0 +1,139 @@
+[
+ {
+  "name": "v0.36: 3 turns, every turn counts",
+  "win": "23.9%",
+  "avgHullOnWin": "1.59",
+  "losses": {
+   "rocket": "36.4%",
+   "crossfire": "24.0%",
+   "turret": "7.4%",
+   "lance": "3.7%",
+   "dart": "2.1%",
+   "fuel": "1.4%",
+   "ram": "0.9%",
+   "ion tower": "0.0%",
+   "forcefield": "0.0%"
+  },
+  "perksPerMission": "0.45",
+  "canistersDropped": {
+   "shield": "0.09",
+   "fuel": "0.00",
+   "perk": "0.82"
+  },
+  "collected": {
+   "shield": "0.06",
+   "fuel": "0.00",
+   "perk": "0.45"
+  },
+  "perksThatDidNothing": "35%",
+  "byPerk": {
+   "overcharge": {
+    "picked": 878,
+    "didNothing": "25%",
+    "turnsActive": "2.86",
+    "usesEach": "1.18"
+   },
+   "lock": {
+    "picked": 914,
+    "didNothing": "11%",
+    "turnsActive": "2.85",
+    "usesEach": "1.70"
+   },
+   "deflector": {
+    "picked": 892,
+    "didNothing": "65%",
+    "turnsActive": "2.19",
+    "usesEach": "0.35"
+   },
+   "coldburn": {
+    "picked": 927,
+    "didNothing": "1%",
+    "turnsActive": "2.89",
+    "usesEach": "1.95"
+   },
+   "ghost": {
+    "picked": 870,
+    "didNothing": "78%",
+    "turnsActive": "2.87",
+    "usesEach": "0.28"
+   }
+  },
+  "firstTargetForFiringPerks": {
+   "never": "6%",
+   "turn 1": "57%",
+   "turn 2": "28%",
+   "turn 3": "9%"
+  },
+  "banksUsedPerMission": "0.87",
+  "gatekeeperKills": "92%"
+ },
+ {
+  "name": "v0.37.0: charges (3 shots, 3 rolls, 3 gun turns, Deflector until hit)",
+  "win": "25.7%",
+  "avgHullOnWin": "1.62",
+  "losses": {
+   "rocket": "34.7%",
+   "crossfire": "24.3%",
+   "turret": "6.8%",
+   "lance": "3.8%",
+   "dart": "2.1%",
+   "fuel": "1.6%",
+   "ram": "0.9%",
+   "ion tower": "0.0%",
+   "forcefield": "0.0%"
+  },
+  "perksPerMission": "0.45",
+  "canistersDropped": {
+   "shield": "0.09",
+   "fuel": "0.00",
+   "perk": "0.82"
+  },
+  "collected": {
+   "shield": "0.06",
+   "fuel": "0.00",
+   "perk": "0.45"
+  },
+  "perksThatDidNothing": "10%",
+  "byPerk": {
+   "overcharge": {
+    "picked": 879,
+    "didNothing": "13%",
+    "turnsActive": "4.01",
+    "usesEach": "1.72"
+   },
+   "lock": {
+    "picked": 925,
+    "didNothing": "2%",
+    "turnsActive": "4.21",
+    "usesEach": "2.82"
+   },
+   "deflector": {
+    "picked": 892,
+    "didNothing": "10%",
+    "turnsActive": "6.60",
+    "usesEach": "0.90"
+   },
+   "coldburn": {
+    "picked": 938,
+    "didNothing": "1%",
+    "turnsActive": "3.79",
+    "usesEach": "2.89"
+   },
+   "ghost": {
+    "picked": 866,
+    "didNothing": "27%",
+    "turnsActive": "13.73",
+    "usesEach": "1.62"
+   }
+  },
+  "firstTargetForFiringPerks": {
+   "3+": "5%",
+   "never": "1%",
+   "turn 1": "57%",
+   "turn 2": "28%",
+   "turn 3": "10%"
+  },
+  "banksUsedPerMission": "0.82",
+  "gatekeeperKills": "92%"
+ }
+]
