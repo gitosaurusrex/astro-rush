@@ -4,10 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.40.2] - 2026-12-13
+## [0.40.3] - 2026-12-13
 
 ### Changed
 - **Starfield.** A faint violet nebula and stars replace the planet in the upper left of the board view and Free Look.
+
+## [0.40.2] - 2026-12-13
+
+### Fixed
+- **Overmind's turn in the top bar.** The phase tracker's Overmind step now lights for the whole enemy turn, while Darts, turrets, ion towers, crossfire and the shields act. Before, the pill stayed on Shoot after you fired, and slid back to Move when you pressed End turn or moved after firing, until a hit on your Skiff moved it.
 
 ## [0.40.1] - 2026-12-13
 

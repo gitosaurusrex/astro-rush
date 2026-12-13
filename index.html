@@ -902,7 +902,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.40.2',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.40.3',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1511,7 +1511,7 @@ function stardust(){
 function backdrop(c,w,h){
  const R=rng(171),dust=stardust();
  c.save();c.globalCompositeOperation='screen';c.drawImage(dust,0,0,w,h);
- // Mirror the cached dust across the upper left at a larger scale, beneath the stars.
+ // Lay a mirrored, enlarged copy of the cached dust over the whole sky, beneath the stars. It fills the upper left where the planet was.
  c.save();c.translate(w*1.06,-h*.31);c.scale(-1,1);c.globalAlpha=.38;
  c.drawImage(dust,0,0,w*2.2,h*1.31);c.restore();
  for(let i=0;i<w*h/3800;i++){
@@ -3526,7 +3526,7 @@ const loopOpt=()=>{if(!S||S.phase!=='move'||busy||S.tut||arm(S.ship.y)||S.plan!=
  return{x:s.x,y:s.y,a:s.alt,top,cost:LOOP_COST,climb:0,loop:true,ok:S.thrust>=LOOP_COST,path:[[s.x,s.y,top],[s.x,s.y,s.alt]],ev,status:ev.length?'zap':'ok',th:threats(s.x,s.y,s.alt)}};
 const loopNote=()=>`Somersault needs ${LOOP_COST} thrust: this roll gave you ${S.thrust}.`;
 async function doHold(){if(PAUSE.on||busy)return;if(S.phase==='move'){const a=altOpt();if(a){tryFly(a);return}const o=holdOpt();if(o){await doMove(o);return}
-  const lp=loopOpt();if(lp){if(lp.ok)await doMove(lp);else toast(loopNote())}return}if(S.phase!=='fire')return;if(S.tut&&tutStep()&&tutStep().kind==='fire'){toast('Cadet run: this lesson wants you to fire');return}busy=true;S.phase='anim';refresh();await enemyPhase()}
+  const lp=loopOpt();if(lp){if(lp.ok)await doMove(lp);else toast(loopNote())}return}if(S.phase!=='fire')return;if(S.tut&&tutStep()&&tutStep().kind==='fire'){toast('Cadet run: this lesson wants you to fire');return}busy=true;S.phase='anim';await enemyPhase()}
 /* the Overmind's shields slide one spire (dir -1 left, +1 right), skipping knocked-out spires and wrapping at the ends.
    Since v0.34.1 (the user's ask) nothing flies across: each shield leaving a spire powers down, dismantling from the
    top, then each spire it moves to powers up, building from the deck. A spire that keeps a shield keeps its sleeve. */
@@ -3541,7 +3541,8 @@ function capShields(om){const s=S.ship;
  while(om.shields.length&&om.shields.length>=liveSecs(om).length){let i=0;om.shields.forEach((q,j)=>{if(Math.abs(SPIRES[q]-s.x)<Math.abs(SPIRES[om.shields[i]]-s.x))i=j});
   const sec=om.shields.splice(i,1)[0];shieldDown(sec);log(`With ${plural(liveSecs(om).length,'spire')} left, the shield over spire ${SECT_NAME[sec]} has nothing to guard and powers down`,'good')}}
 const step=(a,b)=>a+Math.sign(b-a);
-async function enemyPhase(){const s=S.ship;S.animOf='enemy';
+/* the Overmind's turn: its step lights in the top bar for the whole of it, whichever way the turn ended (Fire, End turn, or a move after firing) */
+async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
  const tst=S.tut?tutStep():null;
  if(tst&&tst.kind==='ambush'){toast('Ambush!');
   const d={type:'fighter',x:s.x,y:Math.min(L-1,s.y+2),alt:s.alt,id:S.nextId++,hp:1,alive:true,script:true};S.ents.push(d);
