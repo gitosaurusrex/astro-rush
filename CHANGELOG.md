@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.37.4] - 2026-12-13
+
+### Changed
+- **The death recap's damage is one bar.** You asked to reclaim space in WHAT BROUGHT YOU DOWN, which gave every enemy that hit you a row and a bar of its own. It is now one bar split into coloured pieces by each source's share of the hits, biggest first, with a key under it ("Dart 50%") and the total hits beside the heading. A white marker sits over the piece that dealt the final blow, and the final-blow line folds into the roll line under the key. Past six sources the smallest share a grey Other piece (hover it to see which). The colours are checked for colour-vision deficiency on the card, and with the Colour-blind board setting on each piece also gets its own stripe or hatch. On a phone the card is about 15% shorter with three sources and more with each source after that. The codex's death recap picture and text are updated.
+
 ## [0.37.3] - 2026-12-13
 
 ### Changed
