@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-13
+
+### Fixed
+- **A hit that doesn't destroy now makes a sound.** Your ray's zap played when you fired, but if the die roll hit a piece that takes more than one hit and it survived, nothing followed: only a kill played a sound (the Explosion). So the first hit on an ion tower, the first hit on a Pylon and the first two hits on the Gatekeeper were silent. They now play a new **Armour hit** sound: a short crack and a metallic clang that drops an octave. Knocking out one of the Overmind's spires (other than the last, which plays Boss destroyed) was silent too and now plays the Explosion. The new sound is in Settings > Audio > Sound check and in the sound workbench (`tools/sfx.html`) with its notes and a "Wing an ion tower" scene, so you can tune it there.
+- **The sound workbench follows the die-roll void.** Its notes and Play in context scenes still timed every die roll at v0.35's 0.85 s; since v0.36.0 a roll's void takes about 2 s at Normal. Scenes now count rolls separately (`SFX_NOTES.roll`, checked against the game's `VT` by `tools/tests/sfxbench.js`), and Play in context has a **Die rolls** choice (Off, Fast, Normal, Slow) beside Speed, which, as in the game, no longer changes rolls.
+
 ## [0.36.0] - 2026-12-13
 
 ### Changed

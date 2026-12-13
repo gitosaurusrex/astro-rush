@@ -526,14 +526,16 @@ $('pane-lib').addEventListener('click',e=>{const b=e.target.closest('button');if
   drawWaves();renderLib();toast(`B is now ${d.luse==='rolled'?S.rolled.n:d.luse.startsWith('game:')?noteOf(d.luse.slice(5)).name:LIBMAP[d.luse].n}`)}});
 $('pane-lib').addEventListener('change',e=>{if(e.target.id==='keepVol'){S.keepVol=e.target.checked;saveLocal()}});
 /* ---------------- side: play in context ---------------- */
-function sceneTimes(sc){return sc.steps.map(([k,w,d=0])=>({k,t:w*S.speed+d}))}
+/* a step is [sound, game waits, sfx() delay, die rolls]: Speed scales the waits, Die rolls the rolls (as in the game since v0.36.0) */
+const DICE={off:0,fast:.5,normal:1,slow:1.5};
+function sceneTimes(sc){return sc.steps.map(([k,w,d=0,r=0])=>({k,t:w*S.speed+r*(NOTES.roll||0)*DICE[S.dice||'normal']+d}))}
 function renderCtx(){const k=S.sel,sc=NOTES.scenes.slice().sort((a,b)=>(b.steps.some(s=>s[0]===k)?1:0)-(a.steps.some(s=>s[0]===k)?1:0));
  $('pane-ctx').innerHTML=`<p class="note" style="margin:0 0 6px">Hear sounds the way the game strings them together, at its timing. Scenes with <b>${esc(noteOf(k).name)}</b> come first.</p>
- <div class="opt">Play <button data-cw="b" aria-pressed="${S.ctxOn==='b'}">B · your edits</button><button data-cw="a" aria-pressed="${S.ctxOn==='a'}">A · the game</button> Speed <button data-cs="1" aria-pressed="${S.speed===1}">Normal</button><button data-cs="0.5" aria-pressed="${S.speed===.5}">Fast</button></div>`+
+ <div class="opt">Play <button data-cw="b" aria-pressed="${S.ctxOn==='b'}">B · your edits</button><button data-cw="a" aria-pressed="${S.ctxOn==='a'}">A · the game</button> Speed <button data-cs="1" aria-pressed="${S.speed===1}">Normal</button><button data-cs="0.5" aria-pressed="${S.speed===.5}">Fast</button> Die rolls ${['off','fast','normal','slow'].map(v=>`<button data-cd="${v}" aria-pressed="${(S.dice||'normal')===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div>`+
  sc.map(s=>{const i=NOTES.scenes.indexOf(s),has=s.steps.some(x=>x[0]===k),ok=s.steps.every(x=>S.game[x[0]]);return`<div class="scene${has?' has':''}"><div class="sh"><b>${esc(s.name)}</b><button data-scene="${i}"${ok?'':' disabled title="A sound in this scene is missing from the game"'}>▶ Play</button></div><p>${esc(s.note)}</p><div class="chips">${sceneTimes(s).map(({k:x,t})=>`<span class="chip${x===k?' cur':''}${edited(x)?' ed':''}" data-sel="${x}" title="${esc(noteOf(x).name)} at ${Math.round(t)} ms${edited(x)?' (edited)':''}">${esc(noteOf(x).name)} <span style="color:var(--dim)">${(t/1000).toFixed(2)}s</span></span>`).join('')}</div></div>`}).join('')}
-$('pane-ctx').addEventListener('click',e=>{const b=e.target.closest('[data-scene],[data-cw],[data-cs],[data-sel]');if(!b)return;const d=b.dataset;
+$('pane-ctx').addEventListener('click',e=>{const b=e.target.closest('[data-scene],[data-cw],[data-cs],[data-cd],[data-sel]');if(!b)return;const d=b.dataset;
  if(d.sel){select(d.sel,{noPlay:true});return}
- if(d.cw){S.ctxOn=d.cw;renderCtx();return}if(d.cs){S.speed=+d.cs;renderCtx();return}
+ if(d.cw){S.ctxOn=d.cw;renderCtx();return}if(d.cs){S.speed=+d.cs;renderCtx();return}if(d.cd){S.dice=d.cd;renderCtx();return}
  if(d.scene!=null){stopAll();for(const{k,t}of sceneTimes(NOTES.scenes[+d.scene]))play(k,S.ctxOn,t)}});
 /* ---------------- side: loudness ---------------- */
 const LO=-36,HI=0,pct=db=>Math.max(0,Math.min(100,(db-LO)/(HI-LO)*100));
@@ -605,6 +607,6 @@ function needFile(msg){$('src').innerHTML=`<span class="warn">${esc(msg)}</span>
  b.querySelector('#idxFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{try{useSource(t,f.name)}catch(err){toast('That file has no SFX object')}})}}
 if(!J){document.body.innerHTML='<p style="padding:20px">Could not load jsfxr from jsDelivr. Check your connection and reload.</p>'}
 else fetch('../index.html',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>useSource(t,'index.html')).catch(e=>needFile(e.message||'fetch failed'));
-window.__sfxBench={S,exportClaude,exportBlock,exportJSON,parseImport,stats,renderV,codeRefs,select,useSource,pitchBy,volBy,lengthBy,hzOf,LIBMAP,undo,redo};
+window.__sfxBench={S,sceneTimes,exportClaude,exportBlock,exportJSON,parseImport,stats,renderV,codeRefs,select,useSource,pitchBy,volBy,lengthBy,hzOf,LIBMAP,undo,redo};
 </script>
 </body></html>

@@ -85,6 +85,12 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/js
  /* side tabs */
  await page.click('[data-tab=ctx]');out.ctx=await page.evaluate(()=>[document.querySelectorAll('#pane-ctx .scene').length,SFX_NOTES.scenes.length]);ok(out.ctx[0]===out.ctx[1],'Play in context lists every scene');
  await page.click('[data-scene]');
+ /* scene timing follows the game's die-roll void (v0.36.0): SFX_NOTES.roll matches VT in index.html, and Die rolls scales only the rolls */
+ {const m=src.match(/const VT=(\{[^}]*\})/),VT=Function('return '+m[1])(),end=VT.dieIn+VT.tumble+VT.flash+VT.out*.4+VT.close;
+  out.roll=await page.evaluate(()=>SFX_NOTES.roll);ok(Math.abs(out.roll-end)<1,'SFX_NOTES.roll matches the game\'s die roll: '+out.roll+' vs '+end)}
+ out.dice=await page.evaluate(()=>{const B=__sfxBench,sc=SFX_NOTES.scenes.find(s=>s.name==='Wing an ion tower'),t=()=>B.sceneTimes(sc).find(x=>x.k==='armourHit').t;const r={};
+  for(const d of['off','fast','normal','slow']){document.querySelector(`[data-cd=${d}]`).click();r[d]=t()}document.querySelector('[data-cd=normal]').click();document.querySelector('[data-cs="0.5"]').click();r.speedFast=t();document.querySelector('[data-cs="1"]').click();return r});
+ ok(out.dice.off===0&&out.dice.fast===out.roll/2&&out.dice.normal===out.roll&&out.dice.slow===out.roll*1.5&&out.dice.speedFast===out.roll,'Die rolls scales scene rolls; Speed leaves them alone: '+JSON.stringify(out.dice));
  if(shot)await page.screenshot({path:shot+'-context.png'});
  await page.click('[data-tab=loud]');out.loud=await page.evaluate(()=>document.querySelectorAll('#pane-loud tr[data-sel]').length);ok(out.loud===out.cov.keys,'Loudness lists every sound');
  if(shot)await page.screenshot({path:shot+'-loudness.png'});

@@ -5,8 +5,13 @@
 
    Each sound: name and group (the same as Settings > Audio > Sound check), how often a player hears it, a summary,
    the exact situations that trigger it (with any delay the code adds), sounds that play alongside it, and a design tip.
-   Times are at Normal game speed; Fast halves the game's waits, but not the delays passed to sfx(). */
+   Times are at Normal game speed and Normal die rolls. Since v0.36.0 every die roll plays in a void that takes about 2 s
+   (SFX_NOTES.roll), set by Settings > General > Die rolls (Off, Fast x0.5, Normal, Slow x1.5); Game speed Fast halves
+   the game's other waits but no longer the rolls, and never the delays passed to sfx(). */
 window.SFX_NOTES={
+/* one die roll at Normal: the void opens, the die lands, the word flashes and the void closes (VT/VX in index.html:
+   dieIn+tumble+flash+out*0.4+close). tools/tests/sfxbench.js checks it against the game. */
+roll:2032,
 groups:[
  ['Weapons','Shots fired by you and by the enemy. The enemy sounds are the most-heard sounds in the game.'],
  ['Hits and explosions','Damage, shields and things blowing up, including the two boss kills.'],
@@ -21,8 +26,8 @@ sounds:{
   triggers:['Fire at any target: a Dart, ray turret, ion tower, scanner dish, fuel pod, repair cell, Pylon, homing rocket, an Overmind spire or the Gatekeeper.',
    'It starts with the beam, before the die roll, so it plays on hits and misses alike.',
    'Not while the Overcharge perk is on: the Overcharged ray plays instead.'],
-  with:['explosion','overchargeShot'],
-  tip:'Heard on almost every turn. If the die roll hits and kills, the Explosion follows about 0.85 s later, so keep the tail short enough not to smear into it.'},
+  with:['explosion','armourHit','overchargeShot'],
+  tip:'Heard on almost every turn. If the die roll hits, the Explosion (or Armour hit) follows once the roll\'s void closes, about 2 s later at Normal die rolls, so the ray stands alone: it can have a little tail.'},
  overchargeShot:{name:'Overcharged ray',group:'Weapons',often:'sometimes',
   when:'You fire while the Overcharge perk is on (3 turns from a perk canister; the ray reaches 6 hexes instead of 4).',
   triggers:['Every shot you fire while Overcharge lasts, hit or miss, in place of the Skiff ray.'],
@@ -34,7 +39,7 @@ sounds:{
    'Each ray turret and ion tower that has you in range and at a height it reaches.',
    'Not the Gatekeeper or the Overmind\'s crossfire: their laser beams have their own Laser charge-up and Laser beams sounds (the Gatekeeper since v0.33.1, the Overmind\'s spires since v0.34.1).'],
   with:['hullHit','shieldBlock','turnEnd'],
-  tip:'The most-heard sound in the game: several per turn in a busy sector, about 0.85 s apart. Keep it short and not too bright, or it tires the ear.'},
+  tip:'The most-heard sound in the game: several per turn in a busy sector, one per die roll (about 2 s apart at Normal die rolls). Keep it short and not too bright, or it tires the ear.'},
  laserCharge:{name:'Laser charge-up',group:'Weapons',often:'sometimes',
   when:'Data crystals glow up for about 1 s before laser beams fire from them: the Gatekeeper\'s, and since v0.34.1 the Overmind\'s spires before their crossfire. The sound should last as long as the charge.',
   triggers:['Each Gatekeeper turn when it warned of a fan of laser beams last turn: about 4 times a fight, from 2 rows short of its arena.',
@@ -45,7 +50,7 @@ sounds:{
  laserFire:{name:'Laser beams',group:'Weapons',often:'sometimes',
   when:'Laser beams fire in one volley, right after the charge-up ends: the Gatekeeper\'s whole fan, or the Overmind\'s crossfire (since v0.34.1). One sound for every beam in the volley.',
   triggers:['Each Gatekeeper or Overmind turn that follows a charge-up, whether or not you are on a red line.',
-   'If you are on a line, the hit roll follows (Hull hit about 0.85 s later on a hit); if not, a 0.45 s pause.',
+   'If you are on a line, the hit roll follows (Hull hit about 2 s later on a hit, once the roll\'s void closes); if not, a 0.45 s pause.',
    'The beams last 0.7 s on screen at any speed, and so does this sound.'],
   with:['laserCharge','hullHit','shieldBlock'],
   tip:'A crackling zap that dies away with the beams (about 0.7 s). It plays once a turn at most, never in a stream, so it can be bigger and brighter than Enemy fire.'},
@@ -63,6 +68,14 @@ sounds:{
    'Once as the dead-stick Skiff hits the deck after running out of fuel.'],
   with:['enemyFire','explosion','lowFuel'],
   tip:'Must read as "that was you" at once: punchy, with a quick downward slide, and distinct from the Explosion of an enemy dying.'},
+ armourHit:{name:'Armour hit',group:'Hits and explosions',often:'sometimes',
+  when:'Your ray hits a piece that takes more than one hit, and it is still standing (since v0.36.1; these hits were silent before).',
+  triggers:['The first hit on an ion tower (2 hits to destroy).',
+   'The first hit on a Pylon (2 hits).',
+   'The first and second hits on the Gatekeeper (3 hits; the third plays its kill scene).',
+   'About 2 s after the Skiff ray at Normal die rolls, once the die roll hits and its void closes. The killing hit plays the Explosion (or Boss destroyed) instead.'],
+  with:['playerLaser','overchargeShot','explosion'],
+  tip:'Two layers: a short noise crack and a square-wave clang that drops an octave (the Metal clang starter). It must say "hit, but not dead": lighter than the Explosion, and nothing like the Hull hit, which means you were hit.'},
  shieldBlock:{name:'Deflector',group:'Hits and explosions',often:'sometimes',
   when:'Shared by five force-field moments, so it works as the game\'s "energy shield" sound.',
   triggers:['The Deflector perk absorbs a hit (and is used up).',
@@ -74,16 +87,17 @@ sounds:{
   tip:'Five different meanings share one sound. If one of them should stand apart (the Deflector save is the player\'s win), that is a new sound for the game, not just a tweak here.'},
  explosion:{name:'Explosion',group:'Hits and explosions',often:'often',
   when:'Any piece other than a boss is destroyed, and the Skiff when its shields are gone.',
-  triggers:['Your ray destroys a Dart, ray turret, ion tower, scanner dish, fuel pod, repair cell, Pylon or homing rocket (about 0.85 s after the Skiff ray, once the die roll hits).',
+  triggers:['Your ray destroys a Dart, ray turret, ion tower, scanner dish, fuel pod, repair cell, Pylon or homing rocket (about 2 s after the Skiff ray at Normal die rolls, once the die roll hits and its void closes).',
+   'Your ray knocks out one of the Overmind\'s spires, other than the last (that one is Boss destroyed).',
    'A Dart rams you, or you fly into a Dart or rocket: both blow up.',
    'A homing rocket strikes you, detonates on a wall or force field, or overshoots you.',
    'Twice, 90 ms apart, as the Skiff explodes when its shields are gone.'],
-  with:['playerLaser','fuelPickup','shieldPickup','bonus','hullHit'],
+  with:['playerLaser','armourHit','fuelPickup','shieldPickup','bonus','hullHit'],
   tip:'For a fuel pod or repair cell the pickup sound follows 260 ms later, and a salvage drop adds the Salvage chime at 300 ms: leave room for them.'},
  overmindExplosion:{name:'Boss destroyed',group:'Hits and explosions',often:'rare',
   when:'The Gatekeeper is shot down, or the Overmind\'s last spire falls. Four layers: a blast and a falling buzz at once, a deep rumble at 180 ms and a second blast at 520 ms.',
   triggers:['The Gatekeeper\'s kill scene: after the camera swings round and three fireballs burst on it.',
-   'The last Overmind spire is knocked out, which wins the level. Earlier spires falling make no sound of their own.'],
+   'The last Overmind spire is knocked out, which wins the level. Earlier spires falling play the Explosion (since v0.36.1; they were silent before).'],
   with:['wallRumble','armFlicker','fuelPickup','bonus'],
   tip:'The payoff of a whole level. It is fine for this to be the loudest and longest sound; the victory music follows it.'},
  wallRumble:{name:'Wall sinks',group:'Hits and explosions',often:'rare',
@@ -186,30 +200,31 @@ sounds:{
   with:['menuMove'],
   tip:'Slightly bigger than Menu move: a rising two-note chirp says "yes".'}
 },
-/* Play in context: sounds in the order and at the timing the game plays them. t is when the game's own code would play
-   the step, at Normal speed: a die roll takes about 850 ms (six 55 ms spins and a 520 ms hold). w marks steps whose time
-   comes from game waits, which Fast halves; d is a delay passed to sfx(), which Fast leaves alone. */
+/* Play in context: sounds in the order and at the timing the game plays them. A step is [sound, w, d, r]: it plays after
+   w ms of game waits (Game speed Fast halves them), r die rolls (each SFX_NOTES.roll ms, scaled by the Die rolls
+   setting; Off is 0) and d ms of delay passed to sfx() (no setting changes it). Times are as the game's own code runs. */
 scenes:[
- {name:'Shoot a fuel pod',note:'Your ray, the die roll hits, the pod blows up and the fuel comes in.',steps:[['playerLaser',0],['explosion',850],['fuelPickup',850,260]]},
- {name:'Shoot a repair cell',note:'The same, with a shield point.',steps:[['playerLaser',0],['explosion',850],['shieldPickup',850,260]]},
- {name:'Down a Dart, salvage drops',note:'A kill that drops a salvage canister.',steps:[['playerLaser',0],['explosion',850],['bonus',850,300]]},
- {name:'Overcharged kill',note:'The Overcharge perk is on and the shot destroys a ray turret.',steps:[['overchargeShot',0],['explosion',850]]},
+ {name:'Shoot a fuel pod',note:'Your ray, the die roll hits, the pod blows up and the fuel comes in.',steps:[['playerLaser',0],['explosion',0,0,1],['fuelPickup',0,260,1]]},
+ {name:'Shoot a repair cell',note:'The same, with a shield point.',steps:[['playerLaser',0],['explosion',0,0,1],['shieldPickup',0,260,1]]},
+ {name:'Down a Dart, salvage drops',note:'A kill that drops a salvage canister.',steps:[['playerLaser',0],['explosion',0,0,1],['bonus',0,300,1]]},
+ {name:'Wing an ion tower',note:'Your ray hits an ion tower that takes two hits: the die roll hits and it is damaged but still standing.',steps:[['playerLaser',0],['armourHit',0,0,1]]},
+ {name:'Overcharged kill',note:'The Overcharge perk is on and the shot destroys a ray turret.',steps:[['overchargeShot',0],['explosion',0,0,1]]},
  {name:'Scan a gun that can hit you',note:'Sweep, lock, then the threat warning.',steps:[['scanSweep',0],['scanLock',0,240],['scanThreat',0,520]]},
  {name:'Scan something harmless',note:'Sweep and lock only.',steps:[['scanSweep',0],['scanLock',0,240]]},
- {name:'Enemy turn: one hit, one miss',note:'A ray turret hits, an ion tower misses, then your turn starts.',steps:[['enemyFire',0],['hullHit',850],['enemyFire',850],['turnEnd',1700]]},
- {name:'Enemy turn on low fuel',note:'A Dart misses, your turn starts with 3 fuel left.',steps:[['enemyFire',0],['turnEnd',850],['lowFuel',850,420]]},
- {name:'Deflector saves you',note:'A Dart\'s shot is absorbed by the Deflector perk.',steps:[['enemyFire',0],['shieldBlock',850]]},
- {name:'The Overmind\'s turn',note:'Its spire crystals charge and the crossfire laser beam fires (you are off the red line), the shield die moves the shields (they dismantle, then build on the next spires), a homing rocket launches, your turn starts.',steps:[['laserCharge',0],['laserFire',1000],['shieldBlock',2300],['homingMissile',3280],['turnEnd',3700]]},
- {name:'A homing rocket strikes',note:'The rocket reaches you, blows up, and the die says it hits.',steps:[['explosion',0],['hullHit',850]]},
+ {name:'Enemy turn: one hit, one miss',note:'A ray turret hits, an ion tower misses, then your turn starts.',steps:[['enemyFire',0],['hullHit',0,0,1],['enemyFire',0,0,1],['turnEnd',0,0,2]]},
+ {name:'Enemy turn on low fuel',note:'A Dart misses, your turn starts with 3 fuel left.',steps:[['enemyFire',0],['turnEnd',0,0,1],['lowFuel',0,420,1]]},
+ {name:'Deflector saves you',note:'A Dart\'s shot is absorbed by the Deflector perk.',steps:[['enemyFire',0],['shieldBlock',0,0,1]]},
+ {name:'The Overmind\'s turn',note:'Its spire crystals charge and the crossfire laser beam fires (you are off the red line), the shield die moves the shields (they dismantle, then build on the next spires), a homing rocket launches, your turn starts.',steps:[['laserCharge',0],['laserFire',1000],['shieldBlock',1450,0,1],['homingMissile',2430,0,1],['turnEnd',2850,0,1]]},
+ {name:'A homing rocket strikes',note:'The rocket reaches you, blows up, and the die says it hits.',steps:[['explosion',0],['hullHit',0,0,1]]},
  {name:'Perk wears off',note:'The end of the enemy turn after the perk\'s last turn.',steps:[['turnEnd',0],['perkExpire',0,450]]},
  {name:'Enter, then leave, All Range Mode',note:'The ALL RANGE MODE banner on, then OFF.',steps:[['bonus',0],['menuMove',1500]]},
  {name:'The Skiff is destroyed',note:'Shields gone: three hull hits as it breaks up, then two explosions.',steps:[['hullHit',0],['hullHit',190],['hullHit',380],['explosion',570],['explosion',570,90]]},
  {name:'The Skiff runs dry',note:'Out of fuel: it sputters, falls and hits the deck.',steps:[['lowFuel',0],['hullHit',1100]]},
  {name:'Enter the Gatekeeper\'s arena',note:'The ALL RANGE MODE banner flashes on as the edge force field rises behind you.',steps:[['bonus',0],['shieldBlock',0]]},
- {name:'The Gatekeeper\'s volley',note:'The crystals charge, all three beams fire, you were on a line and the die says it hits, then the Gatekeeper slides along its rail.',steps:[['laserCharge',0],['laserFire',1000],['hullHit',1850],['shieldBlock',2700]]},
- {name:'The Gatekeeper falls',note:'The whole kill scene: the last shot, the burst, the wall sinking, the arena powering down, the fuel and the dropped perk (about 10 s).',
-  steps:[['playerLaser',0],['overmindExplosion',2740],['wallRumble',4140],['armFlicker',8410],['armFlicker',8560],['armFlicker',8710],['armFlicker',8860],['armFlicker',9010],['fuelPickup',9570,150],['bonus',9570,200]]},
- {name:'The Overmind falls',note:'Your ray takes out the last spire.',steps:[['playerLaser',0],['overmindExplosion',850]]},
+ {name:'The Gatekeeper\'s volley',note:'The crystals charge, all three beams fire, you were on a line and the die says it hits, then the Gatekeeper slides along its rail.',steps:[['laserCharge',0],['laserFire',1000],['hullHit',1000,0,1],['shieldBlock',1000,0,2]]},
+ {name:'The Gatekeeper falls',note:'The whole kill scene: the last shot, the burst, the wall sinking, the arena powering down, the fuel and the dropped perk (about 11 s).',
+  steps:[['playerLaser',0],['overmindExplosion',1890,0,1],['wallRumble',3290,0,1],['armFlicker',7560,0,1],['armFlicker',7710,0,1],['armFlicker',7860,0,1],['armFlicker',8010,0,1],['armFlicker',8160,0,1],['fuelPickup',8720,150,1],['bonus',8720,200,1]]},
+ {name:'The Overmind falls',note:'Your ray takes out the last spire.',steps:[['playerLaser',0],['overmindExplosion',0,0,1]]},
  {name:'Title screen to launch',note:'Point at both options, then start.',steps:[['titleSelect',0],['titleSelect',450],['titleStart',1000]]},
  {name:'Browse a menu',note:'Open the ☰ menu, move about, press a button.',steps:[['menuMove',0],['menuMove',300],['menuMove',600],['menuConfirm',950]]}
 ]};
