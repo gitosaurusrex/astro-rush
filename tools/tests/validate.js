@@ -6,8 +6,9 @@
 // shot next turn; stepIn = hexes 2 and 1 out, so a miss from 2 out can step in and fire again; pieceInFront = a turret,
 // scanner dish or ion tower stands right in front and has to go first.
 const fs=require('fs'),path=require('path');const src=fs.readFileSync(process.env.ASTRO_INDEX||path.join(__dirname,'..','..','index.html'),'utf8');
+/* the logic slice reaches a few colour constants (v0.33.1), so THREE gets a stub */
 const code=src.slice(src.indexOf('const VERSION='),src.indexOf('/* ================= three.js scene'));
-const g=new Function('window','document','localStorage','matchMedia','addEventListener',code+';return {makeLayout,trapHexes,stackedTargets,genStats:()=>genStats,shootable,reach,stepsFrom,inZone,armRow,SPEC,MAXROW,W};')({}, {}, {}, ()=>({matches:false}),()=>{});
+const g=new Function('window','document','localStorage','matchMedia','addEventListener','THREE',code+';return {makeLayout,trapHexes,stackedTargets,genStats:()=>genStats,shootable,reach,stepsFrom,inZone,armRow,SPEC,MAXROW,W};')({}, {}, {}, ()=>({matches:false}),()=>{},{Color:class{}});
 /* Dead ends: walk every hex and altitude the Skiff can reach under the game's move rules (walls and ground pieces block;
    force fields and air units can be flown through, at a shield each), then check each one still has a way on to the
    approach zone. Also counts layouts with a reachable state whose every way on crosses a force field (costly, not stuck). */

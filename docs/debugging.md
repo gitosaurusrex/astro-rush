@@ -74,7 +74,9 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `forceRolls(...values)` | Queues die results for the next rolls, in order: thrust, shots, enemy fire, shields |
 | `clearRolls()` | Empties that queue |
 | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
-| `slideShields(overmind, dir)` | Slides the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does |
+| `slideShields(overmind, dir)` | Moves the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
+| `kch`, `och` | The Gatekeeper's and the spires' crystal charge, 0 to 1 (`och` keyed by spire and face, such as `2SW`) |
+| `shb`, `shieldSleeves()` | Build levels of shields powering up or down, by spire; each spire's sleeve, whether it shows and its build level |
 | `debugView(on)` | Opens or closes the debug view |
 | `debugDump()` | The Copy state text |
 | `debugReplay()` | The replay file's contents as an object |

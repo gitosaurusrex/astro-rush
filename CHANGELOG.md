@@ -4,6 +4,23 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.35.1] - 2026-12-13
+
+### Changed
+- **A force field seals the approach zone behind you.** You asked to reverse v0.33.1's call: flying into the approach zone now raises the same banded force field the Gatekeeper's arena has, band by band over a glowing seam, along the zone's first row. It behaves the same way. You can't fly back out of the zone (from its first row the moves back to the row behind are gone), your ray already stopped at the zone's edge, and the Overmind's crossfire laser beams that run out of the back of the zone (such as a spire's straight line) end on it in a hex ripple instead of in midair. The field also comes back up if you reload mid-fight. `tools/tests/armedge.js` checks the field, the lost back moves and the ripple; codex Flight, Bastion and Overmind chapters and the Rules sheet updated.
+
+## [0.35.0] - 2026-12-12
+
+### Changed
+- **One spire fires a fan of three.** Each turn the Overmind warns of one spire's whole fan of crossfire, like the Gatekeeper's: both diagonals and, new, straight down the spire's own column. It's the spire whose line passes nearest you. The three crystals charge together and all three laser beams strike at once; you roll once if you're on a line. Before, it was a single diagonal. The straight line runs up the column you shoot a spire from, so every shot at a spire is now "fire, then get off the red hexes". It's harder: in 2,000 bot runs (`node tools/hex-sim/sim.js 2000 cf`) the win rate goes from about 30% to about 19%, and crossfire's share of losses goes from 11% to 26% (your pick of four options, over every open spire firing). `TUNE.crossfireFan` (0 puts the single diagonal back). Codex Overmind, Hazards and Combat chapters, the Rules sheet and the Overmind's tip updated.
+
+## [0.34.1] - 2026-12-12
+
+### Changed
+- **The Overmind's spires fire laser beams, like the Gatekeeper.** Its crossfire now charges and strikes exactly as the Gatekeeper's beams do: the data crystal facing the warned line glows up toward an intense red for about a second, in the same flickering red bloom and soft red halo, then the line fires as a thick laser beam with a white-hot core that thins out and fades, and the crystal settles back. The warning line and the beam start from the centre of the crystal, and the spent red hexes fade out instead of snapping off. It uses the Gatekeeper's code (`chargeGem`, `gemGlow`, `gemCharge`, `fadeLines`), not a copy. The rules are unchanged: the same lines, the same warning, the same roll for each line you're on.
+- **The same sounds.** The rising charge-up whine and the crackling volley zap now play for the Overmind's crossfire too, and it no longer uses the generic enemy fire sound. Settings > Sound check calls them **Laser charge-up** and **Laser beams**; the sound workbench's notes and "The Overmind's turn" scene follow.
+- **Shields power down and up instead of flying across.** When the shield die moves the Overmind's shields, a shield leaving a spire dismantles from the top down, then the spire it moves to builds a new one from the deck upward, with a bright band riding the build line. A spire that keeps a shield keeps it standing. A shield that goes dark for good (its Pylon destroyed, or no spire left to guard) dismantles the same way. Fast plays it twice as quickly; with Reduce motion on, the shields simply switch. The die's pop-up and the log now say the shields *move*. New check `tools/tests/overmindfx.js`; codex Overmind and Combat chapters updated.
+
 ## [0.34.0] - 2026-12-12
 
 ### Added
