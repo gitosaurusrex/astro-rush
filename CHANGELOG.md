@@ -4,10 +4,24 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.35.3] - 2026-12-13
+## [0.36.1] - 2026-12-13
 
 ### Fixed
 - **A hit that doesn't destroy now makes a sound.** Your ray's zap played when you fired, but if the die roll hit a piece that takes more than one hit and it survived, nothing followed: only a kill played a sound (the Explosion). So the first hit on an ion tower, the first hit on a Pylon and the first two hits on the Gatekeeper were silent. They now play a new **Armour hit** sound: a short crack and a metallic clang that drops an octave. Knocking out one of the Overmind's spires (other than the last, which plays Boss destroyed) was silent too and now plays the Explosion. The new sound is in Settings > Audio > Sound check and in the sound workbench (`tools/sfx.html`) with its notes and a "Wing an ion tower" scene, so you can tune it there.
+
+## [0.36.0] - 2026-12-13
+
+### Changed
+- **Die rolls open a void.** Every roll now opens a round black void in the middle of the board, about half the play area, with a soft edge. A 3D die tumbles in it and lands on the rolled face, the outcome flashes across it, then the void swallows the die and closes and the game carries on. A white line under the die says whose roll it is (YOUR RAY · RAY TURRET, DART FIRES, THRUST, OVERMIND SHIELDS, GATEKEEPER). It replaces the little roll cards that popped up over the board, and it explains why the game pauses on a roll. At Normal a roll takes about 2 seconds.
+- **One die look for every roll:** a rounded six-sided die with nebula faces, muted stars and bright white pips or numbers.
+- **The outcome word says whether the roll went your way.** Green when it did (your HIT, an enemy's MISS), red when it didn't (your MISS, an enemy's HIT). Rolls with no pass or fail use their own colour: THRUST n in cyan, the Overmind's shield moves and the Gatekeeper's slides (◀ SLIDE LEFT, HOLD, SLIDE RIGHT ▶) in violet. The streaks beside the word take the roll's colour: pink for your ray, red for enemy fire. The Gatekeeper's slide reads HOLD when the slide is blocked.
+- **Salvage drops roll a d20,** at once and without a void, so a kill doesn't make you sit through a second roll (the action log shows it; the void for it is still in the code, behind `SALVAGE_VOID`). Each 5% of drop chance is one face, so the odds are exactly the same as before: a Dart or ray turret needs 17+, a scanner dish 15+, an ion tower 14+; each dry kill takes 2 off the roll it needs and running low takes 3 off. At 100% it drops without a roll. A miss now logs "No salvage from the Dart".
+- **Game speed** no longer changes die rolls; the new Die rolls setting does.
+
+### Added
+- **Settings › General › Die rolls:** a slider with Off · Fast · Normal · Slow. Fast halves the void, Slow makes it 1.5 times as long, and Off skips it altogether: no pause, and the action log still shows every roll. It is remembered on this device.
+- **Skip a roll** with a click, Space or Enter: the word slides out and the void closes at once; a second press ends it. The key press doesn't reach the game.
+- **Reduce motion:** the void fades in and out instead of growing, and the die is shown already landed, without tumbling, streaks or a slam.
 
 ## [0.35.2] - 2026-12-13
 

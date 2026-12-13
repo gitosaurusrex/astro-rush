@@ -71,8 +71,12 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 
 | Helper | What it does |
 |---|---|
-| `forceRolls(...values)` | Queues die results for the next rolls, in order: thrust, shots, enemy fire, shields |
-| `clearRolls()` | Empties that queue |
+| `forceRolls(...values)` | Queues d6 results for the next rolls, in order: thrust, shots, enemy fire, shields, Gatekeeper slides |
+| `forceSalvage(...values)` | Queues d20 results for the next salvage rolls |
+| `clearRolls()` | Empties both queues |
+| `roll(tag, need, mine, opt)` | Plays one roll (the void unless Die rolls is Off) and resolves to its value |
+| `void` | The roll on screen: `{on, t, word, tag, v, die, gl}` |
+| `voidAt(ms)` | Holds the void at that moment of its timeline (for screenshots); `voidAt(null)` lets it run |
 | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
 | `slideShields(overmind, dir)` | Moves the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
 | `kch`, `och` | The Gatekeeper's and the spires' crystal charge, 0 to 1 (`och` keyed by spire and face, such as `2SW`) |

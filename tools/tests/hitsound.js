@@ -1,4 +1,4 @@
-// Hit sounds (v0.35.3): a ray hit that damages a piece without destroying it plays Armour hit (the first hit on an
+// Hit sounds (v0.36.1): a ray hit that damages a piece without destroying it plays Armour hit (the first hit on an
 // ion tower and on a Pylon), the killing hit plays the Explosion, and knocking out an Overmind spire other than the
 // last plays the Explosion. Jumps straight to each shot (no gameplay): the Skiff is placed in front of the target and
 // the roll forced. Each SFX entry is read through a getter that records which sounds play. node hitsound.js

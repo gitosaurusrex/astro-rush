@@ -17,11 +17,11 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.35.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.36.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a href="./">Contents</a></li>
- <li><a href="interface.html" aria-current="page">Interface</a><ul class="sub"><li><a href="#overview">The screen at a glance</a></li><li><a href="#topbar">The top bar</a></li><li><a href="#board">The board</a></li><li><a href="#panel">The side panel</a></li><li><a href="#scanner">The scanner and unit cards</a></li><li><a href="#action">The ACTION menu</a></li><li><a href="#aim">The reticle and the aim ring</a></li><li><a href="#dice">Dice on the board</a></li><li><a href="#view">Camera and free look</a></li><li><a href="#screens">Title screen and end screens</a></li></ul></li>
+ <li><a href="interface.html" aria-current="page">Interface</a><ul class="sub"><li><a href="#overview">The screen at a glance</a></li><li><a href="#topbar">The top bar</a></li><li><a href="#board">The board</a></li><li><a href="#panel">The side panel</a></li><li><a href="#scanner">The scanner and unit cards</a></li><li><a href="#action">The ACTION menu</a></li><li><a href="#aim">The reticle and the aim ring</a></li><li><a href="#dice">Die rolls</a></li><li><a href="#view">Camera and free look</a></li><li><a href="#screens">Title screen and end screens</a></li></ul></li>
  <li><a href="board.html">The Bastion</a></li>
  <li><a href="flight.html">Flight and altitude</a></li>
  <li><a href="combat.html">Combat</a></li>
@@ -163,10 +163,11 @@
 </section>
 
 <section aria-labelledby="dice">
- <h2 id="dice">Dice on the board</h2>
- <p>Every roll in the game is one six-sided die, and every roll pops up as a die on the board right where it matters: over the target for a shot, over your Skiff when something fires at you. <b>HIT</b> or <b>MISS</b> drifts up as it fades. The thrust die pops up at the start of each turn. The action log keeps every roll and what it needed.</p>
+ <h2 id="dice">Die rolls</h2>
+ <p>Every roll opens a round black void in the middle of the board. The die tumbles in it and lands, and the outcome flashes: <b class="ok">green</b> when it goes your way (your <b>HIT</b>, an enemy's <b>MISS</b>), <b class="bad">red</b> when it doesn't, and the roll's own colour when there is no pass or fail (your <b>THRUST</b>, the Overmind's shields, the Gatekeeper's slides). A line under the die says whose roll it is. Then the void swallows the die and closes, and the game carries on.</p>
+ <p>Shots, thrust and slides use a six-sided die. Salvage rolls a <a href="salvage.html#odds">twenty-sided die</a> without a void, so a kill doesn't make you wait twice; the action log shows it. A click, <kbd>Space</kbd> or <kbd>Enter</kbd> skips a roll, and <a href="controls.html#general">Settings › Die rolls</a> makes them faster or slower, or switches the void off. The action log keeps every roll and what it needed.</p>
  <figure class="mid">
-  <img src="img/combat-roll.jpg" width="900" height="600" alt="The roll card over a ray turret the Skiff just hit: needs 3+, rolled 6, with HIT rising above it">
+  <img src="img/combat-roll.jpg" width="900" height="600" alt="A die roll in the void: a round black hole in the middle of the board, a nebula die showing six, HIT flashing green across it, and YOUR RAY · RAY TURRET under it">
  </figure>
 </section>
 
@@ -191,7 +192,7 @@
  <p>Shut down the Overmind and a winged crest assembles over a gold <b>VICTORY</b>; lose and the Overmind rises behind a <b>DEFEAT</b> banner. Both lead to the <b>debrief</b>. They are covered in <a href="missions.html">Missions and scoring</a>.</p>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.35.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.36.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>
