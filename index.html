@@ -902,7 +902,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.40.4',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.41.1',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2335,15 +2335,6 @@ function patTex(k){if(PAT[k])return PAT[k];const c=document.createElement('canva
 function patTile(m,k,op){m.material.alphaMap=patTex(k);m.material.opacity=op;m.material.needsUpdate=true;return m}
 function applyCb(){Object.assign(SC,OPT.cb?SC_CB:SC_STD);document.body.classList.toggle('cb',OPT.cb);ovKey=''}
 const RAY=0xff3b6b;
-function makeReticle(){const g=new THREE.Group();
- const mk=(col,op)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
- const fg=mk(RAY,1),sh=mk(0x14000a,.6);
- const ringGeo=G('retRing',()=>{const parts=[];for(let k=0;k<4;k++)parts.push(new THREE.RingGeometry(.8,1,24,1,Math.PI/4+k*Math.PI/2-Math.PI*.17,Math.PI*.34));return parts});
- const spikeGeo=G('retSpike',()=>{const sh_=new THREE.Shape();sh_.moveTo(-.13,1.22);sh_.lineTo(.13,1.22);sh_.lineTo(0,.52);sh_.closePath();return new THREE.ShapeGeometry(sh_)});
- const layer=(m,z,sc,ro)=>{const ring=new THREE.Group();for(const gg of ringGeo){const o=new THREE.Mesh(gg,m);o.renderOrder=ro;ring.add(o)}
-  const spikes=new THREE.Group();for(let k=0;k<4;k++){const o=new THREE.Mesh(spikeGeo,m);o.rotation.z=k*Math.PI/2;o.renderOrder=ro;spikes.add(o)}
-  const l=new THREE.Group();l.add(ring,spikes);l.position.z=z;l.scale.setScalar(sc);l.userData.ring=ring;return l};
- const back=layer(sh,-.001,1.12,20),front=layer(fg,0,1,21);g.add(back,front);g.userData.rings=[back.userData.ring,front.userData.ring];return g}
 let hoverOpts=[];
 /* All Range Mode's move marks (v0.33.0): a dark disc over a hex's six-way mark dims it; a bright copy of the mark (cyan,
    or amber for a hazard on the way) lights a hex you can fly to (red where warned fire lands), brighter under the pointer. Shared geometry and
@@ -2388,7 +2379,7 @@ function clearOv(){ovG.traverse(o=>{if(o.geometry===tileGeo&&o.material.opacity<
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
  const key=[S.phase,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d).join('.'),(S.lance||[]).map(l=>l.x+l.d).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:''].join('|');
- if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];
+ if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];OUTL.want=null;
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
   /* All Range Mode (v0.33.0): the move step dims every hex's six-way mark in the region you can reach, and lights the
@@ -2428,14 +2419,15 @@ function updateOverlays(t){
    for(const[x,y]of rayLine(lz.d).slice(0,lz.k==='none'?R:lz.r))if(y<WALL_Y)tile(x,y,RAY,S.phase==='fire'?.45:.28,.014,frameGeo);
    const[ex,ey]=lz.k==='none'?[lz.x+.5,hy(lz.x,lz.y)]:shotAt(lz),dx=ex-(s.x+.5),dy=ey-sy,dl=Math.hypot(dx,dy)||1;
    ovG.add(beamMesh(wp(s.x+.5+dx/dl*.45,sy+dy/dl*.45,s.alt+.27),wp(ex,ey,s.alt+.27),.012,om(lz.k==='ent'?RAY:0xffffff,lz.k==='ent'?.75:.35)));
-   if(lz.k==='ent'){const r=makeReticle();const[tx,ty]=shotAt(lz);r.position.copy(wp(tx,ty,s.alt+.45));r.userData.base=lz.e.type==='overmind'?.5:.36;ovG.add(r);ovPulse.push({m:r,k:'reticle'})}}
+   if(lz.k==='ent')OUTL.want=lz}
   const se=selEnt(),ss=selSalv();if(se||ss||(sel&&sel.ship)){const sx=se?(se.type==='overmind'?4.5:se.x+.5):ss?ss.x+.5:S.ship.x+.5,sy=se?(se.type==='overmind'?WALL_Y+1:hy(se.x,se.y)):ss?hy(ss.x,ss.y):hy(S.ship.x,S.ship.y);
    const r=new THREE.Mesh(G('selring',()=>new THREE.RingGeometry(.4,.47,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(sx,.025,-sy);if(se&&se.type==='overmind')r.scale.setScalar(5.6);ovG.add(r);ovPulse.push({m:r,k:'sel'})}
   {const gg=se&&(se.type==='turret'||se.type==='flak')?se:null;
    if(gg)for(let y=gg.y-3;y<=gg.y+3;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(!inBoard(x,y)||hexDist(gg.x,gg.y,x,y)>2)continue;tile(x,y,0xff4d5a,.18,.01)}}
   const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.4,.5,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'});
    if(S.tut&&S.phase==='move'&&!busy&&tutAllowedMove()){const d=new THREE.Mesh(G('cdisc',()=>new THREE.CircleGeometry(.4,48).rotateX(-Math.PI/2)),om(0x55d8ff,.22));d.position.set(cm[0],.028,-cm[1]);ovG.add(d)}}}
- for(const p of ovPulse){if(p.k==='chev'){if(p.i===0)chevPlace(p.path,ovPulse.filter(q=>q.path===p.path),t);continue}if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='cf')p.m.material.opacity=.12+.16*(.5+.5*Math.sin(t*5));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;if(p.k==='reticle'){p.m.quaternion.copy(viewCam().quaternion);p.m.scale.setScalar(p.m.userData.base*(1+.07*Math.sin(t*6)));for(const r of p.m.userData.rings)r.rotation.z=t*.9}}}
+ syncOutline();
+ for(const p of ovPulse){if(p.k==='chev'){if(p.i===0)chevPlace(p.path,ovPulse.filter(q=>q.path===p.path),t);continue}if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='cf')p.m.material.opacity=.12+.16*(.5+.5*Math.sin(t*5));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;}}
 /* a lance's red hexes: a soft fill and a bright frame on each hex. Used live (in ovG) and for the fade when it
    clears (fadeLance), so the two look the same. */
 function lanceTiles(l,parent,each){for(const[x,y]of l.hexes){const m=tile(x,y,0xff3b5c,.2,.016);m.scale.set(.62,1,.62);if(OPT.cb){patTile(m,'cross',.75);m.scale.set(.8,1,.8)}
@@ -2525,6 +2517,54 @@ void main(){
  gl_FragColor=vec4(c*(band*1.6+trail+fr*0.45+0.06)*lines,1.0);
 }`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
 let scanFx=[];const selBox=new THREE.Box3(),selV=new THREE.Vector3();
+/* ---- the target outline (v0.41.0; it replaced the spinning reticle) ----
+   The piece the ray is lined up on gets a flat stroke around its silhouette, like a stroke on a 2D sprite. Its meshes go
+   on layer OUTL_LAYER and are drawn plain white into a mask; then a screen-space pass, run only over the piece's screen box,
+   strokes the mask's outside edge TARGET_STROKE CSS px wide with a thin dark rim. So the stroke keeps its width and hugs the
+   outline from any camera angle, and it draws over walls, so a target behind cover still shows. It strobes between the
+   ray's red and bright pink; with Reduce motion it holds bright pink, which stands out on every part of the board.
+   For the Overmind only the spire the ray hits is outlined. Glows (additive) and near-invisible parts stay out of the mask. */
+const TARGET_STROKE=3.5,TARGET_RIM=1.5,TARGET_PINK=0xff5fd7,TARGET_HZ=1.25,OUTL_LAYER=7;
+const OUTL={want:null,g:null,list:[],rt:null,mat:null,sc:null,cam:null,white:null,box:new THREE.Box3(),v:new THREE.Vector3(),sz:new THREE.Vector2(),
+ red:new THREE.Color(RAY),pink:new THREE.Color(TARGET_PINK),col:new THREE.Color(),clear:new THREE.Color(),drawn:0};
+function outlineGroup(lz){if(!lz||!lz.e)return null;const r=EM.get(lz.e.id);if(!r)return null;
+ if(lz.e.type==='overmind'){const sp=r.g.userData.spires&&r.g.userData.spires[lz.sec];return sp?sp.g:null}return r.g}
+function outlineSet(g){if(g===OUTL.g)return;for(const o of OUTL.list)o.layers.disable(OUTL_LAYER);OUTL.list=[];OUTL.g=g;if(!g)return;
+ g.traverse(o=>{const m=Array.isArray(o.material)?o.material[o.material.length-1]:o.material;
+  if(o.isMesh&&m&&m!==scanMat&&m.blending!==THREE.AdditiveBlending&&!(m.transparent&&m.opacity<.15)){o.layers.enable(OUTL_LAYER);OUTL.list.push(o)}})}
+/* called every frame from updateOverlays: follows the target, and lets go of a piece that has left the scene */
+function syncOutline(){const g=outlineGroup(OUTL.want);outlineSet(g&&g.parent?g:null)}
+function outlineColour(t){if(reduceMotion())return OUTL.col.copy(OUTL.pink);
+ return OUTL.col.copy(OUTL.red).lerp(OUTL.pink,.5-.5*Math.cos(t*TARGET_HZ*Math.PI*2))}
+function outlineInit(){if(OUTL.rt)return;OUTL.rt=new THREE.WebGLRenderTarget(4,4);OUTL.white=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
+ OUTL.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);OUTL.sc=new THREE.Scene();
+ OUTL.mat=new THREE.ShaderMaterial({uniforms:{uMask:{value:OUTL.rt.texture},uPx:{value:new THREE.Vector2()},uW:{value:6},uD:{value:2},uCol:{value:new THREE.Color(RAY)}},
+  depthTest:false,depthWrite:false,transparent:true,toneMapped:false,
+  vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.0,1.0);}`,
+  // d = distance (device px) to the nearest masked pixel, searched along 40 directions; red out to uW, a dark rim to uW+uD
+  fragmentShader:`uniform sampler2D uMask;uniform vec2 uPx;uniform float uW,uD;uniform vec3 uCol;varying vec2 vU;
+  void main(){if(texture2D(uMask,vU).r>0.5)discard;float R=uW+uD+1.0,d=R;
+   for(int i=0;i<40;i++){float a=float(i)*0.15708;vec2 dir=vec2(cos(a),sin(a));
+    for(int j=1;j<=12;j++){float r=float(j)/12.0*R;if(r>=d)break;if(texture2D(uMask,vU+dir*r*uPx).r>0.5){d=r;break;}}}
+   if(d>=R)discard;
+   float fill=1.0-smoothstep(uW-0.75,uW+0.75,d),rim=1.0-smoothstep(uW+uD-0.75,uW+uD+0.75,d);
+   gl_FragColor=vec4(mix(vec3(0.07,0.0,0.03),uCol,fill),max(fill,rim*0.85));
+   #include <colorspace_fragment>
+  }`});
+ OUTL.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),OUTL.mat))}
+/* drawn straight after the scene, onto the same canvas */
+function drawOutline(cam,t){if(!OUTL.g||!OUTL.list.length||FL.on)return;outlineInit();
+ renderer.getDrawingBufferSize(OUTL.sz);const W=OUTL.sz.x,H=OUTL.sz.y,pr=renderer.getPixelRatio();if(OUTL.rt.width!==W||OUTL.rt.height!==H)OUTL.rt.setSize(W,H);
+ const u=OUTL.mat.uniforms;u.uPx.value.set(1/W,1/H);u.uW.value=TARGET_STROKE*pr;u.uD.value=TARGET_RIM*pr;u.uCol.value.copy(outlineColour(t));
+ // the piece's box on screen, padded by the stroke: the stroke pass runs only there
+ const b=OUTL.box.makeEmpty();for(const o of OUTL.list)b.expandByObject(o,true);if(b.isEmpty())return;let x0=1,y0=1,x1=-1,y1=-1;
+ for(let i=0;i<8;i++){OUTL.v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(cam);x0=Math.min(x0,OUTL.v.x);x1=Math.max(x1,OUTL.v.x);y0=Math.min(y0,OUTL.v.y);y1=Math.max(y1,OUTL.v.y)}
+ const pad=(TARGET_STROKE+TARGET_RIM+4)*pr,sx=Math.max(0,(x0+1)/2*W-pad),sy=Math.max(0,(y0+1)/2*H-pad),sw=Math.min(W,(x1+1)/2*W+pad)-sx,sh=Math.min(H,(y1+1)/2*H+pad)-sy;if(sw<=0||sh<=0)return;
+ const bg=scene.background,fog=scene.fog,ov=scene.overrideMaterial,lay=cam.layers.mask,au=renderer.autoClear,sm=renderer.shadowMap.autoUpdate,cc=renderer.getClearColor(OUTL.clear).getHex(),ca=renderer.getClearAlpha();
+ try{scene.background=null;scene.fog=null;scene.overrideMaterial=OUTL.white;cam.layers.set(OUTL_LAYER);renderer.shadowMap.autoUpdate=false;
+  renderer.setRenderTarget(OUTL.rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,cam);
+  renderer.setRenderTarget(null);renderer.autoClear=false;renderer.setScissorTest(true);renderer.setScissor(sx/pr,sy/pr,sw/pr,sh/pr);renderer.render(OUTL.sc,OUTL.cam);OUTL.drawn++}
+ finally{renderer.setScissorTest(false);renderer.autoClear=au;scene.background=bg;scene.fog=fog;scene.overrideMaterial=ov;cam.layers.mask=lay;renderer.shadowMap.autoUpdate=sm;renderer.setClearColor(cc,ca);renderer.setRenderTarget(null)}}
 const selEnt=()=>sel&&!sel.ship&&sel.salv==null?S.ents.find(q=>q.id===sel.id&&q.alive)||null:null;
 const selSalv=()=>sel&&sel.salv!=null?S.salv.find(c=>c.id===sel.salv)||null:null;
 const selGroup=()=>sel?(sel.ship?shipG:sel.salv!=null?(CM.get(sel.salv)||{}).g:(EM.get(sel.id)||{}).g):null;
@@ -2754,7 +2794,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam())}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -4247,8 +4287,8 @@ function newGame(p){startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
 function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
  const gv=ghostG&&ghostG.visible;if(ghostG){ghostG.visible=true;ghostStand.g.visible=true}
- const sm=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),scanMat);scene.add(sm);const rt=makeReticle();scene.add(rt);const ca=buildCanister('perk'),cm=buildSalvMarker(SALV_COL.perk);ca.position.z=-5;scene.add(ca,cm);
- renderer.compile(scene,camera);scene.remove(sm,rt,ca,cm);if(ghostG){ghostG.visible=gv;ghostStand.g.visible=gv}
+ const sm=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),scanMat);scene.add(sm);const ca=buildCanister('perk'),cm=buildSalvMarker(SALV_COL.perk);ca.position.z=-5;scene.add(ca,cm);
+ renderer.compile(scene,camera);outlineInit();renderer.compile(OUTL.sc,OUTL.cam);scene.remove(sm,ca,cm);if(ghostG){ghostG.visible=gv;ghostStand.g.visible=gv}
  FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}AU.quiet=false}
 function start(data){const saved=data&&data.S;
  /* a mission saved before v0.28.0 has no Gatekeeper (and an inner wall with a gap): start a fresh one instead */
@@ -4270,7 +4310,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
-window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,graphicsMode,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,ovInfo:()=>{const n={lit:0,dim:0,fill:0};ovG.children.forEach(m=>{if(m.geometry===armIconGeo)n.lit++;else if(m.geometry===armDimGeo)n.dim++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
+window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,graphicsMode,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,ovInfo:()=>{const n={lit:0,dim:0,fill:0};ovG.children.forEach(m=>{if(m.geometry===armIconGeo)n.lit++;else if(m.geometry===armDimGeo)n.dim++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},outline:()=>({on:!!OUTL.g,id:OUTL.want&&OUTL.g?OUTL.want.e.id:null,sec:OUTL.want&&OUTL.g&&OUTL.want.e.type==='overmind'?OUTL.want.sec:null,meshes:OUTL.list.length,drawn:OUTL.drawn,colour:'#'+OUTL.col.getHexString(),stroke:TARGET_STROKE,red:RAY,pink:TARGET_PINK}),get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},get perkAsk(){return CH.hold&&CH.acts?CH.acts.map(a=>a.t):null},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */

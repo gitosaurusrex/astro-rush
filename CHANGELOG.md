@@ -4,10 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.40.4] - 2026-12-13
+## [0.41.1] - 2026-12-13
 
 ### Changed
 - **Attack step.** The second step of your turn is now called Attack instead of Shoot: in the top bar's tracker (Move, Attack, Overmind), its tooltip, the navicomputer readout while you aim, the Rules sheet and the All Range Mode aim tip.
+
+## [0.41.0] - 2026-12-13
+
+### Changed
+- **Targeting outline.** You asked for something cleaner than the spinning, throbbing reticle. The piece your ray is lined up on now gets a flat outline around its shape, like an outline drawn on a sprite. It stays the same width and follows the piece's outline from any camera angle, and it still shows when a wall is in front of the piece. The outline strobes between red and bright pink, so it stands out on red pieces and in the red-lit arena. With Reduce motion on it stays bright pink. For the Overmind, only the spire your ray hits is outlined.
 
 ## [0.40.3] - 2026-12-13
 
