@@ -902,7 +902,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.41.1',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.41.2',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1142,7 +1142,7 @@ const MUSIC_CREDITS=[
  {use:'Victory',title:'Victory Tune',by:'Oblidivm',url:'http://oblidivmmusic.blogspot.com.es/',lic:'CC-BY 3.0',oga:'https://opengameart.org/content/space-shooter-music'},
  {use:'Defeat',title:'Space',by:'Alexandr Zhelanov',url:'https://soundcloud.com/alexandr-zhelanov',lic:'CC-BY 3.0',oga:'https://opengameart.org/content/space-1'}];
 const volOf=k=>{const v=parseFloat(store.get(k));return isFinite(v)?Math.max(0,Math.min(1,v)):1};
-const AU={ctx:null,bus:null,buf:{},sfxOn:store.get('astro.sfx')!=='0',musOn:store.get('astro.music')!=='0',sfxVol:volOf('astro.sfxVol'),musVol:volOf('astro.musVol'),mood:null,el:null,quiet:false};
+const AU={ctx:null,bus:null,buf:{},sfxOn:store.get('astro.sfx')!=='0',musOn:store.get('astro.music')!=='0',sfxVol:volOf('astro.sfxVol'),musVol:volOf('astro.musVol'),mood:null,el:null,quiet:false,tail:0};   // tail: when the last sound effect started ends (AudioContext time)
 const SCK={el:null,k:null};  // the Settings sound check's music preview (see scMusic below)
 const musLevel=()=>(MUSIC[AU.mood]?MUSIC[AU.mood].volume:.5)*AU.musVol;
 function auCtx(){if(!AU.ctx){try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A();AU.bus=AU.ctx.createGain();AU.bus.gain.value=.8*AU.sfxVol;AU.bus.connect(AU.ctx.destination)}catch(e){return null}}
@@ -1154,7 +1154,7 @@ function sfxPlay(name,delay=0,rate=1){if(!AU.ctx||!window.jsfxr)return;const p=S
  if(!AU.buf[name])AU.buf[name]=L.map(([t,q])=>[t,sfxBuf(q)]);
  const now=AU.ctx.currentTime+delay/1000,u=Math.random()*2-1;  // one pitch-variety roll per play, shared by the layers
  AU.buf[name].forEach(([t,b],i)=>{if(!b)return;const s=AU.ctx.createBufferSource();s.buffer=b;if(rate!==1)s.playbackRate.value=rate;const fx=L[i][1].fx;
-  (fx&&window.SFXFX?SFXFX.route(AU.ctx,s,fx,u):s).connect(AU.bus);s.start(now+t/1000/rate)})}
+  (fx&&window.SFXFX?SFXFX.route(AU.ctx,s,fx,u):s).connect(AU.bus);s.start(now+t/1000/rate);AU.tail=Math.max(AU.tail,now+(t/1000+b.duration)/rate)})}
 function fadeOut(a,ms=700){const v0=a.volume,t0=performance.now();const f=()=>{const k=(performance.now()-t0)/ms;if(k>=1){a.pause();return}a.volume=v0*(1-k);requestAnimationFrame(f)};f()}
 function fadeIn(a,to,ms=700){const t0=performance.now();a.volume=0;const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=to*k;if(k<1)requestAnimationFrame(f)};f()}
 function setMusic(mood){if(SCK.el){AU.mood=mood;return}  // a sound check preview is playing: take this mood up when it stops
@@ -3484,9 +3484,26 @@ function salvageTick(){for(const c of[...S.salv]){if(c.born>=S.turn)continue;c.l
 /* one use of the running perk k, if it's running; the last one ends it */
 function spendPerk(k){if(!perkOn(k)||S.mode==='train')return;const p=S.perk;p.left--;
  if(p.left<=0){log(`${PERKS[k].n} used up`);sfx('perkExpire',450);S.perk=null}ovKey='';refresh()}
+/* A hit on the Skiff and the next thrust roll (v0.41.2, the user's ask): the turn's thrust roll waits until the explosion
+   on the Skiff has played out and its sound has finished, then half a beat more, so the void doesn't open on top of it.
+   markHit keeps the hit's effects (the explosion, its shock ring, a Deflector's zap and pulse: all made this frame) and
+   when its sound ends; hitSettle, at the end of the Overmind's turn, waits for them. The half beat follows the Die rolls
+   setting (Fast halves it, Slow makes it 1.5x); the explosion and its sound play at their own length whatever the speed.
+   With Die rolls Off no void opens, so the turn starts at once, as before. */
+const HALF_BEAT=250;
+const HIT={fx:[],snd:0,t:0,end:0};
+function markHit(){HIT.fx=FX.filter(f=>f.age===0&&['boom','ring','zap','pulse'].includes(f.k));HIT.t=performance.now();
+ const ctx=AU.ctx&&AU.sfxOn&&!AU.quiet?AU.ctx:null;HIT.snd=ctx?AU.tail:0;
+ HIT.end=HIT.t+Math.max(0,...HIT.fx.map(f=>f.d-f.age),ctx?(AU.tail-ctx.currentTime)*1000:0)}
+async function hitSettle(){if(!HIT.t||OPT.dice==='off')return;const me=S,ctx=AU.ctx;let waited=false;
+ const playing=()=>HIT.fx.some(f=>FX.includes(f))||(ctx&&HIT.snd&&ctx.currentTime<HIT.snd);
+ while(playing()){if(S!==me||titleOn)return;waited=true;await new Promise(r=>setTimeout(r,40))}
+ /* half a beat after it all ended: the whole half beat if this waited, else what is left of it */
+ const k=DICE_K[OPT.dice]||1,left=waited?HALF_BEAT*k:HIT.end+HALF_BEAT*k-performance.now();HIT.t=0;
+ if(left>0)await wait(left/speedK())}   // wait() pauses with the game and scales by game speed: undo the speed
 /* hit=true for enemy fire and rams; a Deflector perk absorbs one of those (not crashes or force fields) */
-function damage(n,why,hit,src){const s=S.ship;if(hit&&perkOn('deflector')){if(!lowPower&&!reduceMotion())shieldPulse(s);sfx('shieldBlock');S.perk=null;zap(s.x+.5,hy(s.x,s.y),s.alt+.45);ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);if(s.hull<b||S.mode==='train')sfx('hullHit');const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull);
-  if(src&&b>s.hull){t.src=t.src||{};t.src[src.name]=(t.src[src.name]||0)+(b-s.hull);t.last={...src,alt:s.alt,x:s.x,y:s.y}}}log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;refresh()}
+function damage(n,why,hit,src){const s=S.ship;if(hit&&perkOn('deflector')){if(!lowPower&&!reduceMotion())shieldPulse(s);sfx('shieldBlock');S.perk=null;zap(s.x+.5,hy(s.x,s.y),s.alt+.45);markHit();ST().absorbed++;log(`Deflector absorbs the hit: ${why}`,'good');toast('Deflector absorbed the hit');refresh();return}{const b=s.hull;s.hull=Math.max(S.mode==='train'?1:0,s.hull-n);if(s.hull<b||S.mode==='train')sfx('hullHit');const t=ST();t.lost+=b-s.hull;t.low=Math.min(t.low,s.hull);
+  if(src&&b>s.hull){t.src=t.src||{};t.src[src.name]=(t.src[src.name]||0)+(b-s.hull);t.last={...src,alt:s.alt,x:s.x,y:s.y}}}log(`${why} (−${n} shield${n>1?'s':''})`,'bad');shake=12;flashT=performance.now()+450;markHit();refresh()}
 /* ---- the turn: roll the thrust die, then move and take one free shot in either order, then the Overmind responds ---- */
 async function startTurn(){if(!S||S.phase==='over')return;const me=S;S.phase='roll';S.shot=false;S.left=0;S.plan=S.ship.alt;busy=true;refresh();
  const cb=perkOn('coldburn')?1:0;let v;
@@ -3664,6 +3681,8 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
  if(checkEnd())return;
  if(om&&om.alive&&s.y>=OM_WAKE_Y){S.cf=pickCrossfire(s.x,s.y,closedSecs(om),TUNE.crossfireLines);if(S.cf.length&&s.y>=ZONE_Y-2)log(TUNE.crossfireFan?`Spire ${SECT_NAME[S.cf[0].sec]} aims its fan of ${plural(S.cf.length,'crossfire line')}: shoot, then get off the red hexes`:`The Overmind targets ${plural(S.cf.length,'crossfire line')}: get off the red hexes`,'bad')}
  salvageTick();
+ /* a hit on the Skiff this turn plays out before your turn begins: explosion, sound, half a beat (hitSettle) */
+ {const me=S;await hitSettle();if(S!==me||S.phase==='over')return}
  ST().alt[s.alt]++;S.turn++;sfx('turnEnd');
  await startTurn()}
 /* The Gatekeeper's turn, once you're 2 rows short of its arena: it fires the lance it warned of last turn, slides one hex
@@ -4316,7 +4335,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
 /* state-changing test helpers only load with ?debug in the address */
 if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({snapCamera(){
  const sp=RP.get('ship');camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
- if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get aimFloor(){return AIMF&&{quiet:AIMF.quiet,dirs:{...AIMF.dirs}}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
+ if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get aimFloor(){return AIMF&&{quiet:AIMF.quiet,dirs:{...AIMF.dirs}}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}
