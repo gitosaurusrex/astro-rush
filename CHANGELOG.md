@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.37.5] - 2026-12-13
+
+### Changed
+- **The scanner cursor is a hexagon.** When you point at a piece you can scan, the cursor used to be a diamond: a square tile from the days of the square grid. It's now one board hex, drawn at the same slant as the hexes under it, with the same cyan-to-pink edge and sweeping scan bar.
+
 ## [0.37.3] - 2026-12-13
 
 ### Changed
