@@ -2620,6 +2620,8 @@ let pendingRoll='';
 const FORCE=[],SFORCE=[];
 const VKIND={shot:'#ff3ea5',fire:'#ff4d5a',thrust:'#3ad8ff',om:'#a97bff',salv:'#ffd23a'};
 const DICE_OPTS=['off','fast','normal','slow'],DICE_K={fast:.5,normal:1,slow:1.5};
+/* salvage's d20 skips the void (the user's call: it came right after the shot's roll); true brings it back */
+const SALVAGE_VOID=false;
 /* the timeline in ms at Normal: open 380, die rises 250, tumbles 850, the word holds 420, slides out 330, close 380 */
 const VT={open:380,dieIn:250,tumble:850,flash:420,out:330,close:380};
 const VX=(()=>{const land=VT.dieIn+VT.tumble,out=land+VT.flash,closeAt=out+VT.out*.4;return{land,out,closeAt,end:closeAt+VT.close}})();
@@ -2716,13 +2718,14 @@ function vSkip(e){if(e.type==='keydown'&&![' ','Enter','Escape'].includes(e.key)
 addEventListener('keydown',vSkip,true);stage.addEventListener('pointerdown',vSkip,true);
 /* one roll: picks the value (or a forced one), keeps the stats, shows the void unless Die rolls is Off, and puts the
    numbers in the action log's next line. need 0 = no pass or fail: opt.word(v) names the outcome.
-   opt: kind (shot/fire/thrust/om/salv; default shot for yours, fire for theirs), die 'd20', words [fail, pass], nostat */
+   opt: kind (shot/fire/thrust/om/salv; default shot for yours, fire for theirs), die 'd20', words [fail, pass], nostat,
+   noVoid (roll in the log only, as with Die rolls Off) */
 async function roll(tag,need,mine,opt={}){const d20=opt.die==='d20',Q=d20?SFORCE:FORCE;
  const v=opt.force||(Q.length?Q.shift():1+Math.floor(Math.random()*(d20?20:6)));
  if(S.mode!=='train'&&!opt.nostat){const t=ST();if(mine){t.rsum+=v;t.rn++}else if(need){t.inc++;if(v<need)t.dodged++}}
  let word,cls;if(need){const ok=v>=need;word=opt.words?opt.words[+ok]:ok?'HIT':'MISS';cls=ok===mine?'good':'bad';pendingRoll=` (rolled ${v}, needed ${need}+)`}
  else{word=opt.word?opt.word(v):String(v);cls='own';pendingRoll=` (rolled ${v})`}
- if(OPT.dice!=='off')await voidRoll({tag,v,word,cls,kind:opt.kind||(mine?'shot':'fire'),d20});
+ if(OPT.dice!=='off'&&!opt.noVoid)await voidRoll({tag,v,word,cls,kind:opt.kind||(mine?'shot':'fire'),d20});
  return v}
 /* mission stats for the debrief; created lazily so older saves pick them up */
 function ST(){if(!S.stats)S.stats={shots:0,hits:0,run:0,best:0,rsum:0,rn:0,inc:0,dodged:0,absorbed:0,lost:0,low:S.ship.hull,burned:0,gained:0,salv:0,perks:0,alt:[0,0,0,0]};return S.stats}
@@ -2996,7 +2999,7 @@ const salvNeed=type=>21-Math.round(dropChance(type)/5);
 async function rollSalvage(e){if(S.mode==='train'||SALVAGE.base[e.type]==null||S.ship.hull<=0)return;
  if(S.salv.length>=SALVAGE.maxOnBoard||S.salv.some(c=>c.x===e.x&&c.y===e.y))return;   // no drop, and not a dry kill either
  const need=salvNeed(e.type);
- if(need>1){const v=await roll(`Salvage · ${SPEC[e.type].name}`,need,true,{die:'d20',kind:'salv',nostat:true,words:['NO SALVAGE','SALVAGE']});
+ if(need>1){const v=await roll(`Salvage · ${SPEC[e.type].name}`,need,true,{die:'d20',kind:'salv',nostat:true,noVoid:!SALVAGE_VOID,words:['NO SALVAGE','SALVAGE']});
   if(v<need){S.pity++;log(`No salvage from the ${SPEC[e.type].name}`);return}}
  S.pity=0;const s=S.ship;let kind='perk',perk=null;
  if(isLow())kind=s.hull/4<=s.fuel/TUNE.startFuel?'shield':'fuel';

@@ -4,7 +4,7 @@
 // 2. Words and colours: your HIT green, your MISS red, enemy HIT red, enemy MISS green, THRUST n in the roll's colour.
 // 3. A click, Space or Enter skips ahead, and that Space doesn't reach the game.
 // 4. Salvage is one d20: a Dart needs 17+, a scanner dish 15+, an ion tower 14+; a forced 20 drops a canister and a
-//    forced 1 counts a dry kill.
+//    forced 1 counts a dry kill. It rolls without a void (SALVAGE_VOID off), though the d20 void still works.
 // 5. Reduce motion: the void fades in and out and the die doesn't tumble.
 // 6. The Die rolls slider in Settings > General shows Off · Fast · Normal · Slow and is remembered.
 const {open,start}=require('./lib');const fs=require('fs'),path=require('path');
@@ -42,11 +42,11 @@ const DIR=process.argv[2];if(DIR)fs.mkdirSync(DIR,{recursive:true});
  out.need=await page.evaluate(()=>{const A=__astroRush;A.S.pity=0;A.S.ship.hull=4;A.S.ship.fuel=20;return ['fighter','turret','radar','flak'].map(A.salvNeed)});
  ok(out.need.join()==='17,17,15,14','d20 needs: Dart/turret 17+, scanner 15+, ion tower 14+ ('+out.need+')');
  out.drop=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.salv.length=0;S.pity=0;const d=S.ents.find(e=>e.alive&&e.type==='fighter');A.clearRolls();A.forceSalvage(20);
-  const p=A.kill(d,true);await new Promise(r=>setTimeout(r,1300));const mid={...A.void};await p;return{mid,salv:S.salv.length,pity:S.pity}});
- ok(out.drop.mid.die==='d20'&&out.drop.mid.word==='SALVAGE'&&out.drop.salv===1&&out.drop.pity===0,'forced 20 drops a canister: '+JSON.stringify(out.drop));
+  const t0=performance.now(),p=A.kill(d,true);const mid={...A.void};await p;return{mid,ms:Math.round(performance.now()-t0),salv:S.salv.length,pity:S.pity}});
+ ok(!out.drop.mid.on&&out.drop.ms<300&&out.drop.salv===1&&out.drop.pity===0,'forced 20 drops a canister at once, no void: '+JSON.stringify(out.drop));
  out.dry=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.salv.length=0;S.pity=0;const d=S.ents.find(e=>e.alive&&e.type==='fighter');A.forceSalvage(1);await A.kill(d,true);return{salv:S.salv.length,pity:S.pity,log:S.log[0].m}});
  ok(out.dry.salv===0&&out.dry.pity===1&&/No salvage.*rolled 1, needed 17\+/.test(out.dry.log),'forced 1 is a dry kill: '+JSON.stringify(out.dry));
- if(DIR){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.salv.length=0;S.pity=0;A.forceSalvage(18);window.__rp=A.kill(S.ents.find(e=>e.alive&&e.type==='fighter'),true)});
+ if(DIR){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.salv.length=0;S.pity=0;window.__rp=A.roll('Salvage · Dart',17,true,{die:'d20',kind:'salv',force:18,nostat:true,words:['NO SALVAGE','SALVAGE']})});
   await page.waitForFunction(()=>__astroRush.void.on);await page.evaluate(()=>__astroRush.voidAt(1450));await page.waitForTimeout(400);await page.screenshot({path:path.join(DIR,'salvage.png')});await page.evaluate(()=>__astroRush.voidAt(null));await page.evaluate(()=>window.__rp)}
  /* 5. Reduce motion */
  await page.evaluate(()=>__astroRush.setOpt('motion',true));
