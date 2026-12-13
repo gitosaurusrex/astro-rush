@@ -902,7 +902,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.40.2',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.40.3',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1482,7 +1482,7 @@ const hexPrism=(r,h,open=false)=>G(`hp${r}|${h}|${open}`,()=>{const g=new THREE.
 
 /* ---- textures ---- */
 function canvasTex(cnv,rep){const t=new THREE.CanvasTexture(cnv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(LITE?2:lowPower?4:8,renderer.capabilities.getMaxAnisotropy());if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep)}return t}
-/* the sky: a screen-space synthwave sunset, redrawn to the stage's shape */
+/* The sky is baked to the stage's shape when it changes size. */
 /* A seeded dust lane. Generate one small patch, then reuse it for the sky and under the
    launch tiles. All octaves are baked once, including on rotation and new missions. */
 let dustMap;
@@ -1509,24 +1509,17 @@ function stardust(){
   im.data[i++]=255}
  ctx.putImageData(im,0,0);return dustMap=c}
 function backdrop(c,w,h){
- const R=rng(171),r=Math.min(w,h)*.113,x=w*.14,y=h*.245;
- c.save();c.globalCompositeOperation='screen';c.drawImage(stardust(),0,0,w,h);
+ const R=rng(171),dust=stardust();
+ c.save();c.globalCompositeOperation='screen';c.drawImage(dust,0,0,w,h);
+ // Lay a mirrored, enlarged copy of the cached dust over the whole sky, beneath the stars. It fills the upper left where the planet was.
+ c.save();c.translate(w*1.06,-h*.31);c.scale(-1,1);c.globalAlpha=.38;
+ c.drawImage(dust,0,0,w*2.2,h*1.31);c.restore();
  for(let i=0;i<w*h/3800;i++){
   const a=R()*w,b=R()*h,s=.4+R()**6*1.65;
   c.fillStyle=R()<.5?'#ffe9f9':'#8fcbff';c.globalAlpha=.24+R()*.7;
   c.fillRect(a,b,s,s);
   if(s>1.65){c.globalAlpha=.45;c.fillRect(a-4,b,10,1);c.fillRect(a,b-4,1,10)}}
- c.restore();
- // Crescent with an atmospheric rim, shaded away from the upper left.
- c.save();c.translate(x,y);c.scale(r,r);
- const halo=c.createRadialGradient(0,0,.99,0,0,1.68);
- halo.addColorStop(0,'#ec4cffa0');halo.addColorStop(.12,'#a737ee46');halo.addColorStop(1,'#5f27d000');
- c.fillStyle=halo;c.fillRect(-2,-2,4,4);
- c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.clip();
- const body=c.createRadialGradient(.17,.2,.6,.17,.2,1.26);
- for(const [s,col] of [[0,'#090725'],[.63,'#191040'],[.84,'#512372'],[.96,'#ff69c7'],[1,'#ffe6ec']])body.addColorStop(s,col);
- c.fillStyle=body;c.fillRect(-1,-1,2,2);c.globalCompositeOperation='screen';c.globalAlpha=.35;
- c.rotate(-.6);c.drawImage(stardust(),-1.45,-1.4,3,3);c.restore()}
+ c.restore()}
 const skyCv=document.createElement('canvas');
 function buildSky(){const w=Math.max(2,Math.min(1600,cw|0)),h=Math.max(2,Math.min(1200,ch|0));skyCv.width=w;skyCv.height=h;const c=skyCv.getContext('2d');const R=rng(11);
  const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#070214');gr.addColorStop(.45,'#1b0638');gr.addColorStop(.8,'#3d0b55');gr.addColorStop(1,'#5e1262');c.fillStyle=gr;c.fillRect(0,0,w,h);
