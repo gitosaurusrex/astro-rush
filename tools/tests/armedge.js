@@ -29,7 +29,7 @@ const {open,start}=require('./lib');
  ok(out.floor&&out.floor.quiet&&out.floor.dirs.N==='aim'&&['S','SW','SE'].every(d=>out.floor.dirs[d]==='off')&&['NE','NW'].every(d=>['line','target'].includes(out.floor.dirs[d])),'floor arrows: N aimed, NE/NW live, S/SW/SE flat edges ('+JSON.stringify(out.floor)+')');
  await page.evaluate(()=>{const A=__astroRush;A.S.phase='fire';A.refresh()});await page.waitForTimeout(400);
  out.floorFire=await page.evaluate(()=>{const A=__astroRush;return{f:A.aimFloor,svg:document.querySelectorAll('#aring .ra path, #aring polygon').length,hit:document.querySelectorAll('#aring .ra:not(.quiet) circle').length}});
- ok(out.floorFire.f&&!out.floorFire.f.quiet&&out.floorFire.svg===0&&out.floorFire.hit===3,'shoot step: floor arrows, no SVG arrowheads or corner polygon, 3 tap targets ('+JSON.stringify(out.floorFire)+')');
+ ok(out.floorFire.f&&!out.floorFire.f.quiet&&out.floorFire.svg===0&&out.floorFire.hit===3,'attack step: floor arrows, no SVG arrowheads or corner polygon, 3 tap targets ('+JSON.stringify(out.floorFire)+')');
  await page.evaluate(()=>{const A=__astroRush;A.S.phase='move';A.refresh()});
  if(process.env.SHOT){await page.waitForTimeout(400);await page.screenshot({path:process.env.SHOT+'-arena-edge.png'})}
  // odd columns sit half a row higher: SW and SE stay inside the arena, only S leaves it

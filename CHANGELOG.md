@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.41.1] - 2026-12-13
+
+### Changed
+- **Attack step.** The second step of your turn is now called Attack instead of Shoot: in the top bar's tracker (Move, Attack, Overmind), its tooltip, the navicomputer readout while you aim, the Rules sheet and the All Range Mode aim tip.
+
 ## [0.41.0] - 2026-12-13
 
 ### Changed

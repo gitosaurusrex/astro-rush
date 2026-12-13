@@ -14,7 +14,7 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  ok(out.move.lvl==='01'&&out.move.label==='Level'&&out.move.turn==='1','level (label just LEVEL) and turn');
  ok(out.move.pips==='on on on on - -'&&out.move.val==='4/4','four lit pips of six, 4/4');
  ok(out.move.steps==='move:on fire enemy','move step lit');
- /* a move spends the thrust: the pips go to spent and the tracker moves on to Shoot with Move done */
+ /* a move spends the thrust: the pips go to spent and the tracker moves on to Attack with Move done */
  await page.evaluate(async()=>{const A=__astroRush,o=A.options().filter(o=>o.cost===2)[0];await A.doMove(o)});
  await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:20000});
  out.afterMove=await bar();
@@ -22,7 +22,7 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  ok(out.afterMove.steps==='move:done fire:on enemy'||out.afterMove.steps==='move:done fire:done enemy:on','tracker after the move');
  /* v0.40.2: the Overmind step lights for the whole enemy turn, however the turn ends. Jumps straight to the fire step two hexes in
     front of an ion tower (no gameplay), with a forced miss and a forced hit back; each line the game logs records where the tracker
-    and the pill were at that moment, so the tower's shot must be logged with Overmind lit. Before the fix the pill stayed on Shoot
+    and the pill were at that moment, so the tower's shot must be logged with Overmind lit. Before the fix the pill stayed on Attack (then called Shoot)
     after Fire, and slid back to Move on End turn and on a move made after firing. */
  await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:20000});
  out.enemyTurn=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;
@@ -45,7 +45,7 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  for(const [k,seen] of Object.entries(out.enemyTurn)){const tower=seen.find(e=>/^Ion tower .* hits you/.test(e.m)),en=seen.filter(e=>e.of==='enemy');
   ok(tower&&tower.of==='enemy','enemy turn ('+k+'): the ion tower fires in the enemy turn');
   ok(en.length&&en.every(e=>e.on==='enemy'&&e.pill),'enemy turn ('+k+'): Overmind lit with the pill under it for every enemy action');
-  ok(seen.filter(e=>e.of==='fire').every(e=>e.on==='fire'),'enemy turn ('+k+'): Shoot lit while the ray fires')}
+  ok(seen.filter(e=>e.of==='fire').every(e=>e.on==='fire'),'enemy turn ('+k+'): Attack lit while the ray fires')}
  out.enemyTurn=Object.fromEntries(Object.entries(out.enemyTurn).map(([k,v])=>[k,v.map(e=>`${e.of}>${e.on}${e.pill?'':' (pill off)'} | ${e.m}`)]));
  /* the old side-panel readouts are gone */
  out.panel=await page.evaluate(()=>({turn:!!document.querySelector('#panel #turn'),thrust:!!document.getElementById('tDie'),om:!!document.getElementById('omRow'),steps:!!document.querySelector('#panel .step'),title:!!document.querySelector('.top h1:not(.sr)')}));
