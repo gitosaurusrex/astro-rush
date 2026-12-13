@@ -18,7 +18,11 @@
 'use strict';
 const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
-const RULES=GAME?(({SPEC,VERSION,SALVAGE,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,ARENA_Y0,KEEP_Y})=>({SPEC,VERSION,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,ARENA_Y0,KEEP_Y,SECTIONS:A.SECTIONS,ghostPenalty:SALVAGE.ghostPenalty}))(A.DBG):FILE.data.rules;
+/* replay format 2 (v0.37.1) adds the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's
+   height, the to-hit rolls of the warned laser lines, the approach zone's floor and which pieces can drop salvage */
+const RULES=GAME?(D=>({SPEC:D.SPEC,VERSION:D.VERSION,SECT_NAME:D.SECT_NAME,ZONE_Y:D.ZONE_Y,WALL_Y:D.WALL_Y,SPIRE_Y:D.SPIRE_Y,SPIRES:D.SPIRES,MAXROW:D.MAXROW,W:D.W,L:D.L,COLS:D.COLS,
+ OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y,ARENA_Y0:D.ARENA_Y0,KEEP_Y:D.KEEP_Y,SECTIONS:A.SECTIONS,ghostPenalty:D.SALVAGE.ghostPenalty,
+ KEEP_WAKE:D.KEEP_WAKE,OM_WAKE_Y:D.OM_WAKE_Y,ROCKET_Y:D.ROCKET_Y,SEAL_W:D.SEAL_W,NEED:{crossfire:A.TUNE.crossfireNeed,laser:A.TUNE.lanceNeed},ZONE_FLOOR:true,SALV_TYPES:Object.keys(D.SALVAGE.base)}))(A.DBG):FILE.data.rules;
 /* replays from before v0.21 carry no spires: they draw with today's layout */
 const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,SPIRE_Y=RULES.SPIRE_Y??WALL_Y-1,SPIRES=RULES.SPIRES||[0,2,4,6,8],VERSION=GAME?RULES.VERSION:FILE.data.game;
 /* hex geometry, the same as the game's (flat-topped hexes in offset columns; tools/tests/debugview.js compares them) */
@@ -37,6 +41,23 @@ const OUTER_Y=RULES.OUTER_Y??8,INNER_Y=RULES.INNER_Y??18,ARENA_Y0=RULES.ARENA_Y0
 /* v0.28.0: the Gatekeeper's arena, the last rows of Sector A in front of the sealed inner wall (older replay files have none) */
 const inArena=y=>ARENA_Y0!=null&&y>=ARENA_Y0&&y<=KEEP_Y;
 const zoneOf=y=>y<=OUTER_Y?'Space':inArena(y)?'Arena':y<=INNER_Y?'Sector A':y<ZONE_Y?'Sector B':'Approach zone';
+/* format 2: the rows the Gatekeeper wakes, the Overmind's crossfire starts and its rockets launch (older files: unknown) */
+const MAXROW=RULES.MAXROW??SPIRE_Y-1,KEEP_WAKE=RULES.KEEP_WAKE??null,OM_WAKE_Y=RULES.OM_WAKE_Y??null,ROCKET_Y=RULES.ROCKET_Y??null,NEED=RULES.NEED||null,ZONE_FLOOR=!!RULES.ZONE_FLOOR;
+/* All Range Mode, as the game has it: the approach zone, and the arena while the Gatekeeper stands (v0.31.0) */
+const keeperOf=S=>S.ents.find(e=>e.type==='keeper');
+const arenaLive=S=>{const k=keeperOf(S);return!k||k.alive};
+const armRow=(S,y)=>S.mode!=='train'&&(y>=ZONE_Y||inArena(y)&&arenaLive(S));
+/* the edge force field: in All Range Mode no step goes back below the first row of the arena (v0.33.1) or of the approach
+   zone (v0.35.1); the game raises a field along that row's back edge */
+const edgeRow=S=>{const y=S.ship.y;return!armRow(S,y)?null:inArena(y)?ARENA_Y0:y>=ZONE_Y&&ZONE_FLOOR?ZONE_Y:null};
+const keeperAwake=(S,k)=>!!k&&k.alive&&KEEP_WAKE!=null&&S.ship.y>=KEEP_WAKE&&S.ship.y<=KEEP_Y;
+/* a warned line's to-hit roll on the Skiff (1 more at ALT 3) */
+const needOn=(k,alt)=>NEED&&NEED[k]!=null?NEED[k]+(alt>=3?1:0):null;
+/* the warned laser lines: the Overmind's crossfire (one spire's fan of three since v0.35.0) and the Gatekeeper's laser
+   beams (its fan of three since v0.33.0; S.lance in the game's state) */
+const onLine=(l,x,y)=>l.hexes.some(([a,b])=>a===x&&b===y);
+function warned(S){return[...(S.cf||[]).map(l=>({l,k:'crossfire',nm:`XF ${SECT_NAME[l.sec]}-${l.d}`,from:`spire ${SECT_NAME[l.sec]}`})),
+ ...(S.lance||[]).map(l=>({l,k:'laser',nm:`GL ${l.d}`,from:`the Gatekeeper at ${cn(l.x,KEEP_Y)}`}))]}
 /* the board's stretches, first and last row of each (0-based), for the zone band and the overview strip */
 const ZONES=[['SPACE',0,OUTER_Y],...(ARENA_Y0!=null?[['SECTOR A',OUTER_Y+1,ARENA_Y0-1],['ARENA',ARENA_Y0,INNER_Y]]:[['SECTOR A',OUTER_Y+1,INNER_Y]]),['SECTOR B',INNER_Y+1,ZONE_Y-1],['APPROACH ZONE',ZONE_Y,SPIRE_Y-1],['OVERMIND',SPIRE_Y,L-1]];
 const HURT=/−\d+ shield|hits you|rams you|you lose|crash/i;
@@ -52,7 +73,10 @@ function guns(S){const s=S.ship,ghost=S.perk&&S.perk.k==='ghost'?RULES.ghostPena
  for(const g of gs){const n=A.DBG.gunNeed(g,s.x,s.y,s.alt,pen(g));if(n)needs[g.id]=n}
  for(let y=0;y<WALL_Y;y++)for(let x=0;x<W;x++){let best=0;for(const g of gs){const n=A.DBG.gunNeed(g,x,y,s.alt,pen(g));if(n&&(!best||n<best))best=n}if(best)threat[x+','+y]=best}
  return{threat,needs}}
-function capture(S,final){const c=JSON.parse(JSON.stringify(S));delete c.log;return Object.assign({turn:S.turn,phase:S.phase,final:!!final,S:c,opts:S.phase==='move'&&!final?sumOpts():[],laser:S.phase!=='over'?(()=>{try{return sumLaser(A.laser())}catch(e){return null}})():null},guns(S))}
+/* the d20 each piece that can drop salvage needs on a kill (it moves with low shields or fuel and the pity bonus) */
+function salvNeeds(){const o={};for(const t of RULES.SALV_TYPES||[])try{o[t]=A.salvNeed(t)}catch(e){}return o}
+const extras=()=>({sneed:salvNeeds(),dice:A.opt&&A.opt.dice});
+function capture(S,final){const c=JSON.parse(JSON.stringify(S));delete c.log;return Object.assign({turn:S.turn,phase:S.phase,final:!!final,S:c,opts:S.phase==='move'&&!final?sumOpts():[],laser:S.phase!=='over'?(()=>{try{return sumLaser(A.laser())}catch(e){return null}})():null},guns(S),extras())}
 function record(){if(!GAME)return false;const S=A.S;if(!S)return false;
  const key=[S.mode,S.seed,S.level,S.pilot,S.start&&S.start.tries].join('|');
  const last=H.snaps[H.snaps.length-1];
@@ -65,7 +89,7 @@ function record(){if(!GAME)return false;const S=A.S;if(!S)return false;
 
 /* ---------------- the state being shown: live, or a recorded turn ---------------- */
 function current(){if(!GAME&&H.view<0)H.view=H.snaps.length-1;if(H.view>=0&&H.snaps[H.view])return Object.assign({replay:true},H.snaps[H.view]);
- const S=A.S;return Object.assign({replay:false,turn:S.turn,phase:S.phase,S,opts:S.phase==='move'&&!A.busy?sumOpts():[],laser:(()=>{try{return S.phase!=='over'?sumLaser(A.laser()):null}catch(e){return null}})()},guns(S))}
+ const S=A.S;return Object.assign({replay:false,turn:S.turn,phase:S.phase,S,opts:S.phase==='move'&&!A.busy?sumOpts():[],laser:(()=>{try{return S.phase!=='over'?sumLaser(A.laser()):null}catch(e){return null}})()},guns(S),extras())}
 function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.ents.filter(e=>!e.alive);
  const need=e=>V.needs[e.id]||0,threatAt=(x,y)=>({best:V.threat[x+','+y]||0,n:V.threat[x+','+y]?1:0});
  const om=live.find(e=>e.type==='overmind')||S.ents.find(e=>e.type==='overmind');
@@ -73,48 +97,69 @@ function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.en
  const dist=e=>e.type==='overmind'?Math.max(0,SPIRE_Y-s.y):hexDist(e.x,e.y,s.x,s.y);
  const sorted=live.slice().sort((a,b)=>dist(a)-dist(b)||a.id-b.id);
  const moves=new Map();for(const o of V.opts){const k=o.x+','+o.y;if(!moves.has(k))moves.set(k,[]);moves.get(k).push(o.a)}
- const cf=new Map();(S.cf||[]).forEach((l,i)=>l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat(i+1))}));
- (S.lance||[]).forEach(l=>l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat('GL'))}));
- return{S,s,live,dead,need,threatAt,om,shOpen,dist,sorted,moves,cf}}
+ const lines=warned(S),cf=new Map();lines.forEach(w=>w.l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat(w.nm))}));
+ const on=lines.filter(w=>onLine(w.l,s.x,s.y)),keeper=keeperOf(S);
+ return{S,s,live,dead,need,threatAt,om,shOpen,dist,sorted,moves,cf,lines,on,keeper,arm:y=>armRow(S,y),edge:edgeRow(S)}}
 
 /* ---------------- text: the header lines, the entity notes and the Copy state dump ---------------- */
 function headLines(V,D){const{S,s,om,shOpen}=D;
  /* since v0.37.0 a perk counts uses, not turns: shots, thrust rolls or volleys of turret fire; a Deflector waits for a hit */
  const PU={overcharge:'shot',lock:'shot',coldburn:'roll',ghost:'volley'},pl=p=>p.k==='deflector'?'until hit':PU[p.k]?`${p.left} ${PU[p.k]}${p.left===1?'':'s'} left`:`${p.left} left`;
  const perk=(S.perk?` · perk ${S.perk.k} (${pl(S.perk)})`:'')+(S.bank?` · banked ${S.bank.k}`:'');
- const radar=Object.keys(S.radar||{}).filter(k=>S.radar[k]);
- return[`v${VERSION} · seed ${S.seed} · Level ${S.level} · ${S.mode==='train'?'cadet run':S.pilots>1?`2 pilots (pilot ${S.pilot+1})`:'solo'} · turn ${S.turn} · phase ${S.phase} · thrust die ${S.roll} → ${S.thrust} left · shot ${S.shot?'used':'ready'} · aim ${S.aim}${perk}`,
-  `SKIFF ${cn(s.x,s.y)} ALT ${s.alt} · shields ${s.hull}/4 · fuel ${s.fuel} · score ${S.score} · ${zoneOf(s.y)}${S.mode!=='train'&&(s.y>=ZONE_Y||inArena(s.y))?' (All Range Mode)':''}`+
-  (om?` · OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}`:'')+
-  (radar.length?` · scanner dish down in ${radar.join(', ')}`:'')]}
-function note(e,V,D){const{s}=D;
+ const radar=Object.keys(S.radar||{}).filter(k=>S.radar[k]),k=D.keeper;
+ /* live only: the die roll on screen now (the void, v0.36.0) */
+ const vd=GAME&&!V.replay&&A.void&&A.void.on?A.void:null;
+ const zone=zoneOf(s.y)+(D.arm(s.y)?' (All Range Mode)':inArena(s.y)?' (powered down: forward moves only)':'')+(D.edge!=null?` · edge field behind row ${D.edge+1}: no step back past it`:'');
+ return[`v${VERSION} · seed ${S.seed} · Level ${S.level} · ${S.mode==='train'?'cadet run':S.pilots>1?`2 pilots (pilot ${S.pilot+1})`:'solo'} · turn ${S.turn} · phase ${S.phase} · thrust die ${S.roll} → ${S.thrust} left · shot ${S.shot?'used':'ready'} · aim ${S.aim}${perk}${V.dice?` · die rolls ${V.dice}`:''}${vd?` · ROLLING NOW ${vd.tag||''} ${vd.die||''} → ${vd.v??'?'}${vd.word?' '+vd.word:''}`:''}`,
+  `SKIFF ${cn(s.x,s.y)} ALT ${s.alt} · shields ${s.hull}/4 · fuel ${s.fuel} · score ${S.score} · ${zone}`+
+  (D.on.length?` · ON WARNED LINE ${D.on.map(w=>w.nm+(needOn(w.k,s.alt)?` (hits ${needOn(w.k,s.alt)}+)`:'')).join(', ')}`:'')+
+  (radar.length?` · scanner dish down in ${radar.join(', ')}`:''),
+  [k?`GATEKEEPER ${k.alive?`${cn(k.x,k.y)} · ${k.hp}/${SPEC.keeper.hp} HP · ${keeperAwake(S,k)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · wall ${S.cells[INNER_Y].some(c=>c.seal)?`row ${INNER_Y+1} sealed`:'open'}`:'down · wall open · arena powered down'}`:'',
+   om?`OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}${OM_WAKE_Y!=null?` · crossfire from row ${OM_WAKE_Y+1}, rockets from row ${ROCKET_Y+1}`:''}`:''].filter(Boolean).join(' · ')]}
+/* the warned lines on one line of text: names, then each kind's to-hit roll */
+function linesText(D){if(!D.lines.length)return'';const ks=[...new Set(D.lines.map(w=>w.k))];
+ return D.lines.map(w=>w.nm).join(', ')+ks.map(k=>NEED&&NEED[k]!=null?` · ${k==='laser'?'GL':'XF'} hits ${NEED[k]}+ (${NEED[k]+1}+ at ALT 3)`:'').join('')}
+/* salvage: the d20 a kill needs to drop a canister (format 2) */
+function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.laser&&V.laser.id===e.id&&V.laser.k==='ent';
+ const parts=[ray?`in ray line ${V.laser.need}+`:'',n.t&&n.t!=='—'?n.t:'',sn==null?'':sn<=1?'salvage sure':`salvage ${sn}+`].filter(Boolean);
+ return Object.assign({},n,{t:parts.join(' · ')||'—',ray:ray&&!n.hot})}
+function note0(e,V,D){const{s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
- if(V.laser&&V.laser.id===e.id&&V.laser.k==='ent')return{t:`in ray line ${V.laser.need}+`,ray:true};
  if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
  if(e.type==='missile')return{t:'homing'};
  if(e.type==='gen')return{t:'kill: −1 OM shield'};
  if(e.type==='fuel')return{t:'+4 fuel'};
  if(e.type==='repair')return{t:'+1 shield'};
  if(e.type==='radar')return{t:`kill: ${e.zone} guns −1`};
- if(e.type==='overmind')return{t:`open ${D.shOpen.join(' ')||'none'}`};
- if(e.type==='keeper')return{t:`${e.hp}/${SPEC.keeper.hp} HP · ${(D.S.lance||[]).length?'lance '+D.S.lance.map(l=>l.d).join(' '):'no lance'}`,hot:(D.S.lance||[]).some(l=>l.hexes.some(([x,y])=>x===s.x&&y===s.y))};
+ if(e.type==='overmind'){const xf=D.lines.filter(w=>w.k==='crossfire');return{t:`open ${D.shOpen.join(' ')||'none'}${xf.length?` · crossfire ${xf.map(w=>w.nm.slice(3)).join(' ')}`:''}${xf.some(w=>onLine(w.l,s.x,s.y))?' · SKIFF ON IT':''}`,hot:xf.some(w=>onLine(w.l,s.x,s.y))}}
+ if(e.type==='keeper'){const gl=D.lines.filter(w=>w.k==='laser'),on=gl.filter(w=>onLine(w.l,s.x,s.y));
+  return{t:`${keeperAwake(D.S,e)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · beams ${gl.length?gl.map(w=>w.l.d).join(' ')+(NEED?` ${needOn('laser',s.alt)}+`:''):'none warned'}${on.length?' · SKIFF ON '+on.map(w=>w.l.d).join(' '):''} · slides on a d6`,hot:on.length>0}}
  return{t:''}}
+const salvText=c=>`${c.kind}${c.perk?' '+c.perk:''}${c.bank?' (banks: Use or P starts it)':''} · ${c.left} moves left`;
 const altOf=e=>SPEC[e.type].air?String(e.alt):'h'+SPEC[e.type].h;
 const hexOf=e=>e.type==='overmind'?`A${SPIRE_Y+1}–I${WALL_Y+2}`:cn(e.x,e.y);
 function rayText(V,S){const l=V.laser;if(!l)return'none';const t=l.k==='ent'?(()=>{const e=S.ents.find(q=>q.id===l.id);return(e?code(e):'?')+(e&&e.type==='overmind'?' '+SECT_NAME[l.sec]:'')+' needs '+l.need+'+'})():{wall:'wall',fence:'force field',shield:'shield ('+SECT_NAME[l.sec]+')',dead:'dead spire ('+SECT_NAME[l.sec]+')',armour:'OVERMIND armour',over:'passes over OVERMIND',none:'nothing'}[l.k]||l.k;return`${l.d} → ${t} at ${cn(l.x,l.y)}`}
 function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEnd(n),out=[];
  out.push(`ASTRO RUSH DEBUG ${V.replay?`REPLAY of turn ${V.turn} (${V.final?'end of game':'start of turn'})`:'LIVE'}${FILE?' from file '+FILE.name:''}`);
- for(const l of headLines(V,D))out.push(l);
+ for(const l of headLines(V,D))if(l)out.push(l);
+ if(GAME&&!V.replay&&A.void&&A.void.on)out.push(`(a die roll is on screen: the state is mid-turn)`);
  out.push(`MOVES ${V.opts.length}: `+[...D.moves].map(([k,a])=>{const[x,y]=k.split(',').map(Number);return cn(x,y)+'@'+a.sort().join('/')}).join(' '));
  out.push(`RAY ${rayText(V,S)}`);
- (S.cf||[]).forEach((l,i)=>out.push(`CROSSFIRE XF${i+1} from ${SECT_NAME[l.sec]} going ${l.d}: ${l.hexes.map(([x,y])=>cn(x,y)).join(' ')}`));
- (S.lance||[]).forEach(l=>out.push(`LANCE GL from the Gatekeeper at ${cn(l.x,KEEP_Y)} going ${l.d}: ${l.hexes.map(([x,y])=>cn(x,y)).join(' ')}`));
- const walls=[];for(let y=0;y<L;y++){const r=[];for(let x=0;x<W;x++){const c=S.cells[y][x];if(c.w||c.f)r.push(cn(x,y)+':'+(c.w?'W'+c.w:'')+(c.f?'F'+span(ffList(c.f)):''))}if(r.length)walls.push(`row ${y+1}: ${r.join(' ')}`)}
+ /* All Range Mode rows and the edge field */
+ const armRows=[];for(let y=0;y<=MAXROW;y++)if(D.arm(y))armRows.push(y+1);
+ const runs=[];for(const r of armRows){const l=runs[runs.length-1];if(l&&l[1]===r-1)l[1]=r;else runs.push([r,r])}
+ out.push(`ALL RANGE MODE rows ${runs.map(([a,b])=>a===b?a:a+'–'+b).join(', ')||'none'}${ARENA_Y0!=null&&!arenaLive(S)?' (the arena powered down when the Gatekeeper fell)':''} · EDGE FIELD ${D.edge!=null?`behind row ${D.edge+1}: no step back past it`:'none'}`);
+ const pos=(GAME&&!V.replay&&A.edge)?A.edge:null;if(pos&&pos.on&&pos.y0!==D.edge)out.push(`  (the 3D field stands behind row ${pos.y0+1})`);
+ for(const w of D.lines){const n=needOn(w.k,s.alt);out.push(`${w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from} going ${w.l.d}${n?`, hits the Skiff on ${n}+`:''}${onLine(w.l,s.x,s.y)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}`)}
+ const sealed=S.cells[INNER_Y]?S.cells[INNER_Y].map((c,x)=>c.seal&&c.w?x:-1).filter(x=>x>=0):[];
+ if(sealed.length)out.push(`SEALED WALL row ${INNER_Y+1} ${sealed.length===W?COLS[0]+'–'+COLS[W-1]:sealed.map(x=>COLS[x]).join(',')} W${S.cells[INNER_Y][sealed[0]].w}: nothing passes until the Gatekeeper falls, then it sinks`);
+ if(GAME&&!V.replay){const sb=A.shb||{},ks=Object.keys(sb).filter(k=>sb[k]>0&&sb[k]<1);if(ks.length)out.push(`SHIELDS BUILDING ${ks.map(k=>SECT_NAME[k]+' '+sb[k]).join(', ')} (0 = gone, 1 = whole)`)}
+ const walls=[];for(let y=0;y<L;y++){const r=[];for(let x=0;x<W;x++){const c=S.cells[y][x];if(c.w||c.f)r.push(cn(x,y)+':'+(c.w?'W'+c.w+(c.seal?' sealed':''):'')+(c.f?'F'+span(ffList(c.f)):''))}if(r.length)walls.push(`row ${y+1}: ${r.join(' ')}`)}
  out.push('WALLS (W = wall height, F = force field at those ALTs)');walls.forEach(w=>out.push('  '+w));
  out.push('');out.push('ID     TYPE           HEX       ALT HP   DIST NOTE');
  out.push(pad('SK',7)+pad('Skiff',15)+pad(cn(s.x,s.y),10)+pad(s.alt,4)+pad(s.hull+'/4',5)+pad(0,5)+`fuel ${s.fuel}`);
  for(const e of D.sorted)out.push(pad(code(e),7)+pad(SPEC[e.type].name,15)+pad(hexOf(e),10)+pad(altOf(e),4)+pad(e.hp+'/'+SPEC[e.type].hp,5)+pad(D.dist(e),5)+note(e,V,D).t);
- for(const c of S.salv||[])out.push(pad('SV'+c.id,7)+pad('Salvage',15)+pad(cn(c.x,c.y),10)+pad('0',4)+pad('-',5)+pad(hexDist(c.x,c.y,s.x,s.y),5)+`${c.kind}${c.perk?' '+c.perk:''} · ${c.left} moves left`);
+ for(const c of S.salv||[])out.push(pad('SV'+c.id,7)+pad('Salvage',15)+pad(cn(c.x,c.y),10)+pad('0',4)+pad('-',5)+pad(hexDist(c.x,c.y,s.x,s.y),5)+salvText(c));
  out.push(`destroyed: ${D.dead.map(e=>code(e)+' '+cn(e.x,e.y)).join(', ')||'none'}`);
  out.push('');out.push('HISTORY (Skiff at the start of each turn, then that turn\'s log)');
  const turns=new Set([...H.snaps.map(h=>h.turn),...H.events.keys()]);
@@ -136,19 +181,27 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
   if(y>=WALL_Y){g+=`<polygon points="${poly(cx,cy)}" fill="#24242e" stroke="#3a3d4c" stroke-width="1"/>`;continue}
   const spi=y===SPIRE_Y?SPIRES.indexOf(x):-1;
   if(spi>=0){const sh=D.om&&D.om.shields.includes(spi),dn=!D.om||!D.om.alive||(D.om.down||[]).includes(spi);g+=`<polygon points="${poly(cx,cy)}" fill="${dn?'#2a2a33':sh?'#1d3550':'#5a1424'}" stroke="${dn?'#55576a':sh?'#7ad7ff':'#ff3355'}" stroke-width="1.5"/>`;continue}
-  let fill=y>=ZONE_Y?'#1d1934':'#191c28';const th=D.threatAt(x,y);if(th.n)fill=th.best<=4?'#4d1c24':th.best===5?'#3b1b24':'#2e1b24';if(c.w)fill='#4b4f5e';
-  g+=`<polygon points="${poly(cx,cy)}" fill="${fill}" stroke="#383d52" stroke-width="1"/>`;
+  /* purple floor: All Range Mode (the approach zone; the arena while the Gatekeeper stands); violet: the sealed wall */
+  let fill=D.arm(y)?'#241d48':'#191c28';const th=D.threatAt(x,y);if(th.n)fill=th.best<=4?'#4d1c24':th.best===5?'#3b1b24':'#2e1b24';if(c.w)fill=c.seal?'#3d2a66':'#4b4f5e';
+  g+=`<polygon points="${poly(cx,cy)}" fill="${fill}" stroke="${c.w&&c.seal?'#9a6bff':'#383d52'}" stroke-width="${c.w&&c.seal?1.5:1}"/>`;
   if(D.cf.has(k))g+=`<polygon points="${poly(cx,cy,.9)}" fill="url(#dvxf)" stroke="#ff3355" stroke-width="1.5"/>`;
   if(D.moves.has(k))g+=`<polygon points="${poly(cx,cy,.84)}" fill="none" stroke="#3dffa8" stroke-width="2"/>`;
   if(c.f&&!c.w)g+=`<polygon points="${poly(cx,cy,.72)}" fill="none" stroke="#7ad7ff" stroke-width="1.2" stroke-dasharray="3 2"/>`;
   const here=D.live.filter(e=>e.type!=='overmind'&&e.x===x&&e.y===y),salv=(S.salv||[]).filter(q=>q.x===x&&q.y===y),ship=s.x===x&&s.y===y;
   const busyHex=here.length||salv.length||ship;
   t+=`<text x="${cx.toFixed(1)}" y="${(cy+(busyHex||c.w||c.f?-w*.2:fs*.35)).toFixed(1)}" font-size="${(busyHex||c.w||c.f?fs*.82:fs*.9).toFixed(1)}" fill="${busyHex?'#d3d8e6':'#838ba0'}" text-anchor="middle">${cn(x,y)}</text>`;
-  if((c.w||c.f)&&!busyHex)t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.24).toFixed(1)}" font-size="${(fs*.82).toFixed(1)}" font-weight="700" fill="${c.w?'#f0f0f0':'#7ad7ff'}" text-anchor="middle">${(c.w?'W'+c.w:'')+(c.f?(c.w?' ':'')+'F'+span(ffList(c.f)):'')}</text>`;
+  if((c.w||c.f)&&!busyHex)t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.24).toFixed(1)}" font-size="${(fs*.82).toFixed(1)}" font-weight="700" fill="${c.w&&c.seal?'#d9c6ff':c.w?'#f0f0f0':'#7ad7ff'}" text-anchor="middle">${(c.w?(c.seal?'SEAL ':'')+'W'+c.w:'')+(c.f?(c.w?' ':'')+'F'+span(ffList(c.f)):'')}</text>`;
   const chips=[];if(ship)chips.push(['SK@'+s.alt,'#ffffff','#0b2a80','#3d7bff']);
   for(const e of here)chips.push([code(e)+(SPEC[e.type].air?'@'+e.alt:''),COL[e.type]]);
   for(const q of salv)chips.push(['SV'+q.id,COL.salv]);
   chips.forEach((ch,i)=>{t+=chip(cx,cy+w*.06+(i-(chips.length-1)/2)*fs*1.35,...ch)})}
+ /* the Gatekeeper's rail: gold dashes along its row while it stands */
+ if(D.keeper&&D.keeper.alive&&KEEP_Y!=null)g+=`<polyline points="${[...Array(W).keys()].map(x=>P(x,KEEP_Y).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#ffc94a" stroke-width="3" stroke-dasharray="7 5" stroke-opacity=".75"/>`;
+ /* the edge force field: a cyan bar along the back edges of the row no step goes back past. A hex's back edges face the
+    row behind; on even columns its two back corners' edges do too (odd columns sit half a row higher) */
+ if(D.edge!=null){const y=D.edge;let d='';for(let x=0;x<W;x++){const[cx,cy]=P(x,y),a=w/2,b=h/2,q=w/4;
+   const pts=x&1?[[-b,-q],[-b,q]]:[[0,-a],[-b,-q],[-b,q],[0,a]];d+='M'+pts.map(([dx,dy])=>(cx+dx).toFixed(1)+','+(cy+dy).toFixed(1)).join('L')}
+  g+=`<path d="${d}" fill="none" stroke="#7ae8ff" stroke-opacity=".25" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#bff6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;}
  /* the Skiff's path: one dot per recorded turn start, numbered, red where that turn hurt the ship */
  const upto=V.replay?H.view:H.snaps.length-1,pts=H.snaps.slice(0,upto+1).map(q=>({t:q.turn,x:q.S.ship.x,y:q.S.ship.y,a:q.S.ship.alt}));
  if(!V.replay&&(!pts.length||pts[pts.length-1].x!==s.x||pts[pts.length-1].y!==s.y||pts[pts.length-1].a!==s.alt))pts.push({t:S.turn,x:s.x,y:s.y,a:s.alt,now:true});
@@ -156,11 +209,15 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
  const tags=[];pts.forEach((p,i)=>{const[cx,cy]=P(p.x,p.y),hurt=(H.events.get(p.t)||[]).some(e=>HURT.test(e.m));
   g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${hurt?'#ff3355':'#fff36b'}"/>`;
   if(i<pts.length-1||V.replay)tags.push(`<text x="${(cx-h*.42).toFixed(1)}" y="${(cy+w*.42).toFixed(1)}" font-size="${(fs*.78).toFixed(1)}" font-weight="700" fill="${hurt?'#ff6b80':'#fff36b'}">T${p.t}</text>`)});
+ /* the Overmind's armour rows: OVERMIND in large letters, top to bottom across their blank hexes (the user's ask, v0.37.1) */
+ /* half a hex clear above and below; a 2 px black outline (a 4 px stroke painted under the fill shows 2 px outside it) */
+ {const n=8,pad=w/2,slot=(BH-2*pad)/n,fz=Math.min(slot*.86,(L-WALL_Y)*h*.8),ax0=GX+(WALL_Y+(L-WALL_Y+.5)/2)*h;
+  t+=`<g font-size="${fz.toFixed(1)}" font-weight="900" fill="#ff3355" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="central" style="pointer-events:none">${[...'OVERMIND'].map((c,i)=>`<text x="${ax0.toFixed(1)}" y="${(TOP+pad+slot*(i+.5)).toFixed(1)}">${c}</text>`).join('')}</g>`}
  /* OVERMIND spire labels, on the spires */
  if(D.om)SPIRES.forEach((x,i)=>{const sh=D.om.shields.includes(i),dn=!D.om.alive||(D.om.down||[]).includes(i);const[cx,cy]=P(x,SPIRE_Y);
   t+=`<text x="${cx.toFixed(1)}" y="${(cy-fs*.15).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">OM ${SECT_NAME[i]}</text><text x="${cx.toFixed(1)}" y="${(cy+fs*.95).toFixed(1)}" font-size="${(fs*.85).toFixed(1)}" fill="${dn?'#9aa3b5':sh?'#7ad7ff':'#ff8a9c'}" text-anchor="middle">${dn?'DOWN':sh?'SHIELD':'OPEN'}</text>`});
- /* crossfire line names, at the far end of each line */
- [...(S.cf||[]).map((l,i)=>[l,'XF'+(i+1)]),...(S.lance||[]).map(l=>[l,'GL'])].forEach(([l,nm])=>{const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="#ff3355" text-anchor="middle">${nm}</text>`});
+ /* warned line names (XF = a spire's crossfire, GL = the Gatekeeper's laser beams) with their roll on the Skiff, at the far end of each line */
+ D.lines.forEach(({l,k,nm})=>{const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y),n=needOn(k,s.alt);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="${k==='laser'?'#ffb14a':'#ff5c7a'}" text-anchor="middle" paint-order="stroke" stroke="#0f1117" stroke-width="3">${esc(nm)}${n?' '+n+'+':''}</text>`});
  /* the ray: from the Skiff to where it stops */
  if(V.laser&&(V.laser.x!==s.x||V.laser.y!==s.y)){const[a,b]=P(s.x,s.y),[c,d]=P(V.laser.x,V.laser.y);g+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#fff36b" stroke-width="2" stroke-dasharray="5 3"/>`}
  /* row numbers along the top and bottom (the column letters are in the pinned gutters), and the zone band above them */
@@ -177,7 +234,7 @@ function gutter(dim){const H2=TOP+7*dim.w+24;let t='';for(let x=0;x<W;x++)t+=`<t
 /* the overview: the whole board at a glance, one cell per hex, with the stretch the strip shows outlined; click or drag to go there */
 function overview(V,D){const{S,s}=D;let r='';
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const c=S.cells[y][x],X=(y+(x&1)*.5).toFixed(1);
-  const fill=y>=WALL_Y?'#2c2c38':y===SPIRE_Y&&SPIRES.includes(x)?'#7a2a44':c.w?'#6a6f82':D.threatAt(x,y).n?'#4d1c24':(ZONES.findIndex(z=>y>=z[1]&&y<=z[2])%2?'#1b2030':'#232840');
+  const fill=y>=WALL_Y?'#2c2c38':y===SPIRE_Y&&SPIRES.includes(x)?'#7a2a44':c.w?(c.seal?'#6b4fb0':'#6a6f82'):D.threatAt(x,y).n?'#4d1c24':D.cf.has(x+','+y)?'#5a1a30':D.arm(y)?'#2a2350':(ZONES.findIndex(z=>y>=z[1]&&y<=z[2])%2?'#1b2030':'#232840');
   r+=`<rect x="${X}" y="${x}" width="1" height="1" fill="${fill}"/>`;
   const e=D.live.find(q=>q.type!=='overmind'&&q.x===x&&q.y===y);if(e)r+=`<rect x="${X}" y="${x}" width="1" height="1" fill="${COL[e.type]}"/>`}
  for(const[,a]of ZONES)if(a)r+=`<line x1="${a+.25}" y1="0" x2="${a+.25}" y2="${W}" stroke="#f5c542" stroke-width="1" vector-effect="non-scaling-stroke" stroke-opacity=".6"/>`;
@@ -189,7 +246,7 @@ function overview(V,D){const{S,s}=D;let r='';
 function rows(V,D){const{S,s}=D,r=[];
  r.push(`<tr><td><span class="dv-chip" style="background:#fff;color:#0b2a80;box-shadow:inset 0 0 0 2px #3d7bff">SK</span></td><td>Skiff</td><td>${cn(s.x,s.y)}</td><td>${s.alt}</td><td>${s.hull}/4</td><td>0</td><td>fuel ${s.fuel} · ${V.opts.length} moves</td></tr>`);
  for(const e of D.sorted){const n=note(e,V,D);r.push(`<tr><td><span class="dv-chip" style="background:${COL[e.type]}">${code(e)}</span></td><td>${esc(SPEC[e.type].name)}</td><td>${hexOf(e)}</td><td>${altOf(e)}</td><td>${e.hp}/${SPEC[e.type].hp}</td><td>${D.dist(e)}</td><td${n.hot?' class="dv-hot"':n.ray?' class="dv-ray"':''}>${esc(n.t)}</td></tr>`)}
- for(const c of S.salv||[])r.push(`<tr><td><span class="dv-chip" style="background:${COL.salv}">SV${c.id}</span></td><td>Salvage</td><td>${cn(c.x,c.y)}</td><td>0</td><td>–</td><td>${hexDist(c.x,c.y,s.x,s.y)}</td><td>${esc(c.kind+(c.perk?' '+c.perk:''))} · ${c.left} left</td></tr>`);
+ for(const c of S.salv||[])r.push(`<tr><td><span class="dv-chip" style="background:${COL.salv}">SV${c.id}</span></td><td>Salvage</td><td>${cn(c.x,c.y)}</td><td>0</td><td>–</td><td>${hexDist(c.x,c.y,s.x,s.y)}</td><td>${esc(salvText(c))}</td></tr>`);
  return r}
 function tables(V,D,split){const head='<tr><th>ID</th><th>Type</th><th>Hex</th><th>ALT</th><th>HP</th><th>Dist</th><th>Note</th></tr>',r=rows(V,D);
  const parts=split?[r.slice(0,Math.ceil(r.length/2)),r.slice(Math.ceil(r.length/2))]:[r];
@@ -197,8 +254,8 @@ function tables(V,D,split){const head='<tr><th>ID</th><th>Type</th><th>Hex</th><
 function events(V){const upto=V.turn,ts=[...H.events.keys()].filter(t=>t<=upto).sort((a,b)=>b-a).slice(0,10);
  return ts.map(t=>{const h=H.snaps.find(q=>q.turn===t),ev=H.events.get(t)||[];
   return`<div class="dv-ev${t===upto?' dv-now':''}"><b>T${t}</b> ${h?`<i>${cn(h.S.ship.x,h.S.ship.y)}@${h.S.ship.alt}</i> `:''}${ev.map(e=>`<span class="${e.c==='bad'?'dv-bad':e.c==='sys'?'dv-sys':''}">${esc(e.m)}</span>`).join(' · ')}</div>`}).join('')||'<div class="dv-ev">No events yet.</div>'}
-const KEY=`<div class="dv-key"><span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px #3d7bff"></i>SK Skiff @ALT</span>${['turret','flak','radar','fuel','repair','gen','fighter','missile'].map(k=>`<span><i class="sw" style="background:${COL[k]}"></i>${CODE[k]} ${k==='flak'?'ion tower':k==='gen'?'Pylon':k==='fighter'?'Dart':k==='missile'?'rocket':k==='turret'?'turret':k==='radar'?'scanner':k==='fuel'?'fuel pod':'repair'}</span>`).join('')}<span><i class="sw" style="background:${COL.salv}"></i>SV salvage</span>
-<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>XF crossfire, GL the Gatekeeper's lance</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height</span></div>`;
+const KEY=`<div class="dv-key"><span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px #3d7bff"></i>SK Skiff @ALT</span>${['turret','flak','radar','fuel','repair','gen','fighter','missile','keeper'].map(k=>`<span><i class="sw" style="background:${COL[k]}"></i>${CODE[k]} ${k==='flak'?'ion tower':k==='gen'?'Pylon':k==='fighter'?'Dart':k==='missile'?'rocket':k==='turret'?'turret':k==='radar'?'scanner':k==='keeper'?'Gatekeeper':k==='fuel'?'fuel pod':'repair'}</span>`).join('')}<span><i class="sw" style="background:${COL.salv}"></i>SV salvage</span>
+<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span style="white-space:normal"><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>warned laser line and its roll on the Skiff: XF E-SW = spire E's crossfire going SW, GL S = the Gatekeeper's beam going S</span><span><i class="sw" style="background:#241d48;box-shadow:inset 0 0 0 1px #4a3f78"></i>All Range Mode floor (the arena only while the Gatekeeper stands)</span><span><i class="sw" style="background:#bff6ff;height:4px;vertical-align:2px"></i>EDGE force field: no step back past it</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#ffc94a 0 5px,transparent 5px 8px);height:4px;vertical-align:2px"></i>Gatekeeper's rail</span><span><i class="sw" style="background:#3d2a66;box-shadow:inset 0 0 0 1px #9a6bff"></i>SEAL W4 sealed wall: sinks when the Gatekeeper falls</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height · salvage 17+ = the d20 a kill needs to drop a canister</span></div>`;
 
 /* ---------------- the overlay ---------------- */
 /* The view fills the window and never scrolls as a whole: the header, the bar, the overview and the board strip keep
@@ -284,10 +341,10 @@ function syncWin(){const sc=el.scroll,w=root&&root.querySelector('.dv-win');if(!
 function follow(smooth,always){if(!open||!el.scroll)return;const V=current(),s=V.S.ship,d=dims(),sc=el.scroll,cx=px(s.x,s.y,d)[0],vw=sc.clientWidth-2*GX,l=sc.scrollLeft+GX;
  if(always||cx<l+.12*vw||cx>l+.7*vw){const to=Math.max(0,Math.min(sc.scrollWidth-sc.clientWidth,cx-GX-.3*vw));sc.scrollTo({left:to,behavior:smooth&&Math.abs(to-sc.scrollLeft)<vw?'smooth':'auto'})}}
 function render(force){if(!open||(GAME&&!A.S)||!(GAME||H.snaps.length))return;const V=current(),D=derive(V);
- const s2=[H.view,H.snaps.length,innerWidth,innerHeight,V.replay?'':JSON.stringify(V.S),V.opts.length,V.laser&&V.laser.k].join('|');if(!force&&s2===sig)return;sig=s2;
+ const s2=[H.view,H.snaps.length,innerWidth,innerHeight,V.replay?'':JSON.stringify(V.S),V.opts.length,V.laser&&V.laser.k,GAME&&A.void&&A.void.on].join('|');if(!force&&s2===sig)return;sig=s2;
  const dim=dims(),split=innerWidth>=1150,hl=headLines(V,D),n=H.snaps.length,pos=V.replay?H.view:n,when=V.final?'end of game':'start of turn';
  root.className=V.replay?'dv-replay':'';
- el.top.innerHTML=`<b class="dv-mode">DEBUG VIEW · ${FILE?`REPLAY FILE ${esc(FILE.name)}: ${when} ${V.turn}`:V.replay?`REPLAY: ${when} ${V.turn} (live is turn ${A.S.turn})`:'LIVE'}</b>  ${esc(hl[0])}\n<b>SKIFF</b>${esc(hl[1].slice(5))}\nMOVES ${V.opts.length} · RAY ${esc(rayText(V,D.S))}${(D.S.cf||[]).length?' · CROSSFIRE '+D.S.cf.map((l,i)=>`XF${i+1} ${SECT_NAME[l.sec]} ${l.d}`).join(', '):''}${(D.S.lance||[]).length?' · LANCE GL '+D.S.lance.map(l=>l.d).join(', '):''}`;
+ el.top.innerHTML=`<b class="dv-mode">DEBUG VIEW · ${FILE?`REPLAY FILE ${esc(FILE.name)}: ${when} ${V.turn}`:V.replay?`REPLAY: ${when} ${V.turn} (live is turn ${A.S.turn})`:'LIVE'}</b>  ${esc(hl[0])}\n<b>SKIFF</b>${esc(hl[1].slice(5))}${hl[2]?`\n<b>${esc(hl[2].split(' ')[0])}</b>${esc(hl[2].slice(hl[2].indexOf(' ')))}`:''}\nMOVES ${V.opts.length} · RAY ${esc(rayText(V,D.S))}${D.lines.length?' · WARNED '+esc(linesText(D)):''}`;
  el.range.max=GAME?n:n-1;el.range.value=pos;
  el.st.textContent=`${V.replay?`turn ${V.turn} · ${H.view+1} of ${n} recorded`:`${n} turn${n===1?'':'s'} recorded this level`}${GAME?' · ` closes':''} · ←/→ step · scroll or drag the board`;
  el.map.innerHTML=overview(V,D);
@@ -304,8 +361,8 @@ function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(o
    the events by turn and the rules the drawing needs, so tools/replay.html can show it without the game */
 function replayData(){record();const S=A.S,snaps=H.snaps.slice(),last=snaps[snaps.length-1];
  if(S&&(!last||JSON.stringify(Object.assign({},S,{log:0}))!==JSON.stringify(Object.assign({},last.S,{log:0}))))snaps.push(capture(S,true));
- return{format:'astro-rush-replay',formatVersion:1,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
-  rules:(({SPEC,SECT_NAME,SECTIONS,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,ghostPenalty})=>({SPEC,SECT_NAME,SECTIONS,SPIRE_Y,SPIRES,ZONE_Y,WALL_Y,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,ARENA_Y0,KEEP_Y,ghostPenalty}))(RULES),
+ return{format:'astro-rush-replay',formatVersion:2,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
+  rules:(({VERSION,...r})=>r)(RULES),
   snaps,events:[...H.events].sort((a,b)=>a[0]-b[0])}}
 function exportReplay(){const d=replayData(),name=`astro-rush-replay-seed${d.seed}-L${d.level}-T${A.S.turn}.json`;
  const url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Saved '+name)}
