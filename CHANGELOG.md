@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-13
+
+### Fixed
+- **Skiff engines.** Two pale cones no longer stick up behind the Skiff's engines in flight. They are the hot cores of its jet flames, and they now sit inside the flames, pointing back along them, with a soft orange glow around the burn.
+
+### Changed
+- **Die rolls on a computer.** The void now opens in the empty space at the top left of the screen, under the board key, so the board and your Skiff stay in sight while the die rolls. It is as large as that space allows, with a little clear space around it, and keeps the same size and place for every roll. Phones and tablets still open it in the middle of the board.
+
 ## [0.39.0] - 2026-12-13
 
 ### Changed

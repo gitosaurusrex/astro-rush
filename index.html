@@ -884,7 +884,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.39.0',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.39.1',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1899,9 +1899,10 @@ function buildShip(){const g=new THREE.Group();
  for(const e of eng){
   e.castShadow=false;
   if(!lowPower){
-   const core=new THREE.Mesh(G('jetCore',()=>new THREE.ConeGeometry(.023,.125,12)),glow('jetLight',0xffefb0));
-   core.position.y=-.018;e.add(core);
-   halo(e,'burn',0xff871c,0,-.04,0,.23,.38).rotation.x=Math.PI/2
+   /* a hot core inside each flame, on the flame's own axis (its cone is turned the same way) and nearer the nozzle */
+   const core=new THREE.Mesh(G('jetCore',()=>new THREE.ConeGeometry(.023,.125,12).rotateX(-Math.PI/2)),glow('jetLight',0xffefb0));
+   core.position.z=-.018;e.add(core);
+   halo(e,'burn',0xff871c,0,-.04,0,.23,.38).rotation.x=-Math.PI/2
   }}
  return g}
 function buildDart(){const g=new THREE.Group();const green=mat('dartG',0x27c96b,{emissive:0x0b5a2c,emissiveIntensity:.7}),dk=mat('dartD',0x123d2a),eye=mat('dartE',0xff4a3a,{emissive:0xc21a10,emissiveIntensity:1.2});
@@ -2955,7 +2956,8 @@ new ResizeObserver(()=>{const r=stage.getBoundingClientRect();cw=Math.max(1,r.wi
 
 /* ================= panel UI ================= */
 /* ================= die rolls: the void =================
- Every roll opens a round black void in the middle of the board. A 3D die (a d6, or a d20 for salvage) tumbles in it and
+ Every roll opens a round black void: in the board's empty top-left corner on a desktop, in the middle of the board on a
+ phone or tablet (see vSpot). A 3D die (a d6, or a d20 for salvage) tumbles in it and
  lands on the rolled face, the outcome flashes, then the void swallows the die and closes, and the game carries on.
  A click, Space or Enter skips ahead. Settings > General > Die rolls sets the length: Off (no void at all; the action
  log still has every roll), Fast, Normal or Slow. Reduce motion: the void fades in and out and the die doesn't tumble.
@@ -3026,15 +3028,37 @@ function dieRest(m,v){const F=m.userData.faces[v],z=new THREE.Vector3(0,0,1),q1=
 function vDie(type){return V.dice[type]||(V.dice[type]=type==='d20'?d20Mesh():d6Mesh())}
 /* ---- one roll's scene, a pure function of t (ms at Normal length) ---- */
 const vcl=x=>Math.max(0,Math.min(1,x)),veo=x=>1-Math.pow(1-x,3),vei=x=>x*x*x;
-function vSetup(o){const el=vEls(),r=stage.getBoundingClientRect(),w=r.width,h=r.height,RAD=Math.sqrt(w*h/2/Math.PI),col=VKIND[o.kind];
- const D={o,el,w,h,RAD,rm:reduceMotion(),hole:el.querySelector('.vhole'),cv:el.querySelector('.vdie'),wd:el.querySelector('.vw'),tag:el.querySelector('.vtag'),stk:[...el.querySelectorAll('.vstk i')]};
+/* Where the void opens (v0.39.1). Touch screens and windows narrow enough for the phone layout: the middle of the board,
+   sized by the stage. A desktop: the
+   empty space at the top left, under the board key, between the stage's left edge and the board's far edge (the deck's
+   x = BX0 side), as large as fits with VGAP px of plain background beyond its faded rim all round. The board's edge is
+   projected as the camera frames it over the middle column (at the current zoom), so the void keeps one size and place
+   for every roll whichever column the Skiff is in, and a camera still easing after a move doesn't shift it. Free look and
+   the Gatekeeper's cinematic use the middle. Below VMINR (laptop-sized windows) the void stays VMINR and the gap shrinks
+   instead, down to 8 px, before it reaches over the board's edge.
+   Returns the centre (x, y), the rim's radius R (the hole's transparent edge) and H, the stage height the die is framed
+   for (the full stage in the middle; less in the corner, so the die fills more of the smaller void). */
+const VGAP=30,VMINR=90;
+function vSpot(w,h){const RAD=Math.sqrt(w*h/2/Math.PI),mid={x:w/2,y:h/2,R:RAD*1.25,H:h,corner:false};
+ if(touchy||phoneMQ.matches||FL.on||CINE.cam)return mid;
+ const st=stage.getBoundingClientRect(),key=$('bkey'),kr=key&&key.offsetParent?key.getBoundingClientRect():null,top=kr&&kr.height?kr.bottom-st.top:0;
+ const dx=W/2+.2-camT.x;   // updateCamera aims at the Skiff's x + .2, and the middle column's centre is W/2
+ const P=z=>{const v=new THREE.Vector3(BX0-dx,0,z).project(camera);return{x:(v.x+1)/2*w,y:(1-v.y)/2*h}},a=P(camT.z-30),b=P(camT.z+30);
+ let r=0;if(b.x!==a.x&&b.y!==a.y){const y0=a.y-a.x*(b.y-a.y)/(b.x-a.x),x0=a.x+(top-a.y)*(b.x-a.x)/(b.y-a.y);   // the edge meets x = 0 and y = top
+  if(y0>top&&x0>0&&(b.y-a.y)*(b.x-a.x)<0){const A=y0-top,B=x0;r=Math.min((A+B-Math.hypot(A,B))/2,(h-top)/2,w/2)}}
+ const R=Math.min(mid.R,Math.max(VMINR,r-VGAP)),g=Math.max(8,r-R);
+ return{x:R+g,y:top+R+g,R,H:Math.min(h,R*3.2),corner:true}}
+function vSetup(o){const el=vEls(),r=stage.getBoundingClientRect(),w=r.width,h=r.height,col=VKIND[o.kind],at=vSpot(w,h),RAD=at.R/1.25,H=at.H;
+ const D={o,el,w,h,RAD,at,rm:reduceMotion(),hole:el.querySelector('.vhole'),cv:el.querySelector('.vdie'),wd:el.querySelector('.vw'),tag:el.querySelector('.vtag'),stk:[...el.querySelectorAll('.vstk i')]};
  D.hole.style.width=D.hole.style.height=RAD*2.5+'px';
- el.style.setProperty('--vk',col);D.wd.className='vw '+o.cls;D.wd.textContent=o.word;D.wd.style.fontSize='';
- D.tag.textContent=o.tag+(V.r?'':` · ${o.v}`);D.tag.style.top=h/2+RAD*.42+'px';el.hidden=false;
- {const max=RAD*1.9,ww=D.wd.offsetWidth;if(ww>max)D.wd.style.fontSize=Math.floor(96*max/ww)+'px'}
- if(V.r){const side=Math.round(Math.min(w,h)*.8);D.cv.style.width=D.cv.style.height=side+'px';V.r.setSize(side,side,false);
-  /* the same view as a full-stage camera (30 degrees over the stage height), cropped to the square */
-  V.cam.fov=2*Math.atan(Math.tan(15*Math.PI/180)*side/h)*180/Math.PI;V.cam.updateProjectionMatrix();
+ for(const e of [D.hole,D.cv,D.wd,...D.stk]){e.style.left=at.x+'px';e.style.top=at.y+'px'}
+ const fs=at.corner?Math.min(96,Math.round(at.R*.55)):96;
+ el.style.setProperty('--vk',col);D.wd.className='vw '+o.cls;D.wd.textContent=o.word;D.wd.style.fontSize=fs+'px';
+ D.tag.textContent=o.tag+(V.r?'':` · ${o.v}`);D.tag.style.left=at.x+'px';D.tag.style.top=at.y+(at.corner?H*.19:RAD*.42)+'px';D.tag.style.fontSize=at.corner?Math.max(11,Math.min(15,Math.round(at.R*.1)))+'px':'';el.hidden=false;
+ {const max=RAD*1.9,ww=D.wd.offsetWidth;if(ww>max)D.wd.style.fontSize=Math.floor(fs*max/ww)+'px'}
+ if(V.r){const side=Math.round(Math.min(w,H)*.8);D.cv.style.width=D.cv.style.height=side+'px';V.r.setSize(side,side,false);
+  /* the same view as a camera of 30 degrees over a stage H tall, cropped to the square */
+  V.cam.fov=2*Math.atan(Math.tan(15*Math.PI/180)*side/H)*180/Math.PI;V.cam.updateProjectionMatrix();
   D.m=vDie(o.d20?'d20':'d6');V.sc.add(D.m);D.rest=dieRest(D.m,o.v);D.ax=VAX[o.v%3]}
  D.end=D.rm?VRM.hold+VRM.fade:VX.end;return D}
 function vAt(D,t){const {o,hole,wd,tag,stk,m}=D,X=VX,sk=D.RAD/334;let k,ds=0,dq=null,hop=0,wo=0,wt='translate(-50%,-50%)',u=0,f=1,tagO;
@@ -3164,7 +3188,7 @@ function tipFor(k){const s=S.ship;
  case'fuel':return{t:'Fuel',b:`${s.fuel} of ${TUNE.startFuel} left. Every move costs 1, and each altitude level you climb costs 1 more. Shoot a fuel pod from ALT 0 for +4. At zero your Skiff drops out of the sky.`};
  case'step-move':return{t:'Step 1 · Move',b:'Spend your thrust: pick an altitude on the altimeter, then click a lit hex. Each hex step and each altitude level costs 1 thrust. Outside All Range Mode you fly forward (straight or diagonally), or spend 2 thrust on a Somersault to stay on your hex; inside it, All Range Mode lets you fly any way or hold position (Hold position, or Space). Lined up on something? You can shoot first, then move.'};
  case'step-fire':return{t:'Step 2 · Shoot',b:'One free shot every turn, before or after you move. Your ray fires up to 4 hexes straight ahead, at your own altitude; in All Range Mode it fires along any of the six hex lines. Fire if something is lined up, or end the turn.'};
- case'step-enemy':return{t:'Step 3 · The Overmind',b:'The Overmind\'s forces move and shoot: one waiting Dart launches (nearest first) and hunting Darts get in front of you, firing straight down their column, turrets and ion towers in range roll to hit, and the Overmind fires its warned crossfire, moves its shields and launches a homing rocket. Each roll plays out in a void that opens in the middle of the board.'};
+ case'step-enemy':return{t:'Step 3 · The Overmind',b:'The Overmind\'s forces move and shoot: one waiting Dart launches (nearest first) and hunting Darts get in front of you, firing straight down their column, turrets and ion towers in range roll to hit, and the Overmind fires its warned crossfire, moves its shields and launches a homing rocket. Each roll plays out in a void that opens over the board.'};
  case'cost':return S.phase!=='move'||!ghostOpt()?{t:'Ray gun odds',b:'Roll this or higher on one die to hit. Range 1–2 needs 3+, range 3–4 needs 4+.'}:{t:'Fuel cost',b:'What the move you\'re previewing will burn: 1 per move, plus 1 for each altitude level climbed. Hover a lit hex to see its cost.'};
  case'fire':{const lz=!busy&&!S.shot?laser():null;return{t:'Fire ray',b:S.shot?'You have taken this turn\'s shot.':lz&&lz.k==='ent'?`Lined up on ${lz.e.type==='overmind'?'the Overmind':'the '+esc(SPEC[lz.e.type].name)} at ${cn(lz.x,lz.y)}, range ${lz.r}: needs ${lz.need}+. Shortcut: F.`:'One free shot per turn, before or after you move. Lights up when something is in line, at your altitude, within 4 hexes, with no wall or force field in the way. Shortcut: F.'}}
  case'hold':{const ao=altOpt();if(ao){const c=moveFuel(ao);return{t:altWord(ao),b:`Change altitude without leaving ${cn(ao.x,ao.y)}: ${plural(ao.cost,'thrust')}, fuel −${c}. Clicking your Skiff does the same. Shortcut: Space.`}}}
@@ -3237,7 +3261,7 @@ function defaultGuide(){const s=S.ship;
   return{k:arm(s.y)?'All Range Mode':'Shoot',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Mission over',t:S.won?'The Overmind shut down':S.mode==='train'?'Cadet run complete':S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
  if(CINE.on)return{k:'The arena',t:'The Gatekeeper falls',b:'The sealed wall sinks into the deck and the way on opens, then the arena powers down to plain hexes. Click or press Space to skip ahead.'};
- return{k:'The Overmind responds',t:'The Overmind\'s turn',b:'Each enemy shot rolls one die, shown in the void that opens in the middle of the board.'}}
+ return{k:'The Overmind responds',t:'The Overmind\'s turn',b:'Each enemy shot rolls one die, shown in a void that opens over the board.'}}
 function renderGuide(){drawThrust();if(!S)return;let g=null,k='Navicomputer',scan=false;
  if(tipKey)g=tipFor(tipKey);
  const se=selEnt(),ss=selSalv(),onSel=hover&&(se&&covers(se,hover.x,hover.y)||ss&&ss.x===hover.x&&ss.y===hover.y);
@@ -4203,7 +4227,7 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
 /* state-changing test helpers only load with ?debug in the address */
 if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({snapCamera(){
  const sp=RP.get('ship');camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
- if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get aimFloor(){return AIMF&&{quiet:AIMF.quiet,dirs:{...AIMF.dirs}}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r}},salvNeed}));
+ if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get aimFloor(){return AIMF&&{quiet:AIMF.quiet,dirs:{...AIMF.dirs}}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}

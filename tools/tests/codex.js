@@ -144,7 +144,8 @@ const SHOTS={
   const p=await settle(page);await page.mouse.move(5,300);
   await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doFire()});
   await page.waitForFunction(()=>__astroRush.void.on,null,{timeout:15000});await page.evaluate(()=>__astroRush.voidAt(Number(window.ROLL_MS||1450)));await sleep(600);
-  const r=await rect(page,'#stage');await shot(page,'combat-roll.jpg',around({x:r.x+r.width/2,y:r.y+r.height/2},900,600));await page.evaluate(()=>__astroRush.voidAt(null));await browser.close()},
+  /* the void opens in the stage's top-left space on a desktop (v0.39.1): frame it from the top left, with the board beside it */
+  const r=await rect(page,'#stage');await shot(page,'combat-roll.jpg',{x:Math.round(r.x),y:Math.round(r.y),width:900,height:600});await page.evaluate(()=>__astroRush.voidAt(null));await browser.close()},
  /* every piece's unit card, scanned on the board (its portrait is the portraits shot) */
  async units(){const {browser,page}=await game({dpr:2});
   const shoot=async(type,sel)=>{await page.evaluate(()=>__astroRush.setSel(null));
