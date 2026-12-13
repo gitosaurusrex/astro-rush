@@ -2395,7 +2395,7 @@ function clearOv(){ovG.traverse(o=>{if(o.geometry===tileGeo&&o.material.opacity<
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
  const key=[S.phase,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d).join('.'),(S.lance||[]).map(l=>l.x+l.d).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:''].join('|');
- if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];
+ if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];tgtWant=null;
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
   /* All Range Mode (v0.33.0): the move step dims every hex's six-way mark in the region you can reach, and lights the
@@ -2435,13 +2435,14 @@ function updateOverlays(t){
    for(const[x,y]of rayLine(lz.d).slice(0,lz.k==='none'?R:lz.r))if(y<WALL_Y)tile(x,y,RAY,S.phase==='fire'?.45:.28,.014,frameGeo);
    const[ex,ey]=lz.k==='none'?[lz.x+.5,hy(lz.x,lz.y)]:shotAt(lz),dx=ex-(s.x+.5),dy=ey-sy,dl=Math.hypot(dx,dy)||1;
    ovG.add(beamMesh(wp(s.x+.5+dx/dl*.45,sy+dy/dl*.45,s.alt+.27),wp(ex,ey,s.alt+.27),.012,om(lz.k==='ent'?RAY:0xffffff,lz.k==='ent'?.75:.35)));
-   if(lz.k==='ent'){const r=makeReticle();const[tx,ty]=shotAt(lz);r.position.copy(wp(tx,ty,s.alt+.45));r.userData.base=lz.e.type==='overmind'?.5:.36;ovG.add(r);ovPulse.push({m:r,k:'reticle'})}}
+   if(lz.k==='ent'){if(window.TGT_MODE==='reticle'){const r=makeReticle();const[tx,ty]=shotAt(lz);r.position.copy(wp(tx,ty,s.alt+.45));r.userData.base=lz.e.type==='overmind'?.5:.36;ovG.add(r);ovPulse.push({m:r,k:'reticle'})}else tgtWant=lz}}
   const se=selEnt(),ss=selSalv();if(se||ss||(sel&&sel.ship)){const sx=se?(se.type==='overmind'?4.5:se.x+.5):ss?ss.x+.5:S.ship.x+.5,sy=se?(se.type==='overmind'?WALL_Y+1:hy(se.x,se.y)):ss?hy(ss.x,ss.y):hy(S.ship.x,S.ship.y);
    const r=new THREE.Mesh(G('selring',()=>new THREE.RingGeometry(.4,.47,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(sx,.025,-sy);if(se&&se.type==='overmind')r.scale.setScalar(5.6);ovG.add(r);ovPulse.push({m:r,k:'sel'})}
   {const gg=se&&(se.type==='turret'||se.type==='flak')?se:null;
    if(gg)for(let y=gg.y-3;y<=gg.y+3;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(!inBoard(x,y)||hexDist(gg.x,gg.y,x,y)>2)continue;tile(x,y,0xff4d5a,.18,.01)}}
   const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.4,.5,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'});
    if(S.tut&&S.phase==='move'&&!busy&&tutAllowedMove()){const d=new THREE.Mesh(G('cdisc',()=>new THREE.CircleGeometry(.4,48).rotateX(-Math.PI/2)),om(0x55d8ff,.22));d.position.set(cm[0],.028,-cm[1]);ovG.add(d)}}}
+ syncTgt(t);
  for(const p of ovPulse){if(p.k==='chev'){if(p.i===0)chevPlace(p.path,ovPulse.filter(q=>q.path===p.path),t);continue}if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='cf')p.m.material.opacity=.12+.16*(.5+.5*Math.sin(t*5));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;if(p.k==='reticle'){p.m.quaternion.copy(viewCam().quaternion);p.m.scale.setScalar(p.m.userData.base*(1+.07*Math.sin(t*6)));for(const r of p.m.userData.rings)r.rotation.z=t*.9}}}
 /* a lance's red hexes: a soft fill and a bright frame on each hex. Used live (in ovG) and for the fade when it
    clears (fadeLance), so the two look the same. */
@@ -2532,6 +2533,40 @@ void main(){
  gl_FragColor=vec4(c*(band*1.6+trail+fr*0.45+0.06)*lines,1.0);
 }`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
 let scanFx=[];const selBox=new THREE.Box3(),selV=new THREE.Vector3();
+/* PROTOTYPE target grid: the piece the ray is on wears a red lattice (rings + meridians) with a slow rising sweep,
+   in place of the spinning reticle. TGT_MODE: 'grid' | 'bands' (wall-style rising lines only) | 'reticle' (today). */
+window.TGT_MODE=window.TGT_MODE||'grid';
+const tgtMat=new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uCenter:{value:new THREE.Vector3()},uSize:{value:1},uLo:{value:0},uStep:{value:.06},uMer:{value:10},uCol:{value:new THREE.Color(RAY)},uMove:{value:1},uGrid:{value:1}},
+ vertexShader:`varying vec3 vW;varying vec3 vN;
+void main(){vec4 w=modelMatrix*vec4(position+normal*0.006,1.0);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uTime,uSize,uLo,uMove,uGrid,uStep,uMer;uniform vec3 uCenter,uCol;varying vec3 vW;varying vec3 vN;
+float gl(float v){float w=max(fwidth(v),1e-4),e=abs(fract(v-0.5)-0.5)/w;return 1.0-smoothstep(0.6,1.8,e)+exp(-e*e*.18)*.25;}
+void main(){
+ float h=(vW.y-uLo)/uSize;                       // 0 at the piece's foot, 1 at its top
+ float rings=gl((vW.y-uLo)/uStep);
+ float a=atan(vW.z-uCenter.z,vW.x-uCenter.x)/6.28318*uMer;float a2=fract(a/uMer+0.5)*uMer;
+ float wa=min(fwidth(a),fwidth(a2)),am=abs(fract(a-0.5)-0.5)/max(wa,1e-4),mer=1.0-smoothstep(0.6,1.8,am)+exp(-am*am*.18)*.25;
+ float lines=uGrid>0.5?max(rings,mer):rings;
+ float s=fract(uTime*0.55)*1.4-0.2;               // the sweep rises up the piece, like the walls' bands
+ float band=uMove*exp(-pow((h-s)*6.0,2.0));
+ float trail=uMove*exp(-max(s-h,0.0)*5.0)*step(h,s)*0.35;
+ float fr=pow(1.0-abs(dot(normalize(vN),normalize(cameraPosition-vW))),2.0);
+ float lit=uMove>0.5?1.0:1.25;
+ float al=clamp(lines*(0.9+band*0.4+trail)*lit+fr*0.45+band*0.18+0.06,0.0,1.0);
+ vec3 c=uCol*(1.0+band*0.5)+vec3(lines*band*0.45);
+ gl_FragColor=vec4(c,al);
+}`,transparent:true,depthWrite:false,toneMapped:false,extensions:{derivatives:true}});
+window.__tgtReset=()=>{ovKey=''};window.__EM=()=>EM;let tgtWant=null,tgtG=null,tgtFx=[];const tgtBox=new THREE.Box3(),tgtV=new THREE.Vector3();
+function tgtGroup(lz){if(!lz||!lz.e)return null;const r=EM.get(lz.e.id);if(!r)return null;if(lz.e.type==='overmind'){const sp=r.g.userData.spires&&r.g.userData.spires[lz.sec];return sp?sp.g:null}return r.g}
+function clearTgt(){for(const m of tgtFx)if(m.parent)m.parent.remove(m);tgtFx=[];tgtG=null}
+function syncTgt(t){const g=window.TGT_MODE==='reticle'?null:tgtGroup(tgtWant);
+ if(g!==tgtG||(tgtFx.length&&tgtFx[0].parent&&!g.getObjectById(tgtFx[0].parent.id))){clearTgt();if(g){tgtG=g;const list=[];
+  g.traverse(o=>{const mt=Array.isArray(o.material)?o.material[o.material.length-1]:o.material;if(o.isMesh&&mt&&mt.blending!==THREE.AdditiveBlending&&mt!==scanMat&&mt!==tgtMat&&!(mt.transparent&&mt.opacity<.5))list.push(o)});
+  for(const o of list){const m=new THREE.Mesh(o.geometry,tgtMat);m.renderOrder=6;o.add(m);tgtFx.push(m)}}}
+ if(!tgtG)return;tgtBox.makeEmpty();for(const m of tgtFx)tgtBox.expandByObject(m.parent,true);tgtBox.getCenter(tgtMat.uniforms.uCenter.value);tgtBox.getSize(tgtV);
+ tgtMat.uniforms.uLo.value=tgtBox.min.y;tgtMat.uniforms.uSize.value=Math.max(.12,tgtV.y);const stp=Math.min(.085,Math.max(.045,tgtV.y/5));tgtMat.uniforms.uStep.value=stp;tgtMat.uniforms.uMer.value=Math.round(Math.min(16,Math.max(8,Math.PI*Math.max(tgtV.x,tgtV.z)/stp*.5))/2)*2;
+ const still=reduceMotion();tgtMat.uniforms.uMove.value=still?0:1;tgtMat.uniforms.uTime.value=t;tgtMat.uniforms.uGrid.value=window.TGT_MODE==='bands'?0:1;
+ tgtMat.uniforms.uCol.value.setHex(RAY)}
 const selEnt=()=>sel&&!sel.ship&&sel.salv==null?S.ents.find(q=>q.id===sel.id&&q.alive)||null:null;
 const selSalv=()=>sel&&sel.salv!=null?S.salv.find(c=>c.id===sel.salv)||null:null;
 const selGroup=()=>sel?(sel.ship?shipG:sel.salv!=null?(CM.get(sel.salv)||{}).g:(EM.get(sel.id)||{}).g):null;
