@@ -14,6 +14,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
   - **On a warned line:** the header says `ON WARNED LINE GL S (hits 5+)`, and the Gatekeeper's or Overmind's row turns red.
   - **Salvage:** each gun, scanner dish and Dart shows the d20 a kill needs to drop a canister (`salvage 17+`), and a canister says when its perk goes to the bank.
   - **Die rolls:** the header shows the Die rolls setting and, while a roll is on screen, the roll's name, die and result. Shields still building or dismantling show in Copy state.
+  - **OVERMIND** is written in large letters down the Overmind's blank armour hexes at the end of the board.
   - The header has a line of its own for the Gatekeeper and the Overmind, and "lance" is now "laser beam" everywhere in the view.
 - **Replay files are format 2.** They carry the new rules and each turn's salvage needs and Die rolls setting. `tools/replay.html` still opens format 1 files.
 
