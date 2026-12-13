@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.35.2] - 2026-12-13
+
+### Fixed
+- **No holes in the move highlight on the way into All Range Mode.** Flying up to the Gatekeeper's arena (or the approach zone), the hexes you could reach past the zone's first row showed All Range Mode's lit six-way marks instead of the cyan highlight, so the reachable region looked like it had holes in it. The lit marks now take over only once the Skiff is inside All Range Mode; until then every hex you can reach gets the normal highlight. `tools/tests/gatekeeper.js` checks both sides of the arena's edge; codex Interface chapter updated.
+- **The legend's Clear swatch no longer goes blank** after you leave All Range Mode's move step: it went back to no colour at all instead of green.
+
 ## [0.35.1] - 2026-12-13
 
 ### Changed

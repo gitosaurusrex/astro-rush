@@ -36,6 +36,12 @@ const {open,start}=require('./lib');
  // v0.33.0: the move step lights the six-way marks on the hexes you can reach and dims the rest, with no green fills
  out.ov=await page.evaluate(()=>{const A=__astroRush;A.refresh();return{...A.ovInfo(),opts:A.options().filter(o=>o.a===A.S.plan).length}});
  ok(out.ov.lit>0&&out.ov.dim>=out.ov.lit&&out.ov.fill===0,'All Range Mode move hexes: lit marks, the rest dimmed, no green fills');
+ // v0.35.2: flying up to the arena from outside it, every reachable hex keeps the normal highlight (no lit marks), the
+ // arena's too, so the region has no holes in it
+ await park(4,D.A0-2,1,4);
+ out.ovOut=await page.evaluate(D=>{const A=__astroRush;A.refresh();const o=A.options().filter(o=>o.a===A.S.plan);return{...A.ovInfo(),opts:o.length,inArena:o.filter(o=>o.y>=D.A0).length}},D);
+ ok(out.ovOut.inArena>0&&out.ovOut.lit===0&&out.ovOut.dim===0&&out.ovOut.fill>=out.ovOut.opts-1,'from outside the arena: normal highlight on every reachable hex, arena rows too ('+JSON.stringify(out.ovOut)+')');
+ await park(1,D.A0+1,1,3);
  out.arm=await page.evaluate(()=>document.querySelector('#guide')?.textContent.includes('All Range Mode')??null);
  // the Gatekeeper's turn: slide right (die 6), aim a lance
  out.slide=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.lance=[];A.clearRolls();A.forceRolls(6);await A.keeperPhase();
