@@ -4,6 +4,23 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-13
+
+### Changed
+- **Perks last for uses, not turns.** A perk used to run 3 turns, counting the turn you collected it, so an Overcharge often ran out before anything was in range. Now it counts down only when it does something, and it waits for you while you hunt for a target:
+  - **Overcharge** and **Targeting lock**: 3 shots. Each shot you fire uses one, hit or miss.
+  - **Cold burn**: 3 thrust rolls, starting with your next.
+  - **Ghost signal**: 3 volleys. Each enemy turn in which turrets or ion towers fire at you uses one, however many fire.
+  - **Deflector**: until it absorbs a hit.
+  A perk still ends when another replaces it or when the mission ends. The Gatekeeper's banked perk works the same way once you press Use (or P).
+- **The Perk row counts uses.** One pip per use left, and the text says what's left: "2 shots left", "1 roll left", "until hit". The Skiff's card, the perk's tip, the canister's card and the action log say the same, and the log says "Overcharge used up" when the last use goes. The **Perk wears off** sound is now **Perk used up** and plays right after the last use.
+- **Cold burn's +1 thrust pip** now shows only on turns the perk added it (not on the turn you pick it up, when your roll came before it).
+- **Debug view:** the header shows a perk's uses left ("perk overcharge (2 shots left)", "until hit" for a Deflector) and a banked perk; Copy state and replays say the same.
+- **Codex:** Salvage and perks has a **Lasts** column and explains uses; Combat, Flight, Interface and the Gatekeeper's banked perk say how long each perk lasts; the Perk row picture and the salvage canister's card are re-rendered. The README has no perk durations, so it is unchanged.
+
+### Added
+- **`tools/hex-sim/perks.js`**: salvage and perks in the hex sim (drops, canisters, the five perks), comparing perk timing rules. 10,000 bot missions each: with 3 turns, 35% of perks did nothing (Deflector 65%, Ghost signal 78%); with uses, 10%. The bot's win rate goes from 23.9% to 25.7% (`node perks.js 10000`, results in `tools/hex-sim/out-perks.json`). `sim.js` runs without it exactly as before.
+
 ## [0.36.2] - 2026-12-13
 
 ### Fixed

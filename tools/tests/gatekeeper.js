@@ -4,7 +4,7 @@
 // past the sealed wall. The Gatekeeper's turn: its warned fan of three lances fires (v0.33.0; one diagonal before) (a hit costs a shield), its red hexes fade out
 // instead of snapping off, the slide die moves it along the rail (never onto the Skiff's hex), and it aims the next lance.
 // Three hits fade the gold rail off the deck, then play the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
-// and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on for 3 turns.
+// and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on with its full uses (v0.37.0: 3 shots, rolls or volleys; a Deflector until it absorbs a hit).
 // Since v0.31.0 the arena then powers down before control returns: its All Range Mode marks flicker out row by row, from
 // the rail back, and the arena is plain hexes (forward moves only, no Hold position, the ray straight ahead).
 // The move step in All Range Mode lights the reachable hexes' six-way marks instead of green fills (v0.33.0).
@@ -104,8 +104,8 @@ const {open,start}=require('./lib');
  if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'-bank.png'});
  await page.evaluate(()=>{const A=__astroRush;A.S.phase='move';A.refresh()});
  await page.keyboard.press('p');
- out.used=await page.evaluate(()=>{const S=__astroRush.S;return{bank:S.bank,perk:S.perk&&S.perk.k,left:S.perk&&S.perk.left,btn:!document.getElementById('perkBank').hidden}});
- ok(!out.used.bank&&out.used.perk===out.bank.k&&out.used.left===3&&!out.used.btn,'P turns the banked perk on for 3 turns');
+ out.used=await page.evaluate(()=>{const S=__astroRush.S;return{bank:S.bank,perk:S.perk&&S.perk.k,left:S.perk&&S.perk.left,full:S.perk&&__astroRush.SALVAGE.perkUses[S.perk.k],btn:!document.getElementById('perkBank').hidden}});
+ ok(!out.used.bank&&out.used.perk===out.bank.k&&out.used.left===out.used.full&&out.used.full>=1&&!out.used.btn,'P turns the banked perk on with its full uses');
  // Reduce motion: a fresh mission, the cinematic still plays (cuts), and ends cleanly
  await page.evaluate(()=>{__astroRush.setOpt('motion',true);__astroRush.newGame(1)});await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});
  await park(4,D.A0+1,1,3);
