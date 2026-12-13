@@ -826,8 +826,8 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <p>Fly your Skiff through the Bastion and shut down the Overmind by knocking out its five crystal spires. Lose your last shield or run out of fuel and the mission is over.</p>
  <h3>Your turn</h3>
  <ul>
-  <li><b>Thrust die.</b> Each turn starts with a roll of one die: that much thrust. Each hex step costs 1 and each altitude level costs 1, in any order. Unspent thrust is lost.</li>
-  <li><b>Move.</b> Pick an altitude on the altimeter, then click a lit hex. Outside All Range Mode you only fly forward, straight ahead or diagonally; a <b>Somersault</b> (2 thrust, Space) loops you back onto the same hex and altitude.</li>
+  <li><b>Thrust die.</b> Each turn starts with a roll of one die: that much thrust. Each hex step costs 1 and each altitude level costs 1, in any order. You get one move a turn, and unspent thrust is lost.</li>
+  <li><b>Move.</b> Pick an altitude on the altimeter, then click a lit hex: one move climbs or dives and flies. Clicking your Skiff (Space) climbs or dives in place, and that is your move. Outside All Range Mode you only fly forward, straight ahead or diagonally; a <b>Somersault</b> (2 thrust, Space) loops you back onto the same hex and altitude.</li>
   <li><b>Shoot.</b> One free shot, before or after you move. Your ray fires 4 hexes straight ahead, at your own altitude only: 3+ to hit at range 1–2, 4+ at range 3–4.</li>
   <li><b>The Overmind responds.</b> One Dart launches and hunting Darts fire straight down their column; turrets and ion towers within 2 hexes roll to hit you.</li>
  </ul>
@@ -879,7 +879,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.37.2',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.37.3',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2890,7 +2890,7 @@ function defaultGuide(){const s=S.ship;
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at ALT ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
   const lz=S.shot?null:laser(),shot=lz&&lz.k==='ent'?`<p>Your shot is ready: ${lz.e.type==='overmind'?'the Overmind':'the '+esc(SPEC[lz.e.type].name.toLowerCase())} is lined up (${lz.need}+). Fire now or after you move.</p>`:'';
   const lpo=loopOpt(),loopP=lpo?`<p>${lpo.ok?`To stay on this hex, press Somersault (Space): ${plural(lpo.cost,'thrust')}, fuel −1.`:loopNote()}</p>`:'';
-  const ao=altOpt(),inPlace=ao?`<p class="ok">To ${ao.a>s.alt?'climb':'dive'} without moving, ${touchy?'tap':'click'} your Skiff or press ${altWord(ao)} (Space).</p>`:'';
+  const ao=altOpt(),inPlace=ao?`<p class="ok">To ${ao.a>s.alt?'climb':'dive'} without moving, ${touchy?'tap':'click'} your Skiff or press ${altWord(ao)} (Space). That is your whole move: unspent thrust is lost. To ${ao.a>s.alt?'climb':'dive'} and fly, ${touchy?'tap':'click'} a lit hex.</p>`:'';
   return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`${OPT.hints?'':'<!--'}<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${OPT.hints?'':'-->'}${inPlace||wallNote()}${shot}${inPlace?'':loopP}`}}
  if(S.phase==='fire'&&!busy){const lz=laser();const t=lz.k==='ent'?`Target: ${SPEC[lz.e.type].name}`:'Nothing to shoot';
   const b=lz.k==='ent'?`${lz.e.type==='overmind'?`The Overmind's open spire ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. Roll <b>${lz.need}+</b> to hit. Press Fire, or click the target and pick Fire at.`:rayNote(lz,s)+(arm(s.y)?' Turn the ray with the arrows around your Skiff (Q / E), or end the turn.':' End the turn.');
