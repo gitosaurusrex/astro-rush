@@ -731,8 +731,9 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <div class="uhit" id="uHit" data-tip="u-hit"></div>
   <div class="unotes" id="uNotes"></div>
  </div>
- <svg class="scur" id="scur" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="scg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient><clipPath id="scc"><path d="M4 16 L16 8 L28 16 L16 24 Z"/></clipPath></defs>
-  <path d="M4 16 L16 8 L28 16 L16 24 Z" fill="rgba(11,4,24,.6)" stroke="#0b0418" stroke-width="3.6" stroke-linejoin="round"/><path d="M4 16 L16 8 L28 16 L16 24 Z" fill="none" stroke="url(#scg)" stroke-width="1.6" stroke-linejoin="round"/>
+ <!-- the scan cursor: one board hex as the camera sees it (flat-topped, 4/3 wide by 1 deep, drawn at the board's isometric slant) -->
+ <svg class="scur" id="scur" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="scg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient><clipPath id="scc"><path d="M25.6 22.3 L28 14.4 L18.4 8.1 L6.4 9.7 L4 17.6 L13.6 23.9 Z"/></clipPath></defs>
+  <path d="M25.6 22.3 L28 14.4 L18.4 8.1 L6.4 9.7 L4 17.6 L13.6 23.9 Z" fill="rgba(11,4,24,.6)" stroke="#0b0418" stroke-width="3.6" stroke-linejoin="round"/><path d="M25.6 22.3 L28 14.4 L18.4 8.1 L6.4 9.7 L4 17.6 L13.6 23.9 Z" fill="none" stroke="url(#scg)" stroke-width="1.6" stroke-linejoin="round"/>
   <g clip-path="url(#scc)"><g class="sw"><rect x="14.4" y="6" width="3.2" height="20" fill="#fff" opacity=".9"/><rect x="11" y="6" width="10" height="20" fill="url(#scg)" opacity=".35"/></g></g><circle cx="16" cy="16" r="1.4" fill="#ff4fd8"/></svg>
  <div class="bkey" id="bkey" aria-label="Board key">
     <span class="lg" data-tip="lg-ok"><i style="background:#39ffb0"></i>Clear</span>
@@ -893,7 +894,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.37.4',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.37.5',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2449,7 +2450,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>FL.ptrs.d
 cv.addEventListener('pointercancel',e=>{if(drag&&drag.id===e.pointerId){drag=null;updateCursor()}});
 let lastBoardTap=0;
 /* cursors: D2 delta-wing pointer everywhere, P2 skewed move cross while dragging the board,
-   S4 animated tile scan over the board while a piece is being scanned */
+   S4 animated hex scan over the board while a piece is being scanned */
 const curURL=(svg,x,y,fb)=>`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+svg+'</svg>')}") ${x} ${y}, ${fb}`;
 const CUR_DEF=curURL('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><path d="M3 3 L26 12 L15 14.5 L12.5 26 Z" fill="#0b0418" stroke="#0b0418" stroke-width="3" stroke-linejoin="round"/><path d="M3 3 L26 12 L15 14.5 L12.5 26 Z" fill="url(#g)" stroke="#eafcff" stroke-width=".9" stroke-linejoin="round"/><path d="M3 3 L15 14.5" stroke="#0b0418" stroke-width="1.2"/>',3,3,'auto');
 const CUR_PAN=(()=>{const A=33.5*Math.PI/180;let dark='',lite='';
