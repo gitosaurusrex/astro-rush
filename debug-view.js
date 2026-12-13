@@ -210,8 +210,9 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
   g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${hurt?'#ff3355':'#fff36b'}"/>`;
   if(i<pts.length-1||V.replay)tags.push(`<text x="${(cx-h*.42).toFixed(1)}" y="${(cy+w*.42).toFixed(1)}" font-size="${(fs*.78).toFixed(1)}" font-weight="700" fill="${hurt?'#ff6b80':'#fff36b'}">T${p.t}</text>`)});
  /* the Overmind's armour rows: OVERMIND in large letters, top to bottom across their blank hexes (the user's ask, v0.37.1) */
- {const n=8,slot=BH/n,fz=Math.min(slot*.92,(L-WALL_Y)*h*.9),ax0=GX+(WALL_Y+(L-WALL_Y+.5)/2)*h;
-  t+=`<g font-size="${fz.toFixed(1)}" font-weight="900" fill="#ff3355" fill-opacity=".8" text-anchor="middle" dominant-baseline="central" style="pointer-events:none">${[...'OVERMIND'].map((c,i)=>`<text x="${ax0.toFixed(1)}" y="${(TOP+slot*(i+.5)).toFixed(1)}">${c}</text>`).join('')}</g>`}
+ /* half a hex clear above and below; a 2 px black outline (a 4 px stroke painted under the fill shows 2 px outside it) */
+ {const n=8,pad=w/2,slot=(BH-2*pad)/n,fz=Math.min(slot*.86,(L-WALL_Y)*h*.8),ax0=GX+(WALL_Y+(L-WALL_Y+.5)/2)*h;
+  t+=`<g font-size="${fz.toFixed(1)}" font-weight="900" fill="#ff3355" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="central" style="pointer-events:none">${[...'OVERMIND'].map((c,i)=>`<text x="${ax0.toFixed(1)}" y="${(TOP+pad+slot*(i+.5)).toFixed(1)}">${c}</text>`).join('')}</g>`}
  /* OVERMIND spire labels, on the spires */
  if(D.om)SPIRES.forEach((x,i)=>{const sh=D.om.shields.includes(i),dn=!D.om.alive||(D.om.down||[]).includes(i);const[cx,cy]=P(x,SPIRE_Y);
   t+=`<text x="${cx.toFixed(1)}" y="${(cy-fs*.15).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">OM ${SECT_NAME[i]}</text><text x="${cx.toFixed(1)}" y="${(cy+fs*.95).toFixed(1)}" font-size="${(fs*.85).toFixed(1)}" fill="${dn?'#9aa3b5':sh?'#7ad7ff':'#ff8a9c'}" text-anchor="middle">${dn?'DOWN':sh?'SHIELD':'OPEN'}</text>`});

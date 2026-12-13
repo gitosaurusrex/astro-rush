@@ -30,7 +30,7 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 - A purple floor is All Range Mode: the approach zone, and the Gatekeeper's arena (rows 31–35) only while the Gatekeeper stands. After it falls the arena is plain hexes again.
 - A glowing cyan bar along the back of a row is the **edge force field**: in All Range Mode no move takes the Skiff back past it. It stands behind row 31 in the arena and behind row 57 in the approach zone.
 - The Gatekeeper (`GK`) rides a rail on row 35, drawn as gold dashes. Behind it the inner wall on row 36 is sealed: each hex reads `SEAL W4` in violet until the Gatekeeper falls and the wall sinks.
-- The Overmind's five spires stand on row 61 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 62–63 in grey, with OVERMIND written down them in large red letters.
+- The Overmind's five spires stand on row 61 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 62–63 in grey, with OVERMIND written down them in large red letters outlined in black.
 
 ![The debug view in the Gatekeeper's arena: the sealed wall, the rail, the fan of laser beams and the edge field](../design/debug-view/arena.png)
 
