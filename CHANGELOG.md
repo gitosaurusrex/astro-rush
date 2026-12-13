@@ -4,6 +4,28 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.37.2] - 2026-12-13
+
+### Fixed
+- **Codex: the chapter list scrolls on phones.** The Chapters panel slid up under the top bar and stopped at the screen's edge, so the last chapters couldn't be reached. It now sits right under the top bar, scrolls on its own (the page behind it stays put), keeps clear of the notch and the home bar, and opens with the current chapter in view. Checked on phone sizes in portrait and landscape.
+- **Codex: on a phone, tapping a chapter opens its sections.** In the Chapters panel a chapter used to be a link, so a tap left the page before you could see what was in it. Now a tap opens the chapter's sections in place (one chapter at a time, with ▸ / ▾), and the first link inside, **Start of chapter**, goes to the chapter itself. The panel lists every chapter's sections, not just the open page's, and its rows are thumb-sized. The desktop sidebar is unchanged: chapters are links and only the open page's sections show.
+- **Codex: chapter numbers in the list.** The open page's section links counted as chapters, so the chapters after it were numbered too high (on Contents, Interface showed 05). Each chapter keeps its own number now.
+- **Codex: the Contents heading.** It read "Pilot's codex" over "Astro Rush codex"; it now reads "Astro Rush" over "The pilot's codex".
+
+## [0.37.1] - 2026-12-13
+
+### Changed
+- **Debug view: every piece added since v0.28.0.** You asked to bring the debug tool up to date with everything that has changed since it was last reworked. The board, the piece table, Copy state and replay files now show:
+  - **The Gatekeeper's arena:** its rail (gold dashes on row 35), the sealed inner wall (`SEAL W4` in violet, gone once it sinks), the warned fan of laser beams named `GL SW 5+`, `GL S 5+`, `GL SE 5+`, and whether the Gatekeeper is awake or asleep until row 29. The arena's purple All Range Mode floor goes back to plain hexes when the Gatekeeper falls, and the header says the arena powered down.
+  - **The edge force fields:** a cyan bar behind row 31 in the arena and behind row 57 in the approach zone, where no move goes back.
+  - **The Overmind's crossfire fan:** lines are named by spire and direction with their roll (`XF E-S 4+`) instead of `XF1`–`XF3`; the header lists the rows where crossfire and rockets start.
+  - **On a warned line:** the header says `ON WARNED LINE GL S (hits 5+)`, and the Gatekeeper's or Overmind's row turns red.
+  - **Salvage:** each gun, scanner dish and Dart shows the d20 a kill needs to drop a canister (`salvage 17+`), and a canister says when its perk goes to the bank.
+  - **Die rolls:** the header shows the Die rolls setting and, while a roll is on screen, the roll's name, die and result. Shields still building or dismantling show in Copy state.
+  - **OVERMIND** is written in large letters down the Overmind's blank armour hexes at the end of the board.
+  - The header has a line of its own for the Gatekeeper and the Overmind, and "lance" is now "laser beam" everywhere in the view.
+- **Replay files are format 2.** They carry the new rules and each turn's salvage needs and Die rolls setting. `tools/replay.html` still opens format 1 files.
+
 ## [0.37.0] - 2026-12-13
 
 ### Changed
