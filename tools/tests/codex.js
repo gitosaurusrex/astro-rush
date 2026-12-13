@@ -83,7 +83,7 @@ async function shot(page,name,clip,opts={}){const file=path.join(IMG,name);fs.mk
  const o={path:file,...(clip?{clip}:{}),...(opts.css?{scale:'css'}:{})};if(name.endsWith('.jpg')){o.type='jpeg';o.quality=opts.quality||84}
  await page.screenshot(o);console.log('  wrote',name)}
 const around=(p,w,h,vw=1400,vh=900)=>({x:Math.max(0,Math.min(vw-w,Math.round(p.x-w/2))),y:Math.max(0,Math.min(vh-h,Math.round(p.y-h/2))),width:w,height:h});
-async function settle(page,id='ship'){let p=null;for(let i=0;i<80;i++){await sleep(200);const q=await page.evaluate(id=>__astroRush.screenOf(id),id);if(p&&q&&Math.hypot(q.x-p.x,q.y-p.y)<.3)return q;p=q}return p}
+async function settle(page,id='ship'){await page.evaluate(()=>__astroRush.snapCamera());let p=null;for(let i=0;i<80;i++){await sleep(200);const q=await page.evaluate(id=>__astroRush.screenOf(id),id);if(p&&q&&Math.hypot(q.x-p.x,q.y-p.y)<.3)return q;p=q}return p}
 const rect=(page,sel)=>page.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}},sel);
 /* a game on the board, ready to stage: hideDebug keeps the ?debug-only menu item out of the pictures */
 async function game(opts={}){const g=await open({hideDebug:true,...opts});await start(g.page,'solo');return g}
@@ -144,7 +144,8 @@ const SHOTS={
   const p=await settle(page);await page.mouse.move(5,300);
   await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doFire()});
   await page.waitForFunction(()=>__astroRush.void.on,null,{timeout:15000});await page.evaluate(()=>__astroRush.voidAt(Number(window.ROLL_MS||1450)));await sleep(600);
-  const r=await rect(page,'#stage');await shot(page,'combat-roll.jpg',around({x:r.x+r.width/2,y:r.y+r.height/2},900,600));await page.evaluate(()=>__astroRush.voidAt(null));await browser.close()},
+  /* the void opens in the stage's top-left space on a desktop (v0.40.1): frame it from the top left, with the board beside it */
+  const r=await rect(page,'#stage');await shot(page,'combat-roll.jpg',{x:Math.round(r.x),y:Math.round(r.y),width:900,height:600});await page.evaluate(()=>__astroRush.voidAt(null));await browser.close()},
  /* every piece's unit card, scanned on the board (its portrait is the portraits shot) */
  async units(){const {browser,page}=await game({dpr:2});
   const shoot=async(type,sel)=>{await page.evaluate(()=>__astroRush.setSel(null));

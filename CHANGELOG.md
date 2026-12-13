@@ -4,6 +4,30 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.40.1] - 2026-12-13
+
+### Fixed
+- **Skiff engines.** Two pale cones no longer stick up behind the Skiff's engines in flight. They are the hot cores of its jet flames, and they now sit inside the flames, pointing back along them, with a soft orange glow around the burn.
+
+### Changed
+- **Die rolls on a computer.** The void now opens in the empty space at the top left of the screen, under the board key, so the board and your Skiff stay in sight while the die rolls. It is as large as that space allows, with a little clear space around it, and keeps the same size and place for every roll. Phones and tablets still open it in the middle of the board.
+
+## [0.40.0] - 2026-12-13
+
+### Changed
+- **Graphics settings.** Choose Lite, Standard or Full on any device. Standard is the previous phone preset and remains the phone default. Full now brings shadows, deck reflections and higher detail to phones too.
+- **Active graphics.** Settings shows which profile is running while a change waits for reload. A browser graphics reset still selects Lite for the next load. Players can switch back after recovery.
+
+## [0.39.0] - 2026-12-13
+
+### Added
+- **Free Look photos.** Zoom closer to the Skiff and use the camera button to download a PNG of the board without the controls.
+- **Glass deck.** A crescent planet and layers of stars and dust sit behind the board. Inlaid hex edges, etched tracks and an illuminated perimeter distinguish the sectors. Full graphics on a fine pointer add reflections, close-up fittings, engine trails and a Deflector pulse.
+
+### Changed
+- **Mobile rendering.** Phones and Lite use smaller deck textures. The renderer batches repeated wall sections and rail dashes, and draws ordinary movement tiles with one shared stamp. Touch devices retain their lighter graphics path, and losing the WebGL context still selects Lite for the next load.
+- **Outer wall.** Its finish now follows the current mission layout as well as the cadet course.
+
 ## [0.38.1] - 2026-12-13
 
 ### Fixed

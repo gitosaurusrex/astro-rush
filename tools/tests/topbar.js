@@ -49,8 +49,12 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  ok(out.restarted.same===seed&&out.restarted.score===0&&out.restarted.fuel>3&&out.restarted.turn===1,'restart: same fortress from the start');
  /* the View button: the zoom, center and free-look buttons hide behind it, slide out when it's pressed, and it becomes a back button */
  const vis=()=>page.evaluate(()=>['zIn','zOut','zC','zF'].map(id=>getComputedStyle(document.getElementById(id)).visibility).join(' '));
- out.viewClosed=await vis();await page.click('#zV');await page.waitForTimeout(700);out.viewOpen=await vis();
- out.viewLabel=await page.evaluate(()=>document.getElementById('zV').getAttribute('aria-label'));await page.click('#zC');await page.click('#zV');await page.waitForTimeout(700);out.viewClosedAgain=await vis();
+ const toggleView=async()=>{
+  await page.click('#zV');
+  await page.waitForFunction(()=>!document.getElementById('zbox').getAnimations({subtree:true}).length,null,{timeout:10000});
+  return vis()};
+ out.viewClosed=await vis();out.viewOpen=await toggleView();
+ out.viewLabel=await page.evaluate(()=>document.getElementById('zV').getAttribute('aria-label'));await page.click('#zC');out.viewClosedAgain=await toggleView();
  ok(out.viewClosed==='hidden hidden hidden hidden'&&out.viewOpen==='visible visible visible visible'&&out.viewClosedAgain==='hidden hidden hidden hidden'&&out.viewLabel==='Hide view controls','View button shows and hides the view controls');
  /* the sliding pill sits under the current step */
  out.pill=await page.evaluate(()=>{const p=document.getElementById('pslide'),on=document.querySelector('.step.on');return on?Math.abs(p.offsetLeft-on.offsetLeft)<=1&&Math.abs(p.offsetWidth-on.offsetWidth)<=1:null});
