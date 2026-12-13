@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.37.3] - 2026-12-13
+
+### Changed
+- **Climbing in place is your move.** You asked whether a climb or dive at the start of a turn should stop you from flying on. That's the rule: you get one move a turn, and climbing or diving in place uses it up, with any thrust left over lost. To climb and fly in the same turn, pick the altitude first and then click a lit hex, which does both in one move. The in-game move hint, the Rules sheet and the codex's Flight and altitude chapter now say so.
+
 ## [0.37.2] - 2026-12-13
 
 ### Fixed
