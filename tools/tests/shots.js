@@ -1,5 +1,5 @@
 // Re-takes the README screenshots into assets/ at 2x: node shots.js [title sector approach reticle pylon action victory defeat scanner freelook log cadet]
-// (no names = all but cadet: the tutorial is hidden until its overhaul). The debrief and death-recap shots come from real bot missions: SHOT=<prefix> node bot.js solo.
+// (no names = all but cadet: the tutorial is hidden until its overhaul). The debrief shot comes from a real bot mission (SHOT=<prefix> node bot.js solo); the death recap from SHOT=<png> node recap.js.
 const {open,start,ROOT}=require('./lib');const A=require('path').join(ROOT,'assets')+'/';
 const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='cadet';
 (async()=>{

@@ -4,7 +4,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.39.1] - 2026-12-13
+## [0.40.1] - 2026-12-13
 
 ### Fixed
 - **Skiff engines.** Two pale cones no longer stick up behind the Skiff's engines in flight. They are the hot cores of its jet flames, and they now sit inside the flames, pointing back along them, with a soft orange glow around the burn.
@@ -12,13 +12,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Changed
 - **Die rolls on a computer.** The void now opens in the empty space at the top left of the screen, under the board key, so the board and your Skiff stay in sight while the die rolls. It is as large as that space allows, with a little clear space around it, and keeps the same size and place for every roll. Phones and tablets still open it in the middle of the board.
 
-## [0.39.0] - 2026-12-13
+## [0.40.0] - 2026-12-13
 
 ### Changed
 - **Graphics settings.** Choose Lite, Standard or Full on any device. Standard is the previous phone preset and remains the phone default. Full now brings shadows, deck reflections and higher detail to phones too.
 - **Active graphics.** Settings shows which profile is running while a change waits for reload. A browser graphics reset still selects Lite for the next load. Players can switch back after recovery.
 
-## [0.38.0] - 2026-12-13
+## [0.39.0] - 2026-12-13
 
 ### Added
 - **Free Look photos.** Zoom closer to the Skiff and use the camera button to download a PNG of the board without the controls.
@@ -27,6 +27,29 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Changed
 - **Mobile rendering.** Phones and Lite use smaller deck textures. The renderer batches repeated wall sections and rail dashes, and draws ordinary movement tiles with one shared stamp. Touch devices retain their lighter graphics path, and losing the WebGL context still selects Lite for the next load.
 - **Outer wall.** Its finish now follows the current mission layout as well as the cadet course.
+
+## [0.38.1] - 2026-12-13
+
+### Fixed
+- **The Pylon's beam fades out as it rises.** The thin beam from a Pylon's orb used to stop in mid-air with a visible end. It now runs higher and fades away as it goes up, so it has no end you can see.
+- **No black showing through the turrets' white domes.** The hatch on top of each turret's dome was half sunk into it, so a dark crescent showed through the white. It now sits on the dome, tilted to its curve.
+- **No black post inside the scanner dish.** The mast under each scanner dish poked through its middle and showed as a black upright inside it. The dish now sits in front of the mast on a small hub, so the mast stays behind it as the dish turns.
+
+## [0.38.0] - 2026-12-13
+
+### Added
+- **Choose between perks.** You spotted that flying into a perk canister while another perk was running quietly replaced it. Now the move pauses on the canister's hex and the ACTION pop-up over the Skiff asks: **Keep Overcharge** (2 shots left · leave the canister) or **Activate Targeting lock now** (3 shots · Overcharge ends). You picked the "Activate … now" wording so it can't be mistaken for banking. Keep leaves the canister where it is, to run out as usual (in All Range Mode you can fly back to it). Escape keeps, and a stray click or key doesn't answer for you.
+- **The same perk tops up.** Flying into a canister of the perk you already have asks nothing: it refills to its full uses.
+- **The banked perk asks too.** Pressing Use (or P) on the Gatekeeper's banked perk while another perk is running shows the same choice; Keep leaves it in the bank.
+## [0.37.5] - 2026-12-13
+
+### Changed
+- **The scanner cursor is a hexagon.** When you point at a piece you can scan, the cursor used to be a diamond: a square tile from the days of the square grid. It's now one board hex, drawn at the same slant as the hexes under it, with the same cyan-to-pink edge and sweeping scan bar.
+
+## [0.37.4] - 2026-12-13
+
+### Changed
+- **The death recap's damage is one bar.** You asked to reclaim space in WHAT BROUGHT YOU DOWN, which gave every enemy that hit you a row and a bar of its own. It is now one bar split into coloured pieces by each source's share of the hits, biggest first, with a key under it ("Dart 50%") and the total hits beside the heading. A white marker sits over the piece that dealt the final blow, and the final-blow line folds into the roll line under the key. Past six sources the smallest share a grey Other piece (hover it to see which). The colours are checked for colour-vision deficiency on the card, and with the Colour-blind board setting on each piece also gets its own stripe or hatch. On a phone the card is about 15% shorter with three sources and more with each source after that.
 
 ## [0.37.3] - 2026-12-13
 

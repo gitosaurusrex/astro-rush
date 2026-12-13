@@ -7,7 +7,7 @@
 //    forced 1 counts a dry kill. It rolls without a void (SALVAGE_VOID off), though the d20 void still works.
 // 5. Reduce motion: the void fades in and out and the die doesn't tumble.
 // 6. The Die rolls slider in Settings > General shows Off · Fast · Normal · Slow and is remembered.
-// 7. Since v0.39.1 a desktop opens the void in the empty space at the top left, under the board key; a phone or tablet
+// 7. Since v0.40.1 a desktop opens the void in the empty space at the top left, under the board key; a phone or tablet
 //    in the middle of the board.
 const {open,start}=require('./lib');const fs=require('fs'),path=require('path');
 const DIR=process.argv[2];if(DIR)fs.mkdirSync(DIR,{recursive:true});
@@ -64,7 +64,7 @@ const DIR=process.argv[2];if(DIR)fs.mkdirSync(DIR,{recursive:true});
  if(DIR)await page.locator('#pmodal').screenshot({path:path.join(DIR,'settings.png')});
  out.sl.after=await page.evaluate(()=>({opt:__astroRush.opt.dice,saved:localStorage.getItem('astro.dice'),on:document.querySelector('.sdl i.on').textContent}));
  ok(out.sl.labels==='Off · Fast · Normal · Slow'&&out.sl.v==='2'&&out.sl.after.opt==='off'&&out.sl.after.saved==='off'&&out.sl.after.on==='Off','slider Off · Fast · Normal · Slow, saved: '+JSON.stringify(out.sl));
- /* 7. where the void opens (v0.39.1): on a desktop, in the empty space at the top left, under the board key, its faded rim
+ /* 7. where the void opens (v0.40.1): on a desktop, in the empty space at the top left, under the board key, its faded rim
     clear of the stage's left edge, the key and the board's far edge; on a phone or tablet, in the middle of the board */
  const spot=async(pg,name)=>{await pg.evaluate(()=>{window.__rp=__astroRush.roll('Dart fires',4,false,{force:2})});await pg.waitForFunction(()=>__astroRush.void.on);
   await pg.evaluate(()=>__astroRush.voidAt(1450));await pg.waitForTimeout(300);if(DIR)await pg.screenshot({path:path.join(DIR,'spot-'+name+'.png')});

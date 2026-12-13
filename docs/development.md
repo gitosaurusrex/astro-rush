@@ -44,8 +44,8 @@ assets/audio/music/ the six music tracks (see CREDITS.md)
 docs/               these developer docs
 vercel.json         Vercel settings: static site, no build step
 .vercelignore       files and folders left out of the Vercel and GitHub Pages deployments
-.github/            workflows: deploy-pages.yml (publish on release) and release-check.yml (checks release PRs); pull_request_template.md (the follow-on checklist)
-CLAUDE.md           notes for Claude: points to these docs and the follow-on checklist
+.github/            workflows: deploy-pages.yml (publish on release) and release-check.yml (checks release PRs); pull_request_template.md (the follow-on checklist and Follow-on changes section)
+CLAUDE.md           notes for Claude: points to these docs, governance, the pipeline and the follow-on checklist
 tools/cover.html    renders the box art from the game in a browser
 tools/replay.html   opens replay files exported from the debug view
 tools/sfx.html      the sound workbench: audit, edit and export every sound effect (see docs/sound-effects.md)
@@ -61,37 +61,42 @@ design/free-look-photo-mode/  the approved sketches for v0.22.0: free look as a 
 design/hud-redesign/  the approved sketches for v0.26.0 (fixed-zone HUD, aim ring, phone dock) and the built phone layout
 ```
 
-## Rendering budgets
-
-The Full profile updates a half-size reflection at most 20 times a second during steady play, capped at 720 pixels on its longest side. It draws the walls and miniatures from a mirrored camera, with shadows reused and tactical overlays excluded. The deck shader projects the last image in world space. Local glow comes from small additive meshes and texture stamps. The main view renders directly to the canvas.
-
-| Profile | Deck pixels per unit | Pixel ratio cap | Reflection pass and shadow maps |
-|---|---:|---:|---|
-| Full | 96 | 2 | Yes |
-| Standard | 72 | 1.25 | No |
-| Lite | 60 | 1 | No |
-
-Lite also skips the environment map. The two base and emission maps together use about 50, 28 and 20 MiB respectively before mipmaps, excluding staging canvases.
-
-A coarse pointer defaults to Standard and a fine pointer defaults to Full. The saved `astroRush.graphics` choice takes precedence. With no saved profile, the old `astroRush.lite=1` still selects Lite. A WebGL loss saves Lite for the next load. Players can change it in Settings. The `?lite` link forces Lite without changing the preference. The `?full` and `?standard` shortcuts save a choice once and remove themselves from the URL so later changes and fallback still work. Free Look exports use the running canvas resolution on the lighter profiles.
-
-Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
-
 ## Checks
 
 The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
 
 ## Every change: the follow-on checklist
 
-A change to the game rarely ends at `index.html`. Four things describe or mirror the game, and each falls out of step quietly. For every change, go through the list below and make the follow-on changes **in the same pull request**. If one needs nothing, say why in the PR description (for example "Audio workbench: no sound or timing changed"). The [pull request template](../.github/pull_request_template.md) carries the same list.
+A change to the game rarely ends at `index.html`. Several things describe or mirror the game, and each falls out of step quietly. They are split in two (the reasons and the full procedure are in [the pipeline](pipeline.md#the-follow-on-split)):
 
-1. **The debug tool and the developer docs.** The top-down debug view ([`debug-view.js`](../debug-view.js)) and the replay viewer ([`tools/replay.html`](../tools/replay.html)) draw the board, the pieces and the header from the game's state and rules. A new or changed piece, zone, warned line, roll or bit of state the player tracks needs drawing there, in Copy state and in the replay file; pass any new constant through `__astroRush.DBG` in `index.html`. If what a replay file holds changes, raise its `formatVersion` and keep older files opening. Then update the page in [`docs/`](README.md) that describes what you changed, [`tools/tests/README.md`](../tools/tests/README.md) for a new or changed check, and the list under [What's inside](#whats-inside) for a new file or folder. Check: `node tools/tests/debugview.js`. See [Debugging](debugging.md).
-2. **The audio workbench.** [`tools/sfx.html`](../tools/sfx.html) reads the sounds from `index.html`, but its notes and scenes live in [`tools/sfx-notes.js`](../tools/sfx-notes.js). Adding, renaming or moving a sound means updating `SFX`, its `sfx()` calls, `SC_SFX` (the Settings sound check) and its notes. A change to when sounds play or to game timing (waits, Speed, the die-roll void's `VT`) means updating the notes and scenes, including `SFX_NOTES.roll`. Check: `node tools/tests/sfxbench.js`. See [Sound effects](sound-effects.md).
-3. **The README.** It is for players: what the game is, a short how-to-play, four screenshots, the codex chapter table and the credits, with no rule numbers. Update it when a change alters any of those: a headline feature, a screenshot that no longer matches (re-take it with `node tools/tests/shots.js <names>`), a codex chapter added or renamed, music or credits. Inspirations are listed in five places that must match: the About sheet, the Credits panel, `CREDITS.md`, the README and the codex.
-4. **The codex.** Anything a player would notice belongs in [`manual/`](../manual/): rules, units, hazards, the interface, controls and settings. Quote the game's numbers through `data-n` spans rather than typing them, re-render any picture the change makes wrong with `node tools/tests/codex.js <names>`, and if it is a must-know rule, update the in-game Rules sheet (`rulesTpl` in `index.html`) too. Check: `node tools/tests/codex.js check`. See [The codex](codex.md).
+- **Kept in step in the pull request:** anything that breaks, or misleads a player inside the game, if it lags.
+- **Reported in the pull request, changed later in one docs sweep:** the README, the codex, the audio workbench's notes and the prose in `docs/`. Several branches are usually open at once, and these shared files are where they conflicted and where each branch redid the same work. The sweep runs after a batch of pull requests lands, before each release.
+
+The [pull request template](../.github/pull_request_template.md) carries both lists.
+
+### Kept in step: do these in the pull request
+
+1. **The game's own text.** The Rules sheet (`rulesTpl` in `index.html`) for a must-know rule, hints, toasts and the About sheet are part of the game, so they change with it.
+2. **The debug tool.** The top-down debug view ([`debug-view.js`](../debug-view.js)) and the replay viewer ([`tools/replay.html`](../tools/replay.html)) draw the board, the pieces and the header from the game's state and rules. A new or changed piece, zone, warned line, roll or bit of state the player tracks needs drawing there, in Copy state and in the replay file; pass any new constant through `__astroRush.DBG` in `index.html`. If what a replay file holds changes, raise its `formatVersion` and keep older files opening. Check: `node tools/tests/debugview.js`.
+3. **The checks.** Add or update the checks in [`tools/tests/`](../tools/tests/) for what changed, with their row in [its README](../tools/tests/README.md). Every check the change touches stays green. Where a check covers a deferred file, do the least that keeps it passing: a new or renamed sound gets its `SFX` entry, its `sfx()` calls, its `SC_SFX` line (the Settings sound check) and a placeholder entry in [`tools/sfx-notes.js`](../tools/sfx-notes.js) (`name`, `group`, `often` and a one-line `when`) so `node tools/tests/sfxbench.js` passes.
+4. **The version.** `VERSION`, `RELEASED` and a `CHANGELOG.md` entry (see [below](#versions-and-the-changelog)).
+5. **The feature's design notes** and pictures in `design/<topic>/`.
+
+### Reported: write these in the PR's Follow-on changes section
+
+For each of the four, say exactly what should change, or "none" and why. Name the pictures that no longer match by the names `shots.js` and `codex.js` take. [What the follow-on report says](pipeline.md#what-the-follow-on-report-says) has an example.
+
+1. **The README.** It is for players: what the game is, a short how-to-play, four screenshots, the codex chapter table and the credits, with no rule numbers. Report a change to any of those: a headline feature, a screenshot that no longer matches (`node tools/tests/shots.js <names>` re-takes it), a codex chapter added or renamed, music or credits. Inspirations are listed in five places that must match: the About sheet, the Credits panel, `CREDITS.md`, the README and the codex.
+2. **The codex.** Anything a player would notice belongs in [`manual/`](../manual/): rules, units, hazards, the interface, controls and settings. Report the page and section, what it should say, any number the game now owns that a page should quote through `data-n`, and the picture groups to re-render (`node tools/tests/codex.js <names>`). Don't run `codex.js pages` in a feature pull request: it rewrites every page's version stamp. `node tools/tests/codex.js check` fails on `main` between sweeps for that reason, and passes again after each sweep. See [The codex](codex.md).
+3. **The audio workbench.** [`tools/sfx.html`](../tools/sfx.html) reads the sounds from `index.html`; its notes and scenes live in [`tools/sfx-notes.js`](../tools/sfx-notes.js). Report a new sound's real notes (when it plays, each trigger, what it's heard with) and the scenes it belongs in, and any change to when sounds play or to game timing (waits, Speed, the die-roll void's `VT`) that the notes, the scenes or `SFX_NOTES.roll` describe. See [Sound effects](sound-effects.md).
+4. **The developer docs.** The page in [`docs/`](README.md) that describes what changed (for example the debug view in [Debugging](debugging.md)), and the list under [What's inside](#whats-inside) for a new file or folder.
+
+A change to the process itself, and the docs sweep's own pull request, edit these files directly.
 
 ## Versions and the changelog
 
 Every change that ships bumps `VERSION` in `index.html` and gets an entry in [CHANGELOG.md](../CHANGELOG.md). `RELEASED`, beside `VERSION`, is that entry's date (`## [x.y.z] - YYYY-MM-DD`); the About dialog shows both, and `node tools/tests/topbar.js` fails if they disagree. While the game is in 0.x, new features bump the middle number and fixes bump the last.
 
-A change that touches only developer files (`docs/`, `.github/`, `CLAUDE.md`, `tools/tests/`, `design/`) changes nothing a player sees, so it doesn't bump `VERSION` or need a changelog entry.
+A change that touches only developer files (`docs/`, `.github/`, `CLAUDE.md`, `tools/tests/`, `design/`) changes nothing a player sees, so it doesn't bump `VERSION` or need a changelog entry. A docs sweep that changes the README or the codex does bump the patch version, since players read both.
+
+When several pull requests are open, the one that merges first keeps its version; the others take the next number when they are brought up to date with `main`, renaming their changelog heading and title to match.
