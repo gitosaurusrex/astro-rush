@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.35.1] - 2026-12-13
+
+### Changed
+- **A force field seals the approach zone behind you.** You asked to reverse v0.33.1's call: flying into the approach zone now raises the same banded force field the Gatekeeper's arena has, band by band over a glowing seam, along the zone's first row. It behaves the same way. You can't fly back out of the zone (from its first row the moves back to the row behind are gone), your ray already stopped at the zone's edge, and the Overmind's crossfire laser beams that run out of the back of the zone (such as a spire's straight line) end on it in a hex ripple instead of in midair. The field also comes back up if you reload mid-fight. `tools/tests/armedge.js` checks the field, the lost back moves and the ripple; codex Flight, Bastion and Overmind chapters and the Rules sheet updated.
+
 ## [0.35.0] - 2026-12-12
 
 ### Changed

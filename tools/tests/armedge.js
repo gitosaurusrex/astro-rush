@@ -3,7 +3,8 @@
 // behind the arena's first row, in the Skiff's column, can't be lined up, fired at or offered in the ACTION menu. On the
 // arena's first row the aim ring has no arrows pointing back out of it (S, SW, SE on an even column), nor off the board
 // at the board's side, and Q / E skip the missing arrows. Flying into the arena raises the edge field behind you, and the
-// Gatekeeper's straight lance ends on it in a ripple; the approach zone gets none. SHOT=<prefix> saves the ring at the edge.
+// Gatekeeper's straight lance ends on it in a ripple. Since v0.35.1 the approach zone gets the same field: no way back out,
+// and the Overmind's crossfire beams out of its back edge ripple on it. SHOT=<prefix> saves the ring at the edge.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
  await start(page,'solo');
@@ -63,10 +64,22 @@ const {open,start}=require('./lib');
   const S0=S.lance.find(l=>l.d==='S');A.clearRolls();A.forceRolls(1,1,1,3);let done=false,rips=0;const p=A.keeperPhase().then(()=>done=true);
   while(!done){rips=Math.max(rips,A.edge.fx);await new Promise(r=>setTimeout(r,30))}return{rips,sEnd:S0&&S0.hexes[S0.hexes.length-1]}});
  ok(out.rip.rips>0,'the straight lance strikes the edge field ('+JSON.stringify(out.rip)+')');
- // the approach zone has no field (the user's call)
+ // v0.35.1 (the user's call, reversing v0.33.1's): the approach zone gets the same field as you fly in, no way back out
+ // through it, and the Overmind's crossfire laser beams that run out of its back end on it in a ripple
  await park(4,D.Z-1,1);
  await page.evaluate(D=>{const A=__astroRush;A.S.thrust=A.S.left=2;A.doMove(A.options().find(o=>o.x===4&&o.y===D.Z+1&&o.a===1))},D);
- await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:15000});await page.waitForTimeout(500);
- out.edgeZ=await page.evaluate(()=>__astroRush.edge);ok(out.edgeZ.y0!==D.Z,'no edge field on the approach zone');
+ await page.waitForFunction(Z=>__astroRush.edge.y0===Z&&__astroRush.edge.k===1,D.Z,{timeout:15000}).catch(()=>{});
+ out.edgeZ=await page.evaluate(()=>__astroRush.edge);ok(out.edgeZ.on&&out.edgeZ.k===1&&out.edgeZ.y0===D.Z,'the edge field rises along the approach zone\'s first row ('+JSON.stringify(out.edgeZ)+')');
+ await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:15000});
+ await park(4,D.Z,1);
+ out.zoneBack=await page.evaluate(D=>{const A=__astroRush;A.S.thrust=A.S.left=6;return A.options().filter(o=>o.y<D.Z).length},D);
+ ok(out.zoneBack===0,'from the zone\'s first row no move leads back out ('+out.zoneBack+')');
+ out.zoneRip=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,om=A.overmind;A.TUNE.liveRockets=0;
+  for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type))q.alive=false;om.shields=[1,3];om.down=[];
+  const fan=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2),spot=[[0,D.ZONE_Y+3],[8,D.ZONE_Y+3],[1,D.ZONE_Y+3],[7,D.ZONE_Y+3]].find(([x,y])=>!fan.some(l=>l.hexes.some(([hx,hy_])=>hx===x&&hy_===y)));
+  s.x=spot[0];s.y=spot[1];s.alt=1;S.shot=true;S.phase='fire';A.syncRP();S.cf=fan;A.refresh();A.clearRolls();A.forceRolls(3);
+  let rips=0;A.doHold();const t0=Date.now();while(Date.now()-t0<20000){rips=Math.max(rips,A.edge.fx);if(A.S.phase==='move'&&!A.busy&&Date.now()-t0>1500)break;await new Promise(r=>setTimeout(r,30))}
+  return{rips,spot,hull:s.hull}});
+ ok(out.zoneRip.rips>0&&out.zoneRip.hull===4,'the Overmind\'s straight beam out of the zone strikes the edge field ('+JSON.stringify(out.zoneRip)+')');
  console.log(JSON.stringify({out,fails},null,0));console.log('errors',JSON.stringify(errors));
  await browser.close();process.exit(fails.length||errors.length?1:0)})();

@@ -860,7 +860,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>The Gatekeeper and the Overmind</h3>
  <ul>
-  <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can fly any way or hold position, and fire along any of the six hex lines: aim with the ring around your Skiff or Q / E.</li>
+  <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can fly any way (but not back out: a force field rises behind you) or hold position, and fire along any of the six hex lines: aim with the ring around your Skiff or Q / E.</li>
   <li><b>Red striped hexes</b> are warned fire: the Gatekeeper's laser beams or the Overmind's crossfire. Get off them before your turn ends.</li>
   <li><b>The Gatekeeper</b> rides a rail in front of the sealed inner wall, at the end of Sector A. Hit it 3 times from ALT 0–2 and the wall sinks away. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it.</li>
   <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Each turn one open spire fires a fan of three laser beams (both diagonals and straight down its column). Its shields move between spires; each Pylon you destroy takes one away for good.</li>
@@ -894,7 +894,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.35.0',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.35.1',RELEASED='2026-12-12';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1168,7 +1168,7 @@ function outerWall(cells,g1,y=OUTER_Y){for(let x=0;x<W;x++){const c=cells[y][x];
 /* One thrust from (x,y,a): a hex step at the same altitude (NW, N or NE; any of the six inside the approach zone or the
    Gatekeeper's arena, where All Range Mode is on) or one altitude level up or down without leaving the hex. No step
    leaves the arena backwards. */
-function stepsFrom(x,y,a,arm){const out=[],floor=arm&&inArena(y)?ARENA_Y0:0;for(const d of arm?DIR6:FWD){const[nx,ny]=hexStep(x,y,d);if(nx>=0&&nx<W&&ny>=floor&&ny<=MAXROW)out.push([nx,ny,a])}
+function stepsFrom(x,y,a,arm){const out=[],floor=arm&&inArena(y)?ARENA_Y0:arm&&inZone(y)?ZONE_Y:0;for(const d of arm?DIR6:FWD){const[nx,ny]=hexStep(x,y,d);if(nx>=0&&nx<W&&ny>=floor&&ny<=MAXROW)out.push([nx,ny,a])}
  if(a<3)out.push([x,y,a+1]);if(a>0)out.push([x,y,a-1]);return out}
 /* Walk every hex and altitude the Skiff can reach, one thrust at a time (a roll of 1 can always make a single step, so
    over enough turns this is everything it can reach), without crashing or crossing a force field. Returns the states
@@ -1472,8 +1472,9 @@ const fenceMat=new THREE.MeshBasicMaterial({map:fenceTex,transparent:true,blendi
    you along the arena's near edge, the zigzag between its first row and the plain hexes of Sector A: the same banded
    curtain that caps the walls, one band per altitude, over a glowing seam on the deck. It marks the border and explains
    why nothing crosses it: your ray stops at the zone's edge, and the Gatekeeper's lances that run out of the arena end on
-   it in a hex ripple. It sinks once the arena powers down. Only the arena has one (not the approach zone, not the board's
-   sides). */
+   it in a hex ripple. It sinks once the arena powers down. Since v0.35.1 (the user's call, reversing v0.33.1's) the approach
+   zone gets the same field along its first row as you fly in: same look, same rule (no flying back out), and the Overmind's
+   crossfire laser beams that run out of the zone's back end on it in the same ripple. Never the board's sides. */
 const EDGE={g:null,y0:-1,k:0};
 /* the edge's corners in board space: row y0's lower edges (S, SW and SE on even columns, which sit half a row lower; S on odd) */
 function edgePts(y0){const pts=[],c=(x,dx,dy)=>[x+.5+dx,hy(x,y0)+dy];
@@ -2973,7 +2974,7 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
   if(s.hull<=0)break}
  loopFx.k=0;attTo(null);
  if(S.mode==='train'&&s.fuel<1){s.fuel=1;log('Cadet run: emergency reserve. In a real mission, an empty tank ends the run.','sys');toast('Empty tank! The course lends you 1 emergency fuel.')}
- if(arm(s.y)!==was&&s.hull>0){armBanner(arm(s.y));if(arm(s.y)&&inArena(s.y))raiseEdge(ARENA_Y0)}
+ if(arm(s.y)!==was&&s.hull>0){armBanner(arm(s.y));if(arm(s.y))raiseEdge(inArena(s.y)?ARENA_Y0:ZONE_Y)}
  refresh();if(checkEnd())return;
  if(S.shot){await enemyPhase();return}
  autoAim();S.phase='fire';busy=false;mark();refresh()}
@@ -3095,7 +3096,9 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';
   if(cf.length){sfx('laserCharge',0,1/speedK());await spireCharge(cf,1,1000)}
   const hits=[];
   for(const ln of cf){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:spireGemZ(),end=ln.hexes[ln.hexes.length-1];if(on)hits.push(ln);
-   beam(spireGem(ln.x,ln.d),on?[s.x+.5,hy(s.x,s.y),z]:[end[0]+.5,hy(end[0],end[1]),z],0xff3b5c,{laser:true,quiet:true})}
+   /* a beam that runs out of the zone's back edge ends on its edge field (v0.35.1, the user's ask), not in midair */
+   const[nx,ny]=hexStep(end[0],end[1],ln.d),out=!on&&EDGE.g&&EDGE.y0===ZONE_Y&&nx>=0&&nx<W&&ny<ZONE_Y,[fx,fy]=out?hexFace(end[0],end[1],ln.d,1):[end[0]+.5,hy(end[0],end[1])];
+   beam(spireGem(ln.x,ln.d),on?[s.x+.5,hy(s.x,s.y),z]:[fx,fy,z],0xff3b5c,{laser:true,quiet:true});if(out)edgeHit(fx,fy,z)}
   if(cf.length){sfx('laserFire');spireCharge(cf,0,420)}
   for(const ln of hits){const need=TUNE.crossfireNeed+(s.alt>=3?1:0),v=await roll('Overmind crossfire',need,false);
    if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,`The Overmind's crossfire from spire ${SECT_NAME[ln.sec]} hits you`,true,{name:'Overmind crossfire',type:'overmind',id:om.id,at:cn(s.x,s.y),need,v})}else log('The Overmind\'s crossfire misses');
@@ -3713,7 +3716,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, turn`:'Turn'} ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
-function resetView(){flOff();for(const k in SHB)delete SHB[k];for(const k in OCH)delete OCH[k];for(const k in KCH)KCH[k]=0;clearEdge();document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck()}
+function resetView(){flOff();for(const k in SHB)delete SHB[k];for(const k in OCH)delete OCH[k];for(const k in KCH)KCH[k]=0;clearEdge();document.querySelectorAll('.rollb').forEach(x=>x.remove());pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck();if(S&&S.ship&&arm(S.ship.y)&&S.ship.hull>0){buildEdge(inArena(S.ship.y)?ARENA_Y0:ZONE_Y);setEdge(1)}}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train'&&OPT.hints)toast(pilots>1?`Pilot ${pilot+1}: roll for thrust, then pick an altitude and a hex`:'Roll for thrust, then pick an altitude and a hex to fly to');startTurn()}
