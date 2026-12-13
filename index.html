@@ -475,10 +475,24 @@ body.fl .flLbl{display:block}
 .recap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-top:6px}
 .recap .rc{background:rgba(30,6,16,.55);border:1px solid #5a1a2e;border-radius:8px;padding:9px 11px}
 .recap .rc h4{margin:0 0 6px;font:600 12px Barlow,sans-serif;color:#ff9aa6;text-transform:uppercase;letter-spacing:.08em}
-.recap .src{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;font-size:14px;color:#e2d9f7;margin:5px 0}
-.recap .src .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#2a1030;overflow:hidden}.recap .src .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d5a,#ff8a3d)}
-.recap .src.final{color:#fff}.recap .src.final b{color:#ff4d5a}
-.recap .fb{font-size:13.5px;color:#e2d9f7;margin-top:8px;border-top:1px solid #3a1430;padding-top:7px}
+/* What brought you down: one bar split by each source's share of the shields lost, a legend under it, then the final blow.
+   Colours go by rank (k1 = most damage); k0 is "Other" past six sources. Validated for colour-vision deficiency on the card;
+   the colour-blind board setting (body.cb) adds a texture per slot on top. */
+.recap .rc h4 .tot{float:right;text-transform:none;letter-spacing:0;font-weight:500;color:#c9bde6}
+.recap .dmg{display:flex;gap:2px;height:10px;margin:13px 0 7px}
+.recap .dmg i{position:relative;display:block;height:100%;min-width:6px}
+.recap .dmg i.fin::after{content:'';position:absolute;left:50%;top:-9px;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #fff}
+.recap .k1{background:#ff4d5a}.recap .k2{background:#2aa9e0}.recap .k3{background:#d98a0c}.recap .k4{background:#9a78f5}.recap .k5{background:#1fae6c}.recap .k6{background:#e04bad}.recap .k0{background:#6e6488}
+body.cb .recap .k2{background:repeating-linear-gradient(45deg,#2aa9e0 0 3px,#0d3446 3px 5px)}
+body.cb .recap .k3{background:repeating-linear-gradient(90deg,#d98a0c 0 2px,#3d2603 2px 4px)}
+body.cb .recap .k4{background:repeating-linear-gradient(135deg,#9a78f5 0 3px,#2a1e4a 3px 5px)}
+body.cb .recap .k5{background:repeating-linear-gradient(45deg,#1fae6c 0 2px,transparent 2px 4px),repeating-linear-gradient(135deg,#1fae6c 0 2px,#08321f 2px 4px)}
+body.cb .recap .k6{background:repeating-linear-gradient(0deg,#e04bad 0 2px,#401530 2px 4px)}
+.recap .lgd{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;list-style:none;font-size:13px;line-height:1.45;color:#e2d9f7}
+.recap .lgd li{display:flex;align-items:center;gap:6px;min-width:0}
+.recap .lgd li>i{flex:none;width:10px;height:10px}
+.recap .lgd em{font-style:normal;color:#a99cc9;white-space:nowrap}
+.recap .fb{font-size:13.5px;color:#e2d9f7;margin-top:7px;border-top:1px solid #3a1430;padding-top:6px}.recap .fb b{color:#ff4d5a}.recap .fb b::before{content:'';display:inline-block;vertical-align:.15em;margin-right:5px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #fff}
 .recap .rc p{margin:6px 0 0;font-size:13.5px}
 .track{position:relative;height:44px;margin-top:4px}
 .track .ln{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:#2a1a4a}
@@ -3786,13 +3800,23 @@ function altTip(l){if(!l||!l.id)return'';const e=S.ents.find(q=>q.id===l.id);if(
  const needAt=a=>row[3-a],cur=needAt(l.alt);let best=null;
  for(const a of[l.alt-1,l.alt+1]){if(a<0||a>3)continue;const n=needAt(a);const score=n?parseInt(n):7;if(score>(cur?parseInt(cur):7)&&(!best||score>best.score))best={a,n,score}}
  return best?(best.n?` At ALT ${best.a} it would have needed ${best.n}.`:` At ALT ${best.a} it couldn't have reached you.`):''}
-function recapHtml(){const t=ST(),s=S.ship,src=Object.entries(t.src||{}).sort((a,b)=>b[1]-a[1]),tot=src.reduce((a,[,n])=>a+n,0)||1,l=t.last,fuel=s.fuel<=0&&s.hull>0;
- const rows=src.map(([n,c])=>`<div class="src${!fuel&&l&&l.name===n?' final':''}"><span>${!fuel&&l&&l.name===n?'<b>Final blow:</b> ':''}${esc(n)}</span><span>${plural(c,'hit')}</span><div class="bar"><i style="width:${Math.round(c/tot*100)}%"></i></div></div>`).join('')||'<p>Nothing hit you.</p>';
- const fb=fuel?`Your tanks ran dry: ${t.burned} fuel burned, ${t.gained} recovered. Fuel pods are zapped from ALT 0 for +4.`:l?`${esc(l.name.split(' · ')[0])} at ${l.at}${l.need?`: it needed ${l.need}+ and rolled a ${l.v} while you held ALT ${l.alt}.`:'.'}${altTip(l)}`:'';
+/* One bar for every source of damage, split by its share of the hits (shields lost), most first. Past six sources the
+   smallest fold into "Other", but the final blow's source always keeps its own colour. Shares are whole percentages that add to 100. */
+function dmgBar(src,fin){const tot=src.reduce((a,[,n])=>a+n,0);if(!tot)return'<p>Nothing hit you.</p>';let parts=src.map(([n,c])=>({n,c}));
+ if(parts.length>6){const keep=parts.slice(0,5),fi=parts.findIndex(p=>p.n===fin);if(fi>=5)keep[4]=parts[fi];const rest=parts.filter(p=>!keep.includes(p));
+  parts=[...keep.sort((a,b)=>b.c-a.c),{n:'Other',c:rest.reduce((a,p)=>a+p.c,0),k:0,names:rest.map(p=>p.n)}]}
+ parts.forEach((p,i)=>{if(p.k==null)p.k=i+1;p.pc=Math.floor(p.c/tot*100)});
+ let left=100-parts.reduce((a,p)=>a+p.pc,0);[...parts].sort((a,b)=>(b.c/tot*100-b.pc)-(a.c/tot*100-a.pc)).forEach(p=>{if(left>0){p.pc++;left--}});
+ const lab=p=>p.names?`Other (${p.names.join(', ')})`:p.n,f=p=>p.n===fin?' fin':'';
+ return`<div class="dmg" role="img" aria-label="${esc(parts.map(p=>`${lab(p)}: ${plural(p.c,'hit')}, ${p.pc}%`).join('; '))}">${parts.map(p=>`<i class="k${p.k}${f(p)}" style="flex:${p.c} 1 0" title="${esc(`${lab(p)}: ${plural(p.c,'hit')}, ${p.pc}%`)}"></i>`).join('')}</div>
+ <ul class="lgd">${parts.map(p=>`<li><i class="k${p.k}"></i><span>${esc(p.n)} <em>${p.pc}%</em></span></li>`).join('')}</ul>`}
+function recapHtml(){const t=ST(),s=S.ship,src=Object.entries(t.src||{}).sort((a,b)=>b[1]-a[1]),tot=src.reduce((a,[,n])=>a+n,0),l=t.last,fuel=s.fuel<=0&&s.hull>0;
+ const rows=dmgBar(src,!fuel&&l?l.name:null);
+ const fb=fuel?`Your tanks ran dry: ${t.burned} fuel burned, ${t.gained} recovered. Fuel pods are zapped from ALT 0 for +4.`:l?`<b>Final blow:</b> ${esc(l.name.split(' · ')[0])} at ${l.at}${l.need?`: it needed ${l.need}+ and rolled a ${l.v} while you held ALT ${l.alt}.`:'.'}${altTip(l)}`:'';
  const pct=v=>Math.round(v/WALL_Y*100),y=s.y,marks=[[0,'START'],[OUTER_Y,'WALL 1'],[ARENA_Y0,'GATEKEEPER'],[ZONE_Y,'ZONE'],[WALL_Y,'OVERMIND']];
  const st=S.start||{},prev=st.prevBest||0,tries=st.tries||1;
  const gate=ZONE_Y-y,where=y>=ZONE_Y?`${plural(SPIRE_Y-y,'row')} short of the Overmind's spires`:`${plural(gate,'row')} short of the Overmind's approach zone`;
- return`<h3>Death recap</h3><div class="recap"><div class="rc"><h4>${fuel?'Out of fuel':'What brought you down'}</h4>${rows}${fb?`<div class="fb">${fb}</div>`:''}</div>
+ return`<h3>Death recap</h3><div class="recap"><div class="rc"><h4>${fuel?'Out of fuel':'What brought you down'}${tot?`<span class="tot">${plural(tot,'hit')}</span>`:''}</h4>${rows}${fb?`<div class="fb">${fb}</div>`:''}</div>
  <div class="rc"><h4>How far you got</h4><div class="track"><div class="ln"><i style="width:${pct(y)}%"></i></div>${marks.map(([r,n])=>`<span class="tk" style="left:${pct(r)}%"></span><span class="z${r===WALL_Y?' end':''}" style="left:${r===WALL_Y?100:Math.min(95,Math.max(5,pct(r)))}%">${n}</span>`).join('')}<span class="me" style="left:${pct(y)}%"></span></div>
  <p>Row ${y+1} of ${MAXROW+1}, ${zoneAt(y)}: ${where}.</p><p>${tries>1?`Best on this level: row ${Math.max(prev,y)+1}${y>prev?' (a new best)':''} after ${tries} tries.`:'First try at this level.'}</p></div></div>`}
 function debriefHtml(){const t=ST(),k=S.kills,n=(v,suf='')=>`<b data-count="${v}" data-suf="${suf}">${v}${suf}</b>`;
