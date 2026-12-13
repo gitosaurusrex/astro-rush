@@ -28,6 +28,8 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housi
 
 Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
 
+Open **View → Free look** to pause and orbit the glass deck. Zoom in on the Skiff and tap the camera to save a photo. Phones use lighter graphics automatically. **Settings → Graphics → Lite** saves more memory on older devices.
+
 The game teaches as you go: hover anything and the navicomputer explains it, and the must-know rules are under **?** in the top bar. Everything else is in the codex.
 
 ## 📖 The codex

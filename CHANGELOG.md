@@ -4,6 +4,16 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-13
+
+### Added
+- **Free Look photos.** Zoom closer to the Skiff and use the camera button to download a PNG of the board without the controls.
+- **Glass deck.** A crescent planet and layers of stars and dust sit behind the board. Inlaid hex edges, etched tracks and an illuminated perimeter distinguish the sectors. Full graphics on a fine pointer add reflections, close-up fittings, engine trails and a Deflector pulse.
+
+### Changed
+- **Mobile rendering.** Phones and Lite use smaller deck textures. The renderer batches repeated wall sections and rail dashes, and draws ordinary movement tiles with one shared stamp. Touch devices retain their lighter graphics path, and losing the WebGL context still selects Lite for the next load.
+- **Outer wall.** Its finish now follows the current mission layout as well as the cadet course.
+
 ## [0.37.3] - 2026-12-13
 
 ### Changed

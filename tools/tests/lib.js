@@ -9,7 +9,7 @@ const ROOT=path.resolve(__dirname,'..','..');
 const IDX='file://'+path.join(ROOT,'index.html');
 async function open(opts={}){
   const browser=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
-  const page=await browser.newPage({viewport:opts.viewport||{width:1400,height:900},deviceScaleFactor:opts.dpr||1});
+  const page=await browser.newPage({viewport:opts.viewport||{width:1400,height:900},hasTouch:!!opts.touch,isMobile:!!opts.touch,deviceScaleFactor:opts.dpr||1});
   const errors=[];
   page.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED/.test(m.text()))errors.push(m.text())});
   page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));

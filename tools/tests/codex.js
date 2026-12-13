@@ -83,7 +83,7 @@ async function shot(page,name,clip,opts={}){const file=path.join(IMG,name);fs.mk
  const o={path:file,...(clip?{clip}:{}),...(opts.css?{scale:'css'}:{})};if(name.endsWith('.jpg')){o.type='jpeg';o.quality=opts.quality||84}
  await page.screenshot(o);console.log('  wrote',name)}
 const around=(p,w,h,vw=1400,vh=900)=>({x:Math.max(0,Math.min(vw-w,Math.round(p.x-w/2))),y:Math.max(0,Math.min(vh-h,Math.round(p.y-h/2))),width:w,height:h});
-async function settle(page,id='ship'){let p=null;for(let i=0;i<80;i++){await sleep(200);const q=await page.evaluate(id=>__astroRush.screenOf(id),id);if(p&&q&&Math.hypot(q.x-p.x,q.y-p.y)<.3)return q;p=q}return p}
+async function settle(page,id='ship'){await page.evaluate(()=>__astroRush.snapCamera());let p=null;for(let i=0;i<80;i++){await sleep(200);const q=await page.evaluate(id=>__astroRush.screenOf(id),id);if(p&&q&&Math.hypot(q.x-p.x,q.y-p.y)<.3)return q;p=q}return p}
 const rect=(page,sel)=>page.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}},sel);
 /* a game on the board, ready to stage: hideDebug keeps the ?debug-only menu item out of the pictures */
 async function game(opts={}){const g=await open({hideDebug:true,...opts});await start(g.page,'solo');return g}

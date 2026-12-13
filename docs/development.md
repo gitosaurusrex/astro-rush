@@ -61,6 +61,20 @@ design/free-look-photo-mode/  the approved sketches for v0.22.0: free look as a 
 design/hud-redesign/  the approved sketches for v0.26.0 (fixed-zone HUD, aim ring, phone dock) and the built phone layout
 ```
 
+## Rendering budgets
+
+The desktop Full profile updates a half-size reflection at most 20 times a second during steady play, capped at 720 pixels on its longest side. It draws the walls and miniatures from a mirrored camera, with shadows reused and tactical overlays excluded. The deck shader projects the last image in world space. Local glow comes from small additive meshes and texture stamps. The main view renders directly to the canvas.
+
+| Profile | Deck pixels per unit | Pixel ratio cap | Reflection pass and shadow maps |
+|---|---:|---:|---|
+| Full, fine pointer | 96 | 2 | Yes |
+| Full, coarse pointer | 72 | 1.25 | No |
+| Lite, any pointer | 60 | 1 | No |
+
+Lite also skips the environment map. The two base and emission maps together use about 50, 28 and 20 MiB respectively before mipmaps, excluding staging canvases. `?full` clears the saved Lite preference and still respects the pointer profile. A WebGL loss selects Lite on reload. Free Look exports use the running canvas resolution on the lighter profiles.
+
+Use `node tools/tests/graphics.js` to check the three paths. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
+
 ## Checks
 
 The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.

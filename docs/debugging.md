@@ -91,6 +91,8 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `clearRolls()` | Empties both queues |
 | `roll(tag, need, mine, opt)` | Plays one roll (the void unless Die rolls is Off) and resolves to its value |
 | `void` | The roll on screen: `{on, t, word, tag, v, die, gl}` |
+| `snapCamera()` | After staging a shot with `syncRP()`, finish the camera follow immediately and refresh the next reflection. Only available with `?debug`. |
+| `gl()` | Reports the active pixel ratio, shadows, deck pixels per unit, mirror dimensions (null on the lighter paths), texture and geometry counts and most recent render calls. |
 | `voidAt(ms)` | Holds the void at that moment of its timeline (for screenshots); `voidAt(null)` lets it run |
 | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
 | `slideShields(overmind, dir)` | Moves the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
