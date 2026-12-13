@@ -1,15 +1,24 @@
 ## What changed
 
-<!-- What the player (or developer) will notice, and why. -->
+<!-- What the player (or developer) will notice, and why. Before and after pictures, and the checks you ran. -->
+
+## Kept in step
+
+Done in this pull request. Tick each, or say why it needed nothing. Details: [docs/development.md](https://github.com/gitosaurusrex/astro-rush/blob/main/docs/development.md#every-change-the-follow-on-checklist).
+
+- [ ] **In-game text:** Rules sheet (`rulesTpl`), hints, About
+- [ ] **Debug tool:** `debug-view.js`, `tools/replay.html`, replay format (`node tools/tests/debugview.js`)
+- [ ] **Checks:** `tools/tests/` and its README; every check touched passes (a new sound has a placeholder in `tools/sfx-notes.js`)
 
 ## Follow-on changes
 
-Every change considers these four, in this same pull request. Tick what you updated, or say why it needed nothing. Details and checks: [docs/development.md](https://github.com/gitosaurusrex/astro-rush/blob/main/docs/development.md#every-change-the-follow-on-checklist).
+Not done here: the docs sweep makes these before the next release. For each, say exactly what should change (page and section, wording, numbers, new sounds) and which pictures no longer match, or "none" and why. See [what the report says](https://github.com/gitosaurusrex/astro-rush/blob/main/docs/pipeline.md#what-the-follow-on-report-says).
 
-- [ ] **Debug tool + developer docs:** `debug-view.js`, `tools/replay.html`, `docs/`, `tools/tests/README.md` (`node tools/tests/debugview.js`)
-- [ ] **Audio workbench:** `tools/sfx.html`, `tools/sfx-notes.js` (`node tools/tests/sfxbench.js`)
-- [ ] **README:** player text, screenshots, codex chapter table, credits
-- [ ] **Codex:** `manual/`, its pictures and the Rules sheet (`node tools/tests/codex.js check`)
+- **README:** 
+- **Codex:** 
+- **Audio workbench:** 
+- **Developer docs:** 
+- **Pictures affected:** 
 
 ## Version
 

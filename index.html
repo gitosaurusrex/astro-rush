@@ -193,6 +193,9 @@ body.cb .bkey .lg[data-tip=lg-cf] i{background:repeating-linear-gradient(45deg,#
 .choice::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#33414e}
 .choice small{font:600 12px "Chakra Petch",sans-serif;color:var(--cyan);letter-spacing:.06em;text-transform:uppercase;padding:0 2px 2px}
 .choice button{min-height:38px;padding:8px 12px;text-align:left;font-size:15px}.choice button.sub{background:transparent;color:var(--dim)}
+/* v0.38.0: a perk swap asks Keep / Activate; each button carries a second line saying what it costs */
+.choice button b{font-weight:700}.choice button small{display:block;margin-top:2px;font:500 12px "Chakra Petch",sans-serif;color:#cfc3ea;letter-spacing:.02em;text-transform:none;padding:0}
+.choice button.pk{border-color:rgba(255,79,216,.7);background:rgba(255,79,216,.14)}.choice button.pk:hover,.choice button.pk:focus-visible{background:rgba(255,79,216,.26)}
 .ucard{position:absolute;left:14px;bottom:14px;width:min(440px,calc(100% - 110px));display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px 12px;align-items:center;padding:16px 12px 12px;background:rgba(13,18,24,.94);border:1px solid #33414e;border-top:3px solid var(--cyan);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .uport{position:relative;width:84px;height:84px;padding:0;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 62%,#1f4352 0,#122029 45%,#0b1015 75%);border:1px solid #2f5566;cursor:pointer}
 .uport:hover:not(:disabled){border-color:var(--cyan);background:radial-gradient(circle at 50% 62%,#25536a 0,#132631 45%,#0b1015 75%)}
@@ -475,10 +478,24 @@ body.fl .flLbl{display:block}
 .recap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-top:6px}
 .recap .rc{background:rgba(30,6,16,.55);border:1px solid #5a1a2e;border-radius:8px;padding:9px 11px}
 .recap .rc h4{margin:0 0 6px;font:600 12px Barlow,sans-serif;color:#ff9aa6;text-transform:uppercase;letter-spacing:.08em}
-.recap .src{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;font-size:14px;color:#e2d9f7;margin:5px 0}
-.recap .src .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#2a1030;overflow:hidden}.recap .src .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d5a,#ff8a3d)}
-.recap .src.final{color:#fff}.recap .src.final b{color:#ff4d5a}
-.recap .fb{font-size:13.5px;color:#e2d9f7;margin-top:8px;border-top:1px solid #3a1430;padding-top:7px}
+/* What brought you down: one bar split by each source's share of the shields lost, a legend under it, then the final blow.
+   Colours go by rank (k1 = most damage); k0 is "Other" past six sources. Validated for colour-vision deficiency on the card;
+   the colour-blind board setting (body.cb) adds a texture per slot on top. */
+.recap .rc h4 .tot{float:right;text-transform:none;letter-spacing:0;font-weight:500;color:#c9bde6}
+.recap .dmg{display:flex;gap:2px;height:10px;margin:13px 0 7px}
+.recap .dmg i{position:relative;display:block;height:100%;min-width:6px}
+.recap .dmg i.fin::after{content:'';position:absolute;left:50%;top:-9px;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #fff}
+.recap .k1{background:#ff4d5a}.recap .k2{background:#2aa9e0}.recap .k3{background:#d98a0c}.recap .k4{background:#9a78f5}.recap .k5{background:#1fae6c}.recap .k6{background:#e04bad}.recap .k0{background:#6e6488}
+body.cb .recap .k2{background:repeating-linear-gradient(45deg,#2aa9e0 0 3px,#0d3446 3px 5px)}
+body.cb .recap .k3{background:repeating-linear-gradient(90deg,#d98a0c 0 2px,#3d2603 2px 4px)}
+body.cb .recap .k4{background:repeating-linear-gradient(135deg,#9a78f5 0 3px,#2a1e4a 3px 5px)}
+body.cb .recap .k5{background:repeating-linear-gradient(45deg,#1fae6c 0 2px,transparent 2px 4px),repeating-linear-gradient(135deg,#1fae6c 0 2px,#08321f 2px 4px)}
+body.cb .recap .k6{background:repeating-linear-gradient(0deg,#e04bad 0 2px,#401530 2px 4px)}
+.recap .lgd{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;list-style:none;font-size:13px;line-height:1.45;color:#e2d9f7}
+.recap .lgd li{display:flex;align-items:center;gap:6px;min-width:0}
+.recap .lgd li>i{flex:none;width:10px;height:10px}
+.recap .lgd em{font-style:normal;color:#a99cc9;white-space:nowrap}
+.recap .fb{font-size:13.5px;color:#e2d9f7;margin-top:7px;border-top:1px solid #3a1430;padding-top:6px}.recap .fb b{color:#ff4d5a}.recap .fb b::before{content:'';display:inline-block;vertical-align:.15em;margin-right:5px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #fff}
 .recap .rc p{margin:6px 0 0;font-size:13.5px}
 .track{position:relative;height:44px;margin-top:4px}
 .track .ln{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:#2a1a4a}
@@ -717,8 +734,9 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <div class="uhit" id="uHit" data-tip="u-hit"></div>
   <div class="unotes" id="uNotes"></div>
  </div>
- <svg class="scur" id="scur" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="scg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient><clipPath id="scc"><path d="M4 16 L16 8 L28 16 L16 24 Z"/></clipPath></defs>
-  <path d="M4 16 L16 8 L28 16 L16 24 Z" fill="rgba(11,4,24,.6)" stroke="#0b0418" stroke-width="3.6" stroke-linejoin="round"/><path d="M4 16 L16 8 L28 16 L16 24 Z" fill="none" stroke="url(#scg)" stroke-width="1.6" stroke-linejoin="round"/>
+ <!-- the scan cursor: one board hex as the camera sees it (flat-topped, 4/3 wide by 1 deep, drawn at the board's isometric slant) -->
+ <svg class="scur" id="scur" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="scg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient><clipPath id="scc"><path d="M25.6 22.3 L28 14.4 L18.4 8.1 L6.4 9.7 L4 17.6 L13.6 23.9 Z"/></clipPath></defs>
+  <path d="M25.6 22.3 L28 14.4 L18.4 8.1 L6.4 9.7 L4 17.6 L13.6 23.9 Z" fill="rgba(11,4,24,.6)" stroke="#0b0418" stroke-width="3.6" stroke-linejoin="round"/><path d="M25.6 22.3 L28 14.4 L18.4 8.1 L6.4 9.7 L4 17.6 L13.6 23.9 Z" fill="none" stroke="url(#scg)" stroke-width="1.6" stroke-linejoin="round"/>
   <g clip-path="url(#scc)"><g class="sw"><rect x="14.4" y="6" width="3.2" height="20" fill="#fff" opacity=".9"/><rect x="11" y="6" width="10" height="20" fill="url(#scg)" opacity=".35"/></g></g><circle cx="16" cy="16" r="1.4" fill="#ff4fd8"/></svg>
  <div class="bkey" id="bkey" aria-label="Board key">
     <span class="lg" data-tip="lg-ok"><i style="background:#39ffb0"></i>Clear</span>
@@ -879,7 +897,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.37.6',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.38.1',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2444,7 +2462,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>FL.ptrs.d
 cv.addEventListener('pointercancel',e=>{if(drag&&drag.id===e.pointerId){drag=null;updateCursor()}});
 let lastBoardTap=0;
 /* cursors: D2 delta-wing pointer everywhere, P2 skewed move cross while dragging the board,
-   S4 animated tile scan over the board while a piece is being scanned */
+   S4 animated hex scan over the board while a piece is being scanned */
 const curURL=(svg,x,y,fb)=>`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+svg+'</svg>')}") ${x} ${y}, ${fb}`;
 const CUR_DEF=curURL('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ad8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><path d="M3 3 L26 12 L15 14.5 L12.5 26 Z" fill="#0b0418" stroke="#0b0418" stroke-width="3" stroke-linejoin="round"/><path d="M3 3 L26 12 L15 14.5 L12.5 26 Z" fill="url(#g)" stroke="#eafcff" stroke-width=".9" stroke-linejoin="round"/><path d="M3 3 L15 14.5" stroke="#0b0418" stroke-width="1.2"/>',3,3,'auto');
 const CUR_PAN=(()=>{const A=33.5*Math.PI/180;let dark='',lite='';
@@ -2491,10 +2509,18 @@ function choicesFor(pk){const acts=[];if(!S||S.phase==='over')return acts;
  if(acts.length)acts.push({k:'scan',t:sameSel(pk)?'Close scan':`Scan ${choiceName(pk)}`,run:()=>setSel(sameSel(pk)?null:pk)});
  return acts}
 const choiceName=pk=>pk.ship?'your Skiff':pk.salv!=null?'Salvage canister':(()=>{const en=S.ents.find(q=>q.id===pk.id);return en?(en.type==='overmind'?'the Overmind':SPEC[en.type].name):''})();
-function openChoice(pk,acts){const el=$('choice');CH.pk=pk;CH.acts=acts;
- el.innerHTML=`<small>Action</small>`+acts.map((a,i)=>`<button data-ch="${i}" class="${a.k==='fire'?'primary':a.k==='scan'?'sub':''}">${esc(a.t)}</button>`).join('');
+function openChoice(pk,acts,hold){if(CH.hold)return;const el=$('choice');CH.pk=pk;CH.acts=acts;CH.hold=hold||null;
+ el.innerHTML=`<small>Action</small>`+acts.map((a,i)=>`<button data-ch="${i}" class="${a.k==='fire'?'primary':a.k==='scan'?'sub':a.k==='pk'?'pk':''}">${a.s?`<b>${esc(a.t)}</b><small>${esc(a.s)}</small>`:esc(a.t)}</button>`).join('');
  el.hidden=false;placeChoice();sfx('menuMove')}
-function closeChoice(){if(!CH.pk)return;CH.pk=null;CH.acts=null;$('choice').hidden=true}
+function closeChoice(){if(!CH.pk)return;const h=CH.hold;CH.pk=null;CH.acts=null;CH.hold=null;$('choice').hidden=true;if(h)h(false)}
+/* v0.38.0: flying into a perk canister while a different perk is running (or pressing Use on the banked perk) asks first,
+   in the same ACTION pop-up over the Skiff: Keep the running perk, or Activate the new one now (the running one ends).
+   It holds the game until you pick (the move waits on the canister's hex); a click elsewhere doesn't close it, and Escape
+   keeps. Resolves true for Activate. */
+function askPerk(nk,banked){const old=S.perk,O=PERKS[old.k],N=PERKS[nk];
+ return new Promise(res=>{closeChoice();
+  openChoice({ship:true},[{k:'keep',t:`Keep ${O.n}`,s:`${perkLeft(old).replace(/^until hit$/,'until it absorbs a hit')} · ${banked?`${N.n} stays banked`:'leave the canister'}`,run:()=>res(false)},
+   {k:'pk',t:`Activate ${N.n} now`,s:`${perkSpan(nk)} · ${O.n} ends`,run:()=>res(true)}],v=>res(v))})}   // no focus: a stray Space or Enter mid-move mustn't pick for you
 /* keep it over its piece while the camera eases, and drop it when the piece goes or the turn moves on */
 const phoneMQ=matchMedia('(max-width:860px)');
 /* All Range Mode: a ring of six arrows around the Skiff picks the ray's line on the board itself, where XCOM and Into
@@ -2544,13 +2570,13 @@ $('aring').addEventListener('click',e=>{const g=e.target.closest('.ra');if(g)set
 stage.addEventListener('pointermove',e=>{ringHot=e.pointerType==='mouse'&&!!(e.target.closest&&e.target.closest('#aring .ra'))});
 stage.addEventListener('pointerleave',()=>{ringHot=false});
 function placeChoice(){if(!CH.pk)return;const pk=CH.pk,ok=pk.ship||(pk.salv!=null?S.salv.some(c=>c.id===pk.salv):S.ents.some(q=>q.id===pk.id&&q.alive));
- if(!ok||busy||!(S.phase==='move'||S.phase==='fire')||FL.on){closeChoice();return}
+ if(!CH.hold&&(!ok||busy||!(S.phase==='move'||S.phase==='fire')||FL.on)){closeChoice();return}
  const rec=pk.ship?{g:shipG}:pk.salv!=null?CM.get(pk.salv):EM.get(pk.id),g=rec&&rec.g;if(!g){closeChoice();return}
  const v=g.getWorldPosition(new THREE.Vector3());v.y+=pk.ship?.12:.35;v.project(viewCam());const c=cv.getBoundingClientRect(),r=stage.getBoundingClientRect(),el=$('choice');
  const x=c.left-r.left+(v.x+1)/2*c.width,y=c.top-r.top+(1-v.y)/2*c.height;
  el.style.left=Math.max(el.offsetWidth/2+8,Math.min(r.width-el.offsetWidth/2-8,x))+'px';el.style.top=Math.max(el.offsetHeight+34,y)+'px'}
-$('choice').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b||!CH.acts)return;const a=CH.acts[+b.dataset.ch];closeChoice();sfx('menuConfirm');if(a)a.run()});
-addEventListener('pointerdown',e=>{if(CH.pk&&!e.target.closest('#choice'))closeChoice()},true);
+$('choice').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b||!CH.acts)return;const a=CH.acts[+b.dataset.ch];CH.hold=null;closeChoice();sfx('menuConfirm');if(a)a.run()});
+addEventListener('pointerdown',e=>{if(CH.pk&&!CH.hold&&!e.target.closest('#choice'))closeChoice()},true);
 cv.addEventListener('pointerup',e=>{lastBoardTap=performance.now();const d=drag;drag=null;updateCursor();if(!d||d.moved||d.orbit||FL.on)return;const cell=cellAt(e);const pk=pick(e);
  if(pk){// clicking a piece scans it; in the fire step, clicking the lined-up target confirms the shot
   const en=pk.id!=null?S.ents.find(q=>q.id===pk.id):null;
@@ -2599,7 +2625,7 @@ document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('tit
   else if(!FL.back&&k.startsWith('arrow')){e.preventDefault();flOrbit(k==='arrowleft'?-20:k==='arrowright'?20:0,k==='arrowup'?-15:k==='arrowdown'?15:0)}
   else if(!FL.back&&(k==='+'||k==='='||k==='-'))flZoom(k==='-'?1.2:1/1.2);
   return}
- if(CH.pk){if(e.key==='Escape'){closeChoice();return}if(e.target.closest&&e.target.closest('#choice'))return}
+ if(CH.pk){if(e.key==='Escape'){closeChoice();return}if(CH.hold||e.target.closest&&e.target.closest('#choice'))return}
  if(e.key==='Escape'&&sel){setSel(null);return}
  if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
  if(k==='arrowup'||k==='w'){e.preventDefault();for(let a=S.plan+1;a<=3;a++)if(planOK(a)){setPlanTo(a);break}}else if(k==='arrowdown'||k==='s'){e.preventDefault();for(let a=S.plan-1;a>=0;a--)if(planOK(a)){setPlanTo(a);break}}
@@ -2850,8 +2876,8 @@ function tipFor(k){const s=S.ship;
  case'u-tag':return selSalv()?{t:'Salvage',b:'Its colour shows what\'s inside: cyan a shield, orange fuel, magenta a perk. The note below says exactly what.'}:{t:'Bounty',b:'What destroying it is worth. Supplies show what they give you instead.'};
  case'u-salt':return{t:'Altitude',b:'Salvage floats free of the deck: fly through its hex at any altitude to collect it.'};
  case'u-exp':return{t:'Expires',b:'Moves left to collect it. Its band flickers on its last turn.'};
- case'bank':{if(!S.bank)return null;const P=PERKS[S.bank.k];return{t:'Banked perk · '+P.n,b:`${P.long} The Gatekeeper's drop waits until you choose: press Use (or P) on your turn and it lasts ${perkSpan(S.bank.k)}. ${P.how} It replaces any perk running then. Unused, it's lost when the mission ends.`}}
- case'perk':{if(!S.perk)return null;const P=PERKS[S.perk.k];return{t:'Perk · '+P.n,b:`${P.long} ${P.how}${S.perk.k==='deflector'?'':` ${perkLeft(S.perk).replace(/^./,c=>c.toUpperCase())}.`} It doesn't wear off with time, only when it's used up or the mission ends. One perk at a time: collecting another replaces it.`}}
+ case'bank':{if(!S.bank)return null;const P=PERKS[S.bank.k];return{t:'Banked perk · '+P.n,b:`${P.long} The Gatekeeper's drop waits until you choose: press Use (or P) on your turn and it lasts ${perkSpan(S.bank.k)}. ${P.how} If another perk is running then, you choose which to keep. Unused, it's lost when the mission ends.`}}
+ case'perk':{if(!S.perk)return null;const P=PERKS[S.perk.k];return{t:'Perk · '+P.n,b:`${P.long} ${P.how}${S.perk.k==='deflector'?'':` ${perkLeft(S.perk).replace(/^./,c=>c.toUpperCase())}.`} It doesn't wear off with time, only when it's used up or the mission ends. One perk at a time: fly into a different one and you choose whether to keep this one or activate the new one now; the same one tops it up.`}}
  case'u-hp':return{t:'HP',b:'Hit points: how many ray hits it takes to destroy. Empty segments are hits already landed.'};
  case'u-alt':return{t:'Altitude',b:'The altitudes this piece occupies. You fly over a ground piece at any altitude above its top.'};
  case'u-range':return{t:'Range',b:sel&&sel.ship?`Your ray covers ${rayRange()} rows straight ahead, down column ${COLS[S.ship.x]}.`:'How far this piece can strike.'};
@@ -3022,7 +3048,7 @@ async function rollSalvage(e){if(S.mode==='train'||SALVAGE.base[e.type]==null||S
  else perk=SALVAGE.perks[Math.floor(Math.random()*SALVAGE.perks.length)];
  const c={id:S.nextId++,x:e.x,y:e.y,kind,perk,src:e.type,born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);
  log(`Salvage dropped at ${cn(c.x,c.y)}: ${kind} canister, ${plural(c.left,'turn')}`);toast(`Salvage dropped at ${cn(c.x,c.y)}`);sfx('bonus',300);
- if(s.x===c.x&&s.y===c.y)collect(c);refresh()}
+ if(s.x===c.x&&s.y===c.y)await pickUp(c);refresh()}
 /* the Gatekeeper's drop: always a perk, always dropped (it ignores the 2-canister limit and the odds), and banked when
    collected: it waits in the Banked row until you press Use */
 function dropBanked(x,y){const perk=SALVAGE.perks[Math.floor(Math.random()*SALVAGE.perks.length)];
@@ -3030,19 +3056,30 @@ function dropBanked(x,y){const perk=SALVAGE.perks[Math.floor(Math.random()*SALVA
  log(`The Gatekeeper drops a perk canister at ${cn(x,y)}: ${PERKS[perk].n}. Fly through it within ${plural(c.left,'turn')} to bank it`,'good');sfx('bonus',200);
  const s=S.ship;if(s.x===x&&s.y===y)collect(c)}
 const canUseBank=()=>!!(S&&S.bank&&!busy&&!PAUSE.on&&(S.phase==='move'||S.phase==='fire'));
-function useBank(){if(!canUseBank())return;const P=PERKS[S.bank.k],old=S.perk;S.perk=newPerk(S.bank.k);S.bank=null;
+async function useBank(){if(!canUseBank())return;const P=PERKS[S.bank.k],old=S.perk;
+ /* a different perk running: ask first (Keep leaves the banked one in the bank); the same one is topped up */
+ if(old&&old.k!==S.bank.k&&S.mode!=='train'){busy=true;refresh();const go=await askPerk(S.bank.k,true);busy=false;
+  if(!go){log(`Kept ${PERKS[old.k].n}; ${P.n} stays banked`);refresh();return}}
+ S.perk=newPerk(S.bank.k);if(old&&old.k===S.perk.k&&old.cb)S.perk.cb=old.cb;S.bank=null;
  /* Cold burn adds its thrust at once if you haven't moved yet this turn */
  if(S.perk.k==='coldburn'&&S.phase==='move'){S.thrust++;S.left=(S.left||0)+1;S.perk.cb=S.turn}
  const t=ST();t.banked=(t.banked||0)+1;sfx('perkPickup');const s=S.ship;zap(s.x+.5,hy(s.x,s.y),s.alt+.45);
- log(`Banked perk on: ${P.n}, ${perkSpan(S.perk.k)}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`);ovKey='';refresh()}
+ log(`Banked perk on: ${P.n}, ${perkSpan(S.perk.k)}${old?old.k===S.perk.k?' (topped up)':` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`);ovKey='';refresh()}
 $('perkBank').onclick=()=>useBank();
+/* fly into (or win) a canister: a perk while a different one is running asks Keep / Activate first; Keep leaves the
+   canister on its hex, where it runs out as usual. Same perk: collect() tops it up. */
+async function pickUp(c){if(c.kind==='perk'&&!c.bank&&S.perk&&S.perk.k!==c.perk&&S.mode!=='train'){
+  const go=await askPerk(c.perk);
+  if(!go){log(`Kept ${PERKS[S.perk.k].n}; the ${PERKS[c.perk].n} canister stays at ${cn(c.x,c.y)}`);refresh();return false}}
+ collect(c);return true}
 function collect(c){const s=S.ship;{const t=ST();t.salv++;if(c.kind==='perk')t.perks++}S.salv=S.salv.filter(q=>q!==c);zap(s.x+.5,hy(s.x,s.y),s.alt+.45);
  sfx(c.kind==='shield'?'shieldPickup':c.kind==='fuel'?'fuelPickup':'perkPickup');
  if(c.kind==='shield'){const b=s.hull;s.hull=Math.min(4,s.hull+SALVAGE.supply.shield);log(`Salvage collected: shields +${s.hull-b}`,'good')}
  else if(c.kind==='fuel'){const b=s.fuel;s.fuel=Math.max(b,Math.min(TUNE.startFuel,b+SALVAGE.supply.fuel));ST().gained+=s.fuel-b;log(`Salvage collected: fuel +${s.fuel-b}`,'good')}
  else if(c.bank){const P=PERKS[c.perk];S.bank={k:c.perk};log(`Salvage collected: ${P.n}, banked. Press Use (or P) on any turn to start it (${perkSpan(c.perk)})`,'good');toast(`${P.n} banked: use it when you choose`)}
  else{const old=S.perk,P=PERKS[c.perk];S.perk=newPerk(c.perk);
-  log(`Salvage collected: ${P.n}, ${perkSpan(c.perk)}${old?` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(`${P.n}: ${P.d}`)}
+  if(old&&old.k===c.perk&&old.cb)S.perk.cb=old.cb;   // topping up Cold burn keeps this turn's +1 counted
+  log(`Salvage collected: ${P.n}, ${perkSpan(c.perk)}${old?old.k===c.perk?' (topped up)':` (replaces ${PERKS[old.k].n})`:''}`,'good');toast(old&&old.k===c.perk?`${P.n} topped up: ${perkSpan(c.perk)}`:`${P.n}: ${P.d}`)}
  if(sel&&sel.salv===c.id)setSel(null);ovKey='';refresh()}
 /* end of the Overmind's turn: canisters dropped before this turn age by one move. Perks don't age (v0.37.0): they spend a
    use when they act (spendPerk). Cold burn spends this turn's roll here, so the thrust pips show its +1 until the turn ends. */
@@ -3081,7 +3118,7 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
   const air=at(x,y).find(e=>isAir(e)&&e.alt===a);
   if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,at:cn(x,y)});await kill(air,true)}
   if(S.cells[y][x].f>>a&1){zap(x+.5,hy(x,y),a+.45);damage(1,`Force field at ${cn(x,y)}`,false,{name:'Force field',at:cn(x,y)})}
-  if(s.hull>0&&moved){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)collect(sv)}
+  if(s.hull>0&&moved){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)await pickUp(sv)}
   if(s.hull<=0)break}
  loopFx.k=0;attTo(null);
  if(S.mode==='train'&&s.fuel<1){s.fuel=1;log('Cadet run: emergency reserve. In a real mission, an empty tank ends the run.','sys');toast('Empty tank! The course lends you 1 emergency fuel.')}
@@ -3794,13 +3831,23 @@ function altTip(l){if(!l||!l.id)return'';const e=S.ents.find(q=>q.id===l.id);if(
  const needAt=a=>row[3-a],cur=needAt(l.alt);let best=null;
  for(const a of[l.alt-1,l.alt+1]){if(a<0||a>3)continue;const n=needAt(a);const score=n?parseInt(n):7;if(score>(cur?parseInt(cur):7)&&(!best||score>best.score))best={a,n,score}}
  return best?(best.n?` At ALT ${best.a} it would have needed ${best.n}.`:` At ALT ${best.a} it couldn't have reached you.`):''}
-function recapHtml(){const t=ST(),s=S.ship,src=Object.entries(t.src||{}).sort((a,b)=>b[1]-a[1]),tot=src.reduce((a,[,n])=>a+n,0)||1,l=t.last,fuel=s.fuel<=0&&s.hull>0;
- const rows=src.map(([n,c])=>`<div class="src${!fuel&&l&&l.name===n?' final':''}"><span>${!fuel&&l&&l.name===n?'<b>Final blow:</b> ':''}${esc(n)}</span><span>${plural(c,'hit')}</span><div class="bar"><i style="width:${Math.round(c/tot*100)}%"></i></div></div>`).join('')||'<p>Nothing hit you.</p>';
- const fb=fuel?`Your tanks ran dry: ${t.burned} fuel burned, ${t.gained} recovered. Fuel pods are zapped from ALT 0 for +4.`:l?`${esc(l.name.split(' · ')[0])} at ${l.at}${l.need?`: it needed ${l.need}+ and rolled a ${l.v} while you held ALT ${l.alt}.`:'.'}${altTip(l)}`:'';
+/* One bar for every source of damage, split by its share of the hits (shields lost), most first. Past six sources the
+   smallest fold into "Other", but the final blow's source always keeps its own colour. Shares are whole percentages that add to 100. */
+function dmgBar(src,fin){const tot=src.reduce((a,[,n])=>a+n,0);if(!tot)return'<p>Nothing hit you.</p>';let parts=src.map(([n,c])=>({n,c}));
+ if(parts.length>6){const keep=parts.slice(0,5),fi=parts.findIndex(p=>p.n===fin);if(fi>=5)keep[4]=parts[fi];const rest=parts.filter(p=>!keep.includes(p));
+  parts=[...keep.sort((a,b)=>b.c-a.c),{n:'Other',c:rest.reduce((a,p)=>a+p.c,0),k:0,names:rest.map(p=>p.n)}]}
+ parts.forEach((p,i)=>{if(p.k==null)p.k=i+1;p.pc=Math.floor(p.c/tot*100)});
+ let left=100-parts.reduce((a,p)=>a+p.pc,0);[...parts].sort((a,b)=>(b.c/tot*100-b.pc)-(a.c/tot*100-a.pc)).forEach(p=>{if(left>0){p.pc++;left--}});
+ const lab=p=>p.names?`Other (${p.names.join(', ')})`:p.n,f=p=>p.n===fin?' fin':'';
+ return`<div class="dmg" role="img" aria-label="${esc(parts.map(p=>`${lab(p)}: ${plural(p.c,'hit')}, ${p.pc}%`).join('; '))}">${parts.map(p=>`<i class="k${p.k}${f(p)}" style="flex:${p.c} 1 0" title="${esc(`${lab(p)}: ${plural(p.c,'hit')}, ${p.pc}%`)}"></i>`).join('')}</div>
+ <ul class="lgd">${parts.map(p=>`<li><i class="k${p.k}"></i><span>${esc(p.n)} <em>${p.pc}%</em></span></li>`).join('')}</ul>`}
+function recapHtml(){const t=ST(),s=S.ship,src=Object.entries(t.src||{}).sort((a,b)=>b[1]-a[1]),tot=src.reduce((a,[,n])=>a+n,0),l=t.last,fuel=s.fuel<=0&&s.hull>0;
+ const rows=dmgBar(src,!fuel&&l?l.name:null);
+ const fb=fuel?`Your tanks ran dry: ${t.burned} fuel burned, ${t.gained} recovered. Fuel pods are zapped from ALT 0 for +4.`:l?`<b>Final blow:</b> ${esc(l.name.split(' · ')[0])} at ${l.at}${l.need?`: it needed ${l.need}+ and rolled a ${l.v} while you held ALT ${l.alt}.`:'.'}${altTip(l)}`:'';
  const pct=v=>Math.round(v/WALL_Y*100),y=s.y,marks=[[0,'START'],[OUTER_Y,'WALL 1'],[ARENA_Y0,'GATEKEEPER'],[ZONE_Y,'ZONE'],[WALL_Y,'OVERMIND']];
  const st=S.start||{},prev=st.prevBest||0,tries=st.tries||1;
  const gate=ZONE_Y-y,where=y>=ZONE_Y?`${plural(SPIRE_Y-y,'row')} short of the Overmind's spires`:`${plural(gate,'row')} short of the Overmind's approach zone`;
- return`<h3>Death recap</h3><div class="recap"><div class="rc"><h4>${fuel?'Out of fuel':'What brought you down'}</h4>${rows}${fb?`<div class="fb">${fb}</div>`:''}</div>
+ return`<h3>Death recap</h3><div class="recap"><div class="rc"><h4>${fuel?'Out of fuel':'What brought you down'}${tot?`<span class="tot">${plural(tot,'hit')}</span>`:''}</h4>${rows}${fb?`<div class="fb">${fb}</div>`:''}</div>
  <div class="rc"><h4>How far you got</h4><div class="track"><div class="ln"><i style="width:${pct(y)}%"></i></div>${marks.map(([r,n])=>`<span class="tk" style="left:${pct(r)}%"></span><span class="z${r===WALL_Y?' end':''}" style="left:${r===WALL_Y?100:Math.min(95,Math.max(5,pct(r)))}%">${n}</span>`).join('')}<span class="me" style="left:${pct(y)}%"></span></div>
  <p>Row ${y+1} of ${MAXROW+1}, ${zoneAt(y)}: ${where}.</p><p>${tries>1?`Best on this level: row ${Math.max(prev,y)+1}${y>prev?' (a new best)':''} after ${tries} tries.`:'First try at this level.'}</p></div></div>`}
 function debriefHtml(){const t=ST(),k=S.kills,n=(v,suf='')=>`<b data-count="${v}" data-suf="${suf}">${v}${suf}</b>`;
@@ -3865,10 +3912,10 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
 window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,ovInfo:()=>{const n={lit:0,dim:0,fill:0};ovG.children.forEach(m=>{if(m.geometry===armIconGeo)n.lit++;else if(m.geometry===armDimGeo)n.dim++;else if(m.geometry===tileGeo&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
- arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
+ arm,get overmind(){return S&&overmind()},get perkAsk(){return CH.hold&&CH.acts?CH.acts.map(a=>a.t):null},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
-if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get aimFloor(){return AIMF&&{quiet:AIMF.quiet,dirs:{...AIMF.dirs}}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r}},salvNeed}));
+if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get aimFloor(){return AIMF&&{quiet:AIMF.quiet,dirs:{...AIMF.dirs}}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?railG.children.length:0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv)}

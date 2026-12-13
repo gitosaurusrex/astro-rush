@@ -40,7 +40,7 @@ The workbench warns when a sound in the game has no notes, when the notes name a
 
 1. Add or change the entry in `SFX` in `index.html`, and its `sfx('name')` calls.
 2. Add the sound to `SC_SFX` (the Settings sound check) with its game-meaning name.
-3. Add its notes to `tools/sfx-notes.js` under the same group and name: when it plays, each trigger, what it's heard with. Add or update any scene in that file that it belongs to.
+3. Add its notes to `tools/sfx-notes.js` under the same group and name: when it plays, each trigger, what it's heard with. Add or update any scene in that file that it belongs to. In a feature pull request, a placeholder entry (`name`, `group`, `often` and a one-line `when`) is enough to keep the check passing; report the full notes and scenes under Follow-on changes and the [docs sweep](pipeline.md#the-docs-sweep) writes them.
 4. Run `node tools/tests/sfxbench.js`: it fails if a sound has no notes, a note names a sound that's gone, a sound is never played, or an `sfx()` call names a sound that doesn't exist.
 
 ## jsfxr notes

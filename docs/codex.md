@@ -1,6 +1,6 @@
 # The codex
 
-The codex is the player's manual: plain HTML pages in [`manual/`](../manual/), served with the game at `<site>/manual/` (on GitHub Pages and on every Vercel preview). There is no build step and no wiki: a change to the game and the codex pages that describe it land in the same pull request.
+The codex is the player's manual: plain HTML pages in [`manual/`](../manual/), served with the game at `<site>/manual/` (on GitHub Pages and on every Vercel preview). There is no build step and no wiki. A feature's pull request reports what the codex should change, and the [docs sweep](pipeline.md#the-docs-sweep) before each release makes those changes and re-renders the pictures, so `node tools/tests/codex.js check` fails on `main` between sweeps (a version bump alone puts every page out of step) and passes after each.
 
 The game links to it from two places, both opening a new tab: **Codex ↗** in the title screen's footer, and **Full codex ↗** at the bottom of the in-game **Rules** sheet. The Rules sheet is the one deliberate duplicate: it keeps only the must-know rules, and everything else lives in the codex. The README is for what the game is and how to start; it links to the codex rather than repeating it.
 
