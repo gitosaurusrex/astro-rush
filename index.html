@@ -897,7 +897,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.38.0',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.38.1',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1705,7 +1705,9 @@ function buildTurret(){const g=new THREE.Group();const olive=chrome('tOl',0x18a6
  mesh(G('tdome',()=>new THREE.SphereGeometry(.22,28,14,0,Math.PI*2,0,Math.PI/2)),olive2,0,.14,0,aim);
  mesh(G('tbar',()=>new THREE.CylinderGeometry(.032,.04,.48,14).rotateX(Math.PI/2)),dk,0,.2,.3,aim);
  mesh(G('tmz',()=>new THREE.CylinderGeometry(.05,.05,.07,14).rotateX(Math.PI/2)),dk,0,.2,.54,aim);
- mesh(G('thatch',()=>new THREE.CylinderGeometry(.07,.07,.03,16)),olive,-.06,.33,-.05,aim);
+ /* the hatch sits on the dome, tilted to its curve, so none of it sinks in and shows dark through the white */
+ {const n=new THREE.Vector3(-.06,0,-.05);n.y=Math.sqrt(.22*.22-n.lengthSq());n.normalize();
+  const h=mesh(G('thatch',()=>new THREE.CylinderGeometry(.07,.07,.03,16)),olive,0,.14,0,aim);h.position.addScaledVector(n,.2235);h.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n)}
  g.userData.aim=aim;return setShadow(g)}
 function buildFlak(){const g=new THREE.Group();const gray=chrome('fGr',0x6a46c8),dk=metal('fDk',0x23272b,.35),top=chrome('fTop',0x24183f);
  mesh(G('ftow',()=>new THREE.CylinderGeometry(.3,.43,.66,4,1).rotateY(Math.PI/4).translate(0,.33,0)),gray,0,0,0,g);
@@ -1728,9 +1730,11 @@ function buildRadar(){const g=new THREE.Group();const gray=chrome('rGr',0x3a3068
  mesh(G('rmast',()=>new THREE.CylinderGeometry(.035,.045,.32,12)),gray,0,.3,0,g);
  const spin=new THREE.Group();spin.position.y=.5;g.add(spin);
  const prof=[];for(let i=0;i<=10;i++){const r=i/10*.27;prof.push(new THREE.Vector2(r,r*r*1.9))}
- mesh(G('rdish',()=>new THREE.LatheGeometry(prof,32).rotateX(Math.PI/2)),wh,0,0,-.04,spin);
- mesh(G('rfeed',()=>new THREE.CylinderGeometry(.012,.012,.2,8).rotateX(Math.PI/2)),gray,0,0,.07,spin);
- mesh(G('rhorn',()=>new THREE.SphereGeometry(.035,12,8)),org,0,0,.17,spin);
+ /* the dish sits in front of the mast on a hub, so the mast stays behind it and never shows through its face */
+ mesh(G('rhub',()=>new THREE.SphereGeometry(.05,16,10)),gray,0,0,0,spin);
+ mesh(G('rdish',()=>new THREE.LatheGeometry(prof,32).rotateX(Math.PI/2)),wh,0,0,.06,spin);
+ mesh(G('rfeed',()=>new THREE.CylinderGeometry(.012,.012,.22,8).rotateX(Math.PI/2)),gray,0,0,.16,spin);
+ mesh(G('rhorn',()=>new THREE.SphereGeometry(.035,12,8)),org,0,0,.27,spin);
  g.userData.spin=spin;return setShadow(g)}
 function buildRepair(){const g=new THREE.Group();const base=chrome('rpB',0x3a3068),shell=mat('rpW',0xe9eef2),grn=glow('rpG',0x5dff9a,1,false);
  mesh(G('rpbase',()=>new THREE.CylinderGeometry(.27,.3,.08,6)),base,0,.04,0,g);
@@ -1895,7 +1899,9 @@ function buildGen(){const g=new THREE.Group(),k=new THREE.Group();k.scale.setSca
  const orb=new THREE.Mesh(G('gpOrb',()=>new THREE.SphereGeometry(.1,24,16)),glow('gpOrb',0xbff6ff,1,false));orb.position.y=1.02;k.add(orb);
  const halo=new THREE.Mesh(G('gpHalo',()=>new THREE.SphereGeometry(.2,24,16)),glow('gpHalo',SH_COL,.3));halo.position.y=1.02;k.add(halo);
  setShadow(g);orb.castShadow=halo.castShadow=false;
- const up=new THREE.Mesh(G('gpUp',()=>new THREE.CylinderGeometry(.008,.008,1.4,8).translate(0,.7,0)),glow('gpUp',SH_COL,.35));up.position.y=.57;up.castShadow=false;g.add(up);
+ /* the beam rising from its orb fades out as it goes up, so it has no visible end */
+ const upM=glow('gpUp',SH_COL,.35);if(!upM.alphaMap){upM.alphaMap=fadeUpTex();upM.needsUpdate=true}
+ const up=new THREE.Mesh(G('gpUp',()=>new THREE.CylinderGeometry(.008,.008,2.2,8).translate(0,1.1,0)),upM);up.position.y=.57;up.castShadow=false;g.add(up);
  const pips=hpPips(TUNE.genHits,.8);g.add(pips);
  g.userData={pips,halo,up};return g}
 /* salvage canister: a white capsule banded in its contents' colour, inside a tilted holo ring.
@@ -2021,6 +2027,9 @@ const SC={ok:0x39ffb0,zap:0xffd23a,crash:0xff4d5a};
    hazard hexes, a cross-hatch on crossfire and crash hexes, so no state depends on telling red from green */
 const SC_STD={...SC},SC_CB={ok:0x4aa8ff,zap:0xffa21a,crash:0xff4d5a};
 const PAT={};
+/* an alpha map for a beam that rises out of sight: full at the bottom of a cylinder's height, easing to nothing at the top */
+function fadeUpTex(){if(fadeUpTex.t)return fadeUpTex.t;const c=document.createElement('canvas');c.width=1;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,128,0,0);
+ for(let i=0;i<=8;i++){const v=Math.pow(1-i/8,1.7);g.addColorStop(i/8,`rgb(${v*255|0},${v*255|0},${v*255|0})`)}x.fillStyle=g;x.fillRect(0,0,1,128);return fadeUpTex.t=new THREE.CanvasTexture(c)}
 function patTex(k){if(PAT[k])return PAT[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,64);
  g.strokeStyle='#fff';g.lineWidth=11;const ln=(a,b,cc,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(cc,d);g.stroke()};
  for(let o=-64;o<=128;o+=32){ln(o,64,o+64,0);if(k==='cross')ln(o,0,o+64,64)}

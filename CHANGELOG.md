@@ -4,6 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.38.1] - 2026-12-13
+
+### Fixed
+- **The Pylon's beam fades out as it rises.** The thin beam from a Pylon's orb used to stop in mid-air with a visible end. It now runs higher and fades away as it goes up, so it has no end you can see.
+- **No black showing through the turrets' white domes.** The hatch on top of each turret's dome was half sunk into it, so a dark crescent showed through the white. It now sits on the dome, tilted to its curve.
+- **No black post inside the scanner dish.** The mast under each scanner dish poked through its middle and showed as a black upright inside it. The dish now sits in front of the mast on a small hub, so the mast stays behind it as the dish turns.
+
 ## [0.38.0] - 2026-12-13
 
 ### Added
