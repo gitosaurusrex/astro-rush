@@ -78,8 +78,8 @@ const {open,start}=require('./lib');
  out.twoDarts=await fireCase({x:4,dy:5,alt:1,hunt:2,extra:[{x:4,dy:7,alt:1,hunt:2}]});
  {const a=out.twoDarts.dart,b=out.twoDarts.extra[0];out.noSharedHex=a.alive&&b.alive&&!(a.x===b.x&&a.y===b.y)&&a.y===B+3}
  // (v0.26.7) ...and the one that stopped short behind it doesn't fly through it or fire through it: one hit, not two
- // (this turn's log lines: the ones above the last "Thrust die" line)
- const turnLog=r=>{const i=r.log.findIndex(m=>/^Thrust die/.test(m));return i<0?r.log:r.log.slice(0,i)};
+ // (this turn's log lines: the ones above the previous "Thrust die" line)
+ const turnLog=r=>{const i=r.log.findIndex((m,j)=>j>0&&/^Thrust die/.test(m));return i<0?r.log:r.log.slice(0,i)};   // a new turn's thrust line may already be on top
  out.rearHoldsFire=out.twoDarts.hull===3;
  // (v0.26.7) two Darts lined up 2 and 3 ahead of you: the front one fires, the one behind it can't shoot through it
  out.lineUp=await fireCase({x:4,dy:3,alt:1,hunt:2,extra:[{x:4,dy:2,alt:1,hunt:2}]});

@@ -24,6 +24,8 @@ async function facts(page){return page.evaluate(()=>{const A=__astroRush,D=A.DBG
  const f={version:D.VERSION,TUNE:T,SPEC:D.SPEC,SALVAGE:D.SALVAGE,PERKS:D.PERKS,ship:{shields:4},cf:{alt3:T.crossfireNeed+1},
   board:{cols:D.W,rows:D.L},darts:{l1:D.dartsFor(1),max:D.dartsFor(99)},
   sectorA:{turrets:3,flak:1},sectorB:{turrets:4,flak:2}};
+ /* salvage's d20 (v0.36.0): the roll a kill needs at its base chance, and what a dry kill or running low takes off */
+ f.d20={pity:D.SALVAGE.pityStep/5,low:D.SALVAGE.lowBonus/5};for(const k in D.SALVAGE.base)f.d20[k]=21-D.SALVAGE.base[k]/5;
  /* the board's regions, as board rows (internal row + 1) */
  f.rows={space:span(1,D.OUTER_Y),outer:r(D.OUTER_Y),inner:r(D.INNER_Y),sectorB:span(r(D.INNER_Y+1),r(D.ZONE_Y-1)),zone:span(r(D.ZONE_Y),r(D.MAXROW)),
   maxRow:r(D.MAXROW),spire:r(D.SPIRE_Y),armour:span(r(D.WALL_Y),D.L),overmind:span(r(D.SPIRE_Y),D.L),wake:r(D.OM_WAKE_Y),rocket:r(D.ROCKET_Y),
@@ -110,7 +112,7 @@ const SHOTS={
  /* the title screen, with its footer links */
  async title(){const {browser,page}=await open({hideDebug:true});await page.keyboard.press('Enter');await sleep(4500);await shot(page,'ui-title.jpg');await browser.close()},
  /* the Rules sheet's foot, and Settings */
- async dialogs(){const {browser,page}=await game({dpr:2,viewport:{width:1400,height:900}});await sleep(1500);
+ async dialogs(){const {browser,page}=await game({dpr:2,viewport:{width:1400,height:900},dice:'normal'});await sleep(1500);
   await page.click('#rulesBtn');await sleep(500);await page.evaluate(()=>{const m=document.getElementById('modal');m.scrollTop=m.scrollHeight});await sleep(300);
   const m=await rect(page,'#modal');const h=Math.min(m.height,360);await shot(page,'ui-rules.png',{x:m.x,y:m.y+m.height-h,width:m.width,height:h});
   await page.keyboard.press('Escape');await sleep(300);
@@ -124,16 +126,17 @@ const SHOTS={
   /* the warned crossfire on its own: shot spent, so the aim ring and its red firing line are gone */
   await page.evaluate(()=>{const A=__astroRush;A.S.shot=true;A.refresh()});await page.mouse.move(5,300);await sleep(1200);
   await shot(page,'om-crossfire.jpg',around({x:p.x+120,y:p.y-120},900,600));await browser.close()},
- /* a roll popping up over a turret the Skiff fires at */
- async roll(){const {browser,page}=await game();
+ /* a die roll in the void (v0.36.0): the Skiff's shot at a turret, held just after HIT flashes */
+ async roll(){const {browser,page}=await game({dice:'normal'});
   /* a turret with a clear line from 2 hexes below it, so the ray lands on the turret itself */
   const t=await page.evaluate(()=>{const A=__astroRush,S=A.S;for(const q of S.ents)if(q.type==='fighter')q.alive=false;
    for(const t of S.ents.filter(e=>e.alive&&e.type==='turret'&&e.zone!=='C')){S.ship.x=t.x;S.ship.y=t.y-2;S.ship.alt=0;S.plan=0;S.shot=false;S.phase='move';S.thrust=S.left=3;S.roll=3;S.cf=[];
     const l=A.laser('N');if(l.k==='ent'&&l.e===t){A.syncRP();A.refresh();return{x:t.x,y:t.y}}}return null});
   if(!t){console.log('  no clear turret');await browser.close();return}
   const p=await settle(page);await page.mouse.move(5,300);
-  await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doFire()});await sleep(Number(process.env.ROLL_MS||700));
-  const tp=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),[t.x,t.y]);await shot(page,'combat-roll.jpg',around({x:(p.x+tp.x)/2,y:(p.y+tp.y)/2-60},900,600));await browser.close()},
+  await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doFire()});
+  await page.waitForFunction(()=>__astroRush.void.on,null,{timeout:15000});await page.evaluate(()=>__astroRush.voidAt(Number(window.ROLL_MS||1450)));await sleep(600);
+  const r=await rect(page,'#stage');await shot(page,'combat-roll.jpg',around({x:r.x+r.width/2,y:r.y+r.height/2},900,600));await page.evaluate(()=>__astroRush.voidAt(null));await browser.close()},
  /* every piece's unit card, scanned on the board (its portrait is the portraits shot) */
  async units(){const {browser,page}=await game({dpr:2});
   const shoot=async(type,sel)=>{await page.evaluate(()=>__astroRush.setSel(null));

@@ -4,6 +4,20 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-13
+
+### Changed
+- **Die rolls open a void.** Every roll now opens a round black void in the middle of the board, about half the play area, with a soft edge. A 3D die tumbles in it and lands on the rolled face, the outcome flashes across it, then the void swallows the die and closes and the game carries on. A white line under the die says whose roll it is (YOUR RAY · RAY TURRET, DART FIRES, THRUST, OVERMIND SHIELDS, GATEKEEPER, SALVAGE · DART). It replaces the little roll cards that popped up over the board, and it explains why the game pauses on a roll. At Normal a roll takes about 2 seconds.
+- **One die look for every roll:** a rounded six-sided die (and a twenty-sided one for salvage) with nebula faces, muted stars and bright white pips or numbers.
+- **The outcome word says whether the roll went your way.** Green when it did (your HIT, an enemy's MISS, SALVAGE), red when it didn't (your MISS, an enemy's HIT, NO SALVAGE). Rolls with no pass or fail use their own colour: THRUST n in cyan, the Overmind's shield moves and the Gatekeeper's slides (◀ SLIDE LEFT, HOLD, SLIDE RIGHT ▶) in violet. The streaks beside the word take the roll's colour: pink for your ray, red for enemy fire, gold for salvage. The Gatekeeper's slide reads HOLD when the slide is blocked.
+- **Salvage drops roll a d20,** shown in the void. Each 5% of drop chance is one face, so the odds are exactly the same as before: a Dart or ray turret needs 17+, a scanner dish 15+, an ion tower 14+; each dry kill takes 2 off the roll it needs and running low takes 3 off. At 100% it drops without a roll. A miss now logs "No salvage from the Dart".
+- **Game speed** no longer changes die rolls; the new Die rolls setting does.
+
+### Added
+- **Settings › General › Die rolls:** a slider with Off · Fast · Normal · Slow. Fast halves the void, Slow makes it 1.5 times as long, and Off skips it altogether: no pause, and the action log still shows every roll. It is remembered on this device.
+- **Skip a roll** with a click, Space or Enter: the word slides out and the void closes at once; a second press ends it. The key press doesn't reach the game.
+- **Reduce motion:** the void fades in and out instead of growing, and the die is shown already landed, without tumbling, streaks or a slam.
+
 ## [0.35.2] - 2026-12-13
 
 ### Fixed
