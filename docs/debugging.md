@@ -25,12 +25,23 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 - The **overview** between the bar and the board is the whole board in one thin strip, one cell per hex, with the Skiff in white and a white frame around the part the board shows. Click or drag it to scroll there.
 - Each piece is a chip with an ID: two letters for the type and its number. `TU28` is ray turret 28. Flying pieces add their altitude: `RK33@0` is a homing rocket at ALT 0, and `SK@1` is your Skiff at ALT 1.
 - `W3` is a wall 3 levels high. `F2–3` is a force field at ALT 2 and 3. A dashed cyan ring marks a force-field gate.
-- A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves, the dashed yellow line is where the ray goes, and red hatching marks the Overmind's crossfire lines (`XF1`, `XF2`).
+- A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves and the dashed yellow line is where the ray goes.
+- Red hatching marks the warned laser lines, each named at its far end with the roll it needs on the Skiff at its altitude: `XF E-SW 4+` is spire E's crossfire going SW, and `GL S 5+` is the Gatekeeper's laser beam going S. Each turn one spire warns of its fan of three (SW, S, SE), and so does the Gatekeeper.
+- A purple floor is All Range Mode: the approach zone, and the Gatekeeper's arena (rows 31–35) only while the Gatekeeper stands. After it falls the arena is plain hexes again.
+- A glowing cyan bar along the back of a row is the **edge force field**: in All Range Mode no move takes the Skiff back past it. It stands behind row 31 in the arena and behind row 57 in the approach zone.
+- The Gatekeeper (`GK`) rides a rail on row 35, drawn as gold dashes. Behind it the inner wall on row 36 is sealed: each hex reads `SEAL W4` in violet until the Gatekeeper falls and the wall sinks.
 - The Overmind's five spires stand on row 61 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 62–63 in grey.
 
-**The header** has the version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim, any perk with its uses left ("2 shots left", "until hit") and a banked perk. Under that are the Skiff's hex, altitude, shields, fuel and score, and the Overmind's spires down and open spires.
+![The debug view in the Gatekeeper's arena: the sealed wall, the rail, the fan of laser beams and the edge field](../design/debug-view/arena.png)
 
-**Every piece in play** is listed under the board, nearest the Skiff first, with its hex, altitude (`h1` is the height of a ground piece), hit points, distance and a note such as `HITS SKIFF 5+`, `in ray line 4+` or `+4 fuel`. Destroyed pieces are listed underneath.
+**The header** has four lines:
+
+1. The version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim, any perk with its uses left ("2 shots left", "until hit"), a banked perk and the **Die rolls** setting. While a die roll is on screen it also says `ROLLING NOW` with the roll's name, die and result.
+2. The Skiff's hex, altitude, shields, fuel, score and stretch of the board, whether All Range Mode is on, where the edge field stands, and `ON WARNED LINE` with the line's name and roll when the Skiff sits on one.
+3. The Gatekeeper (its hex and HP, awake or asleep until row 29, the wall sealed or open, or down) and the Overmind (spires down, shielded and open, the rows its crossfire and rockets start).
+4. The number of legal moves, where the ray goes and the warned lines.
+
+**Every piece in play** is listed under the board, nearest the Skiff first, with its hex, altitude (`h1` is the height of a ground piece), hit points, distance and a note such as `HITS SKIFF 5+`, `in ray line 4+` or `+4 fuel`. Pieces that can drop salvage add the d20 a kill needs (`salvage 17+`; it gets easier when your shields or fuel are low). The Gatekeeper's note says whether it's awake, the beams it has warned of and whether the Skiff is on one (in red); the Overmind's names its open spires and crossfire fan. A salvage canister says what it holds, how many moves are left to collect it, and whether it goes to the bank (the Gatekeeper's perk). An ion tower or Pylon that took an armour hit shows it in HP (`1/2`). Destroyed pieces are listed underneath.
 
 | Chip | Piece | Chip | Piece |
 |---|---|---|---|
@@ -39,7 +50,7 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 | `IO` | ion tower | `PY` | Pylon |
 | `SC` | scanner dish | `DA` | Dart |
 | `RK` | homing rocket | `OM` | OVERMIND |
-| `SV` | salvage canister | | |
+| `SV` | salvage canister | `GK` | Gatekeeper |
 
 ### History
 
@@ -49,11 +60,15 @@ The view saves the state at the start of every turn of the level. The Skiff's pa
 
 ## Copy state
 
-**Copy state** copies everything as plain text: the header, the legal moves, the ray, crossfire lines, walls and force fields, every piece, and the level's history turn by turn. Paste it into a bug report or a chat. In the browser console, `__astroRush.debugDump()` returns the same text.
+**Copy state** copies everything as plain text: the header, the legal moves, the ray, the All Range Mode rows and the edge field, every warned line with its hexes and roll (`CROSSFIRE XF E-S …`, `LASER BEAM GL S …`, and `SKIFF ON IT`), the sealed wall, shields that are still building or dismantling (live only), walls and force fields, every piece, and the level's history turn by turn.
+
+![The approach zone: spire E's fan of three, the zone's edge field, and a perk canister](../design/debug-view/zone.png) Paste it into a bug report or a chat. In the browser console, `__astroRush.debugDump()` returns the same text.
 
 ## Replay files
 
 **Export replay** saves the level as a `.json` file (about 10 KB a turn), named after its seed, level and turn, such as `astro-rush-replay-seed944305183-L1-T7.json`. It holds every recorded turn, the events by turn and a copy of the rules the drawing needs, so it still opens after the game changes.
+
+The file's `formatVersion` is 2 since v0.37.1: its rules add the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's height, the warned lines' rolls, the approach zone's edge and which pieces drop salvage, and each turn adds its salvage needs (`sneed`) and the Die rolls setting (`dice`). The viewer still opens format 1 files: they draw everything they recorded, without the rolls on warned lines or the salvage needs, and with an edge field only in the arena.
 
 To open one later, use the replay viewer, [`tools/replay.html`](https://gitosaurusrex.github.io/astro-rush/tools/replay.html) (or `tools/replay.html` in your copy of the repo). Drop the file on the page or pick it. You get the same view and turn slider, starting on the last turn, without loading the game at all.
 
@@ -79,6 +94,10 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `voidAt(ms)` | Holds the void at that moment of its timeline (for screenshots); `voidAt(null)` lets it run |
 | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
 | `slideShields(overmind, dir)` | Moves the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
+| `raiseEdge(row)` | Raises the edge force field behind that row (internal row numbers, one less than the board's) |
+| `edge` | The 3D edge field: `{on, y0, k, fx}` |
+| `dropAt(x, y, kind, perk)` | Drops a salvage canister there (`kind` shield, fuel or perk) |
+| `lanceLines(x)`, `crossLines(closed)` | The Gatekeeper's fan from column `x`, and every spire's lines; set `S.lance` or `S.cf` to one to warn of it |
 | `kch`, `och` | The Gatekeeper's and the spires' crystal charge, 0 to 1 (`och` keyed by spire and face, such as `2SW`) |
 | `shb`, `shieldSleeves()` | Build levels of shields powering up or down, by spire; each spire's sleeve, whether it shows and its build level |
 | `debugView(on)` | Opens or closes the debug view |
