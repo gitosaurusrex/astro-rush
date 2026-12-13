@@ -106,7 +106,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
  /* since v0.37.0 a perk counts uses, not turns: shots, thrust rolls or volleys of turret fire; a Deflector waits for a hit */
  const PU={overcharge:'shot',lock:'shot',coldburn:'roll',ghost:'volley'},pl=p=>p.k==='deflector'?'until hit':PU[p.k]?`${p.left} ${PU[p.k]}${p.left===1?'':'s'} left`:`${p.left} left`;
  const perk=(S.perk?` · perk ${S.perk.k} (${pl(S.perk)})`:'')+(S.bank?` · banked ${S.bank.k}`:'')+
-  /* live only (v0.40.0): a perk swap the game is waiting on, Keep or Activate */
+  /* live only (v0.38.0): a perk swap the game is waiting on, Keep or Activate */
   (GAME&&!V.replay&&A.perkAsk?` · ASKING ${A.perkAsk.join(' or ')}`:'');
  const radar=Object.keys(S.radar||{}).filter(k=>S.radar[k]),k=D.keeper;
  /* live only: the die roll on screen now (the void, v0.36.0) */

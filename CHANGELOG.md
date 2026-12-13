@@ -4,12 +4,21 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.40.0] - 2026-12-13
+## [0.38.0] - 2026-12-13
 
 ### Added
 - **Choose between perks.** You spotted that flying into a perk canister while another perk was running quietly replaced it. Now the move pauses on the canister's hex and the ACTION pop-up over the Skiff asks: **Keep Overcharge** (2 shots left · leave the canister) or **Activate Targeting lock now** (3 shots · Overcharge ends). You picked the "Activate … now" wording so it can't be mistaken for banking. Keep leaves the canister where it is, to run out as usual (in All Range Mode you can fly back to it). Escape keeps, and a stray click or key doesn't answer for you.
 - **The same perk tops up.** Flying into a canister of the perk you already have asks nothing: it refills to its full uses.
 - **The banked perk asks too.** Pressing Use (or P) on the Gatekeeper's banked perk while another perk is running shows the same choice; Keep leaves it in the bank.
+## [0.37.5] - 2026-12-13
+
+### Changed
+- **The scanner cursor is a hexagon.** When you point at a piece you can scan, the cursor used to be a diamond: a square tile from the days of the square grid. It's now one board hex, drawn at the same slant as the hexes under it, with the same cyan-to-pink edge and sweeping scan bar.
+
+## [0.37.4] - 2026-12-13
+
+### Changed
+- **The death recap's damage is one bar.** You asked to reclaim space in WHAT BROUGHT YOU DOWN, which gave every enemy that hit you a row and a bar of its own. It is now one bar split into coloured pieces by each source's share of the hits, biggest first, with a key under it ("Dart 50%") and the total hits beside the heading. A white marker sits over the piece that dealt the final blow, and the final-blow line folds into the roll line under the key. Past six sources the smallest share a grey Other piece (hover it to see which). The colours are checked for colour-vision deficiency on the card, and with the Colour-blind board setting on each piece also gets its own stripe or hatch. On a phone the card is about 15% shorter with three sources and more with each source after that.
 
 ## [0.37.3] - 2026-12-13
 

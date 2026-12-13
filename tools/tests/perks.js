@@ -4,7 +4,7 @@
 // shot (hit or miss) uses one and the last says "used up"; Targeting lock the same; Ghost signal uses one per turn that
 // turrets fire at you (two turrets in one turn = one) and none on a quiet turn; Cold burn uses one per thrust roll and
 // none on the turn you pick it up; Deflector waits any number of turns, then absorbs a hit; the banked perk starts with
-// its full uses. Since v0.40.0: a different perk met mid-move asks Keep / Activate in the ACTION pop-up (Escape keeps and
+// its full uses. Since v0.38.0: a different perk met mid-move asks Keep / Activate in the ACTION pop-up (Escape keeps and
 // leaves the canister, a stray click or key doesn't answer), the same perk tops up, and Use on the bank asks too.
 // SHOT=<prefix> saves the Perk row. node perks.js
 const {open,start}=require('./lib');
@@ -51,7 +51,7 @@ const {open,start}=require('./lib');
   /* 6. the banked perk starts with its full uses */
   quiet();S.perk=null;S.bank={k:'lock'};A.refresh();await idle();A.useBank();r.bankLock={perk:perk(),row:row()};
   S.perk=null;S.bank={k:'deflector'};A.refresh();A.useBank();r.bankDef={perk:perk(),row:row()};
-  /* 7. a different perk running asks Keep / Activate (v0.40.0): the move waits on the canister's hex until you pick */
+  /* 7. a different perk running asks Keep / Activate (v0.38.0): the move waits on the canister's hex until you pick */
   const ask=async()=>{for(let i=0;i<200&&!A.perkAsk;i++)await new Promise(q=>setTimeout(q,20));const el=$('choice');
    return{ask:A.perkAsk,open:!el.hidden,head:el.querySelector('small').textContent,lines:[...el.querySelectorAll('button')].map(b=>b.textContent),cls:[...el.querySelectorAll('button')].map(b=>b.className),phase:S.phase,at:[s.x,s.y]}};
   const esc=()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));

@@ -10,7 +10,7 @@ const mode=process.argv[2]||'solo',maxT=+(process.argv[3]||80);
  if(process.env.BOOST)await page.evaluate(()=>{__astroRush.S.ship.fuel+=10;__astroRush.S.ship.hull=4;__astroRush.refresh()});
  const res=await page.evaluate(async(maxT)=>{const A=__astroRush;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const log=[];let pilotsDone=0;const seen={minThrust:9,fireFirst:0,holds:0,altOnly:0,perkAsks:0};
-  /* a perk canister met while another perk runs asks Keep / Activate (v0.40.0): the bot always activates the new one */
+  /* a perk canister met while another perk runs asks Keep / Activate (v0.38.0): the bot always activates the new one */
   setInterval(()=>{if(A.perkAsk){seen.perkAsks++;A.answerPerk(true)}},50);
   const evalAt=(x,y,a,fn)=>{const s=A.S.ship,o={x:s.x,y:s.y,alt:s.alt};s.x=x;s.y=y;s.alt=a;try{return fn()}finally{s.x=o.x;s.y=o.y;s.alt=o.alt}};
   const val=e=>e.type==='overmind'?20:e.type==='gen'?8:e.type==='fuel'?(A.S.ship.fuel<8?6:2):e.type==='repair'?(A.S.ship.hull<4?5:1):3;
