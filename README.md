@@ -52,7 +52,7 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 
 | Locked on to an open spire | All Range Mode in the approach zone |
 |---|---|
-| ![The Skiff in All Range Mode, lined up on the Overmind's open centre spire: a red targeting reticle sits on its data crystal and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-reticle.png) | ![The Skiff in the approach zone on hexes with six-way marks, red crossfire hexes from one of the Overmind's open spires and the ring of six aim arrows around the Skiff, with Q and E on the arrows they turn to](assets/screenshot-approach.png) |
+| ![The Skiff in All Range Mode, lined up on the Overmind's open centre spire: a red targeting reticle sits on its data crystal and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-reticle.png) | ![The Skiff in the approach zone: lit six-way marks on the hexes it can reach, the red hexes of one open spire's warned fan of crossfire, the aim arrows on the edges of the Skiff's hex, and the zone's banded force field standing behind it](assets/screenshot-approach.png) |
 
 | Victory | Defeat |
 |---|---|

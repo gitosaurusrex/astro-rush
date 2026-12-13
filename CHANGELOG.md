@@ -4,6 +4,19 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.36.2] - 2026-12-13
+
+### Fixed
+- **Codex and README sweep after v0.32.1.** You asked for a full check that the codex, the README and the Rules sheet still match the game after PRs 48 to 54. Most chapters had been updated as each change landed; what had slipped:
+  - **Threat rings are an assist, off by default in a mission.** Flight, Combat ("Judge it yourself") and Hazards still said a red ring always warns you of a gun. They now say the rings show only with the Threat rings assist on, and that scanning the guns is how you read their reach otherwise.
+  - **All Range Mode's edge force field in Hazards.** The Force fields section listed only the wall caps and the gate. It now covers the field that rises behind you in the Gatekeeper's arena and the approach zone: it costs nothing because you can't cross it, it stops your ray, and warned laser beams end on it.
+  - **The Overmind's turn, in order.** Combat now lists it as the game plays it: the rocket steers, the crossfire fires, the shields move, a new rocket launches if none is in flight, then the next fan is warned.
+  - **Reduce motion** in Controls and settings now also lists the edge force fields and the Overmind's shields appearing and vanishing at once, and the debrief's numbers showing without counting up.
+  - The Interface chapter called the Gatekeeper's weapon "lances" in one place; it is laser beams. It also says the board key's Clear swatch turns cyan in All Range Mode.
+  - **Rules sheet:** All Range Mode's line said to aim "with the ring around your Skiff"; since v0.33.1 the arrows sit on the edges of your Skiff's hex, and it says so. The aim ring's hover help says the same, and that pink arrows have a target down their line.
+- **Pictures re-taken** where the game has moved on: the README's approach zone and reticle screenshots (both still showed green move hexes, the old floating aim ring and no force field; the approach zone one also showed a single crossfire diagonal), and in the codex the aim ring, the crossfire fan, the homing rocket and the Gatekeeper's arena (now with the zone's force field behind the Skiff), the Gatekeeper's fall, and the foot of the Rules sheet. Their descriptions say what they show now. The rocket picture is its own shot (`node codex.js rocket`), at 1x: at 2x the force field made the headless screenshot time out.
+- `tools/tests/README.md` no longer says the approach zone has no force field, and calls the Gatekeeper's weapon laser beams.
+
 ## [0.36.1] - 2026-12-13
 
 ### Fixed
