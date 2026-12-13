@@ -3029,9 +3029,8 @@ function vDie(type){return V.dice[type]||(V.dice[type]=type==='d20'?d20Mesh():d6
 /* ---- one roll's scene, a pure function of t (ms at Normal length) ---- */
 const vcl=x=>Math.max(0,Math.min(1,x)),veo=x=>1-Math.pow(1-x,3),vei=x=>x*x*x;
 /* Where the void opens (v0.39.1). Touch screens and windows narrow enough for the phone layout: the middle of the board,
-   sized by the stage. A desktop: the
-   empty space at the top left, under the board key, between the stage's left edge and the board's far edge (the deck's
-   x = BX0 side), as large as fits with VGAP px of plain background beyond its faded rim all round. The board's edge is
+   sized by the stage. A desktop: the empty space at the top left, under the board key, between the stage's left edge
+   and the board's far edge (the deck's x = BX0 side), as large as fits with VGAP px of plain background beyond its faded rim all round. The board's edge is
    projected as the camera frames it over the middle column (at the current zoom), so the void keeps one size and place
    for every roll whichever column the Skiff is in, and a camera still easing after a move doesn't shift it. Free look and
    the Gatekeeper's cinematic use the middle. Below VMINR (laptop-sized windows) the void stays VMINR and the gap shrinks
