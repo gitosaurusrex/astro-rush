@@ -2876,7 +2876,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;re
 cv.addEventListener('wheel',e=>{e.preventDefault();if(FL.on){if(!FL.back)flZoom(Math.exp(e.deltaY*.0012));return}zoomMul=Math.max(.55,Math.min(2.6,zoomMul*Math.exp(-e.deltaY*.0012)))},{passive:false});
 /* the View button: shows or hides the zoom, center and free-look buttons. Each hidden button sits on the View button
    (--zx), so opening slides them out leftward, nearest first, and closing slides them back in. */
-function zvars(){const v=$('zV'),bs=[...$('zbox').children],vl=v.offsetLeft;bs.forEach((b,i)=>{b.style.setProperty('--zx',(vl-b.offsetLeft)+'px');b.style.setProperty('--zi',i);b.style.setProperty('--zj',bs.length-1-i)})}
+function zvars(){const v=$('zV'),bs=[...$('zbox').children].filter(b=>b.offsetWidth),vl=v.offsetLeft;bs.forEach((b,i)=>{b.style.setProperty('--zx',(vl-b.offsetLeft)+'px');b.style.setProperty('--zi',i);b.style.setProperty('--zj',bs.length-1-i)})}
 function viewOpen(on){const z=$('zoom'),v=$('zV');if(on===undefined)on=!z.classList.contains('open');zvars();
  z.classList.toggle('open',on);v.setAttribute('aria-expanded',on);v.setAttribute('aria-label',on?'Hide view controls':'Show view controls');sfx('menuMove');renderGuide()}
 $('zV').onclick=()=>viewOpen();
