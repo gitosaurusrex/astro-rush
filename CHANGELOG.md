@@ -8,6 +8,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Fixed
 - **Codex: the chapter list scrolls on phones.** The Chapters panel slid up under the top bar and stopped at the screen's edge, so the last chapters couldn't be reached. It now sits right under the top bar, scrolls on its own (the page behind it stays put), keeps clear of the notch and the home bar, and opens with the current chapter in view. Checked on phone sizes in portrait and landscape.
+- **Codex: on a phone, tapping a chapter opens its sections.** In the Chapters panel a chapter used to be a link, so a tap left the page before you could see what was in it. Now a tap opens the chapter's sections in place (one chapter at a time, with ▸ / ▾), and the first link inside, **Start of chapter**, goes to the chapter itself. The panel lists every chapter's sections, not just the open page's, and its rows are thumb-sized. The desktop sidebar is unchanged: chapters are links and only the open page's sections show.
 - **Codex: chapter numbers in the list.** The open page's section links counted as chapters, so the chapters after it were numbered too high (on Contents, Interface showed 05). Each chapter keeps its own number now.
 - **Codex: the Contents heading.** It read "Pilot's codex" over "Astro Rush codex"; it now reads "Astro Rush" over "The pilot's codex".
 

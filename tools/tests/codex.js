@@ -44,14 +44,22 @@ function imgSize(file){const b=fs.readFileSync(file);
   if(m>=0xc0&&m<=0xcf&&m!==0xc4&&m!==0xc8&&m!==0xcc)return{h:b.readUInt16BE(i+5),w:b.readUInt16BE(i+7)};i+=2+len}}
  return null}
 
-/* ---- the shared parts of every page: top bar, chapter list (with this page's sections), prev/next ---- */
+/* the sections of a page: its h2s with ids, as [id, text] */
+const subsOf=html=>[...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map(m=>[m[1],m[2].replace(/<[^>]+>/g,'').trim()]);
+
+/* ---- the shared parts of every page: top bar, chapter list (with every chapter's sections), prev/next ---- */
 function chrome(file,html,F){const i=CHAPTERS.findIndex(c=>c[0]===file);
  const top=`<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v${esc(F.version)}</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->`;
- const subs=[...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map(m=>[m[1],m[2].replace(/<[^>]+>/g,'').trim()]);
+ /* every chapter carries its sections. Desktop shows only the open page's; on a phone each chapter is a button that opens its
+    sections in place, led by a link to the chapter itself (NN/g: one tap, one job; no link that also expands) */
  const nav=`<!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>\n`+CHAPTERS.map(([f,t],j)=>{
-   const cur=j===i,a=`<a href="${f==='index.html'?'./':f}"${cur?' aria-current="page"':''}>${esc(t)}</a>`;
-   const sub=cur&&subs.length?`<ul class="sub">${subs.map(([id,tx])=>`<li><a href="#${id}">${tx}</a></li>`).join('')}</ul>`:'';
-   return ` <li${j===0?' class="home"':''}>${a}${sub}</li>`}).join('\n')+`\n</ol></nav><!-- /codex:nav -->`;
+   const cur=j===i,home=f==='index.html',url=home?'./':f,subs=subsOf(cur?html:fs.readFileSync(path.join(MAN,f),'utf8')),id='sub-'+f.replace('.html','');
+   const a=`<a class="chap" href="${url}"${cur?' aria-current="page"':''}>${esc(t)}</a>`;
+   const btn=`<button class="exp" type="button" aria-expanded="${cur}" aria-controls="${id}">${esc(t)}</button>`;
+   const first=`<li class="start"><a href="${cur?'#main':url}">${home?'Top of Contents':'Start of chapter'}</a></li>`;
+   const sub=`<ul class="sub" id="${id}">${first}${subs.map(([sid,tx])=>`<li><a href="${cur?'':url}#${sid}">${tx}</a></li>`).join('')}</ul>`;
+   const cls=[home?'home':'',cur?'cur open':''].filter(Boolean).join(' ');
+   return ` <li${cls?` class="${cls}"`:''}>${a}${btn}${sub}</li>`}).join('\n')+`\n</ol></nav><!-- /codex:nav -->`;
  const prev=CHAPTERS[i-1],next=CHAPTERS[i+1],href=f=>f==='index.html'?'./':f;
  const pager=`<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter">${prev?`<a class="prev" href="${href(prev[0])}"><span>◂ Previous</span>${esc(prev[1])}</a>`:''}${next?`<a class="next" href="${href(next[0])}"><span>Next ▸</span>${esc(next[1])}</a>`:''}</nav>`+
   `<p class="page-foot">Astro Rush codex · version ${esc(F.version)} · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->`;
