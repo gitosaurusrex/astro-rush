@@ -3,8 +3,9 @@
 // front one shields the one behind. Checks the rule on hand-made pairs, then over n generated levels (Levels 1-3, 500 by
 // default) that the generator never builds a stacked pair. Exits 1 on any failure.
 const fs=require('fs'),path=require('path');const src=fs.readFileSync(process.env.ASTRO_INDEX||path.join(__dirname,'..','..','index.html'),'utf8');
+/* the logic slice reaches a few colour constants (v0.33.1), so THREE gets a stub */
 const code=src.slice(src.indexOf('const VERSION='),src.indexOf('/* ================= three.js scene'));
-const g=new Function('window','document','localStorage','matchMedia','addEventListener',code+';return {makeLayout,stackedTargets,genStats:()=>genStats};')({}, {}, {}, ()=>({matches:false}),()=>{});
+const g=new Function('window','document','localStorage','matchMedia','addEventListener','THREE',code+';return {makeLayout,stackedTargets,genStats:()=>genStats};')({}, {}, {}, ()=>({matches:false}),()=>{},{Color:class{}});
 const fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
 const P=(type,x,y)=>({type,x,y});
 // the user's report: two fuel pods one directly behind the other

@@ -20,6 +20,11 @@ async function open(opts={}){
     await page.route('**/sfxr.js',r=>r.fulfill({path:path.join(V,'jsfxr-1.4.1/package/sfxr.js')}));
   }
   if(process.env.ASTRO_NO_AUDIO)await page.route('**/*.mp3',r=>r.abort());
+  // clock:true installs Playwright's fake clock first, so a check can pause time and step it (page.clock.runFor)
+  // die rolls play their void (~2 s each) only where a check asks for them (opts.dice); elsewhere they are Off, so the
+  // other checks run at their old pace (ASTRO_DICE=normal runs them with the void). A value already saved is kept.
+  await page.addInitScript(d=>{try{if(localStorage.getItem('astro.dice')==null)localStorage.setItem('astro.dice',d)}catch(e){}},opts.dice||process.env.ASTRO_DICE||'off');
+  if(opts.clock)await page.clock.install();
   await page.goto(IDX+(opts.q||'?debug'));
   await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
   // screenshots for players: keep the ?debug-only menu item out of the picture

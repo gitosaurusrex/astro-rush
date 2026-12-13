@@ -23,7 +23,7 @@ const mode=process.argv[2]||'solo',maxT=+(process.argv[3]||80);
    if(S.phase==='move'){
     seen.minThrust=Math.min(seen.minThrust,S.thrust);
     if(S.mode!=='train'&&A.canFire()){const l=A.laser();if(l.e&&val(l.e)>=3){seen.fireFirst++;await A.doFire();continue}}
-    if(S.mode!=='train'&&S.ship.y>=29&&!S.shot){for(const d of['N','NE','NW','SE','SW','S']){const l=A.laser(d);if(l.k==='ent'){A.setAim(d);break}}}
+    if(S.mode!=='train'&&S.ship.y>=A.DBG.ZONE_Y&&!S.shot){for(const d of['N','NE','NW','SE','SW','S']){const l=A.laser(d);if(l.k==='ent'){A.setAim(d);break}}}
     let opts=A.options();if(!opts.length){log.push('NO OPTIONS thrust '+S.thrust);break}
     if(S.mode==='train'){const al=A.tutStep&&A.tutStep();const st=al;if(st&&st.kind==='move'){const o=opts.find(o=>o.x===st.at[0]&&o.y===st.at[1]&&o.a===st.at[2]);if(o){A.setPlanTo(o.a);await A.doMove(o);continue}}
       if(st&&st.kind==='fire'){if(A.canFire()){await A.doFire();continue}const o=opts.find(o=>o.x===S.ship.x&&o.y===S.ship.y&&o.a===S.ship.alt);if(o){await A.doMove(o);continue}}
@@ -32,17 +32,17 @@ const mode=process.argv[2]||'solo',maxT=+(process.argv[3]||80);
       await sleep(100);continue}
     const om=A.overmind,cf=S.cf;
     let best=null,bv=-1e9;for(const o of opts){let v=0;const s=S.ship;
-     v+=(o.y+(o.x&1)*.5)*(s.y<29?1:0.1);
+     v+=(o.y+(o.x&1)*.5)*(s.y<A.DBG.ZONE_Y?1:0.1);
      v-=o.th.reduce((a,t)=>a+(7-t.need)/6,0)*3;v-=o.ev.length*3;v-=o.climb*.4;
      if(cf.some(l=>l.hexes.some(([x,y])=>x===o.x&&y===o.y)))v-=3;
-     const lz=evalAt(o.x,o.y,o.a,()=>{let b=null;for(const d of (o.y>=29?['N','NE','NW','SE','SW','S']:['N'])){const l=A.laser(d);if(l.k==='ent'&&(!b||val(l.e)>val(b.e)))b=l}return b});
+     const lz=evalAt(o.x,o.y,o.a,()=>{let b=null;for(const d of (o.y>=A.DBG.ZONE_Y?['N','NE','NW','SE','SW','S']:['N'])){const l=A.laser(d);if(l.k==='ent'&&(!b||val(l.e)>val(b.e)))b=l}return b});
      if(lz&&!S.shot)v+=val(lz.e)*(7-lz.need)/6*1.5;
      if(S.ship.fuel<6)for(const e of S.ents)if(e.alive&&e.type==='fuel'&&o.a===0&&e.x===o.x&&e.y>o.y&&e.y-o.y<=4)v+=4;
      if(v>bv){bv=v;best=o}}
     if(best.cost===0)seen.holds++;if(best.x===S.ship.x&&best.y===S.ship.y&&best.cost>0)seen.altOnly++;
     if(best.cost===0){await A.doHold();continue}  // the Hold position button
     A.setPlanTo(best.a);await A.doMove(best);continue}
-   if(S.phase==='fire'){if(S.ship.y>=29){for(const d of['N','NE','NW','SE','SW','S']){const l=A.laser(d);if(l.k==='ent'&&l.e.type==='overmind'){A.setAim(d);break}}}
+   if(S.phase==='fire'){if(S.ship.y>=A.DBG.ZONE_Y){for(const d of['N','NE','NW','SE','SW','S']){const l=A.laser(d);if(l.k==='ent'&&l.e.type==='overmind'){A.setAim(d);break}}}
     if(A.canFire())await A.doFire();else await A.doHold();continue}
    await sleep(50)}
   const S=A.S,om=A.overmind;

@@ -12,7 +12,7 @@ const {open,start}=require('./lib');
  // park the Skiff at ALT 0 right in front of a fuel pod, with nothing else around
  const park=(alt,thrust)=>page.evaluate(([alt,thrust])=>{const A=__astroRush,S=A.S,s=S.ship;
   for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type))q.alive=false;
-  const e=S.ents.find(e=>e.type==='fuel'&&e.alive&&e.y>=11&&e.y<=17&&!S.cells[e.y-1][e.x].w&&!S.cells[e.y-1][e.x].f&&!S.ents.some(q=>q.alive&&q!==e&&q.x===e.x&&q.y===e.y-1));
+  const e=S.ents.find(e=>e.type==='fuel'&&e.alive&&e.y>=A.DBG.OUTER_Y+3&&e.y<A.DBG.INNER_Y&&!S.cells[e.y-1][e.x].w&&!S.cells[e.y-1][e.x].f&&!S.ents.some(q=>q.alive&&q!==e&&q.x===e.x&&q.y===e.y-1));
   s.x=e.x;s.y=e.y-1;s.alt=alt;s.fuel=12;s.hull=4;S.shot=false;S.phase='move';S.thrust=thrust;S.plan=alt;S.cf=[];A.syncRP();A.refresh();
   return{pod:e.id,at:[e.x,e.y]}},[alt,thrust]);
  const ui=()=>page.evaluate(()=>{const A=__astroRush,s=A.S.ship,h=document.getElementById('hold'),f=document.getElementById('fire');
@@ -40,7 +40,7 @@ const {open,start}=require('./lib');
  await page.evaluate(()=>__astroRush.doHold());await idle();out.zapped=await ui();ok(out.zapped.hull===3&&out.zapped.at[2]===3,'force field costs 1 shield, back at ALT 3');
  await page.evaluate(()=>{const A=__astroRush,s=A.S.ship;A.S.cells[s.y][s.x].f&=~(1<<2)});
  // inside the approach zone the slot is Hold position
- out.zone=await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship;s.x=4;s.y=30;s.alt=1;S.phase='move';S.thrust=3;S.plan=1;S.shot=false;A.syncRP();A.refresh();return{hold:document.getElementById('hold').textContent,loop:A.loopOpt()}});
+ out.zone=await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship;s.x=4;s.y=A.DBG.ZONE_Y+1;s.alt=1;S.phase='move';S.thrust=3;S.plan=1;S.shot=false;A.syncRP();A.refresh();return{hold:document.getElementById('hold').textContent,loop:A.loopOpt()}});
  ok(out.zone.hold==='Hold position'&&out.zone.loop===null,'zone keeps Hold position, no Somersault');
  // a miss, then the next turn: pulse + toast, and the retry from the same hex
  await park(0,3);await page.evaluate(async()=>{const A=__astroRush;A.S.phase='fire';A.refresh();A.forceRolls(1);await A.doFire()});

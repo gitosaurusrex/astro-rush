@@ -1,0 +1,130 @@
+// The Gatekeeper, its arena and the sealed wall (v0.28.0): node gatekeeper.js
+// The inner wall is sealed (every hex SEAL_W tall) and the Gatekeeper waits on its rail in front of it at full HP. Inside
+// the arena (ARENA_Y0..KEEP_Y) the Skiff flies six ways but never back below the arena's first row, and nothing reaches
+// past the sealed wall. The Gatekeeper's turn: its warned fan of three lances fires (v0.33.0; one diagonal before) (a hit costs a shield), its red hexes fade out
+// instead of snapping off, the slide die moves it along the rail (never onto the Skiff's hex), and it aims the next lance.
+// Three hits fade the gold rail off the deck, then play the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
+// and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on with its full uses (v0.37.0: 3 shots, rolls or volleys; a Deflector until it absorbs a hit).
+// Since v0.31.0 the arena then powers down before control returns: its All Range Mode marks flicker out row by row, from
+// the rail back, and the arena is plain hexes (forward moves only, no Hold position, the ray straight ahead).
+// The move step in All Range Mode lights the reachable hexes' six-way marks instead of green fills (v0.33.0).
+// Then again with Reduce motion on: the cinematic still runs, with cuts, and the marks just switch off. SHOT=<prefix> saves frames.
+const {open,start}=require('./lib');
+(async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
+ await start(page,'solo');
+ await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move');
+ const out={},fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
+ const idle=()=>page.waitForFunction(()=>!__astroRush.busy&&['move','fire'].includes(__astroRush.S.phase)&&!__astroRush.cine.on,null,{timeout:60000});
+ out.start=await page.evaluate(()=>{const A=__astroRush,S=A.S,D=A.DBG,k=A.keeper;
+  return{k:k&&{x:k.x,y:k.y,hp:k.hp,alive:k.alive},wall:S.cells[D.INNER_Y].map(c=>c.w+(c.seal?'s':'')),rail:A.cine.rail,arena:A.cine.arena,D:{A0:D.ARENA_Y0,KY:D.KEEP_Y,IY:D.INNER_Y,SW:D.SEAL_W}}});
+ const D=out.start.D;
+ ok(out.start.k&&out.start.k.x===4&&out.start.k.y===D.KY&&out.start.k.hp===3&&out.start.k.alive,'Gatekeeper on its rail at full HP');
+ ok(out.start.wall.every(w=>w===D.SW+'s'),'inner wall sealed on every column');
+ ok(out.start.rail>20,'the gold rail is on the deck');
+ ok(out.start.arena===D.KY-D.A0+1,'every arena row wears the All Range Mode marks');
+ // park the Skiff in the arena with nothing else around
+ const park=(x,y,alt,thrust)=>page.evaluate(([x,y,alt,thrust])=>{const A=__astroRush,S=A.S,s=S.ship;
+  for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type))q.alive=false;
+  s.x=x;s.y=y;s.alt=alt;s.fuel=20;s.hull=4;S.shot=false;S.phase='move';S.thrust=thrust;S.plan=alt;S.cf=[];A.syncRP();A.refresh();return true},[x,y,alt,thrust]);
+ await park(1,D.A0+1,1,3);
+ out.mood=await page.evaluate(()=>__astroRush.audio.mood);ok(out.mood==='keeper','the Gatekeeper\'s music plays in the arena');
+ out.moves=await page.evaluate(()=>__astroRush.options().map(o=>[o.x,o.y,o.a]));
+ ok(out.moves.length>0,'moves offered in the arena');
+ ok(out.moves.every(([,y])=>y>=D.A0),'no move below the arena floor');
+ ok(out.moves.every(([,y])=>y<D.IY),'nothing reaches past the sealed wall');
+ ok(out.moves.some(([,y])=>y===D.A0),'All Range Mode: can step back toward the floor row');
+ // v0.33.0: the move step lights the six-way marks on the hexes you can reach and dims the rest, with no green fills
+ out.ov=await page.evaluate(()=>{const A=__astroRush;A.refresh();return{...A.ovInfo(),opts:A.options().filter(o=>o.a===A.S.plan).length}});
+ ok(out.ov.lit>0&&out.ov.dim>=out.ov.lit&&out.ov.fill===0,'All Range Mode move hexes: lit marks, the rest dimmed, no green fills');
+ // v0.35.2: flying up to the arena from outside it, every reachable hex keeps the normal highlight (no lit marks), the
+ // arena's too, so the region has no holes in it
+ await park(4,D.A0-2,1,4);
+ out.ovOut=await page.evaluate(D=>{const A=__astroRush;A.refresh();const o=A.options().filter(o=>o.a===A.S.plan);return{...A.ovInfo(),opts:o.length,inArena:o.filter(o=>o.y>=D.A0).length}},D);
+ ok(out.ovOut.inArena>0&&out.ovOut.lit===0&&out.ovOut.dim===0&&out.ovOut.fill>=out.ovOut.opts-1,'from outside the arena: normal highlight on every reachable hex, arena rows too ('+JSON.stringify(out.ovOut)+')');
+ await park(1,D.A0+1,1,3);
+ out.arm=await page.evaluate(()=>document.querySelector('#guide')?.textContent.includes('All Range Mode')??null);
+ // the Gatekeeper's turn: slide right (die 6), aim a lance
+ out.slide=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.lance=[];A.clearRolls();A.forceRolls(6);await A.keeperPhase();
+  return{x:A.keeper.x,lance:S.lance.map(l=>({d:l.d,n:l.hexes.length,ys:l.hexes.map(h=>h[1])}))}});
+ ok(out.slide.x===5,'slide die 6 moves it right');
+ ok(out.slide.lance.map(l=>l.d).join()==='SW,S,SE'&&out.slide.lance.every(l=>l.ys.every(y=>y>=D.A0&&y<=D.KY)),'a fan of three warned lances (down-left, straight down, down-right), inside the arena');
+ ok((out.slide.lance.find(l=>l.d==='S')||{n:0}).n===D.KY-D.A0,'the straight lance runs down its column to the arena floor');
+ // v0.33.0: every hex you can hit it from is on the fan, and the lance needs TUNE.lanceNeed (5+)
+ out.fanCover=await page.evaluate(()=>{const A=__astroRush,S=A.S,k=A.keeper,D=A.DBG,on=new Set(S.lance.flatMap(l=>l.hexes.map(h=>h+'')));let lined=0,off=0;
+  for(const d of['S','SW','SE'])for(const[x,y]of A.hex.hexLine(k.x,D.KEEP_Y,d,4))if(y>=D.ARENA_Y0){lined++;if(!on.has(x+','+y))off++}return{lined,off,need:A.TUNE.lanceNeed}});
+ ok(out.fanCover.lined>0&&out.fanCover.off===0,'no hex in ray range of the Gatekeeper is left off the fan');ok(out.fanCover.need===5,'the lance hits on 5+');
+ if(process.env.SHOT){await page.waitForTimeout(400);await page.screenshot({path:process.env.SHOT+'-lance.png'})}
+ // stand on the lance: it fires (6 hits), the slide holds (3), and the old hexes fade
+ out.hit=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,[x,y]=S.lance[0].hexes[0];s.x=x;s.y=y;s.alt=1;A.syncRP();
+  const h0=s.hull;A.clearRolls();A.forceRolls(6,3);let done=false;const fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);await new Promise(r=>setTimeout(r,40))}
+  for(const f of A.fxInfo())fx.add(f.split(':')[0]);return{lost:h0-s.hull,x:A.keeper.x,fx:[...fx]}});   // the fade can outlast the phase when die rolls are Off
+ ok(out.hit.lost===1,'lance hit costs a shield');ok(out.hit.x===5,'die 3 holds');
+ ok(out.hit.fx.includes('fade'),'spent lance fades out');
+ // the slide never lands on the Skiff
+ out.block=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;s.x=A.keeper.x+1;s.y=A.DBG.KEEP_Y;s.alt=1;A.syncRP();S.lance=[];A.clearRolls();A.forceRolls(6);await A.keeperPhase();return A.keeper.x});
+ ok(out.block===5,'slide holds rather than land on the Skiff');
+ // three hits: the cinematic
+ await park(5,D.A0+1,1,3);
+ const hit=async last=>{await page.evaluate(()=>{const A=__astroRush;A.S.shot=false;A.S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh()});
+  const lz=await page.evaluate(()=>{const l=__astroRush.laser();return l.k==='ent'?l.e.type:l.k});ok(lz==='keeper','ray lines up on the Gatekeeper');
+  if(!last){await page.evaluate(()=>__astroRush.doFire());await idle();return}
+  const p=page.evaluate(()=>__astroRush.doFire());
+  await page.waitForFunction(()=>__astroRush.cine.on,null,{timeout:15000});
+  out.cine=await page.evaluate(()=>({rail:__astroRush.cine.rail,bars:!document.getElementById('cine').hidden,body:document.body.classList.contains('cine'),mood:__astroRush.audio.mood,lance:__astroRush.S.lance.length}));
+  out.lockedFL=await page.evaluate(()=>{document.getElementById('zF').click();return __astroRush.freeLook().on});ok(!out.lockedFL,'free look locked during the cinematic');
+  if(process.env.SHOT){await page.waitForTimeout(1800);await page.screenshot({path:process.env.SHOT+'-cine.png'});await page.waitForTimeout(2600);await page.screenshot({path:process.env.SHOT+'-sink.png'})}
+  else await page.waitForTimeout(1200);
+  if(await page.evaluate(()=>__astroRush.cine.on))await page.keyboard.press('Space');out.skipped=Date.now();await p;out.skipMs=Date.now()-out.skipped};
+ out.fuel0=await page.evaluate(()=>{__astroRush.S.ship.fuel=20;return 20});
+ out.edgeUp=await page.evaluate(async D=>{await __astroRush.raiseEdge(D.A0);return __astroRush.edge},D);ok(out.edgeUp.on&&out.edgeUp.k===1,'the arena\'s edge field is up');
+ await hit(false);await hit(false);
+ out.hp=await page.evaluate(()=>__astroRush.keeper.hp);ok(out.hp===1,'two hits leave 1 HP');
+ await hit(true);await idle();
+ ok(out.cine&&out.cine.bars&&out.cine.body,'letterbox bars during the cinematic');
+ ok(out.cine&&out.cine.mood==='hush','music cut');ok(out.cine&&out.cine.rail===0,'rail gone before the cinematic');ok(out.cine&&out.cine.lance===0,'warned lance cleared (fading)');
+ ok(out.skipMs<4000,'Space skips the rest');
+ out.after=await page.evaluate(()=>{const A=__astroRush,S=A.S;return{alive:A.keeper.alive,wall:S.cells[A.DBG.INNER_Y].map(c=>c.w),fuel:S.ship.fuel,salv:(S.salv||[]).filter(q=>q.bank).map(q=>({x:q.x,y:q.y,k:q.perk})),cine:A.cine,score:S.score,phase:S.phase}});
+ out.edgeAfter=await page.evaluate(()=>__astroRush.edge);ok(!out.edgeAfter.on,'the edge field sinks with the arena');
+ ok(!out.after.alive,'Gatekeeper destroyed');ok(out.after.wall.every(w=>w===0),'sealed wall gone');ok(out.after.cine.gate!==null,'wall group exists');
+ ok(out.after.fuel===23,'+3 fuel from the wreck');ok(out.after.salv.length===1,'banked perk canister drops');
+ out.moves2=await page.evaluate(()=>{const A=__astroRush,s=A.S.ship;s.x=3;s.y=A.DBG.KEEP_Y;s.alt=1;A.S.plan=1;A.syncRP();A.S.phase='move';A.S.thrust=3;A.refresh();return A.options().filter(o=>o.y>=A.DBG.INNER_Y).length});
+ ok(out.moves2>0,'the way on is open');
+ ok(out.after.cine.arena===0,'the arena\'s All Range Mode marks are gone');
+ // the arena is plain hexes now: forward moves only, the ray straight ahead, no aim ring
+ out.plain=await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship;s.x=3;s.y=A.DBG.ARENA_Y0+2;s.alt=1;S.plan=1;A.syncRP();S.phase='move';S.thrust=3;S.aim='NE';A.refresh();
+  const o=A.options();return{n:o.length,back:o.filter(q=>q.y<s.y).length,hold:o.filter(q=>q.cost===0).length,guide:(document.querySelector('#guide')||{}).textContent||''}});
+ ok(out.plain.n>0&&out.plain.back===0&&out.plain.hold===0,'after the fall the arena is plain hexes: no backing up, no Hold position');
+ ok(!/All Range Mode/.test(out.plain.guide),'the guide no longer says All Range Mode in the arena');
+ // collect it: banked, shown in the Perk row, P turns it on
+ out.bank=await page.evaluate(()=>{const A=__astroRush,S=A.S,c=S.salv.find(q=>q.bank),s=S.ship;s.x=c.x;s.y=c.y-1;s.alt=0;S.plan=0;S.thrust=3;S.phase='move';A.syncRP();A.refresh();return{k:c.perk,x:c.x,y:c.y}});
+ await page.evaluate(([x,y])=>__astroRush.doMove(__astroRush.options().find(o=>o.x===x&&o.y===y&&o.a===0)),[out.bank.x,out.bank.y]);await idle();
+ out.row=await page.evaluate(()=>{const A=__astroRush,S=A.S,b=document.getElementById('perkBank');return{bank:S.bank&&S.bank.k,perk:S.perk&&S.perk.k,row:!document.getElementById('perkRow').hidden,btn:!b.hidden,on:!b.disabled,name:b.getAttribute('aria-label')||''}});
+ ok(out.row.bank===out.bank.k&&!out.row.perk,'collected perk is banked, not running');
+ ok(out.row.row&&out.row.btn&&/banked/.test(out.row.name),'Perk row shows the banked perk');
+ if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'-bank.png'});
+ await page.evaluate(()=>{const A=__astroRush;A.S.phase='move';A.refresh()});
+ await page.keyboard.press('p');
+ out.used=await page.evaluate(()=>{const S=__astroRush.S;return{bank:S.bank,perk:S.perk&&S.perk.k,left:S.perk&&S.perk.left,full:S.perk&&__astroRush.SALVAGE.perkUses[S.perk.k],btn:!document.getElementById('perkBank').hidden}});
+ ok(!out.used.bank&&out.used.perk===out.bank.k&&out.used.left===out.used.full&&out.used.full>=1&&!out.used.btn,'P turns the banked perk on with its full uses');
+ // Reduce motion: a fresh mission, the cinematic still plays (cuts), and ends cleanly
+ await page.evaluate(()=>{__astroRush.setOpt('motion',true);__astroRush.newGame(1)});await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});
+ await park(4,D.A0+1,1,3);
+ out.rm=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;k.hp=1;S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
+  const t0=performance.now();await A.doFire();return{ms:performance.now()-t0,alive:k.alive,wall:S.cells[A.DBG.INNER_Y].every(c=>!c.w),reduce:A.reduceMotion()}});
+ ok(out.rm.reduce&&!out.rm.alive&&out.rm.wall,'reduce motion: still destroyed and the wall clears');
+ out.rmArena=await page.evaluate(()=>__astroRush.cine.arena);ok(out.rmArena===0,'reduce motion: the arena marks just switch off');
+ // the dissolve itself, unskipped: each row strobes and goes out, the Gatekeeper's rail row first
+ await page.evaluate(()=>{__astroRush.setOpt('motion',false);__astroRush.newGame(1)});await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});
+ await park(4,D.A0+1,1,3);
+ out.dis=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;k.hp=1;S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
+  const trace=[];let done=false;const p=A.doFire().then(()=>done=true);
+  const camAt=[];while(!done){const c=A.cine;if(c.on&&c.arenaOp.length){trace.push(c.arenaOp);if(c.arenaOp.some(v=>v<1))camAt.push(c.cam)}await new Promise(r=>requestAnimationFrame(r))}
+  const n=trace.length?trace[0].length:0,outAt=i=>{const j=trace.findIndex(t=>t[i]===0);return j<0?trace.length:j};
+  return{n,frames:trace.length,firstOut:outAt(n-1),lastOut:outAt(0),flicker:trace.some(t=>t.some(v=>v>0&&v<1)),gameCam:camAt.length>0&&camAt.every(c=>!c),fov:A.cine.fov,after:A.cine.arena,on:A.cine.on}});
+ ok(out.dis.n===D.KY-D.A0+1&&out.dis.flicker,'the arena rows strobe before they go out (headless frames are too slow to catch every flicker)');
+ ok(out.dis.firstOut>=0&&out.dis.firstOut<out.dis.lastOut,'row by row, from the rail back toward the near edge');
+ ok(out.dis.after===0&&!out.dis.on,'the marks are gone before control returns');
+ ok(out.dis.gameCam,'the dissolve plays in the normal game view, after the scene camera hands back');ok(out.dis.fov===35,'the perspective lens is reset for free look');
+ await page.evaluate(()=>__astroRush.setOpt('motion',false));
+ out.errors=errors;ok(!errors.length,'no console errors');
+ console.log(JSON.stringify({...out,fails},null,1));await browser.close();process.exit(fails.length?1:0)})();
