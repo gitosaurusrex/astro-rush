@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.40.2] - 2026-12-13
+
+### Changed
+- **Starfield.** A faint violet nebula and stars replace the planet in the upper left of the board view and Free Look.
+
 ## [0.40.1] - 2026-12-13
 
 ### Fixed
