@@ -121,7 +121,7 @@ const SHOTS={
  /* the aim ring and the crossfire in the approach zone (since v0.35.0 the centre spire's fan of three) */
  async zone(){const {browser,page}=await game();
   await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=A.DBG.ZONE_Y+1;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;const om=A.overmind;om.shields=[1,3];om.down=[];
-   for(const q of S.ents)if(q.type==='fighter')q.alive=false;S.cf=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2);S.phase='fire';A.syncRP();A.setAim('NE');A.refresh()});   // the shoot step: the full ring, with key caps
+   for(const q of S.ents)if(q.type==='fighter')q.alive=false;S.cf=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2);S.phase='fire';A.syncRP();A.setAim('NE');A.refresh();A.raiseEdge(A.DBG.ZONE_Y)});   // the shoot step: the full ring, with key caps; the zone's edge field up behind (v0.35.1)
   const p=await settle(page);await sleep(800);await shot(page,'ui-ring.jpg',around(p,900,600));
   /* the warned crossfire on its own: shot spent, so the aim ring and its red firing line are gone */
   await page.evaluate(()=>{const A=__astroRush;A.S.shot=true;A.refresh()});await page.mouse.move(5,300);await sleep(1200);
@@ -154,12 +154,18 @@ const SHOTS={
   /* a homing rocket closing in near the Overmind */
   {const id=await page.evaluate(()=>{const A=__astroRush,S=A.S,Z=A.DBG.ZONE_Y;for(const q of S.ents)if(q.type==='fighter')q.alive=false;S.ship.x=4;S.ship.y=Z;S.ship.alt=1;S.plan=1;
     const m={type:'missile',x:4,y:Z+3,alt:2,id:S.nextId++,hp:1,alive:true,zone:'C'};S.ents.push(m);A.syncRP();A.refresh();return m.id});
-   await shoot('missile',{id});await cardShot(page,'card-missile.png');
-   await page.evaluate(()=>__astroRush.setSel(null));await page.click('#zC').catch(()=>{});await settle(page);await sleep(800);
-   await shot(page,'om-rocket.jpg',around(await page.evaluate(()=>__astroRush.screenOf('ship')),900,600),{css:true})}
+   await shoot('missile',{id});await cardShot(page,'card-missile.png')}
   /* the Overmind's card */
   {const om=await page.evaluate(()=>{const A=__astroRush,o=A.overmind;o.shields=[1,3];o.down=[];return o.id});await page.evaluate(id=>__astroRush.setSel({id}),om);await sleep(1500);await cardShot(page,'card-overmind.png')}
   await browser.close()},
+ /* a homing rocket closing in on the Skiff in the approach zone, with the zone's edge field up behind it (v0.35.1).
+    Its own shot at 1x since v0.36.2: at 2x the field's bands made swiftshader's screenshot time out */
+ async rocket(){const {browser,page}=await game();
+  await page.click('#zV');await sleep(400);await page.click('#zIn');await page.click('#zIn');await page.click('#zV');await sleep(300);
+  await page.evaluate(()=>{const A=__astroRush,S=A.S,Z=A.DBG.ZONE_Y;for(const q of S.ents)if(q.type==='fighter')q.alive=false;S.ship.x=4;S.ship.y=Z;S.ship.alt=1;S.plan=1;S.phase='fire';S.shot=true;S.cf=[];
+   S.ents.push({type:'missile',x:4,y:Z+3,alt:2,id:S.nextId++,hp:1,alive:true,zone:'C'});A.syncRP();A.refresh();A.raiseEdge(Z)});
+  const p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
+  await shot(page,'om-rocket.jpg',around(p,900,600));await browser.close()},
  /* salvage canisters of all three kinds */
  async salvage(){const {browser,page}=await game({dpr:2});
   const ids=await page.evaluate(()=>{const A=__astroRush,S=A.S,y=A.DBG.OUTER_Y+4;for(const q of S.ents)if(q.type==='fighter')q.alive=false;S.ship.x=4;S.ship.y=y;S.ship.alt=1;S.plan=1;
@@ -205,13 +211,15 @@ const SHOTS={
   await look('board-overview.jpg',[4.5,Z.L/2],1.2,.5,46,wide);
   await browser.close()},
 };
-/* the Gatekeeper: its arena with a warned lance, a close-up and card, its fall, and the banked perk */
+/* the Gatekeeper: its arena with its warned laser beams, a close-up and card, its fall, and the banked perk */
 SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  const D=await page.evaluate(()=>{const D=__astroRush.DBG;return{A0:D.ARENA_Y0,KY:D.KEEP_Y}});
  const park=(x,y,alt)=>page.evaluate(([x,y,alt])=>{const A=__astroRush,S=A.S,s=S.ship;for(const q of S.ents)if(['missile','fighter'].includes(q.type))q.alive=false;
   s.x=x;s.y=y;s.alt=alt;s.fuel=20;s.hull=4;S.shot=false;S.phase='move';S.thrust=S.left=3;S.roll=3;S.plan=alt;S.cf=[];A.syncRP();A.refresh()},[x,y,alt]);
  await park(3,D.A0+1,1);
- /* its turn: hold (3), then warn of its fan of three lances (v0.33.0) */
+ /* inside the arena: its edge force field stands behind the Skiff (v0.33.1) */
+ await page.evaluate(A0=>__astroRush.raiseEdge(A0),D.A0);
+ /* its turn: hold (3), then warn of its fan of three laser beams (v0.33.0) */
  await page.evaluate(async()=>{const A=__astroRush;A.S.lance=[];A.clearRolls();A.forceRolls(3);await A.keeperPhase();A.setAim('N');A.refresh()});
  let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
  const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));

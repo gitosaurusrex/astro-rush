@@ -17,7 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.36.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.36.2</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a href="./">Contents</a></li>
@@ -72,7 +72,7 @@
  <h3 id="menu">Rules and the menu</h3>
  <p><b>?</b> opens the <b>Rules</b>: the must-know rules on one sheet, with a link to this codex at the bottom. <b>☰</b> opens the menu: <b>Settings</b>, <b>Rules</b>, <b>About</b> (the story so far, the game's inspirations, and its version and release date), <b>Restart level</b> (fly the same fortress again from the launch pad, with the shields, fuel and score you started the level with; it asks first) and <b>New game</b> (back to the title screen).</p>
  <figure class="mid">
-  <img src="img/ui-rules.png" width="1240" height="720" alt="The bottom of the in-game Rules sheet: the winning rule, then a Full codex link that opens this codex in a new tab, and the Back to the board button">
+  <img src="img/ui-rules.png" width="1240" height="720" alt="The bottom of the in-game Rules sheet: the Gatekeeper and Overmind rules, then a Full codex link that opens this codex in a new tab, and the Back to the board button">
   <figcaption>The <b>Full codex ↗</b> link at the bottom of the Rules opens this codex in a new tab.</figcaption>
  </figure>
 </section>
@@ -89,7 +89,7 @@
   <li><span class="sw zap"></span><b>Hazard</b> (amber): you can get there, but every path crosses a force field or rams a Dart, at 1 shield each.</li>
   <li><span class="sw cf"></span><b>Crossfire</b> (red, striped): the Overmind has warned it will fire along these hexes. See <a href="overmind.html#crossfire">crossfire</a>.</li>
  </ul>
- <p>In <a href="flight.html#arm">All Range Mode</a> the move step looks different, so the board stays quiet: every six-way mark in the zone dims, and the marks on the hexes you can reach light up, <b>cyan</b> for a clear path, <b>amber</b> for a hazard, and <b>red</b> where warned fire (crossfire or the Gatekeeper's lances) will land. That starts once you're in it: on the turn you fly up to the zone, every hex you can reach keeps the normal highlight, the ones past the zone's first row too.</p>
+ <p>In <a href="flight.html#arm">All Range Mode</a> the move step looks different, so the board stays quiet: every six-way mark in the zone dims, and the marks on the hexes you can reach light up, <b>cyan</b> for a clear path, <b>amber</b> for a hazard, and <b>red</b> where warned fire (crossfire or the Gatekeeper's laser beams) will land, and the key's <b>Clear</b> swatch turns cyan to match. That starts once you're in it: on the turn you fly up to the zone, every hex you can reach keeps the normal highlight, the ones past the zone's first row too.</p>
  <p>With the <b>Threat rings</b> assist on (always in the cadet run), a <b>red ring</b> on a lit hex means at least one turret or ion tower can shoot at it at your planned altitude. Which guns, and on what roll, is yours to work out by scanning them. The <b>Colour-blind board</b> setting swaps green for blue and amber for striped amber, and cross-hatches crossfire; see <a href="controls.html#settings">Settings</a>.</p>
  <h3 id="preview">Previewing a flight</h3>
  <figure>
@@ -158,7 +158,7 @@
  <p>In the shoot step a segmented <b>reticle</b> in the ray's colour marks exactly where your shot will land. In All Range Mode, a <b>ring of six arrows</b> drawn on the deck, on the edges of your Skiff's hex, aims the ray along one of the six hex lines: the glowing red arrow is your current aim, pink arrows have a target down their line, and violet arrows are open lines. In the move step the ring stays <b>quiet</b>: dimmer, without key caps, and a click goes straight to the hex beneath, so a short move never lands on an arrow. You can still aim before you move by clicking a target in line or pressing <kbd>Q</kbd> / <kbd>E</kbd>. In the shoot step the ring comes alive: click an arrow, press <kbd>Q</kbd> / <kbd>E</kbd> (their key caps sit beside the arrows they turn to), or click a target in line. At the zone's edge, and at the board's sides, an edge whose line would leave the zone stays a plain dim edge with no arrow, because the ray can't leave it. While you aim, the rest of the board dims so the six firing lines stand out.</p>
  <div class="figs">
   <figure><img src="../assets/screenshot-reticle.png" width="2800" height="1800" alt="The reticle locked on an open spire of the Overmind"><figcaption>The reticle locked on target.</figcaption></figure>
-  <figure><img src="img/ui-ring.jpg" width="900" height="600" alt="The six aim arrows on the edges of the Skiff's hex in All Range Mode, drawn on the deck: the current aim glowing red, the other lines violet, with Q and E key caps beside the arrows they turn to"><figcaption>The aim ring in All Range Mode.</figcaption></figure>
+  <figure><img src="img/ui-ring.jpg" width="900" height="600" alt="The six aim arrows on the edges of the Skiff's hex in All Range Mode, drawn on the deck: the current aim glowing red, the other lines violet, with Q and E key caps beside the arrows they turn to and the approach zone's force field behind the Skiff"><figcaption>The aim ring in All Range Mode.</figcaption></figure>
  </div>
 </section>
 
@@ -192,7 +192,7 @@
  <p>Shut down the Overmind and a winged crest assembles over a gold <b>VICTORY</b>; lose and the Overmind rises behind a <b>DEFEAT</b> banner. Both lead to the <b>debrief</b>. They are covered in <a href="missions.html">Missions and scoring</a>.</p>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.36.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.36.2 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>
