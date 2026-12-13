@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-13
+
+### Changed
+- **Graphics settings.** Choose Lite, Standard or Full on any device. Standard is the previous phone preset and remains the phone default. Full now brings shadows, deck reflections and higher detail to phones too.
+- **Active graphics.** Settings shows which profile is running while a change waits for reload. A browser graphics reset still selects Lite for the next load. Players can switch back after recovery.
+
 ## [0.38.0] - 2026-12-13
 
 ### Added

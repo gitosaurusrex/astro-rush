@@ -73,6 +73,10 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .pmodal h3.seth{margin:18px 0 0;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9b4ff}
 .seg{display:flex;border:1px solid #4a2c86}.seg button{min-width:72px;min-height:40px;border:0!important;font:600 15px "Chakra Petch",sans-serif;padding:0 12px}
 .pmodal .seg button[aria-checked=true]{background:var(--pink)!important;color:#fff!important}
+.setgfx{grid-template-columns:minmax(0,1fr);gap:8px}
+.setgfx b{display:flex;align-items:center;justify-content:space-between}
+.setgfx b small{color:var(--cyan);font-weight:500}
+.setgfx .seg button{flex:1;min-width:0;min-height:44px;padding:0 3px}
 .setnote{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--yellow)}.setnote[hidden]{display:none}
 .setnote button{min-height:36px;font:600 14px "Chakra Petch",sans-serif}
 body.cb .bkey .lg[data-tip=lg-ok] i{background:#4aa8ff!important}
@@ -880,7 +884,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.38.0',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.39.0',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1148,8 +1152,12 @@ function auButtons(){const pm=$('pmodal');if(!pm)return;
  for(const r of pm.querySelectorAll('[data-vol]')){const on=r.dataset.vol==='sfx'?AU.sfxOn:AU.musOn;r.disabled=!on;r.closest('.svol').classList.toggle('off',!on)}
  for(const b of pm.querySelectorAll('[data-seg]'))b.setAttribute('aria-checked',b.dataset.val===optVal(b.dataset.seg));
  {const r=pm.querySelector('[data-dice]');if(r){r.value=DICE_OPTS.indexOf(OPT.dice);r.setAttribute('aria-valuetext',dName(OPT.dice));for(const i of pm.querySelectorAll('.sdl i'))i.classList.toggle('on',i.dataset.d===OPT.dice)}}
- const gn=pm.querySelector('#gfxNote');if(gn){const want=optVal('gfx')==='lite';gn.hidden=want===LITE||LITE_URL;
-  gn.querySelector('span').textContent=`${want?'Lite':'Full'} graphics take over when the game reloads.`;gn.querySelector('button').textContent=S&&!titleOn&&S.phase!=='over'?'Reload now (restarts the mission)':'Reload now'}}
+ const gn=pm.querySelector('#gfxNote');if(gn){const want=graphicsChoice();gn.hidden=want===graphicsMode;
+  pm.querySelector('#gfxHelp').textContent=LITE_URL?'This link locks graphics to Lite. Remove ?lite to choose another setting.':{
+   lite:'Smaller textures and simpler lighting use the least memory.',
+   standard:'Detailed lighting without shadows or deck reflections. Recommended for phones.',
+   full:'Shadows, deck reflections and extra detail. Uses the most GPU power.'}[want];
+  gn.querySelector('span').textContent=`${GFX[want]} applies after reload.`;gn.querySelector('button').textContent=S&&!titleOn&&S.phase!=='over'?'Reload now (restarts the mission)':'Reload now'}}
 function setVol(kind,v){v=Math.max(0,Math.min(1,v));if(kind==='sfx'){AU.sfxVol=v;store.set('astro.sfxVol',v);if(AU.bus)AU.bus.gain.value=.8*v}
  else{AU.musVol=v;store.set('astro.musVol',v);if(AU.el)AU.el.volume=musLevel();if(SCK.el)SCK.el.volume=MUSIC[SCK.k].volume*v}}
 function toggleMusic(){AU.musOn=!AU.musOn;store.set('astro.music',AU.musOn?'1':'0');if(AU.musOn){const m=AU.mood;AU.mood=null;setMusic(m)}else if(AU.el){fadeOut(AU.el,300);AU.el=null}auButtons()}
@@ -1397,11 +1405,24 @@ const keeperAwake=k=>!!k&&k.alive&&S.ship.y>=KEEP_WAKE&&S.ship.y<=KEEP_Y;
 
 /* ================= three.js scene ================= */
 const cv=$('cv'),stage=$('stage');
-/* Graphics profiles. Phones get a lighter one; "lite" (after the browser has dropped the 3D view once, or ?lite)
-   is lighter still. ?full clears the remembered lite setting. */
-if(/[?&]full\b/.test(location.search))store.set('astroRush.lite','');
-const LITE_URL=/[?&]lite\b/.test(location.search),LITE=LITE_URL||store.get('astroRush.lite')==='1';
-const lowPower=LITE||matchMedia('(pointer:coarse)').matches;
+/* A pointer only selects the initial default. The same profile always builds the same renderer.
+   Honour a saved Lite fallback from before v0.39. The former phone Full becomes Standard. */
+const GFX={lite:'Lite',standard:'Standard',full:'Full'};
+const gfxDefault=matchMedia('(pointer:coarse)').matches?'standard':'full';
+const gfxURL=new URL(location.href),LITE_URL=gfxURL.searchParams.has('lite');
+function graphicsChoice(){
+ if(LITE_URL)return 'lite';
+ const saved=store.get('astroRush.graphics');
+ if(Object.keys(GFX).includes(saved))return saved;
+ return store.get('astroRush.lite')==='1'?'lite':gfxDefault}
+function saveGraphics(mode){
+ if(!LITE_URL&&Object.keys(GFX).includes(mode))store.set('astroRush.graphics',mode)}
+// Consume explicit selections once. A later reload must respect a new choice or a WebGL fallback.
+if(gfxURL.searchParams.has('full')||gfxURL.searchParams.has('standard')){
+ saveGraphics(gfxURL.searchParams.has('standard')?'standard':'full');
+ gfxURL.searchParams.delete('standard');gfxURL.searchParams.delete('full');
+ try{history.replaceState(history.state,'',gfxURL.href)}catch(e){}}
+const graphicsMode=graphicsChoice(),LITE=graphicsMode==='lite',lowPower=graphicsMode!=='full';
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!lowPower,powerPreference:lowPower?'default':'high-performance'});
 renderer.setPixelRatio(Math.min(LITE?1:lowPower?1.25:2,window.devicePixelRatio||1));
 renderer.shadowMap.enabled=!lowPower;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1547,7 +1568,7 @@ function edgeHit(x,y,z){if(!EDGE.g)return;const m=new THREE.MeshBasicMaterial({c
 /* the deck's edges in board space; on a mission it runs on under the Overmind and ends cleanly behind its pillars */
 const BX0=-.75,BX1=W+.75,BY0=-1.4;let BY1=L+.6;
 let boardMesh=null;
-/* Full desktop only. Reflect the camera across the deck, flipping its local X as well so
+/* Full only. Reflect the camera across the deck, flipping its local X as well so
    front faces stay front faces. Sample in world space so the reflection stays registered
    between updates. No history buffers, depth reads or floating-point extensions required. */
 const mirror=lowPower?null:{
@@ -2885,7 +2906,7 @@ $('zIn').onclick=()=>{if(FL.on)flZoom(1/1.2);else zoomMul=Math.min(2.6,zoomMul*1
 $('zOut').onclick=()=>{if(FL.on)flZoom(1.2);else zoomMul=Math.max(.55,zoomMul/1.2)};
 $('zC').onclick=()=>{if(FL.on)exitFreeLook();else pan.set(0,0,0)};
 /* Capture directly after drawing (the WebGL buffer need not be preserved).
-   Keep the device resolution on phones. Supersample smaller desktop windows. */
+   Keep the running resolution on Lite and Standard. Supersample smaller windows on Full. */
 $('zPhoto').onclick=()=>{
  if(!FL.on||FL.back)return;
  const ratio=renderer.getPixelRatio(),k=lowPower?ratio:Math.max(ratio,Math.min(2,2560/Math.max(cw,ch)));
@@ -2926,8 +2947,8 @@ function tryFly(o){if(PAUSE.on)return false;const al=S.tut?tutAllowedMove():null
  if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the ringed hex');return false}
  if(al&&S.plan!==al.a){toast(`Cadet run: set ALT ${al.a} on the altimeter first`);return false}
  doMove(o);return true}
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!LITE)store.set('astroRush.lite','1');$('glLost').hidden=false},false);
-{let gpu='unknown';try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}$('glGpu').textContent='GPU: '+gpu+(LITE?' · lite graphics on':lowPower?' · phone graphics':'')}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();saveGraphics('lite');auButtons();$('glLost').hidden=false},false);
+{let gpu='unknown';try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}$('glGpu').textContent='GPU: '+gpu+' · '+GFX[graphicsMode]+' graphics'}
 cv.addEventListener('webglcontextrestored',()=>{$('glLost').hidden=true;ovKey='';thumbKey=''},false);
 $('glReload').onclick=()=>location.reload();
 new ResizeObserver(()=>{const r=stage.getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);renderer.setSize(cw,ch,false);buildSky()}).observe(stage);
@@ -3801,9 +3822,9 @@ const scSfxOf=k=>{for(const[,l]of SC_SFX)for(const r of l)if(r[0]===k)return r;r
 const PLAY_SVG='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z"/></svg>',STOP_SVG='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2h10v10H2z"/></svg>';
 const segHtml=(k,lbl,opts,dis)=>`<div class="seg" role="radiogroup" aria-label="${lbl}">${opts.map(([v,n])=>`<button role="radio" data-seg="${k}" data-val="${v}" aria-checked="false"${dis?' disabled':''}>${n}</button>`).join('')}</div>`;
 const dName=k=>({off:'Off',fast:'Fast',normal:'Normal',slow:'Slow'}[k]);
-const optVal=k=>k==='gfx'?(LITE_URL||store.get('astroRush.lite')==='1'?'lite':'full'):OPT[k];
-/* options that apply at once; graphics need a reload because the renderer is built for one or the other */
-function setOpt(k,v){if(k==='gfx'){store.set('astroRush.lite',v==='lite'?'1':'0')}
+const optVal=k=>k==='gfx'?graphicsChoice():OPT[k];
+/* options that apply at once; graphics need a reload because the renderer is built once per page */
+function setOpt(k,v){if(k==='gfx')saveGraphics(v);
  else{OPT[k]=k==='motion'?(v?'1':'0'):v;const key={speed:'astro.speed',hints:'astro.hints',cb:'astro.cb',motion:'astro.motion',warn:'astro.warnLines',autoAim:'astro.autoAim',plotter:'astro.plotter',threat:'astro.threat',rings:'astro.rings',dice:'astro.dice'}[k];store.set(key,k==='speed'||k==='dice'?v:v?'1':'0');
   if(k==='motion')applyMotion();if(k==='cb')applyCb();if(['hints','cb','warn','plotter','threat','rings'].includes(k)){ovKey='';if(S)refresh()}}
  auButtons()}
@@ -3822,8 +3843,10 @@ const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
  <div class="setrow"><div><b>Die rolls</b><small>How long each roll's void stays open. Off skips it: the action log still shows every roll. A click, Space or Enter skips one roll.</small></div>
   <div class="sdice"><input type="range" min="0" max="3" step="1" data-dice value="${DICE_OPTS.indexOf(OPT.dice)}" aria-label="Die rolls" aria-valuetext="${dName(OPT.dice)}"><span class="sdl" aria-hidden="true">${DICE_OPTS.map((k,i)=>`<i data-d="${k}" style="left:${i*100/3}%;transform:translateX(-${i*100/3}%)">${dName(k)}</i>`).join('')}</span></div></div>
  <h3 class="seth">Display</h3>
- <div class="setrow"><div><b>Graphics</b><small>${LITE_URL?'Lite is on because the address ends in ?lite':'Lite uses smaller textures and skips shadows and reflections. Touchscreens use lighter graphics even on Full.'}</small></div>${segHtml('gfx','Graphics',[['full','Full'],['lite','Lite']],LITE_URL)}
-  <div class="setnote" id="gfxNote" hidden><span></span><button data-reload>Reload now</button></div></div>
+ <div class="setrow setgfx"><b>Graphics <small id="gfxActive">${GFX[graphicsMode]} active</small></b>
+  ${segHtml('gfx','Graphics',Object.entries(GFX),LITE_URL)}
+  <small id="gfxHelp" aria-live="polite"></small>
+  <div class="setnote" id="gfxNote" hidden><span role="status"></span><button data-reload>Reload now</button></div></div>
  <div class="setrow"><div><b>Reduce motion</b><small>No screen shake, sweeping wall scans, moving chevrons or sliding panels, and the Skiff flies level. Follows your device until you change it.</small></div><button class="tgl" role="switch" data-sw="motion" aria-checked="false" aria-label="Reduce motion"><span>Off</span></button></div>
  <div class="setrow"><div><b>Colour-blind board</b><small>Blue and amber hexes, with stripes and cross-hatching, in place of green, yellow and red</small></div><button class="tgl" role="switch" data-sw="cb" aria-checked="false" aria-label="Colour-blind board"><span>Off</span></button></div></div>
  <div class="stab" id="stAst" role="tabpanel" aria-labelledby="stAstT" hidden>
@@ -4174,7 +4197,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
-window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,ovInfo:()=>{const n={lit:0,dim:0,fill:0};ovG.children.forEach(m=>{if(m.geometry===armIconGeo)n.lit++;else if(m.geometry===armDimGeo)n.dim++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
+window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,graphicsMode,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,ovInfo:()=>{const n={lit:0,dim:0,fill:0};ovG.children.forEach(m=>{if(m.geometry===armIconGeo)n.lit++;else if(m.geometry===armDimGeo)n.dim++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */

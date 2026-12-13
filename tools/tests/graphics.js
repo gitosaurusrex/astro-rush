@@ -6,6 +6,7 @@ async function check(name,touch,lite){
  const {browser,page,errors}=await open({q:'?debug'+(lite?'&lite':''),touch,dpr:touch?3:1,
   viewport:touch?{width:390,height:844}:{width:1024,height:700},hideDebug:true});
  try{
+  assert.equal(await page.evaluate(()=>__astroRush.graphicsMode),lite?'lite':touch?'standard':'full');
   await start(page);
   const frame=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(__astroRush.gl())))));
   const g=await frame();console.log(name,g);
@@ -48,7 +49,7 @@ async function check(name,touch,lite){
   if(name==='touch'){
    // Exercise the game's context-loss listener and its saved preference on a fresh load.
    await page.evaluate(()=>document.querySelector('#cv').dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
-   assert.equal(await page.evaluate(()=>localStorage.getItem('astroRush.lite')),'1');
+   assert.equal(await page.evaluate(()=>localStorage.getItem('astroRush.graphics')),'lite');
    await page.reload();await page.waitForFunction(()=>window.__astroRush?.S);
    assert(await page.evaluate(()=>__astroRush.lite&&__astroRush.gl().mirror===null))}
   assert.deepEqual(errors,[])

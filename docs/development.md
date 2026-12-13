@@ -63,17 +63,19 @@ design/hud-redesign/  the approved sketches for v0.26.0 (fixed-zone HUD, aim rin
 
 ## Rendering budgets
 
-The desktop Full profile updates a half-size reflection at most 20 times a second during steady play, capped at 720 pixels on its longest side. It draws the walls and miniatures from a mirrored camera, with shadows reused and tactical overlays excluded. The deck shader projects the last image in world space. Local glow comes from small additive meshes and texture stamps. The main view renders directly to the canvas.
+The Full profile updates a half-size reflection at most 20 times a second during steady play, capped at 720 pixels on its longest side. It draws the walls and miniatures from a mirrored camera, with shadows reused and tactical overlays excluded. The deck shader projects the last image in world space. Local glow comes from small additive meshes and texture stamps. The main view renders directly to the canvas.
 
 | Profile | Deck pixels per unit | Pixel ratio cap | Reflection pass and shadow maps |
 |---|---:|---:|---|
-| Full, fine pointer | 96 | 2 | Yes |
-| Full, coarse pointer | 72 | 1.25 | No |
-| Lite, any pointer | 60 | 1 | No |
+| Full | 96 | 2 | Yes |
+| Standard | 72 | 1.25 | No |
+| Lite | 60 | 1 | No |
 
-Lite also skips the environment map. The two base and emission maps together use about 50, 28 and 20 MiB respectively before mipmaps, excluding staging canvases. `?full` clears the saved Lite preference and still respects the pointer profile. A WebGL loss selects Lite on reload. Free Look exports use the running canvas resolution on the lighter profiles.
+Lite also skips the environment map. The two base and emission maps together use about 50, 28 and 20 MiB respectively before mipmaps, excluding staging canvases.
 
-Use `node tools/tests/graphics.js` to check the three paths. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
+A coarse pointer defaults to Standard and a fine pointer defaults to Full. The saved `astroRush.graphics` choice takes precedence. With no saved profile, the old `astroRush.lite=1` still selects Lite. A WebGL loss saves Lite for the next load. Players can change it in Settings. The `?lite` link forces Lite without changing the preference. The `?full` and `?standard` shortcuts save a choice once and remove themselves from the URL so later changes and fallback still work. Free Look exports use the running canvas resolution on the lighter profiles.
+
+Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
 
 ## Checks
 

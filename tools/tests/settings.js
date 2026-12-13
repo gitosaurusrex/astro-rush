@@ -42,8 +42,8 @@ const {open,start}=require('./lib');
  ok(out.motion.rm&&out.motion.rules>=8,'reduce motion switches the CSS blocks on');
  out.shake=await page.evaluate(async()=>{__astroRush.shake=12;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return __astroRush.shake});ok(out.shake===0,'no screen shake');
  /* Graphics: Lite is saved and offers a reload */
- await page.click('[data-seg=gfx][data-val=lite]');out.gfx=await page.evaluate(()=>({ls:localStorage.getItem('astroRush.lite'),note:!document.getElementById('gfxNote').hidden,btn:document.querySelector('#gfxNote button').textContent}));
- ok(out.gfx.ls==='1'&&out.gfx.note&&/restarts the mission/.test(out.gfx.btn),'Lite saved, reload offered');
+ await page.click('[data-seg=gfx][data-val=lite]');out.gfx=await page.evaluate(()=>({ls:localStorage.getItem('astroRush.graphics'),note:!document.getElementById('gfxNote').hidden,btn:document.querySelector('#gfxNote button').textContent}));
+ ok(out.gfx.ls==='lite'&&out.gfx.note&&/restarts the mission/.test(out.gfx.btn),'Lite saved, reload offered');
  /* everything is remembered after a reload */
  await page.click('#gfxNote [data-reload]');await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
  out.after=await page.evaluate(()=>({opt:{...__astroRush.opt},lite:__astroRush.lite,cb:document.body.classList.contains('cb'),rm:__astroRush.reduceMotion()}));
