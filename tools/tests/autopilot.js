@@ -4,6 +4,7 @@
 // and homing rocket will fly (their flight is fixed), and any that the game puts elsewhere is listed under drift.
 //   node autopilot.js [missions] [level]      e.g. node autopilot.js 2 1
 // THROTTLE=4 slows the page's CPU 4x through the DevTools protocol (roughly a mid-range phone) for the think times.
+// Then it sets up the Keep or Activate now perk question directly and checks that the bot's answer reaches the game.
 // Prints each mission's result, the bot's think time per turn, and any refused action or drift ([] means none).
 const {open,start}=require('./lib');
 const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
@@ -18,7 +19,7 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
    A.setOpt('dice','off');A.setOpt('speed','fast');
    const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,somersault:0,perk:0,end:0,keep:0,activate:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0,usingBank=false;
    /* the Keep or Activate now question (a second perk while one runs) pops up mid-move or on Use: answer it as the bot would */
-   const asker=setInterval(()=>{const S=A.S;if(!A.perkAsk())return;
+   const asker=setInterval(()=>{const S=A.S;if(!A.perkAsk)return;
     const c=!usingBank&&S.salv.find(q=>q.kind==='perk'&&!q.bank&&q.x===S.ship.x&&q.y===S.ship.y),k=c?c.perk:S.bank&&S.bank.k;
     if(!k){bad.push(`T${S.turn}: a perk question with no new perk in sight`);A.answerPerk(false);return}
     const go=ap.choosePerk(S,k);acts[go?'activate':'keep']++;A.answerPerk(go)},30);
@@ -52,5 +53,28 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
   out.push(res);allErrors=allErrors.concat(errors);
   console.log(JSON.stringify(res));
   await browser.close()}
+ /* the Keep or Activate now question, set up directly (it is rare in a mission): the bot's answer must reach the game.
+    Ghost with 1 of 3 uses left meets a Deflector canister (activate); a full Deflector meets Cold burn (keep, the
+    canister stays); a banked Lock with a full Ghost running (Use asks; activate). */
+ {const {browser,page,errors}=await open({});await page.waitForFunction(()=>window.AstroAutopilot&&window.__astroRush.rules,null,{timeout:15000});
+  await start(page,'solo');
+  const q=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,ap=AstroAutopilot.create(A.rules),U=A.SALVAGE.perkUses,r={};A.setOpt('dice','off');
+   const idle=async()=>{for(let i=0;i<300&&(A.busy||S.phase!=='move');i++)await new Promise(q=>setTimeout(q,20))};
+   const answer=k=>{const go=ap.choosePerk(S,k);A.answerPerk(go);return go};
+   const meet=async(old,left,k)=>{await idle();for(const e of S.ents)if(e.type!=='overmind'&&e.type!=='keeper')e.alive=false;S.cf=[];S.salv=[];A.syncRP();
+    s.x=4;s.y=4;s.alt=0;s.hull=4;s.fuel=20;S.plan=0;S.perk={k:old,left};A.dropAt(4,5,'perk',k);S.phase='move';S.thrust=S.left=2;A.refresh();
+    const mv=A.options().find(o=>o.x===4&&o.y===5&&o.a===0),run=A.doMove(mv);
+    for(let i=0;i<200&&!A.perkAsk;i++)await new Promise(q=>setTimeout(q,20));
+    const asked=!!A.perkAsk,go=asked&&answer(k);await run;
+    return{asked,go,perk:S.perk&&S.perk.k,canisterLeft:S.salv.some(c=>c.x===4&&c.y===5)}};
+   r.swap=await meet('ghost',1,'deflector');
+   r.keep=await meet('deflector',U.deflector,'coldburn');
+   await idle();S.perk={k:'ghost',left:U.ghost};S.bank={k:'lock'};A.refresh();const run=A.useBank();
+   for(let i=0;i<200&&!A.perkAsk;i++)await new Promise(q=>setTimeout(q,20));
+   const asked=!!A.perkAsk,go=asked&&answer('lock');await run;r.bank={asked,go,perk:S.perk&&S.perk.k,banked:S.bank&&S.bank.k};
+   return r});
+  const ok=q.swap.asked&&q.swap.go&&q.swap.perk==='deflector'&&!q.swap.canisterLeft&&q.keep.asked&&!q.keep.go&&q.keep.perk==='deflector'&&q.keep.canisterLeft
+   &&q.bank.asked&&q.bank.go&&q.bank.perk==='lock'&&!q.bank.banked;
+  console.log('perk question',ok?'ok':'FAILED',JSON.stringify(q));if(!ok)process.exitCode=1;allErrors=allErrors.concat(errors);await browser.close()}
  console.log('won',out.filter(r=>r.won).length,'of',out.length,'· refused actions',out.reduce((a,r)=>a+r.bad.length,0),'· flights checked',out.reduce((a,r)=>a+r.flightsChecked,0),'· drift',out.reduce((a,r)=>a+r.drift.length,0));
  console.log('errors',allErrors)})();
