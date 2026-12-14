@@ -451,9 +451,9 @@ body.fl .flLbl{display:block}
 .dft .dward .dead .shaft,.dft .dward .dead .glow,.dft .dward .dead .lit{display:none}.dft .dward .dead .gem{fill:#3a1622;filter:none}
 .dft .dward .wbody{animation:dftRise 1.1s .15s cubic-bezier(.2,.8,.3,1) both}
 .dft .dward .lit{opacity:0}
-.dft .dward .t0 .lit{animation:dftTier .5s .75s ease-out both}.dft .dward .t1 .lit{animation:dftTier .5s .95s ease-out both}.dft .dward .t2 .lit{animation:dftTier .5s 1.15s ease-out both,dftCore 1.6s 1.9s ease-in-out infinite}
+.dft .dward .t0 .lit{animation:dftTier .5s .75s ease-out both}.dft .dward .t1 .lit{animation:dftTier .5s .95s ease-out both}.dft .dward .t2 .lit{animation:dftTier .5s 1.15s ease-out both}
 .dft .dward .eye{transform-box:fill-box;transform-origin:center;animation:dftEye .35s 1.4s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 0 6px #ff2e4d)}
-.dft .dward .halo{transform-box:fill-box;transform-origin:center;animation:dftOrb .6s 1.25s ease-out both,dftPulse 1.6s 1.9s ease-in-out infinite}
+.dft .dward .halo{transform-box:fill-box;transform-origin:center;animation:dftOrb .6s 1.25s ease-out both}
 .dft .dword{margin:-.925em 0 0;display:flex;font:400 clamp(44px,11vw,104px)/1 "Zen Dots",sans-serif;letter-spacing:.06em;position:relative}
 .dft .dword span{display:inline-block;background:linear-gradient(180deg,#f3f5fa 0,#aeb6c8 45%,#6a5a8a 70%,#b0207f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2px #0a0412) drop-shadow(0 0 2px #0a0412) drop-shadow(0 4px 0 #0a0412) drop-shadow(0 0 14px rgba(255,79,216,.55));opacity:0;animation:dftLetter .7s calc(.45s + var(--i)*.06s) cubic-bezier(.3,.7,.3,1) both}
 .dft .dsub{margin:14px 0 0;font:700 clamp(14px,2.6vw,19px) "Chakra Petch",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#ff9aa6;text-shadow:0 0 12px rgba(255,40,60,.7);text-align:center;opacity:0;animation:dftUp .6s 1.7s ease-out both}
@@ -462,7 +462,7 @@ body.fl .flLbl{display:block}
 .dft .dgo button.primary{border-color:#ff4d5a;box-shadow:0 0 18px rgba(255,77,90,.45),inset 0 0 12px rgba(255,77,90,.2)}
 .dft .dgo button:hover,.dft .dgo button:focus-visible{border-color:#fff}
 .dft.done .dward *,.dft.done .dword span,.dft.done .dsub,.dft.done .dgo{animation-delay:0s!important;animation-duration:.01s!important}
-.dft.done .dward .t2 .lit{animation:dftCore 1.6s ease-in-out infinite!important}.dft.done .dward .shaft{animation:dftStrobe 3.6s ease-in-out infinite!important;opacity:1}.dft.done .dward .halo{animation:dftPulse 1.6s ease-in-out infinite!important;opacity:1}
+.dft.done .dward .shaft{animation:dftStrobe 3.6s ease-in-out infinite!important;opacity:1}
 .dft.out{animation:vicOut .35s ease-in both}
 @keyframes dftDim{from{opacity:0}to{opacity:1}}
 @keyframes dftFlash{from{opacity:1}to{opacity:0}}
@@ -470,10 +470,8 @@ body.fl .flLbl{display:block}
 @keyframes dftTier{0%{opacity:0}40%{opacity:.85}100%{opacity:.22}}
 @keyframes dftShaftIn{from{opacity:0}to{opacity:1}}
 @keyframes dftStrobe{0%,100%{opacity:1}50%{opacity:.5}}
-@keyframes dftCore{0%,100%{opacity:.22}50%{opacity:.7}}
 @keyframes dftEye{from{transform:scaleX(0)}to{transform:none}}
 @keyframes dftOrb{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
-@keyframes dftPulse{50%{transform:scale(1.25);opacity:.7}}
 @keyframes dftRing{0%{opacity:0;transform:scale(.4)}15%{opacity:.8}100%{opacity:0;transform:scale(2.6)}}
 @keyframes dftLetter{0%{opacity:0;transform:translateY(-.4em);filter:blur(8px)}70%{opacity:1;transform:translateY(.06em)}100%{opacity:1;transform:none}}
 @keyframes dftUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -902,7 +900,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.41.2',RELEASED='2026-12-13';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.41.3',RELEASED='2026-12-14';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
