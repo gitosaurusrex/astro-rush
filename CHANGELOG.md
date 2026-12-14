@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.41.6] - 2026-12-14
+
+### Changed
+- **Perk badges in the codex.** Each of the five perks now has its own badge, a raised emblem on a steel hexagon in the perk's colour: a lightning bolt through a ring for Overcharge, a diamond in corner brackets for Targeting lock, a shield with a shot glancing off for Deflector, chevrons over a jet flame for Cold burn and a ghost trailing speed lines for Ghost signal. Salvage and perks drops its perk table for one card per perk, with the badge at the top and centre, the perk's name in its colour, what it does and how many uses it lasts. The cards sit three to a row on a computer, two on a tablet and one on a phone. The badges come from the 3D models in `assets/perk-badges.js`, seen from the front.
+
 ## [0.41.5] - 2026-12-14
 
 ### Changed
