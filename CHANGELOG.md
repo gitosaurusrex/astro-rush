@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.41.6] - 2026-12-14
+
+### Changed
+- Desktop rolls sit farther from the left edge and scale with the space above the board. The die spins in the center of a larger, soft-edged void, with more room around it and clearer results on large screens. Phones and tablets keep their existing centered rolls.
+
 ## [0.41.5] - 2026-12-14
 
 ### Changed
