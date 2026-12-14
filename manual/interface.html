@@ -17,11 +17,11 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.41.6</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
- <li class="cur open"><a class="chap" href="interface.html" aria-current="page">Interface</a><button class="exp" type="button" aria-expanded="true" aria-controls="sub-interface">Interface</button><ul class="sub" id="sub-interface"><li class="start"><a href="#main">Start of chapter</a></li><li><a href="#overview">The screen at a glance</a></li><li><a href="#topbar">The top bar</a></li><li><a href="#board">The board</a></li><li><a href="#panel">The side panel</a></li><li><a href="#scanner">The scanner and unit cards</a></li><li><a href="#action">The ACTION menu</a></li><li><a href="#aim">The reticle and the aim ring</a></li><li><a href="#dice">Die rolls</a></li><li><a href="#view">Camera and free look</a></li><li><a href="#screens">Title screen and end screens</a></li></ul></li>
+ <li class="cur open"><a class="chap" href="interface.html" aria-current="page">Interface</a><button class="exp" type="button" aria-expanded="true" aria-controls="sub-interface">Interface</button><ul class="sub" id="sub-interface"><li class="start"><a href="#main">Start of chapter</a></li><li><a href="#overview">The screen at a glance</a></li><li><a href="#topbar">The top bar</a></li><li><a href="#board">The board</a></li><li><a href="#panel">The side panel</a></li><li><a href="#scanner">The scanner and unit cards</a></li><li><a href="#action">The ACTION menu</a></li><li><a href="#aim">The target outline and the aim ring</a></li><li><a href="#dice">Die rolls</a></li><li><a href="#view">Camera and free look</a></li><li><a href="#screens">Title screen and end screens</a></li></ul></li>
  <li><a class="chap" href="board.html">The Bastion</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-board">The Bastion</button><ul class="sub" id="sub-board"><li class="start"><a href="board.html">Start of chapter</a></li><li><a href="board.html#hexes">Hexes, columns and rows</a></li><li><a href="board.html#regions">The regions, in flight order</a></li><li><a href="board.html#space">Deep space</a></li><li><a href="board.html#outer">The outer wall</a></li><li><a href="board.html#sector-a">Sector A</a></li><li><a href="board.html#arena">The Gatekeeper's arena</a></li><li><a href="board.html#inner">The inner wall</a></li><li><a href="board.html#sector-b">Sector B</a></li><li><a href="board.html#zone">The approach zone</a></li><li><a href="board.html#overmind">The Overmind</a></li><li><a href="board.html#fair">A fresh fortress, never a dead end</a></li></ul></li>
  <li><a class="chap" href="flight.html">Flight and altitude</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-flight">Flight and altitude</button><ul class="sub" id="sub-flight"><li class="start"><a href="flight.html">Start of chapter</a></li><li><a href="flight.html#altitude">The four altitudes</a></li><li><a href="flight.html#turn">The turn</a></li><li><a href="flight.html#thrust">The thrust die</a></li><li><a href="flight.html#moving">Moving</a></li><li><a href="flight.html#somersault">The Somersault</a></li><li><a href="flight.html#arm">All Range Mode</a></li><li><a href="flight.html#fuel">Fuel</a></li><li><a href="flight.html#shields">Shields</a></li></ul></li>
  <li><a class="chap" href="combat.html">Combat</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-combat">Combat</button><ul class="sub" id="sub-combat"><li class="start"><a href="combat.html">Start of chapter</a></li><li><a href="combat.html#ray">Your ray gun</a></li><li><a href="combat.html#firing">Taking your shot</a></li><li><a href="combat.html#respond">The Overmind responds</a></li><li><a href="combat.html#enemy-fire">Who hits you, and where</a></li></ul></li>
@@ -48,7 +48,7 @@
  </figure>
  <ol>
   <li><b>Readouts:</b> your level, the turn, and the thrust you have left this turn.</li>
-  <li><b>Step tracker:</b> a gold pill slides from <b>Move</b> to <b>Shoot</b> to <b>Overmind</b> as the turn goes on.</li>
+  <li><b>Step tracker:</b> a gold pill slides from <b>Move</b> to <b>Attack</b> to <b>Overmind</b> as the turn goes on.</li>
   <li><b>?</b> opens the Rules, and <b>☰</b> opens the menu.</li>
   <li><b>Board key:</b> what the colours of the lit hexes mean.</li>
   <li><b>The board:</b> your Skiff, every piece, and the hexes you can fly to this turn.</li>
@@ -63,12 +63,12 @@
 <section aria-labelledby="topbar">
  <h2 id="topbar">The top bar</h2>
  <figure>
-  <img src="img/ui-topbar.png" width="2800" height="144" alt="The top bar: Level 01, Turn 1, Thrust remaining 4 of 4 as parallelogram pips, the Move, Shoot and Overmind tracker with the gold pill on Move, and the ? and ☰ buttons">
+  <img src="img/ui-topbar.png" width="2800" height="144" alt="The top bar: Level 01, Turn 1, Thrust remaining 4 of 4 as parallelogram pips, the Move, Attack and Overmind tracker with the gold pill on Move, and the ? and ☰ buttons">
  </figure>
  <h3 id="readouts">Level, turn and thrust</h3>
  <p><b>Level</b> shows which level you are flying. <b>Turn</b> counts turns; there is no turn limit, because fuel is your clock. <b>Thrust remaining</b> shows this turn's thrust as a row of pips with the number beside it. While you preview a move, the pips it would spend turn white, so you can see what is left before you commit.</p>
  <h3 id="tracker">The step tracker</h3>
- <p>Every turn has three steps, and the gold pill shows which one you are in: <b>Move</b>, <b>Shoot</b>, then <b>Overmind</b> while the Overmind's forces respond. Steps already done are ticked. Hover a step for a reminder of what happens in it. See <a href="flight.html#turn">the turn</a>.</p>
+ <p>Every turn has three steps, and the gold pill shows which one you are in: <b>Move</b>, <b>Attack</b>, then <b>Overmind</b> while the Overmind's forces respond. Steps already done are ticked. Hover a step for a reminder of what happens in it. See <a href="flight.html#turn">the turn</a>.</p>
  <h3 id="menu">Rules and the menu</h3>
  <p><b>?</b> opens the <b>Rules</b>: the must-know rules on one sheet, with a link to this codex at the bottom. <b>☰</b> opens the menu: <b>Settings</b>, <b>Rules</b>, <b>About</b> (the story so far, the game's inspirations, and its version and release date), <b>Restart level</b> (fly the same fortress again from the launch pad, with the shields, fuel and score you started the level with; it asks first) and <b>New game</b> (back to the title screen).</p>
  <figure class="mid">
@@ -154,20 +154,20 @@
 </section>
 
 <section aria-labelledby="aim">
- <h2 id="aim">The reticle and the aim ring</h2>
- <p>In the shoot step a segmented <b>reticle</b> in the ray's colour marks exactly where your shot will land. In All Range Mode, a <b>ring of six arrows</b> drawn on the deck, on the edges of your Skiff's hex, aims the ray along one of the six hex lines: the glowing red arrow is your current aim, pink arrows have a target down their line, and violet arrows are open lines. In the move step the ring stays <b>quiet</b>: dimmer, without key caps, and a click goes straight to the hex beneath, so a short move never lands on an arrow. You can still aim before you move by clicking a target in line or pressing <kbd>Q</kbd> / <kbd>E</kbd>. In the shoot step the ring comes alive: click an arrow, press <kbd>Q</kbd> / <kbd>E</kbd> (their key caps sit beside the arrows they turn to), or click a target in line. At the zone's edge, and at the board's sides, an edge whose line would leave the zone stays a plain dim edge with no arrow, because the ray can't leave it. While you aim, the rest of the board dims so the six firing lines stand out.</p>
+ <h2 id="aim">The target outline and the aim ring</h2>
+ <p>When your ray is lined up on a piece, that piece wears a <b>target outline</b> that strobes from the ray's red to bright pink (steady pink with <a href="controls.html#general">Reduce motion</a>), so you can see exactly what your shot will hit. On the Overmind only the spire your shot would hit is outlined. In All Range Mode, a <b>ring of six arrows</b> drawn on the deck, on the edges of your Skiff's hex, aims the ray along one of the six hex lines: the glowing red arrow is your current aim, pink arrows have a target down their line, and violet arrows are open lines. In the move step the ring stays <b>quiet</b>: dimmer, without key caps, and a click goes straight to the hex beneath, so a short move never lands on an arrow. You can still aim before you move by clicking a target in line or pressing <kbd>Q</kbd> / <kbd>E</kbd>. In the attack step the ring comes alive: click an arrow, press <kbd>Q</kbd> / <kbd>E</kbd> (their key caps sit beside the arrows they turn to), or click a target in line. At the zone's edge, and at the board's sides, an edge whose line would leave the zone stays a plain dim edge with no arrow, because the ray can't leave it. While you aim, the rest of the board dims so the six firing lines stand out.</p>
  <div class="figs">
-  <figure><img src="../assets/screenshot-reticle.png" width="2800" height="1800" alt="The reticle locked on an open spire of the Overmind"><figcaption>The reticle locked on target.</figcaption></figure>
+  <figure><img src="../assets/screenshot-outline.png" width="2800" height="1800" alt="The Skiff lined up on the Overmind's open centre spire, the spire outlined in red and pink"><figcaption>The target outline on the spire your shot would hit.</figcaption></figure>
   <figure><img src="img/ui-ring.jpg" width="900" height="600" alt="The six aim arrows on the edges of the Skiff's hex in All Range Mode, drawn on the deck: the current aim glowing red, the other lines violet, with Q and E key caps beside the arrows they turn to and the approach zone's force field behind the Skiff"><figcaption>The aim ring in All Range Mode.</figcaption></figure>
  </div>
 </section>
 
 <section aria-labelledby="dice">
  <h2 id="dice">Die rolls</h2>
- <p>Every roll opens a round black void in the middle of the board. The die tumbles in it and lands, and the outcome flashes: <b class="ok">green</b> when it goes your way (your <b>HIT</b>, an enemy's <b>MISS</b>), <b class="bad">red</b> when it doesn't, and the roll's own colour when there is no pass or fail (your <b>THRUST</b>, the Overmind's shields, the Gatekeeper's slides). A line under the die says whose roll it is. Then the void swallows the die and closes, and the game carries on.</p>
+ <p>Every roll opens a round black void. On a computer it opens in the empty space at the top left of the screen, under the board key, so the board and your Skiff stay in sight; on a phone or tablet it opens in the middle of the board. The die tumbles in it and lands, and the outcome flashes: <b class="ok">green</b> when it goes your way (your <b>HIT</b>, an enemy's <b>MISS</b>), <b class="bad">red</b> when it doesn't, and the roll's own colour when there is no pass or fail (your <b>THRUST</b>, the Overmind's shields, the Gatekeeper's slides). A line under the die says whose roll it is. Then the void swallows the die and closes, and the game carries on.</p>
  <p>Shots, thrust and slides use a six-sided die. Salvage rolls a <a href="salvage.html#odds">twenty-sided die</a> without a void, so a kill doesn't make you wait twice; the action log shows it. A click, <kbd>Space</kbd> or <kbd>Enter</kbd> skips a roll, and <a href="controls.html#general">Settings › Die rolls</a> makes them faster or slower, or switches the void off. The action log keeps every roll and what it needed.</p>
  <figure class="mid">
-  <img src="img/combat-roll.jpg" width="900" height="600" alt="A die roll in the void: a round black hole in the middle of the board, a nebula die showing six, HIT flashing green across it, and YOUR RAY · RAY TURRET under it">
+  <img src="img/combat-roll.jpg" width="900" height="600" alt="A die roll in the void: a round black hole in the empty space at the top left of the screen, under the board key, a nebula die showing six, HIT flashing green across it, and YOUR RAY · RAY TURRET under it, with the board and the Skiff clear beside it">
  </figure>
 </section>
 
@@ -175,6 +175,7 @@
  <h2 id="view">Camera and free look</h2>
  <p>The camera follows your Skiff. Drag the board to look around, and use the mouse wheel to zoom. <b>View</b> at the bottom-right of the board (top-right on phones) slides out zoom <b>+</b> / <b>−</b>, <b>Center</b> (<kbd>C</kbd>) and <b>Free look</b>; the U-turn button tucks them away again.</p>
  <h3 id="freelook">Free look, the photo mode</h3>
+ <p>Frame the Skiff and zoom in to follow its height. Use the camera button to save the view as a PNG. The controls stay out of the picture.</p>
  <p><b>Free look</b> pauses the game, hides the top bar, the side panel and the board's markings, and lets you swing the camera anywhere: round the board, straight down, or down at deck level looking up at the spires. Hold <kbd>Ctrl</kbd> and drag the board to jump straight in. A help card shows the controls the first time; <b>?</b> beside <b>Reset view</b> brings it back. <b>Reset view</b> (<kbd>R</kbd> or <kbd>Esc</kbd>) flies the camera back and play resumes. The controls are listed in <a href="controls.html#freelook">Controls</a>.</p>
  <figure>
   <img src="../assets/screenshot-freelook.png" width="2800" height="1800" alt="Free look from just above the deck: the Skiff faces the Overmind's five crystal spires, with no HUD, only the FREE LOOK label over the view buttons">
@@ -192,7 +193,7 @@
  <p>Shut down the Overmind and a winged crest assembles over a gold <b>VICTORY</b>; lose and the Overmind rises behind a <b>DEFEAT</b> banner. Both lead to the <b>debrief</b>. They are covered in <a href="missions.html">Missions and scoring</a>.</p>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.41.6 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>

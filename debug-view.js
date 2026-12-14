@@ -112,7 +112,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
  /* live only: the die roll on screen now (the void, v0.36.0) */
  const vd=GAME&&!V.replay&&A.void&&A.void.on?A.void:null;
  const zone=zoneOf(s.y)+(D.arm(s.y)?' (All Range Mode)':inArena(s.y)?' (powered down: forward moves only)':'')+(D.edge!=null?` · edge field behind row ${D.edge+1}: no step back past it`:'');
- return[`v${VERSION} · seed ${S.seed} · Level ${S.level} · ${S.mode==='train'?'cadet run':S.pilots>1?`2 pilots (pilot ${S.pilot+1})`:'solo'} · turn ${S.turn} · phase ${S.phase} · thrust die ${S.roll} → ${S.thrust} left · shot ${S.shot?'used':'ready'} · aim ${S.aim}${perk}${V.dice?` · die rolls ${V.dice}`:''}${vd?` · ROLLING NOW ${vd.tag||''} ${vd.die||''} → ${vd.v??'?'}${vd.word?' '+vd.word:''}`:''}`,
+ return[`v${VERSION} · seed ${S.seed} · Level ${S.level} · ${S.mode==='train'?'cadet run':S.pilots>1?`2 pilots (pilot ${S.pilot+1})`:'solo'} · turn ${S.turn} · phase ${S.phase==='fire'?'fire (Attack step)':S.phase} · thrust die ${S.roll} → ${S.thrust} left · shot ${S.shot?'used':'ready'} · aim ${S.aim}${perk}${V.dice?` · die rolls ${V.dice}`:''}${vd?` · ROLLING NOW ${vd.tag||''} ${vd.die||''} → ${vd.v??'?'}${vd.word?' '+vd.word:''}`:''}`,
   `SKIFF ${cn(s.x,s.y)} ALT ${s.alt} · shields ${s.hull}/4 · fuel ${s.fuel} · score ${S.score} · ${zone}`+
   (D.on.length?` · ON WARNED LINE ${D.on.map(w=>w.nm+(needOn(w.k,s.alt)?` (hits ${needOn(w.k,s.alt)}+)`:'')).join(', ')}`:'')+
   (radar.length?` · scanner dish down in ${radar.join(', ')}`:''),
