@@ -13,6 +13,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Fixed
 - **The simulator's arena after the Gatekeeper falls** (`tools/hex-sim/sim.js`, developer only). It kept treating the arena's rows as All Range Mode after the kill, so a ray fired there stopped at the arena's edge; since v0.31.0 the game turns those rows back to plain hexes. It now asks whether the Gatekeeper still stands, as the game does. The greedy bot's `node sim.js 1000 p2` moves from 21.9% to 21.7% wins.
 
+## [0.41.7] - 2026-12-14
+
+### Changed
+- **A bigger, softer die-roll void on a computer.** On a desktop the void still opens in the empty space at the top left, under the board key, and keeps one size and place in a window whichever column the Skiff is in. It now sits farther from the stage's left edge, its black disk is wider and its edge fades out softly instead of in a narrow band, so it reads larger: at 1920x1080 the solid black alone is about 270 px across. The die spins on the spot in the middle of the void, with no hop, and keeps clear of the fade on every face; the outcome word and the caption grow with it, and a long caption moves above the die rather than pushing it aside. Phones, tablets, free look and the Gatekeeper's cinematic keep the centred void as before.
+
 ## [0.41.6] - 2026-12-14
 
 ### Changed

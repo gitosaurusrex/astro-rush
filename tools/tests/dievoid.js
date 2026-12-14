@@ -1,4 +1,4 @@
-// Die rolls (v0.36.0): every roll opens a round void in the middle of the board, a 3D die tumbles and lands on the
+// Die rolls (v0.36.0): every roll opens a round void over the stage, a 3D die tumbles and lands on the
 // rolled face, the outcome word flashes, and the void closes. node dievoid.js [shots-dir]
 // 1. Normal lasts about 2 s; Fast about half; Slow about 1.5x; Off shows no void and returns at once.
 // 2. Words and colours: your HIT green, your MISS red, enemy HIT red, enemy MISS green, THRUST n in the roll's colour.
@@ -8,7 +8,8 @@
 // 5. Reduce motion: the void fades in and out and the die doesn't tumble.
 // 6. The Die rolls slider in Settings > General shows Off · Fast · Normal · Slow and is remembered.
 // 7. Since v0.40.1 a desktop opens the void in the empty space at the top left, under the board key; a phone or tablet
-//    in the middle of the board.
+//    in the middle of the board. Since v0.41.7 the desktop void has one size and place in a window whichever column the
+//    Skiff is in (A, E and I checked, the camera snapped to the Skiff).
 const {open,start}=require('./lib');const fs=require('fs'),path=require('path');
 const DIR=process.argv[2];if(DIR)fs.mkdirSync(DIR,{recursive:true});
 (async()=>{const {browser,page,errors}=await open({dice:'normal'});await start(page,'solo');
@@ -64,21 +65,24 @@ const DIR=process.argv[2];if(DIR)fs.mkdirSync(DIR,{recursive:true});
  if(DIR)await page.locator('#pmodal').screenshot({path:path.join(DIR,'settings.png')});
  out.sl.after=await page.evaluate(()=>({opt:__astroRush.opt.dice,saved:localStorage.getItem('astro.dice'),on:document.querySelector('.sdl i.on').textContent}));
  ok(out.sl.labels==='Off · Fast · Normal · Slow'&&out.sl.v==='2'&&out.sl.after.opt==='off'&&out.sl.after.saved==='off'&&out.sl.after.on==='Off','slider Off · Fast · Normal · Slow, saved: '+JSON.stringify(out.sl));
- /* 7. where the void opens (v0.40.1): on a desktop, in the empty space at the top left, under the board key, its faded rim
+ /* 7. where the void opens (v0.40.1): on a desktop, in the empty space at the top left, under the board key, its fitted circle
     clear of the stage's left edge, the key and the board's far edge; on a phone or tablet, in the middle of the board */
  const spot=async(pg,name)=>{await pg.evaluate(()=>{window.__rp=__astroRush.roll('Dart fires',4,false,{force:2})});await pg.waitForFunction(()=>__astroRush.void.on);
   await pg.evaluate(()=>__astroRush.voidAt(1450));await pg.waitForTimeout(300);if(DIR)await pg.screenshot({path:path.join(DIR,'spot-'+name+'.png')});
   const r=await pg.evaluate(()=>{const st=document.getElementById('stage').getBoundingClientRect(),k=document.getElementById('bkey').getBoundingClientRect(),h=document.querySelector('.vroll .vhole').getBoundingClientRect();
-   return{at:__astroRush.void.at,w:Math.round(st.width),h:Math.round(st.height),key:Math.round(k.bottom-st.top),hole:{x:Math.round(h.left+h.width/2-st.left),y:Math.round(h.top+h.height/2-st.top),R:Math.round(h.width/2)}}});
+   return{cornerStyle:!!document.querySelector(".vroll.corner"),at:__astroRush.void.at,w:Math.round(st.width),h:Math.round(st.height),key:Math.round(k.bottom-st.top),hole:{x:Math.round(h.left+h.width/2-st.left),y:Math.round(h.top+h.height/2-st.top),R:Math.round(h.width/2)}}});
   await pg.evaluate(()=>__astroRush.voidAt(null));await pg.evaluate(()=>window.__rp);return r};
  await page.evaluate(()=>{document.querySelector('#pmodal [data-x],#pmodal .x')?.click();__astroRush.setOpt('dice','normal')});await page.keyboard.press('Escape');
  out.desk=await spot(page,'desktop');const dk=out.desk;
- ok(dk.at.corner&&dk.hole.x===dk.at.x&&dk.hole.y===dk.at.y&&dk.hole.R===dk.at.R&&dk.at.R>=90&&dk.hole.x-dk.at.R>=8&&dk.hole.y-dk.at.R>=dk.key+8&&dk.hole.x<dk.w/3&&dk.hole.y<dk.h/2,
+ ok(dk.at.corner&&dk.cornerStyle&&dk.hole.x===dk.at.x&&dk.hole.y===dk.at.y&&dk.hole.R===dk.at.R&&dk.at.R>=90&&dk.hole.x-dk.at.R>=30&&dk.hole.y-dk.at.R>=dk.key+8&&dk.hole.x<dk.w/3&&dk.hole.y<dk.h/2,
   'desktop: the void opens top left, under the board key: '+JSON.stringify(dk));
+ out.cols={};for(const x of [0,8,4]){await page.evaluate(x=>{const A=__astroRush;A.S.ship.x=x;A.syncRP();A.refresh();A.snapCamera()},x);
+  const r=await spot(page,'desktop-col'+x);out.cols[x]=[r.at.x,r.at.y,r.at.R]}
+ ok(Object.values(out.cols).every(c=>c.join()===[dk.at.x,dk.at.y,dk.at.R].join()),'desktop: the same size and place in columns A, I and E: '+JSON.stringify(out.cols));
  await browser.close();
  for(const [name,vp,touch] of [['phone',{width:390,height:844},true],['tablet',{width:1180,height:820},true],['big',{width:1920,height:1080},false]]){
   const g=await open({dice:'normal',viewport:vp,touch});await start(g.page,'solo');const r=await spot(g.page,name);out[name]=r;
-  if(name==='big')ok(r.at.corner&&r.at.R>dk.at.R&&r.hole.x-r.at.R>=30&&r.hole.y-r.at.R>=r.key+30,'1920x1080: a bigger void with 30 px clear: '+JSON.stringify(r));
-  else ok(!r.at.corner&&Math.abs(r.hole.x-r.w/2)<=1&&Math.abs(r.hole.y-r.h/2)<=1,name+': the void opens in the middle: '+JSON.stringify(r));
+  if(name==='big')ok(r.at.corner&&r.cornerStyle&&r.at.R>dk.at.R&&r.hole.x-r.at.R>=50&&r.hole.y-r.at.R>=r.key+30,'1920x1080: a bigger void with 30 px clear: '+JSON.stringify(r));
+  else ok(!r.at.corner&&!r.cornerStyle&&Math.abs(r.hole.R-1.25*Math.sqrt(r.w*r.h/(2*Math.PI)))<=1&&Math.abs(r.hole.x-r.w/2)<=1&&Math.abs(r.hole.y-r.h/2)<=1,name+': the void retains its original size in the middle: '+JSON.stringify(r));
   errors.push(...g.errors);await g.browser.close()}
  ok(!errors.length,'no page errors '+JSON.stringify(errors));if(bad.length){console.log(bad.length+' failed');process.exit(1)}console.log('all ok')})().catch(e=>{console.error(e);process.exit(1)});
