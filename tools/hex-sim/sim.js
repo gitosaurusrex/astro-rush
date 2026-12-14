@@ -88,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} });  // THREE: the logic slice builds a few colours (v0.33.1)
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} });  // THREE: the logic slice builds a few colours (v0.33.1)
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
@@ -595,22 +595,22 @@ function p2Enemy(G) {
       if (m.alive && g.passed(m, s)) m.alive = false;
       if (s.hull <= 0) return;
     }
-    for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'crossfire'); if (s.hull <= 0) return; }
+    for (const l of G.cf) if ((g.cfLive ? g.cfLive(l, G.ents).hexes : l.hexes).some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'crossfire'); if (s.hull <= 0) return; }
     G.cf = [];
     const v = d6(G), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0; if (dir) { const live = g.liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
     const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
     if (s.y >= g.ROCKET_Y && live < T.liveRockets) { const shut = g.closedSecs(om), open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(g.SPIRES[a] - s.x) - Math.abs(g.SPIRES[b] - s.x));
       if (open.length) { const sx = g.SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1); G.ents.push({ type: 'missile', x: mx, y: g.SPIRE_Y, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); } }
-    G.cf = cfPick(g, s, om, T);
+    G.cf = cfPick(g, s, om, T, G.ents);
   }
   if (PK) PK.tick(G);
 }
 /* the crossfire the Overmind warns of: the game's own rule (pickCrossfire: since v0.35.0 one spire's fan of three; with
    TUNE.crossfireFan 0, TUNE.crossfireLines diagonals). cfMode 'all' (2026-12-12 option, not built) makes every open spire
    fire every line it has (its two diagonals, or its fan with crossfireFan 1). */
-function cfPick(g, s, om, T) {
+function cfPick(g, s, om, T, ents) {
   const shut = g.closedSecs(om);
-  return T.cfMode === 'all' ? g.crossLines(shut) : g.pickCrossfire(s.x, s.y, shut, T.crossfireLines);
+  return T.cfMode === 'all' ? g.crossLines(shut, ents) : g.pickCrossfire(s.x, s.y, shut, T.crossfireLines, ents);
 }
 // the Gatekeeper's turn, as keeperPhase in index.html: the warned lance fires, the slide die, then the next lance
 function p2KeeperPhase(G) {

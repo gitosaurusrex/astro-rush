@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.42.1] - 2026-12-14
+
+### Fixed
+- **The Overmind's crossfire no longer fires through pieces.** A crossfire line used to hit every hex it crossed, so a spire could hit you through a ray turret standing in its way (spire I's straight line runs through the approach zone's turret on I58 onto I57, spire A's does the same through the turret on A58, and diagonals from spires C, E and G cross those turrets or the zone's Pylon). Now a line stops at the first ground piece in its path: a ray turret, ion tower, scanner dish, fuel pod, repair cell or Pylon. That piece's hex is still on the line, its beam strikes the piece (which takes no damage), and the hexes behind it are safe at every altitude until the piece is destroyed; then the warned line runs on to its end. Darts and rockets don't stop it. The red hexes show only where a line reaches, the move readout says when a hex is sheltered, and the crossfire's tip, the Rules sheet and the debug view say so. Each turn the Overmind still aims the fan of the spire whose line passes nearest you, counting only where its lines reach.
+- **No more clusters of three guns.** The level generator could stand three ray turrets (or ion towers) all within 2 hexes of each other, so they all reached the same hexes; it happened in about 1 level in 8. It never left a hex with no safe altitude, but it wasn't fair. A gun that would make such a cluster now goes somewhere else, and a sector that still has one is rebuilt. `tools/tests/validate.js` reports layouts with a cluster (0 in 500).
+
 ## [0.42.0] - 2026-12-14
 
 ### Added
