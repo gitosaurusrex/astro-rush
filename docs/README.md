@@ -13,6 +13,7 @@ The [main README](../README.md) is for players. These pages are for working on t
 | [The codex](codex.md) | The player's manual in `manual/`: how its pages, pictures and rule numbers are kept in step with the game, and how to add a chapter |
 | [Sound effects](sound-effects.md) | The sound workbench (`tools/sfx.html`) for auditing and editing every jsfxr sound, and how to add a sound |
 | [The autopilot bot](autopilot.md) | `autopilot.js`: how the lookahead bot decides, what it knows (never the dice), its strength levels, the value estimate and how to refit it, and its checks and benchmarks |
+| [The autopilot program](autopilot-roadmap.md) | The plan around the bot: a real-game check, a difficulty setting, the Autopilot toggle and the leaderboard, in that order; what's decided and what's open |
 | [Cover art](cover-art.md) | How the box cover, banner and title scene are rendered by the game, and how to re-render them |
 
 Design notes for individual features live next to their sketches in [`design/`](../design/), for example the salvage drop odds in [`design/salvage/SALVAGE.md`](../design/salvage/SALVAGE.md).

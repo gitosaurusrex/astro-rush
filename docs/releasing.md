@@ -68,4 +68,4 @@ Done once, by the repo owner, in this order. Each step needs your own GitHub or 
 
 ## Later: the leaderboard
 
-The planned leaderboard needs a small server and database (see the design notes on replay verification). That's a separate service, a likely fit for Render's free tier, and it will get its own preview and production endpoints when it's built. Nothing here depends on it.
+The planned leaderboard needs a small server and database (see [The autopilot program](autopilot-roadmap.md#4-the-leaderboard) on replay verification). That's a separate service, a likely fit for Render's free tier, and it will get its own preview and production endpoints when it's built. Nothing here depends on it.
