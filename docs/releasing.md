@@ -33,7 +33,7 @@ Preview links are private by default: Vercel's **Standard Protection** asks visi
 
 ## Release a version (production)
 
-1. **Make sure `main` is ready.** `VERSION` in `index.html` is the version you want to release, and its notes are under `## [x.y.z] - date` in CHANGELOG.md (not under Unreleased). Set `RELEASED` beside `VERSION` to the release day, and the same date on that CHANGELOG heading: the About dialog shows it as the release date. Several merged PRs can go out in one release; the release is whatever `main` holds.
+1. **Make sure `main` is ready.** The [docs sweep](pipeline.md#the-docs-sweep) for everything merged since the last one has landed, so `node tools/tests/codex.js check` passes on `main`. `VERSION` in `index.html` is the version you want to release, and its notes are under `## [x.y.z] - date` in CHANGELOG.md (not under Unreleased). Set `RELEASED` beside `VERSION` to the release day, and the same date on that CHANGELOG heading: the About dialog shows it as the release date. Several merged PRs can go out in one release; the release is whatever `main` holds.
 2. **Open the release PR.** On GitHub: **Pull requests → New pull request**, base **`production`**, compare **`main`**, titled for example *Release v0.23.0*. Or open `https://github.com/gitosaurusrex/astro-rush/compare/production...main`.
 3. **Check it.** The **Release check** must pass. Vercel comments a preview of the PR: that is exactly what goes live, so give it a last play if you like.
 4. **Merge with "Create a merge commit".** Don't squash or rebase a release PR: a merge commit keeps `production` and `main` sharing history, so the next release PR stays clean.
@@ -68,4 +68,4 @@ Done once, by the repo owner, in this order. Each step needs your own GitHub or 
 
 ## Later: the leaderboard
 
-The planned leaderboard needs a small server and database (see the design notes on replay verification). That's a separate service, a likely fit for Render's free tier, and it will get its own preview and production endpoints when it's built. Nothing here depends on it.
+The planned leaderboard needs a small server and database (see [The autopilot program](autopilot-roadmap.md#4-the-leaderboard) on replay verification). That's a separate service, a likely fit for Render's free tier, and it will get its own preview and production endpoints when it's built. Nothing here depends on it.

@@ -28,6 +28,10 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housi
 
 Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
 
+Open **View → Free look** to pause and orbit the glass deck. Zoom in on the Skiff and tap the camera to save a photo.
+
+Choose **Lite**, **Standard** or **Full** under **Settings → General → Graphics**. Phones start on Standard. Full adds reflections, shadows and finer detail on any device. Lite saves memory. Reload to apply a change, preferably between missions.
+
 The game teaches as you go: hover anything and the navicomputer explains it, and the must-know rules are under **?** in the top bar. Everything else is in the codex.
 
 ## 📖 The codex
@@ -52,7 +56,7 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 
 | Locked on to an open spire | All Range Mode in the approach zone |
 |---|---|
-| ![The Skiff in All Range Mode, lined up on the Overmind's open centre spire: a red targeting reticle sits on its data crystal and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-reticle.png) | ![The Skiff in the approach zone: lit six-way marks on the hexes it can reach, the red hexes of one open spire's warned fan of crossfire, the aim arrows on the edges of the Skiff's hex, and the zone's banded force field standing behind it](assets/screenshot-approach.png) |
+| ![The Skiff in All Range Mode, lined up on the Overmind's open centre spire: the spire it would hit is outlined in red and pink, and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-outline.png) | ![The Skiff in the approach zone: lit six-way marks on the hexes it can reach, the red hexes of one open spire's warned fan of crossfire, the aim arrows on the edges of the Skiff's hex, and the zone's banded force field standing behind it](assets/screenshot-approach.png) |
 
 | Victory | Defeat |
 |---|---|

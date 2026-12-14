@@ -36,7 +36,7 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 
 **The header** has four lines:
 
-1. The version, seed, level, mode, turn, phase, thrust die and thrust left, whether the shot is used, the aim, any perk with its uses left ("2 shots left", "until hit"), a banked perk and the **Die rolls** setting. While a die roll is on screen it also says `ROLLING NOW` with the roll's name, die and result.
+1. The version, seed, level, mode, turn, phase (the game's own ids: `roll`, `move`, `fire` (shown as `fire (Attack step)` since v0.41.1, when the step was renamed), `anim`, `over`), thrust die and thrust left, whether the shot is used, the aim, any perk with its uses left ("2 shots left", "until hit"), a banked perk and the **Die rolls** setting. While a die roll is on screen it also says `ROLLING NOW` with the roll's name, die and result.
 2. The Skiff's hex, altitude, shields, fuel, score and stretch of the board, whether All Range Mode is on, where the edge field stands, and `ON WARNED LINE` with the line's name and roll when the Skiff sits on one.
 3. The Gatekeeper (its hex and HP, awake or asleep until row 29, the wall sealed or open, or down) and the Overmind (spires down, shielded and open, the rows its crossfire and rockets start).
 4. The number of legal moves, where the ray goes and the warned lines.
@@ -90,7 +90,9 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `forceSalvage(...values)` | Queues d20 results for the next salvage rolls |
 | `clearRolls()` | Empties both queues |
 | `roll(tag, need, mine, opt)` | Plays one roll (the void unless Die rolls is Off) and resolves to its value |
-| `void` | The roll on screen: `{on, t, word, tag, v, die, gl}` |
+| `void` | The roll on screen: `{on, t, word, tag, v, die, gl, at}`; `at` is where its void opened, `{x, y, R, corner}` in stage pixels (`corner`: the desktop's top-left space, since v0.40.1). On a desktop `R` is the solid disk's radius, and the soft edge fades out to 1.28 R (v0.41.7). It is still one size per window, framed on the middle column |
+| `snapCamera()` | After staging a shot with `syncRP()`, finish the camera follow immediately and refresh the next reflection. Only available with `?debug`. |
+| `gl()` | Reports the active pixel ratio, shadows, deck pixels per unit, mirror dimensions (null on the lighter paths), texture and geometry counts and most recent render calls. |
 | `voidAt(ms)` | Holds the void at that moment of its timeline (for screenshots); `voidAt(null)` lets it run |
 | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
 | `slideShields(overmind, dir)` | Moves the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
