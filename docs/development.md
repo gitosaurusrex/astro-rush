@@ -37,7 +37,6 @@ For your own copy, any of these works:
 ```
 index.html          the whole game
 debug-view.js       the top-down debug view and replay viewer (loads only with ?debug)
-autopilot.js        the lookahead autopilot bot (not in the UI yet; loads only with ?debug)
 CHANGELOG.md        what changed in each version
 CREDITS.md          music licenses and attributions
 assets/             cover art, banner and screenshots
@@ -50,7 +49,7 @@ CLAUDE.md           notes for Claude: points to these docs, governance, the pipe
 tools/cover.html    renders the box art from the game in a browser
 tools/replay.html   opens replay files exported from the debug view
 tools/sfx.html      the sound workbench: audit, edit and export every sound effect (see docs/sound-effects.md)
-tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot
+tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
 design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
