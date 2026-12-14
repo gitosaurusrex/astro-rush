@@ -61,3 +61,19 @@ Make the die fill more of the void. Let the outcome and caption grow with the di
 | 3840 × 2160 | 30 px | 115 px | +16% |
 
 Die size is measured as the change in linear projection scale. In the 1024 × 768 view the original void reached about 84 pixels past the diagonal. The smaller version meets the diagonal. At extreme zoom the board can fill the whole corner, so the minimum legible size can still overlap the board. This study covers default zoom.
+
+## Size by the Skiff's column (measured on the merge, v0.41.7)
+
+`vSpot` now fits the void to the triangle the camera actually frames, aimed at the Skiff's settled column. Before, it framed the middle column (E) for every roll, so the void kept one size and place per window. Now it changes from roll to roll as the Skiff moves across the board: large with the Skiff on the left columns, where the camera shows the most sky above the deck, and down to the 52 px floor on the right columns, where the deck fills the corner. Measured with the Skiff jumped to each column and the camera snapped to it (`syncRP` + `snapCamera`), radius `R` of the solid disk in CSS pixels:
+
+| Window | A | B | C | D | E | F | G | H | I | main (every column) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1280 × 720 | 148 | 129 | 113 | 96 | 78 | 58 | 52 | 52 | 52 | 90 |
+| 1440 × 900 | 187 | 161 | 136 | 115 | 94 | 69 | 52 | 52 | 52 | 90 |
+| 1920 × 1080 | 260 | 229 | 199 | 168 | 137 | 111 | 84 | 53 | 52 | 132 |
+
+On main the radius is the rim's transparent edge; here the fade reaches past it to 1.28 R, so a branch void looks bigger than the same R on main. In both pictures the top row is main and the bottom row this branch, with the Skiff in columns A, E and I.
+
+![By column at 1920 × 1080](by-column-1920.jpg)
+
+![By column at 1440 × 900](by-column-1440.jpg)
