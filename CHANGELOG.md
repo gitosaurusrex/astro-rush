@@ -10,6 +10,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **An autopilot bot, `autopilot.js`.** It plays a mission one decision at a time (aim and fire, fly) by the game's own rules, and is the engine for the planned Autopilot toggle. It isn't in the game's UI yet: the game loads it only with `?debug`, and `__astroRush.rules` hands it the game's rules. It knows only what a player can see and never reads the dice: when it looks ahead, every future roll comes from its own random number generator. Each turn it scores every plan with a one-turn expectimax (the exact chance of each hit the Overmind's response could land, over a learned estimate of the chance to win from where the Skiff ends up), then plays the best few out in its model of the rules with the same imagined dice for each. Four strength levels set its budget (0 reflex, 1 steady, 2 sharp, 3 ace). Over 2,000 simulated missions on today's board it wins 71.9% at level 0, 79.8% at level 1 and 87.1% at level 2 (89.2% at level 3, over 500), against 28.1% for the simulator's greedy bot; rockets are still its main cause of defeat. At 4x CPU throttling, about a mid-range phone, it thinks a median 132 ms a turn at level 1 and 324 ms at level 2. See [docs/autopilot.md](docs/autopilot.md).
 - `tools/tests/autopilot.js` flies whole missions in the real game with the bot, fails on any move or shot the game refuses, and checks the bot's predicted Dart and rocket flight against the game's. `tools/hex-sim/bench.js` benchmarks the bot (or the greedy bot) in the simulator over several processes; `tools/hex-sim/fit.js` refits its win-chance estimate.
 
+## [0.41.4] - 2026-12-14
+
+### Fixed
+- **Your hit, then your thrust roll.** The same wait as for a hit on your Skiff (v0.41.2) now follows your own hits. When your shot ends your turn with a hit, your next thrust roll waits until the explosion on the target has played out and its sound has finished, then half a beat more. As before, the half beat follows the Die rolls setting, and with Die rolls Off your turn starts at once.
+
 ## [0.41.3] - 2026-12-14
 
 ### Fixed
