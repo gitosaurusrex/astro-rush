@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.41.3] - 2026-12-14
+
+### Fixed
+- **The DEFEAT banner's keep holds still.** The Overmind's tall middle tower on the DEFEAT banner, the one with the red eye, no longer strobes. Its face used to flash bright and dim and the eye's glow swelled every 1.6 seconds for as long as the banner stayed up. Now the keep lights once as the Overmind rises, like the blocks around it, and stays steady. With Reduce motion on, the same pulse ran as a very fast flicker for the first three seconds; that is gone too. The five spires' red light shafts still strobe slowly, as they do in the game, and hold still with Reduce motion.
+
 ## [0.41.2] - 2026-12-13
 
 ### Fixed

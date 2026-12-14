@@ -1,0 +1,52 @@
+// The end banners hold still where they should (v0.41.3): jumps straight to the DEFEAT and VICTORY banners (no gameplay)
+// and checks the Overmind's keep on the DEFEAT emblem (the tall middle tower with the eye) lights once and then stays
+// steady: its face and the eye's glow never pulse, with Reduce motion off or on (Reduce motion used to squeeze their
+// endless pulse into a 0.01 s loop, a fast flicker). The five spires' light shafts still strobe slowly, as in the game,
+// and hold still with Reduce motion. Also checks that a Skiff lined up on a spire when the mission ends loses its target
+// outline on both banners. SHOT=<prefix> saves the DEFEAT banner.
+const {open,start}=require('./lib');
+(async()=>{const SHOT=process.env.SHOT;const {browser,page,errors}=await open({viewport:{width:1280,height:800},hideDebug:true});let bad=0;
+ const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};await start(page,'solo');
+ // the Skiff lined up on spire E (row 57), so the target outline is on when the mission ends
+ const lineUp=()=>page.evaluate(()=>{const S=__astroRush.S;S.ship.x=4;S.ship.y=56;S.ship.alt=2;S.ship.hull=Math.max(S.ship.hull,1);S.phase='move';refresh()});
+ const outlined=()=>page.evaluate(()=>__astroRush.outline().on);
+ // every endless animation running under an element, by class name
+ const loops=sel=>page.evaluate(sel=>[...new Set(document.querySelector(sel).getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations===Infinity&&a.playState==='running').map(a=>(a.effect.target.getAttribute('class')||a.effect.target.tagName).split(' ')[0]))].sort(),sel);
+ // the keep's face, the eye's glow and spire E's shaft, sampled every 80 ms
+ const sample=async(ms)=>{const out=[];const t0=Date.now();while(Date.now()-t0<ms){out.push(await page.evaluate(()=>{const q=s=>getComputedStyle(document.querySelector('#defeat .dward '+s));
+   const h=q('.halo');return{face:+q('.t2 .lit').opacity,glow:+h.opacity,tf:h.transform,shaft:+getComputedStyle(document.querySelectorAll('#defeat .dward .shaft')[2]).opacity}}));await page.waitForTimeout(80)}return out};
+ const spread=(a,k)=>Math.max(...a.map(s=>s[k]))-Math.min(...a.map(s=>s[k]));
+ const hideDefeat=()=>page.evaluate(()=>{const d=document.querySelector('#defeat');d.hidden=true;d.classList.remove('done')});
+
+ for(const rm of[false,true]){const tag=rm?'Reduce motion':'motion on';
+  await page.evaluate(rm=>__astroRush.setOpt('motion',rm),rm);
+  await lineUp();await page.waitForTimeout(400);ok(await outlined(),tag+': the spire the Skiff is lined up on is outlined in play');
+  await page.evaluate(()=>{__astroRush.S.ship.hull=0;endVoyage(false,'Your Skiff was blasted out of the sky.')});
+  await page.waitForFunction(()=>!document.querySelector('#defeat').hidden,null,{timeout:15000});
+  ok(!(await outlined()),tag+': no target outline once the mission is over');
+  // the keep has lit by 1.85 s (its eye's glow last); sample the rest of the build-up, then the finished banner
+  await page.waitForTimeout(2100);const build=await sample(700);
+  await page.waitForFunction(()=>document.querySelector('#defeat').classList.contains('done'),null,{timeout:5000});const done=await sample(2000);
+  const all=build.concat(done);
+  ok(spread(all,'face')<.01&&Math.abs(all[0].face-.22)<.02,tag+': the keep\'s face lights once and holds at '+all[0].face.toFixed(2)+' (spread '+spread(all,'face').toFixed(3)+')');
+  for(const s of all)s.sc=s.tf==='none'?1:+s.tf.slice(7).split(',')[0];
+  ok(spread(all,'glow')<.02&&spread(all,'sc')<.02,tag+': the eye\'s glow holds still (opacity spread '+spread(all,'glow').toFixed(3)+', scale spread '+spread(all,'sc').toFixed(3)+')');
+  const lp=await loops('#defeat .dward');
+  ok(!lp.some(c=>/lit|halo|eye/.test(c)),tag+': no endless animation on the keep (loops: '+(lp.join(', ')||'none')+')');
+  if(rm)ok(spread(done,'shaft')<.01,'Reduce motion: the spires\' light shafts hold still at '+done[0].shaft.toFixed(2));
+  else ok(spread(done,'shaft')>.2,'motion on: the spires\' light shafts still strobe slowly (opacity '+Math.min(...done.map(s=>s.shaft)).toFixed(2)+' to '+Math.max(...done.map(s=>s.shaft)).toFixed(2)+')');
+  if(SHOT&&!rm){await page.screenshot({path:SHOT+'defeat.png'});console.log('saved',SHOT+'defeat.png')}
+  await hideDefeat();
+  // VICTORY: the same lined-up Skiff, then the Overmind falls
+  await page.evaluate(()=>{const S=__astroRush.S;S.phase='move';S.ship.hull=Math.max(S.ship.hull,1)});await lineUp();await page.waitForTimeout(400);
+  await page.evaluate(()=>endVoyage(true,'The Overmind is offline.'));
+  await page.waitForFunction(()=>!document.querySelector('#victory').hidden,null,{timeout:15000});
+  ok(!(await outlined()),tag+': no target outline behind the VICTORY banner');
+  await page.waitForFunction(()=>document.querySelector('#victory').classList.contains('done'),null,{timeout:5000});
+  const vl=await loops('#victory');ok(vl.every(c=>c==='vrays'),tag+': on VICTORY only the slow sun rays loop ('+(vl.join(', ')||'none')+')');
+  await page.evaluate(()=>{const v=document.querySelector('#victory');v.hidden=true;v.classList.remove('done')});
+  await page.evaluate(()=>{const S=__astroRush.S;S.phase='move';S.ship.hull=3;S.ship.fuel=Math.max(S.ship.fuel,10)});
+ }
+ await page.evaluate(()=>__astroRush.setOpt('motion',false));
+ ok(!errors.length,'no page errors'+(errors.length?': '+errors.join(' / '):''));
+ await browser.close();process.exit(bad?1:0)})();
