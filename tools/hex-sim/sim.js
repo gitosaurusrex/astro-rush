@@ -626,7 +626,7 @@ function runP2Bot(n, ap, opt, tune, from, pk) {
   const T = game().TUNE, keep = { ...T }, pk0 = PK; Object.assign(T, tune || {}); if (pk !== undefined) PK = pk;
   const st = { loops: 0, runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], ms: [], mismatch: 0, keeperKills: 0, banksUsed: 0 };
   for (let i = from || 0; i < (from || 0) + n; i++) {
-    const G = p2New(1000 + i * 7, st); G.idx = i; G.loop = { fuel: 1 }; G.lance = []; G.keeperCan = true;   // today's rules
+    const G = p2New(1000 + i * 7, st); G.idx = i; G.loop = { fuel: 1 }; G.lance = []; G.keeperCan = true; G.choosePerk = (G, k) => ap.choosePerk(G, k);   // today's rules
     while (G.ship.hull > 0 && !G.won && G.turn < 150) p2TurnBot(G, st, ap, opt);
     if (PK) PK.missionEnd(G, st);
     if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }

@@ -318,7 +318,7 @@ function create(R) {
       const moved = x !== s.x || y !== s.y; s.x = x; s.y = y; s.alt = a;
       for (const e of st.ents) if (e.alive && isAir(e) && e.x === x && e.y === y && e.alt === a) { e.alive = false; s.hull--; if (s.hull <= 0) st.over = 'lost'; break; }
       if (ci.f[y * W + x] >> a & 1) { s.hull--; if (s.hull <= 0) st.over = 'lost'; }
-      if (s.hull > 0 && moved) { const c = st.salv.findIndex(q => q.x === x && q.y === y); if (c >= 0) collect(st, c); }
+      if (s.hull > 0 && moved) { const c = st.salv.findIndex(q => q.x === x && q.y === y); if (c >= 0 && (st.salv[c].kind !== 'perk' || st.salv[c].bank || activate(st, st.salv[c].perk))) collect(st, c); }
       if (s.hull <= 0) break;
     }
     if (!st.over && s.fuel <= 0) st.over = 'lost';
@@ -330,10 +330,14 @@ function create(R) {
     else if (c.bank) st.bank = { k: c.perk };
     else if (c.perk) st.perk = { k: c.perk, left: USES[c.perk] || 1 };
   }
+  /* a second perk while one runs: the game asks Keep or Activate now. The bot swaps when the new perk is worth more than
+     what is left of the old one (a perk's worth by kind, times the share of its uses left); the same perk tops up. */
+  const PW = { deflector: 1, lock: .8, overcharge: .7, ghost: .5, coldburn: .4, '?': .6 };
+  const activate = (st, nk) => { const o = st.perk; return !o || o.k === nk || (PW[nk] || .5) > (PW[o.k] || .5) * o.left / (USES[o.k] || 1); };
   /* press Use on the banked perk (an unknown one, '?', does nothing in the model) */
   function useBank(st) { const b = st.bank; if (!b) return; st.bank = null; st.perk = b.k === '?' ? null : { k: b.k, left: USES[b.k] || 1 }; }
   /* the bot's habit with a banked perk, the simulator's greedy bot's: in the Overmind's zone, or a Deflector at 1 shield */
-  const bankNow = st => !!st.bank && (inZone(st.ship.y) || (st.bank.k === 'deflector' && st.ship.hull <= 1));
+  const bankNow = st => !!st.bank && (inZone(st.ship.y) || (st.bank.k === 'deflector' && st.ship.hull <= 1)) && activate(st, st.bank.k);
   const stepTo = (a, b) => a + Math.sign(b - a);
   function rocketToward(k, tk) {
     if (k === tk) return k; let best = k, bd = DIST[k * N + tk];
@@ -602,7 +606,7 @@ function create(R) {
         if (hx !== px || hy !== py) for (const cn of st.salv) if (cn.x === hx && cn.y === hy) {
           if (cn.kind === 'shield') { q.hull = Math.min(4, q.hull + 1); hull = q.hull; }
           else if (cn.kind === 'fuel') q.fuel = Math.max(q.fuel, Math.min(TANK(), q.fuel + (SALV.supply ? SALV.supply.fuel : 3)));
-          else if (cn.bank) q.bank = 1; else bonus += 0.01;
+          else if (cn.bank) q.bank = 1; else if (activate(st, cn.perk)) bonus += 0.01;
         }
         px = hx; py = hy;
       }
@@ -742,7 +746,10 @@ function create(R) {
     enemy(st, rng(1));
     return st.ents.filter(e => ids.has(e.id)).map(e => ({ id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, alive: e.alive }));
   }
-  return { decide, snapshot, predictAir, LEVELS, model: { V, qAt, featsOf, FEATS, get WV() { return WV.slice(); }, setWeights: w => { WV = w.slice(); }, setLoopTax: t => { LOOP_TAX = t; }, clone, index, moves, pathOf, ray, shots, fire, fly, enemy, plans, score, playPlan, greedyTurn, value, rng, useBank } };
+  /* the game's Keep or Activate question: true activates perk k now, false keeps the running one.
+     S: the game's state (or any {perk:{k,left}}); k: the new perk's kind. */
+  const choosePerk = (S, k) => activate({ perk: S.perk && { k: S.perk.k, left: S.perk.left } }, k);
+  return { decide, choosePerk, snapshot, predictAir, LEVELS, model: { V, qAt, featsOf, FEATS, get WV() { return WV.slice(); }, setWeights: w => { WV = w.slice(); }, setLoopTax: t => { LOOP_TAX = t; }, clone, index, moves, pathOf, ray, shots, fire, fly, enemy, plans, score, playPlan, greedyTurn, value, rng, useBank } };
 }
 
 const API = { create, LEVELS, RULE_KEYS };

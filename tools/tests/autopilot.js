@@ -16,7 +16,12 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
   const res=await page.evaluate(async(level)=>{const A=__astroRush,sleep=ms=>new Promise(r=>setTimeout(r,ms));
    /* Die rolls Off and Fast speed: the dice and the rules are the same, the pauses between them shorter */
    A.setOpt('dice','off');A.setOpt('speed','fast');
-   const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,somersault:0,perk:0,end:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0;
+   const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,somersault:0,perk:0,end:0,keep:0,activate:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0,usingBank=false;
+   /* the Keep or Activate now question (a second perk while one runs) pops up mid-move or on Use: answer it as the bot would */
+   const asker=setInterval(()=>{const S=A.S;if(!A.perkAsk())return;
+    const c=!usingBank&&S.salv.find(q=>q.kind==='perk'&&!q.bank&&q.x===S.ship.x&&q.y===S.ship.y),k=c?c.perk:S.bank&&S.bank.k;
+    if(!k){bad.push(`T${S.turn}: a perk question with no new perk in sight`);A.answerPerk(false);return}
+    const go=ap.choosePerk(S,k);acts[go?'activate':'keep']++;A.answerPerk(go)},30);
    for(let guard=0;guard<6000;guard++){const S=A.S;
     if(S.phase==='over')break;
     if(A.busy||S.phase==='roll'||S.phase==='anim'){await sleep(40);continue}
@@ -28,7 +33,7 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
     /* the actions that end the turn: anything in the fire step, or the move once the shot is spent */
     if(S.phase==='fire')pred=ap.predictAir(S);else if(S.shot&&act.type!=='fire')pred=ap.predictAir(S,{x:act.x,y:act.y,a:act.a,loop:act.type==='somersault'});
     if(pred&&!pred.at){pred.at=S.phase==='fire'?`${S.ship.x},${S.ship.y} ALT ${S.ship.alt}`:`${act.x},${act.y} ALT ${act.a}`}
-    if(act.type==='perk'){const b=S.bank;A.useBank();if(S.bank===b){bad.push(`T${S.turn}: the game refused Use on the banked perk`);break}continue}   // press Use (or P)
+    if(act.type==='perk'){const b=S.bank;usingBank=true;await A.useBank();usingBank=false;if(S.bank===b){bad.push(`T${S.turn}: the game refused Use on the banked perk`);break}continue}   // press Use (or P)
     if(act.type==='fire'){if(A.arm(S.ship.y))A.setAim(act.dir);
      if(!A.canFire()){bad.push(`T${S.turn} ${S.phase}: no target on ${act.dir}`);if(S.phase==='fire'){await A.doHold();continue}break}
      await A.doFire();continue}
@@ -39,7 +44,7 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
      A.setPlanTo(o.a);await A.doMove(o);continue}
     if(S.phase==='fire'){await A.doHold();continue}
     await sleep(40)}
-   const S=A.S,om=A.overmind;
+   clearInterval(asker);const S=A.S,om=A.overmind;
    const kp=S.ents.find(e=>e.type==='keeper');
    return {won:S.won,turns:S.turn,hull:S.ship.hull,fuel:S.ship.fuel,row:S.ship.y+1,spiresLeft:om&&om.hp,gatekeeperDown:!!kp&&!kp.alive,score:S.score,acts,bad,drift,flightsChecked:checked,think}},level);
   const t=res.think.slice().sort((a,b)=>a-b);

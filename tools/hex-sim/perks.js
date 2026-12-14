@@ -68,7 +68,12 @@ function hooks(mode, stats, startFuel) {
       else if (mode.kind === 'bank') { if (G.bank) stats.bankLost++; G.bank = { k: c.perk, keeper: false }; }
       else start(G, c.perk, 'salv');
     },
-    collectAt(G, x, y) { const c = G.salv.find(q => q.x === x && q.y === y); if (c) PK.collect(G, c); },
+    collectAt(G, x, y) {
+      const c = G.salv.find(q => q.x === x && q.y === y); if (!c) return;
+      // a second perk while one runs: the game asks Keep or Activate now; Keep leaves the canister (G.choosePerk, else activate)
+      if (c.kind === 'perk' && !c.bank && G.perk && G.perk.k !== c.perk && G.choosePerk && !G.choosePerk(G, c.perk)) { stats.kept = (stats.kept || 0) + 1; return; }
+      PK.collect(G, c);
+    },
     pathValue(G, o, hullW, fuelW) {
       let v = 0; const s = G.ship;
       for (const c of G.salv) if (o.path.some(([x, y]) => x === c.x && y === c.y && !(x === s.x && y === s.y))) v += c.kind === 'shield' ? (s.hull < 4 ? hullW : 0) : c.kind === 'fuel' ? fuelW * 3 : 0.6;
