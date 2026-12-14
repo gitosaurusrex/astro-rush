@@ -2,11 +2,40 @@
 
 Design study against `77f7a53`. The two columns show the same forced roll of 5 with the Skiff in column E, default zoom, Lite graphics, and one CSS pixel per output pixel. The top-left corner is the origin for both crops. The millisecond values use the Normal roll speed.
 
+## Revised padding and centering
+
+The first preview enlarged the die without enough black space around it. This revision keeps its scale, expands the diameter of the solid black disk by 37% and extends the soft fade another 14% beyond that disk. The fitted circle now describes the solid area.
+
+![First preview and revision during the tumble](revised-tumble.jpg)
+
+![Revised die before the result text appears](centered.jpg)
+
+![First preview and revision on a hit](revised-result.jpg)
+
+The die rotates around the center of the void throughout the desktop roll. The corner camera uses orthographic projection so opposite corners stay equally far from the center as the die turns. The vertical lift and bounce are gone in this view. Short captions sit below the die. Long ones can span the upper rim without pushing the die away from the center.
+
+The geometry check projected each mesh vertex every 8 ms for every die face at Normal speed and with reduced motion. The projected bounds stayed centered in all 10,868 visible samples. The smallest clearance from a die vertex to the start of the fade was 27.3% of the solid radius for the d6 and 31.9% for the d20.
+
+| Viewport | First solid diameter | Revised solid diameter | Minimum d6 padding |
+| --- | ---: | ---: | ---: |
+| 1024 × 768 | 76 px | 104 px | 14 px |
+| 1280 × 720 | 114 px | 156 px | 21 px |
+| 1366 × 768 | 127 px | 174 px | 23 px |
+| 1440 × 900 | 137 px | 188 px | 25 px |
+| 1536 × 864 | 150 px | 205 px | 27 px |
+| 1600 × 900 | 158 px | 216 px | 29 px |
+| 1920 × 1080 | 199 px | 273 px | 37 px |
+| 2560 × 1440 | 299 px | 410 px | 55 px |
+| 3440 × 1440 | 439 px | 601 px | 82 px |
+| 3840 × 2160 | 499 px | 683 px | 93 px |
+
+## First preview
+
 ![Tumbling die at 710 ms](tumble.jpg)
 
 ![Hit at 1450 ms](result.jpg)
 
-## Proposed layout
+### Original sizing
 
 Place the roll between the board key and the gold diagonal. Move the circle's center to the right by 20% of the triangle's inradius, then fit its rim to the diagonal. Use the settled camera target when the roll opens, so changes in the available triangle can affect the next roll without making the current one drift. The space to the left is measured to the transparent outer edge, excluding the impact streaks.
 
