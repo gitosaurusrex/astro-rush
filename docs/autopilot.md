@@ -18,12 +18,13 @@ Only what a player can see: the board, every piece and its hit points (a scan sh
 - **The arena.** While the Gatekeeper stands, its rows are All Range Mode: the bot flies and aims six ways there, never steps back out of the arena, and its ray stops at the arena's edge, as the game's `stepsFrom` and `armClip` do. The wall behind is sealed, so the fight can't be skipped. Each response the Gatekeeper fires last turn's warned fan (one roll if the Skiff is on any beam), slides along its rail on a d6, and warns its next fan (the game's own `pickLance`).
 - **When it falls** the wall sinks, the wreck gives back `TUNE.keeperFuel`, and the banked perk drops in a canister on the Gatekeeper's hex: the bot banks it by flying through within the canister's 2 moves. Its playouts work from a second copy of the board with the sealed cells open, so a playout can kill the Gatekeeper without changing the game's cells.
 - **Using the banked perk** is the action `{type:'perk'}`, the game's Use button (or P). The bot keeps the simulator's greedy habit: it presses Use in the Overmind's approach zone, or straight away for a Deflector when it is down to one shield.
+- **A second perk while one runs** (v0.38.0): the game asks Keep or Activate now, when the Skiff flies into a different perk's canister and when Use is pressed on a different banked perk. `choosePerk(S, k)` gives the bot's answer (`true` activates `k`): it swaps when the new perk is worth more than what is left of the running one, each perk's worth by kind (Deflector, then Targeting lock, Overcharge, Ghost signal, Cold burn) times the share of its uses left. The same perk tops up, so it's always taken. Its model and plans follow the same rule: a kept canister stays on the board, and Use waits until it would activate.
 - **Perks count uses** (v0.37.0): a shot for Overcharge and Targeting lock, the boosted thrust roll for Cold burn, a turn the guns fire for Ghost signal, the absorbed hit for a Deflector.
 - **New salvage drops** are rolled on a d20 when a piece dies; the bot doesn't imagine them, but it collects canisters already on the board.
 
 ### The value estimate
 
-A position's chance to win is a logistic model over a few of its features: rows to the approach zone, fuel against what the rest of the mission is likely to need, shields, spires left, shields on the Overmind and open spires, Pylons and fuel pods and repair cells still ahead, a rocket close by, lining up with a wall's gap or an open spire, the Gatekeeper's hit points, how far the Skiff is from a hex with a clear line to it, a banked perk, and a few of those weighted more as the Skiff nears the Overmind. The weights (`WV` in `autopilot.js`) were fitted by [`tools/hex-sim/fit.js`](../tools/hex-sim/fit.js) from missions the bot flew in its own model, labelled won or lost. If the rules or `TUNE` change a lot, re-run it and paste its weights in, but only if they fly better: its first round flies the current weights, and it prints which round won most. After the Gatekeeper and the crossfire fan (v0.38.0) the refits flew worse than the old weights again (41% against 46% at level 0 in the model), so the old weights stayed, and the three Gatekeeper weights were set by hand and checked in the simulator (each within a point of the others over 800 missions).
+A position's chance to win is a logistic model over a few of its features: rows to the approach zone, fuel against what the rest of the mission is likely to need, shields, spires left, shields on the Overmind and open spires, Pylons and fuel pods and repair cells still ahead, a rocket close by, lining up with a wall's gap or an open spire, the Gatekeeper's hit points, how far the Skiff is from a hex with a clear line to it, a banked perk, and a few of those weighted more as the Skiff nears the Overmind. The weights (`WV` in `autopilot.js`) were fitted by [`tools/hex-sim/fit.js`](../tools/hex-sim/fit.js) from missions the bot flew in its own model, labelled won or lost. If the rules or `TUNE` change a lot, re-run it and paste its weights in, but only if they fly better: its first round flies the current weights, and it prints which round won most. On the v0.42.0 rules (the Gatekeeper, the crossfire fan, perks counting uses) the refits flew worse than the old weights again (41% against 46% at level 0 in the model), so the old weights stayed, and the three Gatekeeper weights were set by hand and checked in the simulator (each within a point of the others over 800 missions).
 
 ```
 node tools/hex-sim/fit.js 3000 6
@@ -44,17 +45,19 @@ The quick score also docks a Somersault a little (`LOOP_TAX`, 0.03, `model.setLo
 
 The time cap only stops a search early on a slow device; the benchmark runs without it.
 
-On the v0.24.0 board (63 rows, hunting Darts, 30-fuel tank), with `MS=0`:
+On the v0.42.0 rules (the Gatekeeper's arena and fan of laser beams, the Overmind's crossfire fan, salvage and perks counting uses, the Keep or Activate now question), with `MS=0` and perks on:
 
-| Bot | Missions | Wins | Main causes of defeat | Think time a turn (median / p90 / max) |
-|---|---|---|---|---|
-| Simulator's greedy bot | 2,000 | 28.1% | rocket 38.7%, turret 12.1%, crossfire 11.8% | 0.3 / 1.4 / 39 ms |
-| 0 reflex | 2,000 | 71.9% | rocket 14.1%, turret 7.3%, fuel 3.5% | 0.06 / 0.3 / 25 ms |
-| 1 steady | 2,000 | 79.8% | rocket 10.8%, turret 5.0%, crossfire 2.4% | 28 / 106 / 419 ms |
-| 2 sharp | 2,000 | 87.1% | rocket 7.6%, turret 2.6%, crossfire 1.6% | 61 / 237 / 768 ms |
-| 3 ace | 500 | 89.2% | rocket 6.4%, turret 2.0%, crossfire 1.2% | 277 / 874 / 2,011 ms |
+| Bot | Missions | Wins | Main causes of defeat | Gatekeeper killed | Think time a turn (median / p90 / max) |
+|---|---|---|---|---|---|
+| Simulator's greedy bot | 2,000 | 23.3% | rocket 37.5%, crossfire 23.9%, turret 6.4% | 91.5% | 0.5 / 2.7 / 62 ms |
+| 0 reflex | 2,000 | 47.0% | rocket 25.1%, crossfire 13.9%, turret 7.2% | 98.2% | 0.1 / 0.5 / 26 ms |
+| 1 steady | 2,000 | 65.2% | rocket 17.6%, crossfire 10.3%, turret 3.4% | 99.0% | 54 / 161 / 748 ms |
+| 2 sharp | 2,000 | 75.3% | rocket 12.6%, crossfire 7.0%, turret 2.6% | 99.3% | 120 / 356 / 1,566 ms |
+| 3 ace | 500 | 74.8% | rocket 9.6%, crossfire 9.4%, turret 3.8% | 99.0% | 596 / 1,462 / 4,893 ms |
 
-Think times are one core of a cloud machine. In Chromium at 4x CPU throttling (about a mid-range phone), a level 1 mission took a median 132 ms a turn (max 693 ms) and a level 2 mission 324 ms (max 1.8 s).
+Level 3 flew 500 missions (seeds 0-499), and level 2 won 72.2% on those same seeds, so ace is worth about 2.6 points for five times the think time. Nearly every loss is now in the Overmind's approach zone, to its homing rockets and the crossfire fan; the Gatekeeper's beams cost under 1% of missions at every level. On the v0.24.0 board (before the Gatekeeper, the crossfire fan and perks) the same levels won 71.9%, 79.8%, 87.1% and 89.2%, against 28.1% for the greedy bot: the mission is harder now for both bots, and the gap between them is wider.
+
+Think times are one core of a cloud machine. In Chromium at 4x CPU throttling (about a mid-range phone), a level 1 mission took a median 212 ms a turn (max 805 ms) and a level 2 mission 721 ms (max 2.0 s); the time caps (400 ms and 1 s) keep the slowest turns in check on a real phone. Level 3's 2.5 s cap makes it a desktop level.
 
 ## Use it
 
@@ -62,9 +65,10 @@ Think times are one core of a cloud machine. In Chromium at 4x CPU throttling (a
 const ap = AstroAutopilot.create(rules);   // the game's rules: geometry, constants and helpers (RULE_KEYS)
 const act = ap.decide(S, {level: 1});      // in the move or fire step, when the game isn't busy
 // {type:'fire', dir} | {type:'move', x, y, a, path} | {type:'hold', x, y, a} | {type:'somersault', x, y, a} | {type:'perk'} | {type:'end'}; act.ms is the think time
+const go = ap.choosePerk(S, k);             // the Keep or Activate now question for new perk k: true activates it
 ```
 
-`decide` reads `S.phase` (`'move'` or `'fire'`), `S.shot`, `S.left` and the board, and never changes `S`. For a move, pick the game's own option with the same `x`, `y` and `a` from `options()` and fly it with `doMove`; for a Somersault, `setPlanTo(S.ship.alt)` then `doHold()` (it shares the Hold position button); for `perk`, `useBank()` and ask again; for a shot, `setAim(dir)` in All Range Mode, then `doFire()`; for `end` in the fire step, `doHold()`. With `?debug` the game builds `rules` as `__astroRush.rules`. In Node, `require('./autopilot.js')` gives the same `create`.
+`decide` reads `S.phase` (`'move'` or `'fire'`), `S.shot`, `S.left` and the board, and never changes `S`. For a move, pick the game's own option with the same `x`, `y` and `a` from `options()` and fly it with `doMove`; for a Somersault, `setPlanTo(S.ship.alt)` then `doHold()` (it shares the Hold position button); for `perk`, `useBank()` and ask again; when the Keep or Activate now pop-up opens (mid-move or on Use), answer `answerPerk(ap.choosePerk(S, k))`, where `k` is the new perk; for a shot, `setAim(dir)` in All Range Mode, then `doFire()`; for `end` in the fire step, `doHold()`. With `?debug` the game builds `rules` as `__astroRush.rules`. In Node, `require('./autopilot.js')` gives the same `create`.
 
 ## Checks and benchmarks
 
