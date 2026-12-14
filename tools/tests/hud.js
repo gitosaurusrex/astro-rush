@@ -1,7 +1,7 @@
 // The fixed-zone HUD (v0.26.0). Desktop: the right rail's three zones (Skiff, Command, info box) keep their sizes in
 // every state and the rail never scrolls; the top bar's labels share a ceiling, its values a floor, and ? / ☰ match the
 // readout's height. All Range Mode: the aim ring around the Skiff shows only when aiming applies, in the move step its arrows
-// are quiet (faded, no key caps, taps pass through to the hexes, v0.33.1) while Q / E still turn the ray; in the fire step they
+// are quiet (faded, no key caps, taps pass through to the hexes, v0.33.1) while Q / E still turn the ray; in the attack step they
 // aim the ray, Q / E caps sit beside the current aim, and the board dims. Phone: nothing scrolls, the
 // altitude block flies out the full altimeter, and the Guide/Log drawer opens and closes.
 // node hud.js

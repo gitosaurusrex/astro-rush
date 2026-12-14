@@ -1,5 +1,6 @@
 // The top bar (v0.20.0): level (just LEVEL since v0.30.0, no game type), turn and thrust-remaining pips, the three-step phase tracker, and the
 // menu (Settings, Rules, About, Restart level, New game), the sliding pill and the View button. Also checks that the old HUD pieces are gone from the side panel,
+// that (v0.40.2) the Overmind step stays lit for the whole enemy turn after Fire, End turn or a move made after firing,
 // and (v0.30.0) the About dialog: the story, INSPO AND VIBES, the version and its release date matching CHANGELOG.md, and no inspiration line left in Rules.
 // node topbar.js
 const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('path');
@@ -13,12 +14,39 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  ok(out.move.lvl==='01'&&out.move.label==='Level'&&out.move.turn==='1','level (label just LEVEL) and turn');
  ok(out.move.pips==='on on on on - -'&&out.move.val==='4/4','four lit pips of six, 4/4');
  ok(out.move.steps==='move:on fire enemy','move step lit');
- /* a move spends the thrust: the pips go to spent and the tracker moves on to Shoot with Move done */
+ /* a move spends the thrust: the pips go to spent and the tracker moves on to Attack with Move done */
  await page.evaluate(async()=>{const A=__astroRush,o=A.options().filter(o=>o.cost===2)[0];await A.doMove(o)});
  await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:20000});
  out.afterMove=await bar();
  ok(/^spent spent spent spent - -$/.test(out.afterMove.pips)&&out.afterMove.val==='0/4','pips spent after the move');
  ok(out.afterMove.steps==='move:done fire:on enemy'||out.afterMove.steps==='move:done fire:done enemy:on','tracker after the move');
+ /* v0.40.2: the Overmind step lights for the whole enemy turn, however the turn ends. Jumps straight to the fire step two hexes in
+    front of an ion tower (no gameplay), with a forced miss and a forced hit back; each line the game logs records where the tracker
+    and the pill were at that moment, so the tower's shot must be logged with Overmind lit. Before the fix the pill stayed on Attack (then called Shoot)
+    after Fire, and slid back to Move on End turn and on a move made after firing. */
+ await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:20000});
+ out.enemyTurn=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;
+  const idle=async()=>{while(A.busy||S.phase!=='move'&&S.phase!=='fire')await new Promise(r=>setTimeout(r,40))};
+  const watch=()=>{const seen=[],Lg=S.log,u=Lg.unshift;Lg.unshift=function(e){const on=document.querySelector('#steps .step.on'),p=document.getElementById('pslide');
+    seen.push({of:S.phase==='anim'?S.animOf:S.phase,on:on?on.dataset.s:'-',pill:!!on&&parseFloat(p.style.left)===on.offsetLeft,m:e.m});return u.apply(this,arguments)};
+   return()=>{delete Lg.unshift;return seen}};
+  const tw=S.ents.find(e=>e.type==='flak'&&e.alive&&e.y>=4);
+  const setup=(ph,after)=>{S.ents.forEach(o=>{if(o!==tw&&o.alive&&o.x===tw.x&&o.y<tw.y&&o.y>=tw.y-3&&o.type!=='overmind')o.alive=false});
+   s.x=tw.x;s.y=tw.y-2;s.alt=1;s.hull=4;s.fuel=16;S.shot=false;S.phase=ph;S.animOf=after;S.cf=[];S.plan=1;S.thrust=S.left=S.roll=2;A.refresh();A.setAim('N');A.clearRolls()};
+  const r={};let w;
+  /* Fire in the shoot step: the ray misses, then the tower fires back */
+  await idle();setup('fire','fire');A.forceRolls(1,6);w=watch();await A.doFire();await idle();r.fire=w();
+  /* End turn in the shoot step, after a move (the move left animOf at 'move') */
+  await idle();setup('fire','move');A.forceRolls(6);w=watch();await A.doHold();await idle();r.endTurn=w();
+  /* fire first in the move step, then move: the turn ends after the move */
+  await idle();setup('move','move');A.forceRolls(1,6);w=watch();await A.doFire();
+  await A.doMove(A.options().find(o=>o.cost===1&&o.a===s.alt)||A.options().find(o=>o.cost===1));await idle();r.shotThenMove=w();
+  return r});
+ for(const [k,seen] of Object.entries(out.enemyTurn)){const tower=seen.find(e=>/^Ion tower .* hits you/.test(e.m)),en=seen.filter(e=>e.of==='enemy');
+  ok(tower&&tower.of==='enemy','enemy turn ('+k+'): the ion tower fires in the enemy turn');
+  ok(en.length&&en.every(e=>e.on==='enemy'&&e.pill),'enemy turn ('+k+'): Overmind lit with the pill under it for every enemy action');
+  ok(seen.filter(e=>e.of==='fire').every(e=>e.on==='fire'),'enemy turn ('+k+'): Attack lit while the ray fires')}
+ out.enemyTurn=Object.fromEntries(Object.entries(out.enemyTurn).map(([k,v])=>[k,v.map(e=>`${e.of}>${e.on}${e.pill?'':' (pill off)'} | ${e.m}`)]));
  /* the old side-panel readouts are gone */
  out.panel=await page.evaluate(()=>({turn:!!document.querySelector('#panel #turn'),thrust:!!document.getElementById('tDie'),om:!!document.getElementById('omRow'),steps:!!document.querySelector('#panel .step'),title:!!document.querySelector('.top h1:not(.sr)')}));
  ok(!Object.values(out.panel).some(Boolean),'old HUD pieces removed');
@@ -49,8 +77,12 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  ok(out.restarted.same===seed&&out.restarted.score===0&&out.restarted.fuel>3&&out.restarted.turn===1,'restart: same fortress from the start');
  /* the View button: the zoom, center and free-look buttons hide behind it, slide out when it's pressed, and it becomes a back button */
  const vis=()=>page.evaluate(()=>['zIn','zOut','zC','zF'].map(id=>getComputedStyle(document.getElementById(id)).visibility).join(' '));
- out.viewClosed=await vis();await page.click('#zV');await page.waitForTimeout(700);out.viewOpen=await vis();
- out.viewLabel=await page.evaluate(()=>document.getElementById('zV').getAttribute('aria-label'));await page.click('#zC');await page.click('#zV');await page.waitForTimeout(700);out.viewClosedAgain=await vis();
+ const toggleView=async()=>{
+  await page.click('#zV');
+  await page.waitForFunction(()=>!document.getElementById('zbox').getAnimations({subtree:true}).length,null,{timeout:10000});
+  return vis()};
+ out.viewClosed=await vis();out.viewOpen=await toggleView();
+ out.viewLabel=await page.evaluate(()=>document.getElementById('zV').getAttribute('aria-label'));await page.click('#zC');out.viewClosedAgain=await toggleView();
  ok(out.viewClosed==='hidden hidden hidden hidden'&&out.viewOpen==='visible visible visible visible'&&out.viewClosedAgain==='hidden hidden hidden hidden'&&out.viewLabel==='Hide view controls','View button shows and hides the view controls');
  /* the sliding pill sits under the current step */
  out.pill=await page.evaluate(()=>{const p=document.getElementById('pslide'),on=document.querySelector('.step.on');return on?Math.abs(p.offsetLeft-on.offsetLeft)<=1&&Math.abs(p.offsetWidth-on.offsetWidth)<=1:null});

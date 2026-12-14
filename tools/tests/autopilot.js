@@ -14,7 +14,9 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
   await page.waitForFunction(()=>window.AstroAutopilot&&window.__astroRush.rules,null,{timeout:15000});
   await start(page,'solo');
   const res=await page.evaluate(async(level)=>{const A=__astroRush,sleep=ms=>new Promise(r=>setTimeout(r,ms));
-   const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,somersault:0,end:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0;
+   /* Die rolls Off and Fast speed: the dice and the rules are the same, the pauses between them shorter */
+   A.setOpt('dice','off');A.setOpt('speed','fast');
+   const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,somersault:0,perk:0,end:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0;
    for(let guard=0;guard<6000;guard++){const S=A.S;
     if(S.phase==='over')break;
     if(A.busy||S.phase==='roll'||S.phase==='anim'){await sleep(40);continue}
@@ -26,6 +28,7 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
     /* the actions that end the turn: anything in the fire step, or the move once the shot is spent */
     if(S.phase==='fire')pred=ap.predictAir(S);else if(S.shot&&act.type!=='fire')pred=ap.predictAir(S,{x:act.x,y:act.y,a:act.a,loop:act.type==='somersault'});
     if(pred&&!pred.at){pred.at=S.phase==='fire'?`${S.ship.x},${S.ship.y} ALT ${S.ship.alt}`:`${act.x},${act.y} ALT ${act.a}`}
+    if(act.type==='perk'){const b=S.bank;A.useBank();if(S.bank===b){bad.push(`T${S.turn}: the game refused Use on the banked perk`);break}continue}   // press Use (or P)
     if(act.type==='fire'){if(A.arm(S.ship.y))A.setAim(act.dir);
      if(!A.canFire()){bad.push(`T${S.turn} ${S.phase}: no target on ${act.dir}`);if(S.phase==='fire'){await A.doHold();continue}break}
      await A.doFire();continue}
@@ -37,7 +40,8 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
     if(S.phase==='fire'){await A.doHold();continue}
     await sleep(40)}
    const S=A.S,om=A.overmind;
-   return {won:S.won,turns:S.turn,hull:S.ship.hull,fuel:S.ship.fuel,row:S.ship.y+1,spiresLeft:om&&om.hp,score:S.score,acts,bad,drift,flightsChecked:checked,think}},level);
+   const kp=S.ents.find(e=>e.type==='keeper');
+   return {won:S.won,turns:S.turn,hull:S.ship.hull,fuel:S.ship.fuel,row:S.ship.y+1,spiresLeft:om&&om.hp,gatekeeperDown:!!kp&&!kp.alive,score:S.score,acts,bad,drift,flightsChecked:checked,think}},level);
   const t=res.think.slice().sort((a,b)=>a-b);
   res.thinkMs={median:t[t.length>>1],max:t[t.length-1],mean:+(t.reduce((a,b)=>a+b,0)/Math.max(1,t.length)).toFixed(1)};delete res.think;
   out.push(res);allErrors=allErrors.concat(errors);

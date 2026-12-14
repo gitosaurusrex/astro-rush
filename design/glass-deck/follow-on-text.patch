@@ -1,0 +1,385 @@
+diff --git a/README.md b/README.md
+index d4620d3..4a9b573 100644
+--- a/README.md
++++ b/README.md
+@@ -28,6 +28,10 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housi
+ 
+ Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
+ 
++Open **View → Free look** to pause and orbit the glass deck. Zoom in on the Skiff and tap the camera to save a photo.
++
++Choose **Lite**, **Standard** or **Full** under **Settings → General → Graphics**. Phones start on Standard. Full adds reflections, shadows and finer detail on any device. Lite saves memory. Reload to apply a change, preferably between missions.
++
+ The game teaches as you go: hover anything and the navicomputer explains it, and the must-know rules are under **?** in the top bar. Everything else is in the codex.
+ 
+ ## 📖 The codex
+diff --git a/docs/debugging.md b/docs/debugging.md
+index 27a9689..511160c 100644
+--- a/docs/debugging.md
++++ b/docs/debugging.md
+@@ -90,7 +90,9 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser
+ | `forceSalvage(...values)` | Queues d20 results for the next salvage rolls |
+ | `clearRolls()` | Empties both queues |
+ | `roll(tag, need, mine, opt)` | Plays one roll (the void unless Die rolls is Off) and resolves to its value |
+-| `void` | The roll on screen: `{on, t, word, tag, v, die, gl}` |
++| `void` | The roll on screen: `{on, t, word, tag, v, die, gl, at}`; `at` is where its void opened, `{x, y, R, corner}` in stage pixels (`corner`: the desktop's top-left space, since v0.40.1) |
++| `snapCamera()` | After staging a shot with `syncRP()`, finish the camera follow immediately and refresh the next reflection. Only available with `?debug`. |
++| `gl()` | Reports the active pixel ratio, shadows, deck pixels per unit, mirror dimensions (null on the lighter paths), texture and geometry counts and most recent render calls. |
+ | `voidAt(ms)` | Holds the void at that moment of its timeline (for screenshots); `voidAt(null)` lets it run |
+ | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
+ | `slideShields(overmind, dir)` | Moves the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
+diff --git a/docs/development.md b/docs/development.md
+index eaed5f3..a3059ec 100644
+--- a/docs/development.md
++++ b/docs/development.md
+@@ -61,6 +61,22 @@ design/free-look-photo-mode/  the approved sketches for v0.22.0: free look as a
+ design/hud-redesign/  the approved sketches for v0.26.0 (fixed-zone HUD, aim ring, phone dock) and the built phone layout
+ ```
+ 
++## Rendering budgets
++
++The Full profile updates a half-size reflection at most 20 times a second during steady play, capped at 720 pixels on its longest side. It draws the walls and miniatures from a mirrored camera, with shadows reused and tactical overlays excluded. The deck shader projects the last image in world space. Local glow comes from small additive meshes and texture stamps. The main view renders directly to the canvas.
++
++| Profile | Deck pixels per unit | Pixel ratio cap | Reflection pass and shadow maps |
++|---|---:|---:|---|
++| Full | 96 | 2 | Yes |
++| Standard | 72 | 1.25 | No |
++| Lite | 60 | 1 | No |
++
++Lite also skips the environment map. The two base and emission maps together use about 50, 28 and 20 MiB respectively before mipmaps, excluding staging canvases.
++
++A coarse pointer defaults to Standard and a fine pointer defaults to Full. The saved `astroRush.graphics` choice takes precedence. With no saved profile, the old `astroRush.lite=1` still selects Lite. A WebGL loss saves Lite for the next load. Players can change it in Settings. The `?lite` link forces Lite without changing the preference. The `?full` and `?standard` shortcuts save a choice once and remove themselves from the URL so later changes and fallback still work. Free Look exports use the running canvas resolution on the lighter profiles.
++
++Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
++
+ ## Checks
+ 
+ The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
+diff --git a/manual/board.html b/manual/board.html
+index 5139753..61baaf1 100644
+--- a/manual/board.html
++++ b/manual/board.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -172,7 +172,7 @@
+  <p>That doesn't make a fortress easy, only fair: a bad run of dice or a greedy line can still end a mission.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="interface.html"><span>◂ Previous</span>Interface</a><a class="next" href="flight.html"><span>Next ▸</span>Flight and altitude</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="interface.html"><span>◂ Previous</span>Interface</a><a class="next" href="flight.html"><span>Next ▸</span>Flight and altitude</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/combat.html b/manual/combat.html
+index cac3abc..49c8130 100644
+--- a/manual/combat.html
++++ b/manual/combat.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -68,8 +68,8 @@
+  <h3 id="missed">Missed? Fire again</h3>
+  <p>If you miss and the target is still lined up when your next turn starts, <b>Fire ray</b> pulses and a reminder pops up: fire again before you move. A <a href="flight.html#somersault">Somersault</a> keeps you on your hex and lined up while you wait.</p>
+  <figure class="mid">
+-  <img src="img/combat-roll.jpg" width="900" height="600" alt="A die roll in the void: a round black hole in the middle of the board, a nebula die showing six, HIT flashing green across it, and YOUR RAY · RAY TURRET under it">
+-  <figcaption>Every roll opens a void in the middle of the board: the die lands, then <b>HIT</b> or <b>MISS</b> flashes, green when it goes your way.</figcaption>
++  <img src="img/combat-roll.jpg" width="900" height="600" alt="A die roll in the void: a round black hole in the empty space at the top left of the screen, under the board key, a nebula die showing six, HIT flashing green across it, and YOUR RAY · RAY TURRET under it, with the board and the Skiff clear beside it">
++  <figcaption>Every roll opens a void, here in the top-left corner of a computer screen: the die lands, then <b>HIT</b> or <b>MISS</b> flashes, green when it goes your way.</figcaption>
+  </figure>
+ </section>
+ 
+@@ -112,7 +112,7 @@
+  </figure>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="flight.html"><span>◂ Previous</span>Flight and altitude</a><a class="next" href="units.html"><span>Next ▸</span>Units</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="flight.html"><span>◂ Previous</span>Flight and altitude</a><a class="next" href="units.html"><span>Next ▸</span>Units</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/controls.html b/manual/controls.html
+index 2134877..8db9112 100644
+--- a/manual/controls.html
++++ b/manual/controls.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -90,6 +90,7 @@
+    <tr><td>Pan across the board</td><td>Drag</td><td>Two fingers</td></tr>
+    <tr><td>Orbit: swing round and tilt, down to deck level</td><td><kbd>Ctrl</kbd>+drag or right-drag; <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>One finger</td></tr>
+    <tr><td>Zoom</td><td>Wheel, <kbd>+</kbd> and <kbd>−</kbd></td><td>Pinch, or <b>+</b> and <b>−</b></td></tr>
++   <tr><td>Save a PNG without the controls</td><td>Click the camera</td><td>Tap the camera</td></tr>
+    <tr><td>Show the controls card</td><td><b>?</b> beside <b>Reset view</b></td><td><b>?</b></td></tr>
+    <tr><td>Fly back and resume play</td><td><b>Reset view</b>, <kbd>R</kbd> or <kbd>Esc</kbd></td><td><b>Reset view</b></td></tr>
+   </tbody>
+@@ -100,7 +101,7 @@
+  <h2 id="settings">Settings</h2>
+  <p>Open <b>Settings</b> from the ☰ menu or the title screen's footer. Every option is saved on your device.</p>
+  <figure class="mid">
+-  <img src="img/ui-settings.png" width="1240" height="1510" alt="The Settings panel on its General tab, with General, Assists and Audio tabs: Gameplay with Game speed and the Die rolls slider, and Display with Graphics, Reduce motion and Colour-blind board">
++  <img src="img/ui-settings.png" width="620" height="816" alt="The Settings panel on its General tab, with General, Assists and Audio tabs: Gameplay with Game speed and the Die rolls slider, and Display with Lite, Standard and Full graphics, Reduce motion and Colour-blind board">
+  </figure>
+  <h3 id="general">General</h3>
+  <div class="tbl"><table>
+@@ -108,7 +109,7 @@
+   <tbody>
+    <tr><td class="k"><b>Game speed</b></td><td><b>Fast</b> halves the wait on flights and the Overmind's turn.</td></tr>
+    <tr><td class="k"><b>Die rolls</b></td><td>How long each roll's void stays open: <b>Off</b>, <b>Fast</b> (half), <b>Normal</b> (about 2 seconds) or <b>Slow</b>. Off skips the void; the action log still shows every roll. Game speed doesn't change it.</td></tr>
+-   <tr><td class="k"><b>Graphics</b></td><td><b>Lite</b> drops shadows and shine, for phones and older computers. It needs a reload, and the panel offers one. Adding <code>?lite</code> to the game's address forces it on.</td></tr>
++   <tr><td class="k"><b>Graphics</b></td><td><b>Lite</b> saves memory with smaller textures and simpler lighting. <b>Standard</b> keeps environment lighting and skips shadows and reflections. Phones start here. <b>Full</b> adds deck reflections, shadows, detailed models and exhaust trails on any device. It is the desktop default. The active label shows what is running now. Reload to apply your selection. Reloading restarts the mission.<br>If your browser resets the 3D view, the next load uses Lite. You can select Standard or Full again. Only a <code>?lite</code> link locks the selector. Remove it to choose freely.</td></tr>
+    <tr><td class="k"><b>Reduce motion</b></td><td>No screen shake, sweeping wall scans, moving chevrons or sliding panels. The Skiff flies level instead of banking and pitching, the Gatekeeper's fall cuts instead of swinging the camera, its arena switches off at once, All Range Mode's edge force fields and the Overmind's shields appear and vanish at once instead of building up, the debrief's numbers appear without counting up, and a die roll's void fades in and out with the die already landed. It follows your device's setting until you change it.</td></tr>
+    <tr><td class="k"><b>Colour-blind board</b></td><td>Blue and amber hexes, with stripes and cross-hatching, in place of green, yellow and red, so no state depends on telling red from green.</td></tr>
+   </tbody>
+@@ -134,7 +135,7 @@
+  <p>The sound effects are synthesized live in the browser, and the music tracks are from OpenGameArt.org. <b>Credits</b> on the title screen lists every track with its author and license.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="missions.html"><span>◂ Previous</span>Missions and scoring</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="missions.html"><span>◂ Previous</span>Missions and scoring</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/flight.html b/manual/flight.html
+index 6926bbd..7c63892 100644
+--- a/manual/flight.html
++++ b/manual/flight.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -136,7 +136,7 @@
+  <p>Lose the last one and the Skiff bursts apart: the mission is over.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="board.html"><span>◂ Previous</span>The Bastion</a><a class="next" href="combat.html"><span>Next ▸</span>Combat</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="board.html"><span>◂ Previous</span>The Bastion</a><a class="next" href="combat.html"><span>Next ▸</span>Combat</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/gatekeeper.html b/manual/gatekeeper.html
+index 1f8064e..acd14c3 100644
+--- a/manual/gatekeeper.html
++++ b/manual/gatekeeper.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -106,7 +106,7 @@
+  <figure class="mid"><img src="img/gk-banked.png" width="666" height="328" alt="The Skiff zone of the side panel with a banked perk in the Perk row: a dashed button with the perk's name and a Use tag"></figure>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="hazards.html"><span>◂ Previous</span>Hazards</a><a class="next" href="overmind.html"><span>Next ▸</span>The Overmind</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="hazards.html"><span>◂ Previous</span>Hazards</a><a class="next" href="overmind.html"><span>Next ▸</span>The Overmind</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/hazards.html b/manual/hazards.html
+index f218e7e..8eb42e3 100644
+--- a/manual/hazards.html
++++ b/manual/hazards.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -114,7 +114,7 @@
+  </figure>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="salvage.html"><span>◂ Previous</span>Salvage and perks</a><a class="next" href="gatekeeper.html"><span>Next ▸</span>The Gatekeeper</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="salvage.html"><span>◂ Previous</span>Salvage and perks</a><a class="next" href="gatekeeper.html"><span>Next ▸</span>The Gatekeeper</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/index.html b/manual/index.html
+index a05fa78..d5de646 100644
+--- a/manual/index.html
++++ b/manual/index.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the contents</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home cur open"><a class="chap" href="./" aria-current="page">Contents</a><button class="exp" type="button" aria-expanded="true" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="#main">Top of Contents</a></li><li><a href="#mission">A mission in one minute</a></li><li><a href="#chapters">Chapters</a></li><li><a href="#about">About this codex</a></li><li><a href="#inspirations">Inspirations</a></li></ul></li>
+@@ -76,12 +76,12 @@
+ 
+ <section aria-labelledby="about">
+  <h2 id="about">About this codex</h2>
+- <p>This codex describes Astro Rush <b class="ver-n">version <span data-n="version">0.37.3</span></b>. Every picture in it is rendered by the game itself, and its rule numbers are read from the game, so it is updated in the same change that changes the game. The game's short <b>Rules</b> sheet is under <b>?</b> in the top bar; this codex is the full story.</p>
++ <p>This codex describes Astro Rush <b class="ver-n">version <span data-n="version">0.39.1</span></b>. Every picture in it is rendered by the game itself, and its rule numbers are read from the game, so it is updated in the same change that changes the game. The game's short <b>Rules</b> sheet is under <b>?</b> in the top bar; this codex is the full story.</p>
+  <h2 id="inspirations">Inspirations</h2>
+  <p>The environment and unit designs mix the classic <i>Tron</i> film aesthetic with the design of the Vex Network from Bungie's <i>Destiny</i>. The Overmind is named in tribute to the Overmind of Blizzard's <i>StarCraft</i>; the story, one pilot sent in alone to shut down the supercomputer behind an offensive against Earth, is a nod to id Software's <i>Quake II</i>; All Range Mode and the Somersault are nods to Nintendo's <i>Star Fox 64</i>; and the music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic <i>Metroid</i>. The game's <b>About</b> sheet, in the <b>☰</b> menu, lists the same. None of these companies is affiliated with or endorses Astro Rush.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="next" href="interface.html"><span>Next ▸</span>Interface</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="next" href="interface.html"><span>Next ▸</span>Interface</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/interface.html b/manual/interface.html
+index fa2e650..3ea9dbb 100644
+--- a/manual/interface.html
++++ b/manual/interface.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -164,10 +164,10 @@
+ 
+ <section aria-labelledby="dice">
+  <h2 id="dice">Die rolls</h2>
+- <p>Every roll opens a round black void in the middle of the board. The die tumbles in it and lands, and the outcome flashes: <b class="ok">green</b> when it goes your way (your <b>HIT</b>, an enemy's <b>MISS</b>), <b class="bad">red</b> when it doesn't, and the roll's own colour when there is no pass or fail (your <b>THRUST</b>, the Overmind's shields, the Gatekeeper's slides). A line under the die says whose roll it is. Then the void swallows the die and closes, and the game carries on.</p>
++ <p>Every roll opens a round black void. On a computer it opens in the empty space at the top left of the screen, under the board key, so the board and your Skiff stay in sight; on a phone or tablet it opens in the middle of the board. The die tumbles in it and lands, and the outcome flashes: <b class="ok">green</b> when it goes your way (your <b>HIT</b>, an enemy's <b>MISS</b>), <b class="bad">red</b> when it doesn't, and the roll's own colour when there is no pass or fail (your <b>THRUST</b>, the Overmind's shields, the Gatekeeper's slides). A line under the die says whose roll it is. Then the void swallows the die and closes, and the game carries on.</p>
+  <p>Shots, thrust and slides use a six-sided die. Salvage rolls a <a href="salvage.html#odds">twenty-sided die</a> without a void, so a kill doesn't make you wait twice; the action log shows it. A click, <kbd>Space</kbd> or <kbd>Enter</kbd> skips a roll, and <a href="controls.html#general">Settings › Die rolls</a> makes them faster or slower, or switches the void off. The action log keeps every roll and what it needed.</p>
+  <figure class="mid">
+-  <img src="img/combat-roll.jpg" width="900" height="600" alt="A die roll in the void: a round black hole in the middle of the board, a nebula die showing six, HIT flashing green across it, and YOUR RAY · RAY TURRET under it">
++  <img src="img/combat-roll.jpg" width="900" height="600" alt="A die roll in the void: a round black hole in the empty space at the top left of the screen, under the board key, a nebula die showing six, HIT flashing green across it, and YOUR RAY · RAY TURRET under it, with the board and the Skiff clear beside it">
+  </figure>
+ </section>
+ 
+@@ -175,6 +175,7 @@
+  <h2 id="view">Camera and free look</h2>
+  <p>The camera follows your Skiff. Drag the board to look around, and use the mouse wheel to zoom. <b>View</b> at the bottom-right of the board (top-right on phones) slides out zoom <b>+</b> / <b>−</b>, <b>Center</b> (<kbd>C</kbd>) and <b>Free look</b>; the U-turn button tucks them away again.</p>
+  <h3 id="freelook">Free look, the photo mode</h3>
++ <p>Frame the Skiff and zoom in to follow its height. Use the camera button to save the view as a PNG. The controls stay out of the picture.</p>
+  <p><b>Free look</b> pauses the game, hides the top bar, the side panel and the board's markings, and lets you swing the camera anywhere: round the board, straight down, or down at deck level looking up at the spires. Hold <kbd>Ctrl</kbd> and drag the board to jump straight in. A help card shows the controls the first time; <b>?</b> beside <b>Reset view</b> brings it back. <b>Reset view</b> (<kbd>R</kbd> or <kbd>Esc</kbd>) flies the camera back and play resumes. The controls are listed in <a href="controls.html#freelook">Controls</a>.</p>
+  <figure>
+   <img src="../assets/screenshot-freelook.png" width="2800" height="1800" alt="Free look from just above the deck: the Skiff faces the Overmind's five crystal spires, with no HUD, only the FREE LOOK label over the view buttons">
+@@ -192,7 +193,7 @@
+  <p>Shut down the Overmind and a winged crest assembles over a gold <b>VICTORY</b>; lose and the Overmind rises behind a <b>DEFEAT</b> banner. Both lead to the <b>debrief</b>. They are covered in <a href="missions.html">Missions and scoring</a>.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="./"><span>◂ Previous</span>Contents</a><a class="next" href="board.html"><span>Next ▸</span>The Bastion</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/missions.html b/manual/missions.html
+index e7a9136..c9e3d78 100644
+--- a/manual/missions.html
++++ b/manual/missions.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -98,7 +98,7 @@
+  <p><b>Start 2 Player Game</b> is pass-and-play: both pilots fly the same fortress, one after the other, and the higher score wins. The score in the side panel reads <b>Pilot 1 score</b> or <b>Pilot 2 score</b>, so you can see whose turn it is.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="overmind.html"><span>◂ Previous</span>The Overmind</a><a class="next" href="controls.html"><span>Next ▸</span>Controls and settings</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="overmind.html"><span>◂ Previous</span>The Overmind</a><a class="next" href="controls.html"><span>Next ▸</span>Controls and settings</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/overmind.html b/manual/overmind.html
+index e4a7031..82d95fd 100644
+--- a/manual/overmind.html
++++ b/manual/overmind.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -112,7 +112,7 @@
+  <p>Knock out the fifth spire and the Overmind goes offline: VICTORY. Every fuel point and shield point you have left adds to your score. See <a href="missions.html">Missions and scoring</a>. If it beats you instead, the defeat screen shows it as it stood when you fell: which spires were still lit and where its shields were.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="gatekeeper.html"><span>◂ Previous</span>The Gatekeeper</a><a class="next" href="missions.html"><span>Next ▸</span>Missions and scoring</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="gatekeeper.html"><span>◂ Previous</span>The Gatekeeper</a><a class="next" href="missions.html"><span>Next ▸</span>Missions and scoring</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/salvage.html b/manual/salvage.html
+index 01d78ff..dc88098 100644
+--- a/manual/salvage.html
++++ b/manual/salvage.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -108,7 +108,7 @@
+  <p>The Gatekeeper always drops a perk canister, whatever the odds and however many canisters are already out. Collect it and its perk is <b>banked</b>: it waits in the Perk row as a dashed <b>Use</b> button until you choose to fire it, by tapping the row or pressing <kbd>P</kbd>. See <a href="gatekeeper.html#banked">the banked perk</a>.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="units.html"><span>◂ Previous</span>Units</a><a class="next" href="hazards.html"><span>Next ▸</span>Hazards</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="units.html"><span>◂ Previous</span>Units</a><a class="next" href="hazards.html"><span>Next ▸</span>Hazards</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>
+diff --git a/manual/units.html b/manual/units.html
+index 64ae476..7f20d29 100644
+--- a/manual/units.html
++++ b/manual/units.html
+@@ -17,7 +17,7 @@
+ </head>
+ <body>
+ <a class="skip" href="#main">Skip to the chapter</a>
+-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.37.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
++<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.39.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+ <div class="wrap">
+ <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
+  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
+@@ -173,7 +173,7 @@
+  <p>The <a href="gatekeeper.html">Gatekeeper</a> guards the inner wall, and <a href="overmind.html">the Overmind</a> waits at the end of the board. Each has its own chapter.</p>
+ </section>
+ 
+-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="combat.html"><span>◂ Previous</span>Combat</a><a class="next" href="salvage.html"><span>Next ▸</span>Salvage and perks</a></nav><p class="page-foot">Astro Rush codex · version 0.37.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
++<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="combat.html"><span>◂ Previous</span>Combat</a><a class="next" href="salvage.html"><span>Next ▸</span>Salvage and perks</a></nav><p class="page-foot">Astro Rush codex · version 0.39.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+ </main>
+ </div>
+ </body>

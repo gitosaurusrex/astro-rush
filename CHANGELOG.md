@@ -4,11 +4,88 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.38.0] - 2026-12-13
+## [0.42.0] - 2026-12-14
 
 ### Added
 - **An autopilot bot, `autopilot.js`.** It plays a mission one decision at a time (aim and fire, fly) by the game's own rules, and is the engine for the planned Autopilot toggle. It isn't in the game's UI yet: the game loads it only with `?debug`, and `__astroRush.rules` hands it the game's rules. It knows only what a player can see and never reads the dice: when it looks ahead, every future roll comes from its own random number generator. Each turn it scores every plan with a one-turn expectimax (the exact chance of each hit the Overmind's response could land, over a learned estimate of the chance to win from where the Skiff ends up), then plays the best few out in its model of the rules with the same imagined dice for each. Four strength levels set its budget (0 reflex, 1 steady, 2 sharp, 3 ace). Over 2,000 simulated missions on today's board it wins 71.9% at level 0, 79.8% at level 1 and 87.1% at level 2 (89.2% at level 3, over 500), against 28.1% for the simulator's greedy bot; rockets are still its main cause of defeat. At 4x CPU throttling, about a mid-range phone, it thinks a median 132 ms a turn at level 1 and 324 ms at level 2. See [docs/autopilot.md](docs/autopilot.md).
 - `tools/tests/autopilot.js` flies whole missions in the real game with the bot, fails on any move or shot the game refuses, and checks the bot's predicted Dart and rocket flight against the game's. `tools/hex-sim/bench.js` benchmarks the bot (or the greedy bot) in the simulator over several processes; `tools/hex-sim/fit.js` refits its win-chance estimate.
+
+## [0.41.3] - 2026-12-14
+
+### Fixed
+- **The DEFEAT banner's keep holds still.** The Overmind's tall middle tower on the DEFEAT banner, the one with the red eye, no longer strobes. Its face used to flash bright and dim and the eye's glow swelled every 1.6 seconds for as long as the banner stayed up. Now the keep lights once as the Overmind rises, like the blocks around it, and stays steady. With Reduce motion on, the same pulse ran as a very fast flicker for the first three seconds; that is gone too. The five spires' red light shafts still strobe slowly, as they do in the game, and hold still with Reduce motion.
+
+## [0.41.2] - 2026-12-13
+
+### Fixed
+- **A hit, then your thrust roll.** When the enemy's last shot of its turn hits your Skiff, your thrust roll no longer opens on top of the explosion. It now waits until the explosion on the Skiff has played out and the hit sound has finished, then half a beat more, before the turn-end chime and the thrust die. The half beat follows Settings > General > Die rolls: shorter at Fast, longer at Slow. With Die rolls Off your turn starts at once, as before.
+
+## [0.41.1] - 2026-12-13
+
+### Changed
+- **Attack step.** The second step of your turn is now called Attack instead of Shoot: in the top bar's tracker (Move, Attack, Overmind), its tooltip, the navicomputer readout while you aim, the Rules sheet and the All Range Mode aim tip.
+
+## [0.41.0] - 2026-12-13
+
+### Changed
+- **Targeting outline.** You asked for something cleaner than the spinning, throbbing reticle. The piece your ray is lined up on now gets a flat outline around its shape, like an outline drawn on a sprite. It stays the same width and follows the piece's outline from any camera angle, and it still shows when a wall is in front of the piece. The outline strobes between red and bright pink, so it stands out on red pieces and in the red-lit arena. With Reduce motion on it stays bright pink. For the Overmind, only the spire your ray hits is outlined.
+
+## [0.40.3] - 2026-12-13
+
+### Changed
+- **Starfield.** A faint violet nebula and stars replace the planet in the upper left of the board view and Free Look.
+
+## [0.40.2] - 2026-12-13
+
+### Fixed
+- **Overmind's turn in the top bar.** The phase tracker's Overmind step now lights for the whole enemy turn, while Darts, turrets, ion towers, crossfire and the shields act. Before, the pill stayed on Shoot after you fired, and slid back to Move when you pressed End turn or moved after firing, until a hit on your Skiff moved it.
+
+## [0.40.1] - 2026-12-13
+
+### Fixed
+- **Skiff engines.** Two pale cones no longer stick up behind the Skiff's engines in flight. They are the hot cores of its jet flames, and they now sit inside the flames, pointing back along them, with a soft orange glow around the burn.
+
+### Changed
+- **Die rolls on a computer.** The void now opens in the empty space at the top left of the screen, under the board key, so the board and your Skiff stay in sight while the die rolls. It is as large as that space allows, with a little clear space around it, and keeps the same size and place for every roll. Phones and tablets still open it in the middle of the board.
+
+## [0.40.0] - 2026-12-13
+
+### Changed
+- **Graphics settings.** Choose Lite, Standard or Full on any device. Standard is the previous phone preset and remains the phone default. Full now brings shadows, deck reflections and higher detail to phones too.
+- **Active graphics.** Settings shows which profile is running while a change waits for reload. A browser graphics reset still selects Lite for the next load. Players can switch back after recovery.
+
+## [0.39.0] - 2026-12-13
+
+### Added
+- **Free Look photos.** Zoom closer to the Skiff and use the camera button to download a PNG of the board without the controls.
+- **Glass deck.** A crescent planet and layers of stars and dust sit behind the board. Inlaid hex edges, etched tracks and an illuminated perimeter distinguish the sectors. Full graphics on a fine pointer add reflections, close-up fittings, engine trails and a Deflector pulse.
+
+### Changed
+- **Mobile rendering.** Phones and Lite use smaller deck textures. The renderer batches repeated wall sections and rail dashes, and draws ordinary movement tiles with one shared stamp. Touch devices retain their lighter graphics path, and losing the WebGL context still selects Lite for the next load.
+- **Outer wall.** Its finish now follows the current mission layout as well as the cadet course.
+
+## [0.38.1] - 2026-12-13
+
+### Fixed
+- **The Pylon's beam fades out as it rises.** The thin beam from a Pylon's orb used to stop in mid-air with a visible end. It now runs higher and fades away as it goes up, so it has no end you can see.
+- **No black showing through the turrets' white domes.** The hatch on top of each turret's dome was half sunk into it, so a dark crescent showed through the white. It now sits on the dome, tilted to its curve.
+- **No black post inside the scanner dish.** The mast under each scanner dish poked through its middle and showed as a black upright inside it. The dish now sits in front of the mast on a small hub, so the mast stays behind it as the dish turns.
+
+## [0.38.0] - 2026-12-13
+
+### Added
+- **Choose between perks.** You spotted that flying into a perk canister while another perk was running quietly replaced it. Now the move pauses on the canister's hex and the ACTION pop-up over the Skiff asks: **Keep Overcharge** (2 shots left · leave the canister) or **Activate Targeting lock now** (3 shots · Overcharge ends). You picked the "Activate … now" wording so it can't be mistaken for banking. Keep leaves the canister where it is, to run out as usual (in All Range Mode you can fly back to it). Escape keeps, and a stray click or key doesn't answer for you.
+- **The same perk tops up.** Flying into a canister of the perk you already have asks nothing: it refills to its full uses.
+- **The banked perk asks too.** Pressing Use (or P) on the Gatekeeper's banked perk while another perk is running shows the same choice; Keep leaves it in the bank.
+## [0.37.5] - 2026-12-13
+
+### Changed
+- **The scanner cursor is a hexagon.** When you point at a piece you can scan, the cursor used to be a diamond: a square tile from the days of the square grid. It's now one board hex, drawn at the same slant as the hexes under it, with the same cyan-to-pink edge and sweeping scan bar.
+
+## [0.37.4] - 2026-12-13
+
+### Changed
+- **The death recap's damage is one bar.** You asked to reclaim space in WHAT BROUGHT YOU DOWN, which gave every enemy that hit you a row and a bar of its own. It is now one bar split into coloured pieces by each source's share of the hits, biggest first, with a key under it ("Dart 50%") and the total hits beside the heading. A white marker sits over the piece that dealt the final blow, and the final-blow line folds into the roll line under the key. Past six sources the smallest share a grey Other piece (hover it to see which). The colours are checked for colour-vision deficiency on the card, and with the Colour-blind board setting on each piece also gets its own stripe or hatch. On a phone the card is about 15% shorter with three sources and more with each source after that.
 
 ## [0.37.3] - 2026-12-13
 
