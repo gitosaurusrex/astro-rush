@@ -90,7 +90,7 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `forceSalvage(...values)` | Queues d20 results for the next salvage rolls |
 | `clearRolls()` | Empties both queues |
 | `roll(tag, need, mine, opt)` | Plays one roll (the void unless Die rolls is Off) and resolves to its value |
-| `void` | The roll on screen: `{on, t, word, tag, v, die, gl, at}`; `at` is where its void opened, `{x, y, R, corner}` in stage pixels (`corner`: the desktop's top-left space, since v0.40.1) |
+| `void` | The roll on screen: `{on, t, word, tag, v, die, gl, at}`; `at` is where its void opened, `{x, y, R, corner}` in stage pixels (`corner`: the desktop's top-left space, since v0.40.1). On a desktop `R` is the solid disk's radius, and the soft edge fades out to 1.28 R (v0.41.7). It is still one size per window, framed on the middle column |
 | `snapCamera()` | After staging a shot with `syncRP()`, finish the camera follow immediately and refresh the next reflection. Only available with `?debug`. |
 | `gl()` | Reports the active pixel ratio, shadows, deck pixels per unit, mirror dimensions (null on the lighter paths), texture and geometry counts and most recent render calls. |
 | `voidAt(ms)` | Holds the void at that moment of its timeline (for screenshots); `voidAt(null)` lets it run |

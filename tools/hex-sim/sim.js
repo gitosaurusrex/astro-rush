@@ -5,6 +5,8 @@
 // 1-3 forward hex steps with altitude ±1, hover/sidestep in the vault, and the old core-altitude boss (before OVERMIND).
 // It reproduces out-phase1.json only with ASTRO_INDEX pointing at the v0.16.0 index.html; against later versions its
 // layouts carry Pylons and OVERMIND's wall, so its numbers drift.
+// The autopilot (../../autopilot.js) plays these rules through p2TurnBot/runP2Bot: bench.js measures it against the
+// greedy bot here, fit.js refits its value estimate. See docs/autopilot.md.
 'use strict';
 const W = 9, L = 36;
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -86,7 +88,9 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} });  // THREE: the logic slice builds a few colours (v0.33.1)
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} });  // THREE: the logic slice builds a few colours (v0.33.1)
+  // the Somersault's thrust is defined further down the page, with the UI code
+  const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
 }
 function newGame(seed, hex, opt, stats) {
@@ -395,7 +399,8 @@ const p2at = (G, x, y) => G.ents.filter(e => e.alive && (e.type === 'overmind' ?
 const p2zone = y => y >= game().ZONE_Y;
 // v0.28.0: the Gatekeeper's arena (All Range Mode rows ARENA_Y0..KEEP_Y) in front of the sealed inner wall
 const p2keeper = G => G.ents.find(e => e.type === 'keeper');
-const inArena = (G, y) => { const g = game(); return !!p2keeper(G) && g.ARENA_Y0 != null && y >= g.ARENA_Y0 && y <= g.KEEP_Y; };
+// All Range Mode in the arena lasts while the Gatekeeper stands (v0.31.0); the fight's stats check p2keeper's alive flag
+const inArena = (G, y) => { const g = game(), k = p2keeper(G); return !!k && k.alive && g.ARENA_Y0 != null && y >= g.ARENA_Y0 && y <= g.KEEP_Y; };
 const armY = (G, y) => p2zone(y) || inArena(G, y);
 const p2perk = (G, k) => !!(G.perk && G.perk.k === k);
 const rangeOf = G => p2perk(G, 'overcharge') ? 6 : 4;
@@ -479,7 +484,11 @@ function p2Kill(G, e) {
   if (e.type === 'keeper') { // the wall sinks, +TUNE.keeperFuel, and a perk is banked for later
     for (const c of G.cells[g.INNER_Y]) if (c.seal) { c.w = 0; c.f = 0; c.seal = false; }
     s.fuel = Math.min(g.TUNE.startFuel, s.fuel + (g.TUNE.keeperFuel || 0)); G.lance = [];
-    G.bank = ['overcharge', 'lock', 'deflector', 'coldburn', 'ghost'][Math.floor(G.R() * 5)]; if (PK) G.bank = { k: G.bank, keeper: true }; G.keeperDown = G.turn; G.fuelAtKill = s.fuel;
+    G.bank = ['overcharge', 'lock', 'deflector', 'coldburn', 'ghost'][Math.floor(G.R() * 5)];
+    // as the game does (dropBanked): the perk drops in a canister on the Gatekeeper's hex, banked once you fly through it
+    if (PK && G.keeperCan) { G.salv.push({ x: e.x, y: e.y, kind: 'perk', perk: G.bank, bank: true, born: G.turn, left: g.SALVAGE.lifetime }); G.bank = null; }
+    else if (PK) G.bank = { k: G.bank, keeper: true };
+    G.keeperDown = G.turn; G.fuelAtKill = s.fuel;
   }
 }
 function p2Fire(G, st, sh) {
@@ -489,6 +498,51 @@ function p2Fire(G, st, sh) {
     while (om.shields.length && om.shields.length >= g.liveSecs(om).length) { let i = 0; om.shields.forEach((q, j) => { if (Math.abs(g.SPIRES[q] - s.x) < Math.abs(g.SPIRES[om.shields[i]] - s.x)) i = j; }); om.shields.splice(i, 1); }
   }
   if (sh.e.hp <= 0) { p2Kill(G, sh.e); if (PK) PK.drop(G, sh.e); }
+}
+// fly a move option; false if the mission ended on the way (shields or fuel)
+function p2Move(G, st, best) {
+  const s = G.ship;
+  s.fuel -= best.fuel; st.fuelBurn += best.fuel;
+  for (const [px, py, pa] of best.path) {
+    const moved = px !== s.x || py !== s.y; s.x = px; s.y = py; s.alt = pa;
+    const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { G.myRam = true; dmg(G, 1, 'ram'); G.myRam = false; air.alive = false; if (PK && s.hull > 0) PK.drop(G, air); }
+    if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
+    if (s.hull <= 0) return false;
+    if (PK && moved) PK.collectAt(G, px, py);
+  }
+  if (s.fuel <= 0) { G.cause = 'fuel'; s.hull = 0; return false; }
+  return true;
+}
+// A turn flown by a bot from autopilot.js (or anything with its decide()). The bot sees a plain view of the board
+// and this turn's thrust, never G.R: the dice it rolls in its head are its own. With perks.js's hooks (pk in runP2Bot)
+// salvage and perks play as in the game, and the bot decides when to use a banked perk. st.ms collects think time per
+// turn; st.mismatch counts actions the simulator couldn't carry out (a sign the bot's model and these rules disagree).
+function p2TurnBot(G, st, ap, opt) {
+  const s = G.ship; G.turn++;
+  if (PK && p2perk(G, 'coldburn')) PK.use(G, 'roll');
+  let roll = Math.min(7, d6(G) + (p2perk(G, 'coldburn') ? 1 : 0)), ms = 0, shot = false, k = 0;
+  const view = (phase) => ({ phase, shot, thrust: roll, left: phase === 'move' ? roll : 0, ship: s, cells: G.cells, ents: G.ents, radar: G.radar, cf: G.cf, lance: G.lance || [], turn: G.turn,
+    salv: G.salv || [], perk: G.perk ? { k: G.perk.k, left: G.perk.left } : null, bank: G.bank ? { k: G.bank.k || G.bank } : null });
+  // the bot's own dice get a seed from the mission and turn, so a benchmark repeats exactly (it never sees G.R)
+  const ask = (phase) => { const a = ap.decide(view(phase), opt.seed != null || G.idx == null ? opt : Object.assign({ seed: (G.idx * 100003 + G.turn * 101 + k++) >>> 0 }, opt)); ms += a.ms; return a; };
+  const fireDir = d => { const sh = p2Ray(G, s.x, s.y, s.alt, d); if (!sh) { st.mismatch = (st.mismatch || 0) + 1; return; } p2Fire(G, st, sh); };
+  const useBank = () => { if (!G.bank || !PK) { st.mismatch = (st.mismatch || 0) + 1; return; } PK.useBank(G); st.banksUsed = (st.banksUsed || 0) + 1; if (p2perk(G, 'coldburn')) { roll = Math.min(7, roll + 1); PK.use(G, 'roll'); } };
+  const done = () => { st.ms.push(ms); };
+  let act = ask('move');
+  for (let i = 0; i < 3 && (act.type === 'perk' || act.type === 'fire'); i++) {
+    if (act.type === 'perk') useBank();
+    else { if (shot) break; fireDir(act.dir); shot = true; if (G.won) return done(); }
+    act = ask('move');
+  }
+  st.turns++;
+  const opts = p2Options(G, roll);
+  const o = opts.find(q => q.x === act.x && q.y === act.y && q.a === act.a && !!q.loop === (act.type === 'somersault'));
+  if (!o) { st.mismatch = (st.mismatch || 0) + 1; st.stuck++; G.cause = G.cause || 'stuck'; s.hull = 0; return done(); }
+  if (o.loop) st.loops = (st.loops || 0) + 1;
+  if (!p2Move(G, st, o)) return done();
+  if (!shot) { act = ask('fire'); if (act.type === 'perk') { useBank(); act = ask('fire'); } if (act.type === 'fire') { fireDir(act.dir); if (G.won) return done(); } }
+  done();
+  p2Enemy(G);
 }
 function p2Turn(G, st) {
   const g = game(), T = g.TUNE, s = G.ship; G.turn++;
@@ -511,18 +565,14 @@ function p2Turn(G, st) {
   const after = p2Shot(G, best.x, best.y, best.a); let shot = false;
   if (PK) PK.avail(G, !!now);
   if (now && now.v > 0.05 && (!after || now.v >= after.v)) { p2Fire(G, st, now); shot = true; if (G.won) return; }
-  s.fuel -= best.fuel; st.fuelBurn += best.fuel;
-  for (const [px, py, pa] of best.path) {
-    const moved = px !== s.x || py !== s.y; s.x = px; s.y = py; s.alt = pa;
-    const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { G.myRam = true; dmg(G, 1, 'ram'); G.myRam = false; air.alive = false; if (PK && s.hull > 0) PK.drop(G, air); }
-    if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
-    if (s.hull <= 0) return;
-    if (PK && moved) PK.collectAt(G, px, py);
-  }
-  if (s.fuel <= 0) { G.cause = 'fuel'; s.hull = 0; return; }
+  if (!p2Move(G, st, best)) return;
   if (PK) PK.avail(G, shot || !!after);
   if (!shot) { const sh = p2Shot(G, s.x, s.y, s.alt); if (sh && sh.v > 0.05) { p2Fire(G, st, sh); if (G.won) return; } }
-  // enemy phase, in the game's order
+  p2Enemy(G);
+}
+// the Overmind's response, in the game's order
+function p2Enemy(G) {
+  const g = game(), T = g.TUNE, s = G.ship;
   for (const e of G.ents) if (e.alive && e.type === 'fighter' && e.wait && g.passed(e, s)) e.alive = false; // left behind
   const go = g.nextDart(G.ents, s); if (go) { go.wait = false; go.hunt = T.dartHunt; } // one waiting Dart launches a turn, nearest first
   for (const f of G.ents.filter(e => e.alive && e.type === 'fighter' && !e.wait && e.y - s.y <= 8)) {
@@ -572,6 +622,24 @@ function p2KeeperPhase(G) {
   if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === g.KEEP_Y)) k.x = nx;
   G.lance = g.pickLance(k.x, s.x, s.y);
 }
+function runP2Bot(n, ap, opt, tune, from, pk) {
+  const T = game().TUNE, keep = { ...T }, pk0 = PK; Object.assign(T, tune || {}); if (pk !== undefined) PK = pk;
+  const st = { loops: 0, runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], ms: [], mismatch: 0, keeperKills: 0, banksUsed: 0 };
+  for (let i = from || 0; i < (from || 0) + n; i++) {
+    const G = p2New(1000 + i * 7, st); G.idx = i; G.loop = { fuel: 1 }; G.lance = []; G.keeperCan = true; G.choosePerk = (G, k) => ap.choosePerk(G, k);   // today's rules
+    while (G.ship.hull > 0 && !G.won && G.turn < 150) p2TurnBot(G, st, ap, opt);
+    if (PK) PK.missionEnd(G, st);
+    if (G.won) { st.wins++; st.winTurns.push(G.turn); st.hullAtEnd += G.ship.hull; st.fuelAtEnd += G.ship.fuel; }
+    else { const c = G.turn >= 150 ? 'timeout' : G.cause || '?'; st.causes[c] = (st.causes[c] || 0) + 1; }
+    if (G.ship.y >= game().ZONE_Y) st.reachVault++;
+    st.gens += G.gensDown; if (G.keeperDown) st.keeperKills++;
+    for (const k in G.log) st.dmgBy[k] = (st.dmgBy[k] || 0) + G.log[k];
+  }
+  Object.assign(T, keep); PK = pk0;
+  return st;
+}
+// the game's rules, as autopilot.js's create() wants them
+function rules() { return game(); }
 function runP2(n, tune, loop) {
   const T = game().TUNE, keep = { ...T }; Object.assign(T, tune || {});
   const st = { loops: 0, runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], keeperKills: 0, banksUsed: 0 };
@@ -592,7 +660,7 @@ function runP2(n, tune, loop) {
   return st;
 }
 let PK = null; // salvage + perk hooks, set by perks.js; null keeps the runs above exactly as before
-module.exports = { run, runP2, report, p2New, p2Turn, p2Shot, p2Threats, p2zone, inArena, setPK: x => { PK = x; } };
+module.exports = { run, runP2, runP2Bot, report, p2New, p2Turn, p2TurnBot, p2Shot, p2Threats, p2zone, inArena, rules, setPK: x => { PK = x; } };
 if (require.main === module) {
   const n = +process.argv[2] || 1000;
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];

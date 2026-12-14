@@ -44,6 +44,8 @@ function hooks(mode, stats, startFuel) {
       else go = !!SIM.p2Shot(G, s.x, s.y, s.alt);
       if (go) { const src = G.bank.keeper ? 'keeper' : 'salv'; G.bank = null; G.banksUsed = (G.banksUsed || 0) + 1; start(G, b, src); }
     },
+    // the autopilot's Use: start the banked perk now (sim.js p2TurnBot; the greedy bot's habit is turnStart's)
+    useBank(G) { if (!G.bank) return; const b = G.bank, src = b.keeper ? 'keeper' : 'salv'; G.bank = null; G.banksUsed = (G.banksUsed || 0) + 1; start(G, b.k, src); },
     avail(G, any) { const p = G.perk; if (p && any) { p.f.avail = true; if (p.firstAvail == null) p.firstAvail = G.turn - p.t0; } },
     shot(G, sh) { const p = G.perk; if (!p) return; p.shots++; p.f.shot = true; if (sh.r >= 3) p.far++; },
     use(G, what, e) { const p = G.perk; if (!p) return; if (what === 'roll') { p.rolls++; p.f.roll = true; } else if (what === 'gun' && (e.type === 'turret' || e.type === 'flak')) { p.guns++; p.f.gun = true; } else if (what === 'absorb') p.abs++; },
@@ -62,10 +64,16 @@ function hooks(mode, stats, startFuel) {
       const s = G.ship; G.salv = G.salv.filter(q => q !== c); stats.got[c.kind]++;
       if (c.kind === 'shield') s.hull = Math.min(4, s.hull + 1);
       else if (c.kind === 'fuel') s.fuel = Math.max(s.fuel, Math.min(startFuel, s.fuel + 3));
+      else if (c.bank) G.bank = { k: c.perk, keeper: true };   // the Gatekeeper's canister (runP2Bot's G.keeperCan)
       else if (mode.kind === 'bank') { if (G.bank) stats.bankLost++; G.bank = { k: c.perk, keeper: false }; }
       else start(G, c.perk, 'salv');
     },
-    collectAt(G, x, y) { const c = G.salv.find(q => q.x === x && q.y === y); if (c) PK.collect(G, c); },
+    collectAt(G, x, y) {
+      const c = G.salv.find(q => q.x === x && q.y === y); if (!c) return;
+      // a second perk while one runs: the game asks Keep or Activate now; Keep leaves the canister (G.choosePerk, else activate)
+      if (c.kind === 'perk' && !c.bank && G.perk && G.perk.k !== c.perk && G.choosePerk && !G.choosePerk(G, c.perk)) { stats.kept = (stats.kept || 0) + 1; return; }
+      PK.collect(G, c);
+    },
     pathValue(G, o, hullW, fuelW) {
       let v = 0; const s = G.ship;
       for (const c of G.salv) if (o.path.some(([x, y]) => x === c.x && y === c.y && !(x === s.x && y === s.y))) v += c.kind === 'shield' ? (s.hull < 4 ? hullW : 0) : c.kind === 'fuel' ? fuelW * 3 : 0.6;
@@ -101,7 +109,7 @@ function runMode(key, n) {
   return { name, win: rep.win, avgHullOnWin: rep.avgHullOnWin, losses: rep.losses, perksPerMission: per(salv.length), canistersDropped: Object.fromEntries(Object.entries(stats.drops).map(([k, v]) => [k, per(v)])), collected: Object.fromEntries(Object.entries(stats.got).map(([k, v]) => [k, per(v)])),
     perksThatDidNothing: pct(salv.filter(i => !did(i)).length, salv.length), byPerk, firstTargetForFiringPerks: Object.fromEntries(Object.entries(first).sort().map(([k, v]) => [k, pct(v, fire.length)])), banksUsedPerMission: per(st.banksUsed), gatekeeperKills: pct(st.keeperKills, n) };
 }
-module.exports = { runMode, MODES, CHARGES };
+module.exports = { runMode, MODES, CHARGES, hooks };
 if (require.main === module) {
   const n = +process.argv[2] || 2000, keys = (process.argv[3] || 'turns3,charges').split(',');
   console.log(JSON.stringify(keys.map(k => runMode(k, n)), null, 1));
