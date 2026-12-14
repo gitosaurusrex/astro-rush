@@ -2,6 +2,12 @@
 
 Design study against `77f7a53`. The two columns show the same forced roll of 5 with the Skiff in column E, default zoom, Lite graphics, and one CSS pixel per output pixel. The top-left corner is the origin for both crops. The millisecond values use the Normal roll speed.
 
+## Softer edge
+
+![Upper-left corner at 1920 × 1080, 1060 ms into the roll](soft-void.png)
+
+Keep the previous placement, projection and caption. Soften the black edge by painting the gradient at 1.28 times the fitted radius. Hold black through 68%, then use opacity stops of 94%, 72%, 40% and 10% at 74%, 80%, 86% and 93% of the gradient, ending fully transparent. This keeps the midpoint of the fade nearly fixed while spreading it over a wider band. The clearance figures below refer to the earlier, sharper edge.
+
 ## Revised padding and centering
 
 The first preview enlarged the die without enough black space around it. This revision keeps its scale, expands the diameter of the solid black disk by 37% and extends the soft fade another 14% beyond that disk. The fitted circle now describes the solid area.
