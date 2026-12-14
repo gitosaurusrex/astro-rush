@@ -4,6 +4,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.41.5] - 2026-12-14
+
+### Changed
+- **Docs sweep after v0.37.4 to v0.41.4.** The README, the codex, the sound workbench's notes and the developer docs catch up with everything since the last sweep, and every README and codex picture is re-taken on the glass deck.
+  - The codex calls the second step of a turn the **Attack** step (turn summary, step tracker, the aim ring), keeping "shoot" as a plain verb.
+  - The reticle is gone from the codex and README: the target outline that strobes red to pink is described in Interface, Combat and the Overmind, and the aim section is now "The target outline and the aim ring".
+  - The death recap's paragraph in Missions and scoring describes the one stacked damage bar, and the Colour-blind board row mentions its stripes and hatches.
+  - Salvage and perks and the Gatekeeper's banked perk describe the Keep or Activate now choice.
+  - Where the die-roll void opens on a computer and on a phone, the Free look photo button, and Lite, Standard and Full graphics (codex and README).
+  - The debug view's header shows the fire phase as `fire (Attack step)`.
+
 ## [0.41.4] - 2026-12-14
 
 ### Fixed

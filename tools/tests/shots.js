@@ -1,4 +1,4 @@
-// Re-takes the README screenshots into assets/ at 2x: node shots.js [title sector approach reticle pylon action victory defeat scanner freelook log cadet]
+// Re-takes the README screenshots into assets/ at 2x: node shots.js [title sector approach outline pylon action victory defeat scanner freelook log cadet]
 // (no names = all but cadet: the tutorial is hidden until its overhaul). The debrief shot comes from a real bot mission (SHOT=<prefix> node bot.js solo); the death recap from SHOT=<png> node recap.js.
 const {open,start,ROOT}=require('./lib');const A=require('path').join(ROOT,'assets')+'/';
 const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='cadet';
@@ -17,10 +17,10 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
   /* the camera eases after the long jump ahead: wait until the Skiff (and its aim ring) stop moving */
   for(let i=0,p=null;i<120;i++){await page.waitForTimeout(250);const q=await page.evaluate(()=>{const s=__astroRush.S.ship;return __astroRush.cellScreen(s.x,s.y)});if(p&&Math.hypot(q.x-p.x,q.y-p.y)<.2)break;p=q}
   await page.waitForTimeout(800);await page.screenshot({path:A+'screenshot-approach.png'})}
- if(on('reticle')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.ZONE_Y+2;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[1];om.hp=4;A.syncRP();A.snapCamera();A.setAim('N');A.refresh();A.raiseEdge(A.DBG.ZONE_Y)});
-  await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-reticle.png'});await page.evaluate(()=>__astroRush.setSel(null))}
+ if(on('outline')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.ZONE_Y+2;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[1];om.hp=4;A.syncRP();A.snapCamera();A.setAim('N');A.refresh();A.raiseEdge(A.DBG.ZONE_Y)});
+  await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-outline.png'});await page.evaluate(()=>__astroRush.setSel(null))}
  if(on('pylon')){await page.evaluate(()=>{const A=__astroRush,S=A.S;const g=S.ents.find(e=>e.type==='gen'&&e.zone!=='C'&&e.x>=2&&e.x<=6)||S.ents.find(e=>e.type==='gen'&&e.zone!=='C');S.ship.x=g.x;S.ship.y=Math.max(0,g.y-2);S.ship.alt=0;S.plan=0;S.cf=[];
-   /* nothing between the Skiff and the Pylon, so the reticle lands on it */
+   /* nothing between the Skiff and the Pylon, so the ray (and its target outline) lands on it */
    for(const e of S.ents)if(e.alive&&e!==g&&e.x===g.x&&e.y>S.ship.y&&e.y<g.y)A.kill(e);A.syncRP();A.snapCamera();A.refresh()});
   await page.waitForTimeout(6000);await page.evaluate(()=>{const A=__astroRush,g=A.S.ents.find(e=>e.type==='gen'&&e.zone!=='C'&&e.x>=2&&e.x<=6)||A.S.ents.find(e=>e.type==='gen'&&e.zone!=='C');A.setSel({id:g.id})});await page.click('#zV');await page.waitForTimeout(600);await page.click('#zIn');await page.click('#zIn');await page.click('#zV');await page.click('button[title*="oom in"], #zin').catch(()=>{});await page.waitForTimeout(2500);await page.screenshot({path:A+'screenshot-pylon.png'});await page.evaluate(()=>__astroRush.setSel(null))}
  if(on('action')){/* the ACTION menu over a piece lined up two hexes ahead, in the move step with ALT 1 planned (so it can also be flown to) */
@@ -44,7 +44,9 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
  console.log('errors',errors);
 
  if(on('scanner')){const {browser,page,errors}=await open({hideDebug:true,viewport:{width:1280,height:760},dpr:2});await start(page,'solo');
-  await page.evaluate(()=>{const A=__astroRush,S=A.S;const t=S.ents.find(e=>e.type==='flak'&&e.zone==='A');S.ship.x=Math.max(0,Math.min(8,t.x+1));S.ship.y=t.y-4;S.ship.alt=2;S.plan=2;A.syncRP();A.snapCamera();A.refresh()});
+  await page.evaluate(()=>{const A=__astroRush,S=A.S;const t=S.ents.find(e=>e.type==='flak'&&e.zone==='A');S.ship.x=Math.max(0,Math.min(8,t.x+1));S.ship.y=t.y-4;S.ship.alt=2;S.plan=2;
+   /* one thrust, so only a couple of hexes light up and the tower's red reach stays in view; the log's thrust-die line agrees */
+   S.thrust=S.left=S.roll=1;S.log.forEach(l=>{if(/^Thrust die gave you/.test(l.m))l.m='Thrust die gave you 1 thrust'});renderLog();A.syncRP();A.snapCamera();A.refresh()});
   await page.waitForTimeout(6000);await page.evaluate(()=>{const A=__astroRush,t=A.S.ents.find(e=>e.type==='flak'&&e.zone==='A');A.setSel({id:t.id})});await page.waitForTimeout(1800);
   await page.screenshot({path:A+'screenshot-scanner.png'});console.log('scanner',errors.filter(e=>!/ERR_FAILED/.test(e)));await browser.close()}
  /* free look as a photo mode: the HUD gone, a low angle on the Overmind's spires with the Skiff in front */
