@@ -121,6 +121,19 @@ tr:last-child td{border-bottom:0}
 .cards b{display:block;font:400 17px/1.25 "Zen Dots",sans-serif;color:var(--ink);margin-bottom:4px}
 .cards small{font-size:14.5px;line-height:1.4;color:var(--dim)}
 
+/* perk cards (Salvage and perks): one card per perk, its badge top and centre, three to a row with the last two centred.
+   --c is the badge's colour, for the name, the glow behind the badge and the card's top edge */
+.perks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin:20px 0 24px;padding:0;list-style:none}
+.perk{grid-column:span 2;margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 16px 16px;
+ background:radial-gradient(circle at 50% 92px,color-mix(in srgb,var(--c) 22%,transparent),transparent 120px),linear-gradient(180deg,rgba(34,17,68,.92),rgba(22,11,44,.92));
+ border:1px solid var(--edge);border-top:3px solid var(--c);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.perk:nth-child(4){grid-column:2/span 2}
+.perk img{width:min(200px,100%);height:auto;margin:0 0 10px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.perk h3{margin:0 0 6px;font:400 19px/1.25 "Zen Dots",sans-serif;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.perk p{margin:0 0 10px;font-size:15.5px;line-height:1.5}
+.perk p.lasts{margin:auto 0 0;padding-top:10px;border-top:1px solid #2e1a57;width:100%;font-size:14.5px;color:var(--dim)}
+.perk p.lasts b{display:block;margin-bottom:2px;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+
 /* the turn, as the top bar's three steps */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;padding:0;list-style:none;counter-reset:st}
 .steps li{margin:0;background:#140a2a;border:1px solid #2e1a57;border-top:3px solid var(--yellow);padding:10px 12px;counter-increment:st}
@@ -170,6 +183,10 @@ tr:last-child td{border-bottom:0}
  nav.toc li.start a{color:var(--cyan);font-weight:600}
  html.navopen{overflow:hidden}
  .unit,.side{grid-template-columns:minmax(0,1fr)}
+ /* perk cards two to a row, the fifth centred under them */
+ .perks{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .perk,.perk:nth-child(4){grid-column:span 2}
+ .perk:nth-child(5){grid-column:2/span 2}
  .steps{grid-template-columns:1fr}
  .top .ver{display:none}
 }
@@ -178,6 +195,8 @@ tr:last-child td{border-bottom:0}
  .brand span{display:none}
  .play{padding:9px 12px}
  .pager{grid-template-columns:1fr}.pager a.next{grid-column:1}
+ .perks{grid-template-columns:minmax(0,1fr)}
+ .perk,.perk:nth-child(4),.perk:nth-child(5){grid-column:auto}
 }
 @media (prefers-reduced-motion:reduce){.cards a{transition:none}.cards a:hover{transform:none}}
 @media print{.top,nav.toc,.pager{display:none}.wrap{display:block}body{background:#fff;color:#000}figure{box-shadow:none}}

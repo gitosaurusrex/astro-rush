@@ -4,10 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.41.7] - 2026-12-14
+
+### Changed
+- **A bigger, softer die-roll void on a computer.** On a desktop the void still opens in the empty space at the top left, under the board key, but it now sits farther from the stage's left edge and grows with the space above the board: about 270 px across at 1920x1080 (it was about 200), and from about 100 px on a 1024x768 window. Its black disk is wider and its edge fades out softly instead of in a narrow band. The die spins on the spot in the middle of the void, with no hop, and keeps clear of the fade on every face; the outcome word and the caption grow with it, and a long caption moves above the die rather than pushing it aside. Phones, tablets, free look and the Gatekeeper's cinematic keep the centred void as before.
+
 ## [0.41.6] - 2026-12-14
 
 ### Changed
-- Desktop rolls sit farther from the left edge and scale with the space above the board. The die spins in the center of a larger, soft-edged void, with more room around it and clearer results on large screens. Phones and tablets keep their existing centered rolls.
+- **Perk badges in the codex.** Each of the five perks now has its own badge, a raised emblem on a steel hexagon in the perk's colour: a lightning bolt through a ring for Overcharge, a diamond in corner brackets for Targeting lock, a shield with a shot glancing off for Deflector, chevrons over a jet flame for Cold burn and a ghost trailing speed lines for Ghost signal. Salvage and perks drops its perk table for one card per perk, with the badge at the top and centre, the perk's name in its colour, what it does and how many uses it lasts. The cards sit three to a row on a computer, two on a tablet and one on a phone. The badges come from the 3D models in `assets/perk-badges.js`, seen from the front.
 
 ## [0.41.5] - 2026-12-14
 
