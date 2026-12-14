@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.42.1] - 2026-12-14
+
+### Fixed
+- **Clicks on the hexes around the Gatekeeper and the Overmind.** A click on a lit move hex in front of the Gatekeeper, or anywhere on the row in front of the Overmind's spires, scanned the piece instead of flying there, right where the piece's reflection shows in the deck. The culprit was the pieces' glowing outlines: three.js counts a click as touching a line anywhere within about a hex of it. Now only a piece's solid, visible body takes a click: never its outline, its light shaft, a glow or a hidden part, so the hex under them gets the click. A click on the piece itself still scans it.
+- **Health pips show on every enemy with more than 1 HP.** The red pips over ion towers, Pylons, the Gatekeeper and the Overmind (one per hit left) came and went: the deck behind them often painted over them, so some pieces showed them and others didn't, and a Pylon could show its pips only in its reflection. They now always draw over the piece, and never in the deck's reflection. The same fix lets the Pylon's orb and a few other solid glows draw reliably.
+
 ## [0.42.0] - 2026-12-14
 
 ### Added
