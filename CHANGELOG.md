@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-14
+
+### Added
+- **The Level 1 reveal.** Continue from a solo Level 1 victory to see what lies beyond the Bastion. Click, tap or press Enter, Space or Escape to skip to the debrief. The film follows Music volume and is bypassed with Reduce motion on.
+
 ## [0.42.0] - 2026-12-14
 
 ### Added

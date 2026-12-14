@@ -514,6 +514,11 @@ body.cb .recap .k6{background:repeating-linear-gradient(0deg,#e04bad 0 2px,#4015
 /* ===== victory banner (see showVictory) ===== */
 .vic{position:fixed;inset:0;z-index:12;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse at 50% 46%,rgba(60,18,90,.35),rgba(6,2,16,.9) 70%);animation:vicDim .5s ease-out both}
 .vic[hidden]{display:none}
+.vic.showing-film{background:#000;animation:none}
+.vic.showing-film .vstack{display:none}
+.vic video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.vic .film-skip{position:absolute;right:4%;bottom:5%;z-index:1;background:#10091def;color:white;border:1px solid #ffffff70;padding:.5em 1em;animation:skipHint .4s 3s both}
+@keyframes skipHint{to{opacity:0}}
 .vic .vstack{position:relative;display:grid;justify-items:center;width:min(92vw,820px)}
 .vic .vrays{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,rgba(255,210,58,.13) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);animation:vicRays 1.2s .15s ease-out both,vicSpin 60s linear infinite;pointer-events:none}
 .vic .vring{position:absolute;left:50%;top:44%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:3px solid rgba(255,230,160,.9);box-shadow:0 0 40px rgba(255,138,61,.8),inset 0 0 30px rgba(255,62,165,.6);opacity:0;animation:vicRing 1s 1.05s ease-out both;pointer-events:none}
@@ -903,7 +908,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.42.0',RELEASED='2026-12-14';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.43.0',RELEASED='2026-12-14';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2796,7 +2801,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;if(finishFilm){requestAnimationFrame(frame);return}stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -3862,21 +3867,49 @@ document.addEventListener('keydown',e=>{if($('defeat').hidden)return;
 
 /* ================= victory banner =================
  After the Overmind falls: a winged crest assembles, VICTORY materialises letter by letter, a gold shine sweeps it,
- then Continue leads to the debrief (showEnd). Click, Enter or Space at any time skips the build-up.
+ then Continue leads to the solo Level 1 film and the debrief (showEnd). Click, Enter or Space at any time skips the build-up.
  The victory music is MUSIC.victory (see audio); it starts with the banner. Other code can listen for the
  'astro:victory' window event (detail: level, score, pilot). */
 function playFanfare(){playCue('victory','astro:victory',{level:S.level||1,score:S.score,pilot:S.pilot})}
-let vicNext=null,vicTimer=0;
+let vicNext=null,vicTimer=0,finishFilm=null;
+// Keep the victory input lock while the film owns the screen. Only fetch it
+// after Continue, inside the user gesture so browsers allow the score.
+function playVictoryFilm(){
+ const v=$('victory'),film=document.createElement('video'),skip=document.createElement('button');
+
+ film.playsInline=true;film.disablePictureInPicture=true;
+ film.muted=!AU.musOn||!AU.musVol;film.volume=AU.musVol*.7;
+ film.setAttribute('aria-label','Beyond the fallen Overmind, hundreds of fortresses appear. Every Skiff has the same call sign. To be continued.');
+ skip.className='film-skip';skip.type='button';skip.textContent='Skip';
+ v.classList.add('showing-film');v.append(film,skip);skip.focus({preventScroll:true});
+ setMusic('hush');
+ const finish=()=>{
+  if(finishFilm!==finish)return;
+  clearTimeout(vicTimer);finishFilm=null;
+  film.onended=film.onerror=film.ontimeupdate=null;
+  film.pause();film.removeAttribute('src');film.load();film.remove();skip.remove();
+  v.classList.remove('showing-film');v.hidden=true;
+  const next=vicNext;vicNext=null;if(next)next();
+ };
+ // A missing file, unsupported codec or stalled download must never trap a win.
+ function watch(){clearTimeout(vicTimer);vicTimer=setTimeout(finish,10000)}
+ finishFilm=film.onended=film.onerror=finish;film.ontimeupdate=watch;watch();
+ film.src='assets/continuum.mp4';
+ film.play().catch(finish);
+}
 function showVictory(next){const v=$('victory');vicNext=next;
  $('vicWord').innerHTML=[...'VICTORY'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
  $('vicSub').textContent=S.pilots>1?`Pilot ${S.pilot+1} · The Overmind is offline`:`Level ${S.level||1} cleared · The Overmind is offline`;
  v.classList.remove('done','out');v.hidden=false;void v.offsetWidth;playFanfare();
  clearTimeout(vicTimer);vicTimer=setTimeout(()=>{v.classList.add('done');$('vicGo').focus({preventScroll:true})},2700)}
-function victoryContinue(){const v=$('victory');if(v.hidden)return;sfx('menuConfirm');
+function victoryContinue(){const v=$('victory');if(v.hidden||v.classList.contains('out'))return;
+ if(finishFilm){finishFilm();return}
+ sfx('menuConfirm');
  if(!v.classList.contains('done')){clearTimeout(vicTimer);v.classList.add('done');$('vicGo').focus({preventScroll:true});return}
+ if(S.mode==='voyage'&&S.pilots===1&&S.level===1&&!reduceMotion()){playVictoryFilm();return}
  v.classList.add('out');setTimeout(()=>{v.hidden=true;v.classList.remove('out');const n=vicNext;vicNext=null;if(n)n()},330)}
 $('victory').addEventListener('click',e=>{if(e.target.closest('#vicGo')&&$('victory').classList.contains('done'))e.stopPropagation();victoryContinue()});
-document.addEventListener('keydown',e=>{if($('victory').hidden)return;if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();victoryContinue()}},true);
+document.addEventListener('keydown',e=>{if($('victory').hidden)return;if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)victoryContinue()}},true);
 
 /* ================= modals ================= */
 const relDate=()=>new Date(RELEASED+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
