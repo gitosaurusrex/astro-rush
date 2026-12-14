@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.41.4] - 2026-12-14
+
+### Fixed
+- **Your hit, then your thrust roll.** The same wait as for a hit on your Skiff (v0.41.2) now follows your own hits. When your shot ends your turn with a hit, your next thrust roll waits until the explosion on the target has played out and its sound has finished, then half a beat more. As before, the half beat follows the Die rolls setting, and with Die rolls Off your turn starts at once.
+
 ## [0.41.3] - 2026-12-14
 
 ### Fixed
