@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.41.7] - 2026-12-14
+
+### Changed
+- **A bigger, softer die-roll void on a computer.** On a desktop the void still opens in the empty space at the top left, under the board key, and keeps one size and place in a window whichever column the Skiff is in. It now sits farther from the stage's left edge, its black disk is wider and its edge fades out softly instead of in a narrow band, so it reads larger: at 1920x1080 the solid black alone is about 270 px across. The die spins on the spot in the middle of the void, with no hop, and keeps clear of the fade on every face; the outcome word and the caption grow with it, and a long caption moves above the die rather than pushing it aside. Phones, tablets, free look and the Gatekeeper's cinematic keep the centred void as before.
+
 ## [0.41.6] - 2026-12-14
 
 ### Changed

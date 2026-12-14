@@ -56,6 +56,9 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 /* die rolls: the void (see roll()) */
 .vroll{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .vhole{position:absolute;left:50%;top:50%;background:radial-gradient(circle closest-side,#000 0,#000 66%,rgba(0,0,0,.85) 76%,rgba(0,0,0,.45) 88%,rgba(0,0,0,0) 100%);transform:translate(-50%,-50%) scale(0)}
+/* The box measures the fitted circle. The fade extends beyond it. */
+.vroll.corner .vhole{background:none}
+.vroll.corner .vhole::before{content:"";position:absolute;inset:0;transform:scale(1.28);background:radial-gradient(circle closest-side,#000 68%,rgba(0,0,0,.94) 74%,rgba(0,0,0,.72) 80%,rgba(0,0,0,.40) 86%,rgba(0,0,0,.10) 93%,transparent 100%)}
 .vroll .vdie{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}
 .vw{position:absolute;left:50%;top:50%;font:400 96px/1 "Zen Dots",sans-serif;letter-spacing:.03em;white-space:nowrap;opacity:0;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000,0 0 26px currentColor}
 .vw.good{color:#57d98a}.vw.bad{color:var(--red)}.vw.own{color:var(--vk)}
@@ -900,7 +903,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.41.6',RELEASED='2026-12-14';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.41.7',RELEASED='2026-12-14';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2704,8 +2707,9 @@ function stepAtt(now){const dt=attLast?Math.min(500,Math.max(0,now-attLast)):0;a
  att.bank+=((still?0:att.tb)-att.bank)*k;att.pitch+=((still?0:att.tp)-att.pitch)*k;att.yaw+=((still?0:att.ty)-att.yaw)*k}
 function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
+function isoHalfHeight(aspect){return Math.max(5,4.2/aspect)/zoomMul}
 function updateCamera(){const sp=RP.get('ship');const tx=sp.x+.2+pan.x,tz=-(sp.y+3.6)+pan.z;camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
- const aspect=cw/ch;const halfH=Math.max(5.0,4.2/aspect)/zoomMul;camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
+ const aspect=cw/ch;const halfH=isoHalfHeight(aspect);camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
  shake=reduceMotion()?0:shake*.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
  camera.position.set(camT.x+CAMDIR.x*50+sx,CAMDIR.y*50,camT.z+CAMDIR.z*50+sz);camera.lookAt(camT.x+sx,0,camT.z+sz);
  if(FL.on)updateFreeCam();if(CINE.cam)cineCam();const c=FL.on?FL.t:CINE.cam?{x:CINE.c.x,z:CINE.c.z}:camT;
@@ -2731,7 +2735,7 @@ const FL={on:false,az:FL_AZ0,el:FL_EL0,d:16,t:new THREE.Vector3(),back:null,ptrs
 const CINE={on:false,cam:false,skip:false,c:{x:0,z:0,ty:0,az:0,el:0,d:10,f:35}};
 const viewCam=()=>FL.on||CINE.cam?fcam:camera;
 /* the perspective distance that frames the board like the isometric camera at the current zoom */
-const flIsoD=()=>Math.max(5.0,4.2/(cw/ch))/zoomMul/FL_TAN;
+const flIsoD=()=>isoHalfHeight(cw/ch)/FL_TAN;
 const flBlocked=()=>!S||titleOn||CINE.on||!$('ovl').hidden||!$('pov').hidden||!$('victory').hidden||!$('defeat').hidden;
 function flUI(on){document.body.classList.toggle('fl',on);if(on&&innerWidth<=860)scrollTo(0,0);$('zF').setAttribute('aria-pressed',on);$('zF').textContent=on?'Reset view':'Free look'}
 function enterFreeLook(){if(FL.on)return true;if(flBlocked())return false;
@@ -3094,39 +3098,56 @@ function dieRest(m,v){const F=m.userData.faces[v],z=new THREE.Vector3(0,0,1),q1=
 function vDie(type){return V.dice[type]||(V.dice[type]=type==='d20'?d20Mesh():d6Mesh())}
 /* ---- one roll's scene, a pure function of t (ms at Normal length) ---- */
 const vcl=x=>Math.max(0,Math.min(1,x)),veo=x=>1-Math.pow(1-x,3),vei=x=>x*x*x;
-/* Where the void opens (v0.40.1). Touch screens and windows narrow enough for the phone layout: the middle of the board,
-   sized by the stage. A desktop: the empty space at the top left, under the board key, between the stage's left edge
-   and the board's far edge (the deck's x = BX0 side), as large as fits with VGAP px of plain background beyond its faded rim all round. The board's edge is
-   projected as the camera frames it over the middle column (at the current zoom), so the void keeps one size and place
-   for every roll whichever column the Skiff is in, and a camera still easing after a move doesn't shift it. Free look and
-   the Gatekeeper's cinematic use the middle. Below VMINR (laptop-sized windows) the void stays VMINR and the gap shrinks
-   instead, down to 8 px, before it reaches over the board's edge.
-   Returns the centre (x, y), the rim's radius R (the hole's transparent edge) and H, the stage height the die is framed
-   for (the full stage in the middle; less in the corner, so the die fills more of the smaller void). */
-const VGAP=30,VMINR=90;
+/* Desktop rolls sit below the key in the triangle above the deck. Compute the edge from the
+   isometric framing, even on the first roll before the camera has rendered. Frame it as the camera
+   frames the middle column (no pan), at the current zoom: the void keeps one size and place in a
+   window whichever column the Skiff is in (v0.41.7, as in v0.40.1), and easing, shake or a drag
+   can't move it. With the Skiff on the far right columns the deck can reach under it, as before.
+   All coordinates are CSS pixels. */
 function vSpot(w,h){const RAD=Math.sqrt(w*h/2/Math.PI),mid={x:w/2,y:h/2,R:RAD*1.25,H:h,corner:false};
  if(touchy||phoneMQ.matches||FL.on||CINE.cam)return mid;
  const st=stage.getBoundingClientRect(),key=$('bkey'),kr=key&&key.offsetParent?key.getBoundingClientRect():null,top=kr&&kr.height?kr.bottom-st.top:0;
- const dx=W/2+.2-camT.x;   // updateCamera aims at the Skiff's x + .2, and the middle column's centre is W/2
- const P=z=>{const v=new THREE.Vector3(BX0-dx,0,z).project(camera);return{x:(v.x+1)/2*w,y:(1-v.y)/2*h}},a=P(camT.z-30),b=P(camT.z+30);
- let r=0;if(b.x!==a.x&&b.y!==a.y){const y0=a.y-a.x*(b.y-a.y)/(b.x-a.x),x0=a.x+(top-a.y)*(b.x-a.x)/(b.y-a.y);   // the edge meets x = 0 and y = top
-  if(y0>top&&x0>0&&(b.y-a.y)*(b.x-a.x)<0){const A=y0-top,B=x0;r=Math.min((A+B-Math.hypot(A,B))/2,(h-top)/2,w/2)}}
- const R=Math.min(mid.R,Math.max(VMINR,r-VGAP)),g=Math.max(8,r-R);
- return{x:R+g,y:top+R+g,R,H:Math.min(h,R*3.2),corner:true}}
+ // Relative to the bottom of the key, the deck starts at y = rise - slope*x.
+ const slope=CAMDIR.y,norm=Math.hypot(1,slope),px=h/(2*isoHalfHeight(w/h));
+ const aim=W/2+.2;   // updateCamera aims at the Skiff's x + .2; the middle column's centre is W/2
+ const rise=h/2-top+slope*(w/2-Math.SQRT2*(aim-BX0)*px);
+ // Shift the incenter toward the triangle's centroid. Fit the circle using perpendicular
+ // distance to the diagonal, keeping a little sky between it and the deck.
+ const inc=Math.max(0,rise/(1+slope+norm)),space=h-top;
+ const x=Math.min(w/3,Math.max(72,1.2*inc)),gap=Math.min(30,Math.max(9,.36*inc-28));
+ const fit=(rise-slope*x-gap-4*norm)/(1+norm);
+ // When zoom leaves too little sky, keep a compact readable roll in the same corner.
+ const R=Math.max(1,Math.min(Math.max(52,fit),x-20,space*.27,w*.22));
+ return{x,y:top+gap+R,R,H:R*3.8,corner:true}}
 function vSetup(o){const el=vEls(),r=stage.getBoundingClientRect(),w=r.width,h=r.height,col=VKIND[o.kind],at=vSpot(w,h),RAD=at.R/1.25,H=at.H;
+ el.classList.toggle('corner',at.corner);
  const D={o,el,w,h,RAD,at,rm:reduceMotion(),hole:el.querySelector('.vhole'),cv:el.querySelector('.vdie'),wd:el.querySelector('.vw'),tag:el.querySelector('.vtag'),stk:[...el.querySelectorAll('.vstk i')]};
  D.hole.style.width=D.hole.style.height=RAD*2.5+'px';
  for(const e of [D.hole,D.cv,D.wd,...D.stk]){e.style.left=at.x+'px';e.style.top=at.y+'px'}
- const fs=at.corner?Math.min(96,Math.round(at.R*.55)):96;
+ const fs=at.corner?Math.round(at.R*.61):96;
  el.style.setProperty('--vk',col);D.wd.className='vw '+o.cls;D.wd.textContent=o.word;D.wd.style.fontSize=fs+'px';
- D.tag.textContent=o.tag+(V.r?'':` · ${o.v}`);D.tag.style.left=at.x+'px';D.tag.style.top=at.y+(at.corner?H*.19:RAD*.42)+'px';D.tag.style.fontSize=at.corner?Math.max(11,Math.min(15,Math.round(at.R*.1)))+'px':'';el.hidden=false;
+ D.tag.style.letterSpacing=D.tag.style.transform='';D.tag.textContent=o.tag+(V.r?'':` · ${o.v}`);D.tag.style.left=at.x+'px';D.tag.style.top=at.y+(at.corner?at.R*.80:RAD*.42)+'px';D.tag.style.fontSize=at.corner?Math.max(11,Math.round(at.R*.105))+'px':'';el.hidden=false;
+ if(at.corner){
+  // Let the caption extend past the circle. Keep it clear of the screen edge and gold trim.
+  const limit=2*(at.x-12);
+  if(at.R<90)D.tag.style.letterSpacing='.12em';
+  if(D.tag.offsetWidth/2>at.R*.50)D.tag.style.top=at.y-at.R*.80-D.tag.offsetHeight+'px';
+  if(D.tag.offsetWidth>limit)D.tag.style.letterSpacing='.08em';
+  if(D.tag.offsetWidth>limit)D.tag.style.transform=`translate(-50%,0) scaleX(${limit/D.tag.offsetWidth})`;
+ }
  {const max=RAD*1.9,ww=D.wd.offsetWidth;if(ww>max)D.wd.style.fontSize=Math.floor(fs*max/ww)+'px'}
  if(V.r){const side=Math.round(Math.min(w,H)*.8);D.cv.style.width=D.cv.style.height=side+'px';V.r.setSize(side,side,false);
+  // In the corner a parallel projection keeps opposite points equally far from center
+  // at any orientation. Match the scale at the pivot of the original 30-degree camera.
+  if(at.corner){
+   const half=9*Math.tan(15*Math.PI/180)*side/H;
+   D.cam=new THREE.OrthographicCamera(-half,half,half,-half,.1,50);D.cam.position.z=9;
+  }else{
   /* the same view as a camera of 30 degrees over a stage H tall, cropped to the square */
-  V.cam.fov=2*Math.atan(Math.tan(15*Math.PI/180)*side/H)*180/Math.PI;V.cam.updateProjectionMatrix();
+  V.cam.fov=2*Math.atan(Math.tan(15*Math.PI/180)*side/H)*180/Math.PI;V.cam.updateProjectionMatrix();D.cam=V.cam}
   D.m=vDie(o.d20?'d20':'d6');V.sc.add(D.m);D.rest=dieRest(D.m,o.v);D.ax=VAX[o.v%3]}
  D.end=D.rm?VRM.hold+VRM.fade:VX.end;return D}
-function vAt(D,t){const {o,hole,wd,tag,stk,m}=D,X=VX,sk=D.RAD/334;let k,ds=0,dq=null,hop=0,wo=0,wt='translate(-50%,-50%)',u=0,f=1,tagO;
+function vAt(D,t){const {o,hole,wd,tag,stk,m}=D,X=VX,sk=D.at.corner?Math.min(D.RAD/334,(D.at.x-D.at.R*.24)/560):D.RAD/334;let k,ds=0,dq=null,hop=0,wo=0,wt='translate(-50%,-50%)',u=0,f=1,tagO;
  if(D.rm){const a=vcl(t/VRM.in)*(1-vcl((t-VRM.hold)/VRM.fade));k=1;hole.style.opacity=a;ds=a>0?1:0;wo=vcl((t-VRM.word)/200)*(1-vcl((t-VRM.hold)/VRM.fade));tagO=a;if(V.r)D.cv.style.opacity=a;stk.forEach(e=>e.style.opacity=0)}
  else{k=veo(vcl(t/VT.open))*(1-vei(vcl((t-X.closeAt)/VT.close)));hole.style.opacity=t>=X.end?0:1;if(V.r)D.cv.style.opacity=1;
   const p=vcl((t-VT.dieIn)/VT.tumble),e=1-Math.pow(1-p,3),sw=vcl((t-X.out)/VT.out);
@@ -3134,12 +3155,12 @@ function vAt(D,t){const {o,hole,wd,tag,stk,m}=D,X=VX,sk=D.RAD/334;let k,ds=0,dq=
   dq=new THREE.Quaternion().setFromAxisAngle(D.ax||VAX[0],(1-e)*Math.PI*(o.d20?5:4.5));
   if(sw>0)dq.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-vei(sw)*5));
   f=vcl((t-X.land)/130);u=vcl((t-X.out)/VT.out);wo=t<X.land?0:1-u;
-  wt=`translate(-50%,${-50-u*90}%) translateY(-10px) scale(${f<1?1.6-.6*veo(f):1}) skewX(-8deg)`;
+  wt=`translate(-50%,${-50-u*90}%) translateY(${D.at.corner?0:-10}px) scale(${f<1?1.6-.6*veo(f):1}) skewX(-8deg)`;
   stk.forEach(e=>{const s=+e.dataset.s,i=+e.dataset.i,len=(260+i*90)*sk*(t<X.land?0:veo(vcl((t-X.land)/200)))*(1-u);
    e.style.width=len+'px';e.style.opacity=(t<X.land?0:1-u)*.85;e.style.transform=`translate(${s<0?-len-120*sk:120*sk}px,${(-30+i*22-u*60)*sk}px) scaleX(${s})`});
   tagO=vcl((t-VT.dieIn)/250)*(1-vcl((t-X.out)/200))*k}
  hole.style.transform=`translate(-50%,-50%) scale(${k})`;wd.style.opacity=wo;wd.style.transform=wt;tag.style.opacity=tagO;
- if(V.r&&m){m.quaternion.copy(dq||new THREE.Quaternion()).multiply(D.rest);m.position.set(0,.15+hop,0);m.scale.setScalar(Math.max(.001,ds)*.8);m.visible=ds>.002;V.r.render(V.sc,V.cam)}}
+ if(V.r&&m){m.quaternion.copy(dq||new THREE.Quaternion()).multiply(D.rest);m.position.set(0,D.at.corner?0:.15+hop,0);m.scale.setScalar(Math.max(.001,ds)*.8);m.visible=ds>.002;V.r.render(V.sc,D.cam)}}
 /* plays one roll's void; the game waits on it. Its clock runs at the Die rolls length and stops while the game is paused */
 function voidRoll(o){return new Promise(res=>{const D=vSetup(o),rate=1/(DICE_K[OPT.dice]||1);V.on=true;V.t=0;V.skip=0;V.D=D;let last=performance.now();
  const step=now=>{const dt=Math.max(0,now-last);last=now;if(V.fix!=null)V.t=V.fix;else if(!PAUSE.on)V.t+=dt*rate;
