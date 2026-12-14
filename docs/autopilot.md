@@ -1,6 +1,6 @@
 # The autopilot bot
 
-[`autopilot.js`](../autopilot.js) is a bot that plays Astro Rush one decision at a time: which way to aim and when to fire, and where to fly. It is the engine for the planned Autopilot toggle (a fixed number of assisted turns per mission, set by difficulty). It isn't in the game's UI yet: the game loads it only with `?debug`, for the checks.
+[`autopilot.js`](../autopilot.js) is a bot that plays Astro Rush one decision at a time: which way to aim and when to fire, and where to fly. It is the engine for the planned Autopilot toggle (a fixed number of assisted turns per mission, set by difficulty); [The autopilot program](autopilot-roadmap.md) has the plan from here. It isn't in the game's UI yet: the game loads it only with `?debug`, for the checks.
 
 ## What it knows
 
