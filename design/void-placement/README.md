@@ -62,9 +62,9 @@ Make the die fill more of the void. Let the outcome and caption grow with the di
 
 Die size is measured as the change in linear projection scale. In the 1024 × 768 view the original void reached about 84 pixels past the diagonal. The smaller version meets the diagonal. At extreme zoom the board can fill the whole corner, so the minimum legible size can still overlap the board. This study covers default zoom.
 
-## Size by the Skiff's column (measured on the merge, v0.41.7)
+## One size per window (merge, v0.41.7)
 
-`vSpot` now fits the void to the triangle the camera actually frames, aimed at the Skiff's settled column. Before, it framed the middle column (E) for every roll, so the void kept one size and place per window. Now it changes from roll to roll as the Skiff moves across the board: large with the Skiff on the left columns, where the camera shows the most sky above the deck, and down to the 52 px floor on the right columns, where the deck fills the corner. Measured with the Skiff jumped to each column and the camera snapped to it (`syncRP` + `snapCamera`), radius `R` of the solid disk in CSS pixels:
+Codex's version fitted the void to the triangle the camera actually frames, aimed at the Skiff's settled column, so its size changed from roll to roll as the Skiff moved. Measured with the Skiff jumped to each column and the camera snapped to it (`syncRP` + `snapCamera`), radius `R` of the solid disk in CSS pixels:
 
 | Window | A | B | C | D | E | F | G | H | I | main (every column) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -72,7 +72,9 @@ Die size is measured as the change in linear projection scale. In the 1024 × 76
 | 1440 × 900 | 187 | 161 | 136 | 115 | 94 | 69 | 52 | 52 | 52 | 90 |
 | 1920 × 1080 | 260 | 229 | 199 | 168 | 137 | 111 | 84 | 53 | 52 | 132 |
 
-On main the radius is the rim's transparent edge; here the fade reaches past it to 1.28 R, so a branch void looks bigger than the same R on main. In both pictures the top row is main and the bottom row this branch, with the Skiff in columns A, E and I.
+The user chose one size per window, as in v0.40.1. `vSpot` now frames the middle column (E) with no pan, at the current zoom, so every roll gets the column E size above: 78, 94 and 137 at these windows. Codex's fade, centred die and captions are kept. With the Skiff on the right columns the deck reaches under the void, as it did on main. On main the radius is the rim's transparent edge; here the fade reaches past it to 1.28 R, so a branch void looks bigger than the same R on main. `dievoid.js` checks columns A, E and I give the same spot.
+
+In both pictures the top row is main and the bottom row v0.41.7, with the Skiff in columns A, E and I.
 
 ![By column at 1920 × 1080](by-column-1920.jpg)
 

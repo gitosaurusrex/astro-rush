@@ -8,7 +8,8 @@
 // 5. Reduce motion: the void fades in and out and the die doesn't tumble.
 // 6. The Die rolls slider in Settings > General shows Off · Fast · Normal · Slow and is remembered.
 // 7. Since v0.40.1 a desktop opens the void in the empty space at the top left, under the board key; a phone or tablet
-//    in the middle of the board.
+//    in the middle of the board. Since v0.41.7 the desktop void has one size and place in a window whichever column the
+//    Skiff is in (A, E and I checked, the camera snapped to the Skiff).
 const {open,start}=require('./lib');const fs=require('fs'),path=require('path');
 const DIR=process.argv[2];if(DIR)fs.mkdirSync(DIR,{recursive:true});
 (async()=>{const {browser,page,errors}=await open({dice:'normal'});await start(page,'solo');
@@ -75,6 +76,9 @@ const DIR=process.argv[2];if(DIR)fs.mkdirSync(DIR,{recursive:true});
  out.desk=await spot(page,'desktop');const dk=out.desk;
  ok(dk.at.corner&&dk.cornerStyle&&dk.hole.x===dk.at.x&&dk.hole.y===dk.at.y&&dk.hole.R===dk.at.R&&dk.at.R>=90&&dk.hole.x-dk.at.R>=30&&dk.hole.y-dk.at.R>=dk.key+8&&dk.hole.x<dk.w/3&&dk.hole.y<dk.h/2,
   'desktop: the void opens top left, under the board key: '+JSON.stringify(dk));
+ out.cols={};for(const x of [0,8,4]){await page.evaluate(x=>{const A=__astroRush;A.S.ship.x=x;A.syncRP();A.refresh();A.snapCamera()},x);
+  const r=await spot(page,'desktop-col'+x);out.cols[x]=[r.at.x,r.at.y,r.at.R]}
+ ok(Object.values(out.cols).every(c=>c.join()===[dk.at.x,dk.at.y,dk.at.R].join()),'desktop: the same size and place in columns A, I and E: '+JSON.stringify(out.cols));
  await browser.close();
  for(const [name,vp,touch] of [['phone',{width:390,height:844},true],['tablet',{width:1180,height:820},true],['big',{width:1920,height:1080},false]]){
   const g=await open({dice:'normal',viewport:vp,touch});await start(g.page,'solo');const r=await spot(g.page,name);out[name]=r;

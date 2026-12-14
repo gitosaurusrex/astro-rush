@@ -3099,14 +3099,17 @@ function vDie(type){return V.dice[type]||(V.dice[type]=type==='d20'?d20Mesh():d6
 /* ---- one roll's scene, a pure function of t (ms at Normal length) ---- */
 const vcl=x=>Math.max(0,Math.min(1,x)),veo=x=>1-Math.pow(1-x,3),vei=x=>x*x*x;
 /* Desktop rolls sit below the key in the triangle above the deck. Compute the edge from the
-   isometric framing, even on the first roll before the camera has rendered. Aim at the settled
-   ship column and pan so easing and shake cannot move the void. All coordinates are CSS pixels. */
+   isometric framing, even on the first roll before the camera has rendered. Frame it as the camera
+   frames the middle column (no pan), at the current zoom: the void keeps one size and place in a
+   window whichever column the Skiff is in (v0.41.7, as in v0.40.1), and easing, shake or a drag
+   can't move it. With the Skiff on the far right columns the deck can reach under it, as before.
+   All coordinates are CSS pixels. */
 function vSpot(w,h){const RAD=Math.sqrt(w*h/2/Math.PI),mid={x:w/2,y:h/2,R:RAD*1.25,H:h,corner:false};
  if(touchy||phoneMQ.matches||FL.on||CINE.cam)return mid;
  const st=stage.getBoundingClientRect(),key=$('bkey'),kr=key&&key.offsetParent?key.getBoundingClientRect():null,top=kr&&kr.height?kr.bottom-st.top:0;
  // Relative to the bottom of the key, the deck starts at y = rise - slope*x.
  const slope=CAMDIR.y,norm=Math.hypot(1,slope),px=h/(2*isoHalfHeight(w/h));
- const aim=S.ship.x+.5+.2+pan.x;
+ const aim=W/2+.2;   // updateCamera aims at the Skiff's x + .2; the middle column's centre is W/2
  const rise=h/2-top+slope*(w/2-Math.SQRT2*(aim-BX0)*px);
  // Shift the incenter toward the triangle's centroid. Fit the circle using perpendicular
  // distance to the diagonal, keeping a little sky between it and the deck.
