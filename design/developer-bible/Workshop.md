@@ -8,7 +8,7 @@ Can a pilot make a dramatic recovery by reading the board better? Preserve the d
 
 ## Level 1 continuity checks
 
-Use the expansion branch at e6d8c09. Pages 8–12 show the intended result. Record the build, settings and any unexpected transition. The written launch introduction is still planned. If testing recognition before that introduction exists, record whether the pilot knew the call sign going in.
+Use [v0.44.0 at `7fb060a`](https://github.com/gitosaurusrex/astro-rush/tree/7fb060a0602f6d4ab8ef38040a1e465479fbc8c8). See the [checkout and test instructions](README.md#verify-the-ending). Pages 8–12 show the intended result. Record the build, settings and any unexpected transition. The written launch introduction is still planned. If testing recognition before that introduction exists, record whether the pilot knew the call sign going in.
 
 | Check | Expected result | Observation |
 |---|---|---|
@@ -101,7 +101,7 @@ Use a sealed arena when the six-way controls change the decision. Reveal the vic
 | Edition | Scope | Evidence |
 |---|---|---|
 | 01 | Proposed campaign, concept paintings and encounter walkthrough | Codex v0.41.5 and badge captures. New mechanics await prototype tests. |
-| 02 | Aleph Zero, the Overmind’s fall, first contact, the Continuum and the proposed Echo system | Expansion v0.44.0 at e6d8c09, film and engine captures, story and design discussions. |
+| 02 | Aleph Zero, the Overmind’s fall, first contact, the Continuum and the proposed Echo system | Expansion v0.44.0 at [7fb060a](https://github.com/gitosaurusrex/astro-rush/tree/7fb060a0602f6d4ab8ef38040a1e465479fbc8c8), film and engine captures, story and design discussions. |
 
 ## Aleph Zero and the opening story
 
