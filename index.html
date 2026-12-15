@@ -365,13 +365,19 @@ button.primary,button.primary:hover:not(:disabled){background-origin:border-box}
 @media (max-width:520px){.tcell{padding:0 9px}}
 /* free look is a photo mode: the top bar, the side panel and every board overlay step aside so the board fills the
    window; the view controls stay open, with Center and the View toggle swapped for a help button, under a FREE LOOK label */
-/* the Gatekeeper's fall (v0.28.0): letterbox bars over the board, the board's floating cards hidden */
-.cine{position:absolute;inset:0;z-index:7;pointer-events:none}
+/* Both falls lock the HUD. The stage must still receive taps to skip. */
+body.cine{pointer-events:none}
+body.cine #stage{pointer-events:auto}
+#cine{position:absolute;inset:0;z-index:7;pointer-events:none}
 .cine .cbar{position:absolute;left:0;right:0;height:0;background:#000;transition:height .45s ease}
 .cine .cbar.t{top:0}.cine .cbar.b{bottom:0}
 .cine.on .cbar{height:9%}
 .cine .cskip{position:absolute;right:14px;bottom:calc(9% + 10px);font:600 12px "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(233,226,255,.75);text-shadow:0 1px 4px #000;opacity:0;transition:opacity .4s .6s}
 .cine.on .cskip{opacity:1}
+body.falling #stage{position:fixed;inset:0;z-index:11;background:#000}
+body.falling>.top,body.falling>#panel{visibility:hidden}
+body.falling .cskip{bottom:3%}
+@media (orientation:landscape){body.falling .cine.on .cbar{height:6%}body.falling .cskip{bottom:1%}}
 body.cine .ucard,body.cine .aring,body.cine .bkey,body.cine .coach,body.cine .toast,body.cine .choice,body.cine .arm,body.cine #scur,body.cine .zoom{display:none!important}
 @media (prefers-reduced-motion:reduce){.cine .cbar,.cine .cskip{transition:none}}
 body.fl{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -514,6 +520,7 @@ body.cb .recap .k6{background:repeating-linear-gradient(0deg,#e04bad 0 2px,#4015
 /* ===== victory banner (see showVictory) ===== */
 .vic{position:fixed;inset:0;z-index:12;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse at 50% 46%,rgba(60,18,90,.35),rgba(6,2,16,.9) 70%);animation:vicDim .5s ease-out both}
 .vic[hidden]{display:none}
+.vic.offline{background:radial-gradient(ellipse at 50% 46%,#231138,#060210 70%);animation:none}
 .vic.showing-film{background:#000;animation:none}
 .vic.showing-film .vstack{display:none}
 .vic video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -908,7 +915,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.43.0',RELEASED='2026-12-14';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.44.0',RELEASED='2026-12-15';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1156,11 +1163,11 @@ function auCtx(){if(!AU.ctx){try{const A=window.AudioContext||window.webkitAudio
 function sfxBuf(p){try{const b=window.jsfxr.sfxr.toWebAudio(p,AU.ctx).buffer;return p.fx&&window.SFXFX?SFXFX.applyBuffer(b,p.fx,AU.ctx):b}catch(e){return null}}
 function sfx(name,delay=0,rate=1){if(!AU.sfxOn||AU.quiet)return;sfxPlay(name,delay,rate)}
 /* play a sound whatever the switch says (the Settings sound check uses this directly); rate speeds it up (Fast) */
-function sfxPlay(name,delay=0,rate=1){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;const L=Array.isArray(p)?p:[[0,p]];
+function sfxPlay(name,delay=0,rate=1,output=AU.bus){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;const L=Array.isArray(p)?p:[[0,p]];
  if(!AU.buf[name])AU.buf[name]=L.map(([t,q])=>[t,sfxBuf(q)]);
  const now=AU.ctx.currentTime+delay/1000,u=Math.random()*2-1;  // one pitch-variety roll per play, shared by the layers
  AU.buf[name].forEach(([t,b],i)=>{if(!b)return;const s=AU.ctx.createBufferSource();s.buffer=b;if(rate!==1)s.playbackRate.value=rate;const fx=L[i][1].fx;
-  (fx&&window.SFXFX?SFXFX.route(AU.ctx,s,fx,u):s).connect(AU.bus);s.start(now+t/1000/rate);AU.tail=Math.max(AU.tail,now+(t/1000+b.duration)/rate)})}
+  (fx&&window.SFXFX?SFXFX.route(AU.ctx,s,fx,u):s).connect(output);s.start(now+t/1000/rate);if(output===AU.bus)AU.tail=Math.max(AU.tail,now+(t/1000+b.duration)/rate)})}
 function fadeOut(a,ms=700){const v0=a.volume,t0=performance.now();const f=()=>{const k=(performance.now()-t0)/ms;if(k>=1){a.pause();return}a.volume=v0*(1-k);requestAnimationFrame(f)};f()}
 function fadeIn(a,to,ms=700){const t0=performance.now();a.volume=0;const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=to*k;if(k<1)requestAnimationFrame(f)};f()}
 function setMusic(mood){if(SCK.el){AU.mood=mood;return}  // a sound check preview is playing: take this mood up when it stops
@@ -2801,7 +2808,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;if(finishFilm){requestAnimationFrame(frame);return}stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;if(finishFilm){requestAnimationFrame(frame);return}stepTweens(now);const t=now/1000;if(titleOn){placeRing();requestAnimationFrame(frame);return}if(S){stepAtt(now);if(collapse)stepCollapse(now);updateCamera();wallScan(t);syncScene(t);updateOverlays(t);ovG.visible=!FL.on&&!collapse;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();placeRing()}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -3211,7 +3218,7 @@ function placePill(){const el=document.querySelector('.step.on'),sl=$('pslide');
  if(still)requestAnimationFrame(()=>sl.classList.remove('still'))}
 new ResizeObserver(()=>{pillOn=null;placePill()}).observe($('steps'));
 function refresh(){if(!S)return;const s=S.ship;
- if(!titleOn&&S.phase!=='over'){const o=S.mode==='train'?null:overmind(),k=S.mode==='train'?null:keeper();
+ if(!titleOn&&!S.won&&S.phase!=='over'){const o=S.mode==='train'?null:overmind(),k=S.mode==='train'?null:keeper();
   setMusic(CINE.on?'hush':o&&o.alive&&s.y>=OM_WAKE_Y?'boss':keeperAwake(k)&&MUSIC.keeper.src?'keeper':'level')}
  $('score').textContent=S.score.toLocaleString();$('turn').textContent=S.turn;
  $('pilotName').textContent=S.pilots>1?`Pilot ${S.pilot+1} score`:'Score';
@@ -3441,7 +3448,7 @@ function finishTraining(){S.phase='over';mark();
  openModal(`<h2>Cadet run complete</h2><p>You lined up a shot, burned fuel and won it back, threaded a force field gate, survived an ambush, patched your shields and outranged a turret. You've earned your wings. In Level 1 the same lessons carry over, but there are no red rings: scan the guns and read their range yourself.</p><ul><li><b>The thrust die</b> sets your range every turn, from 1 to 6. A low roll still lets you change altitude and hold your hex.</li><li><b>Darts hunt in packs</b>: change altitude to slip them.</li><li><b>Homing rockets</b> near the Overmind match your altitude as they come: shoot them down, or slip past so they overshoot.</li><li><b>Ion towers</b> are turrets for the high altitudes: they can't touch the deck.</li><li><b>Scanner dishes</b> sharpen nearby guns' aim until you zap them.</li><li><b>The Overmind</b> hides behind five crystal spires and moving shields: knock out every open spire, and destroy Pylons to take its shields away. In its approach zone, All Range Mode lets you fly and fire along all six hex lines.</li><li><b>Fuel pods and repair cells</b> are scattered through every sector.</li><li><b>Salvage canisters</b> sometimes float up from wrecks: fly through one at any altitude for a shield, fuel or a short-lived perk.</li></ul><div class="btns"><button class="primary" data-solo>Fly Level 1</button><button data-train>Fly it again</button></div>`)}
 
 /* ================= turn sequence ================= */
-function kill(e,award){e.alive=false;RP.delete(e.id);sfx(e.type==='overmind'||e.type==='keeper'?'overmindExplosion':'explosion');if(award&&e.type==='fuel')sfx('fuelPickup',260);if(award&&e.type==='repair')sfx('shieldPickup',260);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
+function kill(e,award){e.alive=false;RP.delete(e.id);if(!canCollapse(e))sfx(e.type==='overmind'||e.type==='keeper'?'overmindExplosion':'explosion');if(award&&e.type==='fuel')sfx('fuelPickup',260);if(award&&e.type==='repair')sfx('shieldPickup',260);if(!award)return;const sp=SPEC[e.type];S.score+=sp.pts;S.kills[e.type]=(S.kills[e.type]||0)+1;
  if(e.type==='fuel'){const before=S.ship.fuel;S.ship.fuel=Math.max(before,Math.min(TUNE.startFuel,before+4));ST().gained+=S.ship.fuel-before;log(`Fuel pod destroyed: +${sp.pts}, fuel +${S.ship.fuel-before}`,'good')}
  else if(e.type==='repair'){const before=S.ship.hull;S.ship.hull=Math.min(4,S.ship.hull+1);log(`Repair cell zapped: +${sp.pts}, shields +${S.ship.hull-before}`,'good')}
  else if(e.type==='radar'){S.radar[e.zone]=true;log(`Scanner dish down: +${sp.pts}. Its turrets now need 1 more.`,'good')}
@@ -3579,7 +3586,7 @@ async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
  S.shot=true;
  {const t=ST();t.shots++;if(v>=lz.need){t.hits++;t.run++;t.best=Math.max(t.best,t.run)}else t.run=0}
  if(v>=lz.need){e.hp--;boom(tx,ty,s.alt+.3,0xff5a8a);
-  if(e.type==='overmind'){spireDown(e,lz.sec);if(e.hp<=0){boom(4.5,WALL_Y+1,1.5,0xff2e4d);kill(e,true)}
+  if(e.type==='overmind'){spireDown(e,lz.sec);if(e.hp<=0){if(!canCollapse(e))boom(4.5,WALL_Y+1,1.5,0xff2e4d);kill(e,true)}
    else{sfx('explosion');S.score+=SPEC.overmind.pts;log(`Spire ${SECT_NAME[lz.sec]} knocked out: +${SPEC.overmind.pts}. ${plural(e.hp,'spire')} to go`,'good');capShields(e);refresh()}}
   else if(e.hp<=0){if(e.type==='keeper'&&S.mode!=='train')await keeperFalls(e);else await kill(e,true)}else{sfx('armourHit');log(`${SPEC[e.type].name} hit, ${e.hp} left`,'good')}
   markHit()}   // the thrust roll that may follow waits for this hit's explosion and sound (hitSettle)
@@ -3826,13 +3833,191 @@ async function skiffFall(){const sp=RP.get('ship');wreck.sputter=true;sfx('lowFu
  await Promise.all([t,drop]);clearInterval(spin);wreck.roll=.35;wreck.pitch=.18;wreck.sputter=false;wreck.dead=true;wreck.down=true;
  boom(sp.x,sp.y,.12,0x9a8fb8);shockRing(sp.x,sp.y,.03,0xb9a9dc,2.5,600);sfx('hullHit');shake=10;
  await wait(700)}
+/* The last spire. The mission result is already settled. Keep its 3D model for
+   five seconds, independent of the simulation, its random stream and loot. */
+let collapse=null;
+const FALL_BURST=2.42, FALL_END=5, FALL_DARK=SPIRES.map((_,i)=>i);
+const canCollapse=e=>e?.type==='overmind'&&e.hp===0&&e.down?.length===SPIRES.length&&!reduceMotion()&&S.mode==='voyage';
+
+/* Send the same boss blast back from different bearings, progressively
+   filtering out the highs. A private output lets skip silence every layer. */
+function collapseSound(speed){
+ const ctx=AU.ctx;
+ if(!ctx||!AU.sfxOn||AU.quiet||!window.jsfxr)return null;
+ const bus=ctx.createGain();bus.connect(AU.bus);
+ function cue(name,at,level,rate,pan,hz){
+  const gain=ctx.createGain(),filter=ctx.createBiquadFilter(),stereo=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+  gain.gain.value=level;filter.frequency.value=hz;if(stereo.pan)stereo.pan.value=pan;
+  if(at===FALL_BURST){
+   gain.gain.setValueAtTime(level,ctx.currentTime+(at+.5)*speed);
+   gain.gain.linearRampToValueAtTime(0,ctx.currentTime+(at+.88)*speed)}
+  gain.connect(filter).connect(stereo).connect(bus);
+  sfxPlay(name,at*1000*speed,rate/speed,gain)}
+ cue('explosion',.11,.47,1.08,0,10000);
+ cue('laserCharge',.46,.44,.85,0,6000);
+ cue('armFlicker',.81,.52,.91,-.48,4800);
+ cue('armFlicker',1.08,.53,1.2,.53,5900);
+ cue('laserFire',1.4,.43,.72,0,7100);
+ cue('overmindExplosion',FALL_BURST,.56,1.18,0,12500);
+ cue('overmindExplosion',3.62,.108,.88,-.56,1200);
+ cue('overmindExplosion',4.04,.084,.81,.67,950);
+ cue('overmindExplosion',4.29,.062,.96,-.32,720);
+ cue('overmindExplosion',4.46,.05,.78,.25,630);
+ const end=ctx.currentTime+FALL_END*speed;
+ bus.gain.setValueAtTime(1,end-.21*speed);bus.gain.linearRampToValueAtTime(0,end);
+ return bus}
+
+function collapseArt(boss,sec){
+ const group=new THREE.Group(),u=boss.userData,rand=rng(595+sec),dispose=[];
+ const own=o=>{dispose.push(o);return o};
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),origin=boss.position.clone(),core=origin.clone();core.y=1.15;
+ const meshAt=(geo,mat,p)=>{const m=new THREE.Mesh(geo,mat);group.add(m);m.position.copy(p);return m};
+ const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
+ const light=(p,col)=>{
+  const m=own(addMat(col));m.map=softDot();
+  const o=meshAt(G('haze',()=>new THREE.PlaneGeometry(1,1)),m,p);
+  return (width,height,alpha)=>{o.visible=alpha>.001;o.scale.set(width,height,1);o.material.opacity=alpha;o.quaternion.copy(fcam.quaternion)}};
+ const towers=u.spires.map(r=>r.g.position.clone().add(origin).add(V(0,SPIRE_H,0)));
+ const crowns=towers.map(p=>light(p,0xff214e)),flare=light(core,0xff4038),white=light(core,0xffead1),streak=light(core,0xffbd7e);
+ u.shields.forEach(g=>g.visible=false);u.pips.visible=false;
+ // Each armoured section moves independently. The core itself remains at the eye of the implosion.
+ const blocks=boss.children.map((o,i)=>({o,p:o.position.clone(),spin:(rand()-.5)*2,delay:(i%5)*.035}));
+ const arcMat=own(addMat(0xb9eeff)),auraMat=own(addMat(0x535aff));
+ // Two ribbons sharing the same kinked path give the arc a hot filament and a blue corona.
+ function arc(a,b,i){
+  const strip=(mat,w)=>{
+   const g=own(new THREE.BufferGeometry()),pos=new THREE.BufferAttribute(new Float32Array(17*6),3),idx=[];
+   for(let j=0;j<32;j+=2)idx.push(j,j+1,j+2,j+1,j+3,j+2);
+   g.setAttribute('position',pos);g.setIndex(idx);mat.side=THREE.DoubleSide;
+   const o=meshAt(g,mat,a);o.frustumCulled=false;
+   return {pos,w,o}};
+  const strips=[strip(arcMat,.014),strip(auraMat,.066)];
+  return (t,charge)=>{
+   const f=Math.floor(t*13),r=rng(117*i+f*307),on=t>.42+i*.065&&t<2.11&&(charge>.4||r()>.29);
+   for(const q of strips)q.o.visible=on;
+   if(!on)return;
+   for(let j=0;j<=16;j++){
+    const k=j/16,s=Math.sin(Math.PI*k),x=k*(b.x-a.x),y=k*(b.y-a.y)+s*(.37+r()*.48-.24),z=k*(b.z-a.z)+s*(r()-.5)*.26;
+    for(const q of strips){q.pos.setXYZ(j*2,x,y-q.w,z);q.pos.setXYZ(j*2+1,x,y+q.w,z)}}
+   for(const q of strips)q.pos.needsUpdate=true}}
+ const arcs=towers.slice(1).map((p,i)=>arc(towers[i],p,i));
+ const eye=origin.clone().add(u.eye.position);
+ for(const i of [0,1,3,4])arcs.push(arc(towers[i],eye,arcs.length));
+
+ // A radial front in deck coordinates, clipped to the actual board. Two thin
+ // interference bands pass over the hexes and leave the unlit grid behind.
+ const wave=own(new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+  uniforms:{radius:{value:0},center:{value:new THREE.Vector2(origin.x,origin.z)}},
+  vertexShader:`varying vec2 deck;
+  void main(){vec4 p=modelMatrix*vec4(position,1.);deck=p.xz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+  fragmentShader:`varying vec2 deck;uniform float radius;uniform vec2 center;
+  void main(){float d=radius-distance(deck,center);
+   float wake=smoothstep(0.,.58,d);
+   float band=exp(-abs(d)*3.5),edge=exp(-abs(d)*28.)+.45*exp(-abs(d-.37)*38.);
+   vec3 col=vec3(.007,.004,.028)+band*vec3(.17,.24,.93)+edge*vec3(1.,.92,.8);
+   gl_FragColor=vec4(col,max(wake*.89,min(1.,band*1.7+edge)));}`}));
+ const deck=meshAt(own(new THREE.PlaneGeometry(BX1-BX0,BY1-BY0).rotateX(-Math.PI/2)),wave,V(4.5,.013,-(BY1+BY0)/2));
+ deck.renderOrder=18;
+ const ring=meshAt(G('fallRing',()=>new THREE.RingGeometry(.985,1,128).rotateX(-Math.PI/2)),own(addMat(0xffd6af)),core);
+ ring.material.side=THREE.DoubleSide;
+ const chunks=[0xff2c45,0xff9c42,0xfff2c2,0x8caaff].map(col=>own(addMat(col)));
+ const shard=G('fallShard',()=>new THREE.OctahedronGeometry(1));
+ const pieces=Array.from({length:lowPower?72:156},(_,i)=>{
+  const early=i<18,p=early?towers[sec].clone().add(V(0,-.7,.42)):core.clone();
+  const o=meshAt(shard,chunks[early?i%2:i%4],p),ang=rand()*Math.PI*2,v=(early?1.9:8.2)*(.24+rand());
+  return{o,p,early,vel:V(Math.cos(ang)*v,rand()*(early?2:4.3),Math.sin(ang)*v),size:.018+rand()*.056,spin:rand()*9,delay:.12*rand()}});
+ scene.add(group);
+ return {group,dispose,draw(t){
+  const flash=ease(1.32,1.49,t)*(1-ease(1.78,2.12,t)),dt=t-FALL_BURST;
+  if(dt<0){
+   for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v*(1+t))%1;
+   spireLook(u,[],t<1.4?FALL_DARK:[],t);
+   for(const r of u.spires){
+    r.shaft.visible=flash>0;r.shaft.material.opacity=flash;
+    if(t>=1.4)for(const q of Object.values(r.gemDir))gemGlow(q,flash,t);
+    crowns[r.sec](1.9,2.6,flash*.88)}
+   for(const draw of arcs)draw(t,flash);
+   arcMat.opacity=.72+.28*flash;auraMat.opacity=.32;
+   for(const {o,p,spin,delay} of blocks){
+    const k=ease(1.82+delay,2.39,t);
+    o.position.copy(p).multiplyScalar(1-k);o.position.y+=core.y*k+.085*Math.sin(t*19+spin)*ease(.55,1.85,t)*(1-k);
+    o.rotation.z=spin*k*1.9;o.scale.setScalar(Math.max(.001,1-k))}
+  }else{
+   boss.visible=false;
+   for(const crown of crowns)crown(0,0,0);
+   for(const draw of arcs)draw(t,0)}
+  const peak=ease(2.03,2.41,t)*(1-ease(2.44,2.99,t));
+  flare(6+Math.max(0,dt)*10,5,peak);
+  white(1.8+Math.max(0,dt)*15,1.8+Math.max(0,dt)*11,peak*1.7);
+  streak(16,.24+peak*.24,peak);
+  const radius=Math.max(0,dt)*8.8+Math.pow(Math.max(0,dt-1),2)*26;
+  deck.visible=ring.visible=dt>0;wave.uniforms.radius.value=radius;
+  ring.scale.setScalar(radius*1.2);ring.material.opacity=1-ease(0,.74,dt);
+  for(const {o,p,early,vel,size,spin,delay} of pieces){
+   const age=(early?t:dt)-delay;
+   o.visible=age>=0&&(!early||age<1.18);
+   if(!o.visible)continue;
+   const d=(1-Math.exp(-age*1.45))/1.45;
+   o.position.copy(p).addScaledVector(vel,d);
+   o.position.y=Math.max(.03,o.position.y-age*age*(early?2.6:.32));
+   o.rotation.set(spin*age,spin,age*3);
+   const w=size*(1-(early?ease(.48,1.18,age):ease(1.52,2.7,age)));
+   o.scale.set(w,w*(1.8+5*Math.exp(-age*6)),w*.62)}
+  return radius}}}
+
+function startCollapse(e,next){
+ flOff();setSel(null);closeChoice();hover=null;
+ const rec=EM.get(e.id)||entMesh(e),speed=speedK(),boss=rec.g;
+ EM.delete(e.id); // syncScene should no longer retire or animate this model.
+ const art=collapseArt(boss,e.down[e.down.length-1]);
+ art.group.add(boss);
+ Object.assign(CINE,{on:true,cam:true,skip:false});
+ const bars=$('cine');document.body.classList.add('cine','falling');
+ bars.hidden=false;void bars.offsetWidth;bars.classList.add('on');
+ collapse={next,art,speed,from:cineIso(),bus:collapseSound(speed),start:performance.now(),cut:false,burst:false};
+}
+function endCollapse(show){
+ const f=collapse;collapse=null;
+ if(f.bus)f.bus.disconnect();
+ scene.remove(f.art.group);for(const o of f.art.dispose)o.dispose();
+ cineCamOff();CINE.on=CINE.skip=false;CINE.end=performance.now();shake=0;
+ const bars=$('cine');bars.hidden=true;bars.classList.remove('on');bars.style.background='';
+ document.body.classList.remove('cine','falling');
+ if(show){extinguish(Infinity);f.next();$('victory').classList.add('offline')}}
+/* Hide the render objects only. The recap and mission state must agree
+   even if the player skips halfway through the expanding front. */
+function extinguish(radius){
+ for(const e of S.ents){
+  if(!e.alive||e.type==='fuel'||e.type==='repair')continue;
+  const rec=EM.get(e.id);
+  if(!rec||!rec.g.visible)continue;
+  const {x,z}=rec.g.position;
+  if(Math.hypot(x-4.5,z+WALL_Y+1)<=radius){
+   rec.g.visible=false;if(rec.stand)rec.stand.g.visible=false;
+   if(Number.isFinite(radius))zap(x,-z,e.alt||.5)}}
+ if(EDGE.g&&radius>=WALL_Y+1-ZONE_Y)EDGE.g.visible=false}
+function stepCollapse(now){
+ const f=collapse,t=Math.max(0,(now-f.start)/1000/f.speed);
+ if(CINE.skip||t>=FALL_END){endCollapse(true);return}
+ if(!f.cut&&t>=1.4){f.cut=true;if(AU.el){fadeOut(AU.el,75);AU.el=null}AU.mood='hush'}
+ const ease=THREE.MathUtils.smoothstep,k=ease(t,0,1.34),wide=ease(t,2.15,3.54);
+ const target={x:4.5,z:-(WALL_Y-.45*wide),ty:1.16-.58*wide,az:.095*(1-wide),el:.42+.18*wide,
+  d:Math.max(12.4,18.3*ch/cw)+wide*5.2,f:35};
+ for(const key in target)CINE.c[key]=THREE.MathUtils.lerp(f.from[key],target[key],k);
+ if(!f.burst&&t>=FALL_BURST){f.burst=true;shake=14}
+ const radius=f.art.draw(t);
+ if(radius>0)extinguish(radius);
+ $('cine').style.background='rgba(0,0,0,'+ease(t,4.65,FALL_END)+')'}
+
 function endVoyage(won,reason){busy=false;S.phase='over';let bonus=0;const s=S.ship;
  if(won){bonus=s.fuel*25+s.hull*150;S.score+=bonus}
  S.results[S.pilot]={score:S.score,won,reason,turns:S.turn};
  log(reason+` Final score ${S.score.toLocaleString()}.`,'sys');
  if(!won&&S.start)S.start.prevBest=S.start.best||0,S.start.best=Math.max(S.start.best||0,s.y);
  mark();refresh();
- if(won){wait(1100).then(()=>showVictory(()=>showEnd(won,reason,bonus)));return}
+ if(won){const next=()=>showVictory(()=>showEnd(won,reason,bonus));
+  if(canCollapse(overmind()))startCollapse(overmind(),next);else wait(1100).then(next);
+  return}
  if(S.mode==='train'){wait(800).then(()=>showEnd(won,reason,bonus));return}
  const me=S;(s.hull<=0?skiffExplode():skiffFall()).then(()=>{if(S===me&&S.phase==='over')wait(250).then(()=>showDefeat(()=>showEnd(won,reason,bonus)))})}
 
@@ -3879,7 +4064,7 @@ function playVictoryFilm(){
 
  film.playsInline=true;film.disablePictureInPicture=true;
  film.muted=!AU.musOn||!AU.musVol;film.volume=AU.musVol*.7;
- film.setAttribute('aria-label','Beyond the fallen Overmind, hundreds of fortresses appear. Every Skiff has the same call sign. To be continued.');
+ film.setAttribute('aria-label','Your Skiff flies on alone. The navicomputer reports a friendly contact. It shares your call sign, ALEPH ZERO, and transponder ID, XRT-595. The list fills with identical matches. As the view circles back, pilots fight on parallel hex highways. To be continued...');
  skip.className='film-skip';skip.type='button';skip.textContent='Skip';
  v.classList.add('showing-film');v.append(film,skip);skip.focus({preventScroll:true});
  setMusic('hush');
@@ -3900,7 +4085,7 @@ function playVictoryFilm(){
 function showVictory(next){const v=$('victory');vicNext=next;
  $('vicWord').innerHTML=[...'VICTORY'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
  $('vicSub').textContent=S.pilots>1?`Pilot ${S.pilot+1} · The Overmind is offline`:`Level ${S.level||1} cleared · The Overmind is offline`;
- v.classList.remove('done','out');v.hidden=false;void v.offsetWidth;playFanfare();
+ v.classList.remove('done','out','offline');v.hidden=false;void v.offsetWidth;playFanfare();
  clearTimeout(vicTimer);vicTimer=setTimeout(()=>{v.classList.add('done');$('vicGo').focus({preventScroll:true})},2700)}
 function victoryContinue(){const v=$('victory');if(v.hidden||v.classList.contains('out'))return;
  if(finishFilm){finishFilm();return}
@@ -4352,7 +4537,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, turn`:'Turn'} ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
-function resetView(){flOff();for(const k in SHB)delete SHB[k];for(const k in OCH)delete OCH[k];for(const k in KCH)KCH[k]=0;clearEdge();if(V.on)V.skip=2;pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck();if(S&&S.ship&&arm(S.ship.y)&&S.ship.hull>0){buildEdge(inArena(S.ship.y)?ARENA_Y0:ZONE_Y);setEdge(1)}}
+function resetView(){if(collapse)endCollapse(false);flOff();for(const k in SHB)delete SHB[k];for(const k in OCH)delete OCH[k];for(const k in KCH)KCH[k]=0;clearEdge();if(V.on)V.skip=2;pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck();if(S&&S.ship&&arm(S.ship.y)&&S.ship.hull>0){buildEdge(inArena(S.ship.y)?ARENA_Y0:ZONE_Y);setEdge(1)}}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train'&&OPT.hints)toast(pilots>1?`Pilot ${pilot+1}: roll for thrust, then pick an altitude and a hex`:'Roll for thrust, then pick an altitude and a hex to fly to');startTurn()}

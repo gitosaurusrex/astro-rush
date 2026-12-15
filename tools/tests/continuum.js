@@ -17,7 +17,7 @@ const {open,start}=require('./lib');
    await page.keyboard.press('Enter');
   };
   const debrief=async()=>{
-   await page.waitForSelector('#ovl:not([hidden])',{timeout:8000});
+   await page.waitForSelector('#ovl:not([hidden])',{timeout:12000});
    assert.equal(await page.locator('#victory video').count(),0);
    assert.ok(await page.locator('#victory').isHidden());
   };
@@ -33,7 +33,12 @@ const {open,start}=require('./lib');
   assert.ok(await video.evaluate(v=>!v.muted&&Math.abs(v.volume-.35)<.01&&v.playsInline));
   await page.locator('.film-skip').click();await debrief();
   await win();await playing();
-  await video.evaluate(v=>{v.playbackRate=6});
+  const media=await video.evaluate(v=>{
+   const info=[v.videoWidth,v.videoHeight,Math.round(v.duration),/ALEPH ZERO.*XRT-595/.test(v.getAttribute('aria-label'))];
+   v.playbackRate=6;
+   return info;
+  });
+  assert.deepEqual(media,[1280,720,34,true]);
   await debrief();
   await page.route('**/continuum.mp4',r=>r.abort());
   await win();await debrief();

@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-15
+
+### Added
+- **The Overmind falls.** Destroy the last spire to see the fortress collapse. Click, tap or press Space, Enter or Escape to skip to Victory. Fast halves the sequence and Reduce motion keeps the short ending. The shockwave awards no extra points.
+
 ## [0.43.0] - 2026-12-14
 
 ### Added
