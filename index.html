@@ -872,7 +872,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can fly any way (but not back out: a force field rises behind you) or hold position, and fire along any of the six hex lines: aim with the arrows on the edges of your Skiff's hex or Q / E.</li>
   <li><b>Red striped hexes</b> are warned fire: the Gatekeeper's laser beams or the Overmind's crossfire. Get off them before your turn ends.</li>
   <li><b>The Gatekeeper</b> rides a rail in front of the sealed inner wall, at the end of Sector A. Hit it 3 times from ALT 0–2 and the wall sinks away. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it.</li>
-  <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Each turn one open spire fires a fan of three laser beams (both diagonals and straight down its column); a beam stops at the first ground piece in its way. Its shields move between spires; each Pylon you destroy takes one away for good.</li>
+  <li><b>The Overmind:</b> one hit on an open spire's crystals, from ALT 0–2, knocks it out. Each turn one open spire fires a fan of three laser beams (both diagonals and straight down its column); a beam stops at the first ground piece in its way, and nothing past it is hit. Its shields move between spires; each Pylon you destroy takes one away for good.</li>
  </ul>
  <p class="codex"><a href="manual/" target="_blank" rel="noopener">Full codex ↗</a><span>Every rule in detail: the interface, the board, each unit, salvage and perks, hazards, the bosses and scoring. Opens in a new tab.</span></p>
  <div class="btns"><button class="primary" data-close>Back to the board</button></div>
@@ -1391,21 +1391,23 @@ const canFire=()=>!!S&&!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire')&&las
    pick) a spire also fires straight down its column (S), and each turn ONE spire fires its whole fan of three: the spire
    whose line passes nearest the Skiff, like the Gatekeeper's fan. */
 const cfDirs=()=>TUNE.crossfireFan?['SW','S','SE']:['SW','SE'];
-/* Since v0.42.1 (the user's pick) a ground piece in the way stops a line: it ends on the first turret, ion tower, scanner
-   dish, pickup or Pylon in its path (that hex is still hit; the hexes behind it are safe, at every altitude). Air pieces
-   don't stop it. full keeps the whole line, so a line runs on to its end once the piece in the way is destroyed
+/* Since v0.42.1 (the user's pick) a ground piece in the way stops a line: it ends just before the first turret, ion
+   tower, scanner dish, pickup or Pylon in its path. The piece's own hex and the hexes behind it are safe, at every
+   altitude, and aren't red. Air pieces don't stop it. full keeps the whole line, so a line runs on to its end once the piece in the way is destroyed
    (cutCrossfire, after every kill). stop names the piece the line ends on, or is null. */
 const cfStops=e=>e.alive&&!SPEC[e.type].air&&e.type!=='overmind'&&e.type!=='keeper';
 function cfLive(l,ents){const full=l.full||l.hexes;let stop=null;
  const i=full.findIndex(([x,y])=>(stop=ents.find(e=>cfStops(e)&&e.x===x&&e.y===y)||null));
- return{hexes:i<0?full:full.slice(0,i+1),stop:i<0?null:{type:stop.type,id:stop.id}}}
+ return{hexes:i<0?full:full.slice(0,i),stop:i<0?null:{type:stop.type,id:stop.id,x:full[i][0],y:full[i][1]}}}
 function cfCut(l,ents){const c=cfLive(l,ents);l.full=l.full||l.hexes;l.hexes=c.hexes;l.stop=c.stop;return l}
 function crossLines(closed,ents){const out=[];
  SPIRES.forEach((x,sec)=>{if(closed.includes(sec))return;
   for(const d of cfDirs()){const hexes=hexLine(x,SPIRE_Y,d,12).filter(([,y])=>y<=MAXROW&&y>=ZONE_Y);if(hexes.length)out.push(cfCut({sec,d,x,hexes},ents||[]))}});
  return out}
-/* where a line's beam ends: on the piece it stops on, partway up its body, or over its last hex at the crystals' height */
-function cfEnd(l){const e=l.hexes[l.hexes.length-1];return[e[0]+.5,hy(e[0],e[1]),l.stop?(PH[l.stop.type]||.4)*.55/LV:spireGemZ()]}
+/* where a line's beam ends, at the crystals' height: over its last red hex, or, when a piece stops it, at that hex's
+   edge facing the piece, so the beam never reaches the Overmind's own piece (the user's ask) */
+function cfEnd(l){const e=l.hexes[l.hexes.length-1];if(!l.stop)return[e[0]+.5,hy(e[0],e[1]),spireGemZ()];
+ const[x,y]=e?hexFace(e[0],e[1],l.d,1):hexFace(l.x,SPIRE_Y,l.d,1);return[x,y,spireGemZ()]}
 const cutCrossfire=()=>{if(S&&S.cf)for(const l of S.cf)cfCut(l,S.ents)};
 function pickCrossfire(sx,sy,closed,n,ents){
  const ls=crossLines(closed,ents).map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist||Math.abs(a.x-sx)-Math.abs(b.x-sx));
@@ -1595,7 +1597,9 @@ function edgeTo(k1,ms){const k0=EDGE.k;if(reduceMotion()||CINE.skip){setEdge(k1)
 function raiseEdge(y0){if(!EDGE.g||EDGE.y0!==y0)buildEdge(y0);if(EDGE.k>=1)return Promise.resolve();sfx('shieldBlock');return edgeTo(1,900)}
 function lowerEdge(){if(!EDGE.g)return Promise.resolve();return edgeTo(0,600).then(clearEdge)}
 /* a shot ending on the field: a bright hex ripple spreading where it lands */
-function edgeHit(x,y,z){if(!EDGE.g)return;const m=new THREE.MeshBasicMaterial({color:0xbff6ff,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,side:THREE.DoubleSide,toneMapped:false});
+/* any: ripple with no edge field up. Since v0.42.1 a crossfire line stopped by a ground piece ends in the same ripple
+   (the user's ask) */
+function edgeHit(x,y,z,any){if(!EDGE.g&&!any)return;const m=new THREE.MeshBasicMaterial({color:0xbff6ff,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,side:THREE.DoubleSide,toneMapped:false});
  const r=new THREE.Mesh(G('edgeRip',()=>new THREE.RingGeometry(.08,.14,6)),m),c=new THREE.Mesh(G('edgeRipC',()=>new THREE.CircleGeometry(.1,6)),m);
  const g=new THREE.Group();g.add(r,c);g.position.copy(wp(x,y,z));r.renderOrder=c.renderOrder=27;scene.add(g);FX.push({g,age:0,d:700,k:'rip',r,c,mats:[m]})}
 
@@ -3307,7 +3311,7 @@ function tipFor(k){const s=S.ship;
   return{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let the Overmind respond. Shortcut: Space.'};
  case'lg-ok':return{t:OPT.cb?'Blue hex':'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust. In All Range Mode the hex\'s six-way mark lights up instead (red on warned fire).'};
  case'lg-zap':return{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path crosses a force field or rams a Dart. Each costs 1 shield point.'};
- case'lg-cf':return{t:'Crossfire',b:`The Overmind warns of its next crossfire with red${OPT.cb?' cross-hatched':''} hexes along each line. Anything on those hexes when the Overmind fires, at any altitude, is hit on ${TUNE.crossfireNeed}+ (${TUNE.crossfireNeed+1}+ at ALT 3). A line stops at the first ground piece in its way (a turret, ion tower, scanner dish, pickup or Pylon): the hexes behind it are safe until that piece is destroyed.`};
+ case'lg-cf':return{t:'Crossfire',b:`The Overmind warns of its next crossfire with red${OPT.cb?' cross-hatched':''} hexes along each line. Anything on those hexes when the Overmind fires, at any altitude, is hit on ${TUNE.crossfireNeed}+ (${TUNE.crossfireNeed+1}+ at ALT 3). A line stops just before the first ground piece in its way (a turret, ion tower, scanner dish, pickup or Pylon): that piece's hex and the hexes behind it are safe until the piece is destroyed.`};
  case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that hex at your planned altitude. Click a turret or ion tower on the board to scan it and see its reach.'};
  case'u-port':return{t:'Center on it',b:'Click the portrait to swing the camera onto this piece. Press C to come back to your Skiff.'};
  case'u-coord':return{t:'Coordinate',b:'Column letter and row number, as printed along the board\'s edges.'};
@@ -3706,12 +3710,12 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
   const cf=S.cf;
   if(cf.length){sfx('laserCharge',0,1/speedK());await spireCharge(cf,1,1000)}
   const hits=[];
-  for(const ln of cf){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:spireGemZ(),end=ln.hexes[ln.hexes.length-1];if(on)hits.push(ln);
+  for(const ln of cf){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:spireGemZ(),end=ln.hexes[ln.hexes.length-1]||[ln.stop.x,ln.stop.y];if(on)hits.push(ln);
    /* a beam that runs out of the zone's back edge ends on its edge field (v0.35.1, the user's ask), not in midair */
    const[nx,ny]=hexStep(end[0],end[1],ln.d),out=!on&&!ln.stop&&EDGE.g&&EDGE.y0===ZONE_Y&&nx>=0&&nx<W&&ny<ZONE_Y,[fx,fy]=out?hexFace(end[0],end[1],ln.d,1):[end[0]+.5,hy(end[0],end[1])];
-   /* a line that ends on a ground piece (v0.42.1) strikes the piece, which takes no damage */
+   /* a line stopped by a ground piece (v0.42.1) ends at the edge of its last red hex, short of the piece, in a ripple */
    const to=on?[s.x+.5,hy(s.x,s.y),z]:ln.stop?cfEnd(ln):[fx,fy,z];
-   beam(spireGem(ln.x,ln.d),to,0xff3b5c,{laser:true,quiet:true});if(out)edgeHit(fx,fy,z)}
+   beam(spireGem(ln.x,ln.d),to,0xff3b5c,{laser:true,quiet:true});if(out)edgeHit(fx,fy,z);else if(!on&&ln.stop)edgeHit(...to,true)}
   if(cf.length){sfx('laserFire');spireCharge(cf,0,420)}
   for(const ln of hits){const need=TUNE.crossfireNeed+(s.alt>=3?1:0),v=await roll('Overmind crossfire',need,false);
    if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,`The Overmind's crossfire from spire ${SECT_NAME[ln.sec]} hits you`,true,{name:'Overmind crossfire',type:'overmind',id:om.id,at:cn(s.x,s.y),need,v})}else log('The Overmind\'s crossfire misses');

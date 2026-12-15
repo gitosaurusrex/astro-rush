@@ -50,7 +50,7 @@ const {open,start}=require('./lib');
  out.still=await page.evaluate(async()=>{const A=__astroRush,om=A.overmind;A.setOpt('motion',true);om.shields=[0,2];const t=performance.now();await A.slideShields(om,1);
   const r={ms:Math.round(performance.now()-t),shb:A.shb,shields:om.shields.slice()};await new Promise(res=>setTimeout(res,200));r.sl=(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' ');A.setOpt('motion',false);return r});
  ok(out.still.ms<100&&!Object.keys(out.still.shb).length&&out.still.sl==='1:1 3:1','Reduce motion: the shields switch at once ('+JSON.stringify(out.still)+')');
- // v0.42.1: a crossfire line stops at the first ground piece in its way. Spire I's straight line runs down column I
+ // v0.42.1: a crossfire line stops just before the first ground piece in its way (the piece's hex isn't on it). Spire I's straight line runs down column I
  // through the zone's fixed turret on I58, so the hex behind it (I57) is safe while the turret stands. Spires A and E are
  // shielded: A's long diagonal ends on I57 too.
  out.block=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,om=A.overmind;A.setOpt('motion',false);
@@ -59,10 +59,12 @@ const {open,start}=require('./lib');
   S.cf=A.pickCrossfire(s.x,s.y,A.closedSecs(om),1,S.ents);A.refresh();
   const I=S.cf.find(l=>l.sec===4&&l.d==='S'),onI=l=>l.hexes.some(([x,y])=>x===8&&y===D.ZONE_Y);
   return{sec:S.cf.map(l=>l.sec+l.d).join(' '),hexes:I&&I.hexes.map(p=>p.join(',')).join(' '),full:I&&I.full.length,stop:I&&I.stop&&I.stop.type,on:S.cf.some(onI),log:S.log.length}});
- ok(out.block.stop==='turret'&&out.block.hexes===`8,59 8,58 8,57`&&out.block.full===4&&!out.block.on,'spire I\'s straight line ends on the turret on I58, I57 behind it is off the line ('+JSON.stringify(out.block)+')');
+ ok(out.block.stop==='turret'&&out.block.hexes===`8,59 8,58`&&out.block.full===4&&!out.block.on,'spire I\'s straight line stops just before the turret on I58 (its hex not red), I57 behind it is off the line ('+JSON.stringify(out.block)+')');
  // the Overmind fires: no crossfire roll against the Skiff sheltered behind the turret (the turret itself still shoots)
  await page.evaluate(()=>{const A=__astroRush;A.S.log=[];A.clearRolls();A.forceRolls(6,3);A.doHold()});
- {const t0=Date.now();while(Date.now()-t0<25000){const q=await page.evaluate(()=>({ph:__astroRush.S.phase,busy:__astroRush.busy}));if(q.ph==='move'&&!q.busy&&Date.now()-t0>1500)break;await page.waitForTimeout(80)}}
+ {const t0=Date.now();out.blockRip=0;out.edgeUp=await page.evaluate(()=>__astroRush.edge.on);while(Date.now()-t0<25000){const q=await page.evaluate(()=>({ph:__astroRush.S.phase,busy:__astroRush.busy,rip:__astroRush.fxInfo().filter(f=>/^rip/.test(f)).length}));out.blockRip=Math.max(out.blockRip,q.rip);if(q.ph==='move'&&!q.busy&&Date.now()-t0>1500)break;await page.waitForTimeout(40)}}
+ // spire I's SW line leaves the zone's back end, so it ripples on the edge field when that is up; the stopped S line ripples too
+ ok(out.blockRip>=(out.edgeUp?2:1),'the stopped line ends in a ripple, like a beam on the edge field ('+out.blockRip+' ripples, edge field '+(out.edgeUp?'up':'down')+')');
  out.blockFire=await page.evaluate(()=>{const S=__astroRush.S;return{hull:S.ship.hull,log:S.log.map(l=>l.m).filter(t=>/crossfire/i.test(t))}});
  ok(!out.blockFire.log.some(t=>/hits you|misses/.test(t)),'the sheltered Skiff takes no crossfire roll ('+JSON.stringify(out.blockFire)+')');
  // shoot the turret and the warned line runs on to its end, over the Skiff
