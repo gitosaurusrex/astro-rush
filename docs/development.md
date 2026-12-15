@@ -52,6 +52,7 @@ tools/replay.html   opens replay files exported from the debug view
 tools/sfx.html      the sound workbench: audit, edit and export every sound effect (see docs/sound-effects.md)
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
+design/developer-bible/  campaign design and lore, illustrated PDF, editable source and workshop notes (spoilers)
 design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/stuck-skiff/  the stuck-Skiff report: before and after the climb-in-place fix
