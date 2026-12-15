@@ -1986,7 +1986,7 @@ function buildRepair(){const g=new THREE.Group();const base=chrome('rpB',0x3a306
  mesh(G('rpcap',()=>new THREE.CylinderGeometry(.14,.18,.04,28)),shell,0,.32,0,g);
  for(const r of[0,Math.PI/2]){const c=new THREE.Mesh(G('rpcross',()=>new THREE.BoxGeometry(.22,.035,.07)),grn);c.position.y=.355;c.rotation.y=r;g.add(c)}
  setShadow(g);band.castShadow=false;return g}
-function hpPips(n,y){const g=new THREE.Group();g.position.y=y;for(let i=0;i<n;i++){const p=new THREE.Mesh(G('pip',()=>new THREE.OctahedronGeometry(.06)),glow('pipOn',0xff4d5a,1,false));p.position.x=(i-(n-1)/2)*.16;g.add(p)}return g}
+function hpPips(n,y){const g=new THREE.Group();g.position.y=y;for(let i=0;i<n;i++){const p=new THREE.Mesh(G('pip',()=>new THREE.OctahedronGeometry(.06)),glow('pipOn',0xff4d5a,1,false));p.position.x=(i-(n-1)/2)*.16;p.userData.readout=true;g.add(p)}return g}
 /* ---- the Overmind: five hollow crystal spires stand free on board row SPIRE_Y+1 (A, C, E, G, I), in front of merged armour
    towers on the next two rows and a rear keep with the red rhombus eye. Everything sits on the hex grid, in the void-black etched look of
    project files overmind-renders/overmind-final.png. Each spire has paper-thin walls, a red data crystal in a niche on
@@ -2537,7 +2537,7 @@ function outlineGroup(lz){if(!lz||!lz.e)return null;const r=EM.get(lz.e.id);if(!
  if(lz.e.type==='overmind'){const sp=r.g.userData.spires&&r.g.userData.spires[lz.sec];return sp?sp.g:null}return r.g}
 function outlineSet(g){if(g===OUTL.g)return;for(const o of OUTL.list)o.layers.disable(OUTL_LAYER);OUTL.list=[];OUTL.g=g;if(!g)return;
  g.traverse(o=>{const m=Array.isArray(o.material)?o.material[o.material.length-1]:o.material;
-  if(o.isMesh&&m&&m!==scanMat&&m.blending!==THREE.AdditiveBlending&&!(m.transparent&&m.opacity<.15)){o.layers.enable(OUTL_LAYER);OUTL.list.push(o)}})}
+  if(o.isMesh&&m&&m!==scanMat&&!o.userData.readout&&m.blending!==THREE.AdditiveBlending&&!(m.transparent&&m.opacity<.15)){o.layers.enable(OUTL_LAYER);OUTL.list.push(o)}})}
 /* called every frame from updateOverlays: follows the target, and lets go of a piece that has left the scene */
 function syncOutline(){const g=outlineGroup(OUTL.want);outlineSet(g&&g.parent?g:null)}
 function outlineColour(t){if(reduceMotion())return OUTL.col.copy(OUTL.pink);
@@ -4369,7 +4369,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  /* a piece's health pips: how many show, whether they write depth, where each one and its deck mirror image land on screen */
  const r=EM.get(id),p=r&&r.g.userData.pips;if(!p)return null;const cr=cv.getBoundingClientRect(),scr=v=>{v.project(camera);return{x:cr.left+(v.x+1)/2*cr.width,y:cr.top+(1-v.y)/2*cr.height}};
  const on=p.visible?p.children.filter(q=>q.visible):[];r.g.updateMatrixWorld(true);
- return{shown:on.length,depthWrite:p.children.every(q=>q.material.depthWrite),transparent:p.children.some(q=>q.material.transparent),
+ return{shown:on.length,outlined:p.children.filter(q=>q.layers.isEnabled(OUTL_LAYER)).length,depthWrite:p.children.every(q=>q.material.depthWrite),transparent:p.children.some(q=>q.material.transparent),
   at:on.map(q=>{const w=q.getWorldPosition(new THREE.Vector3());return{pip:scr(w.clone()),mirror:scr(w.clone().setY(-w.y))}})}},
  pipMeshes(id){const r=EM.get(id),p=r&&r.g.userData.pips;return p?p.children:[]},solidHit,snapCamera(){
  const sp=RP.get('ship');camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);

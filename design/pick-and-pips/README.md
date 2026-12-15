@@ -19,5 +19,9 @@ the Gatekeeper in its arena with the pointer on the lit move hex in front of it.
    The deck reflection pass doesn't draw the deck, which is why the pips could show there alone. Solid glows (opacity 1,
    not additive) now write depth, and `reflectDeck()` hides the pips like the other read-outs.
 
+`outline-before-after.jpg`: an ion tower and a Pylon lined up for a shot (Reduce motion, steady pink). Before, the
+pips were in the outline's mask, so they got their own pink ring; `outlineSet()` now skips meshes marked
+`userData.readout` (the pips).
+
 `before-after-shots.js <repo> <out-prefix>` re-takes the frames (seeded board, debug hooks only, no play).
 `node tools/tests/pickpips.js` is the check.

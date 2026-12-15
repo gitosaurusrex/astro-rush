@@ -6,7 +6,7 @@
 // itself still scans it; lines, additive light and hidden parts never count (solidHit). Pips: every enemy with more
 // than 1 HP (ion tower, Pylon, Gatekeeper, Overmind) shows one pip per hit left, the pips write depth (they used to be
 // painted over by the deck behind them), their red is on the canvas over the piece, and they never draw in the deck
-// reflection. SHOT=<prefix> saves the Pylon, ion tower and Gatekeeper frames.
+// reflection, and the target outline goes round a lined-up piece but never its pips. SHOT=<prefix> saves the Pylon, ion tower and Gatekeeper frames.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{dpr:2,hideDebug:true}:{});
  await start(page,'solo');
@@ -82,6 +82,17 @@ const {open,start}=require('./lib');
   if(px)ok(px.every(n=>n>=4),`${type}: each pip's red is on the canvas over the piece (${px.join(',')})`);
   if(process.env.SHOT&&(type==='gen'||type==='flak')){const c=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),[e.x,e.y]);
    await page.screenshot({path:process.env.SHOT+type+'.png',clip:{x:c.x-160,y:c.y-230,width:320,height:330}})}}
+ // the target outline goes round the piece, never its pips (v0.42.1)
+ out.outline={};
+ for(const type of['flak','gen','keeper']){const r=await page.evaluate(type=>{const A=__astroRush,S=A.S,D=A.DBG,s=S.ship;S.lance=[];S.cf=[];S.shot=false;
+   const e=S.ents.filter(q=>q.alive&&q.type===type).sort((a,b)=>a.y-b.y)[0];if(!e)return{fail:'no '+type};
+   for(const d of[2,3,1])for(const a of[0,1,2,3]){s.x=e.x;s.y=e.y-d;s.alt=a;S.plan=a;S.aim='N';S.phase='fire';const lz=A.laser('N');
+    if(lz.k==='ent'&&lz.e.id===e.id){A.syncRP();A.refresh();return{id:e.id}}}return{fail:'no line on '+type}},type);
+  if(r.fail){fails.push(r.fail);continue}
+  await page.evaluate(()=>new Promise(r=>{let k=0;const f=()=>++k>=3?r():requestAnimationFrame(f);requestAnimationFrame(f)}));
+  const o=await page.evaluate(()=>__astroRush.outline()),pi=await page.evaluate(id=>__astroRush.pipInfo(id),r.id);
+  out.outline[type]={on:o.on&&o.id===r.id,meshes:o.meshes,pipsOutlined:pi.outlined,pips:pi.shown};
+  ok(o.on&&o.id===r.id&&o.meshes>0,`${type}: lined up, it is outlined`);ok(pi.shown>0&&pi.outlined===0,`${type}: its pips are not outlined (${pi.outlined} of ${pi.shown})`)}
  // a hit takes a pip away
  const fl=multi.ents.find(q=>q.type==='flak');
  if(fl){out.afterHit=await page.evaluate(id=>{const e=__astroRush.S.ents.find(q=>q.id===id);e.hp=1;return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(__astroRush.pipInfo(id).shown))))},fl.id);
