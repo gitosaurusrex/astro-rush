@@ -61,8 +61,10 @@ const {open,start}=require('./lib');
   return{sec:S.cf.map(l=>l.sec+l.d).join(' '),hexes:I&&I.hexes.map(p=>p.join(',')).join(' '),full:I&&I.full.length,stop:I&&I.stop&&I.stop.type,on:S.cf.some(onI),log:S.log.length}});
  ok(out.block.stop==='turret'&&out.block.hexes===`8,59 8,58`&&out.block.full===4&&!out.block.on,'spire I\'s straight line stops just before the turret on I58 (its hex not red), I57 behind it is off the line ('+JSON.stringify(out.block)+')');
  // the Overmind fires: no crossfire roll against the Skiff sheltered behind the turret (the turret itself still shoots)
+ await page.waitForTimeout(300);out.warnMine=await page.evaluate(()=>__astroRush.ovInfo().beams||0);
  await page.evaluate(()=>{const A=__astroRush;A.S.log=[];A.clearRolls();A.forceRolls(6,3);A.doHold()});
- {const t0=Date.now();out.blockRip=0;out.edgeUp=await page.evaluate(()=>__astroRush.edge.on);while(Date.now()-t0<25000){const q=await page.evaluate(()=>({ph:__astroRush.S.phase,busy:__astroRush.busy,rip:__astroRush.fxInfo().filter(f=>/^rip/.test(f)).length}));out.blockRip=Math.max(out.blockRip,q.rip);if(q.ph==='move'&&!q.busy&&Date.now()-t0>1500)break;await page.waitForTimeout(40)}}
+ {const t0=Date.now();out.blockRip=0;out.edgeUp=await page.evaluate(()=>__astroRush.edge.on);while(Date.now()-t0<25000){const q=await page.evaluate(()=>({ph:__astroRush.S.phase,busy:__astroRush.busy,rip:__astroRush.fxInfo().filter(f=>/^rip/.test(f)).length,warn:__astroRush.ovInfo().beams||0}));out.blockRip=Math.max(out.blockRip,q.rip);out.warnLines=Math.max(out.warnLines||0,q.warn);if(q.ph==='move'&&!q.busy&&Date.now()-t0>1500)break;await page.waitForTimeout(40)}}
+ ok(out.warnMine===0&&out.warnLines>0,'the warning lines show only in the Overmind\'s turn (yours '+out.warnMine+', its '+out.warnLines+')');
  // spire I's SW line leaves the zone's back end, so it ripples on the edge field when that is up; the stopped S line ripples too
  ok(out.blockRip>=(out.edgeUp?2:1),'the stopped line ends in a ripple, like a beam on the edge field ('+out.blockRip+' ripples, edge field '+(out.edgeUp?'up':'down')+')');
  out.blockFire=await page.evaluate(()=>{const S=__astroRush.S;return{hull:S.ship.hull,log:S.log.map(l=>l.m).filter(t=>/crossfire/i.test(t))}});
