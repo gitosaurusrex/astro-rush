@@ -411,7 +411,8 @@ function create(R) {
         if (cfHexes(st, l).some(([hx, hy]) => hx === s.x && hy === s.y)) { if (d6(rnd) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
       }
       st.cf = [];
-      const v = d6(rnd), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0;
+      /* the shield die is rolled only while the Overmind has a shield to move (v0.42.3) */
+      const v = om.shields.length ? d6(rnd) : 3, dir = v <= 2 ? -1 : v >= 5 ? 1 : 0;
       if (dir) { const live = liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
       let rockets = 0; for (const e of st.ents) if (e.alive && e.type === 'missile') rockets++;
       if (s.y >= ROCKET_Y && rockets < T.liveRockets) {

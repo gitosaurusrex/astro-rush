@@ -903,7 +903,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.42.2',RELEASED='2026-12-15';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.42.3',RELEASED='2026-12-15';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -3659,7 +3659,7 @@ async function doHold(){if(PAUSE.on||busy)return;if(S.phase==='move'){const a=al
    Since v0.34.1 (the user's ask) nothing flies across: each shield leaving a spire powers down, dismantling from the
    top, then each spire it moves to powers up, building from the deck. A spire that keeps a shield keeps its sleeve. */
 async function slideShields(om,dir){const live=liveSecs(om),n=live.length,old=om.shields.slice();om.shields=old.map(i=>live[(live.indexOf(i)+dir+n)%n]);
- const off=old.filter(i=>!om.shields.includes(i)),on=om.shields.filter(i=>!old.includes(i));
+ const off=old.filter(i=>!om.shields.includes(i)),on=om.shields.filter(i=>!old.includes(i));if(!off.length&&!on.length)return;
  sfx('shieldBlock');if(reduceMotion())return;for(const i of on)SHB[i]={b:0};
  await Promise.all(off.map(i=>shieldTo(i,0,SH_DOWN_MS)));await Promise.all(on.map(i=>shieldTo(i,1,SH_UP_MS)))}
 /* a spire is knocked out: its crystals go dark and its light fades (syncOvermind), and it never fires or opens again */
@@ -3743,9 +3743,10 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
    if(s.hull<=0)break}
   if(cf.length&&!hits.length)await wait(450);
   fadeCrossfire();if(checkEnd())return;
-  /* the shields slide on a d6: 1-2 left, 3-4 hold, 5-6 right */
-  const v=await roll('Overmind shields',0,false,{kind:'om',word:n=>n<=2?'◀ MOVE LEFT':n>=5?'MOVE RIGHT ▶':'HOLD'});pendingRoll='';const dir=v<=2?-1:v>=5?1:0;
-  if(dir){await slideShields(om,dir);log(`The Overmind's shields move ${dir<0?'left':'right'} (rolled ${v}): open spires ${openNames(om)}`,'sys')}else log(`The Overmind's shields hold (rolled ${v})`,'sys');
+  /* the shields slide on a d6: 1-2 left, 3-4 hold, 5-6 right. With no shields left (two Pylons down, or spires knocked
+     out until a shield had nothing to guard) there is nothing to move: no die, no void, no sound, no log line (v0.42.3) */
+  if(om.shields.length){const v=await roll('Overmind shields',0,false,{kind:'om',word:n=>n<=2?'◀ MOVE LEFT':n>=5?'MOVE RIGHT ▶':'HOLD'});pendingRoll='';const dir=v<=2?-1:v>=5?1:0;
+   if(dir){await slideShields(om,dir);log(`The Overmind's shields move ${dir<0?'left':'right'} (rolled ${v}): open spires ${openNames(om)}`,'sys')}else log(`The Overmind's shields hold (rolled ${v})`,'sys')}
   const live=S.ents.filter(e=>e.alive&&e.type==='missile').length;
   /* it rises out of the open spire nearest you and drops beside it, on the side toward you */
   if(s.y>=ROCKET_Y&&live<TUNE.liveRockets){const shut=closedSecs(om),open=SECTIONS.map((_,i)=>i).filter(i=>!shut.includes(i)).sort((a,b)=>Math.abs(SPIRES[a]-s.x)-Math.abs(SPIRES[b]-s.x));
