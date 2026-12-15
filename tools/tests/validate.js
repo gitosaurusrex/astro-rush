@@ -1,5 +1,5 @@
 // The no-trap validator over 500 generated levels (Levels 1-3), in Node without a browser: node validate.js [n]
-// Reports layouts with trap hexes, gun clusters (three guns all within 2 hexes of each other, v0.42.1), dead ends (a reachable hex and altitude from which the approach zone can no longer be
+// Reports layouts with trap hexes, gun clusters (three guns all within 2 hexes of each other, v0.42.2), dead ends (a reachable hex and altitude from which the approach zone can no longer be
 // reached under the forward-only rules), Pylons per layout, pieces that can't be shot, stacked pickups, failed sectors and rerolls.
 // secondShot counts, for fuel pods, repair cells and Pylons outside the approach zone, the reachable ALT 0 hexes in the
 // lane below each (1-4 rows out, nothing in between): oneHexOnly = only the hex right in front, so a miss there leaves no

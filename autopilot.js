@@ -176,7 +176,7 @@ function create(R) {
       else if (e.type === 'fuel' || e.type === 'repair') picks.push(i);
       else if (e.type === 'gen') nGens++;
     }
-    // a warned crossfire line ends on the first ground piece in its path (v0.42.1), so a piece shot down lets it run on
+    // a warned crossfire line ends on the first ground piece in its path (v0.42.2), so a piece shot down lets it run on
     for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx]++;
     // the warned laser beams fire in one volley, one roll if you're on any of them: lnN marks their hexes
     const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of l.hexes) lnN[hy * W + hx] = 1;

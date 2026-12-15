@@ -1,4 +1,4 @@
-// The ripple frame for v0.42.1: node ripple.js <repo root> <out.png> (AGE=<ms> picks the ripple's age). Fake clock, no gameplay:
+// The ripple frame for v0.42.2: node ripple.js <repo root> <out.png> (AGE=<ms> picks the ripple's age). Fake clock, no gameplay:
 // jumps to the Skiff on I57 behind the turret on I58 and steps the Overmind's turn until the stopped beam ripples.
 const root=process.argv[2],out=process.argv[3];
 const {open,start}=require(root+'/tools/tests/lib');

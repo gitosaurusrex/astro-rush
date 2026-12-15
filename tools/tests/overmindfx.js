@@ -4,7 +4,7 @@
 // up (OCH), then the line fires as a laser beam (FX 'laser') and the crystal settles back. The shields no longer fly
 // from spire to spire: a shield leaving a spire dismantles from the top, then the spire it moves to builds one up from
 // the deck (SHB build levels, one kept sleeve per spire). A Pylon kill dismantles its shield; Reduce motion switches them
-// at once. Since v0.42.1 a line stops at the first ground piece in its way (the zone turret on I58 shelters I57) and
+// at once. Since v0.42.2 a line stops at the first ground piece in its way (the zone turret on I58 shelters I57) and
 // runs on once that piece is destroyed. SHOT=<prefix> saves a frame mid-charge and one mid-build.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
@@ -50,7 +50,7 @@ const {open,start}=require('./lib');
  out.still=await page.evaluate(async()=>{const A=__astroRush,om=A.overmind;A.setOpt('motion',true);om.shields=[0,2];const t=performance.now();await A.slideShields(om,1);
   const r={ms:Math.round(performance.now()-t),shb:A.shb,shields:om.shields.slice()};await new Promise(res=>setTimeout(res,200));r.sl=(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' ');A.setOpt('motion',false);return r});
  ok(out.still.ms<100&&!Object.keys(out.still.shb).length&&out.still.sl==='1:1 3:1','Reduce motion: the shields switch at once ('+JSON.stringify(out.still)+')');
- // v0.42.1: a crossfire line stops just before the first ground piece in its way (the piece's hex isn't on it). Spire I's straight line runs down column I
+ // v0.42.2: a crossfire line stops just before the first ground piece in its way (the piece's hex isn't on it). Spire I's straight line runs down column I
  // through the zone's fixed turret on I58, so the hex behind it (I57) is safe while the turret stands. Spires A and E are
  // shielded: A's long diagonal ends on I57 too.
  out.block=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,om=A.overmind;A.setOpt('motion',false);

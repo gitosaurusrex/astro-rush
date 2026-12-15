@@ -16,7 +16,7 @@ const {open,start}=require('./lib');
  /* Hints off: no how-to steps, no Fire ray pulse */
  /* Fire warning lines off: warned crossfire keeps its red hexes but loses the thin beam along it */
  await page.click('#stAstT');
- // since v0.42.1 the lines show only in the enemy's turn: count them there, and check none show on your own turn
+ // since v0.42.2 the lines show only in the enemy's turn: count them there, and check none show on your own turn
  const beams=(foe=true)=>page.evaluate(async foe=>{const A=__astroRush,S=A.S;S.cf=A.pickCrossfire(4,A.DBG.ZONE_Y+1,[],1);const ph=S.phase,ao=S.animOf;if(foe){S.phase='anim';S.animOf='enemy'}A.refresh();for(let i=0;i<4;i++)await new Promise(r=>requestAnimationFrame(r));const n=A.ovInfo().beams||0;S.phase=ph;S.animOf=ao;A.refresh();return n},foe);
  out.beamsMine=await beams(false);out.beamsOn=await beams();await page.click('[data-sw=warn]');out.beamsOff=await beams();
  out.warnOpt=await page.evaluate(()=>({opt:__astroRush.opt.warn,ls:localStorage.getItem('astro.warnLines')}));

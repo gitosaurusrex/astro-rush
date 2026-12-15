@@ -1,4 +1,4 @@
-// Before/after picture for v0.42.1: node shot.js <repo root> <out.png>, run with ASTRO_VENDOR as in tools/tests/README.md. Jumps straight to the
+// Before/after picture for v0.42.2: node shot.js <repo root> <out.png>, run with ASTRO_VENDOR as in tools/tests/README.md. Jumps straight to the
 // approach zone (Skiff on I57 behind the turret on I58, spires A and E shielded so spire I aims its fan); no gameplay.
 const root=process.argv[2],out=process.argv[3];
 const {open,start}=require(root+'/tools/tests/lib');
