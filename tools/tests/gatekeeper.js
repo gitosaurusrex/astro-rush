@@ -126,5 +126,12 @@ const {open,start}=require('./lib');
  ok(out.dis.after===0&&!out.dis.on,'the marks are gone before control returns');
  ok(out.dis.gameCam,'the dissolve plays in the normal game view, after the scene camera hands back');ok(out.dis.fov===35,'the perspective lens is reset for free look');
  await page.evaluate(()=>__astroRush.setOpt('motion',false));
+ // v0.42.2: like the crossfire, a ground piece in a laser beam's path stops it just before the piece (no piece stands in
+ // the arena in a real level, so one is placed for the check), and the beam runs on once the piece is gone
+ out.lanceStop=await page.evaluate(()=>{const A=__astroRush,S=A.S,D=A.DBG,k=A.keeper;if(!k)return null;const kx=k.x,full=A.lanceLines(kx).find(l=>l.d==='S');
+  const [px,py]=full.hexes[2],t={type:'turret',x:px,y:py,id:9999,hp:1,alive:true,zone:'K'};S.ents.push(t);
+  const cut=A.lanceLines(kx,S.ents).find(l=>l.d==='S'),r={full:full.hexes.length,cut:cut.hexes.length,stop:cut.stop&&cut.stop.type,onPiece:cut.hexes.some(([x,y])=>x===px&&y===py)};
+  S.lance=[cut];A.kill(t,false);r.after=S.lance[0].hexes.length;S.ents.splice(S.ents.indexOf(t),1);S.lance=[];A.refresh();return r});
+ ok(out.lanceStop&&out.lanceStop.cut===2&&out.lanceStop.stop==='turret'&&!out.lanceStop.onPiece&&out.lanceStop.after===out.lanceStop.full,'a ground piece stops the Gatekeeper\'s laser beam just before it, and the beam runs on once it is gone ('+JSON.stringify(out.lanceStop)+')');
  out.errors=errors;ok(!errors.length,'no console errors');
  console.log(JSON.stringify({...out,fails},null,1));await browser.close();process.exit(fails.length?1:0)})();

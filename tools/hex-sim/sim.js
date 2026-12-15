@@ -620,7 +620,7 @@ function p2KeeperPhase(G) {
   for (const l of G.lance || []) if (l.hexes.some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { G.lanceRolls = (G.lanceRolls || 0) + 1; if (d6(G) >= (T.lanceNeed || T.crossfireNeed) + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'lance'); if (s.hull <= 0) return; }
   const v = d6(G), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0, nx = k.x + dir;
   if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === g.KEEP_Y)) k.x = nx;
-  G.lance = g.pickLance(k.x, s.x, s.y);
+  G.lance = g.pickLance(k.x, s.x, s.y, G.ents);
 }
 function runP2Bot(n, ap, opt, tune, from, pk) {
   const T = game().TUNE, keep = { ...T }, pk0 = PK; Object.assign(T, tune || {}); if (pk !== undefined) PK = pk;

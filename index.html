@@ -1408,7 +1408,10 @@ function crossLines(closed,ents){const out=[];
    edge facing the piece, so the beam never reaches the Overmind's own piece (the user's ask) */
 function cfEnd(l){const e=l.hexes[l.hexes.length-1];if(!l.stop)return[e[0]+.5,hy(e[0],e[1]),spireGemZ()];
  const[x,y]=e?hexFace(e[0],e[1],l.d,1):hexFace(l.x,SPIRE_Y,l.d,1);return[x,y,spireGemZ()]}
-const cutCrossfire=()=>{if(S&&S.cf)for(const l of S.cf)cfCut(l,S.ents)};
+/* the Gatekeeper's beam ends the same way, at its crystals' height */
+function lanceEnd(l){const e=l.hexes[l.hexes.length-1];if(!l.stop)return[e[0]+.5,hy(e[0],e[1]),gemZ()];
+ const[x,y]=e?hexFace(e[0],e[1],l.d,1):hexFace(l.x,KEEP_Y,l.d,1);return[x,y,gemZ()]}
+const cutCrossfire=()=>{if(!S)return;for(const l of(S.cf||[]).concat(S.lance||[]))cfCut(l,S.ents)};
 function pickCrossfire(sx,sy,closed,n,ents){
  const ls=crossLines(closed,ents).map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist||Math.abs(a.x-sx)-Math.abs(b.x-sx));
  if(TUNE.crossfireFan)return ls.length?ls.filter(l=>l.sec===ls[0].sec):[];
@@ -1442,8 +1445,10 @@ function gemCharge(store,keys,v,ms){const to={};for(const d of keys){to[d]=v;if(
  return tween(store,to,ms)}
 const keeperCharge=(dirs,v,ms)=>gemCharge(KCH,dirs,v,ms);
 const spireCharge=(lines,v,ms)=>gemCharge(OCH,lines.map(l=>l.sec+l.d),v,ms);
-function lanceLines(kx){const out=[];for(const d of TUNE.lanceFan?['SW','S','SE']:['SW','SE']){const hexes=hexLine(kx,KEEP_Y,d,TUNE.lanceReach).filter(([,y])=>inArena(y));if(hexes.length)out.push({d,x:kx,hexes})}return out}
-function pickLance(kx,sx,sy){const ls=lanceLines(kx);if(TUNE.lanceFan)return ls;return ls.map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist).slice(0,1)}
+/* like the crossfire since v0.42.2 (the user's ask: same mechanics and visuals), a ground piece in the way stops a beam
+   just before it (cfCut). Today no ground piece can stand in the arena, so this only matters if one ever does. */
+function lanceLines(kx,ents){const out=[];for(const d of TUNE.lanceFan?['SW','S','SE']:['SW','SE']){const hexes=hexLine(kx,KEEP_Y,d,TUNE.lanceReach).filter(([,y])=>inArena(y));if(hexes.length)out.push(cfCut({d,x:kx,hexes},ents||[]))}return out}
+function pickLance(kx,sx,sy,ents){const ls=lanceLines(kx,ents);if(TUNE.lanceFan)return ls;return ls.map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist).slice(0,1)}
 const onLance=(x,y)=>(S.lance||[]).filter(l=>l.hexes.some(([hx,hy_])=>hx===x&&hy_===y));
 const keeperAwake=k=>!!k&&k.alive&&S.ship.y>=KEEP_WAKE&&S.ship.y<=KEEP_Y;
 
@@ -2444,7 +2449,7 @@ function updateOverlays(t){
   AIMF=null;if(!titleOn&&!FL.on&&!PAUSE.on&&!busy&&!S.shot&&(S.phase==='move'||S.phase==='fire')&&arm(S.ship.y))aimFloor();
   /* the Gatekeeper's warned laser beams, drawn the same way */
   for(const l of S.lance||[]){lanceTiles(l,ovG,(m,f)=>{ovPulse.push({m,k:'cf'})});
-   const e=l.hexes[l.hexes.length-1];if(warnOn)ovG.add(beamMesh(wp(...keeperGem(l.x,l.d)),wp(e[0]+.5,hy(e[0],e[1]),gemZ()),.014,om(0xff3b5c,.45)))}
+   if(warnOn)ovG.add(beamMesh(wp(...keeperGem(l.x,l.d)),wp(...lanceEnd(l)),.014,om(0xff3b5c,.45)))}
   const g=ghostOpt();
   if(g){const s=S.ship;const pts=[[s.x+.5,hy(s.x,s.y)],...g.path.filter(([x,y],i,p)=>i===0?x!==s.x||y!==s.y:x!==p[i-1][0]||y!==p[i-1][1]).map(([x,y])=>[x+.5,hy(x,y)])];
    movePath(pts);
@@ -3763,10 +3768,12 @@ async function keeperPhase(){const s=S.ship,k=keeper();
  if(S.lance.length){sfx('laserCharge',0,1/speedK());await keeperCharge(S.lance.map(l=>l.d),1,1000)}
  /* the whole fan fires in one volley (user, v0.33.1): every beam strikes at once, then one roll if you're on a line */
  let hitLine=null;
- for(const ln of S.lance){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:gemZ(),end=ln.hexes[ln.hexes.length-1];if(on)hitLine=ln;
+ for(const ln of S.lance){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:gemZ(),end=ln.hexes[ln.hexes.length-1]||[ln.stop.x,ln.stop.y];if(on)hitLine=ln;
   /* a beam that runs out of the arena's near edge ends on the edge field, not in midair */
-  const o=keeperGem(k.x,ln.d),out=!on&&!!EDGE.g&&hexStep(end[0],end[1],ln.d)[1]<ARENA_Y0,[fx,fy]=out?hexFace(end[0],end[1],ln.d,1):[end[0]+.5,hy(end[0],end[1])];
-  beam(o,on?[s.x+.5,hy(s.x,s.y),z]:[fx,fy,z],0xff3b5c,{laser:true,quiet:true});if(out)edgeHit(fx,fy,z)}
+  const o=keeperGem(k.x,ln.d),out=!on&&!ln.stop&&!!EDGE.g&&hexStep(end[0],end[1],ln.d)[1]<ARENA_Y0,[fx,fy]=out?hexFace(end[0],end[1],ln.d,1):[end[0]+.5,hy(end[0],end[1])];
+  /* a beam stopped by a ground piece ends short of it in a ripple, like the crossfire (v0.42.2) */
+  const to=on?[s.x+.5,hy(s.x,s.y),z]:ln.stop?lanceEnd(ln):[fx,fy,z];
+  beam(o,to,0xff3b5c,{laser:true,quiet:true});if(out)edgeHit(fx,fy,z);else if(!on&&ln.stop)edgeHit(...to,true)}
  if(S.lance.length){sfx('laserFire');keeperCharge(S.lance.map(l=>l.d),0,420)}
  if(hitLine){const need=TUNE.lanceNeed+(s.alt>=3?1:0),v=await roll('Gatekeeper laser',need,false);
   if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,"The Gatekeeper's laser beam hits you",true,{name:'Gatekeeper laser beam',type:'keeper',id:k.id,at:cn(s.x,s.y),need,v})}else log("The Gatekeeper's laser beam misses")}
@@ -3776,7 +3783,7 @@ async function keeperPhase(){const s=S.ship,k=keeper();
  const dir=v<=2?-1:v>=5?1:0,nx=k.x+dir,blocked=nx<0||nx>=W||(s.x===nx&&s.y===KEEP_Y);
  if(dir&&!blocked){sfx('shieldBlock');await tween(p,{x:nx+.5,y:hy(nx,KEEP_Y)},420);k.x=nx;log(`The Gatekeeper slides ${dir<0?'left':'right'} to ${cn(k.x,k.y)} (rolled ${v})`,'sys')}
  else log(`The Gatekeeper holds at ${cn(k.x,k.y)} (rolled ${v})`,'sys');
- S.lance=pickLance(k.x,s.x,s.y);if(S.lance.length)log(S.lance.length>1?'The Gatekeeper fans its laser beams: shoot, then get off the red hexes':'The Gatekeeper aims its laser beam: get off the red hexes','bad')}
+ S.lance=pickLance(k.x,s.x,s.y,S.ents);if(S.lance.length)log(S.lance.length>1?'The Gatekeeper fans its laser beams: shoot, then get off the red hexes':'The Gatekeeper aims its laser beam: get off the red hexes','bad')}
 const openNames=om=>SECT_NAME.filter((_,i)=>!closedSecs(om).includes(i)).join(', ')||'none';
 const downNames=om=>(om.down||[]).slice().sort().map(i=>SECT_NAME[i]).join(', ')||'none';
 /* the board x of a section's spire */

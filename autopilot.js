@@ -392,7 +392,7 @@ function create(R) {
       if (on) { if (d6(rnd) >= R.TUNE.lanceNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
       const v = d6(rnd), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0, nx = kp.x + dir;
       if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === KEEP_Y)) kp.x = nx;
-      st.lance = R.pickLance(kp.x, s.x, s.y);
+      st.lance = R.pickLance(kp.x, s.x, s.y, st.ents);
     } else st.lance = [];
     const om = omOf(st);
     if (om && om.alive && s.y >= OM_Y) {
