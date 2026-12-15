@@ -85,6 +85,7 @@ function create(R) {
   /* All Range Mode at row y: the approach zone, and the arena while the Gatekeeper stands (ix.arena) */
   const armAt = (ix, y) => inZone(y) || (ix.arena && inArena(y));
   const isAir = e => !!SPEC[e.type].air;
+  const cfHexes = (st, l) => R.cfLive ? R.cfLive(l, st.ents).hexes : l.hexes;
   const pOf = need => need > 0 ? Math.max(0, Math.min(6, 7 - need)) / 6 : 0;
   const spireOf = (x, y) => y === SPIRE_Y ? SPIRES.indexOf(x) : -1;
   const liveSecs = om => SPIRES.map((_, i) => i).filter(i => !om.down.includes(i));
@@ -102,7 +103,7 @@ function create(R) {
     return {
       ship: { x: s.x, y: s.y, alt: s.alt, hull: s.hull, fuel: s.fuel },
       cells: S.cells, ents, radar: Object.assign({}, S.radar || {}),
-      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes })),
+      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes })),
       perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
       bank: S.bank ? { k: S.bank.k || S.bank } : null,
       salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
@@ -175,7 +176,8 @@ function create(R) {
       else if (e.type === 'fuel' || e.type === 'repair') picks.push(i);
       else if (e.type === 'gen') nGens++;
     }
-    for (const l of st.cf) for (const [hx, hy] of l.hexes) cfN[hy * W + hx]++;
+    // a warned crossfire line ends on the first ground piece in its path (v0.42.2), so a piece shot down lets it run on
+    for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx]++;
     // the warned laser beams fire in one volley, one roll if you're on any of them: lnN marks their hexes
     const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of l.hexes) lnN[hy * W + hx] = 1;
     const shut = om ? closedSecs(om) : [];
@@ -390,7 +392,7 @@ function create(R) {
       if (on) { if (d6(rnd) >= R.TUNE.lanceNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
       const v = d6(rnd), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0, nx = kp.x + dir;
       if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === KEEP_Y)) kp.x = nx;
-      st.lance = R.pickLance(kp.x, s.x, s.y);
+      st.lance = R.pickLance(kp.x, s.x, s.y, st.ents);
     } else st.lance = [];
     const om = omOf(st);
     if (om && om.alive && s.y >= OM_Y) {
@@ -406,7 +408,7 @@ function create(R) {
         if (st.over) return;
       }
       for (const l of st.cf) {
-        if (l.hexes.some(([hx, hy]) => hx === s.x && hy === s.y)) { if (d6(rnd) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
+        if (cfHexes(st, l).some(([hx, hy]) => hx === s.x && hy === s.y)) { if (d6(rnd) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
       }
       st.cf = [];
       const v = d6(rnd), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0;
@@ -420,7 +422,7 @@ function create(R) {
         }
       }
     }
-    if (om && om.alive && s.y >= OM_Y) st.cf = R.pickCrossfire(s.x, s.y, closedSecs(om), T.crossfireLines);
+    if (om && om.alive && s.y >= OM_Y) st.cf = R.pickCrossfire(s.x, s.y, closedSecs(om), T.crossfireLines, st.ents);
     for (let i = st.salv.length - 1; i >= 0; i--) { const c = st.salv[i]; if (c.born >= st.turn) continue; c.left--; if (c.left <= 0) st.salv.splice(i, 1); }
     // perks count uses (v0.37.0), not turns: Cold burn spends the roll it boosted, here at the end of the turn
     if (st.perk && st.perk.k === 'coldburn' && st.perk.cb === st.turn) spend(st, 'coldburn');
