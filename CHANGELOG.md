@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.42.3] - 2026-12-15
+
+### Fixed
+- **No shield die once the Overmind's shields are gone.** With two Pylons destroyed (or spires knocked out until its last shield had nothing to guard), the Overmind has no shields, but its turn still rolled the shield die: the void opened, the log said its shields moved or held, and on 1–2 or 5–6 the Deflector sound (the force-field sound shields make as they move) played with nothing moving. Now the die is rolled only while it has a shield, so its turn goes straight from the crossfire to its homing rocket. The rocket's own whoosh, which follows, is unchanged. The autopilot bot and `tools/hex-sim` skip the roll the same way, and `tools/tests/shieldroll.js` checks it.
+
 ## [0.42.2] - 2026-12-15
 
 ### Changed

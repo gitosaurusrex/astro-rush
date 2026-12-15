@@ -597,7 +597,7 @@ function p2Enemy(G) {
     }
     for (const l of G.cf) if ((g.cfLive ? g.cfLive(l, G.ents).hexes : l.hexes).some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'crossfire'); if (s.hull <= 0) return; }
     G.cf = [];
-    const v = d6(G), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0; if (dir) { const live = g.liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
+    const v = om.shields.length ? d6(G) : 3, dir = v <= 2 ? -1 : v >= 5 ? 1 : 0; if (dir) { const live = g.liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
     const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
     if (s.y >= g.ROCKET_Y && live < T.liveRockets) { const shut = g.closedSecs(om), open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(g.SPIRES[a] - s.x) - Math.abs(g.SPIRES[b] - s.x));
       if (open.length) { const sx = g.SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1); G.ents.push({ type: 'missile', x: mx, y: g.SPIRE_Y, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); } }
