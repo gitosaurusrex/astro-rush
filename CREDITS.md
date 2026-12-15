@@ -1,5 +1,7 @@
 # Credits
 
+Astro Rush is by [gitosaurusrex](https://github.com/gitosaurusrex) and is released under the MIT License ([LICENSE](LICENSE)). The music, libraries and fonts below keep their own licenses; their full notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Music
 
 All six tracks come from [OpenGameArt.org](https://opengameart.org/). Each attribution follows the same pattern: title, author with link, license with link. The game's Credits panel on the title screen shows the same text.
