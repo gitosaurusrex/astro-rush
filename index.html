@@ -2939,7 +2939,9 @@ function placeRing(){const el=$('aring');
  h+='</defs>';
  if(mute)h+=`<rect width="${sr.width}" height="${sr.height}" fill="rgba(6,2,16,.72)" mask="url(#rgMask)"/>`;
  h+=`<g opacity="${fade?.35:1}">`;
- lines.forEach((ln,i)=>{if(!ln.length)return;const on=i===ci,t=tg[i];if(!on&&!t&&!mute)return;const col=on?'#ff3b6b':t?'#ff8fb0':'rgba(201,180,255,.5)';
+ /* the line you're aiming along is the thin beam from the Skiff's nose (updateOverlays), as outside All Range Mode:
+    since v0.42.1 (the user's ask) the ring draws no flat line of its own for it, only for the other lines */
+ lines.forEach((ln,i)=>{if(!ln.length)return;const on=i===ci,t=tg[i];if(on||!t&&!mute)return;const col=on?'#ff3b6b':t?'#ff8fb0':'rgba(201,180,255,.5)';
   h+=`<polyline points="${pts([c,...ln])}" fill="none" stroke="${col}" stroke-width="${on?2.5:1.5}" ${on?'':'stroke-dasharray="3 6"'} stroke-opacity="${on?.9:.7}"/>`;
   for(const p of ln)h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${on?3.2:2.2}" fill="${col}"/>`});
  /* In the move step the ring goes quiet (v0.33.1, the user's pick): faded, smaller, no key caps, and taps pass through it to
