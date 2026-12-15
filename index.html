@@ -516,36 +516,42 @@ body.cb .recap .k6{background:repeating-linear-gradient(0deg,#e04bad 0 2px,#4015
 .vic[hidden]{display:none}
 .vic .vstack{position:relative;display:grid;justify-items:center;width:min(92vw,820px)}
 .vic .vrays{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,rgba(255,210,58,.13) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);animation:vicRays 1.2s .15s ease-out both,vicSpin 60s linear infinite;pointer-events:none}
-.vic .vring{position:absolute;left:50%;top:44%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:3px solid rgba(255,230,160,.9);box-shadow:0 0 40px rgba(255,138,61,.8),inset 0 0 30px rgba(255,62,165,.6);opacity:0;animation:vicRing 1s 1.05s ease-out both;pointer-events:none}
-.vic svg.vcrest{width:min(64vw,420px);height:auto;overflow:visible;filter:drop-shadow(0 0 18px rgba(255,138,61,.55))}
-.vic .vcrest .p{transform-box:fill-box;transform-origin:center;opacity:0}
-.vic .vcrest .p1{animation:vicShardL .6s .2s cubic-bezier(.2,1.3,.4,1) both}
-.vic .vcrest .p2{animation:vicShardR .6s .2s cubic-bezier(.2,1.3,.4,1) both}
-.vic .vcrest .p3{animation:vicShardT .6s .32s cubic-bezier(.2,1.3,.4,1) both}
-.vic .vcrest .p4{animation:vicShardB .55s .4s cubic-bezier(.2,1.3,.4,1) both}
-.vic .vcrest .core{transform-box:fill-box;transform-origin:center;animation:vicCore .7s .5s ease-out both}
-.vic .vword{margin:-.95em 0 0;display:flex;font:400 clamp(44px,11vw,104px)/1 "Zen Dots",sans-serif;letter-spacing:.06em;position:relative}
+.vic .vring{position:absolute;left:50%;top:44%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%!important;border:3px solid rgba(255,230,160,.9);box-shadow:0 0 40px rgba(255,138,61,.8),inset 0 0 30px rgba(255,62,165,.6);opacity:0;animation:vicRing 1s 1.05s ease-out both;pointer-events:none}
+.vic{-webkit-backdrop-filter:brightness(.6) saturate(.85);backdrop-filter:brightness(.6) saturate(.85)}
+/* the Skiff, nose up, climbs into place behind VICTORY: the same size, stroke and overlap with the word as the DEFEAT
+   emblem. Its wing lights once and holds, the canopy glows like the Overmind's eye, the engines burn with a slow pulse
+   (held still with Reduce motion) and speed lines streak past */
+.vic svg.vship{width:min(72vw,500px);height:auto;overflow:visible;filter:drop-shadow(0 0 18px rgba(255,138,61,.45)) drop-shadow(0 0 26px rgba(58,216,255,.18))}
+.vic .vship .climb{animation:vicClimb 1.1s .15s cubic-bezier(.2,.8,.3,1) both}
+.vic .vship .lit{opacity:0;animation:vicLit .6s .8s ease-out both}
+.vic .vship .halo{transform-box:fill-box;transform-origin:center;animation:dftOrb .6s 1.05s ease-out both}
+.vic .vship .can{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 5px #3ad8ff);animation:vicCan .4s 1.15s cubic-bezier(.3,1.6,.5,1) both}
+.vic .vship .flame{transform-box:fill-box;transform-origin:50% 0;filter:drop-shadow(0 0 5px #ff8a3d);animation:vicIgnite .5s .1s ease-out both,vicBurn 2.4s .6s ease-in-out infinite}
+.vic .vship .speed rect{opacity:0;animation:vicStreak .7s calc(.35s + var(--i)*.06s) ease-out both}
+.vic .vword{margin:-.925em 0 0;display:flex;font:400 clamp(44px,11vw,104px)/1 "Zen Dots",sans-serif;letter-spacing:.06em;position:relative}
 .vic .vword span{display:inline-block;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 160% 0/300% 100% no-repeat,linear-gradient(180deg,#fff7d6 0,#ffd23a 38%,#ff8a3d 66%,#ff3ea5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #5a1a6e) drop-shadow(0 0 14px rgba(255,138,61,.7));opacity:0;animation:vicLetter .55s calc(.55s + var(--i)*.07s) cubic-bezier(.2,.9,.3,1.2) both,vicShine .5s calc(1.3s + var(--i)*.05s) ease-in-out both}
 .vic .vsub{margin:14px 0 0;font:700 clamp(14px,2.6vw,19px) "Chakra Petch",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#bdf3ff;text-shadow:0 0 12px rgba(58,216,255,.7);text-align:center;opacity:0;animation:vicUp .6s 1.5s ease-out both}
 .vic .vgo{margin-top:26px;min-width:200px;padding:12px 26px;font:700 18px "Chakra Petch",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#2a1356,#170a33);border:2px solid #ffd23a;border-radius:4px;box-shadow:0 0 18px rgba(255,210,58,.35),inset 0 0 12px rgba(255,138,61,.25);opacity:0;animation:vicUp .5s 2.1s ease-out both}
 .vic .vgo:hover,.vic .vgo:focus-visible{border-color:#fff;box-shadow:0 0 26px rgba(255,210,58,.7),inset 0 0 14px rgba(255,138,61,.4)}
 .vic.done *{animation-delay:0s!important;animation-duration:.01s!important}
 .vic.done .vrays{animation:vicSpin 60s linear infinite!important;opacity:1}
+.vic.done .vship .flame{animation:vicBurn 2.4s ease-in-out infinite!important;opacity:1}
 .vic.out{animation:vicOut .35s ease-in both}
 @keyframes vicDim{from{opacity:0}to{opacity:1}}
 @keyframes vicOut{to{opacity:0;transform:scale(1.04)}}
 @keyframes vicRays{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 @keyframes vicSpin{to{rotate:360deg}}
 @keyframes vicRing{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(3.2)}}
-@keyframes vicShardL{from{opacity:0;transform:translate(-160px,40px) rotate(-30deg)}to{opacity:1;transform:none}}
-@keyframes vicShardR{from{opacity:0;transform:translate(160px,40px) rotate(30deg)}to{opacity:1;transform:none}}
-@keyframes vicShardT{from{opacity:0;transform:translateY(-120px) scale(.6)}to{opacity:1;transform:none}}
-@keyframes vicShardB{from{opacity:0;transform:translateY(90px) scale(.6)}to{opacity:1;transform:none}}
-@keyframes vicCore{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
+@keyframes vicClimb{from{opacity:0;transform:translateY(80px)}to{opacity:1;transform:none}}
+@keyframes vicLit{0%{opacity:0}40%{opacity:.6}100%{opacity:.12}}
+@keyframes vicCan{from{transform:scaleY(0)}to{transform:none}}
+@keyframes vicIgnite{from{opacity:0;transform:scaleY(.2)}to{opacity:1;transform:none}}
+@keyframes vicBurn{0%,100%{transform:none;opacity:1}50%{transform:scaleY(.86);opacity:.8}}
+@keyframes vicStreak{from{opacity:0;transform:translateY(-40px)}to{opacity:.75;transform:none}}
 @keyframes vicLetter{0%{opacity:0;transform:translateY(-.25em) scale(1.7);filter:blur(10px)}100%{opacity:1;transform:none}}
 @keyframes vicShine{from{background-position:160% 0,0 0}to{background-position:-60% 0,0 0}}
 @keyframes vicUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.vic *{animation-duration:.01s!important;animation-delay:0s!important}.vic .vrays{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.vic *{animation-duration:.01s!important;animation-delay:0s!important}.vic .vrays{animation:none;opacity:1}.vic .vship .flame,.vic.done .vship .flame{animation:none!important;opacity:1}}
 /* phone: the board on top, a two-row command dock below (stats strip; altitude, Fire, End turn, drawer), and the
    navicomputer and log in a pull-up drawer, so nothing scrolls and the board keeps its size */
 @media (max-width:860px){
@@ -794,17 +800,16 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 <div class="ovl ptop" id="pov" hidden><div class="modal pmodal" id="pmodal" role="dialog" aria-modal="true" aria-labelledby="pTitle"></div></div>
 <div class="vic" id="victory" hidden role="dialog" aria-modal="true" aria-labelledby="vicWord"><div class="vstack">
  <div class="vrays"></div><div class="vring"></div>
- <svg class="vcrest" viewBox="0 0 400 250" aria-hidden="true">
+ <svg class="vship" viewBox="0 0 400 260" aria-hidden="true">
   <defs><linearGradient id="vgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".45" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
-   <linearGradient id="vfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1670"/><stop offset="1" stop-color="#12062a"/></linearGradient></defs>
-  <g fill="url(#vfill)" stroke="url(#vgold)" stroke-width="4" stroke-linejoin="round">
-   <path class="p p1" d="M150 92 L18 60 L52 96 L8 104 L60 128 L24 146 L150 150 Z"/>
-   <path class="p p2" d="M250 92 L382 60 L348 96 L392 104 L340 128 L376 146 L250 150 Z"/>
-   <path class="p p3" d="M200 8 L236 62 L200 50 L164 62 Z"/>
-   <path class="p p4" d="M130 176 L270 176 L248 214 L200 238 L152 214 Z"/>
-   <g class="core"><path d="M200 46 L252 76 L252 146 L200 176 L148 146 L148 76 Z"/>
-    <path d="M200 72 L226 132 L200 120 L174 132 Z" fill="url(#vgold)" stroke="none"/><circle cx="200" cy="146" r="6" fill="#3ad8ff" stroke="none"/></g>
-  </g></svg>
+   <linearGradient id="vfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1670"/><stop offset="1" stop-color="#12062a"/></linearGradient>
+   <linearGradient id="vtip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff3ea5"/></linearGradient>
+   <linearGradient id="vflame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".25" stop-color="#ffd23a" stop-opacity=".95"/><stop offset=".65" stop-color="#ff8a3d" stop-opacity=".55"/><stop offset="1" stop-color="#ff3ea5" stop-opacity="0"/></linearGradient>
+   <linearGradient id="vstreak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8" stop-opacity="0"/><stop offset=".5" stop-color="#ffd23a" stop-opacity=".8"/><stop offset="1" stop-color="#fff2b8" stop-opacity="0"/></linearGradient>
+   <radialGradient id="vcan" cx=".5" cy=".35"><stop offset="0" stop-color="#e8fbff"/><stop offset=".45" stop-color="#3ad8ff"/><stop offset="1" stop-color="#1478b0"/></radialGradient>
+   <radialGradient id="vhalo"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#8ff0ff"/><stop offset="1" stop-color="#3ad8ff" stop-opacity="0"/></radialGradient></defs>
+  <g class="speed"><rect x="24" y="20" width="3" height="120" fill="url(#vstreak)" style="--i:0"/><rect x="52" y="60" width="2" height="140" fill="url(#vstreak)" style="--i:1"/><rect x="84" y="12" width="2" height="90" fill="url(#vstreak)" style="--i:2"/><rect x="316" y="12" width="3" height="90" fill="url(#vstreak)" style="--i:3"/><rect x="348" y="60" width="2" height="140" fill="url(#vstreak)" style="--i:4"/><rect x="376" y="20" width="2" height="120" fill="url(#vstreak)" style="--i:5"/><rect x="140" y="150" width="3" height="40" fill="url(#vstreak)" style="--i:6"/><rect x="260" y="150" width="2" height="40" fill="url(#vstreak)" style="--i:7"/></g>
+  <g class="climb"><path class="flame" d="M170.6 216.5 Q182.1 316.6 193.6 216.5 Z" fill="url(#vflame)"/><path class="flame" d="M206.4 216.5 Q217.9 316.6 229.4 216.5 Z" fill="url(#vflame)"/><rect x="169.8" y="193.4" width="24.6" height="25.6" fill="#1a0b30" stroke="url(#vgold)" stroke-linejoin="round" stroke-width="2"/><rect x="205.6" y="193.4" width="24.6" height="25.6" fill="#1a0b30" stroke="url(#vgold)" stroke-linejoin="round" stroke-width="2"/><polygon points="200,4 320.3,193.4 297.3,208.8 102.7,208.8 79.7,193.4" fill="url(#vfill)" stroke="url(#vgold)" stroke-linejoin="round" stroke-width="3.4"/><path d="M148.8 84.6 V208.8 M251.2 84.6 V208.8 M115.5 137 V208.8 M284.5 137 V208.8" stroke="url(#vgold)" stroke-width="1.2" opacity=".5" fill="none"/><polygon class="lit" points="200,4 320.3,193.4 297.3,208.8 102.7,208.8 79.7,193.4" fill="#ffd23a"/><rect x="110.4" y="154.6" width="1.4" height="48.4" fill="#ffd23a" opacity="0.61"/><rect x="169.4" y="135.2" width="2" height="42.3" fill="#ffd23a" opacity="0.65"/><rect x="256.8" y="131.1" width="2" height="24" fill="#ffd23a" opacity="0.42"/><rect x="233" y="161" width="2" height="32.1" fill="#fff" opacity="0.61"/><rect x="275.8" y="151.3" width="2" height="40" fill="#ffd23a" opacity="0.76"/><rect x="169.9" y="96.9" width="1.4" height="20.8" fill="#fff" opacity="0.77"/><rect x="120.9" y="159.6" width="2" height="25.2" fill="#fff" opacity="0.48"/><polygon points="123.2,165.3 79.7,193.4 102.7,208.8 130.9,208.8" fill="url(#vtip)" stroke="url(#vgold)" stroke-linejoin="round" stroke-width="1.7"/><polygon points="276.8,165.3 320.3,193.4 297.3,208.8 269.1,208.8" fill="url(#vtip)" stroke="url(#vgold)" stroke-linejoin="round" stroke-width="1.7"/><rect x="148.5" y="149.9" width="5.6" height="61.4" fill="url(#vtip)"/><rect x="245.8" y="149.9" width="5.6" height="61.4" fill="url(#vtip)"/><rect x="180.8" y="46.2" width="38.4" height="166.4" rx="19.2" fill="url(#vfill)" stroke="url(#vgold)" stroke-linejoin="round" stroke-width="2.9"/><circle class="halo" cx="200" cy="98.7" r="41" fill="url(#vhalo)" opacity=".85"/><ellipse class="can" cx="200" cy="98.7" rx="14.1" ry="33.3" fill="url(#vcan)"/></g></svg>
  <h2 class="vword" id="vicWord" aria-label="Victory"></h2>
  <p class="vsub" id="vicSub"></p>
  <button class="vgo" id="vicGo" type="button">Continue</button>
@@ -903,7 +908,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.42.3',RELEASED='2026-12-15';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.43.0',RELEASED='2026-12-15';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -3916,7 +3921,8 @@ document.addEventListener('keydown',e=>{if($('defeat').hidden)return;
  else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();defeatAct('next')}},true);
 
 /* ================= victory banner =================
- After the Overmind falls: a winged crest assembles, VICTORY materialises letter by letter, a gold shine sweeps it,
+ After the Overmind falls: the Skiff climbs into place nose up (its engines burning, speed lines streaking past, its
+ canopy lighting up), VICTORY materialises letter by letter, a gold shine sweeps it,
  then Continue leads to the debrief (showEnd). Click, Enter or Space at any time skips the build-up.
  The victory music is MUSIC.victory (see audio); it starts with the banner. Other code can listen for the
  'astro:victory' window event (detail: level, score, pilot). */
