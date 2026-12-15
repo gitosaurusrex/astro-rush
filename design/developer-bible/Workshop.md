@@ -102,3 +102,97 @@ Use a sealed arena when the six-way controls change the decision. Reveal the vic
 |---|---|---|
 | 01 | Proposed campaign, concept paintings and encounter walkthrough | Codex v0.41.5 and badge captures. New mechanics await prototype tests. |
 | 02 | Aleph Zero, the Overmind’s fall, first contact, the Continuum and the proposed Echo system | Expansion v0.44.0 at e6d8c09, film and engine captures, story and design discussions. |
+
+## Aleph Zero and the opening story
+
+Proposed copy for the About screen, the player’s Codex and the launch sequence. The writer’s notes below contain campaign spoilers. See edition 02, pages 8–13, 25 and 28.
+
+### About • The story so far
+
+The first evidence of extraterrestrial intelligence was discovered beyond the asteroid belt.
+
+An immense artificial structure, growing steadily in the darkness between worlds.
+
+For months, humanity watched as autonomous machines assembled its towering walls, crystalline spires and vast geometric causeways. Every attempt at communication went unanswered.
+
+We named it the **Bastion**.
+
+Then, without warning, the invasion began.
+
+At the heart of the fortress resides the **Overmind**, an intelligence of extraordinary computational power. Every hostile vessel, every automated defense and every coordinated assault on Earth originates from within its walls.
+
+Its creators remain unknown. Its purpose is becoming increasingly clear.
+
+Humanity has one opportunity to end the invasion before our defenses collapse.
+
+A single experimental fighter has been dispatched to penetrate the Bastion and destroy the Overmind.
+
+You are its pilot.
+
+**Call sign — ALEPH ZERO**<br>
+**Transponder — XRT-595**
+
+### Codex • Aleph Zero
+
+*Experimental Interstellar Fighter*
+
+| Flight record | Details |
+| --- | --- |
+| Class | Skiff |
+| Call sign | ALEPH ZERO |
+| Transponder | XRT-595 |
+| Origin | Earth |
+| Crew | 1 |
+| Operational units | 1 |
+
+The most advanced spacecraft ever constructed by humanity, Aleph Zero is the culmination of an unprecedented international scientific endeavor.
+
+Its development brought together Earth’s foremost physicists, aerospace engineers and materials scientists under a single mandate to build a craft capable of carrying humanity beyond the boundaries of its solar system.
+
+The arrival of the Bastion gave that endeavor a new purpose.
+
+With its distinctive white delta hull, crimson dorsal spine and twin vertical stabilizers, the Skiff conceals an extraordinary concentration of experimental technology beneath its compact exterior.
+
+Its propulsion system permits abrupt changes in altitude and direction that would tear a conventional spacecraft apart. An advanced shielding system protects its single occupant, while its forward-mounted ray emitter provides the precision necessary to operate within the Bastion’s confined architecture.
+
+Only one flightworthy prototype exists.
+
+The scientists who built it named it after **aleph-null (ℵ₀)**, the mathematical designation for the smallest infinity. A tribute to the limitless possibilities that awaited humanity among the stars.
+
+Today, the survival of that humanity rests aboard it.
+
+### Before launch • Radio check
+
+> **EARTH CONTROL**<br>
+> Final systems check complete. Confirm transponder.
+>
+> **ALEPH ZERO**<br>
+> XRT-595. Transmitting.
+>
+> **EARTH CONTROL**<br>
+> Signal acquired. We have you, Aleph Zero.
+>
+> *A brief pause.*
+>
+> **EARTH CONTROL**<br>
+> Good luck out there. We’ll be listening.
+
+### Writer’s notes • Campaign spoilers
+
+**Give the pilot one ship to bring home.** At launch, Earth is under attack and destroying the Overmind can end the invasion. Let the pilot believe that all the way through Victory. The campaign gradually reveals that the pilot is fighting for the right of humanity’s future to exist.
+
+**Let recognition come first.** Show `ALEPH ZERO` and `XRT-595` together during the radio check, using the same lettering and placement as the navicomputer in the film. Give players who skip the Codex or play without sound a chance to learn both. When the first friendly return appears after the Bastion falls, leave it alone for the planned two seconds. Let the player recognize their own ship before the list fills up. Keep the Level 1 title silent.
+
+**Save the competing histories for the Archive.** The Continuum compares histories and discards futures in which Earth wins. Keep that knowledge out of the opening. The earlier idea of images of Earth converging on a dark, silent planet could appear among the Archive’s records. Let the player discover what the machine discarded alongside what it kept. Leave open whether each choice creates a history or reveals one that already existed.
+
+**Put a map of home beneath the canopy.** A small illuminated map shows Earth at night. Each point of light marks a place where someone helped build Aleph Zero, from university laboratories and factories to remote observatories and tracking stations. The map stays lit on emergency power. Show it briefly at launch. Return to it later, once the pilot understands how many versions of home are at stake.
+
+**Bring Earth Control back at the Axis.** Let “We’ll be listening” hang unanswered until the proposed final transmission on page 28. Earth Control can acknowledge a brief loss of contact without explaining what it knows about the pilot’s journey.
+
+> Aleph Zero, this is Earth Control.
+>
+> We lost you for a second there.
+>
+> Welcome home.
+
+Hold on black through the first two lines. On “Welcome home,” trace the horizon of Earth in a thin line of light and bring back the title melody in a single voice.
