@@ -903,7 +903,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.42.0',RELEASED='2026-12-14';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.42.1',RELEASED='2026-12-14';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1469,7 +1469,10 @@ const chrome=(k,c)=>{let m=MC.get(k);if(!m){m=lowPower?new THREE.MeshStandardMat
 const plastic=(c,o={})=>lowPower?new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:0,...o}):new THREE.MeshPhysicalMaterial({color:c,roughness:.38,metalness:0,clearcoat:.6,clearcoatRoughness:.28,...o});
 const mat=(k,c,o)=>{let m=MC.get(k);if(!m){m=plastic(c,o);MC.set(k,m)}return m};
 const metal=(k,c,r=.45)=>{let m=MC.get(k);if(!m){m=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.65});MC.set(k,m)}return m};
-const glow=(k,c,op=1,add=true)=>{let m=MC.get(k);if(!m){m=new THREE.MeshBasicMaterial({color:c,transparent:op<1||add,opacity:op,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,toneMapped:false});MC.set(k,m)}return m};
+/* A see-through glow leaves the depth buffer alone. A solid one (opacity 1, not additive) must write it: three.js draws
+   solid meshes in material order, not back to front, so one that skips depth gets painted over by the deck or a piece
+   behind it whenever their material happens to come later. That is how the health pips came and went (v0.42.1). */
+const glow=(k,c,op=1,add=true)=>{let m=MC.get(k);if(!m){const solid=op>=1&&!add;m=new THREE.MeshBasicMaterial({color:c,transparent:!solid,opacity:op,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:solid,toneMapped:false});MC.set(k,m)}return m};
 const clear=new THREE.MeshPhysicalMaterial({color:0xdff3ff,roughness:.05,metalness:0,transparent:true,opacity:.32,clearcoat:1,depthWrite:false});
 function rrShape(w,d,r){const s=new THREE.Shape(),x=w/2,y=d/2;r=Math.min(r,x,y);s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);return s}
 function rbox(w,h,d,b=.03,cr=.05){return G(`rb${w}|${h}|${d}|${b}|${cr}`,()=>{const g=new THREE.ExtrudeGeometry(rrShape(w-2*b,d-2*b,cr),{depth:Math.max(.002,h-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5});g.rotateX(-Math.PI/2);g.translate(0,b,0);return g})}
@@ -1603,6 +1606,8 @@ function reflectDeck(cam,now){
  // from its own framebuffer, reflect warnings, or spend another shadow pass.
  const hidden=scene.children.filter(o=>o.visible&&!o.isLight&&o!==dynG&&o!==staticG);
  for(const o of [ghostG,ghostStand?.g])if(o?.visible)hidden.push(o);
+ // health pips are a read-out over the piece, not part of it: they never show in the deck
+ for(const r of EM.values()){const p=r.g.userData.pips;if(p?.visible)hidden.push(p)}
  const sky=scene.background,sh=renderer.shadowMap.autoUpdate,prev=renderer.getRenderTarget();
  try{
   for(const o of hidden)o.visible=false;
@@ -1981,7 +1986,7 @@ function buildRepair(){const g=new THREE.Group();const base=chrome('rpB',0x3a306
  mesh(G('rpcap',()=>new THREE.CylinderGeometry(.14,.18,.04,28)),shell,0,.32,0,g);
  for(const r of[0,Math.PI/2]){const c=new THREE.Mesh(G('rpcross',()=>new THREE.BoxGeometry(.22,.035,.07)),grn);c.position.y=.355;c.rotation.y=r;g.add(c)}
  setShadow(g);band.castShadow=false;return g}
-function hpPips(n,y){const g=new THREE.Group();g.position.y=y;for(let i=0;i<n;i++){const p=new THREE.Mesh(G('pip',()=>new THREE.OctahedronGeometry(.06)),glow('pipOn',0xff4d5a,1,false));p.position.x=(i-(n-1)/2)*.16;g.add(p)}return g}
+function hpPips(n,y){const g=new THREE.Group();g.position.y=y;for(let i=0;i<n;i++){const p=new THREE.Mesh(G('pip',()=>new THREE.OctahedronGeometry(.06)),glow('pipOn',0xff4d5a,1,false));p.position.x=(i-(n-1)/2)*.16;p.userData.readout=true;g.add(p)}return g}
 /* ---- the Overmind: five hollow crystal spires stand free on board row SPIRE_Y+1 (A, C, E, G, I), in front of merged armour
    towers on the next two rows and a rear keep with the red rhombus eye. Everything sits on the hex grid, in the void-black etched look of
    project files overmind-renders/overmind-final.png. Each spire has paper-thin walls, a red data crystal in a niche on
@@ -2532,7 +2537,7 @@ function outlineGroup(lz){if(!lz||!lz.e)return null;const r=EM.get(lz.e.id);if(!
  if(lz.e.type==='overmind'){const sp=r.g.userData.spires&&r.g.userData.spires[lz.sec];return sp?sp.g:null}return r.g}
 function outlineSet(g){if(g===OUTL.g)return;for(const o of OUTL.list)o.layers.disable(OUTL_LAYER);OUTL.list=[];OUTL.g=g;if(!g)return;
  g.traverse(o=>{const m=Array.isArray(o.material)?o.material[o.material.length-1]:o.material;
-  if(o.isMesh&&m&&m!==scanMat&&m.blending!==THREE.AdditiveBlending&&!(m.transparent&&m.opacity<.15)){o.layers.enable(OUTL_LAYER);OUTL.list.push(o)}})}
+  if(o.isMesh&&m&&m!==scanMat&&!o.userData.readout&&m.blending!==THREE.AdditiveBlending&&!(m.transparent&&m.opacity<.15)){o.layers.enable(OUTL_LAYER);OUTL.list.push(o)}})}
 /* called every frame from updateOverlays: follows the target, and lets go of a piece that has left the scene */
 function syncOutline(){const g=outlineGroup(OUTL.want);outlineSet(g&&g.parent?g:null)}
 function outlineColour(t){if(reduceMotion())return OUTL.col.copy(OUTL.pink);
@@ -2803,7 +2808,13 @@ let hover=null,tapSel=null,drag=null;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,viewCam())}
 function cellAt(e){setRay(e);if(!ray.ray.intersectPlane(gplane,hitP))return null;const px=hitP.x,py=-hitP.z;if(px<-.15||px>W+.15||py<0||py>L+.5)return null;return hexAtPoint(px,py)}
-function pick(e){setRay(e);const objs=[...EM.values()].map(r=>r.g);for(const r of CM.values())objs.push(r.g);if(shipG)objs.push(shipG);const hits=ray.intersectObjects(objs,true);for(const h of hits){let o=h.object;while(o&&o!==shipG&&o.userData.ent===undefined&&o.userData.salv===undefined)o=o.parent;if(!o)continue;if(o===shipG)return{ship:true};if(o.userData.salv!==undefined){if(S.salv.some(c=>c.id===o.userData.salv))return{salv:o.userData.salv};continue}const en=S.ents.find(q=>q.id===o.userData.ent);if(en&&en.alive)return{id:en.id}}return null}
+/* Only a piece's solid, visible body takes a click. Outlines are lines, and three.js counts a ray as touching a line anywhere
+   within one world unit of it (about a hex), so the Gatekeeper's and the Overmind's edges used to catch clicks on the hexes
+   around them, right where their deck reflections show. Light (additive glows, shafts, beams) and hidden parts (spent
+   health pips) don't count either, so the hex under them gets the click. */
+function solidHit(o){if(o.isLine||o.isPoints)return false;const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&m.blending===THREE.AdditiveBlending)return false;
+ for(let q=o;q;q=q.parent)if(!q.visible)return false;return true}
+function pick(e){setRay(e);const objs=[...EM.values()].map(r=>r.g);for(const r of CM.values())objs.push(r.g);if(shipG)objs.push(shipG);const hits=ray.intersectObjects(objs,true);for(const h of hits){if(!solidHit(h.object))continue;let o=h.object;while(o&&o!==shipG&&o.userData.ent===undefined&&o.userData.salv===undefined)o=o.parent;if(!o)continue;if(o===shipG)return{ship:true};if(o.userData.salv!==undefined){if(S.salv.some(c=>c.id===o.userData.salv))return{salv:o.userData.salv};continue}const en=S.ents.find(q=>q.id===o.userData.ent);if(en&&en.alive)return{id:en.id}}return null}
 cv.addEventListener('pointerdown',e=>{FL.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,orbit:e.ctrlKey||e.button===2};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -4354,7 +4365,13 @@ window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return s
  arm,get overmind(){return S&&overmind()},get perkAsk(){return CH.hold&&CH.acts?CH.acts.map(a=>a.t):null},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
-if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({snapCamera(){
+if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({pipInfo(id){
+ /* a piece's health pips: how many show, whether they write depth, where each one and its deck mirror image land on screen */
+ const r=EM.get(id),p=r&&r.g.userData.pips;if(!p)return null;const cr=cv.getBoundingClientRect(),scr=v=>{v.project(camera);return{x:cr.left+(v.x+1)/2*cr.width,y:cr.top+(1-v.y)/2*cr.height}};
+ const on=p.visible?p.children.filter(q=>q.visible):[];r.g.updateMatrixWorld(true);
+ return{shown:on.length,outlined:p.children.filter(q=>q.layers.isEnabled(OUTL_LAYER)).length,depthWrite:p.children.every(q=>q.material.depthWrite),transparent:p.children.some(q=>q.material.transparent),
+  at:on.map(q=>{const w=q.getWorldPosition(new THREE.Vector3());return{pip:scr(w.clone()),mirror:scr(w.clone().setY(-w.y))}})}},
+ pipMeshes(id){const r=EM.get(id),p=r&&r.g.userData.pips;return p?p.children:[]},solidHit,snapCamera(){
  const sp=RP.get('ship');camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
  if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get aimFloor(){return AIMF&&{quiet:AIMF.quiet,dirs:{...AIMF.dirs}}},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
