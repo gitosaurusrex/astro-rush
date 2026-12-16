@@ -8,7 +8,7 @@ const {chromium}=require('playwright');
 const path=require('path'),fs=require('fs');
 const {ROOT}=require('./lib');
 const ORIGIN='http://sfxbench.test';
-const TYPES={'.html':'text/html','.js':'text/javascript','.json':'application/json','.ico':'image/x-icon','.png':'image/png','.svg':'image/svg+xml'};
+const TYPES={'.css':'text/css','.html':'text/html','.js':'text/javascript','.json':'application/json','.ico':'image/x-icon','.png':'image/png','.svg':'image/svg+xml'};
 (async()=>{const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
  const page=await browser.newPage({viewport:{width:1500,height:950}});const errors=[],fail=[],out={};const ok=(c,m)=>{if(!c)fail.push(m)};
  page.on('console',m=>{if(m.type()==='error'&&!/favicon/.test(m.text()))errors.push(m.text())});page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));

@@ -208,6 +208,7 @@ scenes:[
  {name:'Shoot a repair cell',note:'The same, with a shield point.',steps:[['playerLaser',0],['explosion',0,0,1],['shieldPickup',0,260,1]]},
  {name:'Down a Dart, salvage drops',note:'A kill that drops a salvage canister.',steps:[['playerLaser',0],['explosion',0,0,1],['bonus',0,300,1]]},
  {name:'Wing an ion tower',note:'Your ray hits an ion tower that takes two hits: the die roll hits and it is damaged but still standing.',steps:[['playerLaser',0],['armourHit',0,0,1]]},
+ {name:'Activate Overcharge and fire',note:'The pilot uses a banked perk and fires three quarters of a second later. The pause represents player input.',steps:[['perkPickup',0],['overchargeShot',0,750]]},
  {name:'Overcharged kill',note:'The Overcharge perk is on and the shot destroys a ray turret.',steps:[['overchargeShot',0],['explosion',0,0,1]]},
  {name:'Scan a gun that can hit you',note:'Sweep, lock, then the threat warning.',steps:[['scanSweep',0],['scanLock',0,240],['scanThreat',0,520]]},
  {name:'Scan something harmless',note:'Sweep and lock only.',steps:[['scanSweep',0],['scanLock',0,240]]},
