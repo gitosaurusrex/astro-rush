@@ -4,6 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-16
+
+### Added
+- **A checkpoint after the Gatekeeper.** Once the Gatekeeper falls, its old arena is a checkpoint. If you go down later (shot down or out of fuel), the DEFEAT banner leads with **Continue from the Gatekeeper's arena**. It lists what you start with: shields, fuel, the banked perk and your score. Beneath it are **Retry Level N** (the launch pad, as before), **New game** (a fresh Level 1 fortress, leaving this board behind) and **Debrief**. The debrief offers Continue from the arena too. Continue puts you on E31 at ALT 2, a fresh turn in a stretch no gun reaches. Everything ahead is as it was when the Gatekeeper fell: the wall stays sunk, the arena stays powered down, and anything you destroyed after that is back. You start with the shields you began the level with (or more, if you had more at the kill). Your fuel is what you had at the kill, the wreck's +3 included, but never less than 15. The Gatekeeper's perk is in your bank, and your score goes back to what it was at the kill, so the same enemies don't pay twice. Continues are unlimited, turns keep counting and the debrief counts your continues. Two-pilot games have no checkpoint, since both pilots fly the same mission. Before the Gatekeeper falls, defeat works as before. The Rules sheet mentions the checkpoint.
+- The debug view's header shows when the checkpoint is set and how many continues you've used, and the Skiff's path starts a new ringed stretch (C1, C2…) at each continue. Replay files keep only a flag for the checkpoint, not the copy of the game state the game holds.
+- `tools/tests/checkpoint.js` checks all of the above, jumping straight to each state. `CONTINUES=n node tools/tests/autopilot.js` lets the autopilot bot take Continue up to n times in a mission.
+
 ## [0.43.0] - 2026-12-15
 
 ### Changed
