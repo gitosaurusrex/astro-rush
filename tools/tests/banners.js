@@ -3,7 +3,9 @@
 // steady: its face and the eye's glow never pulse, with Reduce motion off or on (Reduce motion used to squeeze their
 // endless pulse into a 0.01 s loop, a fast flicker). The five spires' light shafts still strobe slowly, as in the game,
 // and hold still with Reduce motion. Also checks that a Skiff lined up on a spire when the mission ends loses its target
-// outline on both banners. SHOT=<prefix> saves the DEFEAT banner.
+// outline on both banners. Since v0.43.0 it also checks the VICTORY banner's Skiff: it climbs into place, its wing lights
+// once and holds, its canopy opens, and its engine flames pulse slowly (held still with Reduce motion).
+// SHOT=<prefix> saves both banners.
 const {open,start}=require('./lib');
 (async()=>{const SHOT=process.env.SHOT;const {browser,page,errors}=await open({viewport:{width:1280,height:800},hideDebug:true});let bad=0;
  const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};await start(page,'solo');
@@ -43,7 +45,21 @@ const {open,start}=require('./lib');
   await page.waitForFunction(()=>!document.querySelector('#victory').hidden,null,{timeout:15000});
   ok(!(await outlined()),tag+': no target outline behind the VICTORY banner');
   await page.waitForFunction(()=>document.querySelector('#victory').classList.contains('done'),null,{timeout:5000});
-  const vl=await loops('#victory');ok(vl.every(c=>c==='vrays'),tag+': on VICTORY only the slow sun rays loop ('+(vl.join(', ')||'none')+')');
+  const vl=await loops('#victory');
+  if(rm)ok(vl.every(c=>c==='vrays'),'Reduce motion: on VICTORY only the slow sun rays loop ('+(vl.join(', ')||'none')+')');
+  else ok(vl.every(c=>c==='vrays'||c==='flame')&&vl.includes('flame'),'motion on: on VICTORY only the sun rays and the Skiff\'s engine flames loop ('+(vl.join(', ')||'none')+')');
+  // the Skiff emblem (v0.43.0): it has climbed into place, its wing lit once and holds, its canopy is open, and its
+  // engine flames pulse slowly (2.4 s), or hold still with Reduce motion
+  const vs=async()=>page.evaluate(()=>{const q=s=>getComputedStyle(document.querySelector('#victory .vship '+s));
+   return{climb:q('.climb').transform,climbOp:+q('.climb').opacity,lit:+q('.lit').opacity,can:q('.can').transform,flame:+getComputedStyle(document.querySelectorAll('#victory .vship .flame')[0]).opacity}});
+  const vss=[];const t1=Date.now();while(Date.now()-t1<2600){vss.push(await vs());await page.waitForTimeout(80)}
+  const still=m=>m==='none'||m==='matrix(1, 0, 0, 1, 0, 0)';
+  ok(vss.every(s=>still(s.climb)&&s.climbOp===1),tag+': the Skiff has climbed into place and stays there');
+  ok(spread(vss,'lit')<.01&&Math.abs(vss[0].lit-.12)<.02,tag+': the Skiff\'s wing lights once and holds at '+vss[0].lit.toFixed(2));
+  ok(vss.every(s=>still(s.can)),tag+': the canopy is open');
+  if(rm)ok(spread(vss,'flame')<.01,'Reduce motion: the engine flames hold still at '+vss[0].flame.toFixed(2));
+  else{const sp=spread(vss,'flame');ok(sp>.08&&sp<.3,'motion on: the engine flames pulse slowly (opacity '+Math.min(...vss.map(s=>s.flame)).toFixed(2)+' to '+Math.max(...vss.map(s=>s.flame)).toFixed(2)+')')}
+  if(SHOT&&!rm){await page.screenshot({path:SHOT+'victory.png'});console.log('saved',SHOT+'victory.png')}
   await page.evaluate(()=>{const v=document.querySelector('#victory');v.hidden=true;v.classList.remove('done')});
   await page.evaluate(()=>{const S=__astroRush.S;S.phase='move';S.ship.hull=3;S.ship.fuel=Math.max(S.ship.fuel,10)});
  }

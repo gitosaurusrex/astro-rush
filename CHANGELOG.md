@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-15
+
+### Changed
+- **The VICTORY banner shows your Skiff.** You asked for the victory screen to be reworked around the Skiff, pointed upward, keeping the gold outline and pairing with the DEFEAT banner. The winged crest is gone: the Skiff, seen from above with its nose up, now climbs into place behind **VICTORY** in gold outline, its wingtips and twin fins in pink-orange, speed lines streaking past and its engines burning. Its wing lights up once and settles, and its canopy opens with a cyan glow, the way the Overmind's eye opens on DEFEAT. It has the DEFEAT emblem's size, line width and overlap with the word, and the board behind it is dimmed the same way, so the two banners read as a pair. The engine flames pulse slowly; with Reduce motion they hold still.
+
+### Fixed
+- **The VICTORY ring burst is round.** The ring of light that bursts outward as the banner finishes building was drawn as a square, because a game-wide style squares off every corner. It is a circle again.
+
 ## [0.42.3] - 2026-12-15
 
 ### Fixed
