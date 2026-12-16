@@ -40,6 +40,8 @@ debug-view.js       the top-down debug view and replay viewer (loads only with ?
 autopilot.js        the lookahead autopilot bot (not in the UI yet; loads only with ?debug)
 CHANGELOG.md        what changed in each version
 CREDITS.md          music licenses and attributions
+LICENSE             MIT License for Astro Rush's own code and art
+THIRD_PARTY_NOTICES.md  licenses of the music, libraries and fonts
 assets/             cover art, banner and screenshots
 assets/audio/music/ the six music tracks (see CREDITS.md)
 docs/               these developer docs
@@ -75,6 +77,8 @@ The Full profile updates a half-size reflection at most 20 times a second during
 Lite also skips the environment map. The two base and emission maps together use about 50, 28 and 20 MiB respectively before mipmaps, excluding staging canvases.
 
 A coarse pointer defaults to Standard and a fine pointer defaults to Full. The saved `astroRush.graphics` choice takes precedence. With no saved profile, the old `astroRush.lite=1` still selects Lite. A WebGL loss saves Lite for the next load. Players can change it in Settings. The `?lite` link forces Lite without changing the preference. The `?full` and `?standard` shortcuts save a choice once and remove themselves from the URL so later changes and fallback still work. Free Look exports use the running canvas resolution on the lighter profiles.
+
+A solid (non-transparent) material that skips depth writes gets painted over by whatever draws after it, because three.js sorts solid meshes by material, not by distance. That is why the health pips came and went before v0.42.1: they now write depth and stay out of the reflection pass. Clicks follow the same idea: `pick()` takes a click only on a solid, visible mesh (`solidHit()`), never a line, additive glow or hidden part, because three.js counts a line as hit anywhere within about a hex of it.
 
 Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
 

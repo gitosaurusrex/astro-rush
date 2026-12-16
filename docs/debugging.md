@@ -26,7 +26,7 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 - Each piece is a chip with an ID: two letters for the type and its number. `TU28` is ray turret 28. Flying pieces add their altitude: `RK33@0` is a homing rocket at ALT 0, and `SK@1` is your Skiff at ALT 1.
 - `W3` is a wall 3 levels high. `F2–3` is a force field at ALT 2 and 3. A dashed cyan ring marks a force-field gate.
 - A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves and the dashed yellow line is where the ray goes.
-- Red hatching marks the warned laser lines, each named at its far end with the roll it needs on the Skiff at its altitude: `XF E-SW 4+` is spire E's crossfire going SW, and `GL S 5+` is the Gatekeeper's laser beam going S. Each turn one spire warns of its fan of three (SW, S, SE), and so does the Gatekeeper.
+- Red hatching marks the warned laser lines, each named at its far end with the roll it needs on the Skiff at its altitude: `XF E-SW 4+` is spire E's crossfire going SW, and `GL S 5+` is the Gatekeeper's laser beam going S. Each turn one spire warns of its fan of three (SW, S, SE), and so does the Gatekeeper. Since v0.42.2 a line ends just before the first ground piece in its way, so its hatching stops there; Copy state adds `STOPS before the Ray turret on I58` to the line.
 - A purple floor is All Range Mode: the approach zone, and the Gatekeeper's arena (rows 31–35) only while the Gatekeeper stands. After it falls the arena is plain hexes again.
 - A glowing cyan bar along the back of a row is the **edge force field**: in All Range Mode no move takes the Skiff back past it. It stands behind row 31 in the arena and behind row 57 in the approach zone.
 - The Gatekeeper (`GK`) rides a rail on row 35, drawn as gold dashes. Behind it the inner wall on row 36 is sealed: each hex reads `SEAL W4` in violet until the Gatekeeper falls and the wall sinks.
@@ -38,7 +38,7 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 
 1. The version, seed, level, mode, turn, phase (the game's own ids: `roll`, `move`, `fire` (shown as `fire (Attack step)` since v0.41.1, when the step was renamed), `anim`, `over`), thrust die and thrust left, whether the shot is used, the aim, any perk with its uses left ("2 shots left", "until hit"), a banked perk and the **Die rolls** setting. While a die roll is on screen it also says `ROLLING NOW` with the roll's name, die and result.
 2. The Skiff's hex, altitude, shields, fuel, score and stretch of the board, whether All Range Mode is on, where the edge field stands, and `ON WARNED LINE` with the line's name and roll when the Skiff sits on one.
-3. The Gatekeeper (its hex and HP, awake or asleep until row 29, the wall sealed or open, or down) and the Overmind (spires down, shielded and open, the rows its crossfire and rockets start).
+3. The Gatekeeper (its hex and HP, awake or asleep until row 29, the wall sealed or open, or down; once it is down, `CHECKPOINT set: Continue flies on from row 31` with the continues used so far) and the Overmind (spires down, shielded and open, the rows its crossfire and rockets start).
 4. The number of legal moves, where the ray goes and the warned lines.
 
 **Every piece in play** is listed under the board, nearest the Skiff first, with its hex, altitude (`h1` is the height of a ground piece), hit points, distance and a note such as `HITS SKIFF 5+`, `in ray line 4+` or `+4 fuel`. Pieces that can drop salvage add the d20 a kill needs (`salvage 17+`; it gets easier when your shields or fuel are low). The Gatekeeper's note says whether it's awake, the beams it has warned of and whether the Skiff is on one (in red); the Overmind's names its open spires and crossfire fan. A salvage canister says what it holds, how many moves are left to collect it, and whether it goes to the bank (the Gatekeeper's perk). An ion tower or Pylon that took an armour hit shows it in HP (`1/2`). Destroyed pieces are listed underneath.
@@ -54,7 +54,7 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 
 ### History
 
-The view saves the state at the start of every turn of the level. The Skiff's path is drawn on the board with turn numbers. `T7` marks where turn 7 started, and the dot is red if the Skiff was hit during that turn. Step back through earlier turns with `←` `→` or the slider; a pink REPLAY banner shows which turn you're looking at, and **Live** jumps back to now. The panel on the right lists the ship's log grouped by turn.
+The view saves the state at the start of every turn of the level. The Skiff's path is drawn on the board with turn numbers. `T7` marks where turn 7 started, and the dot is red if the Skiff was hit during that turn. Each Continue from the Gatekeeper's arena (v0.44.0) starts a new stretch of path back in the arena, its first dot ringed and labelled `C1`, `C2` and so on. Step back through earlier turns with `←` `→` or the slider; a pink REPLAY banner shows which turn you're looking at, and **Live** jumps back to now. The panel on the right lists the ship's log grouped by turn.
 
 ![Replaying an earlier turn](../design/debug-view/replay.png)
 
@@ -68,7 +68,7 @@ The view saves the state at the start of every turn of the level. The Skiff's pa
 
 **Export replay** saves the level as a `.json` file (about 10 KB a turn), named after its seed, level and turn, such as `astro-rush-replay-seed944305183-L1-T7.json`. It holds every recorded turn, the events by turn and a copy of the rules the drawing needs, so it still opens after the game changes.
 
-The file's `formatVersion` is 2 since v0.37.1: its rules add the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's height, the warned lines' rolls, the approach zone's edge and which pieces drop salvage, and each turn adds its salvage needs (`sneed`) and the Die rolls setting (`dice`). The viewer still opens format 1 files: they draw everything they recorded, without the rolls on warned lines or the salvage needs, and with an edge field only in the arena.
+The file's `formatVersion` is 2 since v0.37.1: its rules add the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's height, the warned lines' rolls, the approach zone's edge and which pieces drop salvage, and each turn adds its salvage needs (`sneed`) and the Die rolls setting (`dice`). Since v0.44.0 a turn may also carry the checkpoint, but only as a flag: `S.cp` is true once it is set (the game itself holds a whole copy of the state there), and `S.start.conts` counts the continues. The viewer still opens format 1 files: they draw everything they recorded, without the rolls on warned lines or the salvage needs, and with an edge field only in the arena.
 
 To open one later, use the replay viewer, [`tools/replay.html`](https://gitosaurusrex.github.io/astro-rush/tools/replay.html) (or `tools/replay.html` in your copy of the repo). Drop the file on the page or pick it. You get the same view and turn slider, starting on the last turn, without loading the game at all.
 
@@ -86,7 +86,7 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 
 | Helper | What it does |
 |---|---|
-| `forceRolls(...values)` | Queues d6 results for the next rolls, in order: thrust, shots, enemy fire, shields, Gatekeeper slides |
+| `forceRolls(...values)` | Queues d6 results for the next rolls, in order: thrust, shots, enemy fire, shields (rolled only while the Overmind has a shield, since v0.42.3), Gatekeeper slides |
 | `forceSalvage(...values)` | Queues d20 results for the next salvage rolls |
 | `clearRolls()` | Empties both queues |
 | `roll(tag, need, mine, opt)` | Plays one roll (the void unless Die rolls is Off) and resolves to its value |
@@ -99,7 +99,10 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `raiseEdge(row)` | Raises the edge force field behind that row (internal row numbers, one less than the board's) |
 | `edge` | The 3D edge field: `{on, y0, k, fx}` |
 | `dropAt(x, y, kind, perk)` | Drops a salvage canister there (`kind` shield, fuel or perk) |
-| `lanceLines(x)`, `crossLines(closed)` | The Gatekeeper's fan from column `x`, and every spire's lines; set `S.lance` or `S.cf` to one to warn of it |
+| `lanceLines(x)`, `crossLines(closed, ents)` | The Gatekeeper's fan from column `x`, and every spire's lines; set `S.lance` or `S.cf` to one to warn of it. Since v0.42.2 each line is cut short by the first ground piece in its way (`cfLive`): `hexes` is where it reaches, `full` the whole line and `stop` the piece it ends on. `cutCrossfire()` runs after every kill, so a line runs on once that piece is gone |
+| `pipInfo(id)` | A piece's health pips: how many show, how many are in the target outline, whether they write depth, and where each pip and its deck mirror image land on screen (v0.42.1) |
+| `pipMeshes(id)` | The pip meshes themselves, for counting draws |
+| `solidHit(obj)` | Whether a mesh hit can take a click: only a solid, visible body, never a line, additive glow or hidden part |
 | `kch`, `och` | The Gatekeeper's and the spires' crystal charge, 0 to 1 (`och` keyed by spire and face, such as `2SW`) |
 | `shb`, `shieldSleeves()` | Build levels of shields powering up or down, by spire; each spire's sleeve, whether it shows and its build level |
 | `debugView(on)` | Opens or closes the debug view |

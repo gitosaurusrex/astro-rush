@@ -8,6 +8,10 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Fixed
 - **No more clipping as you fly into the Gatekeeper's arena or the approach zone.** Two sounds started at the same instant: the ALL RANGE MODE banner's chime and the force field rising behind you (the Deflector sound). Together they peaked about 3.4 dB over full scale, and the game has no limiter, so you heard a brief crackle. The field's sound now waits 220 ms, until the chime has ended, so each is heard on its own and the mix stays at the field's own peak (about 1 dB under full scale). Both moments use the same fix. `tools/tests/entrymix.js` makes the move into each zone, records the sounds that start and adds them up as the game's sound bus does at full volume.
+## [0.44.1] - 2026-12-16
+
+### Changed
+- **The codex and README catch up with v0.42.1 to v0.44.0.** The Overmind and Hazards chapters say a crossfire line stops just before the first ground piece in its way (that piece's hex and the hexes behind it are safe until it's destroyed), and the Gatekeeper's beams follow the same rule. Interface explains that in All Range Mode you aim with the thin beam from the Skiff's nose, and Settings that the fire warning lines show only during the enemy's turn. Units mentions the red health pips. The Overmind chapter says there is no shield roll once its shields are gone. Missions and scoring has a new section, with a picture, on continuing from the Gatekeeper's arena after a later defeat, and the Gatekeeper chapter points to it. The README has a License section. The codex's in-game pictures and the README screenshots are re-taken, so they show the health pips, the single aim line and no warning lines on your turn.
 
 ## [0.44.0] - 2026-12-16
 
