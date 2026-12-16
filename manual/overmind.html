@@ -17,7 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.42.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.44.1</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
@@ -73,7 +73,7 @@
  <h2 id="shields">Shields and Pylons</h2>
  <p>The Overmind starts with <b><span data-n="TUNE.wallShields">2</span> shields</b>: honeycomb sleeves over two of its spires. A shielded spire absorbs your ray.</p>
  <ul>
-  <li><b>They move.</b> Every turn a die moves all the shields one live spire along: <b>1–2 left</b>, <b>3–4 hold</b>, <b>5–6 right</b>, wrapping round at the ends. Knocked-out spires are skipped. A shield leaving a spire powers down, dismantling from the top, then the shield on its new spire powers up, building from the deck.</li>
+  <li><b>They move.</b> Every turn a die moves all the shields one live spire along: <b>1–2 left</b>, <b>3–4 hold</b>, <b>5–6 right</b>, wrapping round at the ends. Knocked-out spires are skipped. Once it has no shields left, there is no shield roll. A shield leaving a spire powers down, dismantling from the top, then the shield on its new spire powers up, building from the deck.</li>
   <li><b>One spire is always open.</b> A shield with no live spire left to guard powers down.</li>
   <li><b>Pylons power them.</b> There are three Pylons on the way in: one in Sector A, one in Sector B and one in the approach zone. Each one you destroy takes one shield away for good, while it has any left. Destroy two and the Overmind has no shields at all.</li>
  </ul>
@@ -86,7 +86,8 @@
   <div>
    <p>Each <b>open</b> spire (live, without a shield) can fire along three lines: its two diagonals and <b>straight down its column</b>. Each turn the Overmind <b>warns</b> of its next volley with red striped hexes: <b>one spire's whole fan of three</b>, the spire whose line passes nearest you. It fires the fan at the end of your next turn. Like the <a href="gatekeeper.html#laser">Gatekeeper</a>, it fires <b>laser beams</b>: the data crystals facing the lines charge up red for about a second, then all three beams strike at once.</p>
    <p>Anything on those hexes when it fires, <b>at any altitude</b>, is hit on <b><span data-n="TUNE.crossfireNeed">4</span>+</b>, or <b><span data-n="cf.alt3">5</span>+ at ALT 3</b>, above the spires. Move off the lines and it misses you completely. A beam that runs out of the back of the zone ends on the zone's force field in a ripple.</p>
-   <div class="note"><b>Tactics</b><p>The straight line runs up the very column you shoot a spire from. So line up, fire, then use your thrust to get off the red hexes, the same dance as the Gatekeeper's fan.</p></div>
+   <p><b>Ground pieces stop it.</b> A crossfire line stops just before the first ground piece in its way (a ray turret, ion tower, scanner dish, fuel pod, repair cell or Pylon), and its beam ends there in a ripple. That piece's hex and the hexes behind it aren't red and are safe at every altitude until the piece is destroyed; then the line runs on to its end. Darts and rockets don't stop it. When it picks which spire's fan to warn of, the Overmind counts only where each line reaches.</p>
+   <div class="note"><b>Tactics</b><p>The straight line runs up the very column you shoot a spire from. So line up, fire, then use your thrust to get off the red hexes, the same dance as the Gatekeeper's fan. A turret or Pylon standing in a line is cover: think twice before you shoot away the piece that shelters you.</p></div>
   </div>
   <figure><img src="img/om-crossfire.jpg" width="900" height="600" alt="The centre spire's warned fan of three: red striped crossfire hexes running down both diagonals and straight down its column across the approach zone, the Skiff beside them"></figure>
  </div>
@@ -112,7 +113,7 @@
  <p>Knock out the fifth spire and the Overmind goes offline: VICTORY. Every fuel point and shield point you have left adds to your score. See <a href="missions.html">Missions and scoring</a>. If it beats you instead, the defeat screen shows it as it stood when you fell: which spires were still lit and where its shields were.</p>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="gatekeeper.html"><span>◂ Previous</span>The Gatekeeper</a><a class="next" href="missions.html"><span>Next ▸</span>Missions and scoring</a></nav><p class="page-foot">Astro Rush codex · version 0.42.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="gatekeeper.html"><span>◂ Previous</span>The Gatekeeper</a><a class="next" href="missions.html"><span>Next ▸</span>Missions and scoring</a></nav><p class="page-foot">Astro Rush codex · version 0.44.1 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>
