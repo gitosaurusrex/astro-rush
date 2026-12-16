@@ -919,7 +919,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.44.0',RELEASED='2026-12-16';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.44.2',RELEASED='2026-12-16';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1619,7 +1619,12 @@ function setEdge(k){const g=EDGE.g;if(!g)return;EDGE.k=k;for(const m of g.childr
  g.userData.seam.opacity=Math.min(1,k*3)*.9}
 function edgeTo(k1,ms){const k0=EDGE.k;if(reduceMotion()||CINE.skip){setEdge(k1);return Promise.resolve()}
  return new Promise(res=>{const t0=performance.now(),d=ms*speedK(),f=()=>{const u=Math.min(1,(performance.now()-t0)/d);if(EDGE.g)setEdge(k0+(k1-k0)*u);if(u<1&&EDGE.g)requestAnimationFrame(f);else res()};f()})}
-function raiseEdge(y0){if(!EDGE.g||EDGE.y0!==y0)buildEdge(y0);if(EDGE.k>=1)return Promise.resolve();sfx('shieldBlock');return edgeTo(1,900)}
+/* The field's hum starts EDGE_SFX_LAG ms after the ALL RANGE MODE banner's chime (bonus), which plays the moment you fly in.
+   Started together, the two peaks summed to about +3.4 dBFS and clipped (v0.44.2). The chime lasts about 210 ms; any start
+   inside it leaves the peak to how the two waves happen to line up, so the hum waits until the chime is over and the mix
+   peaks at the hum's own -1.1 dBFS. tools/tests/entrymix.js checks it. */
+const EDGE_SFX_LAG=220;
+function raiseEdge(y0){if(!EDGE.g||EDGE.y0!==y0)buildEdge(y0);if(EDGE.k>=1)return Promise.resolve();sfx('shieldBlock',EDGE_SFX_LAG);return edgeTo(1,900)}
 function lowerEdge(){if(!EDGE.g)return Promise.resolve();return edgeTo(0,600).then(clearEdge)}
 /* a shot ending on the field: a bright hex ripple spreading where it lands */
 /* any: ripple with no edge field up. Since v0.42.2 a crossfire line stopped by a ground piece ends in the same ripple
