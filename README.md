@@ -85,4 +85,8 @@ Music by The Cynic Project, Cleyton Kauffman, remaxim, Marcelo Fernández, Oblid
 
 Built with [three.js](https://threejs.org/). Fonts: [Zen Dots](https://fonts.google.com/specimen/Zen+Dots), [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) and [Barlow](https://fonts.google.com/specimen/Barlow) from Google Fonts.
 
+## 📜 License
+
+Astro Rush is by [gitosaurusrex](https://github.com/gitosaurusrex), released under the [MIT License](LICENSE). The music, three.js, jsfxr and the fonts keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 <p align="center"><i>Game over? Never. Insert another coin.</i> 🪙</p>

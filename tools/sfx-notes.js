@@ -79,7 +79,7 @@ sounds:{
  shieldBlock:{name:'Deflector',group:'Hits and explosions',often:'sometimes',
   when:'Shared by five force-field moments, so it works as the game\'s "energy shield" sound.',
   triggers:['The Deflector perk absorbs a hit (and is used up).',
-   'The Overmind\'s shields move one spire left or right on its d6, in its turn (rolls 1-2 or 5-6): as the old sleeves start to dismantle from the top (since v0.34.1; new ones then build up from the deck).',
+   'The Overmind\'s shields move one spire left or right on its d6, in its turn (rolls 1-2 or 5-6): as the old sleeves start to dismantle from the top (since v0.34.1; new ones then build up from the deck). Only while the Overmind has a shield: with none left there is no shield roll and no sound (since v0.42.3).',
    'A shield over a spire goes dark for good and dismantles: you destroyed its Pylon, or too few spires are left for it to guard.',
    'The Gatekeeper slides one hex along its rail in its turn (rolls 1-2 or 5-6).',
    'The force field rises along the Gatekeeper\'s arena edge as you fly into the arena, together with the ALL RANGE MODE banner (once a level).'],
