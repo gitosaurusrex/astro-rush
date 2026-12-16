@@ -25,10 +25,10 @@ The game owns the sound definitions. Edits stay in this browser until exported. 
 
 ## Trying it out
 
-Serve the repository over HTTP and open `/tools/sfx.html`. Select **Boss destroyed**, drag a range on the amber waveform, then choose **Fit** and **Spectrum**. Drag a layer, compare A and B, and undo. **Trim peaks** applies a gain reduction to the whole B sound when a stereo render exceeds −1 dBFS.
+Serve the repository over HTTP and open `/tools/sfx.html`. Select **Boss destroyed**, drag a range on the amber waveform, then choose **Fit** and **Spectrum**. Drag a layer, compare A and B, and undo. **Trim peaks** lowers every B layer together until a stereo render peaks at or below −1 dBFS. It measures again after each step, because noise layers render a little differently each time and drive isn't linear.
 
-In **Scene mix**, play **Enter the Gatekeeper's arena**. The two simultaneous cues can exceed full scale. Choose a soundtrack, lower the effects level and play again. The peak numbers describe the mix before monitoring. The moving bars reflect the signal after the selected monitor filter and limiter. **Phone speaker** approximates mono playback between 350 Hz and 6 kHz.
+In **Scene mix**, play **Enter the Gatekeeper's arena**. The two simultaneous cues can exceed full scale. Choose a soundtrack, set **From** to a point in the track, lower the effects level and play again. With a track on, the mix runs for at least 8 seconds and 2 seconds past the last cue, so you hear the music under and after the effects. The peak numbers describe the mix before monitoring. The moving bars reflect the signal after the selected monitor filter and limiter. **Phone speaker** approximates mono playback between 350 Hz and 6 kHz.
 
 **Preview game** opens the game in a fresh frame with the current B sounds. Closing it drops the overrides. Game settings and scores still use normal browser storage. The mixer, timeline and analysis code only load on the workbench page.
 
-**Projects** saves the current edits and saved scenes on this browser origin. Takes and favorites are shared across those projects. JSON backup contains edited sounds only. WAV downloads include all B layers and effects at the game bus gain, with linked peak reduction when needed. Music, monitor controls, bypass, mute and solo never enter the WAV files.
+**Export** opens on **For Claude**, the text to paste into the project. **Projects** saves the current edits and saved scenes on this browser origin. Takes and favorites are shared across those projects. JSON backup contains edited sounds only. WAV downloads include all B layers and effects at the game bus gain, with linked peak reduction when needed. Music, monitor controls, bypass, mute and solo never enter the WAV files.

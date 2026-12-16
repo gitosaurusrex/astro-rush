@@ -138,6 +138,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:12px}
 .mixrow{display:flex;align-items:center;gap:8px;color:var(--mu);margin:9px 0}
 .mixrow select,.mixrow input{flex:1}
 .mixrow output{font:11px var(--mono);width:37px}
+.mixrow input[type=number]{flex:0 0 72px}
+.mixrow.from output{width:auto;font:inherit}
 #timing,#cuePanel{padding:9px 0;border-top:1px solid var(--ln)}
 #timing .opt{display:flex}
 #cuePanel[open] summary{margin-bottom:5px}

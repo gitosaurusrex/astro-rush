@@ -26,8 +26,9 @@ const Sound = (() => {
   }
  }
  // Render an actual stereo graph. The editor master is a monitor trim and never printed.
- async function render(list,level=1,music=null) {
-  const seconds=end(list);
+ // length: the shortest render in seconds, so music can run on past the last cue.
+ async function render(list,level=1,music=null,length=0) {
+  const seconds=Math.max(end(list),length);
   if(seconds>90 || !Number.isFinite(seconds)) throw Error('Shorten the scene to 90 seconds or less.');
   const ctx=new OfflineAudioContext(2,Math.max(1,Math.ceil(seconds*hz)),hz);
   const bus=ctx.createGain();bus.gain.value=.8*level;bus.connect(ctx.destination);
@@ -36,7 +37,7 @@ const Sound = (() => {
    const src=ctx.createBufferSource(),gain=ctx.createGain();
    src.buffer=music.buffer;src.loop=music.loop;
    gain.gain.value=music.gain;
-   src.connect(gain).connect(ctx.destination);src.start(0);
+   src.connect(gain).connect(ctx.destination);src.start(0,music.offset||0);
   }
   return ctx.startRendering();
  }
@@ -62,16 +63,22 @@ const Sound = (() => {
   }
   return b;
  }
+ // Noise layers re-render differently and drive is not linear, so measure again after each step, up to four passes.
  async function trim(k){
   stop();
-  const original=cur(k),token=generation;
+  const original=cur(k),token=generation,roll=variations.get(k),peakDb=async v=>20*Math.log10(Math.max(...peaks(await render(parts(v,null,0,1,roll)))));
   try{
-   const buf=await render(parts(original,null,0,1,variations.get(k)));
+   let v=clone(original),db=await peakDb(v),total=0;
    if(k!==S.sel||cur(k)!==original||token!==generation)return;
-   const peak=Math.max(...peaks(buf)),db=-1-20*Math.log10(peak);
-   if(db>=0)return toast('Peak already at or below −1 dBFS');
-   editV(v=>{for(const [,p] of layersOf(v))volBy(p,db);return v});
-   toast('All B layers lowered by '+(-db).toFixed(1)+' dB');
+   if(db<=-1)return toast('Peak already at or below −1 dBFS');
+   for(let pass=0;pass<4&&db>-1;pass++){
+    const step=-1.05-db;total+=step;
+    for(const [,p] of layersOf(v))volBy(p,step);
+    db=await peakDb(v);
+    if(k!==S.sel||cur(k)!==original||token!==generation)return;
+   }
+   editV(()=>v);
+   toast('All B layers lowered by '+(-total).toFixed(1)+' dB · peak '+db.toFixed(1)+' dBFS');
   }catch(e){toast(e.message)}
  }
  async function downloadWav(k) {

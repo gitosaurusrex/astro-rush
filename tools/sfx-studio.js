@@ -9,7 +9,7 @@ const Studio=(()=>{
   catch{toast('Storage unavailable. Export your edits before leaving.');return false}
  }
  const favorite=k=>saved.stars.includes(k);
- let filter='all',changed=false;
+ let filter='all',changed=false,notesOpen=!mobile.matches;
  const includes=k=>filter==='all'||(filter==='fav'?favorite(k):edited(k));
  const collapsed=new Set();
  const wave={key:null,start:0,zoom:1,len:1,lo:0,hi:null,loop:false,fft:false};
@@ -38,6 +38,7 @@ const Studio=(()=>{
    cv.setAttribute('aria-label','Waveform '+cv.id.slice(-1)+' · click to seek or drag to loop');
    cv.onpointerdown=beginSeek;
   }
+  $('notes').ontoggle=e=>{notesOpen=e.target.open};
   $('panTime').oninput=e=>{wave.start=+e.target.value;drawWaves()};
   $('analysis').hidden=!wave.fft;
   setPressed(btn('fft'),wave.fft);
@@ -324,5 +325,5 @@ const Studio=(()=>{
  window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{
   if(!S.sel)return;drawWaves();timeline();Mixer.redraw();
  },120)});
- return {saved,persist,includes,favorite,view,focusEditor,mount,folds,envelope,plot,waves,timeline,transport,clearCursor};
+ return {saved,persist,includes,favorite,notesOpen:()=>notesOpen,view,focusEditor,mount,folds,envelope,plot,waves,timeline,transport,clearCursor};
 })();

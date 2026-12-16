@@ -424,7 +424,7 @@ function renderMain(){const k=S.sel,n=noteOf(k);if(!k){$('main').innerHTML='';re
  const refs=S.refs[k]||[],L=layersOf(cur(k)),lay=Array.isArray(cur(k))||Array.isArray(S.game[k]);
  $('main').innerHTML=`<div class="head"><div class="t"><h2>${esc(n.name)}</h2><span class="key">${k}</span> · <span class="tag">${esc(n.group)}</span>${n.often?`<span class="tag f-${n.often}">${esc(NOTES.often[n.often])}</span>`:''}${lay?`<span class="tag layered">${L.length} layers</span>`:''}${stale(k)?'<span class="tag bad" title="You edited this sound, then the game\'s own version changed. A is the new game version.">game changed since your edit</span>':''}</div></div>
  <div class="takes"><button data-studio="take">＋ Save take</button><button data-studio="takes">My takes</button></div>
- <details id="notes"><summary>Usage &amp; design notes</summary><p class="when">${esc(n.when)}</p>${(n.triggers||[]).length?`<ul class="trig">${n.triggers.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+ <details id="notes"${Studio.notesOpen()?' open':''}><summary>Usage &amp; design notes</summary><p class="when">${esc(n.when)}</p>${(n.triggers||[]).length?`<ul class="trig">${n.triggers.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
  ${(n.with||[]).length?`<div class="with">Heard with: ${n.with.filter(w=>S.game[w]).map(w=>`<button data-sel="${w}">${esc(noteOf(w).name)}</button>`).join('')}</div>`:''}
  ${n.tip?`<div class="tip">${esc(n.tip)}</div>`:''}
  <details class="code"><summary>In the code: ${refs.length?`${refs.length} call${refs.length>1?'s':''} in index.html`:'<span style="color:var(--bad)">no sfx() call names it</span>'} (read live)</summary><ol>${refs.map(r=>`<li>line ${r.line}${r.where?` <span>in ${esc(r.where)}</span>`:''}<br>${esc(r.snip)}</li>`).join('')}</ol></details></details>
@@ -587,9 +587,9 @@ function renderLoud(){if($('pane-loud').hidden)return;const rows=[];let all=[];
 $('pane-loud').addEventListener('click',e=>{const r=e.target.closest('[data-sel]');if(r)select(r.dataset.sel)});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;stopAll();for(const t of document.querySelectorAll('.tabs [data-tab]')){const on=t===b;t.setAttribute('aria-selected',on);$('pane-'+t.dataset.tab).hidden=!on}if(b.dataset.tab==='loud')renderLoud();if(b.dataset.tab==='ctx')Mixer.mount()});
 /* ---------------- dialogs ---------------- */
-function openExport(){const n=changedKeys().length;let mode='patch';
+function openExport(){const n=changedKeys().length;let mode='claude';
  const d=$('dlg');d.innerHTML=`<h2>Export</h2><p class="note">${n?`${n} sound${n>1?'s':''} changed: ${changedKeys().map(k=>esc(noteOf(k).name)).join(', ')}.`:'No sounds changed yet: edit one first.'}</p>
- <div class="row seg"><button data-em="patch" aria-selected="true">Changes</button><button data-em="claude">For Claude</button><button data-em="block" aria-selected="false">Whole SFX block</button><button data-em="json" aria-selected="false">Backup (.json)</button><span class="sp"></span><button data-ec="copy" class="pri">Copy</button><button data-ec="dl">Download</button><button data-ec="close">Close</button></div>
+ <div class="row seg"><button data-em="claude" aria-selected="true">For Claude</button><button data-em="patch" aria-selected="false">Changes</button><button data-em="block" aria-selected="false">Whole SFX block</button><button data-em="json" aria-selected="false">Backup (.json)</button><span class="sp"></span><button data-ec="copy" class="pri">Copy</button><button data-ec="dl">Download</button><button data-ec="close">Close</button></div>
  <div class="row"><button data-ec="pack">Download all WAVs (.zip)</button><span class="note" id="packStatus" role="status">Full stereo B · 44.1 kHz · 16-bit · peaks trimmed only if clipping</span></div>
  <p class="note" id="emNote"></p><textarea id="emText" readonly spellcheck="false"></textarea>`;
  const NOTE={patch:'Changed SFX entries and a change log for a developer or coding agent.',claude:'Paste this into the Astro Rush project and Claude updates the game: just the changed sounds, plus a plain list of what changed.',
