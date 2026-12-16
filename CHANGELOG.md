@@ -8,6 +8,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Fixed
 - **No more clipping as you fly into the Gatekeeper's arena or the approach zone.** Two sounds started at the same instant: the ALL RANGE MODE banner's chime and the force field rising behind you (the Deflector sound). Together they peaked about 3.4 dB over full scale, and the game has no limiter, so you heard a brief crackle. The field's sound now waits 220 ms, until the chime has ended, so each is heard on its own and the mix stays at the field's own peak (about 1 dB under full scale). Both moments use the same fix. `tools/tests/entrymix.js` makes the move into each zone, records the sounds that start and adds them up as the game's sound bus does at full volume.
+
 ## [0.44.1] - 2026-12-16
 
 ### Changed
