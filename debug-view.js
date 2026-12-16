@@ -18,6 +18,8 @@
 'use strict';
 const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
+/* format 2 files from v0.44.0 on may also carry the checkpoint: S.cp is true once it is set (the game keeps a whole copy
+   of the state there; a recorded turn keeps only the flag) and S.start.conts counts continues */
 /* replay format 2 (v0.37.1) adds the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's
    height, the to-hit rolls of the warned laser lines, the approach zone's floor and which pieces can drop salvage */
 const RULES=GAME?(D=>({SPEC:D.SPEC,VERSION:D.VERSION,SECT_NAME:D.SECT_NAME,ZONE_Y:D.ZONE_Y,WALL_Y:D.WALL_Y,SPIRE_Y:D.SPIRE_Y,SPIRES:D.SPIRES,MAXROW:D.MAXROW,W:D.W,L:D.L,COLS:D.COLS,
@@ -76,7 +78,8 @@ function guns(S){const s=S.ship,ghost=S.perk&&S.perk.k==='ghost'?RULES.ghostPena
 /* the d20 each piece that can drop salvage needs on a kill (it moves with low shields or fuel and the pity bonus) */
 function salvNeeds(){const o={};for(const t of RULES.SALV_TYPES||[])try{o[t]=A.salvNeed(t)}catch(e){}return o}
 const extras=()=>({sneed:salvNeeds(),dice:A.opt&&A.opt.dice});
-function capture(S,final){const c=JSON.parse(JSON.stringify(S));delete c.log;return Object.assign({turn:S.turn,phase:S.phase,final:!!final,S:c,opts:S.phase==='move'&&!final?sumOpts():[],laser:S.phase!=='over'?(()=>{try{return sumLaser(A.laser())}catch(e){return null}})():null},guns(S),extras())}
+/* the checkpoint (v0.44.0) is a whole copy of the state as a string: a recorded turn keeps only that one is set */
+function capture(S,final){const c=JSON.parse(JSON.stringify(S));delete c.log;if(c.cp)c.cp=true;return Object.assign({turn:S.turn,phase:S.phase,final:!!final,S:c,opts:S.phase==='move'&&!final?sumOpts():[],laser:S.phase!=='over'?(()=>{try{return sumLaser(A.laser())}catch(e){return null}})():null},guns(S),extras())}
 function record(){if(!GAME)return false;const S=A.S;if(!S)return false;
  const key=[S.mode,S.seed,S.level,S.pilot,S.start&&S.start.tries].join('|');
  const last=H.snaps[H.snaps.length-1];
@@ -116,7 +119,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
   `SKIFF ${cn(s.x,s.y)} ALT ${s.alt} · shields ${s.hull}/4 · fuel ${s.fuel} · score ${S.score} · ${zone}`+
   (D.on.length?` · ON WARNED LINE ${D.on.map(w=>w.nm+(needOn(w.k,s.alt)?` (hits ${needOn(w.k,s.alt)}+)`:'')).join(', ')}`:'')+
   (radar.length?` · scanner dish down in ${radar.join(', ')}`:''),
-  [k?`GATEKEEPER ${k.alive?`${cn(k.x,k.y)} · ${k.hp}/${SPEC.keeper.hp} HP · ${keeperAwake(S,k)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · wall ${S.cells[INNER_Y].some(c=>c.seal)?`row ${INNER_Y+1} sealed`:'open'}`:'down · wall open · arena powered down'}`:'',
+  [k?`GATEKEEPER ${k.alive?`${cn(k.x,k.y)} · ${k.hp}/${SPEC.keeper.hp} HP · ${keeperAwake(S,k)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · wall ${S.cells[INNER_Y].some(c=>c.seal)?`row ${INNER_Y+1} sealed`:'open'}`:`down · wall open · arena powered down${S.cp?` · CHECKPOINT set: Continue flies on from row ${ARENA_Y0+1}${S.start&&S.start.conts?` (continues so far: ${S.start.conts})`:''}`:''}`}`:'',
    om?`OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}${OM_WAKE_Y!=null?` · crossfire from row ${OM_WAKE_Y+1}, rockets from row ${ROCKET_Y+1}`:''}`:''].filter(Boolean).join(' · ')]}
 /* the warned lines on one line of text: names, then each kind's to-hit roll */
 function linesText(D){if(!D.lines.length)return'';const ks=[...new Set(D.lines.map(w=>w.k))];
@@ -152,7 +155,7 @@ function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEn
  const runs=[];for(const r of armRows){const l=runs[runs.length-1];if(l&&l[1]===r-1)l[1]=r;else runs.push([r,r])}
  out.push(`ALL RANGE MODE rows ${runs.map(([a,b])=>a===b?a:a+'–'+b).join(', ')||'none'}${ARENA_Y0!=null&&!arenaLive(S)?' (the arena powered down when the Gatekeeper fell)':''} · EDGE FIELD ${D.edge!=null?`behind row ${D.edge+1}: no step back past it`:'none'}`);
  const pos=(GAME&&!V.replay&&A.edge)?A.edge:null;if(pos&&pos.on&&pos.y0!==D.edge)out.push(`  (the 3D field stands behind row ${pos.y0+1})`);
- for(const w of D.lines){const n=needOn(w.k,s.alt);out.push(`${w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from} going ${w.l.d}${n?`, hits the Skiff on ${n}+`:''}${onLine(w.l,s.x,s.y)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}`)}
+ for(const w of D.lines){const n=needOn(w.k,s.alt);out.push(`${w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from} going ${w.l.d}${n?`, hits the Skiff on ${n}+`:''}${onLine(w.l,s.x,s.y)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}${w.l.stop?` · STOPS before the ${(SPEC[w.l.stop.type]||{name:w.l.stop.type}).name}${w.l.stop.x!=null?' on '+cn(w.l.stop.x,w.l.stop.y):''} (v0.42.2: a ground piece stops it; its hex and the hexes behind are safe)`:''}`)}
  const sealed=S.cells[INNER_Y]?S.cells[INNER_Y].map((c,x)=>c.seal&&c.w?x:-1).filter(x=>x>=0):[];
  if(sealed.length)out.push(`SEALED WALL row ${INNER_Y+1} ${sealed.length===W?COLS[0]+'–'+COLS[W-1]:sealed.map(x=>COLS[x]).join(',')} W${S.cells[INNER_Y][sealed[0]].w}: nothing passes until the Gatekeeper falls, then it sinks`);
  if(GAME&&!V.replay){const sb=A.shb||{},ks=Object.keys(sb).filter(k=>sb[k]>0&&sb[k]<1);if(ks.length)out.push(`SHIELDS BUILDING ${ks.map(k=>SECT_NAME[k]+' '+sb[k]).join(', ')} (0 = gone, 1 = whole)`)}
@@ -204,10 +207,14 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
  if(D.edge!=null){const y=D.edge;let d='';for(let x=0;x<W;x++){const[cx,cy]=P(x,y),a=w/2,b=h/2,q=w/4;
    const pts=x&1?[[-b,-q],[-b,q]]:[[0,-a],[-b,-q],[-b,q],[0,a]];d+='M'+pts.map(([dx,dy])=>(cx+dx).toFixed(1)+','+(cy+dy).toFixed(1)).join('L')}
   g+=`<path d="${d}" fill="none" stroke="#7ae8ff" stroke-opacity=".25" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#bff6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;}
- /* the Skiff's path: one dot per recorded turn start, numbered, red where that turn hurt the ship */
- const upto=V.replay?H.view:H.snaps.length-1,pts=H.snaps.slice(0,upto+1).map(q=>({t:q.turn,x:q.S.ship.x,y:q.S.ship.y,a:q.S.ship.alt}));
- if(!V.replay&&(!pts.length||pts[pts.length-1].x!==s.x||pts[pts.length-1].y!==s.y||pts[pts.length-1].a!==s.alt))pts.push({t:S.turn,x:s.x,y:s.y,a:s.alt,now:true});
- if(pts.length>1){g+=`<polyline points="${pts.map(p=>P(p.x,p.y).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#fff36b" stroke-width="1.5" stroke-opacity=".5"/>`}
+ /* the Skiff's path: one dot per recorded turn start, numbered, red where that turn hurt the ship. A continue from the
+    checkpoint (v0.44.0) starts a new stretch of line back in the arena, its first dot ringed (C1 = the first continue) */
+ const conts=q=>q.start&&q.start.conts||0;
+ const upto=V.replay?H.view:H.snaps.length-1,pts=H.snaps.slice(0,upto+1).map(q=>({t:q.turn,x:q.S.ship.x,y:q.S.ship.y,a:q.S.ship.alt,c:conts(q.S)}));
+ if(!V.replay&&(!pts.length||pts[pts.length-1].x!==s.x||pts[pts.length-1].y!==s.y||pts[pts.length-1].a!==s.alt))pts.push({t:S.turn,x:s.x,y:s.y,a:s.alt,c:conts(S),now:true});
+ for(const c of new Set(pts.map(p=>p.c))){const run=pts.filter(p=>p.c===c);
+  if(run.length>1)g+=`<polyline points="${run.map(p=>P(p.x,p.y).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#fff36b" stroke-width="1.5" stroke-opacity=".5"/>`;
+  if(c){const[cx,cy]=P(run[0].x,run[0].y);g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="none" stroke="#fff36b" stroke-width="1.5"/><text x="${(cx+h*.3).toFixed(1)}" y="${(cy-w*.3).toFixed(1)}" font-size="${(fs*.78).toFixed(1)}" font-weight="700" fill="#fff36b">C${c}</text>`}}
  const tags=[];pts.forEach((p,i)=>{const[cx,cy]=P(p.x,p.y),hurt=(H.events.get(p.t)||[]).some(e=>HURT.test(e.m));
   g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${hurt?'#ff3355':'#fff36b'}"/>`;
   if(i<pts.length-1||V.replay)tags.push(`<text x="${(cx-h*.42).toFixed(1)}" y="${(cy+w*.42).toFixed(1)}" font-size="${(fs*.78).toFixed(1)}" font-weight="700" fill="${hurt?'#ff6b80':'#fff36b'}">T${p.t}</text>`)});
@@ -219,7 +226,7 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
  if(D.om)SPIRES.forEach((x,i)=>{const sh=D.om.shields.includes(i),dn=!D.om.alive||(D.om.down||[]).includes(i);const[cx,cy]=P(x,SPIRE_Y);
   t+=`<text x="${cx.toFixed(1)}" y="${(cy-fs*.15).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">OM ${SECT_NAME[i]}</text><text x="${cx.toFixed(1)}" y="${(cy+fs*.95).toFixed(1)}" font-size="${(fs*.85).toFixed(1)}" fill="${dn?'#9aa3b5':sh?'#7ad7ff':'#ff8a9c'}" text-anchor="middle">${dn?'DOWN':sh?'SHIELD':'OPEN'}</text>`});
  /* warned line names (XF = a spire's crossfire, GL = the Gatekeeper's laser beams) with their roll on the Skiff, at the far end of each line */
- D.lines.forEach(({l,k,nm})=>{const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y),n=needOn(k,s.alt);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="${k==='laser'?'#ffb14a':'#ff5c7a'}" text-anchor="middle" paint-order="stroke" stroke="#0f1117" stroke-width="3">${esc(nm)}${n?' '+n+'+':''}</text>`});
+ D.lines.forEach(({l,k,nm})=>{if(!l.hexes.length)return;const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y),n=needOn(k,s.alt);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="${k==='laser'?'#ffb14a':'#ff5c7a'}" text-anchor="middle" paint-order="stroke" stroke="#0f1117" stroke-width="3">${esc(nm)}${n?' '+n+'+':''}</text>`});
  /* the ray: from the Skiff to where it stops */
  if(V.laser&&(V.laser.x!==s.x||V.laser.y!==s.y)){const[a,b]=P(s.x,s.y),[c,d]=P(V.laser.x,V.laser.y);g+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#fff36b" stroke-width="2" stroke-dasharray="5 3"/>`}
  /* row numbers along the top and bottom (the column letters are in the pinned gutters), and the zone band above them */
@@ -257,7 +264,7 @@ function events(V){const upto=V.turn,ts=[...H.events.keys()].filter(t=>t<=upto).
  return ts.map(t=>{const h=H.snaps.find(q=>q.turn===t),ev=H.events.get(t)||[];
   return`<div class="dv-ev${t===upto?' dv-now':''}"><b>T${t}</b> ${h?`<i>${cn(h.S.ship.x,h.S.ship.y)}@${h.S.ship.alt}</i> `:''}${ev.map(e=>`<span class="${e.c==='bad'?'dv-bad':e.c==='sys'?'dv-sys':''}">${esc(e.m)}</span>`).join(' · ')}</div>`}).join('')||'<div class="dv-ev">No events yet.</div>'}
 const KEY=`<div class="dv-key"><span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px #3d7bff"></i>SK Skiff @ALT</span>${['turret','flak','radar','fuel','repair','gen','fighter','missile','keeper'].map(k=>`<span><i class="sw" style="background:${COL[k]}"></i>${CODE[k]} ${k==='flak'?'ion tower':k==='gen'?'Pylon':k==='fighter'?'Dart':k==='missile'?'rocket':k==='turret'?'turret':k==='radar'?'scanner':k==='keeper'?'Gatekeeper':k==='fuel'?'fuel pod':'repair'}</span>`).join('')}<span><i class="sw" style="background:${COL.salv}"></i>SV salvage</span>
-<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span style="white-space:normal"><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>warned laser line and its roll on the Skiff: XF E-SW = spire E's crossfire going SW, GL S = the Gatekeeper's beam going S</span><span><i class="sw" style="background:#241d48;box-shadow:inset 0 0 0 1px #4a3f78"></i>All Range Mode floor (the arena only while the Gatekeeper stands)</span><span><i class="sw" style="background:#bff6ff;height:4px;vertical-align:2px"></i>EDGE force field: no step back past it</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#ffc94a 0 5px,transparent 5px 8px);height:4px;vertical-align:2px"></i>Gatekeeper's rail</span><span><i class="sw" style="background:#3d2a66;box-shadow:inset 0 0 0 1px #9a6bff"></i>SEAL W4 sealed wall: sinks when the Gatekeeper falls</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height · salvage 17+ = the d20 a kill needs to drop a canister</span></div>`;
+<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span style="white-space:normal"><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>warned laser line and its roll on the Skiff: XF E-SW = spire E's crossfire going SW, GL S = the Gatekeeper's beam going S</span><span><i class="sw" style="background:#241d48;box-shadow:inset 0 0 0 1px #4a3f78"></i>All Range Mode floor (the arena only while the Gatekeeper stands)</span><span><i class="sw" style="background:#bff6ff;height:4px;vertical-align:2px"></i>EDGE force field: no step back past it</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#ffc94a 0 5px,transparent 5px 8px);height:4px;vertical-align:2px"></i>Gatekeeper's rail</span><span><i class="sw" style="background:#3d2a66;box-shadow:inset 0 0 0 1px #9a6bff"></i>SEAL W4 sealed wall: sinks when the Gatekeeper falls</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn; C1 ringed = the first continue from the checkpoint)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height · salvage 17+ = the d20 a kill needs to drop a canister</span></div>`;
 
 /* ---------------- the overlay ---------------- */
 /* The view fills the window and never scrolls as a whole: the header, the bar, the overview and the board strip keep

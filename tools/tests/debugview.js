@@ -136,7 +136,7 @@ const turns=+(process.argv[2]||6);
  // after the fall: the wall is gone, the arena is plain hexes, no edge field there; the approach zone with spire E's fan
  const zone=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;A.kill(A.keeper);for(const c of S.cells[D.INNER_Y]){c.w=0;c.seal=false}
   const om=A.overmind;om.down=[0];om.hp=4;om.shields=[1,3];S.lance=[];
-  s.x=3;s.y=D.ZONE_Y+1;s.alt=1;S.cf=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2);
+  s.x=3;s.y=D.ZONE_Y+1;s.alt=1;S.cf=A.crossLines(A.closedSecs(om),S.ents).filter(l=>l.sec===2);
   A.dropAt(s.x+1,s.y+1,'perk','lock');A.syncRP();A.refresh();await new Promise(r=>setTimeout(r,400));
   const dv=document.getElementById('dv'),tx=[...dv.querySelectorAll('.dv-board text')].map(t=>t.textContent);
   const bar=dv.querySelector('.dv-board path[stroke="#bff6ff"]');

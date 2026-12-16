@@ -4,6 +4,60 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.44.3] - 2026-12-16
+
+### Fixed
+- **The loudest sounds no longer clip.** Some sounds went over full scale even with nothing else playing, so the speakers cut their tops off and they crackled. The game has no limiter to catch them. Wall sinks (the sealed wall sinking after the Gatekeeper falls) went over by up to 7.7 dB, Boss destroyed by up to 4 dB, and Explosion by up to 0.1 dB on some plays. Each one is now turned down until it peaks at about −1.5 dBFS at worst. Because the old versions were clipping, they sound quieter now: Wall sinks by about 7 dB, Boss destroyed by about 5 dB and Explosion by about 2 dB. The Gatekeeper's whole kill scene, which used to peak about 7 dB over full scale, now peaks at −0.4 dBFS.
+- **The Skiff's last explosion no longer clips.** When the Skiff blew up, the game played the Explosion twice, 90 ms apart, and the pair still went over full scale. It is now one sound, **Skiff destroyed**: the same double blast, with each half turned down so the pair peaks under −1.5 dBFS. It is listed in Settings › Audio › Sound check, and Explosion's description there no longer mentions the Skiff.
+- `tools/tests/sfxstudio.js` now checks that "The Gatekeeper falls" stays under full scale. It checks the workbench's clip warning and Trim peaks on sounds pushed up in B, since the game's own sounds no longer clip.
+
+## [0.44.2] - 2026-12-16
+
+### Fixed
+- **No more clipping as you fly into the Gatekeeper's arena or the approach zone.** Two sounds started at the same instant: the ALL RANGE MODE banner's chime and the force field rising behind you (the Deflector sound). Together they peaked about 3.4 dB over full scale, and the game has no limiter, so you heard a brief crackle. The field's sound now waits 220 ms, until the chime has ended, so each is heard on its own and the mix stays at the field's own peak (about 1 dB under full scale). Both moments use the same fix. `tools/tests/entrymix.js` makes the move into each zone, records the sounds that start and adds them up as the game's sound bus does at full volume.
+
+## [0.44.1] - 2026-12-16
+
+### Changed
+- **The codex and README catch up with v0.42.1 to v0.44.0.** The Overmind and Hazards chapters say a crossfire line stops just before the first ground piece in its way (that piece's hex and the hexes behind it are safe until it's destroyed), and the Gatekeeper's beams follow the same rule. Interface explains that in All Range Mode you aim with the thin beam from the Skiff's nose, and Settings that the fire warning lines show only during the enemy's turn. Units mentions the red health pips. The Overmind chapter says there is no shield roll once its shields are gone. Missions and scoring has a new section, with a picture, on continuing from the Gatekeeper's arena after a later defeat, and the Gatekeeper chapter points to it. The README has a License section. The codex's in-game pictures and the README screenshots are re-taken, so they show the health pips, the single aim line and no warning lines on your turn.
+
+## [0.44.0] - 2026-12-16
+
+### Added
+- **A checkpoint after the Gatekeeper.** Once the Gatekeeper falls, its old arena is a checkpoint. If you go down later (shot down or out of fuel), the DEFEAT banner leads with **Continue from the Gatekeeper's arena**. It lists what you start with: shields, fuel, the banked perk and your score. Beneath it are **Retry Level N** (the launch pad, as before), **New game** (a fresh Level 1 fortress, leaving this board behind) and **Debrief**. The debrief offers Continue from the arena too. Continue puts you on E31 at ALT 2, a fresh turn in a stretch no gun reaches. Everything ahead is as it was when the Gatekeeper fell: the wall stays sunk, the arena stays powered down, and anything you destroyed after that is back. You start with the shields you began the level with (or more, if you had more at the kill). Your fuel is what you had at the kill, the wreck's +3 included, but never less than 15. The Gatekeeper's perk is in your bank, and your score goes back to what it was at the kill, so the same enemies don't pay twice. Continues are unlimited, turns keep counting and the debrief counts your continues. Two-pilot games have no checkpoint, since both pilots fly the same mission. Before the Gatekeeper falls, defeat works as before. The Rules sheet mentions the checkpoint.
+- The debug view's header shows when the checkpoint is set and how many continues you've used, and the Skiff's path starts a new ringed stretch (C1, C2…) at each continue. Replay files keep only a flag for the checkpoint, not the copy of the game state the game holds.
+- `tools/tests/checkpoint.js` checks all of the above, jumping straight to each state. `CONTINUES=n node tools/tests/autopilot.js` lets the autopilot bot take Continue up to n times in a mission.
+
+## [0.43.0] - 2026-12-15
+
+### Changed
+- **The VICTORY banner shows your Skiff.** You asked for the victory screen to be reworked around the Skiff, pointed upward, keeping the gold outline and pairing with the DEFEAT banner. The winged crest is gone: the Skiff, seen from above with its nose up, now climbs into place behind **VICTORY** in gold outline, its wingtips and twin fins in pink-orange, speed lines streaking past and its engines burning. Its wing lights up once and settles, and its canopy opens with a cyan glow, the way the Overmind's eye opens on DEFEAT. It has the DEFEAT emblem's size, line width and overlap with the word, and the board behind it is dimmed the same way, so the two banners read as a pair. The engine flames pulse slowly; with Reduce motion they hold still.
+
+### Fixed
+- **The VICTORY ring burst is round.** The ring of light that bursts outward as the banner finishes building was drawn as a square, because a game-wide style squares off every corner. It is a circle again.
+
+## [0.42.3] - 2026-12-15
+
+### Fixed
+- **No shield die once the Overmind's shields are gone.** With two Pylons destroyed (or spires knocked out until its last shield had nothing to guard), the Overmind has no shields, but its turn still rolled the shield die: the void opened, the log said its shields moved or held, and on 1–2 or 5–6 the Deflector sound (the force-field sound shields make as they move) played with nothing moving. Now the die is rolled only while it has a shield, so its turn goes straight from the crossfire to its homing rocket. The rocket's own whoosh, which follows, is unchanged. The autopilot bot and `tools/hex-sim` skip the roll the same way, and `tools/tests/shieldroll.js` checks it.
+
+## [0.42.2] - 2026-12-15
+
+### Changed
+- **One aim line in All Range Mode.** The aim ring drew its own thick, dotted line flat on the deck along the line you aim, from your hex's centre, so it never met the Skiff's nose and doubled the thin beam the nose already shows. That flat line is gone: you aim with the thin beam from the nose, as everywhere else. The ring still draws the other lines (a lined-up target, and every line in the attack step).
+- **Fire warning lines only on the enemy's turn.** The thin red lines along the Overmind's warned crossfire and the Gatekeeper's warned laser beams now show only during the enemy's turn, as the crystals charge and fire. On your turn the red hexes alone show where the fire will land, so the only line on the board is your own aim. The Settings switch still turns the lines off altogether.
+
+### Fixed
+- **The Overmind's crossfire no longer fires through pieces.** A crossfire line used to hit every hex it crossed, so a spire could hit you through a ray turret standing in its way (spire I's straight line runs through the approach zone's turret on I58 onto I57, spire A's does the same through the turret on A58, and diagonals from spires C, E and G cross those turrets or the zone's Pylon). Now a line stops just before the first ground piece in its path: a ray turret, ion tower, scanner dish, fuel pod, repair cell or Pylon. Its beam ends at the edge of the last red hex, short of the piece, in the same hexagonal ripple as a beam hitting the approach zone's edge field, so it never looks aimed at the Overmind's own piece; the piece's own hex and the hexes behind it are not red and are safe at every altitude until the piece is destroyed, then the warned line runs on to its end. Darts and rockets don't stop it. The red hexes show only where a line reaches, the move readout says when a hex is sheltered, and the crossfire's tip, the Rules sheet and the debug view say so. Each turn the Overmind still aims the fan of the spire whose line passes nearest you, counting only where its lines reach. The Gatekeeper's laser beams follow the same rule and end the same way, though no ground piece stands in its arena in today's levels.
+- **No more clusters of three guns.** The level generator could stand three ray turrets (or ion towers) all within 2 hexes of each other, so they all reached the same hexes; it happened in about 1 level in 8. It never left a hex with no safe altitude, but it wasn't fair. A gun that would make such a cluster now goes somewhere else, and a sector that still has one is rebuilt. `tools/tests/validate.js` reports layouts with a cluster (0 in 500).
+
+## [0.42.1] - 2026-12-14
+
+### Fixed
+- **Clicks on the hexes around the Gatekeeper and the Overmind.** A click on a lit move hex in front of the Gatekeeper, or anywhere on the row in front of the Overmind's spires, scanned the piece instead of flying there, right where the piece's reflection shows in the deck. The culprit was the pieces' glowing outlines: three.js counts a click as touching a line anywhere within about a hex of it. Now only a piece's solid, visible body takes a click: never its outline, its light shaft, a glow or a hidden part, so the hex under them gets the click. A click on the piece itself still scans it.
+- **Health pips show on every enemy with more than 1 HP.** The red pips over ion towers, Pylons, the Gatekeeper and the Overmind (one per hit left) came and went: the deck behind them often painted over them, so some pieces showed them and others didn't, and a Pylon could show its pips only in its reflection. They now always draw over the piece, and never in the deck's reflection. The same fix lets the Pylon's orb and a few other solid glows draw reliably.
+- **The target outline no longer rings the pips.** When the ray is lined up on an ion tower, a Pylon or the Gatekeeper, the bright pink outline goes round the piece only, not round its health pips floating above it.
+
 ## [0.42.0] - 2026-12-14
 
 ### Added

@@ -40,6 +40,8 @@ debug-view.js       the top-down debug view and replay viewer (loads only with ?
 autopilot.js        the lookahead autopilot bot (not in the UI yet; loads only with ?debug)
 CHANGELOG.md        what changed in each version
 CREDITS.md          music licenses and attributions
+LICENSE             MIT License for Astro Rush's own code and art
+THIRD_PARTY_NOTICES.md  licenses of the music, libraries and fonts
 assets/             cover art, banner and screenshots
 assets/audio/music/ the six music tracks (see CREDITS.md)
 docs/               these developer docs
@@ -49,7 +51,8 @@ vercel.json         Vercel settings: static site, no build step
 CLAUDE.md           notes for Claude: points to these docs, governance, the pipeline and the follow-on checklist
 tools/cover.html    renders the box art from the game in a browser
 tools/replay.html   opens replay files exported from the debug view
-tools/sfx.html      the sound workbench: audit, edit and export every sound effect (see docs/sound-effects.md)
+tools/sfx.html      Audio Workbench 2.0: audit, edit, mix and export every sound effect (see docs/sound-effects.md)
+tools/sfx-*.js      the workbench's notes and scenes (sfx-notes.js), starters (sfx-library.js), rendering and WAV export (sfx-audio.js), scene mixer (sfx-mixer.js) and editor (sfx-studio.js, sfx-studio.css)
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
 design/choice-popup/ the ACTION menu: how it looks in each step
@@ -76,11 +79,13 @@ Lite also skips the environment map. The two base and emission maps together use
 
 A coarse pointer defaults to Standard and a fine pointer defaults to Full. The saved `astroRush.graphics` choice takes precedence. With no saved profile, the old `astroRush.lite=1` still selects Lite. A WebGL loss saves Lite for the next load. Players can change it in Settings. The `?lite` link forces Lite without changing the preference. The `?full` and `?standard` shortcuts save a choice once and remove themselves from the URL so later changes and fallback still work. Free Look exports use the running canvas resolution on the lighter profiles.
 
+A solid (non-transparent) material that skips depth writes gets painted over by whatever draws after it, because three.js sorts solid meshes by material, not by distance. That is why the health pips came and went before v0.42.1: they now write depth and stay out of the reflection pass. Clicks follow the same idea: `pick()` takes a click only on a solid, visible mesh (`solidHit()`), never a line, additive glow or hidden part, because three.js counts a line as hit anywhere within about a hex of it.
+
 Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
 
 ## Checks
 
-The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
+The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the sound workbench and the sounds' loudness (`sfxbench.js`, `sfxstudio.js`, `entrymix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
 
 ## Every change: the follow-on checklist
 
@@ -105,7 +110,7 @@ For each of the four, say exactly what should change, or "none" and why. Name th
 
 1. **The README.** It is for players: what the game is, a short how-to-play, four screenshots, the codex chapter table and the credits, with no rule numbers. Report a change to any of those: a headline feature, a screenshot that no longer matches (`node tools/tests/shots.js <names>` re-takes it), a codex chapter added or renamed, music or credits. Inspirations are listed in five places that must match: the About sheet, the Credits panel, `CREDITS.md`, the README and the codex.
 2. **The codex.** Anything a player would notice belongs in [`manual/`](../manual/): rules, units, hazards, the interface, controls and settings. Report the page and section, what it should say, any number the game now owns that a page should quote through `data-n`, and the picture groups to re-render (`node tools/tests/codex.js <names>`). Don't run `codex.js pages` in a feature pull request: it rewrites every page's version stamp. `node tools/tests/codex.js check` fails on `main` between sweeps for that reason, and passes again after each sweep. See [The codex](codex.md).
-3. **The audio workbench.** [`tools/sfx.html`](../tools/sfx.html) reads the sounds from `index.html`; its notes and scenes live in [`tools/sfx-notes.js`](../tools/sfx-notes.js). Report a new sound's real notes (when it plays, each trigger, what it's heard with) and the scenes it belongs in, and any change to when sounds play or to game timing (waits, Speed, the die-roll void's `VT`) that the notes, the scenes or `SFX_NOTES.roll` describe. See [Sound effects](sound-effects.md).
+3. **The audio workbench.** [`tools/sfx.html`](../tools/sfx.html) reads the sounds from `index.html`; its notes and scenes live in [`tools/sfx-notes.js`](../tools/sfx-notes.js). Report a new sound's real notes (when it plays, each trigger, what it's heard with) and the scenes it belongs in, and any change to when sounds play or to game timing (waits, Speed, the die-roll void's `VT`) that the notes, the scenes or `SFX_NOTES.roll` describe. See [Sound effects](sound-effects.md). Check: `node tools/tests/sfxbench.js` and `node tools/tests/sfxstudio.js`.
 4. **The developer docs.** The page in [`docs/`](README.md) that describes what changed (for example the debug view in [Debugging](debugging.md)), and the list under [What's inside](#whats-inside) for a new file or folder.
 
 A change to the process itself, and the docs sweep's own pull request, edit these files directly.

@@ -54,7 +54,7 @@ These are settled. Changing one is the owner's call.
 **Gameplay** (the reasoning is in the pull requests that settled them)
 
 - No new movement mechanics. The Skiff flies forward only; side-steps and hovering belong to All Range Mode zones.
-- The level generator never builds a level that can't be won. Every layout is validated and rerolled if it fails, rather than patching death traps with new rules. Pickups are placed where they can be shot; they are not lined up in front of wall gaps.
+- The level generator never builds a level that can't be won. Every layout is validated and rerolled if it fails, rather than patching death traps with new rules. Pickups are placed where they can be shot; they are not lined up in front of wall gaps. No three guns (ray turrets or ion towers) stand within 2 hexes of each other.
 - One move a turn. A climb or dive in place is the whole move.
 
 **Words**

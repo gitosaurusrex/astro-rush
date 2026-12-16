@@ -4,27 +4,32 @@
 // and homing rocket will fly (their flight is fixed), and any that the game puts elsewhere is listed under drift.
 //   node autopilot.js [missions] [level]      e.g. node autopilot.js 2 1
 // THROTTLE=4 slows the page's CPU 4x through the DevTools protocol (roughly a mid-range phone) for the think times.
+// CONTINUES=n (v0.44.0): after the Gatekeeper falls, a game over takes Continue on the DEFEAT banner up to n times, as a
+// player would, and flies on from the arena (default 0: a mission ends at its first game over, as before).
 // Then it sets up the Keep or Activate now perk question directly and checks that the bot's answer reaches the game.
 // Prints each mission's result, the bot's think time per turn, and any refused action or drift ([] means none).
 const {open,start}=require('./lib');
-const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
+const n=+(process.argv[2]||1),level=+(process.argv[3]||1),maxConts=+(process.env.CONTINUES||0);
 (async()=>{const out=[];let allErrors=[];
  for(let m=0;m<n;m++){
   const {browser,page,errors}=await open({});
   if(process.env.THROTTLE){const c=await page.context().newCDPSession(page);await c.send('Emulation.setCPUThrottlingRate',{rate:+process.env.THROTTLE})}
   await page.waitForFunction(()=>window.AstroAutopilot&&window.__astroRush.rules,null,{timeout:15000});
   await start(page,'solo');
-  const res=await page.evaluate(async(level)=>{const A=__astroRush,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const res=await page.evaluate(async([level,maxConts])=>{const A=__astroRush,sleep=ms=>new Promise(r=>setTimeout(r,ms));
    /* Die rolls Off and Fast speed: the dice and the rules are the same, the pauses between them shorter */
    A.setOpt('dice','off');A.setOpt('speed','fast');
-   const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,somersault:0,perk:0,end:0,keep:0,activate:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0,usingBank=false;
+   const ap=AstroAutopilot.create(A.rules),think=[],bad=[],drift=[],acts={fire:0,move:0,hold:0,somersault:0,perk:0,end:0,keep:0,activate:0};let turnMs=0,lastTurn=A.S.turn,pred=null,checked=0,usingBank=false,conts=0;
    /* the Keep or Activate now question (a second perk while one runs) pops up mid-move or on Use: answer it as the bot would */
    const asker=setInterval(()=>{const S=A.S;if(!A.perkAsk)return;
     const c=!usingBank&&S.salv.find(q=>q.kind==='perk'&&!q.bank&&q.x===S.ship.x&&q.y===S.ship.y),k=c?c.perk:S.bank&&S.bank.k;
     if(!k){bad.push(`T${S.turn}: a perk question with no new perk in sight`);A.answerPerk(false);return}
     const go=ap.choosePerk(S,k);acts[go?'activate':'keep']++;A.answerPerk(go)},30);
    for(let guard=0;guard<6000;guard++){const S=A.S;
-    if(S.phase==='over')break;
+    if(S.phase==='over'){if(S.won||conts>=maxConts||!A.cpOn())break;
+     /* a game over after the Gatekeeper: wait for the DEFEAT banner and take Continue, as a player would */
+     const d=document.getElementById('defeat');for(let i=0;i<400&&d.hidden;i++)await sleep(40);const c=d.querySelector('[data-dcont]');if(!c)break;
+     c.click();conts++;for(let i=0;i<400&&A.S===S;i++)await sleep(40);pred=null;lastTurn=A.S.turn;continue}
     if(A.busy||S.phase==='roll'||S.phase==='anim'){await sleep(40);continue}
     if(S.turn!==lastTurn){think.push(+turnMs.toFixed(1));turnMs=0;lastTurn=S.turn;
      if(pred){for(const p of pred){const e=S.ents.find(q=>q.id===p.id);if(!e||!e.alive)continue;checked++;   // a dead one may have been shot
@@ -47,7 +52,7 @@ const n=+(process.argv[2]||1),level=+(process.argv[3]||1);
     await sleep(40)}
    clearInterval(asker);const S=A.S,om=A.overmind;
    const kp=S.ents.find(e=>e.type==='keeper');
-   return {won:S.won,turns:S.turn,hull:S.ship.hull,fuel:S.ship.fuel,row:S.ship.y+1,spiresLeft:om&&om.hp,gatekeeperDown:!!kp&&!kp.alive,score:S.score,acts,bad,drift,flightsChecked:checked,think}},level);
+   return {won:S.won,turns:S.turn,hull:S.ship.hull,fuel:S.ship.fuel,row:S.ship.y+1,spiresLeft:om&&om.hp,gatekeeperDown:!!kp&&!kp.alive,continues:conts,score:S.score,acts,bad,drift,flightsChecked:checked,think}},[level,maxConts]);
   const t=res.think.slice().sort((a,b)=>a-b);
   res.thinkMs={median:t[t.length>>1],max:t[t.length-1],mean:+(t.reduce((a,b)=>a+b,0)/Math.max(1,t.length)).toFixed(1)};delete res.think;
   out.push(res);allErrors=allErrors.concat(errors);

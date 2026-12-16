@@ -17,7 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.42.0</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.44.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
@@ -51,8 +51,8 @@
 
 <section aria-labelledby="victory">
  <h2 id="victory">Victory</h2>
- <p>Shut down the Overmind and a winged crest assembles while <b>VICTORY</b> materialises letter by letter and a gold shine sweeps across it. Click, or press <kbd>Enter</kbd> or <kbd>Space</kbd>, to skip the build-up. <b>Continue</b> opens the debrief.</p>
- <figure><img src="../assets/screenshot-victory.png" width="2800" height="1800" alt="The gold VICTORY banner under a winged crest with light rays fanning out: Level 1 cleared, the Overmind is offline, and a Continue button"></figure>
+ <p>Shut down the Overmind and your Skiff climbs into place, nose up, while <b>VICTORY</b> materialises letter by letter and a gold shine sweeps across it. Click, or press <kbd>Enter</kbd> or <kbd>Space</kbd>, to skip the build-up. <b>Continue</b> opens the debrief.</p>
+ <figure><img src="../assets/screenshot-victory.png" width="2800" height="1800" alt="The gold VICTORY banner with the Skiff climbing nose-up behind it and light rays fanning out: Level 1 cleared, the Overmind is offline, and a Continue button"></figure>
  <h3 id="debrief">The debrief</h3>
  <p>The debrief's numbers count up in tiles: shots, hits, accuracy and best hit streak; enemy shots dodged and your closest call; fuel burned and recovered; salvage collected; your favourite altitude; and how kind the dice were. Then the score, and the jump to the next level.</p>
  <figure><img src="../assets/screenshot-debrief.png" width="2560" height="1600" alt="The Level 1 cleared debrief: gunnery, survival, logistics and flight stat tiles, the score and the jump to Level 2"></figure>
@@ -61,6 +61,9 @@
 <section aria-labelledby="defeat">
  <h2 id="defeat">Defeat</h2>
  <p>Lose your last shield and the Skiff bursts apart; run dry and it sputters, noses over and sinks onto the deck. Then the Overmind rises behind a <b>DEFEAT</b> banner, as it stood when you fell: the spires you didn't knock out light up and its shields fade in. <b>Retry</b> flies the same level again in one click, or open the debrief.</p>
+ <h3 id="checkpoint">Continue from the Gatekeeper's arena</h3>
+ <p>Once you've destroyed the <a href="gatekeeper.html">Gatekeeper</a>, its arena is a <b>checkpoint</b>. If you go down after that, shot down or out of fuel, the banner leads with <b>Continue from the Gatekeeper's arena</b>, which lists what you'll start with, above <b>Retry Level</b>, <b>New game</b> and <b>Debrief</b>. Continue flies on from row <span data-n="rows.arenaFirst">31</span> at ALT 2, with everything ahead as it stood when the Gatekeeper fell: the shields you started the level with (or more, if you had more then), the fuel you had then (at least <span data-n="TUNE.cpFuel">15</span>), the Gatekeeper's perk in your bank and the score you had then, so the same enemies don't pay twice. <b>Retry Level</b> goes back to the launch pad and <b>New game</b> starts a fresh Level 1 fortress. Continues are unlimited: turns keep counting, the debrief offers <b>Continue from the arena</b> too, and its <b>Continues</b> tile counts how many you used. Two-pilot games have no checkpoint, since both pilots fly the same mission.</p>
+ <figure><img src="img/missions-continue.jpg" width="1040" height="585" alt="The DEFEAT banner after the Gatekeeper has fallen: Continue from the Gatekeeper's arena on top, listing the shields, fuel, banked perk and score it starts with, and Retry Level 1, New game and Debrief beneath"></figure>
  <figure><img src="../assets/screenshot-defeat.png" width="2800" height="1800" alt="The DEFEAT banner with the Overmind rising behind it, reading The Overmind holds, out of fuel in the approach zone, with Retry Level 1 and Debrief buttons"></figure>
  <h3 id="recap">The death recap</h3>
  <p>A lost mission's debrief opens with the death recap. <b>What brought you down</b> is one bar split by each source of damage's share of the hits you took, biggest first, with a key under it giving each share as a percentage (hover a piece for its hits). Past six sources the smallest share one grey <b>Other</b> piece. A small white marker sits over the source of the <b>final blow</b>, and the line under the key gives that blow's roll and an altitude that would have been safer. Beside it, a track shows how far through the fortress you got.</p>
@@ -98,7 +101,7 @@
  <p><b>Start 2 Player Game</b> is pass-and-play: both pilots fly the same fortress, one after the other, and the higher score wins. The score in the side panel reads <b>Pilot 1 score</b> or <b>Pilot 2 score</b>, so you can see whose turn it is.</p>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="overmind.html"><span>◂ Previous</span>The Overmind</a><a class="next" href="controls.html"><span>Next ▸</span>Controls and settings</a></nav><p class="page-foot">Astro Rush codex · version 0.42.0 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="overmind.html"><span>◂ Previous</span>The Overmind</a><a class="next" href="controls.html"><span>Next ▸</span>Controls and settings</a></nav><p class="page-foot">Astro Rush codex · version 0.44.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>
