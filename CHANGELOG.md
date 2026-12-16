@@ -4,6 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.44.3] - 2026-12-16
+
+### Fixed
+- **The loudest sounds no longer clip.** Some sounds went over full scale even with nothing else playing, so the speakers cut their tops off and they crackled. The game has no limiter to catch them. Wall sinks (the sealed wall sinking after the Gatekeeper falls) went over by up to 7.7 dB, Boss destroyed by up to 4 dB, and Explosion by up to 0.1 dB on some plays. Each one is now turned down until it peaks at about −1.5 dBFS at worst. Because the old versions were clipping, they sound quieter now: Wall sinks by about 7 dB, Boss destroyed by about 5 dB and Explosion by about 2 dB. The Gatekeeper's whole kill scene, which used to peak about 7 dB over full scale, now peaks at −0.4 dBFS.
+- **The Skiff's last explosion no longer clips.** When the Skiff blew up, the game played the Explosion twice, 90 ms apart, and the pair still went over full scale. It is now one sound, **Skiff destroyed**: the same double blast, with each half turned down so the pair peaks under −1.5 dBFS. It is listed in Settings › Audio › Sound check, and Explosion's description there no longer mentions the Skiff.
+- `tools/tests/sfxstudio.js` now checks that "The Gatekeeper falls" stays under full scale. It checks the workbench's clip warning and Trim peaks on sounds pushed up in B, since the game's own sounds no longer clip.
+
 ## [0.44.2] - 2026-12-16
 
 ### Fixed
