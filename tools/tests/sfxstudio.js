@@ -61,12 +61,18 @@ const {ROOT}=require('./lib');
   await p.waitForSelector('#toast.on',{state:'hidden'});
   await shot('analysis');
   await click('[data-studio=fft]');await click('[data-ab=stop]');
+  /* since v0.44.3 the game's Boss destroyed peaks under -1 dBFS, so Trim would leave it alone: push B's first layer
+     6 dB up first, then Trim brings the whole sound back under -1 dBFS */
+  for(let i=0;i<6;i++)await click('[data-vol="1"]');
+  const loud=await p.evaluate(()=>__sfxBench.S.edit.overmindExplosion.map(([,v])=>v.sound_vol));
+  const over=await p.evaluate(async()=>20*Math.log10(Math.max(...Sound.peaks(await Sound.render(Sound.parts(cur('overmindExplosion'),null))))));
+  assert.ok(over>-1,'6 dB up, Boss destroyed peaks over -1 dBFS, got '+over.toFixed(2));
   await click('[data-act=trim]');
-  await p.waitForFunction(()=>!!__sfxBench.S.edit.overmindExplosion);
-  assert.ok(await p.evaluate(()=>__sfxBench.S.edit.overmindExplosion.every(([,v],i)=>v.sound_vol<=__sfxBench.S.game.overmindExplosion[i][1].sound_vol)));
+  await p.waitForFunction(l=>__sfxBench.S.edit.overmindExplosion.some(([,v],i)=>v.sound_vol<l[i]),loud);
+  assert.ok(await p.evaluate(l=>__sfxBench.S.edit.overmindExplosion.every(([,v],i)=>v.sound_vol<=l[i]),loud));
   const trimmed=await p.evaluate(async()=>20*Math.log10(Math.max(...Sound.peaks(await Sound.render(Sound.parts(cur('overmindExplosion'),null))))));
   assert.ok(trimmed<=-0.99,'Trim peaks reaches -1 dBFS, got '+trimmed.toFixed(2));
-  await click('[data-act=undo]');
+  await click('[data-act=reset]');
   await select('menuConfirm');
   await click('[data-fxadd=pan]');await click('[data-fxpre="pan|Right"]');
   await click('[data-fxadd=vary]');await click('[data-ab=b]');
@@ -95,7 +101,15 @@ const {ROOT}=require('./lib');
   await click('[data-cs="1"]');
   const arena=await p.evaluate(()=>SFX_NOTES.scenes.findIndex(s=>s.name==='The Gatekeeper falls'));
   await p.selectOption('#scenePick',String(arena));
+  /* v0.44.3: the game's whole kill scene stays under full scale (it used to peak about 7 dB over) */
+  await click('#mixPlay');await p.waitForFunction(()=>/^Peak /.test(document.querySelector('#mixStatus').textContent));
+  const killPeak=await p.evaluate(()=>document.querySelector('#mixStatus').textContent);
+  assert.ok(!(await p.evaluate(()=>document.querySelector('#mixStatus').classList.contains('clip'))),'The Gatekeeper falls stays under full scale: '+killPeak);
+  /* the clip warning still works: Wall sinks 10 dB up in B pushes the scene over */
+  await select('wallRumble');for(let i=0;i<10;i++)await click('[data-vol="1"]');
+  await p.selectOption('#scenePick',String(arena));
   await click('#mixPlay');await p.waitForSelector('#mixStatus.clip');
+  await click('[data-act=reset]');await select('menuConfirm');
   assert.equal(await p.locator('[data-mix=music] option').count(),7);
   await p.selectOption('[data-mix=music]','title');
   await p.fill('[data-mix=musicAt]','20');await p.locator('[data-mix=musicAt]').blur();
