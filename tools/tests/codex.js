@@ -251,6 +251,21 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  await page.evaluate(()=>{const A=__astroRush;A.S.bank={k:'deflector'};A.S.perk=null;A.S.phase='move';A.refresh()});await sleep(500);
  const r=await rect(page,'#panel .status');await shot(page,'gk-banked.png',{x:r.x-2,y:r.y-12,width:r.width+4,height:r.height+14});
  await browser.close()};
+/* the checkpoint after the Gatekeeper (v0.44.0): a forced hit on a 1-HP Gatekeeper, then the Skiff downed in Sector B,
+   so the DEFEAT banner leads with Continue (as tools/tests/checkpoint.js stages it; no gameplay) */
+SHOTS.checkpoint=async()=>{const {browser,page}=await game();
+ await page.evaluate(()=>__astroRush.setOpt('motion',true));
+ await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;
+  for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type)&&q.y<D.INNER_Y)q.alive=false;
+  s.x=4;s.y=D.ARENA_Y0+1;s.alt=1;s.fuel=9;s.hull=2;S.shot=false;S.phase='move';S.thrust=3;S.plan=1;S.cf=[];S.lance=[];A.syncRP();
+  A.keeper.hp=1;A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();await A.doFire()});
+ await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:20000});
+ await page.evaluate(()=>__astroRush.setOpt('motion',false));
+ await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;s.x=4;s.y=D.INNER_Y+6;s.alt=1;A.syncRP();s.hull=0;A.refresh();
+  endVoyage(false,'Your Skiff was blasted out of the sky.')});
+ await page.waitForFunction(()=>!document.querySelector('#defeat').hidden,null,{timeout:15000});await sleep(9000);await page.mouse.move(5,300);
+ const g=await rect(page,'#dftGo');
+ await shot(page,'missions-continue.jpg',around({x:g.x+g.width/2,y:g.y+g.height/2-170},1040,585),{css:true});await browser.close()};
 /* every piece alone on the box art's backdrop (the sunset, the neon hex deck), so it's clear what a page is about:
    rendered by the game (__astroRush.unitArt), not staged on a busy board */
 SHOTS.portraits=async()=>{const {browser,page}=await open({});

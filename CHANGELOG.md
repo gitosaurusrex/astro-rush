@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.44.1] - 2026-12-16
+
+### Changed
+- **The codex and README catch up with v0.42.1 to v0.44.0.** The Overmind and Hazards chapters say a crossfire line stops just before the first ground piece in its way (that piece's hex and the hexes behind it are safe until it's destroyed), and the Gatekeeper's beams follow the same rule. Interface explains that in All Range Mode you aim with the thin beam from the Skiff's nose, and Settings that the fire warning lines show only during the enemy's turn. Units mentions the red health pips. The Overmind chapter says there is no shield roll once its shields are gone. Missions and scoring has a new section, with a picture, on continuing from the Gatekeeper's arena after a later defeat, and the Gatekeeper chapter points to it. The README has a License section. The codex's in-game pictures and the README screenshots are re-taken, so they show the health pips, the single aim line and no warning lines on your turn.
+
 ## [0.44.0] - 2026-12-16
 
 ### Added
