@@ -309,7 +309,8 @@ function create(R) {
     if (st.perk && (st.perk.k === 'overcharge' || st.perk.k === 'lock') && --st.perk.left <= 0) st.perk = null;   // a shot, hit or miss
     if (v < h.need) return false;
     const e = st.ents[h.i]; e.hp--;
-    if (e.type === 'overmind') { e.down.push(h.sec); if (e.hp <= 0) kill(st, e); else capShields(st, e); }
+    // a knocked-out spire's warned fan never fires (v0.44.4)
+    if (e.type === 'overmind') { e.down.push(h.sec); st.cf = st.cf.filter(l => l.sec !== h.sec); if (e.hp <= 0) kill(st, e); else capShields(st, e); }
     else if (e.hp <= 0) kill(st, e);
     return true;
   }

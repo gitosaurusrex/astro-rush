@@ -494,7 +494,7 @@ function p2Kill(G, e) {
 function p2Fire(G, st, sh) {
   if (PK) PK.shot(G, sh); st.shots++; if (d6(G) < sh.need) return; st.hits++; sh.e.hp--;
   if (sh.e.type === 'overmind') {
-    const g = game(), om = sh.e, s = G.ship; om.down.push(sh.sec);
+    const g = game(), om = sh.e, s = G.ship; om.down.push(sh.sec); G.cf = (G.cf || []).filter(l => l.sec !== sh.sec);   // its warned fan never fires (v0.44.4)
     while (om.shields.length && om.shields.length >= g.liveSecs(om).length) { let i = 0; om.shields.forEach((q, j) => { if (Math.abs(g.SPIRES[q] - s.x) < Math.abs(g.SPIRES[om.shields[i]] - s.x)) i = j; }); om.shields.splice(i, 1); }
   }
   if (sh.e.hp <= 0) { p2Kill(G, sh.e); if (PK) PK.drop(G, sh.e); }

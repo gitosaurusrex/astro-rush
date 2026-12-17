@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.44.4] - 2026-12-17
+
+### Fixed
+- **A spire you knock out no longer fires the fan it warned of.** At the end of each Overmind turn one open spire warns of its fan of three crossfire lines. If you knocked that spire out on your next turn, its warning stayed and the dead spire fired the whole fan anyway. Now its red hexes fade out as soon as it falls, the log says "Spire E's warned crossfire powers down: it won't fire", and the Overmind fires no crossfire that turn. It warns of a new spire's fan at the end of its turn as usual. The Rules sheet, the Crossfire board key and the Overmind's tip say so. This makes the fight easier: the spire whose fan is warned is the one nearest you, which is often the one you're lined up on. The simulator's greedy bot wins 33.0% of 2,000 missions, up from 21.9%.
+- The autopilot bot and the simulator (`tools/hex-sim/sim.js`) drop a knocked-out spire's warned lines too, so they no longer plan around a fan that can't fire. `tools/tests/spirefan.js` jumps straight to your attack step under a warned spire and checks both a hit (the fan never fires) and a miss (it still does).
+
 ## [0.44.3] - 2026-12-16
 
 ### Fixed
