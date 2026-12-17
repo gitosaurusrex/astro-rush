@@ -1000,7 +1000,7 @@ function fwdTargets(sx,sy,maxF){const out=[];
   for(let i=0;i<Math.abs(dx);i++)[x,y]=hexStep(x,y,d);out.push({x:tx,y:y+f-Math.abs(dx),f})}
  return out}
 /* the pre-v0.24.0 Dart dive (one hex a step, drifting toward your column), kept for tools/hex-sim's older variants.
-   Homing rockets take the hex that closes the distance most (hexToward, below). */
+   Homing rockets take the hex that closes the distance most, steering around ground pieces (rocketStep, below). */
 const dartStep=(x,y,tx)=>hexStep(x,y,tx>x?'SE':tx<x?'SW':'S');
 const passed=(e,s)=>hy(e.x,e.y)<hy(s.x,s.y);
 /* a Dart fires straight down its own column, like your ray: from up to 3 hexes ahead in your column (the altitude check is the caller's).
@@ -1039,6 +1039,19 @@ function hexTowardFree(x,y,tx,ty,free){if(x===tx&&y===ty)return[x,y];let best=[x
  for(const[nx,ny]of hexNeighbors(x,y)){if(!free(nx,ny))continue;const d=hexDist(nx,ny,tx,ty);if(d<bd){bd=d;best=[nx,ny]}}return best}
 function hexToward(x,y,tx,ty){if(x===tx&&y===ty)return[x,y];let best=[x,y],bd=hexDist(x,y,tx,ty);
  for(const[nx,ny]of hexNeighbors(x,y)){const d=hexDist(nx,ny,tx,ty);if(d<bd){bd=d;best=[nx,ny]}}return best}
+/* One step of a homing rocket toward the Skiff s. Since v0.44.4 (the user's pick) it steers around ground pieces:
+   it never flies into a hex a ray turret, ion tower, scanner dish, pickup or Pylon holds. It takes the free hex that
+   closes on you most; if no closer hex is free, it sidesteps to a free hex no further from you (not back to prev, the
+   hex it just left); if none is free, it holds its hex. The Skiff's own hex is never skipped, so a rocket still reaches a
+   Skiff flying over a ground piece, and there it stays at least as high as the piece. It climbs or dives one level
+   toward your altitude with every step, as before. Returns [x,y,alt]. Before v0.44.4 it flew straight through pieces
+   and could end its move inside a turret, where your ray hit the turret instead. */
+const rocketBlocks=e=>e.alive&&!SPEC[e.type].air&&e.type!=='overmind'&&e.type!=='keeper';
+function rocketStep(m,s,ents,prev){const held=new Map();for(const e of ents)if(rocketBlocks(e))held.set(e.x+','+e.y,SPEC[e.type].h);
+ const free=(x,y)=>x===s.x&&y===s.y||!held.has(x+','+y);let[nx,ny]=hexTowardFree(m.x,m.y,s.x,s.y,free);
+ if(nx===m.x&&ny===m.y&&!(m.x===s.x&&m.y===s.y)){const d0=hexDist(m.x,m.y,s.x,s.y);
+  const side=hexNeighbors(m.x,m.y).find(([x,y])=>free(x,y)&&hexDist(x,y,s.x,s.y)===d0&&!(prev&&prev[0]===x&&prev[1]===y));if(side)[nx,ny]=side}
+ const h=held.get(nx+','+ny),na=m.alt+Math.sign(s.alt-m.alt);return[nx,ny,h!=null?Math.max(na,h):na]}
 function fwdPath(sx,sy,tx,ty){const p=[];let x=sx,y=sy;const d=tx>sx?'NE':'NW';
  while(x!==tx){[x,y]=hexStep(x,y,d);p.push([x,y])}
  while(y<ty){y++;p.push([x,y])}
@@ -2684,7 +2697,7 @@ const TACTICS={
  fuel:'Worth a detour once your gauge turns orange. Line up from ALT 0.',
  repair:'Shields never recharge on their own. Line up from ALT 0 to win one back.',
  fighter:'Change altitude to slip it, or match its altitude and shoot first.',
- missile:'Altitude won\'t shake it: it climbs or dives a step with every hex, so within 3 hexes it reaches you at any altitude. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
+ missile:'Altitude won\'t shake it: it climbs or dives a step with every hex, so within 3 hexes it reaches you at any altitude. It steers around turrets, ion towers, scanner dishes, pickups and Pylons, never through them. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Each Pylon powers one of the Overmind\'s shields. Line up from ALT 0 and hit it twice: that shield goes dark for good.',
  keeper:'All Range Mode is on in its arena: fire along any of the six hex lines, from ALT 0–2. It slides along its rail on a die roll, so line up again after it moves, on a diagonal if need be. Its laser beams fan out down its column and both diagonals, the very lines you hit it from: shoot first, then fly off the red hexes. Three hits bring it down, and the wall behind it sinks.',
  overmind:'Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. Each turn one open spire fires a fan of three: knock out the warned spire and its fan never fires, or get off the red crossfire hexes.'};
@@ -2706,7 +2719,7 @@ function isThreat(e){const s=S.ship;
  if(e.type==='keeper')return keeperAwake(e)&&onLance(s.x,s.y).length>0;
  const om=overmind();if(!om||!om.alive||s.y<OM_WAKE_Y)return false;
  if(e.type==='overmind')return onCrossfire(s.x,s.y).length>0;
- if(e.type==='missile'){let x=e.x,y=e.y,a=e.alt;for(let i=0;i<3;i++){[x,y]=hexToward(x,y,s.x,s.y);a=step(a,s.alt);const c=S.cells[y]&&S.cells[y][x];if(!c||c.w>a||(c.f>>a&1))return false;if(x===s.x&&y===s.y&&a===s.alt)return true}return false}
+ if(e.type==='missile'){let x=e.x,y=e.y,a=e.alt,pv=null;for(let i=0;i<3;i++){const q=[x,y];[x,y,a]=rocketStep({x,y,alt:a},s,S.ents,pv);pv=q;const c=S.cells[y]&&S.cells[y][x];if(!c||c.w>a||(c.f>>a&1))return false;if(x===s.x&&y===s.y&&a===s.alt)return true}return false}
  return false}
 function unitData(){const s=S.ship;
  if(sel.ship){const notes=[];if(s.hull<2)notes.push(['amber','Warning: shields low']);if(s.fuel<5)notes.push(['amber','Warning: fuel low']);
@@ -3747,7 +3760,7 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
  const om=overmind();
  if(om&&om.alive&&s.y>=OM_WAKE_Y){
   for(const m of S.ents.filter(e=>e.alive&&e.type==='missile')){const p=RP.get(m.id);
-   for(let i=0;i<3&&m.alive;i++){const[nx,ny]=hexToward(m.x,m.y,s.x,s.y),na=step(m.alt,s.alt);const c=S.cells[ny][nx];
+   for(let i=0,pv=null;i<3&&m.alive;i++){const[nx,ny,na]=rocketStep(m,s,S.ents,pv);const c=S.cells[ny][nx];pv=[m.x,m.y];
     await tween(p,{x:nx+.5,y:hy(nx,ny),z:na+.45},160);m.x=nx;m.y=ny;m.alt=na;
     if(c.w>na||(c.f>>na&1)){boom(nx+.5,hy(nx,ny),na+.45);kill(m,false);log('A homing rocket detonates on the defenses');break}
     if(nx===s.x&&ny===s.y&&na===s.alt){boom(s.x+.5,hy(s.x,s.y),s.alt+.45);kill(m,false);const v=await roll('Homing rocket',3,false);if(v>=3)damage(1,'Homing rocket hits you',true,{name:'Homing rocket',at:cn(s.x,s.y),need:3,v});else log('The homing rocket glances off');break}}
@@ -4482,7 +4495,7 @@ if(/[?&]debug\b/.test(location.search)){window.__astroRush.DBG={SPEC,VERSION,gun
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv);
  /* the autopilot bot (autopilot.js): not in the game's UI yet, so it loads only here, for tools/tests/autopilot.js.
     AstroAutopilot.create(__astroRush.rules) builds it on the game's own rules. */
- window.__astroRush.rules={W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,pickLance};
+ window.__astroRush.rules={W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,rocketStep,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,pickLance};
  const ap=document.createElement('script');ap.src='autopilot.js?v='+VERSION;document.head.appendChild(ap)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
