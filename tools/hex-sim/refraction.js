@@ -53,7 +53,7 @@ function counters() {
     rocketHits: 0, doubleHits: 0, deaths: {} };
 }
 
-function study(variant, n) {
+function study(variant, n, experiment) {
   assert(['C', 'CR', 'guarded'].includes(variant) && Number.isSafeInteger(n) && n > 0);
   const g = sim.rules(), phases = [counters(), counters(), counters()];
   const wins = [], turns = [], fuel = [];
@@ -63,6 +63,7 @@ function study(variant, n) {
     const rocket = (G.log.rocket || 0) - state.rocket;
     const fan = (G.log.crossfire || 0) - state.fan;
     assert(fan <= 1 && rocket <= 1);
+    if (experiment && G.ents.find(e => e.type === 'overmind').down.includes(state.source)) p.cancelled++;
     p.rocketHits += rocket;
     if (rocket && fan) {
       p.doubleHits++;
@@ -81,6 +82,10 @@ function study(variant, n) {
       p = phases[om.hp >= 4 ? 0 : om.hp === 3 ? 1 : 2];
       if (state.phase !== p) { p.entries++; state.phase = p; }
       p.turns++;
+      if (experiment) {
+        state.source = G.cf[0].sec;
+        if (p.turns === 1) Object.assign(p, {cancelled:0, safeAttack:0, moveThenAttack:0, tradeoff:0});
+      }
       direct = new Set();
       coverage = new Map();
       for (const l of G.cf) l.hexes.forEach(([x,y],i) => {
@@ -95,19 +100,28 @@ function study(variant, n) {
       const m = G.ents.find(e => e.type === 'missile' && e.alive);
       let affordable = false, offFan = false, offRocket = false, directExit = false;
       const safe = new Set();
+      const now = experiment && sim.p2Shot(G,s.x,s.y,s.alt)?.e.type === 'overmind';
+      let any = now, after = false;
       for (const o of opts) {
         if (o.fuel >= s.fuel) continue;
         affordable = true;
         if (o.haz) continue;
         const k = key(o.x,o.y);
         if (!coverage.has(k)) offFan = true;
-        if (safe.has(k)) continue;
+        const shot = experiment && !after && sim.p2Shot(G,o.x,o.y,o.a)?.e.type === 'overmind';
+        if (shot) any = true;
+        if (safe.has(k) && !shot) continue;
         if (m && g.rocketForecast(m, { x:o.x, y:o.y, alt:o.a }, G.ents, G.cells).hit) continue;
         offRocket = true;
         if (!direct.has(k)) directExit = true;
-        if (!coverage.has(k)) safe.add(k);
+        if (!coverage.has(k)) { safe.add(k); if (shot) after = true; }
       }
       if (!affordable) { p.dry++; return; }
+      if (experiment && safe.size) {
+        if (now || after) p.safeAttack++;
+        if (after) p.moveThenAttack++;
+        if (any && !(now || after)) p.tradeoff++;
+      }
       p.safeHexes += safe.size;
       if (!offFan) p.noFanExit++;
       if (!offRocket) p.rocketOnlyLocks++;
@@ -134,7 +148,7 @@ function study(variant, n) {
       state = null;
     }
   };
-  const st = sim.runP2(n, null, null, observer, { C: null, CR: refract, guarded }[variant]);
+  const st = sim.runP2(n, null, null, observer, { C: null, CR: refract, guarded }[variant], experiment?.createPlanner);
   turns.sort((a,b) => a-b);
   return { variant, n, wins: st.wins, losses: st.causes, entries: turns.length, doubleHitMissions,
     medianTurns: turns[turns.length >> 1], p90Turns: turns[Math.ceil(.9 * turns.length)-1],

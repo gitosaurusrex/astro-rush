@@ -495,6 +495,7 @@ function p2Kill(G, e) {
   }
 }
 function p2Fire(G, st, sh) {
+  if (G.planner && p2zone(G.ship.y)) G.planner.observeShot(sh.e.type);
   if (PK) PK.shot(G, sh); st.shots++; if (d6(G) < sh.need) return; st.hits++; sh.e.hp--;
   if (sh.e.type === 'overmind') {
     const g = game(), om = sh.e, s = G.ship; om.down.push(sh.sec); G.cf = (G.cf || []).filter(l => l.sec !== sh.sec);   // its warned fan never fires (v0.44.4)
@@ -619,6 +620,15 @@ function p2Enemy(G) {
     G.cf = cfPick(g, s, om, T, G.ents);
     // Experimental C-R changes the warned path only after ordinary spire selection.
     if (G.refraction) G.cf = G.refraction(g, G.cf, om.hp, G.turn, s);
+    // Optional simulator policy sees the board after shield and launch rolls.
+    // Never pass the dice stream, the seed, or the player's next thrust.
+    if (G.planner) {
+      const m = G.ents.find(e => e.alive && e.type === 'missile');
+      const choice = G.planner.decide({ ship:s, cells:G.cells, ents:G.ents, turn:G.turn,
+        perk:G.perk, bank:G.bank, cf:G.cf });
+      if (m?.fresh) m.x = choice.launch;
+      G.cf = choice.fan;
+    }
   }
   if (PK) PK.tick(G);
 }
@@ -657,13 +667,14 @@ function runP2Bot(n, ap, opt, tune, from, pk) {
 }
 // the game's rules, as autopilot.js's create() wants them
 function rules() { return game(); }
-function runP2(n, tune, loop, observer, refraction) {
+function runP2(n, tune, loop, observer, refraction, createPlanner) {
   const T = game().TUNE, keep = { ...T }; Object.assign(T, tune || {});
   const st = { loops: 0, runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], keeperKills: 0, banksUsed: 0 };
   for (let i = 0; i < n; i++) {
     const G = p2New(1000 + i * 7, st); G.loop = loop || null; G.lance = [];
     if (observer) G.observer = observer;
     if (refraction) G.refraction = refraction;
+    if (createPlanner) G.planner = createPlanner();
     while (G.ship.hull > 0 && !G.won && G.turn < 150) p2Turn(G, st);
     if (observer) observer.end(G);
     if (PK) PK.missionEnd(G, st);
@@ -680,7 +691,7 @@ function runP2(n, tune, loop, observer, refraction) {
   return st;
 }
 let PK = null; // salvage + perk hooks, set by perks.js; null keeps the runs above exactly as before
-module.exports = { run, runP2, runP2Bot, report, p2New, p2Turn, p2TurnBot, p2Fire, p2Enemy, p2Shot, p2Threats, p2zone, inArena, rules, setPK: x => { PK = x; } };
+module.exports = { run, runP2, runP2Bot, report, p2New, p2Turn, p2TurnBot, p2Options, p2Fire, p2Enemy, p2Shot, p2Threats, p2zone, inArena, rules, setPK: x => { PK = x; } };
 if (require.main === module) {
   const n = +process.argv[2] || 1000;
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];

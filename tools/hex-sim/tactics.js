@@ -1,0 +1,163 @@
+// Simulator-only C-T. Reuses the guarded C-R warning, damage and flight rules.
+// node tools/hex-sim/tactics.js [guarded|board|adaptive] [mission count]
+'use strict';
+const sim = require('./sim.js');
+const { guarded, refract, hasExit, study } = require('./refraction.js');
+
+// pickCrossfire sorts by proximity, crossLines by direction. Ignore ordering.
+const signature = fan => fan.map(l => l.sec + l.d + ':' + l.hexes.length).sort().join('/');
+const spire = shot => shot?.e.type === 'overmind';
+const chance = shot => shot ? (7 - shot.need) / 6 : 0;
+
+// Preserve the ordinary warning first for deterministic ties. The single-return
+// phase may use either rail. In the last phase keep all eligible returns unless
+// the C-R guard needs to suppress one.
+function fans(g, view, om) {
+  const { ship, ents, cf, turn } = view;
+  const lines = g.crossLines(g.closedSecs(om), ents);
+  const choices = new Map([[signature(cf), cf]]);
+  for (const sec of new Set(lines.map(l => l.sec))) {
+    const base = lines.filter(l => l.sec === sec);
+    const standard = guarded(g, base, om.hp, turn, ship);
+    choices.set(signature(standard), standard);
+    if (om.hp !== 3) continue;
+    const both = refract(g, base, 2, turn);
+    for (const line of both) if (line.direct) {
+      const single = base.map(l => l.d === line.d ? line : l);
+      if (hasExit(g, single, ship)) choices.set(signature(single), single);
+    }
+  }
+  return [...choices.values()];
+}
+
+// Only a stationary new rocket can be assigned a launch gap. Its altitude
+// has already been rolled. Existing rockets remain entirely on autopilot.
+function gaps(g, om, m) {
+  const columns = new Set([m?.x]);
+  if (m?.fresh) g.SPIRES.forEach((x,i) => {
+    if (!g.closedSecs(om).includes(i)) for (const col of [x-1,x+1])
+      if (col >= 0 && col < g.W) columns.add(col);
+  });
+  return [...columns];
+}
+
+function reactions(g, view, m, launch, moves, history) {
+  const ship = view.ship;
+  const rocket = m && { ...m, x:launch };
+  const state = { ...view, ents:view.ents.map(e => e === m ? rocket : e) };
+  const before = sim.p2Shot(state,ship.x,ship.y,ship.alt);
+  return moves.map(o => {
+    const {x,y,a} = o;
+    const after = sim.p2Shot(state,x,y,a);
+    const shot = (before?.v || 0) > (after?.v || 0) ? before : after;
+    const attack = spire(shot);
+    const contact = rocket && g.rocketForecast(rocket,{x,y,alt:a},state.ents,state.cells).hit;
+    let habit = 0;
+    for (const h of history) {
+      if (h.column === x) habit += .35;
+      if (h.alt === a) habit += .15;
+      if (h.direction === Math.sign(x-ship.x)) habit += .25;
+      if (h.shot && h.shot === shot?.e.type) habit += .4;
+    }
+    return { cell:y*g.W+x, cost:o.cost, fuel:o.fuel, contact, shot, attack,
+      fanChance:(7-g.TUNE.crossfireNeed-(a === 3 ? 1 : 0))/6, habit:habit / Math.max(2,history.length) };
+  });
+}
+
+// Evaluate the player's best response for each possible next thrust, never
+// the actual die. Losing a safe attack matters more than painting empty tiles.
+function rate(fan, replies, hp, bonus) {
+  const width = sim.rules().W;
+  const red = new Set(fan.flatMap(l => l.hexes.map(([x,y]) => y*width+x)));
+  const best = Array(7).fill(-Infinity), danger = Array(7).fill(0);
+  let firstClear = Infinity, firstFanExit = Infinity, firstSafeShot = Infinity;
+  for (const r of replies) {
+    const beam = red.has(r.cell);
+    if (!beam) firstFanExit = Math.min(firstFanExit,r.cost);
+    if (!beam && !r.contact) {
+      firstClear = Math.min(firstClear,r.cost);
+      if (r.attack) firstSafeShot = Math.min(firstSafeShot,r.cost);
+    }
+    // A successful shot can cancel the fan, intercept a rocket or end the fight.
+    const hit = chance(r.shot);
+    const finish = r.attack && hp === 1;
+    const cancel = r.attack && r.shot.sec === fan[0].sec;
+    const intercept = r.shot?.e.type === 'missile';
+    const risk = (beam ? r.fanChance * (cancel ? 1-hit : 1) : 0)
+      + (r.contact ? 4/6 * (intercept || finish ? 1-hit : 1) : 0);
+    const value = (r.attack ? 10*hit : intercept ? 1 : 0) - 3*risk - .35*r.fuel + r.habit;
+    if (value > best[r.cost]) {
+      best[r.cost] = value;
+      danger[r.cost] = 3*risk + .2*(r.fuel-1) + (r.attack ? 0 : 1);
+    }
+  }
+  let score = 0, index = 0;
+  for (let thrust=1;thrust<=6;thrust++) {
+    if (best[thrust] > best[index]) index = thrust;
+    // At three spires use predicted risk as a tiebreaker. At two or one,
+    // increase its weight relative to denying clean shots.
+    const roll = Math.min(6,thrust+bonus);
+    if (bonus && best[roll] > best[index]) index = roll;
+    if (firstSafeShot > roll) score += 4;
+    score += danger[index] * (hp <= 2 ? 1 : .15);
+  }
+  return { score, clear:Math.max(1,firstClear), exit:Math.max(1,firstFanExit) };
+}
+
+function planner(memory, report = () => {}) {
+  const g = sim.rules(), history = [];
+  let last, shot;
+  return {
+    observeShot(type) { shot = type; },
+    decide(view) {
+      const {ship,ents,cf,turn} = view;
+      const om = ents.find(e => e.type === 'overmind');
+      const m = ents.find(e => e.alive && e.type === 'missile');
+      if (memory && last) {
+        history.push({ column:ship.x, alt:ship.alt, direction:Math.sign(ship.x-last.x), shot });
+        if (history.length > 4) history.shift();
+      }
+      last = {x:ship.x}; shot = undefined;
+      const original = { fan:cf, launch:m?.x };
+      if (om.hp > 3) return original;
+      const choices = fans(g,view,om), launches = gaps(g,om,m);
+      if (choices.length * launches.length === 1 || ship.fuel <= 1) return original;
+      // Use only public perk durations and the usual greedy pilot's bank timing.
+      const perk = view.bank ? { k:view.bank } : view.perk?.until > turn ? view.perk : null;
+      const state = { ...view, perk };
+      const moves = sim.p2Options(state,6).filter(o => !o.haz && o.fuel < ship.fuel);
+      let base, winner = original, top = -Infinity, vetoes = 0, ties = 0;
+      for (const launch of launches) {
+        const replies = reactions(g,state,m,launch,moves,history);
+        for (const fan of choices) {
+          const rank = rate(fan,replies,om.hp,+(perk?.k === 'coldburn'));
+          base ??= rank;
+          // Never make a simultaneous escape require a higher roll than C-R
+          // would require from this same position. Do not create a fan trap.
+          if (rank.clear > base.clear || rank.exit > base.exit) { vetoes++; continue; }
+          if (rank !== base && rank.score === base.score) ties++;
+          if (rank.score > top) { top = rank.score; winner = {fan,launch}; }
+        }
+      }
+      report({ hp:om.hp, candidates:choices.length*launches.length, vetoes, ties,
+        fan:signature(winner.fan) !== signature(cf), rocket:winner.launch !== m?.x });
+      return winner;
+    }
+  };
+}
+
+function run(mode,n) {
+  if (!['guarded','board','adaptive'].includes(mode)) throw Error('Expected guarded, board or adaptive');
+  const decisions = Array.from({length:3},()=>({evaluated:0,candidates:0,vetoes:0,ties:0,changed:0,fan:0,rocket:0}));
+  function report(d) {
+    const row = decisions[d.hp-1];
+    row.evaluated++; row.candidates+=d.candidates; row.vetoes+=d.vetoes; row.ties+=d.ties;
+    if (d.fan || d.rocket) row.changed++;
+    if (d.fan) row.fan++;
+    if (d.rocket) row.rocket++;
+  }
+  const createPlanner = mode === 'guarded' ? null : () => planner(mode === 'adaptive',report);
+  return { ...study('guarded',n,{createPlanner}), variant:mode, decisions };
+}
+module.exports = { run, planner, fans, gaps, rate };
+if (require.main === module) console.log(JSON.stringify(run(process.argv[2] || 'adaptive',Number(process.argv[3] || 2000)),null,2));
