@@ -18,6 +18,8 @@
 'use strict';
 const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
+/* Format 3 adds S.pulse (row-major hex keys), missile.fresh and locked fan lines.
+   Earlier snapshots have no pulse and every missile flies three steps. */
 /* format 2 files from v0.44.0 on may also carry the checkpoint: S.cp is true once it is set (the game keeps a whole copy
    of the state there; a recorded turn keeps only the flag) and S.start.conts counts continues */
 /* replay format 2 (v0.37.1) adds the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's
@@ -102,7 +104,7 @@ function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.en
  const moves=new Map();for(const o of V.opts){const k=o.x+','+o.y;if(!moves.has(k))moves.set(k,[]);moves.get(k).push(o.a)}
  const lines=warned(S),cf=new Map();lines.forEach(w=>w.l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat(w.nm))}));
  const on=lines.filter(w=>onLine(w.l,s.x,s.y)),keeper=keeperOf(S);
- return{S,s,live,dead,need,threatAt,om,shOpen,dist,sorted,moves,cf,lines,on,keeper,arm:y=>armRow(S,y),edge:edgeRow(S)}}
+ return{S,s,live,dead,need,threatAt,om,shOpen,dist,sorted,moves,cf,pulse:new Set(S.pulse||[]),lines,on,keeper,arm:y=>armRow(S,y),edge:edgeRow(S)}}
 
 /* ---------------- text: the header lines, the entity notes and the Copy state dump ---------------- */
 function headLines(V,D){const{S,s,om,shOpen}=D;
@@ -131,7 +133,7 @@ function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.
 function note0(e,V,D){const{s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
- if(e.type==='missile')return{t:'homing'};
+ if(e.type==='missile')return{t:'homing · '+(e.fresh?2:3)+' hexes'};
  if(e.type==='gen')return{t:'kill: −1 OM shield'};
  if(e.type==='fuel')return{t:'+4 fuel'};
  if(e.type==='repair')return{t:'+1 shield'};
@@ -156,6 +158,7 @@ function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEn
  out.push(`ALL RANGE MODE rows ${runs.map(([a,b])=>a===b?a:a+'–'+b).join(', ')||'none'}${ARENA_Y0!=null&&!arenaLive(S)?' (the arena powered down when the Gatekeeper fell)':''} · EDGE FIELD ${D.edge!=null?`behind row ${D.edge+1}: no step back past it`:'none'}`);
  const pos=(GAME&&!V.replay&&A.edge)?A.edge:null;if(pos&&pos.on&&pos.y0!==D.edge)out.push(`  (the 3D field stands behind row ${pos.y0+1})`);
  for(const w of D.lines){const n=needOn(w.k,s.alt);out.push(`${w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from} going ${w.l.d}${n?`, hits the Skiff on ${n}+`:''}${onLine(w.l,s.x,s.y)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}${w.l.stop?` · STOPS before the ${(SPEC[w.l.stop.type]||{name:w.l.stop.type}).name}${w.l.stop.x!=null?' on '+cn(w.l.stop.x,w.l.stop.y):''} (v0.42.2: a ground piece stops it; its hex and the hexes behind are safe)`:''}`)}
+ if(D.pulse.size)out.push('ARMOUR PULSE −1 at all altitudes next response · '+[...D.pulse].map(k=>cn(k%W,Math.floor(k/W))).join(' '));
  const sealed=S.cells[INNER_Y]?S.cells[INNER_Y].map((c,x)=>c.seal&&c.w?x:-1).filter(x=>x>=0):[];
  if(sealed.length)out.push(`SEALED WALL row ${INNER_Y+1} ${sealed.length===W?COLS[0]+'–'+COLS[W-1]:sealed.map(x=>COLS[x]).join(',')} W${S.cells[INNER_Y][sealed[0]].w}: nothing passes until the Gatekeeper falls, then it sinks`);
  if(GAME&&!V.replay){const sb=A.shb||{},ks=Object.keys(sb).filter(k=>sb[k]>0&&sb[k]<1);if(ks.length)out.push(`SHIELDS BUILDING ${ks.map(k=>SECT_NAME[k]+' '+sb[k]).join(', ')} (0 = gone, 1 = whole)`)}
@@ -189,6 +192,7 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
   /* purple floor: All Range Mode (the approach zone; the arena while the Gatekeeper stands); violet: the sealed wall */
   let fill=D.arm(y)?'#241d48':'#191c28';const th=D.threatAt(x,y);if(th.n)fill=th.best<=4?'#4d1c24':th.best===5?'#3b1b24':'#2e1b24';if(c.w)fill=c.seal?'#3d2a66':'#4b4f5e';
   g+=`<polygon points="${poly(cx,cy)}" fill="${fill}" stroke="${c.w&&c.seal?'#9a6bff':'#383d52'}" stroke-width="${c.w&&c.seal?1.5:1}"/>`;
+  if(D.pulse.has(y*W+x))g+=`<polygon points="${poly(cx,cy,.98)}" fill="none" stroke="#ffbd46" stroke-width="2" stroke-dasharray="5 3"/>`;
   if(D.cf.has(k))g+=`<polygon points="${poly(cx,cy,.9)}" fill="url(#dvxf)" stroke="#ff3355" stroke-width="1.5"/>`;
   if(D.moves.has(k))g+=`<polygon points="${poly(cx,cy,.84)}" fill="none" stroke="#3dffa8" stroke-width="2"/>`;
   if(c.f&&!c.w)g+=`<polygon points="${poly(cx,cy,.72)}" fill="none" stroke="#7ad7ff" stroke-width="1.2" stroke-dasharray="3 2"/>`;
@@ -264,7 +268,7 @@ function events(V){const upto=V.turn,ts=[...H.events.keys()].filter(t=>t<=upto).
  return ts.map(t=>{const h=H.snaps.find(q=>q.turn===t),ev=H.events.get(t)||[];
   return`<div class="dv-ev${t===upto?' dv-now':''}"><b>T${t}</b> ${h?`<i>${cn(h.S.ship.x,h.S.ship.y)}@${h.S.ship.alt}</i> `:''}${ev.map(e=>`<span class="${e.c==='bad'?'dv-bad':e.c==='sys'?'dv-sys':''}">${esc(e.m)}</span>`).join(' · ')}</div>`}).join('')||'<div class="dv-ev">No events yet.</div>'}
 const KEY=`<div class="dv-key"><span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px #3d7bff"></i>SK Skiff @ALT</span>${['turret','flak','radar','fuel','repair','gen','fighter','missile','keeper'].map(k=>`<span><i class="sw" style="background:${COL[k]}"></i>${CODE[k]} ${k==='flak'?'ion tower':k==='gen'?'Pylon':k==='fighter'?'Dart':k==='missile'?'rocket':k==='turret'?'turret':k==='radar'?'scanner':k==='keeper'?'Gatekeeper':k==='fuel'?'fuel pod':'repair'}</span>`).join('')}<span><i class="sw" style="background:${COL.salv}"></i>SV salvage</span>
-<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span style="white-space:normal"><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>warned laser line and its roll on the Skiff: XF E-SW = spire E's crossfire going SW, GL S = the Gatekeeper's beam going S</span><span><i class="sw" style="background:#241d48;box-shadow:inset 0 0 0 1px #4a3f78"></i>All Range Mode floor (the arena only while the Gatekeeper stands)</span><span><i class="sw" style="background:#bff6ff;height:4px;vertical-align:2px"></i>EDGE force field: no step back past it</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#ffc94a 0 5px,transparent 5px 8px);height:4px;vertical-align:2px"></i>Gatekeeper's rail</span><span><i class="sw" style="background:#3d2a66;box-shadow:inset 0 0 0 1px #9a6bff"></i>SEAL W4 sealed wall: sinks when the Gatekeeper falls</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn; C1 ringed = the first continue from the checkpoint)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height · salvage 17+ = the d20 a kill needs to drop a canister</span></div>`;
+<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="border:2px dashed #ffbd46"></i>armour pulse −1</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span style="white-space:normal"><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>warned laser line and its roll on the Skiff: XF E-SW = spire E's crossfire going SW, GL S = the Gatekeeper's beam going S</span><span><i class="sw" style="background:#241d48;box-shadow:inset 0 0 0 1px #4a3f78"></i>All Range Mode floor (the arena only while the Gatekeeper stands)</span><span><i class="sw" style="background:#bff6ff;height:4px;vertical-align:2px"></i>EDGE force field: no step back past it</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#ffc94a 0 5px,transparent 5px 8px);height:4px;vertical-align:2px"></i>Gatekeeper's rail</span><span><i class="sw" style="background:#3d2a66;box-shadow:inset 0 0 0 1px #9a6bff"></i>SEAL W4 sealed wall: sinks when the Gatekeeper falls</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn; C1 ringed = the first continue from the checkpoint)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height · salvage 17+ = the d20 a kill needs to drop a canister</span></div>`;
 
 /* ---------------- the overlay ---------------- */
 /* The view fills the window and never scrolls as a whole: the header, the bar, the overview and the board strip keep
@@ -370,7 +374,7 @@ function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(o
    the events by turn and the rules the drawing needs, so tools/replay.html can show it without the game */
 function replayData(){record();const S=A.S,snaps=H.snaps.slice(),last=snaps[snaps.length-1];
  if(S&&(!last||JSON.stringify(Object.assign({},S,{log:0}))!==JSON.stringify(Object.assign({},last.S,{log:0}))))snaps.push(capture(S,true));
- return{format:'astro-rush-replay',formatVersion:2,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
+ return{format:'astro-rush-replay',formatVersion:3,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
   rules:(({VERSION,...r})=>r)(RULES),
   snaps,events:[...H.events].sort((a,b)=>a[0]-b[0])}}
 function exportReplay(){const d=replayData(),name=`astro-rush-replay-seed${d.seed}-L${d.level}-T${A.S.turn}.json`;
