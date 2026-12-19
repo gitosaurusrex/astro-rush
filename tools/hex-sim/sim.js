@@ -88,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} });  // THREE: the logic slice builds a few colours (v0.33.1)
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', code + ';return {makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} });  // THREE: the logic slice builds a few colours (v0.33.1)
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
@@ -494,7 +494,7 @@ function p2Kill(G, e) {
 function p2Fire(G, st, sh) {
   if (PK) PK.shot(G, sh); st.shots++; if (d6(G) < sh.need) return; st.hits++; sh.e.hp--;
   if (sh.e.type === 'overmind') {
-    const g = game(), om = sh.e, s = G.ship; om.down.push(sh.sec);
+    const g = game(), om = sh.e, s = G.ship; om.down.push(sh.sec); G.cf = (G.cf || []).filter(l => l.sec !== sh.sec);   // its warned fan never fires (v0.44.4)
     while (om.shields.length && om.shields.length >= g.liveSecs(om).length) { let i = 0; om.shields.forEach((q, j) => { if (Math.abs(g.SPIRES[q] - s.x) < Math.abs(g.SPIRES[om.shields[i]] - s.x)) i = j; }); om.shields.splice(i, 1); }
   }
   if (sh.e.hp <= 0) { p2Kill(G, sh.e); if (PK) PK.drop(G, sh.e); }
@@ -587,8 +587,9 @@ function p2Enemy(G) {
   const om = p2om(G);
   if (om && om.alive && s.y >= g.OM_WAKE_Y) {
     for (const m of G.ents.filter(e => e.alive && e.type === 'missile')) {
-      for (let i = 0; i < 3 && m.alive; i++) {
-        const [nx, ny] = g.hexToward(m.x, m.y, s.x, s.y), na = stepTo(m.alt, s.alt), c = G.cells[ny][nx]; m.x = nx; m.y = ny; m.alt = na;
+      for (let i = 0, pv = null; i < 3 && m.alive; i++) {
+        // since v0.44.4 a rocket steers around ground pieces (the game's rocketStep)
+        const [nx, ny, na] = g.rocketStep ? g.rocketStep(m, s, G.ents, pv) : [...g.hexToward(m.x, m.y, s.x, s.y), stepTo(m.alt, s.alt)], c = G.cells[ny][nx]; pv = [m.x, m.y]; m.x = nx; m.y = ny; m.alt = na;
         if (c.w > na || (c.f >> na & 1)) { m.alive = false; break; }
         if (nx === s.x && ny === s.y && na === s.alt) { m.alive = false; if (d6(G) >= 3) dmg(G, 1, 'rocket'); break; }
       }

@@ -182,7 +182,9 @@ function create(R) {
     const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of l.hexes) lnN[hy * W + hx] = 1;
     const shut = om ? closedSecs(om) : [];
     const nSh = om ? om.shields.length : 0, nOpen = om ? SPIRES.length - shut.length : 0;
-    return { w: ci.w, f: ci.f, gate: ci.gate, sealed: cs.sealed && !(kp && !kp.alive), g, gh, air, om, kp, kpI: kp ? st.ents.indexOf(kp) : -1, arena, guns, darts, rockets, picks, cfN, lnN, shut, nSh, nOpen, nGens, waiting };
+    // the ground pieces a homing rocket steers around (v0.44.4): gh without the Gatekeeper
+    const rh = Int8Array.from(gh); if (kp && kp.alive) rh[kp.y * W + kp.x] = 0;
+    return { w: ci.w, f: ci.f, gate: ci.gate, sealed: cs.sealed && !(kp && !kp.alive), g, gh, rh, air, om, kp, kpI: kp ? st.ents.indexOf(kp) : -1, arena, guns, darts, rockets, picks, cfN, lnN, shut, nSh, nOpen, nGens, waiting };
   }
 
   /* ---------------- moves: the game's moveSearch ---------------- */
@@ -309,7 +311,8 @@ function create(R) {
     if (st.perk && (st.perk.k === 'overcharge' || st.perk.k === 'lock') && --st.perk.left <= 0) st.perk = null;   // a shot, hit or miss
     if (v < h.need) return false;
     const e = st.ents[h.i]; e.hp--;
-    if (e.type === 'overmind') { e.down.push(h.sec); if (e.hp <= 0) kill(st, e); else capShields(st, e); }
+    // a knocked-out spire's warned fan never fires (v0.44.4)
+    if (e.type === 'overmind') { e.down.push(h.sec); st.cf = st.cf.filter(l => l.sec !== h.sec); if (e.hp <= 0) kill(st, e); else capShields(st, e); }
     else if (e.hp <= 0) kill(st, e);
     return true;
   }
@@ -341,11 +344,23 @@ function create(R) {
   /* the bot's habit with a banked perk, the simulator's greedy bot's: in the Overmind's zone, or a Deflector at 1 shield */
   const bankNow = st => !!st.bank && (inZone(st.ship.y) || (st.bank.k === 'deflector' && st.ship.hull <= 1)) && activate(st, st.bank.k);
   const stepTo = (a, b) => a + Math.sign(b - a);
-  function rocketToward(k, tk) {
-    if (k === tk) return k; let best = k, bd = DIST[k * N + tk];
-    for (let d = 0; d < 6; d++) { const nk = STEP[d * N + k]; if (nk < 0) continue; const dd = DIST[nk * N + tk]; if (dd < bd) { bd = dd; best = nk; } }
+  /* a homing rocket's next hex, the game's rocketStep: since v0.44.4 it steers around hexes a ground piece holds
+     (held[k] > 0, the piece's height; the Gatekeeper isn't one), takes the free hex closing on tk most, else sidesteps to
+     a free hex no further away that isn't prev, else holds. The Skiff's hex tk is never skipped. */
+  function rocketToward(k, tk, held, prev) {
+    if (k === tk) return k; const free = nk => nk === tk || !held[nk]; let best = k, bd = DIST[k * N + tk];
+    for (let d = 0; d < 6; d++) { const nk = STEP[d * N + k]; if (nk < 0 || !free(nk)) continue; const dd = DIST[nk * N + tk]; if (dd < bd) { bd = dd; best = nk; } }
+    if (best === k) for (let d = 0; d < 6; d++) { const nk = STEP[d * N + k]; if (nk >= 0 && nk !== prev && free(nk) && DIST[nk * N + tk] === bd) return nk; }
     return best;
   }
+  /* the heights of the ground pieces a rocket steers around, by hex */
+  function rocketHeld(st) {
+    const h = new Int8Array(N);
+    for (const e of st.ents) if (e.alive && !isAir(e) && e.type !== 'overmind' && e.type !== 'keeper') { const k = e.y * W + e.x; h[k] = Math.max(h[k], SPEC[e.type].h); }
+    return h;
+  }
+  /* a rocket's altitude after a step to hex k: one level toward a, and at least as high as a ground piece there */
+  const rocketAlt = (ma, a, held, k) => Math.max(stepTo(ma, a), held[k]);
   /* the Overmind's response, in the game's order. rnd: the bot's own dice. */
   function enemy(st, rnd) {
     const s = st.ship, T = R.TUNE, ci = cellInfo(st.cells), sk = s.y * W + s.x;
@@ -398,9 +413,9 @@ function create(R) {
     if (om && om.alive && s.y >= OM_Y) {
       for (const m of st.ents) {
         if (!m.alive || m.type !== 'missile') continue;
-        let mk = m.y * W + m.x;
+        let mk = m.y * W + m.x, pk = -1; const held = rocketHeld(st);
         for (let i = 0; i < 3 && m.alive; i++) {
-          mk = rocketToward(mk, sk); const na = stepTo(m.alt, s.alt); m.x = mk % W; m.y = (mk / W) | 0; m.alt = na;
+          const nk = rocketToward(mk, sk, held, pk); pk = mk; mk = nk; const na = rocketAlt(m.alt, s.alt, held, mk); m.x = mk % W; m.y = (mk / W) | 0; m.alt = na;
           if (ci.w[mk] > na || (ci.f[mk] >> na & 1)) { m.alive = false; break; }
           if (mk === sk && na === s.alt) { m.alive = false; if (d6(rnd) >= 3) damage(st, true); break; }
         }
@@ -478,9 +493,9 @@ function create(R) {
       for (const i of ix.rockets) {
         const m = st.ents[i];
         if (n.rams && n.rams.includes(m.id)) continue;
-        let mk = m.y * W + m.x, ma = m.alt;
+        let mk = m.y * W + m.x, ma = m.alt, pk = -1;
         for (let j = 0; j < 3; j++) {
-          mk = rocketToward(mk, k); ma = stepTo(ma, a);
+          const nk = rocketToward(mk, k, ix.rh, pk); pk = mk; mk = nk; ma = rocketAlt(ma, a, ix.rh, mk);
           if (ix.w[mk] > ma || (ix.f[mk] >> ma & 1)) break;
           if (mk === k && ma === a) { TP[c] = 4 / 6; TI[c++] = i; break; }
         }
