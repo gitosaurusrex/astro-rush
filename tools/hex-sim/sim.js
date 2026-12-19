@@ -456,7 +456,10 @@ function p2Exp(G, x, y, a) {
   const g = game(); let d = 0;
   for (const t of p2Threats(G, x, y, a)) d += pHit(t.need);
   for (const f of G.ents) { if (!f.alive || f.type !== 'fighter') continue; const dy = f.y - y; if (dy > 0 && dy <= 5 && Math.abs(f.x - x) <= 2 && Math.abs(f.alt - a) <= 1) d += 0.25; }
-  for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) d += pHit(g.TUNE.crossfireNeed + (a >= 3 ? 1 : 0));
+  for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) {
+    d += pHit(g.TUNE.crossfireNeed + (a >= 3 ? 1 : 0));
+    if (G.refraction) break; // one roll even where several branches meet
+  }
   for (const l of G.lance || []) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) d += pHit((g.TUNE.lanceNeed || g.TUNE.crossfireNeed) + (a >= 3 ? 1 : 0));
   return d;
 }
@@ -601,13 +604,21 @@ function p2Enemy(G) {
       if (m.alive && g.passed(m, s)) m.alive = false;
       if (s.hull <= 0) return;
     }
-    for (const l of G.cf) if ((g.cfLive ? g.cfLive(l, G.ents).hexes : l.hexes).some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'crossfire'); if (s.hull <= 0) return; }
+    for (const l of G.cf) if ((g.cfLive ? g.cfLive(l, G.ents).hexes : l.hexes).some(([hx, hy_]) => hx === s.x && hy_ === s.y)) {
+      const hull = s.hull;
+      if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'crossfire');
+      G.observer?.crossfire?.(G, hull - s.hull);
+      if (s.hull <= 0) return;
+      if (G.refraction) break;
+    }
     G.cf = [];
     const v = om.shields.length ? d6(G) : 3, dir = v <= 2 ? -1 : v >= 5 ? 1 : 0; if (dir) { const live = g.liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
     const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
     if (s.y >= g.ROCKET_Y && live < T.liveRockets) { const shut = g.closedSecs(om), open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(g.SPIRES[a] - s.x) - Math.abs(g.SPIRES[b] - s.x));
       if (open.length) { const sx = g.SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1); G.ents.push({ fresh: true, type: 'missile', x: mx, y: g.SPIRE_Y, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); } }
     G.cf = cfPick(g, s, om, T, G.ents);
+    // Experimental C-R changes the warned path only after ordinary spire selection.
+    if (G.refraction) G.cf = G.refraction(g, G.cf, om.hp, G.turn, s);
   }
   if (PK) PK.tick(G);
 }
@@ -646,12 +657,13 @@ function runP2Bot(n, ap, opt, tune, from, pk) {
 }
 // the game's rules, as autopilot.js's create() wants them
 function rules() { return game(); }
-function runP2(n, tune, loop, observer) {
+function runP2(n, tune, loop, observer, refraction) {
   const T = game().TUNE, keep = { ...T }; Object.assign(T, tune || {});
   const st = { loops: 0, runs: n, wins: 0, turns: 0, causes: {}, dmgBy: {}, ones: 0, badOnes: 0, grimTurns: 0, shots: 0, hits: 0, fuelBurn: 0, stuck: 0, rerolls: 0, gens: 0, reachVault: 0, hullAtEnd: 0, fuelAtEnd: 0, winTurns: [], keeperKills: 0, banksUsed: 0 };
   for (let i = 0; i < n; i++) {
     const G = p2New(1000 + i * 7, st); G.loop = loop || null; G.lance = [];
     if (observer) G.observer = observer;
+    if (refraction) G.refraction = refraction;
     while (G.ship.hull > 0 && !G.won && G.turn < 150) p2Turn(G, st);
     if (observer) observer.end(G);
     if (PK) PK.missionEnd(G, st);
@@ -668,7 +680,7 @@ function runP2(n, tune, loop, observer) {
   return st;
 }
 let PK = null; // salvage + perk hooks, set by perks.js; null keeps the runs above exactly as before
-module.exports = { run, runP2, runP2Bot, report, p2New, p2Turn, p2TurnBot, p2Shot, p2Threats, p2zone, inArena, rules, setPK: x => { PK = x; } };
+module.exports = { run, runP2, runP2Bot, report, p2New, p2Turn, p2TurnBot, p2Fire, p2Enemy, p2Shot, p2Threats, p2zone, inArena, rules, setPK: x => { PK = x; } };
 if (require.main === module) {
   const n = +process.argv[2] || 1000;
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];
