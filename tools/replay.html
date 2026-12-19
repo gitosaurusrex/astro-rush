@@ -25,7 +25,7 @@ code{color:#d8dbe4}
 const drop=document.getElementById('drop'),err=document.getElementById('err');
 function load(file){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){err.textContent='That file is not JSON.';return}
  if(!d||d.format!=='astro-rush-replay'||!Array.isArray(d.snaps)||!d.snaps.length){err.textContent='That is not an Astro Rush replay file (or it holds no turns).';return}
- if(d.formatVersion>2){err.textContent='This replay comes from a newer version of the game: update this viewer.';return}
+ if(d.formatVersion>3){err.textContent='This replay comes from a newer version of the game: update this viewer.';return}
  window.__dvReplay={name:file.name,data:d};drop.remove();document.title='Replay · '+file.name;
  const s=document.createElement('script');s.src='../debug-view.js';s.onerror=()=>{document.body.textContent='Could not load ../debug-view.js'};document.head.appendChild(s)};
  r.readAsText(file)}

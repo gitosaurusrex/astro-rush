@@ -5,7 +5,7 @@
 // from spire to spire: a shield leaving a spire dismantles from the top, then the spire it moves to builds one up from
 // the deck (SHB build levels, one kept sleeve per spire). A Pylon kill dismantles its shield; Reduce motion switches them
 // at once. Since v0.42.2 a line stops at the first ground piece in its way (the zone turret on I58 shelters I57) and
-// runs on once that piece is destroyed. SHOT=<prefix> saves a frame mid-charge and one mid-build.
+// can only extend with the next warning after the piece falls. SHOT=<prefix> saves a frame mid-charge and one mid-build.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
  await start(page,'solo');
@@ -19,7 +19,7 @@ const {open,start}=require('./lib');
  out.fan=await page.evaluate(()=>{const A=__astroRush,D=A.DBG,r={};for(const[x,y]of[[3,D.ZONE_Y+1],[4,D.ZONE_Y],[0,D.ZONE_Y+3],[8,D.ZONE_Y+2]]){const ls=A.pickCrossfire(x,y,[1,3],1);r[x+','+y]=ls.map(l=>A.SPIRES[l.sec]+l.d).join(' ')}return r});
  ok(Object.values(out.fan).every(v=>{const p=v.split(' ');return p.length>=2&&new Set(p.map(q=>q[0])).size===1&&p.some(q=>/\dS$/.test(q))}),'each turn one open spire warns of its whole fan, straight line included ('+JSON.stringify(out.fan)+')');
  {const f=await setup();out.setup=f;ok(f.n===3&&f.dirs==='SW,S,SE'&&!f.on,'spire E warns of its fan of three, the Skiff off it ('+JSON.stringify(f)+')')}
- await page.waitForTimeout(600);
+ await page.waitForFunction(()=>__astroRush.shieldSleeves()?.some(q=>q.vis));
  out.idle=await page.evaluate(()=>({sleeves:__astroRush.shieldSleeves(),och:__astroRush.och}));
  ok(JSON.stringify(out.idle.sleeves.filter(q=>q.vis).map(q=>[q.sec,q.b]))==='[[1,1],[3,1]]','sleeves stand whole on spires B and D ('+JSON.stringify(out.idle.sleeves)+')');
  // the Overmind's turn: the line fires (you are off it), the shield die rolls 6 (move right)
@@ -69,9 +69,10 @@ const {open,start}=require('./lib');
  ok(out.blockRip>=(out.edgeUp?2:1),'the stopped line ends in a ripple, like a beam on the edge field ('+out.blockRip+' ripples, edge field '+(out.edgeUp?'up':'down')+')');
  out.blockFire=await page.evaluate(()=>{const S=__astroRush.S;return{hull:S.ship.hull,log:S.log.map(l=>l.m).filter(t=>/crossfire/i.test(t))}});
  ok(!out.blockFire.log.some(t=>/hits you|misses/.test(t)),'the sheltered Skiff takes no crossfire roll ('+JSON.stringify(out.blockFire)+')');
- // shoot the turret and the warned line runs on to its end, over the Skiff
+ // Destroying cover never lengthens the current warning. The next fan sees the new opening.
  out.unblock=await page.evaluate(()=>{const A=__astroRush,S=A.S,D=A.DBG,om=A.overmind;om.shields=[0,2];S.cf=A.pickCrossfire(8,D.ZONE_Y,A.closedSecs(om),1,S.ents);
   const t=S.ents.find(e=>e.type==='turret'&&e.x===8&&e.y===D.ZONE_Y+1);const before=S.cf.some(l=>l.hexes.some(([x,y])=>x===8&&y===D.ZONE_Y));A.kill(t,false);A.refresh();
-  const I=S.cf.find(l=>l.sec===4&&l.d==='S');return{before,after:S.cf.some(l=>l.hexes.some(([x,y])=>x===8&&y===D.ZONE_Y)),stop:I&&I.stop,n:I&&I.hexes.length}});
- ok(!out.unblock.before&&out.unblock.after&&out.unblock.stop===null&&out.unblock.n===4,'with the turret destroyed the line runs on over I57 ('+JSON.stringify(out.unblock)+')');
+  const I=S.cf.find(l=>l.sec===4&&l.d==='S'),next=A.pickCrossfire(8,D.ZONE_Y,A.closedSecs(om),1,S.ents).find(l=>l.sec===4&&l.d==='S');
+  return{before,next:next.hexes.length,after:S.cf.some(l=>l.hexes.some(([x,y])=>x===8&&y===D.ZONE_Y)),stop:I&&I.stop,n:I&&I.hexes.length}});
+ ok(!out.unblock.before&&!out.unblock.after&&out.unblock.stop.type==='turret'&&out.unblock.n===2&&out.unblock.next===4,'only the next warning reaches I57 ('+JSON.stringify(out.unblock)+')');
  out.errors=errors;out.fails=fails;console.log(JSON.stringify(out,null,1));await browser.close();process.exit(fails.length||errors.length?1:0)})();

@@ -4,6 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-19
+
+### Added
+- **The Overmind charges its armour after two spires fall.** Broken amber outlines warn of the next pulse. Step clear or lose one shield at any altitude. The armour waits if holding or taking one step cannot get you clear of both warnings. A Deflector absorbs the hit.
+- **Preview the rocket’s course.** Dots follow your planned destination and altitude. Pink means the rocket can roll to hit you. Replay format 3 records the warnings and rocket speed. The viewer still opens earlier replays.
+
+### Changed
+- **Homing rockets fly two hexes on their first flight, then three.** Destroying cover can no longer extend a warned Overmind beam mid-turn. Knocking out the warned spire still cancels its fan. In 2,000 simulated missions the greedy pilot won 20.3%, down from 33.1%.
+
 ## [0.44.4] - 2026-12-17
 
 ### Fixed
