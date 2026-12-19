@@ -55,7 +55,10 @@ function counters() {
 
 function study(variant, n, experiment) {
   assert(['C', 'CR', 'guarded'].includes(variant) && Number.isSafeInteger(n) && n > 0);
-  const g = sim.rules(), phases = [counters(), counters(), counters()];
+  const g = sim.rules(), split = experiment?.bySpire;
+  const phases = split ? Array.from({length:5}, (_,i) => ({
+    ...counters(), spires:5-i, entryHull:0, entryFuel:0, lowThrust:0, lowThrustNoExit:0
+  })) : [counters(), counters(), counters()];
   const wins = [], turns = [], fuel = [];
   let state, p, direct, coverage, doubleHitMissions = 0, arrivals = 0;
   const key = (x,y) => y * g.W + x;
@@ -79,8 +82,11 @@ function study(variant, n, experiment) {
       state.rocket = G.log.rocket || 0;
       state.fan = G.log.crossfire || 0;
       state.rolled = false;
-      p = phases[om.hp >= 4 ? 0 : om.hp === 3 ? 1 : 2];
-      if (state.phase !== p) { p.entries++; state.phase = p; }
+      p = phases[split ? 5-om.hp : om.hp >= 4 ? 0 : om.hp === 3 ? 1 : 2];
+      if (state.phase !== p) {
+        p.entries++; state.phase = p;
+        if (split) { p.entryHull += s.hull; p.entryFuel += s.fuel; }
+      }
       p.turns++;
       if (experiment) {
         state.source = G.cf[0].sec;
@@ -117,6 +123,10 @@ function study(variant, n, experiment) {
         if (!coverage.has(k)) { safe.add(k); if (shot) after = true; }
       }
       if (!affordable) { p.dry++; return; }
+      if (split && opts.every(o => o.cost <= 1)) {
+        p.lowThrust++;
+        if (!safe.size) p.lowThrustNoExit++;
+      }
       if (experiment && safe.size) {
         if (now || after) p.safeAttack++;
         if (after) p.moveThenAttack++;

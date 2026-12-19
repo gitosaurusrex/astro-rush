@@ -94,7 +94,7 @@ function rate(fan, replies, hp, bonus) {
   let score = 0, index = 0;
   for (let thrust=1;thrust<=6;thrust++) {
     if (best[thrust] > best[index]) index = thrust;
-    // At three spires use predicted risk as a tiebreaker. At two or one,
+    // At four or three spires use predicted risk as a tiebreaker. At two or one,
     // increase its weight relative to denying clean shots.
     const roll = Math.min(6,thrust+bonus);
     if (bonus && best[roll] > best[index]) index = roll;
@@ -104,11 +104,11 @@ function rate(fan, replies, hp, bonus) {
   return { score, clear:Math.max(1,firstClear), exit:Math.max(1,firstFanExit) };
 }
 
-function planner(memory, report = () => {}) {
+function planner(memory, report = () => {}, startAt = 3) {
   const g = sim.rules(), history = [];
   let last, shot;
   return {
-    observeShot(type) { shot = type; },
+    observeShot(type) { if (memory) shot = type; },
     decide(view) {
       const {ship,ents,cf,turn} = view;
       const om = ents.find(e => e.type === 'overmind');
@@ -117,9 +117,9 @@ function planner(memory, report = () => {}) {
         history.push({ column:ship.x, alt:ship.alt, direction:Math.sign(ship.x-last.x), shot });
         if (history.length > 4) history.shift();
       }
-      last = {x:ship.x}; shot = undefined;
+      if (memory) { last = {x:ship.x}; shot = undefined; }
       const original = { fan:cf, launch:m?.x };
-      if (om.hp > 3) return original;
+      if (om.hp > startAt) return original;
       const choices = fans(g,view,om), launches = gaps(g,om,m);
       if (choices.length * launches.length === 1 || ship.fuel <= 1) return original;
       // Use only public perk durations and the usual greedy pilot's bank timing.
@@ -146,9 +146,10 @@ function planner(memory, report = () => {}) {
   };
 }
 
-function run(mode,n) {
+function run(mode,n,{startAt = 3, bySpire = false} = {}) {
+  if (startAt !== 3 && !(startAt === 4 && mode === 'board')) throw Error('Start at three spires or use board mode at four');
   if (!['guarded','board','adaptive'].includes(mode)) throw Error('Expected guarded, board or adaptive');
-  const decisions = Array.from({length:3},()=>({evaluated:0,candidates:0,vetoes:0,ties:0,changed:0,fan:0,rocket:0}));
+  const decisions = Array.from({length:startAt},()=>({evaluated:0,candidates:0,vetoes:0,ties:0,changed:0,fan:0,rocket:0}));
   function report(d) {
     const row = decisions[d.hp-1];
     row.evaluated++; row.candidates+=d.candidates; row.vetoes+=d.vetoes; row.ties+=d.ties;
@@ -156,8 +157,8 @@ function run(mode,n) {
     if (d.fan) row.fan++;
     if (d.rocket) row.rocket++;
   }
-  const createPlanner = mode === 'guarded' ? null : () => planner(mode === 'adaptive',report);
-  return { ...study('guarded',n,{createPlanner}), variant:mode, decisions };
+  const createPlanner = mode === 'guarded' ? null : () => planner(mode === 'adaptive',report,startAt);
+  return { ...study('guarded',n,{createPlanner,bySpire}), variant:mode, decisions };
 }
 module.exports = { run, planner, fans, gaps, rate };
 if (require.main === module) console.log(JSON.stringify(run(process.argv[2] || 'adaptive',Number(process.argv[3] || 2000)),null,2));
