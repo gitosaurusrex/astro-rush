@@ -1,7 +1,7 @@
 // A knocked-out spire's warned fan (v0.44.4): at the end of each Overmind turn one spire warns of its fan of three
 // crossfire lines. Before v0.44.4, knocking that spire out on your turn left the warning in place and the dead spire
 // fired its whole fan anyway. Jumps straight to your attack step in the approach zone (no gameplay): the Skiff is placed
-// on E57 at ALT 1, straight below spire E, on the fan spire E has just warned of, every other enemy is cleared and the
+// on E60 at ALT 1, straight below spire E, on the fan spire E has just warned of, every other enemy is cleared and the
 // rolls are forced. Checks that a hit on spire E drops its warned lines at once (red hexes fade, the debug view stops
 // listing them, the log says so), and that the enemy's turn then fires no crossfire, rolls no crossfire die and costs no
 // shield. A miss on spire E is the control: the fan still fires and rolls. node spirefan.js
@@ -10,10 +10,10 @@ const {open,start}=require('./lib');
  const out=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,om=A.overmind,R=A.rules;
   const idle=async()=>{while(A.busy||S.phase!=='move'&&S.phase!=='fire'){if(S.phase==='over')return;await new Promise(r=>setTimeout(r,40))}};
   const xf=()=>(A.debugDump().match(/XF [ACEGI]-(SW|SE|S)\b/g)||[]).filter((v,i,a)=>a.indexOf(v)===i).sort();
-  /* your attack step on E57 ALT 1, spire E open and lined up straight ahead, spire E's fan warned */
+  /* your attack step on E60 ALT 1, spire E open and lined up straight ahead, spire E's fan warned */
   const shot=async(...rolls)=>{await idle();
    S.ents.forEach(e=>{if(e.alive&&e.type!=='overmind')e.alive=false});
-   om.down=[];om.hp=5;om.alive=true;om.shields=[0,1];s.x=4;s.y=D.ZONE_Y+1;s.alt=1;s.hull=4;s.fuel=16;S.plan=1;
+   om.down=[];om.hp=5;om.alive=true;om.shields=[0,1];s.x=4;s.y=D.SPIRE_Y-3;s.alt=1;s.hull=4;s.fuel=16;S.plan=1;
    S.cf=R.pickCrossfire(s.x,s.y,[0,1],1,S.ents);
    S.shot=false;S.phase='fire';S.aim='N';A.syncRP();A.refresh();A.clearRolls();A.forceRolls(...rolls);
    const before={warned:S.cf.map(l=>l.d),sec:S.cf.length?S.cf[0].sec:null,onLine:S.cf.some(l=>l.hexes.some(([x,y])=>x===s.x&&y===s.y)),

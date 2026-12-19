@@ -6,7 +6,7 @@
 // strip follows the Skiff when the view opens and when a replay step moves it off screen.
 // Since v0.37.1 it also sets the arena and the approach zone directly (no flying there) and checks the pieces added since
 // v0.28.0: the sealed wall, the Gatekeeper's rail and fan of laser beams, All Range Mode rows, the edge force fields,
-// the spires' crossfire fan, salvage needs, the banked perk, and replay format 2 (a format 1 file still opens).
+// the spires' crossfire fan, salvage needs, the banked perk, and replay format 3 (formats 1 and 2 still open).
 //   node debugview.js [turns]      SHOT=<path prefix> also saves <prefix>-live.png and <prefix>-replay.png (1440x900 @2x)
 const {open,start,ROOT}=require('./lib');
 const path=require('path'),os=require('os');
@@ -115,6 +115,7 @@ const turns=+(process.argv[2]||6);
  // the arena: the Gatekeeper awake on its rail, its fan of three warned, the Skiff on the straight beam, the edge field up
  const arena=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,k=A.keeper;
   for(const q of S.ents)if(['missile','fighter'].includes(q.type))q.alive=false;
+  S.pity=0; // Use the base salvage odds regardless of missed drops during the history check.
   k.alive=true;k.hp=2;k.x=4;for(const c of S.cells[D.INNER_Y]){c.w=D.SEAL_W;c.seal=true}
   s.x=4;s.y=D.ARENA_Y0+2;s.alt=1;s.hull=4;s.fuel=20;S.phase='move';S.thrust=2;S.left=2;S.plan=1;S.shot=false;S.cf=[];S.lance=A.lanceLines(k.x);S.bank={k:'deflector'};
   const om=A.overmind;om.shields=[1,3];om.down=[];om.hp=5;om.alive=true;A.syncRP();await A.raiseEdge(D.ARENA_Y0);A.refresh();A.debugView(true);await new Promise(r=>setTimeout(r,400));
@@ -150,16 +151,20 @@ const turns=+(process.argv[2]||6);
  ok(/CROSSFIRE XF E-S from spire E going S, hits the Skiff on 4\+/.test(zone.dump),'dump: the crossfire fan');
  ok(/perk lock · 2 moves left/.test(zone.sv||''),'salvage canister row: '+zone.sv);
  if(SHOT)await page.screenshot({path:SHOT+'-zone.png'});
- // replay format 2 carries the new rules; the viewer draws them, and a format 1 file (no new rules) still opens
- const r2=await page.evaluate(()=>__astroRush.debugReplay());
+ // Export the two-step rocket and also open both earlier replay formats.
+ await page.evaluate(()=>{const A=__astroRush;const S=A.S;S.ents.push({type:'missile',id:S.nextId++,alive:true,x:5,y:A.DBG.SPIRE_Y,alt:1,hp:1,fresh:true})});
+ const r3=await page.evaluate(()=>__astroRush.debugReplay()),f3=path.join(os.tmpdir(),'dv-format3.json');
+ ok(r3.formatVersion===3&&r3.snaps.at(-1).S.ents.some(e=>e.fresh),'format 3 records the rocket speed');
+ const r2=JSON.parse(JSON.stringify(r3));r2.formatVersion=2;for(const q of r2.snaps)for(const e of q.S.ents)delete e.fresh;
  ok(r2.formatVersion===2&&r2.rules.NEED&&r2.rules.NEED.laser===5&&r2.rules.KEEP_WAKE!=null&&r2.snaps.every(q=>q.sneed&&q.dice),'replay format 2: rules and per-turn salvage needs');
- const fs=require('fs'),f2=path.join(os.tmpdir(),'dv-format2.json'),f1=path.join(os.tmpdir(),'dv-format1.json');fs.writeFileSync(f2,JSON.stringify(r2));
+ const fs=require('fs'),f2=path.join(os.tmpdir(),'dv-format2.json'),f1=path.join(os.tmpdir(),'dv-format1.json');fs.writeFileSync(f2,JSON.stringify(r2));fs.writeFileSync(f3,JSON.stringify(r3));
  const r1=JSON.parse(JSON.stringify(r2));r1.formatVersion=1;for(const k of['KEEP_WAKE','OM_WAKE_Y','ROCKET_Y','SEAL_W','NEED','ZONE_FLOOR','SALV_TYPES'])delete r1.rules[k];for(const q of r1.snaps){delete q.sneed;delete q.dice}fs.writeFileSync(f1,JSON.stringify(r1));
- for(const[f,want]of[[f2,2],[f1,1]]){const pg=await browser.newPage({viewport:{width:1440,height:900}});const pe=[];pg.on('pageerror',e=>pe.push(e.message));
+ for(const[f,want]of[[f3,3],[f2,2],[f1,1]]){const pg=await browser.newPage({viewport:{width:1440,height:900}});const pe=[];pg.on('pageerror',e=>pe.push(e.message));
   await pg.goto('file://'+path.join(ROOT,'tools','replay.html'));await pg.setInputFiles('#pick',f);await pg.waitForFunction(()=>window.__dvViewer,null,{timeout:10000});await pg.waitForTimeout(300);
   const t=await pg.evaluate(()=>__dvViewer.dump());
   ok(!pe.length&&/CROSSFIRE XF E-S from spire E going S/.test(t)&&/ALL RANGE MODE rows/.test(t),`viewer opens a format ${want} file: ${pe.join('; ')}`);
-  ok(want===2?/hits the Skiff on 4\+/.test(t)&&/salvage 1[4-7]\+/.test(t):!/hits the Skiff on/.test(t),`format ${want}: to-hit rolls ${want===2?'shown':'left out'}`);
-  if(SHOT&&want===2)await pg.screenshot({path:SHOT+'-viewer-zone.png'});await pg.close()}
+  ok(t.includes('homing · '+(want===3?2:3)+' hexes next'),'rocket speed in format '+want);
+  ok(want>=2?/hits the Skiff on 4\+/.test(t)&&/salvage 1[4-7]\+/.test(t):!/hits the Skiff on/.test(t),`format ${want}: to-hit rolls ${want>=2?'shown':'left out'}`);
+  if(SHOT&&want===3)await pg.screenshot({path:SHOT+'-viewer-zone.png'});await pg.close()}
  console.log(JSON.stringify({passed:!fail.length,fail,turn:live.turn,history:live.hist.turns,replayTop:rep.top},null,1));
  console.log('errors',errors);await browser.close();process.exit(fail.length?1:0)})();

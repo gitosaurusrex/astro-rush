@@ -18,6 +18,8 @@
 'use strict';
 const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
+/* Format 3 records missile.fresh. Absent in older snapshots means full speed.
+   Dimensions and wake rows always come from the file. */
 /* format 2 files from v0.44.0 on may also carry the checkpoint: S.cp is true once it is set (the game keeps a whole copy
    of the state there; a recorded turn keeps only the flag) and S.start.conts counts continues */
 /* replay format 2 (v0.37.1) adds the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's
@@ -131,7 +133,7 @@ function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.
 function note0(e,V,D){const{s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
- if(e.type==='missile')return{t:'homing'};
+ if(e.type==='missile')return{t:'homing · '+(e.fresh?2:3)+' hexes next'};
  if(e.type==='gen')return{t:'kill: −1 OM shield'};
  if(e.type==='fuel')return{t:'+4 fuel'};
  if(e.type==='repair')return{t:'+1 shield'};
@@ -370,7 +372,7 @@ function toggle(on){ensure();open=on===undefined?!open:on;root.hidden=!open;if(o
    the events by turn and the rules the drawing needs, so tools/replay.html can show it without the game */
 function replayData(){record();const S=A.S,snaps=H.snaps.slice(),last=snaps[snaps.length-1];
  if(S&&(!last||JSON.stringify(Object.assign({},S,{log:0}))!==JSON.stringify(Object.assign({},last.S,{log:0}))))snaps.push(capture(S,true));
- return{format:'astro-rush-replay',formatVersion:2,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
+ return{format:'astro-rush-replay',formatVersion:3,game:VERSION,exported:new Date().toISOString(),mode:S.mode,seed:S.seed,level:S.level,pilot:S.pilot,
   rules:(({VERSION,...r})=>r)(RULES),
   snaps,events:[...H.events].sort((a,b)=>a[0]-b[0])}}
 function exportReplay(){const d=replayData(),name=`astro-rush-replay-seed${d.seed}-L${d.level}-T${A.S.turn}.json`;

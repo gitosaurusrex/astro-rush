@@ -34,9 +34,9 @@
 'use strict';
 
 const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 'SECTIONS', 'SPEC', 'TUNE',
-  'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire'];
+  'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire', 'rocketLimit'];
 /* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn),
-   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y-5, ZONE_Y-2),
+   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y, ZONE_Y),
    and the Gatekeeper's arena: ARENA_Y0, KEEP_Y, KEEP_WAKE, INNER_Y and pickLance (v0.28.0; without them there's no arena) */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
@@ -60,7 +60,7 @@ function create(R) {
   const N = W * L;
   /* rows the game keeps as numbers: the walls, where the Overmind starts to respond, where it launches rockets */
   const WALLS = R.WALLROWS || (R.OUTER_Y != null ? [R.OUTER_Y, R.INNER_Y] : [8, 18]),
-    OM_Y = R.OM_Y || R.OM_WAKE_Y || ZONE_Y - 5, ROCKET_Y = R.ROCKET_Y || ZONE_Y - 2;
+    OM_Y = R.OM_Y || R.OM_WAKE_Y || ZONE_Y, ROCKET_Y = R.ROCKET_Y || ZONE_Y;
   /* the tank holds what a level starts with (TUNE.startFuel; FUEL_MAX if the game names it) */
   const TANK = () => R.FUEL_MAX || R.TUNE.startFuel || 20;
   /* the Gatekeeper's arena (rules with ARENA_Y0): All Range Mode while it stands, a sealed wall behind it */
@@ -95,7 +95,7 @@ function create(R) {
   /* a plain copy of what the player can see. Works on the game's S and on the simulator's state alike. */
   function snapshot(S) {
     const ents = S.ents.map(e => {
-      const c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0 };
+      const c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0 };
       if (e.type === 'overmind') { c.shields = (e.shields || []).slice(); c.down = (e.down || []).slice(); }
       return c;
     });
@@ -113,7 +113,7 @@ function create(R) {
   function clone(st) {
     const ents = new Array(st.ents.length);
     for (let i = 0; i < ents.length; i++) {
-      const e = st.ents[i], c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt };
+      const e = st.ents[i], c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt };
       if (e.type === 'overmind') { c.shields = e.shields.slice(); c.down = e.down.slice(); }
       ents[i] = c;
     }
@@ -414,11 +414,12 @@ function create(R) {
       for (const m of st.ents) {
         if (!m.alive || m.type !== 'missile') continue;
         let mk = m.y * W + m.x, pk = -1; const held = rocketHeld(st);
-        for (let i = 0; i < 3 && m.alive; i++) {
+        for (let i = 0; i < R.rocketLimit(m) && m.alive; i++) {
           const nk = rocketToward(mk, sk, held, pk); pk = mk; mk = nk; const na = rocketAlt(m.alt, s.alt, held, mk); m.x = mk % W; m.y = (mk / W) | 0; m.alt = na;
           if (ci.w[mk] > na || (ci.f[mk] >> na & 1)) { m.alive = false; break; }
           if (mk === sk && na === s.alt) { m.alive = false; if (d6(rnd) >= 3) damage(st, true); break; }
         }
+        m.fresh = false;
         if (m.alive && R.passed(m, s)) m.alive = false;
         if (st.over) return;
       }
@@ -434,7 +435,7 @@ function create(R) {
         const shut = closedSecs(om), open = SPIRES.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(SPIRES[a] - s.x) - Math.abs(SPIRES[b] - s.x));
         if (open.length) {
           const sx = SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1);
-          st.ents.push({ id: -(st.ents.length + 1), type: 'missile', x: mx, y: SPIRE_Y, alt: Math.floor(rnd() * 3), hp: 1, alive: true });
+          st.ents.push({ id: -(st.ents.length + 1), fresh: true, type: 'missile', x: mx, y: SPIRE_Y, alt: Math.floor(rnd() * 3), hp: 1, alive: true });
         }
       }
     }
@@ -494,7 +495,7 @@ function create(R) {
         const m = st.ents[i];
         if (n.rams && n.rams.includes(m.id)) continue;
         let mk = m.y * W + m.x, ma = m.alt, pk = -1;
-        for (let j = 0; j < 3; j++) {
+        for (let j = 0; j < R.rocketLimit(m); j++) {
           const nk = rocketToward(mk, k, ix.rh, pk); pk = mk; mk = nk; ma = rocketAlt(ma, a, ix.rh, mk);
           if (ix.w[mk] > ma || (ix.f[mk] >> ma & 1)) break;
           if (mk === k && ma === a) { TP[c] = 4 / 6; TI[c++] = i; break; }

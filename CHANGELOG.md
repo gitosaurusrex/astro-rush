@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-19
+
+### Changed
+- **The Overmind has a six-row approach.** All 54 hexes are open. The two approach turrets and the third Pylon are gone. Destroying a Pylon in Sector A or B still removes a shield. The rear field blocks guns from shooting into the arena.
+- **The first warning comes on entry.** The eye tracks the approaching Skiff. Once you enter, the music changes and All Range Mode begins. The Overmind marks its fan and launches a stationary rocket on its first response. You have a turn to react before the fan fires and the rocket moves. The beams reach the edge. Your ray still reaches four hexes, or six with Overcharge.
+- **You can preview a rocket’s course.** The dots follow the move you preview and turn pink if the rocket can roll to hit you. It moves up to two hexes on its first flight and three on later flights. The scanner, autopilot, simulator and replay viewer use the same timing. Replay format 3 records the first flight and the viewer still opens formats 1 and 2.
+- The camera eases out to show the arena on entry. The [configuration C report](design/overmind-arena-c/README.md) includes phone and desktop captures and results from 2,000 seeded missions.
+
 ## [0.44.4] - 2026-12-17
 
 ### Fixed
