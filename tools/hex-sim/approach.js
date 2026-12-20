@@ -71,7 +71,7 @@ function stats(rows) {
   return { count: t.length, medianTurns: t[t.length >> 1], p90Turns: t[Math.ceil(.9 * t.length) - 1],
     meanFuelOnEntry: mean('fuel'), meanFuelSpent: mean('spent') };
 }
-const st = sim.runP2(n, null, null, study);
+const st = sim.runP2(n, null, null, study, (g,fan)=>fan);
 console.log(JSON.stringify({
   width: g.W, rows: g.SPIRE_Y - g.ZONE_Y, runs: n, wins: st.wins, causes: st.causes,
   approach: stats(decisions), winningApproach: stats(wins), outcomes,

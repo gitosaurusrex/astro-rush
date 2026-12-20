@@ -118,7 +118,7 @@ function study(variant, n, experiment) {
       state = null;
     }
   };
-  const st = sim.runP2(n, null, null, observer, { C: null, CR: refract, guarded }[variant], experiment?.createPlanner);
+  const st = sim.runP2(n, null, null, observer, { C: (g,fan)=>fan, CR: refract, guarded }[variant], experiment?.createPlanner);
   turns.sort((a,b) => a-b);
   return { variant, n, wins: st.wins, losses: st.causes, entries: turns.length, doubleHitMissions,
     medianTurns: turns[turns.length >> 1], p90Turns: turns[Math.ceil(.9 * turns.length)-1],

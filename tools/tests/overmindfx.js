@@ -1,5 +1,5 @@
 // The Overmind's laser beams and shields (v0.34.1) and its fan of three (v0.35.0): node overmindfx.js
-// Each turn one spire warns of its whole fan (SW, S, SE): the spire whose line passes nearest the Skiff.
+// In the opening phase one spire warns of its whole fan (SW, S, SE): the spire whose line passes nearest the Skiff.
 // The spires' crossfire looks and sounds like the Gatekeeper's laser beams: the crystal facing the warned line charges
 // up (OCH), then the line fires as a laser beam (FX 'laser') and the crystal settles back. The shields no longer fly
 // from spire to spire: a shield leaving a spire dismantles from the top, then the spire it moves to builds one up from
@@ -7,33 +7,37 @@
 // at once. Since v0.42.2 a line stops at the first ground piece in its way (a test turret on I58 shelters I57) and
 // runs on once that piece is destroyed. SHOT=<prefix> saves a frame mid-charge and one mid-build.
 const {open,start}=require('./lib');
-(async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
+(async()=>{const {browser,page,errors}=await open({clock:true,...(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:process.env.LITE?{q:"?debug&lite",viewport:{width:900,height:600}}:{})});
  await start(page,'solo');
  await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move');
  const out={},fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
  const setup=()=>page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;A.TUNE.liveRockets=0;
   for(const q of S.ents)if(['missile','fighter','turret','flak','radar','keeper'].includes(q.type))q.alive=false;
-  const om=A.overmind;om.shields=[1,3];om.down=[];
-  s.x=3;s.y=D.ZONE_Y+1;s.alt=1;s.fuel=20;s.hull=4;S.shot=true;S.phase='fire';S.thrust=0;S.left=0;S.plan=1;S.aim='N';A.syncRP();
-  S.cf=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2);A.refresh();return{n:S.cf.length,dirs:S.cf.map(l=>l.d).join(),on:S.cf.some(l=>l.hexes.some(([x,y])=>x===s.x&&y===s.y))}});
+  const om=A.overmind;om.shields=[1,3];
+  om.hp=4;om.down=[0];s.x=0;s.y=D.ZONE_Y;s.alt=1;s.fuel=20;s.hull=4;S.shot=true;S.phase='fire';S.thrust=0;S.left=0;S.plan=1;S.aim='N';A.syncRP();
+  S.cf=A.rules.planVolley(s,om,S.ents,S.turn);window.charged=S.cf.map(l=>l.sec+l.d);A.refresh();return{n:S.cf.length,dirs:S.cf.map(l=>l.d).join(),on:S.cf.some(l=>l.hexes.some(([x,y])=>x===s.x&&y===s.y))}});
  out.fan=await page.evaluate(()=>{const A=__astroRush,D=A.DBG,r={};for(const[x,y]of[[3,D.ZONE_Y+1],[4,D.ZONE_Y],[0,D.ZONE_Y+3],[8,D.ZONE_Y+2]]){const ls=A.pickCrossfire(x,y,[1,3],1);r[x+','+y]=ls.map(l=>A.SPIRES[l.sec]+l.d).join(' ')}return r});
- ok(Object.values(out.fan).every(v=>{const p=v.split(' ');return p.length>=2&&new Set(p.map(q=>q[0])).size===1&&p.some(q=>/\dS$/.test(q))}),'each turn one open spire warns of its whole fan, straight line included ('+JSON.stringify(out.fan)+')');
- {const f=await setup();out.setup=f;ok(f.n===3&&f.dirs==='SW,S,SE'&&!f.on,'spire E warns of its fan of three, the Skiff off it ('+JSON.stringify(f)+')')}
+ ok(Object.values(out.fan).every(v=>{const p=v.split(' ');return p.length>=2&&new Set(p.map(q=>q[0])).size===1&&p.some(q=>/\dS$/.test(q))}),'at full health one open spire warns of its whole fan, straight line included ('+JSON.stringify(out.fan)+')');
+ {const f=await setup();out.setup=f;ok(f.n===11&&!f.on,'four spires warn eleven on-board lines, the Skiff off it ('+JSON.stringify(f)+')')}
  await page.waitForFunction(()=>__astroRush.shieldSleeves()?.some(q=>q.vis));
+ // Step the volley on a fixed clock. A slow software renderer can otherwise skip
+ // the entire interval between crystal charge and laser discharge.
+ await page.clock.pauseAt(await page.evaluate(()=>Date.now()+15000));
  out.idle=await page.evaluate(()=>({sleeves:__astroRush.shieldSleeves(),och:__astroRush.och}));
  ok(JSON.stringify(out.idle.sleeves.filter(q=>q.vis).map(q=>[q.sec,q.b]))==='[[1,1],[3,1]]','sleeves stand whole on spires B and D ('+JSON.stringify(out.idle.sleeves)+')');
  // the Overmind's turn: the line fires (you are off it), the shield die rolls 6 (move right)
  await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doHold()});
- const tl=[];let shot1=false,shot2=false;const t0=Date.now();
- while(Date.now()-t0<25000){const q=await page.evaluate(()=>{const A=__astroRush;return{t:0,ph:A.S.phase,busy:A.busy,och:Math.min(A.och['2SW']||0,A.och['2S']||0,A.och['2SE']||0),laser:A.fxInfo().filter(f=>/^laser/.test(f)).length,shb:A.shb,sl:(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' '),sh:A.overmind.shields.join('')}});
-  q.t=Date.now()-t0;tl.push(q);
+ const tl=[];let shot1=false,shot2=false;
+ for(let elapsed=0;elapsed<25000;elapsed+=80){const q=await page.evaluate(()=>{const A=__astroRush;return{t:0,ph:A.S.phase,busy:A.busy,och:Math.min(...window.charged.map(k=>A.och[k]||0)),laser:A.fxInfo().filter(f=>/^laser/.test(f)).length,shb:A.shb,sl:(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' '),sh:A.overmind.shields.join('')}});
+  q.t=elapsed;tl.push(q);
   if(process.env.SHOT&&!shot1&&q.och>.6){shot1=true;await page.screenshot({path:process.env.SHOT+'-charge.png'})}
   if(process.env.SHOT&&!shot2&&Object.values(q.shb).some(b=>b>.3&&b<.8)&&q.sh==='24'&&/2:0\.[3-7]/.test(q.sl)){shot2=true;await page.screenshot({path:process.env.SHOT+'-build.png'})}
-  if(q.ph==='move'&&!q.busy&&q.t>1500)break;await page.waitForTimeout(60)}
+  if(q.ph==='move'&&!q.busy&&q.t>1500)break;await page.clock.fastForward(80)}
+ await page.clock.resume();
  out.timeline=tl.map(q=>`${q.t} ${q.ph} och=${q.och.toFixed(2)} laser=${q.laser} sh=${q.sh} shb=${JSON.stringify(q.shb)} sleeves=[${q.sl}]`);
  const firstLaser=tl.findIndex(q=>q.laser>0);
- ok(tl.some(q=>q.och>.6&&q.laser===0),'all three crystals charge up together before they fire');
- ok(tl.some(q=>q.laser===3),'three laser beams fire in one volley');
+ ok(tl.some(q=>q.och>.6&&q.laser===0),'all eleven crystals charge up together before they fire');
+ ok(tl.some(q=>q.laser===11),'eleven laser beams fire in one volley');
  ok(firstLaser>=0,'the crossfire fires as a laser beam');
  ok(tl[tl.length-1].och===0,'the crystal settles back after the volley');
  ok(tl.some(q=>/(^| )1:0\.\d/.test(q.sl)),'the shield leaving spire B dismantles (part-built sleeve on B)');
@@ -53,7 +57,7 @@ const {open,start}=require('./lib');
  // v0.42.2: a crossfire line stops just before the first ground piece in its way (the piece's hex isn't on it). Spire I's straight line runs down column I
  // through a synthetic turret on I58. The real approach is empty.
  out.block=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,om=A.overmind;A.setOpt('motion',false);
-  const t={type:'turret',id:S.nextId++,x:8,y:D.ZONE_Y+1,zone:'C',alive:true,hp:1};S.ents.push(t);A.syncRP();om.shields=[0,2];om.down=[];
+  const t={type:'turret',id:S.nextId++,x:8,y:D.ZONE_Y+1,zone:'C',alive:true,hp:1};S.ents.push(t);A.syncRP();om.shields=[0,2];om.down=[];om.hp=5;
   s.x=8;s.y=D.ZONE_Y;s.alt=0;s.hull=4;S.shot=true;S.phase='fire';S.thrust=0;S.left=0;S.plan=0;
   S.cf=A.pickCrossfire(s.x,s.y,A.closedSecs(om),1,S.ents);A.refresh();
   const I=S.cf.find(l=>l.sec===4&&l.d==='S'),onI=l=>l.hexes.some(([x,y])=>x===8&&y===D.ZONE_Y);

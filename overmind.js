@@ -44,6 +44,35 @@ function guarded(g, fan, hp, turn, ship) {
   return refract(g, fan, hp, turn, ship, true);
 }
 
+// Rank direct fans before adding mirrors. Never re-plan after the warning:
+// the only change before resolution is removing a destroyed source.
+function volley(g, ship, om, ents, turn, {mirrors=true,multi=true}={}) {
+  if (!multi || om.hp > 4 || !g.TUNE.crossfireFan) {
+    const base = g.pickCrossfire(ship.x,ship.y,g.closedSecs(om),g.TUNE.crossfireLines,ents);
+    return mirrors && g.TUNE.crossfireFan ? guarded(g,base,om.hp,turn,ship) : base;
+  }
+  const lines = g.crossLines(om.down || [],ents);
+  const groups = [];
+  for (const [sec,x] of g.SPIRES.entries()) {
+    const base = lines.filter(l => l.sec === sec);
+    if (!base.length) continue;
+    let distance = Infinity;
+    for (const l of base) for (const [u,v] of l.hexes)
+      distance = Math.min(distance,g.hexDist(u,v,ship.x,ship.y));
+    groups.push({base, distance, dx:Math.abs(x-ship.x), sec});
+  }
+  groups.sort((a,b) => a.distance-b.distance || a.dx-b.dx || a.sec-b.sec);
+  // The seeded study guards each source first. This also allows a two-mirror
+  // source to keep one useful reflection instead of losing both.
+  const fans = groups.map(({base}) => mirrors ? guarded(g,base,om.hp,turn,ship) : base);
+  while (fans.length > 1 && !hasExit(g,fans.flat(),ship)) {
+    const i = fans.length-1;
+    if (fans[i].some(l => l.direct)) fans[i] = groups[i].base;
+    else fans.pop();
+  }
+  return fans.flat();
+}
+
 // pickCrossfire sorts by proximity, crossLines by direction. Ignore ordering.
 const signature = fan => fan.map(l => l.sec + l.d + ':' + l.hexes.length).sort().join('/');
 const spire = shot => shot?.e.type === 'overmind';
@@ -164,7 +193,7 @@ function choose(g, view, {options,shotAt,bias,report,startAt=4,extraThrust=false
   return winner;
 }
 
-const api = {refract,guarded,hasExit,choose,fans,gaps,rate};
+const api = {volley,refract,guarded,hasExit,choose,fans,gaps,rate};
 if (typeof module === 'object' && module.exports) module.exports = api;
 else root.Overmind = api;
 })(globalThis);

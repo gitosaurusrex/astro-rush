@@ -26,7 +26,7 @@ const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG)
    height, the to-hit rolls of the warned laser lines, the approach zone's floor and which pieces can drop salvage */
 const RULES=GAME?(D=>({SPEC:D.SPEC,VERSION:D.VERSION,SECT_NAME:D.SECT_NAME,ZONE_Y:D.ZONE_Y,WALL_Y:D.WALL_Y,SPIRE_Y:D.SPIRE_Y,SPIRES:D.SPIRES,MAXROW:D.MAXROW,W:D.W,L:D.L,COLS:D.COLS,
  OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y,ARENA_Y0:D.ARENA_Y0,KEEP_Y:D.KEEP_Y,SECTIONS:A.SECTIONS,ghostPenalty:D.SALVAGE.ghostPenalty,
- KEEP_WAKE:D.KEEP_WAKE,OM_WAKE_Y:D.OM_WAKE_Y,ROCKET_Y:D.ROCKET_Y,SEAL_W:D.SEAL_W,NEED:{crossfire:A.TUNE.crossfireNeed,laser:A.TUNE.lanceNeed},ZONE_FLOOR:true,SALV_TYPES:Object.keys(D.SALVAGE.base)}))(A.DBG):FILE.data.rules;
+ KEEP_WAKE:D.KEEP_WAKE,OM_WAKE_Y:D.OM_WAKE_Y,ROCKET_Y:D.ROCKET_Y,FIRST_FLIGHT:A.TUNE.firstRocketFlight,SEAL_W:D.SEAL_W,NEED:{crossfire:A.TUNE.crossfireNeed,laser:A.TUNE.lanceNeed},ZONE_FLOOR:true,SALV_TYPES:Object.keys(D.SALVAGE.base)}))(A.DBG):FILE.data.rules;
 /* replays from before v0.21 carry no spires: they draw with today's layout */
 const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,SPIRE_Y=RULES.SPIRE_Y??WALL_Y-1,SPIRES=RULES.SPIRES||[0,2,4,6,8],VERSION=GAME?RULES.VERSION:FILE.data.game;
 /* hex geometry, the same as the game's (flat-topped hexes in offset columns; tools/tests/debugview.js compares them) */
@@ -57,7 +57,7 @@ const edgeRow=S=>{const y=S.ship.y;return!armRow(S,y)?null:inArena(y)?ARENA_Y0:y
 const keeperAwake=(S,k)=>!!k&&k.alive&&KEEP_WAKE!=null&&S.ship.y>=KEEP_WAKE&&S.ship.y<=KEEP_Y;
 /* a warned line's to-hit roll on the Skiff (1 more at ALT 3) */
 const needOn=(k,alt)=>NEED&&NEED[k]!=null?NEED[k]+(alt>=3?1:0):null;
-/* the warned laser lines: the Overmind's crossfire (one spire's fan of three since v0.35.0) and the Gatekeeper's laser
+/* the warned laser lines: the Overmind's crossfire (one shared roll across all warned spires) and the Gatekeeper's laser
    beams (its fan of three since v0.33.0; S.lance in the game's state) */
 const onLine=(l,x,y)=>l.hexes.some(([a,b])=>a===x&&b===y);
 function warned(S){return[...(S.cf||[]).map(l=>({l,k:'crossfire',nm:`XF ${SECT_NAME[l.sec]}-${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`spire ${SECT_NAME[l.sec]}`})),
@@ -125,7 +125,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
    om?`OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}${OM_WAKE_Y!=null?` · crossfire from row ${OM_WAKE_Y+1}, rockets from row ${ROCKET_Y+1}`:''}`:''].filter(Boolean).join(' · ')]}
 /* the warned lines on one line of text: names, then each kind's to-hit roll */
 function linesText(D){if(!D.lines.length)return'';const ks=[...new Set(D.lines.map(w=>w.k))];
- return D.lines.map(w=>w.nm).join(', ')+(D.lines.some(w=>w.l.direct)?' · ↳ mirror, one roll per fan':'')+ks.map(k=>NEED&&NEED[k]!=null?` · ${k==='laser'?'GL':'XF'} hits ${NEED[k]}+ (${NEED[k]+1}+ at ALT 3)`:'').join('')}
+ return D.lines.map(w=>w.nm).join(', ')+(D.lines.some(w=>w.l.direct)?' · ↳ mirror':'')+(ks.includes('crossfire')?' · one shared XF roll':'')+ks.map(k=>NEED&&NEED[k]!=null?` · ${k==='laser'?'GL':'XF'} hits ${NEED[k]}+ (${NEED[k]+1}+ at ALT 3)`:'').join('')}
 /* salvage: the d20 a kill needs to drop a canister (format 2) */
 function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.laser&&V.laser.id===e.id&&V.laser.k==='ent';
  const parts=[ray?`in ray line ${V.laser.need}+`:'',n.t&&n.t!=='—'?n.t:'',sn==null?'':sn<=1?'salvage sure':`salvage ${sn}+`].filter(Boolean);
@@ -133,7 +133,7 @@ function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.
 function note0(e,V,D){const{s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
- if(e.type==='missile')return{t:'homing · '+(e.fresh?2:3)+' hexes next'};
+ if(e.type==='missile')return{t:'homing · '+(e.fresh?(RULES.FIRST_FLIGHT??2):3)+' hexes next'};
  if(e.type==='gen')return{t:'kill: −1 OM shield'};
  if(e.type==='fuel')return{t:'+4 fuel'};
  if(e.type==='repair')return{t:'+1 shield'};
@@ -228,7 +228,18 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
  if(D.om)SPIRES.forEach((x,i)=>{const sh=D.om.shields.includes(i),dn=!D.om.alive||(D.om.down||[]).includes(i);const[cx,cy]=P(x,SPIRE_Y);
   t+=`<text x="${cx.toFixed(1)}" y="${(cy-fs*.15).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">OM ${SECT_NAME[i]}</text><text x="${cx.toFixed(1)}" y="${(cy+fs*.95).toFixed(1)}" font-size="${(fs*.85).toFixed(1)}" fill="${dn?'#9aa3b5':sh?'#7ad7ff':'#ff8a9c'}" text-anchor="middle">${dn?'DOWN':sh?'SHIELD':'OPEN'}</text>`});
  /* warned line names (XF = a spire's crossfire, GL = the Gatekeeper's laser beams) with their roll on the Skiff, at the far end of each line */
- D.lines.forEach(({l,k,nm})=>{if(!l.hexes.length)return;const[x,y]=l.hexes[l.hexes.length-1],[cx,cy]=P(x,y),n=needOn(k,s.alt);t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="${k==='laser'?'#ffb14a':'#ff5c7a'}" text-anchor="middle" paint-order="stroke" stroke="#0f1117" stroke-width="3">${esc(nm)}${n?' '+n+'+':''}</text>`});
+ const ends=new Map();
+ for(const w of D.lines){
+  const last=w.l.hexes.at(-1);if(!last)continue;
+  const key=last.join(',');
+  if(!ends.has(key))ends.set(key,[]);
+  ends.get(key).push(w)
+ }
+ for(const group of ends.values()){
+  const {l,k,nm}=group[0],[x,y]=l.hexes.at(-1),[cx,cy]=P(x,y),n=needOn(k,s.alt);
+  const label=group.length===1?nm:k==='laser'?'GL':'XF '+[...new Set(group.map(w=>SECT_NAME[w.l.sec]))].join('/');
+  t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.44).toFixed(1)}" font-size="${(fs*.8).toFixed(1)}" font-weight="700" fill="${k==='laser'?'#ffb14a':'#ff5c7a'}" text-anchor="middle" paint-order="stroke" stroke="#0f1117" stroke-width="3">${esc(label)}${n?' '+n+'+':''}</text>`
+ }
  /* the ray: from the Skiff to where it stops */
  if(V.laser&&(V.laser.x!==s.x||V.laser.y!==s.y)){const[a,b]=P(s.x,s.y),[c,d]=P(V.laser.x,V.laser.y);g+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#fff36b" stroke-width="2" stroke-dasharray="5 3"/>`}
  /* row numbers along the top and bottom (the column letters are in the pinned gutters), and the zone band above them */
@@ -409,14 +420,14 @@ function arenaSetup(){
  ${field('fuel','Fuel',1,30,14)}
  <p>At least one spire stays open. Starting a test replaces this run.</p>
  <p><label><input name="mirrors" type="checkbox" ${q.get('mirrors')==='0'?'':'checked'}> Edge mirrors</label></p>
- <p><label><input name="targeting" type="checkbox" ${q.get('targeting')==='0'?'':'checked'}> Coordinated targeting</label></p>
+ <p><label><input name="multi" type="checkbox" ${q.get('multi')==='0'?'':'checked'}> Multiple firing spires at four or fewer</label></p>
  <div class="btns"><button class="primary" type="submit">Start test</button><button type="button" data-close>Cancel</button></div></form>`);
  const form=document.getElementById('arenaSetup');
  form.onsubmit=e=>{
   e.preventDefault();
-  const data=new FormData(form);q.set('overmind','lab');
+  const data=new FormData(form);q.set('overmind','lab');q.delete('targeting');
   for(const k of ['seed','spires','shields','hull','fuel'])q.set(k,data.get(k));
-  for(const k of ['mirrors','targeting'])q.set(k,data.has(k)?'1':'0');
+  for(const k of ['mirrors','multi'])q.set(k,data.has(k)?'1':'0');
   // Some browsers restrict query changes on a locally opened playtest.
   try{history.replaceState(null,'','?'+q)}catch(e){if(location.protocol!=='file:')throw e}
   A.startArenaLab(q)

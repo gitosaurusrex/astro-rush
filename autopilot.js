@@ -107,7 +107,7 @@ function create(R) {
       perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
       bank: S.bank ? { k: S.bank.k || S.bank } : null,
       salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
-      turn: S.turn | 0, won: !!S.won, over: null
+      lab:S.lab, turn: S.turn | 0, won: !!S.won, over: null
     };
   }
   function clone(st) {
@@ -121,7 +121,7 @@ function create(R) {
       ship: { x: st.ship.x, y: st.ship.y, alt: st.ship.alt, hull: st.ship.hull, fuel: st.ship.fuel },
       cells: st.cells, ents, radar: Object.assign({}, st.radar), cf: st.cf, lance: st.lance,
       perk: st.perk ? { k: st.perk.k, left: st.perk.left, cb: st.perk.cb } : null, bank: st.bank,
-      salv: st.salv.map(c => Object.assign({}, c)), turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
+      salv: st.salv.map(c => Object.assign({}, c)), lab:st.lab, turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
     };
   }
   const omOf = st => { for (const e of st.ents) if (e.type === 'overmind') return e; return null; };
@@ -439,7 +439,9 @@ function create(R) {
         }
       }
     }
-    if (om && om.alive && s.y >= OM_Y) st.cf = R.pickCrossfire(s.x, s.y, closedSecs(om), T.crossfireLines, st.ents);
+    if (om && om.alive && s.y >= OM_Y) st.cf = R.planVolley
+      ? R.planVolley(s,om,st.ents,st.turn,st.lab || {})
+      : R.pickCrossfire(s.x,s.y,closedSecs(om),T.crossfireLines,st.ents);
     for (let i = st.salv.length - 1; i >= 0; i--) { const c = st.salv[i]; if (c.born >= st.turn) continue; c.left--; if (c.left <= 0) st.salv.splice(i, 1); }
     // perks count uses (v0.37.0), not turns: Cold burn spends the roll it boosted, here at the end of the turn
     if (st.perk && st.perk.k === 'coldburn' && st.perk.cb === st.turn) spend(st, 'coldburn');
@@ -501,7 +503,7 @@ function create(R) {
           if (mk === k && ma === a) { TP[c] = 4 / 6; TI[c++] = i; break; }
         }
       }
-      if (ix.cfN[k]) { const p = pOf(R.TUNE.crossfireNeed + (a >= 3 ? 1 : 0)); for (let j = 0; j < ix.cfN[k]; j++) { TP[c] = p; TI[c++] = -1; } }
+      if (ix.cfN[k]) { TP[c] = pOf(R.TUNE.crossfireNeed + (a >= 3 ? 1 : 0)); TI[c++] = -1; }
     }
     return c;
   }

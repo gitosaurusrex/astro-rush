@@ -15,7 +15,15 @@ const turns=+(process.argv[2]||6);
  const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  // where things are: the strip's scroll, the Skiff's chip against the strip's visible part (inside the letter gutters), the panels
  // wait for a smooth scroll to finish (slow in software rendering)
- const settle=async pg=>{let a=-1,same=0;for(let i=0;i<40&&same<3;i++){const b=await pg.evaluate(()=>document.querySelector('#dv .dv-scroll').scrollLeft);same=b===a?same+1:0;a=b;await pg.waitForTimeout(250)}};
+ const settle=pg=>pg.evaluate(async()=>{
+  const strip=document.querySelector('#dv .dv-scroll');
+  let last=-1,stable=0;
+  for(let i=0;i<80&&stable<4;i++){
+   await new Promise(r=>requestAnimationFrame(r));
+   stable=strip.scrollLeft===last?stable+1:0;
+   last=strip.scrollLeft
+  }
+ });
  const lay=pg=>pg.evaluate(()=>{const dv=document.getElementById('dv'),sc=dv.querySelector('.dv-scroll'),r=sc.getBoundingClientRect(),gw=dv.querySelector('.dv-gl').getBoundingClientRect().width;
   const sk=[...sc.querySelectorAll('svg text')].find(t=>/^SK@/.test(t.textContent)),k=sk&&sk.getBoundingClientRect();
   const names=[...sc.querySelectorAll('svg text')].filter(t=>/^[A-I]\d+$/.test(t.textContent));
@@ -55,7 +63,7 @@ const turns=+(process.argv[2]||6);
  if(SHOT)await page.screenshot({path:SHOT+'-live.png'});
  // the strip scrolls on its own; the window and the panels stay where they are
  const R=await page.evaluate(()=>{const D=__astroRush.DBG;return{L:D.L,W:D.W,WALL_Y:D.WALL_Y,ZONE_Y:D.ZONE_Y,OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y,ARENA_Y0:D.ARENA_Y0}});
- const l0=await lay(page);
+ await settle(page);const l0=await lay(page);
  ok(l0.sw>l0.cw*1.3,`board is wider than the window and scrolls (${l0.sw} vs ${l0.cw})`);
  ok(l0.still,'the view itself does not scroll');
  ok(l0.skiff,'opens with the Skiff in sight');
@@ -63,9 +71,9 @@ const turns=+(process.argv[2]||6);
  ok(l0.names===R.W*R.WALL_Y-5,`every hex named (${l0.names}), the 5 spires and the armour aside`);
  ok(l0.minName>=9,`hex names at least 9 px (${l0.minName})`);
  ok(l0.bands.length===6&&l0.bands[1].includes(`${R.OUTER_Y+2}–${R.ARENA_Y0}`)&&l0.bands[2].includes(`ARENA · rows ${R.ARENA_Y0+1}–${R.INNER_Y+1}`)&&l0.bands[4].includes(`${R.ZONE_Y+1}`),'zone band reads its rows from the game: '+l0.bands.join(' | '));
- await page.evaluate(()=>{document.querySelector('#dv .dv-scroll').scrollLeft=0});await page.waitForTimeout(150);
+ await page.evaluate(()=>{document.querySelector('#dv .dv-scroll').scrollLeft=0});await settle(page);
  const w0=(await lay(page)).win;
- await page.evaluate(()=>{document.querySelector('#dv .dv-scroll').scrollLeft=1e6});await page.waitForTimeout(150);
+ await page.evaluate(()=>{document.querySelector('#dv .dv-scroll').scrollLeft=1e6});await settle(page);
  const l1=await lay(page);
  ok(l1.sl>0&&l1.sl===l1.sw-l1.cw,'strip scrolls to the far end');
  ok(l1.still&&l1.lowTop===l0.lowTop&&l1.lowLeft===l0.lowLeft&&l1.letters==='ABCDEFGHI','panels and letters stay put while the strip scrolls');
@@ -134,11 +142,11 @@ const turns=+(process.argv[2]||6);
  ok(/banked deflector/.test(arena.dump)&&/· die rolls \w+/.test(arena.dump),'dump: the banked perk and the Die rolls setting');
  ok(/salvage 1[4-7]\+/.test(arena.dump),'dump: salvage d20 needs on guns');
  if(SHOT)await page.screenshot({path:SHOT+'-arena.png'});
- // after the fall: the wall is gone, the arena is plain hexes, no edge field there; the approach zone with spire E's fan
+ // after the fall: the wall is gone, the arena is plain hexes, no edge field there; the approach zone with four firing spires
  const zone=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;A.kill(A.keeper);for(const c of S.cells[D.INNER_Y]){c.w=0;c.seal=false}
   const om=A.overmind;om.down=[0];om.hp=4;om.shields=[1,3];S.lance=[];
-  s.x=3;s.y=D.ZONE_Y+1;s.alt=1;S.cf=A.crossLines(A.closedSecs(om),S.ents).filter(l=>l.sec===2);
-  A.dropAt(s.x+1,s.y+1,'perk','lock');A.syncRP();A.refresh();await new Promise(r=>setTimeout(r,400));
+  s.x=3;s.y=D.ZONE_Y+1;s.alt=1;S.cf=A.rules.planVolley(s,om,S.ents,S.turn);
+  S.salv=[];A.dropAt(s.x+1,s.y+1,'perk','lock');A.syncRP();A.refresh();await new Promise(r=>setTimeout(r,400));
   const dv=document.getElementById('dv'),tx=[...dv.querySelectorAll('.dv-board text')].map(t=>t.textContent);
   const bar=dv.querySelector('.dv-board path[stroke="#bff6ff"]');
   return{dump:A.debugDump(),top:dv.querySelector('.dv-top').textContent,labels:tx.filter(t=>/^XF /.test(t)),seal:tx.filter(t=>/^SEAL/.test(t)).length,spires:tx.filter(t=>/^(DOWN|SHIELD|OPEN)$/.test(t)).join(),
@@ -146,7 +154,8 @@ const turns=+(process.argv[2]||6);
  ok(zone.seal===0&&/GATEKEEPER down · wall open · arena powered down/.test(zone.top),'after the fall: wall gone, arena powered down');
  ok(zone.dump.includes(`ALL RANGE MODE rows ${AD.ZY+1}–`)&&!zone.dump.includes(`rows ${AD.A0+1}–`)&&zone.dump.includes(`EDGE FIELD behind row ${AD.ZY+1}`),'dump: only the approach zone is All Range Mode, its edge field up');
  ok(zone.edge===AD.W,'the approach zone\'s edge field runs across every column');
- ok(zone.labels.join()==='XF E-SW 4+,XF E-S 4+,XF E-SE 4+','spire E\'s fan of three is named with its roll: '+zone.labels.join());
+ ok(['C','E','G','I'].every(name=>zone.labels.some(l=>l.includes(name)&&l.endsWith('4+'))&&zone.dump.includes('XF '+name+'-')),
+   'all four sources including shielded spires appear on the map and in the dump');
  ok(zone.spires==='DOWN,SHIELD,OPEN,SHIELD,OPEN','spires read down, shielded and open: '+zone.spires);
  ok(/CROSSFIRE XF E-S from spire E going S, hits the Skiff on 4\+/.test(zone.dump),'dump: the crossfire fan');
  ok(/perk lock · 2 moves left/.test(zone.sv||''),'salvage canister row: '+zone.sv);
@@ -162,6 +171,7 @@ const turns=+(process.argv[2]||6);
  for(const[f,want]of[[f3,3],[f2,2],[f1,1]]){const pg=await browser.newPage({viewport:{width:1440,height:900}});const pe=[];pg.on('pageerror',e=>pe.push(e.message));
   await pg.goto('file://'+path.join(ROOT,'tools','replay.html'));await pg.setInputFiles('#pick',f);await pg.waitForFunction(()=>window.__dvViewer,null,{timeout:10000});await pg.waitForTimeout(300);
   const t=await pg.evaluate(()=>__dvViewer.dump());
+  ok(['C','E','G','I'].every(name=>t.includes('XF '+name+'-')), 'replay names every firing spire');
   ok(!pe.length&&/CROSSFIRE XF E-S from spire E going S/.test(t)&&/ALL RANGE MODE rows/.test(t),`viewer opens a format ${want} file: ${pe.join('; ')}`);
   ok(t.includes('homing · '+(want===3?2:3)+' hexes next'),'rocket speed in format '+want);
   ok(want>=2?/hits the Skiff on 4\+/.test(t)&&/salvage 1[4-7]\+/.test(t):!/hits the Skiff on/.test(t),`format ${want}: to-hit rolls ${want>=2?'shown':'left out'}`);

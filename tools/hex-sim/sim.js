@@ -88,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', code + ';return {rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} });  // THREE: the logic slice builds a few colours (v0.33.1)
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', code + ';return {planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'));  // THREE: the logic slice builds a few colours (v0.33.1)
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
@@ -387,7 +387,7 @@ function report(name, st) {
 // 1 per turn + 1 per level climbed, All Range Mode from ZONE_Y (six-way moves and rays, holding position), the
 // Overmind's five spires (v0.21.0: one hit knocks out a live, unshielded spire, all five must fall; 2 shield sleeves
 // slide between live spires and always leave one open), Pylons (each removes the shield nearest the Skiff),
-// TUNE.crossfireLines warned crossfire lines from open spires and TUNE.liveRockets homing rocket. Salvage is left out, except the Gatekeeper's
+// Guarded crossfire from surviving spires and TUNE.liveRockets homing rocket. Salvage is left out, except the Gatekeeper's
 // banked perk (v0.28.0), unless perks.js plugs in its hooks (PK, via setPK): salvage drops, canisters and perk timing (v0.37.0).
 function p2New(seed, st) {
   const g = game(), b = g.genStats().rerolls, b0 = b.space + b.A + b.B;
@@ -458,7 +458,7 @@ function p2Exp(G, x, y, a) {
   for (const f of G.ents) { if (!f.alive || f.type !== 'fighter') continue; const dy = f.y - y; if (dy > 0 && dy <= 5 && Math.abs(f.x - x) <= 2 && Math.abs(f.alt - a) <= 1) d += 0.25; }
   for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) {
     d += pHit(g.TUNE.crossfireNeed + (a >= 3 ? 1 : 0));
-    if (G.refraction) break; // one roll even where several branches meet
+    break; // one risk for the entire volley
   }
   for (const l of G.lance || []) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) d += pHit((g.TUNE.lanceNeed || g.TUNE.crossfireNeed) + (a >= 3 ? 1 : 0));
   return d;
@@ -610,14 +610,17 @@ function p2Enemy(G) {
       if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'crossfire');
       G.observer?.crossfire?.(G, hull - s.hull);
       if (s.hull <= 0) return;
-      if (G.refraction) break;
+      break; // all spires share this die, even on a miss
     }
     G.cf = [];
     const v = om.shields.length ? d6(G) : 3, dir = v <= 2 ? -1 : v >= 5 ? 1 : 0; if (dir) { const live = g.liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
     const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
     if (s.y >= g.ROCKET_Y && live < T.liveRockets) { const shut = g.closedSecs(om), open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(g.SPIRES[a] - s.x) - Math.abs(g.SPIRES[b] - s.x));
       if (open.length) { const sx = g.SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1); G.ents.push({ fresh: true, type: 'missile', x: mx, y: g.SPIRE_Y, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); } }
-    G.cf = cfPick(g, s, om, T, G.ents);
+    // Older studies pin their own warning policy. Current missions and autopilot
+    // benchmarks use the browser's warning, including all shielded live sources.
+    const study = G.refraction || G.planner || T.cfMode || !g.planVolley;
+    G.cf = study ? cfPick(g,s,om,T,G.ents) : g.planVolley(s,om,G.ents,G.turn);
     // Experimental C-R changes the warned path only after ordinary spire selection.
     if (G.refraction) G.cf = G.refraction(g, G.cf, om.hp, G.turn, s);
     // Optional simulator policy sees the board after shield and launch rolls.
@@ -632,9 +635,7 @@ function p2Enemy(G) {
   }
   if (PK) PK.tick(G);
 }
-/* the crossfire the Overmind warns of: the game's own rule (pickCrossfire: since v0.35.0 one spire's fan of three; with
-   TUNE.crossfireFan 0, TUNE.crossfireLines diagonals). cfMode 'all' (2026-12-12 option, not built) makes every open spire
-   fire every line it has (its two diagonals, or its fan with crossfireFan 1). */
+// Direct warning for the earlier single-fan studies and open-spire control.
 function cfPick(g, s, om, T, ents) {
   const shut = g.closedSecs(om);
   return T.cfMode === 'all' ? g.crossLines(shut, ents) : g.pickCrossfire(s.x, s.y, shut, T.crossfireLines, ents);
@@ -707,7 +708,7 @@ if (require.main === module) {
     console.log(JSON.stringify([r('v0.22 rules, no Somersault'), r('  Somersault: 2 thrust, 1 fuel', { fuel: 1 }), r('  Somersault: 2 thrust, 2 fuel', { fuel: 2 }), r('  1 fuel, camping pilot (loops whenever lined up)', { fuel: 1, camp: true }), r('  2 fuel, camping pilot', { fuel: 2, camp: true })], null, 1)); process.exit(0); }
   if (process.argv[3] === 'cf') { // the crossfire options (2026-12-12): one line (v0.34) vs a spire's fan (v0.35.0, the user's pick) vs every open spire
     const r = (name, tune) => { const st = runP2(n, tune), rep = report(name, st); return { name, win: rep.win, losses: rep.losses, crossfirePerGame: rep.dmgPerGame.crossfire || '0.00', reachVault: rep.reachVault }; };
-    console.log(JSON.stringify([r('v0.34: one diagonal line', { crossfireFan: 0 }), r('Today (v0.35.0): one spire fires its fan of three', {}), r('Every open spire, both diagonals', { crossfireFan: 0, cfMode: 'all' }), r('Every open spire, its fan of three', { cfMode: 'all' })], null, 1)); process.exit(0); }
+    console.log(JSON.stringify([r('v0.34: one diagonal line', { crossfireFan: 0 }), r('Current: guarded live spires', {}), r('Every open spire, both diagonals', { crossfireFan: 0, cfMode: 'all' }), r('Every open spire, its fan of three', { cfMode: 'all' })], null, 1)); process.exit(0); }
   if (process.argv[3] === 'tune') { console.log(JSON.stringify([report('v0.21.0 rules', runP2(n)), report('  1 crossfire line', runP2(n, { crossfireLines: 1 })), report('  2 shields', runP2(n, { wallShields: 2 })), report('  1 line and 2 shields', runP2(n, { crossfireLines: 1, wallShields: 2 }))], null, 1)); process.exit(0); }
   res.push(report('Today (squares)', run(n, false, {})));
   res.push(report('Phase 1: hex board at parity (v0.16.0 rules + generator)', run(n, true, { p1: true })));

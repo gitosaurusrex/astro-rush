@@ -9,7 +9,7 @@ The game supplies four new jsfxr slots in index.html. All four appear in Setting
 | `mirrorReflect` | At least one ray reaches a mirror. Starts 100 ms after laserFire at normal speed. A direct hit before the mirror stops that ray. | A bright glass accent over the existing laser sound. Keep it short so the hit die remains clear. |
 | `mirrorRetract` | The warning clears after firing or the pilot destroys the source before it fires. | A falling tone and latch. Leave headroom for the explosion on cancellation and for the next shield or rocket cue. |
 
-Each cue plays once for the entire volley, even with two mirrors. If all reflections are suppressed, none of the four cues play. Cancellation skips charge, volley and reflection. A hit roll may delay retraction. No interval is imposed on the player's decision.
+The charge and fire cues each play once across all firing spires. Signal and deploy play once even with four mirrors. Reflect plays once when any beam reaches a mirror. Retract plays once per group folding together. Destroying one source folds only its mirrors. Surviving fans still charge, fire and reflect. A hit roll may delay retraction. No interval is imposed on the player's decision.
 
 ## Requested scenes
 

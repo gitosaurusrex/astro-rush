@@ -4,21 +4,18 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.46.0] - 2026-12-20
+## [0.45.0] - 2026-12-20
 
 ### Added
-- **The Overmind changes tactics as its spires fall.** At four spires it coordinates the firing spire and the launch gap for a new rocket. It commits before the thrust die rolls. Rockets already flying keep their course.
-- **Edge mirrors** rise from the rim. At three spires one diagonal can bounce back across the approach. At two or fewer both can reflect. Red hexes show the whole path, including the return. The fan leaves a way out with one thrust, though a rocket or low fuel may prevent a clean escape. Destroying the firing spire cancels the entire fan. Even on an intersection the fan rolls only once. Rockets roll separately.
+- **The Overmind fires as a group.** One open spire fires at first. Once you destroy a spire, every surviving spire can fire, even through its own shield. Knock one out to cancel its beams. Other warnings stay active, including shared hexes.
+- **One crossfire roll per turn.** However many beams cross your hex, the whole volley rolls once and costs at most one shield. A homing rocket can still hit separately.
+- **Edge mirrors** rise from the rim. At three spires, one diagonal per fan can bounce back. At two or fewer, both can reflect. Red hexes show every threatened destination. The Overmind holds back reflections or entire fans to leave a way out of crossfire with one thrust. Check the rocket and your fuel before committing.
 - Four new effects in Settings → Audio → Sound check announce the signal, deployment, reflection and retraction. Reduce motion skips the crystal travel.
-- The [Overmind playtest](design/overmind-playtest/README.md) in debug mode lets you repeat a seeded encounter with a choice of phase, resources, mirrors and targeting. Debug view and its replay viewer mark the turn at the rim.
+- The [Overmind playtest](design/overmind-playtest/README.md) in debug mode lets you repeat a seeded encounter with a choice of phase, resources, mirrors and number of firing spires. Debug view and its replay viewer mark the turn at the rim.
 
 ### Changed
 - **All Range Mode uses the usual movement colors.** The Gatekeeper and Overmind arenas have plain hexes. A full red border means you can fly there, but the hex is under fire. A smaller red border marks danger beyond your move.
 - **Aim lines lead to valid targets.** The selected line shines brighter. Tap a target, tap a line during Attack, or use Q / E to switch targets. Fire still requires confirmation.
-
-## [0.45.0] - 2026-12-19
-
-### Changed
 - **The Overmind has a six-row approach.** All 54 hexes are open. The two approach turrets and the third Pylon are gone. Destroying a Pylon in Sector A or B still removes a shield. The rear field blocks guns from shooting into the arena.
 - **The first warning comes on entry.** The eye tracks the approaching Skiff. Once you enter, the music changes and All Range Mode begins. The Overmind marks its fan and launches a stationary rocket on its first response. You have a turn to react before the fan fires and the rocket moves. The beams reach the edge. Your ray still reaches four hexes, or six with Overcharge.
 - **You can preview a rocket’s course.** The dots follow the move you preview and turn pink if the rocket can roll to hit you. It moves up to two hexes on its first flight and three on later flights. The scanner, autopilot, simulator and replay viewer use the same timing. Replay format 3 records the first flight and the viewer still opens formats 1 and 2.

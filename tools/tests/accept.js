@@ -2,6 +2,7 @@
 // ways, shields slide and wrap over the live spires, a Pylon removes a shield for good, the spires' lanes, and one hit on
 // each of the five spires wins (v0.21.0). node accept.js
 const {open,start}=require('./lib');
+const assert=require('node:assert/strict');
 (async()=>{const {browser,page,errors}=await open();
  await page.evaluate(()=>{window.__fast=true});
  await start(page,'solo');
@@ -37,6 +38,12 @@ const {open,start}=require('./lib');
  out.lanes=await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship,om=A.overmind,r={};om.shields=[];om.down=[];s.y=A.DBG.SPIRE_Y-2;s.alt=1;
   s.x=4;r.E=A.laser('N').k;s.x=3;r.D=A.laser('N').k;s.x=3;r.DtoE=A.laser('NE').k+'@'+A.laser('NE').sec;s.alt=3;r.alt3=A.laser('N').k;s.alt=1;
   om.down=[2];s.x=4;r.deadE=A.laser('N').k;r.cfFromE=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2).length;r.cfAll=A.crossLines([]).length;om.down=[];return r});
+ out.warnings=await page.evaluate(()=>{
+  const A=__astroRush,S=A.S,ship={x:4,y:A.DBG.ZONE_Y+2,alt:1};
+  const origins=down=>[...new Set(A.rules.planVolley(ship,{down,hp:5-down.length,shields:[0,4]},[],S.turn).map(l=>l.sec))].sort();
+  return [origins([]),origins([3]),origins([1,3])]
+ });
+ assert.deepEqual(out.warnings,[[2],[0,1,2,4],[0,2,4]]);
  // 5. five spires, one hit each = VICTORY; a shield with no spire left to guard powers down
  out.victory=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,om=A.overmind;
   const log=[];
