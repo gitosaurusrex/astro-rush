@@ -4,13 +4,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.46.0] - 2026-12-19
+## [0.46.0] - 2026-12-20
 
 ### Added
 - **The Overmind changes tactics as its spires fall.** At four spires it coordinates the firing spire and the launch gap for a new rocket. It commits before the thrust die rolls. Rockets already flying keep their course.
-- **Edge mirrors** rise from the rim. At three spires one diagonal can bounce back across the approach. At two or fewer both can reflect. Red hexes and arrows show the return. The fan leaves a way out with one thrust, though a rocket or low fuel may prevent a clean escape. Destroying the firing spire cancels the entire fan. Even on an intersection the fan rolls only once. Rockets roll separately.
+- **Edge mirrors** rise from the rim. At three spires one diagonal can bounce back across the approach. At two or fewer both can reflect. Red hexes show the whole path, including the return. The fan leaves a way out with one thrust, though a rocket or low fuel may prevent a clean escape. Destroying the firing spire cancels the entire fan. Even on an intersection the fan rolls only once. Rockets roll separately.
 - Four new effects in Settings → Audio → Sound check announce the signal, deployment, reflection and retraction. Reduce motion skips the crystal travel.
 - The [Overmind playtest](design/overmind-playtest/README.md) in debug mode lets you repeat a seeded encounter with a choice of phase, resources, mirrors and targeting. Debug view and its replay viewer mark the turn at the rim.
+
+### Changed
+- **All Range Mode uses the usual movement colors.** The Gatekeeper and Overmind arenas have plain hexes. A full red border means you can fly there, but the hex is under fire. A smaller red border marks danger beyond your move.
+- **Aim lines lead to valid targets.** The selected line shines brighter. Tap a target, tap a line during Attack, or use Q / E to switch targets. Fire still requires confirmation.
 
 ## [0.45.0] - 2026-12-19
 

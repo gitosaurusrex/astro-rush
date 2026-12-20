@@ -5,10 +5,10 @@
 // instead of snapping off, the slide die moves it along the rail (never onto the Skiff's hex), and it aims the next lance.
 // Three hits fade the gold rail off the deck, then play the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
 // and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on with its full uses (v0.37.0: 3 shots, rolls or volleys; a Deflector until it absorbs a hit).
-// Since v0.31.0 the arena then powers down before control returns: its All Range Mode marks flicker out row by row, from
+// Since v0.31.0 the arena then powers down before control returns: its tinted rows flicker out row by row, from
 // the rail back, and the arena is plain hexes (forward moves only, no Hold position, the ray straight ahead).
-// The move step in All Range Mode lights the reachable hexes' six-way marks instead of green fills (v0.33.0).
-// Then again with Reduce motion on: the cinematic still runs, with cuts, and the marks just switch off. SHOT=<prefix> saves frames.
+// All Range Mode uses the normal movement highlights.
+// Then again with Reduce motion on: the cinematic still runs, with cuts, and the rows just switch off. SHOT=<prefix> saves frames.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
  await start(page,'solo');
@@ -21,7 +21,7 @@ const {open,start}=require('./lib');
  ok(out.start.k&&out.start.k.x===4&&out.start.k.y===D.KY&&out.start.k.hp===3&&out.start.k.alive,'Gatekeeper on its rail at full HP');
  ok(out.start.wall.every(w=>w===D.SW+'s'),'inner wall sealed on every column');
  ok(out.start.rail>20,'the gold rail is on the deck');
- ok(out.start.arena===D.KY-D.A0+1,'every arena row wears the All Range Mode marks');
+ ok(out.start.arena===D.KY-D.A0+1,'every arena row has the temporary tint');
  // park the Skiff in the arena with nothing else around
  const park=(x,y,alt,thrust)=>page.evaluate(([x,y,alt,thrust])=>{const A=__astroRush,S=A.S,s=S.ship;
   for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type))q.alive=false;
@@ -33,14 +33,17 @@ const {open,start}=require('./lib');
  ok(out.moves.every(([,y])=>y>=D.A0),'no move below the arena floor');
  ok(out.moves.every(([,y])=>y<D.IY),'nothing reaches past the sealed wall');
  ok(out.moves.some(([,y])=>y===D.A0),'All Range Mode: can step back toward the floor row');
- // v0.33.0: the move step lights the six-way marks on the hexes you can reach and dims the rest, with no green fills
- out.ov=await page.evaluate(()=>{const A=__astroRush;A.refresh();return{...A.ovInfo(),opts:A.options().filter(o=>o.a===A.S.plan).length}});
- ok(out.ov.lit>0&&out.ov.dim>=out.ov.lit&&out.ov.fill===0,'All Range Mode move hexes: lit marks, the rest dimmed, no green fills');
- // v0.35.2: flying up to the arena from outside it, every reachable hex keeps the normal highlight (no lit marks), the
- // arena's too, so the region has no holes in it
+ // The same movement fills appear on either side of the arena boundary.
+ const highlights=()=>page.evaluate(async()=>{
+  const A=__astroRush;A.refresh();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const o=A.options().filter(o=>o.a===A.S.plan);
+  return {...A.ovInfo(),opts:o.length,inArena:o.filter(o=>o.y>=A.DBG.ARENA_Y0).length}
+ });
+ out.ov=await highlights();
+ ok(out.ov.fill>0&&out.ov.fill>=out.ov.opts-1,'normal clear hexes inside the arena');
  await park(4,D.A0-2,1,4);
- out.ovOut=await page.evaluate(D=>{const A=__astroRush;A.refresh();const o=A.options().filter(o=>o.a===A.S.plan);return{...A.ovInfo(),opts:o.length,inArena:o.filter(o=>o.y>=D.A0).length}},D);
- ok(out.ovOut.inArena>0&&out.ovOut.lit===0&&out.ovOut.dim===0&&out.ovOut.fill>=out.ovOut.opts-1,'from outside the arena: normal highlight on every reachable hex, arena rows too ('+JSON.stringify(out.ovOut)+')');
+ out.ovOut=await highlights();
+ ok(out.ovOut.inArena>0&&out.ovOut.fill>=out.ovOut.opts-1,'normal movement highlights across the arena boundary');
  await park(1,D.A0+1,1,3);
  out.arm=await page.evaluate(()=>document.querySelector('#guide')?.textContent.includes('All Range Mode')??null);
  // the Gatekeeper's turn: slide right (die 6), aim a lance

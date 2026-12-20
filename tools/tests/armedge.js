@@ -1,10 +1,10 @@
 // All Range Mode's edges (v0.33.1): node armedge.js
 // Inside the Gatekeeper's arena or the approach zone, the ray only reaches hexes inside that zone: a fuel pod a few rows
 // behind the arena's first row, in the Skiff's column, can't be lined up, fired at or offered in the ACTION menu. On the
-// arena's first row the aim ring has no arrows pointing back out of it (S, SW, SE on an even column), nor off the board
-// at the board's side, and Q / E skip the missing arrows. Flying into the arena raises the edge field behind you, and the
+// arena's first row, only valid targets get aim lines. Q and E skip empty directions.
+// Flying into the arena raises the edge field behind you, and the
 // Gatekeeper's straight lance ends on it in a ripple. Since v0.35.1 the approach zone gets the same field: no way back out,
-// and the Overmind's crossfire beams out of its back edge ripple on it. SHOT=<prefix> saves the ring at the edge.
+// and the Overmind's crossfire beams out of its back edge ripple on it. SHOT=<prefix> saves the arena at the edge.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
  await start(page,'solo');
@@ -22,33 +22,37 @@ const {open,start}=require('./lib');
  ok(out.pod.k==='none','the ray fired back (S) from the arena stops at its edge and finds nothing');
  out.aimS=await page.evaluate(()=>{const A=__astroRush;A.setAim('S');return A.S.aim});
  ok(out.aimS==='N','S is not a line you can aim along on the arena\'s first row');
- out.ring=await page.evaluate(()=>[...document.querySelectorAll('#aring .ra')].map(g=>g.dataset.d));
- ok(out.ring.join()==='N,NE,NW','even column on the arena\'s first row: only N, NE and NW arrows ('+out.ring+')');
- // the aim arrows are drawn on the deck, on the Skiff's hex edges (v0.33.1): the aim N lit, the lines out of the zone flat
- out.floor=await page.evaluate(()=>__astroRush.aimFloor);
- ok(out.floor&&out.floor.quiet&&out.floor.dirs.N==='aim'&&['S','SW','SE'].every(d=>out.floor.dirs[d]==='off')&&['NE','NW'].every(d=>['line','target'].includes(out.floor.dirs[d])),'floor arrows: N aimed, NE/NW live, S/SW/SE flat edges ('+JSON.stringify(out.floor)+')');
- await page.evaluate(()=>{const A=__astroRush;A.S.phase='fire';A.refresh()});await page.waitForTimeout(400);
- out.floorFire=await page.evaluate(()=>{const A=__astroRush;return{f:A.aimFloor,svg:document.querySelectorAll('#aring .ra path, #aring polygon').length,hit:document.querySelectorAll('#aring .ra:not(.quiet) circle').length}});
- ok(out.floorFire.f&&!out.floorFire.f.quiet&&out.floorFire.svg===0&&out.floorFire.hit===3,'attack step: floor arrows, no SVG arrowheads or corner polygon, 3 tap targets ('+JSON.stringify(out.floorFire)+')');
- await page.evaluate(()=>{const A=__astroRush;A.S.phase='move';A.refresh()});
- if(process.env.SHOT){await page.waitForTimeout(400);await page.screenshot({path:process.env.SHOT+'-arena-edge.png'})}
- // odd columns sit half a row higher: SW and SE stay inside the arena, only S leaves it
+ const lines=()=>page.evaluate(async()=>{
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  return __astroRush.ovInfo().aim
+ });
+ await page.evaluate(()=>{const A=__astroRush;A.keeper.x=3;A.S.aim='S';A.syncRP();A.refresh()});
+ out.empty=await lines();
+ ok(!out.empty.length,'no target in range, no lines');
+ // Two targets, with an empty line between them. Both must be selectable before moving too.
+ await page.evaluate(D=>{
+  const A=__astroRush,S=A.S;
+  for(const x of [3,5])S.ents.push({type:'fuel',x,y:D.A0,alt:0,hp:1,alive:true,id:S.nextId++});
+  S.aim='NW';A.refresh()
+ },D);
+ out.lines=await lines();
+ ok(out.lines.join()==='NE,NW','only the two pickups in range have aim lines');
+ out.qe=[];for(const k of['e','e','q']){await page.keyboard.press(k);out.qe.push(await page.evaluate(()=>__astroRush.S.aim))}
+ ok(out.qe.join()==='NE,NW,NE','cycle skips the empty forward direction');
+ await page.evaluate(()=>{const A=__astroRush;A.S.phase='fire';A.setAim('N');A.refresh()});
+ out.fireLines=await lines();
+ ok(out.fireLines.join()==='NE,NW'&&await page.evaluate(()=>__astroRush.S.aim==='NE'),'fire step rejects aiming down an empty line');
+ if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'-arena-edge.png'});
+ await page.evaluate(()=>{const A=__astroRush;A.keeper.x=4;A.syncRP()});
  await park(3,D.A0,0);
- out.ringOdd=await page.evaluate(()=>[...document.querySelectorAll('#aring .ra')].map(g=>g.dataset.d));
- ok(out.ringOdd.join()==='N,NE,SE,SW,NW','odd column on the first row: no S arrow ('+out.ringOdd+')');
- // the board's side: column A has no SW or NW line
+ ok(!await page.evaluate(()=>__astroRush.laser('S').r),'odd column cannot shoot out of arena');
  await park(0,D.A0+1,0);
- out.ringA=await page.evaluate(()=>[...document.querySelectorAll('#aring .ra')].map(g=>g.dataset.d));
- ok(!out.ringA.includes('SW')&&!out.ringA.includes('NW'),'column A: no arrows off the board ('+out.ringA+')');
- // Q and E skip the missing arrows
- await park(4,D.A0,0);
- out.qe=[];for(const k of['e','e','e','q']){await page.keyboard.press(k);out.qe.push(await page.evaluate(()=>__astroRush.S.aim))}
- ok(out.qe.join()==='NE,NW,N,NW','E turns N > NE > NW > N and Q back to NW ('+out.qe+')');
+ ok(await page.evaluate(()=>['SW','NW'].every(d=>!__astroRush.laser(d).r)),'board edge clips both westward rays');
  // the approach zone: no shot back into Sector B
  await park(4,D.Z,0);
- out.zone=await page.evaluate(D=>{const A=__astroRush,S=A.S;const f=S.ents.find(e=>e.type==='fuel');f.alive=true;f.x=4;f.y=D.Z-2;A.refresh();return{k:A.laser('S').k,ring:[...document.querySelectorAll('#aring .ra')].map(g=>g.dataset.d)}},D);
+ out.zone=await page.evaluate(D=>{const A=__astroRush,S=A.S;const f=S.ents.find(e=>e.type==='fuel');f.alive=true;f.x=4;f.y=D.Z-2;A.refresh();return{k:A.laser('S').k}},D);
  ok(out.zone.k==='none','the ray fired back from the approach zone\'s first row stops at its edge');
- ok(!out.zone.ring.includes('S'),'no S arrow on the approach zone\'s first row');
+ ok(!(await lines()).includes('S'),'no line back out of the approach');
  // deeper in the arena the ray still reaches back to the arena's first row
  await park(4,D.A0+2,0);
  out.deep=await page.evaluate(()=>__astroRush.laser('S').r);

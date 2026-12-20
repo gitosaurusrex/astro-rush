@@ -12,7 +12,11 @@ The lab shows the turn, distinct reachable hexes clear of the warned fan and roc
 
 ## What to watch
 
-Can the pilot identify the firing spire, follow the red arrows and cancel the attack? Do players notice when a rocket can be intercepted, especially on one thrust? Record the seed, phase, thrust, device and turn when an attack feels unavoidable. A rocket can still hit on the same turn as a fan. The one-thrust safeguard applies to the fan alone. The targeting planner also rejects combinations that raise the minimum thrust needed to escape both threats from the same state.
+Both arenas use plain hex centers and standard movement colors. A full red border marks a reachable hex under fire. A smaller red border marks a threatened hex outside the current move. Color-blind mode keeps its crosshatching. The player’s chosen route and the rocket forecast keep their direction cues.
+
+In Attack, tap a line to select its target, then press Fire. Check that changing altitude, shields and range removes invalid lines. Try [five spires with no shields](../../index.html?debug&overmind=lab&spires=5&shields=0) and move to E61 at ALT 1 to compare three targets.
+
+Can the pilot identify the firing spire, read the red hexes and cancel the attack? Do players notice when a rocket can be intercepted, especially on one thrust? Record the seed, phase, thrust, device and turn when an attack feels unavoidable. A rocket can still hit on the same turn as a fan. The one-thrust safeguard applies to the fan alone. The targeting planner also rejects combinations that raise the minimum thrust needed to escape both threats from the same state.
 
 The planner shares geometry and scoring with the [seeded study](../overmind-progression/README.md). It reads the board before rolling thrust, leaves flying rockets alone and uses no pilot history or remote service. The browser uses live movement, shots and active perks, including the seventh thrust from Cold burn. The study pilot used simplified perks. Only a fresh rocket can switch launch gaps. The debug autopilot reads the exact current warning and counts overlaps once. Its lookahead still approximates future warnings with direct fire.
 
@@ -20,7 +24,7 @@ The planner shares geometry and scoring with the [seeded study](../overmind-prog
 
 ## Follow-on changes
 
-- Player README and codex. Carry forward [the arena changes](../overmind-arena-c/README.md#follow-on-changes). Add the activation counts, side mirrors, arrows and one fan roll to the Overmind, shooting and approach sections. Refresh the approach, overview, victory, free-look, board, om-front, om-crossfire and om-rocket captures.
+- Player README and codex. Carry forward [the arena changes](../overmind-arena-c/README.md#follow-on-changes). Cover mirror timing, red warnings, and the single fan roll. Replace the old aim ring instructions for both arenas. Show how to tap a target or aim line and cycle valid shots with Q / E. Refresh the approach, overview, victory, free-look, board, om-front, om-crossfire and om-rocket captures.
 - Developer docs. Document the shared overmind.js planner, lab parameters, and optional direct count on replay lines. The browser's three graphics modes use the same rules. Reduce motion skips deployment travel and the reflection delay.
 - Audio workbench. See [the sound slots, trigger matrix and scene request](audio-follow-on.md).
 
