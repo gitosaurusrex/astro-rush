@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-19
+
+### Added
+- **The Overmind changes tactics as its spires fall.** At four spires it coordinates the firing spire and the launch gap for a new rocket. It commits before the thrust die rolls. Rockets already flying keep their course.
+- **Edge mirrors** rise from the rim. At three spires one diagonal can bounce back across the approach. At two or fewer both can reflect. Red hexes and arrows show the return. The fan leaves a way out with one thrust, though a rocket or low fuel may prevent a clean escape. Destroying the firing spire cancels the entire fan. Even on an intersection the fan rolls only once. Rockets roll separately.
+- Four new effects in Settings → Audio → Sound check announce the signal, deployment, reflection and retraction. Reduce motion skips the crystal travel.
+- The [Overmind playtest](design/overmind-playtest/README.md) in debug mode lets you repeat a seeded encounter with a choice of phase, resources, mirrors and targeting. Debug view and its replay viewer mark the turn at the rim.
+
 ## [0.45.0] - 2026-12-19
 
 ### Changed

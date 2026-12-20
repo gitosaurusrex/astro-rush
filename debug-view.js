@@ -60,7 +60,7 @@ const needOn=(k,alt)=>NEED&&NEED[k]!=null?NEED[k]+(alt>=3?1:0):null;
 /* the warned laser lines: the Overmind's crossfire (one spire's fan of three since v0.35.0) and the Gatekeeper's laser
    beams (its fan of three since v0.33.0; S.lance in the game's state) */
 const onLine=(l,x,y)=>l.hexes.some(([a,b])=>a===x&&b===y);
-function warned(S){return[...(S.cf||[]).map(l=>({l,k:'crossfire',nm:`XF ${SECT_NAME[l.sec]}-${l.d}`,from:`spire ${SECT_NAME[l.sec]}`})),
+function warned(S){return[...(S.cf||[]).map(l=>({l,k:'crossfire',nm:`XF ${SECT_NAME[l.sec]}-${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`spire ${SECT_NAME[l.sec]}`})),
  ...(S.lance||[]).map(l=>({l,k:'laser',nm:`GL ${l.d}`,from:`the Gatekeeper at ${cn(l.x,KEEP_Y)}`}))]}
 /* the board's stretches, first and last row of each (0-based), for the zone band and the overview strip */
 const ZONES=[['SPACE',0,OUTER_Y],...(ARENA_Y0!=null?[['SECTOR A',OUTER_Y+1,ARENA_Y0-1],['ARENA',ARENA_Y0,INNER_Y]]:[['SECTOR A',OUTER_Y+1,INNER_Y]]),['SECTOR B',INNER_Y+1,ZONE_Y-1],['APPROACH ZONE',ZONE_Y,SPIRE_Y-1],['OVERMIND',SPIRE_Y,L-1]];
@@ -83,7 +83,7 @@ const extras=()=>({sneed:salvNeeds(),dice:A.opt&&A.opt.dice});
 /* the checkpoint (v0.44.0) is a whole copy of the state as a string: a recorded turn keeps only that one is set */
 function capture(S,final){const c=JSON.parse(JSON.stringify(S));delete c.log;if(c.cp)c.cp=true;return Object.assign({turn:S.turn,phase:S.phase,final:!!final,S:c,opts:S.phase==='move'&&!final?sumOpts():[],laser:S.phase!=='over'?(()=>{try{return sumLaser(A.laser())}catch(e){return null}})():null},guns(S),extras())}
 function record(){if(!GAME)return false;const S=A.S;if(!S)return false;
- const key=[S.mode,S.seed,S.level,S.pilot,S.start&&S.start.tries].join('|');
+ const key=[S.lab?.run,S.mode,S.seed,S.level,S.pilot,S.start&&S.start.tries].join('|');
  const last=H.snaps[H.snaps.length-1];
  if(key!==H.key||(last&&S.turn<last.turn)){H.key=key;H.snaps=[];H.events=new Map();H.view=-1}
  /* the ship's log is newest first and keeps 80 lines: regroup what it holds by turn, older turns stay as recorded */
@@ -125,7 +125,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
    om?`OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}${OM_WAKE_Y!=null?` · crossfire from row ${OM_WAKE_Y+1}, rockets from row ${ROCKET_Y+1}`:''}`:''].filter(Boolean).join(' · ')]}
 /* the warned lines on one line of text: names, then each kind's to-hit roll */
 function linesText(D){if(!D.lines.length)return'';const ks=[...new Set(D.lines.map(w=>w.k))];
- return D.lines.map(w=>w.nm).join(', ')+ks.map(k=>NEED&&NEED[k]!=null?` · ${k==='laser'?'GL':'XF'} hits ${NEED[k]}+ (${NEED[k]+1}+ at ALT 3)`:'').join('')}
+ return D.lines.map(w=>w.nm).join(', ')+(D.lines.some(w=>w.l.direct)?' · ↳ mirror, one roll per fan':'')+ks.map(k=>NEED&&NEED[k]!=null?` · ${k==='laser'?'GL':'XF'} hits ${NEED[k]}+ (${NEED[k]+1}+ at ALT 3)`:'').join('')}
 /* salvage: the d20 a kill needs to drop a canister (format 2) */
 function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.laser&&V.laser.id===e.id&&V.laser.k==='ent';
  const parts=[ray?`in ray line ${V.laser.need}+`:'',n.t&&n.t!=='—'?n.t:'',sn==null?'':sn<=1?'salvage sure':`salvage ${sn}+`].filter(Boolean);
@@ -393,6 +393,41 @@ setInterval(()=>{const added=record();if(open)render(added)},250);
 /* menu item: Debug view sits in the top bar's menu, just above Restart level */
 const ml=document.getElementById('menuList');if(ml){const b=document.createElement('button');b.className='dv-mitem';b.setAttribute('role','menuitem');b.dataset.tip='debugview';b.innerHTML='Debug view<kbd>`</kbd>';b.title='Top-down debug view (`)';
  b.addEventListener('click',()=>{document.getElementById('menuBtn')?.click();toggle(true)});const hr=ml.querySelector('hr');ml.insertBefore(b,hr||null)}
+// The setup is debug-only. The fixture uses the normal enemy turn and controls.
+function arenaSetup(){
+ if(A.busy)return;
+ const lab=A.S.lab,stats=lab?A.labStats():null;
+ const q=new URLSearchParams(location.search);
+ const field=(name,title,min,max,value)=>`<label style="display:flex;align-items:center;justify-content:space-between;margin:.55em 0">${title}<input style="width:8em;font:inherit;background:#19122f;color:white;border:1px solid #926cd7;padding:5px" type="number" name="${name}" min="${min}" max="${max}" value="${esc(q.get(name)??String(value))}" required></label>`;
+ A.openModal(`<h2>Overmind playtest</h2>
+ ${stats?`<p>Turn ${stats.turn}${stats.exits==null?'':' · '+stats.exits+' safe hexes before shooting'}</p><p>Damage taken · Crossfire ${stats.fan} · Rocket ${stats.rocket}</p>`:''}
+ <form id="arenaSetup">
+ ${field('seed','Combat seed',0,2147483647,10101)}
+ ${field('spires','Live spires',1,5,3)}
+ ${field('shields','Spire shields',0,2,2)}
+ ${field('hull','Skiff hull',1,4,4)}
+ ${field('fuel','Fuel',1,30,14)}
+ <p>At least one spire stays open. Starting a test replaces this run.</p>
+ <p><label><input name="mirrors" type="checkbox" ${q.get('mirrors')==='0'?'':'checked'}> Edge mirrors</label></p>
+ <p><label><input name="targeting" type="checkbox" ${q.get('targeting')==='0'?'':'checked'}> Coordinated targeting</label></p>
+ <div class="btns"><button class="primary" type="submit">Start test</button><button type="button" data-close>Cancel</button></div></form>`);
+ const form=document.getElementById('arenaSetup');
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const data=new FormData(form);q.set('overmind','lab');
+  for(const k of ['seed','spires','shields','hull','fuel'])q.set(k,data.get(k));
+  for(const k of ['mirrors','targeting'])q.set(k,data.has(k)?'1':'0');
+  // Some browsers restrict query changes on a locally opened playtest.
+  try{history.replaceState(null,'','?'+q)}catch(e){if(location.protocol!=='file:')throw e}
+  A.startArenaLab(q)
+ }
+}
+if(ml){
+ const b=document.createElement('button');b.className='dv-mitem';b.setAttribute('role','menuitem');b.textContent='Overmind playtest';
+ b.onclick=()=>{document.getElementById('menuBtn')?.click();arenaSetup()};
+ ml.insertBefore(b,ml.querySelector('hr')||null)
+}
+
 /* the game calls onTurn as each turn's thrust is rolled, so no turn is missed however fast it is played */
 A.onTurn=()=>{if(record()&&open)render(true)};
 Object.assign(A,{debugView:toggle,debugDump:dump,debugReplay:replayData,debugHex:{hexDist,hy},debugHistory:()=>({turns:H.snaps.map(q=>q.turn),view:H.view})});

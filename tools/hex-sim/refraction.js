@@ -4,47 +4,7 @@
 const sim = require('./sim.js');
 const assert = require('node:assert/strict');
 
-// Turn on the last side-column hex and continue toward the rear. An outer
-// spire has no outward branch. Never invent a beam that missed the board.
-function refract(g, fan, hp, turn, ship, guard = false) {
-  if (hp > 3) return fan;
-  const candidates = [];
-  for (const l of fan) {
-    if (l.stop || !l.hexes.length) continue;
-    const [x, y] = l.hexes.at(-1);
-    const d = x === 0 && l.d === 'SW' ? 'SE' : x === g.W - 1 && l.d === 'SE' ? 'SW' : null;
-    if (!d) continue;
-    const extra = g.hexLine(x, y, d, g.W).filter(([, row]) => row >= g.ZONE_Y);
-    if (extra.length) candidates.push({ l, extra });
-  }
-  // Prefer the longer return. Break centre-spire ties by turn parity, without consuming dice.
-  if (turn % 2) candidates.reverse();
-  candidates.sort((a, b) => b.extra.length - a.extra.length);
-  const withReturns = chosen => fan.map(l => {
-    const c = chosen.find(c => c.l === l);
-    if (!c) return l;
-    const full = l.hexes.concat(c.extra);
-    return { ...l, direct: l.hexes.length, full, hexes: full };
-  });
-  const desired = withReturns(candidates.slice(0, hp === 3 ? 1 : 2));
-  if (!guard || hasExit(g, desired, ship)) return desired;
-  // Decide at warning time, with no knowledge of the next die. Keep as
-  // many reflections as possible. Only guarantee an exit from the fan.
-  for (const candidate of candidates) {
-    const single = withReturns([candidate]);
-    if (hasExit(g, single, ship)) return single;
-  }
-  return fan;
-}
-
-function hasExit(g, fan, {x,y,alt}) {
-  const destinations = [[x,y], ...g.stepsFrom(x,y,alt,true)];
-  return destinations.some(([a,b]) => !fan.some(l => l.hexes.some(([u,v]) => a === u && b === v)));
-}
-
-function guarded(g, fan, hp, turn, ship) {
-  return refract(g, fan, hp, turn, ship, true);
-}
+const {refract,guarded,hasExit} = require('../../overmind.js');
 
 function counters() {
   return { entries: 0, turns: 0, dry: 0, noFanExit: 0, noExit: 0, rocketOnlyLocks: 0,

@@ -177,7 +177,7 @@ function create(R) {
       else if (e.type === 'gen') nGens++;
     }
     // a warned crossfire line ends on the first ground piece in its path (v0.42.2), so a piece shot down lets it run on
-    for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx]++;
+    for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx] = 1;
     // the warned laser beams fire in one volley, one roll if you're on any of them: lnN marks their hexes
     const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of l.hexes) lnN[hy * W + hx] = 1;
     const shut = om ? closedSecs(om) : [];
@@ -424,7 +424,7 @@ function create(R) {
         if (st.over) return;
       }
       for (const l of st.cf) {
-        if (cfHexes(st, l).some(([hx, hy]) => hx === s.x && hy === s.y)) { if (d6(rnd) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
+        if (cfHexes(st, l).some(([hx, hy]) => hx === s.x && hy === s.y)) { if (d6(rnd) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; break; }
       }
       st.cf = [];
       /* the shield die is rolled only while the Overmind has a shield to move (v0.42.3) */
