@@ -886,7 +886,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can hold position or fly in any direction inside the arena. The rear field blocks your return. Fire along any of the six hex lines. Aim lines lead only to targets you can hit. Select a target or cycle with Q / E. During Attack you can also tap a line.</li>
   <li><b>Red hexes</b> are warned fire: the Gatekeeper's laser beams or the Overmind's crossfire. Get off them before your turn ends.</li>
   <li><b>The Gatekeeper</b> rides a rail in front of the sealed inner wall, at the end of Sector A. Hit it 3 times from ALT 0–2 and the wall sinks away. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
-  <li><b>The approach.</b> The board fades when you enter the Overmind’s domain. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
+  <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. The two sector Pylons each power one sliding shield. With five spires, the open spire with the nearest beam fires. At four or fewer, every surviving spire can fire, even through its own shield. Destroy a spire to cancel just its fan.</li>
   <li><b>Crossfire.</b> The Overmind marks red hexes a turn ahead. At three spires, one diagonal per fan can bounce off the rim. At two or fewer, both can bounce. The Overmind holds back beams when needed so you can avoid crossfire by staying put or moving one step. Rockets can still threaten that route.</li>
   <li><b>One roll.</b> All beams covering you share one roll and can cost at most one shield. A rocket rolls separately.</li>
@@ -921,7 +921,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.46.0',RELEASED='2026-12-20';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.46.1',RELEASED='2026-12-20';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1761,13 +1761,14 @@ function tileStamp(P,cyan,inner){
  return c}
 function deckRim(w,h){
  const rails=mat('deckRail',0x915192,{metalness:.57,emissive:0x330e2c}),lit=glow('railLight',0xff895c,.73);
- const center=(BX0+BX1)*.5,z=-(BY1+BY0)*.5;
+ if(S.mode!=='train')h=ZONE_Y+1-BY0;
+ const center=(BX0+BX1)*.5,z=-BY0-h*.5;
  for(const sign of [-1,1]){
   const x=center+sign*(w/2-.045),end=z+sign*(h/2-.045);
   for(const [m,a,y] of [[rails,.21,-.11],[lit,.039,-.074]]){
    const b=m===lit?.098:.09;
    mesh(G('railSide'+h+a,()=>new THREE.BoxGeometry(b,a,h)),m,x,y,z,boardMesh).castShadow=false;
-   mesh(G('railEnd'+a,()=>new THREE.BoxGeometry(w,a,b)),m,center,y,end,boardMesh).castShadow=false}
+   if(S.mode==='train'||sign===1)mesh(G('railEnd'+a,()=>new THREE.BoxGeometry(w,a,b)),m,center,y,end,boardMesh).castShadow=false}
  }}
 
 // Integer multiples of 6 keep half rows and the staggered vertices aligned.
@@ -1830,21 +1831,37 @@ function drawBoardCanvas(){const PPC=deckPPC,bw=BX1-BX0,bl=BY1-BY0,Wd=Math.round
    const room=(r1-r0+1)*PPC-18;c.font='26px "Zen Dots"';const fs=Math.min(26*PPC/96,26*room/c.measureText(t).width);c.font=fs.toFixed(1)+'px "Zen Dots"';
    c.save();c.translate(X(-.4),Y((r0+r1+1)/2));c.rotate(-Math.PI/2);c.fillText(t,0,0);c.restore();
    if(r0>0){c.fillRect(X(-.66),Y(r0)-1.5,X(-.14)-X(-.66),3)}}});
+ // Let the deck disappear under the gas. Reachable moves are separate
+ // overlays and stay readable all the way to the last legal row.
+ if(!train)both((c,base)=>{
+  const fade=c.createLinearGradient(0,Y(ZONE_Y-.55),0,Y(ZONE_Y+2.2));
+  const ink=base?'12,8,30':'0,0,0';
+  fade.addColorStop(0,'rgba('+ink+',0)');fade.addColorStop(.6,'rgba('+ink+',.87)');fade.addColorStop(1,'rgb('+ink+')');
+  c.fillStyle=fade;c.fillRect(0,0,Wd,Y(ZONE_Y-.55));
+  if(base){
+   const mistEdge=c.createLinearGradient(0,Y(ZONE_Y+.15),0,Y(ZONE_Y+3.8));
+   mistEdge.addColorStop(0,'transparent');mistEdge.addColorStop(1,'#000');
+   c.globalCompositeOperation='destination-out';c.fillStyle=mistEdge;c.fillRect(0,0,Wd,Y(ZONE_Y+.15))
+  }
+ });
  return{base:bc,glow:gc}}
 /* The board is one tall canvas, cut into tiles no taller than BOARD_TILE pixels: many phone GPUs can't take a texture
    taller than 4096 pixels, and since v0.24.0 the full board is about 6,500. */
 const BOARD_TILE=Math.min(4096,renderer.capabilities.maxTextureSize);
-function buildBoard(){if(!S)return;BY1=S.mode==='train'?L+.6:L+3.4;
+function buildBoard(){if(!S)return;BY1=S.mode==='train'?L+.6:ZONE_Y+4;
  if(boardMesh){scene.remove(boardMesh);boardMesh.traverse(o=>{if(!o.isMesh||!o.material.emissiveMap)return;const t=o.material;t.map.dispose();t.emissiveMap.dispose();t.dispose();o.geometry.dispose()})}
- const cv2=drawBoardCanvas(),Wd=cv2.base.width,Ht=cv2.base.height,n=Math.ceil(Ht/BOARD_TILE),wpp=(BY1-BY0)/Ht;
+ const cv2=drawBoardCanvas(),Wd=cv2.base.width,Ht=cv2.base.height,wpp=(BY1-BY0)/Ht;
+ // Only the far end needs transparency. Keep the rest of the board opaque.
+ const tip=S.mode==='train'?0:Math.round(6/wpp);
  boardMesh=new THREE.Group();
- for(let i=0;i<n;i++){const y0=i*BOARD_TILE,h=Math.min(BOARD_TILE,Ht-y0);   // canvas rows y0..y0+h, from the far end (BY1) toward you
+ for(let y0=0,h;y0<Ht;y0+=h){h=y0<tip?tip:Math.min(BOARD_TILE,Ht-y0);   // canvas rows y0..y0+h, from the far end (BY1) toward you
   const cut=src=>{const c=document.createElement('canvas');c.width=Wd;c.height=h;c.getContext('2d').drawImage(src,0,y0,Wd,h,0,0,Wd,h);return c};
   const top=new THREE.MeshStandardMaterial({map:canvasTex(cut(cv2.base)),emissiveMap:canvasTex(cut(cv2.glow)),emissive:0xffffff,emissiveIntensity:1.05,roughness:.3,metalness:.35});
+  if(y0<tip){top.transparent=true;top.depthWrite=false}
   deckFinish(top);
   const far=BY1-y0*wpp,near=BY1-(y0+h)*wpp;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(BX1-BX0,far-near).rotateX(-Math.PI/2),top);
-  m.position.set((BX0+BX1)/2,0,-(near+far)/2);m.receiveShadow=true;boardMesh.add(m)}
+  m.position.set((BX0+BX1)/2,0,-(near+far)/2);m.receiveShadow=true;if(y0<tip)m.renderOrder=-.75;boardMesh.add(m)}
  if(mirror){deckRim(BX1-BX0,BY1-BY0);mirror.last=-Infinity}
  scene.add(boardMesh);buildArenaMarks();boardMesh.visible=!domain.active;if(arenaG&&domain.active)arenaG.visible=false}
 /* The Gatekeeper's plain tinted rows still flicker out when the arena powers down. */
@@ -2363,7 +2380,7 @@ function spireLook(u,shields,down,t){
   r.shaft.material.opacity=pulse*fade;r.shaft.visible=fade>0;r.floor.material.color.setScalar(.12+.88*(.55+.45*pulse)*fade);
   if(!dead)r.frms.forEach((m,i)=>{m.color.setHex(open?0xff3b5c:SH_COL);m.opacity=open?.65+.3*Math.sin(t*4+r.sec+i):.7})}
  const k=.5+.5*Math.sin(t*2.2);u.eyeHalo.material.opacity=.14+.16*k;u.eyeHalo.scale.set(1.7+.15*k,.76+.08*k,1)}
-function shieldDown(sec){shieldTo(sec,0,SH_DOWN_MS);const x=secX(sec),y=hy(SPIRES[sec],SPIRE_Y);boom(x,y,1.4,SH_COL);zap(x,y,1.4);shockRing(x,y,.04,SH_COL,2.4,600);sfx('shieldBlock')}
+function shieldDown(sec){shieldTo(sec,0,SH_DOWN_MS);if(!domain.active){sfx('shieldBlock');return}const x=secX(sec),y=hy(SPIRES[sec],SPIRE_Y);boom(x,y,1.4,SH_COL);zap(x,y,1.4);shockRing(x,y,.04,SH_COL,2.4,600);sfx('shieldBlock')}
 function syncScene(t){const sp=RP.get('ship');let wl=0;
  for(const e of S.ents){let rec=EM.get(e.id);
   if(!e.alive){if(rec){dynG.remove(rec.g);if(rec.stand)dynG.remove(rec.stand.g);EM.delete(e.id)}continue}
@@ -2376,11 +2393,11 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(u.spin)u.spin.rotation.y=t*1.3+e.id;
   if(u.pips)u.pips.children.forEach((p,i)=>{p.visible=i<e.hp;p.rotation.y=t*2});
   if(u.halo&&e.type==='gen')u.halo.scale.setScalar(1+.18*Math.sin(t*3+e.id));
-  if(u.spires)syncOvermind(e,u,t);
+  if(u.spires){g.visible=domain.active;syncOvermind(e,u,t)}
   if(e.type==='keeper'&&u.gemDir)for(const d in u.gemDir)gemGlow(u.gemDir[d],KCH[d]||0,t);
   if(e.type==='keeper'){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y)};g.position.set(p.x,0,-p.y);for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1;
    const pulse=.35+.65*Math.pow(.5+.5*Math.sin(t*1.9),3),awake=S.ship.y>=KEEP_WAKE;u.shaft.material.opacity=awake?pulse:pulse*.35;u.floor.material.color.setScalar(.12+.88*(.55+.45*pulse)*(awake?1:.5))}}
- overmindLight.intensity=wl;if(S.mode!=='train'){const o=overmind();if(o&&o.alive){overmindLight.intensity=1.8+.6*Math.sin(t*2.2)}}
+ overmindLight.intensity=wl;if(domain.active){const o=overmind();if(o&&o.alive){overmindLight.intensity=1.8+.6*Math.sin(t*2.2)}}
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  const lth=loopFx.k*Math.PI*2,lr=.5,ly=sp.y+lr*Math.sin(lth),lz=sp.z+loopFx.dir*lr*(1-Math.cos(lth));
  shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone;shipStand.g.visible=!wreck.gone&&!wreck.down;
@@ -2524,8 +2541,13 @@ function updateOverlays(t){
   if(aimOn){
    const s=S.ship,sy=hy(s.x,s.y),all=arm(s.y);
    for(const lz of all?aimTargets():[laser()]){
+    // Stop the empty aim guide at the haze, without changing the shot query.
+    if(mist.group.visible&&lz.k==='none'&&lz.y>=ZONE_Y){
+     if(s.y>=ZONE_Y-1)continue;
+     lz.y=ZONE_Y-1
+    }
     const d=lz.d,selected=d===aimDir(),target=lz.k==='ent';
-    if(!all)for(const[x,y]of rayLine(d).slice(0,lz.r))if(y<WALL_Y)tile(x,y,RAY,S.phase==='fire'?.45:.28,.014,frameGeo);
+    if(!all)for(const[x,y]of rayLine(d).slice(0,lz.r))if(!mist.group.visible||y<ZONE_Y)tile(x,y,RAY,S.phase==='fire'?.45:.28,.014,frameGeo);
     const[ex,ey]=lz.k==='none'?[lz.x+.5,hy(lz.x,lz.y)]:shotAt(lz),dx=ex-(s.x+.5),dy=ey-sy,dl=Math.hypot(dx,dy)||1;
     const start=wp(s.x+.5+dx/dl*.45,sy+dy/dl*.45,s.alt+.27),end=wp(ex,ey,s.alt+.27);
     // Keep the selected line legible even over a row of red warnings.
@@ -2920,6 +2942,10 @@ function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});c
 // restored runs and restarts use the same switch without replaying the cut.
 const domain={active:false,art:null,opening:1,fall:0,ruin:null,sky:null,
  night:new THREE.Color(0x030610),entry:false,flareMat:null};
+const mist=createApproachMist(THREE,graphicsMode);
+mist.group.position.set(W/2,3.51,-(ZONE_Y+7.65));
+mist.group.visible=false;
+scene.add(mist.group);
 const domainWanted=()=>S&&S.mode!=='train'&&inZone(S.ship.y);
 function domainView(on){
  if(domain.ruin){scene.remove(domain.ruin);domain.ruin=null}
@@ -2940,11 +2966,14 @@ function domainView(on){
  }
  const was=domain.active;
  domain.active=on;
+ mist.group.visible=!on&&S.mode!=='train';
+ const keep=EM.get(overmind()?.id);
+ if(keep)keep.g.visible=on;
  if(was&&!on){
   buildSky();
   for(const e of S.ents)if(e.y<ZONE_Y&&!isAir(e)&&EM.has(e.id))EM.get(e.id).g.visible=true;
   for(const rec of CM.values())rec.g.visible=rec.mk.visible=true;
-  const flare=EM.get(overmind()?.id)?.g.userData.flare;
+  const flare=keep?.g.userData.flare;
   if(flare)flare.visible=false
  }
  if(domain.art)domain.art.group.visible=on;
@@ -3014,8 +3043,8 @@ function updateCamera(){const sp=RP.get('ship'),k=approachFrame();
  const aspect=cw/ch;
  if(domain.active)CAMDIR.set(THREE.MathUtils.clamp((aspect-.65)*16,6,14),32+Math.max(0,1-aspect)*18,43).normalize();
  else CAMDIR.copy(boardDirection);
- const tx=(sp.x+.2)*(1-k)+(W/2-(domain.active?.35:1.25))*k+pan.x;
- const tz=-((sp.y+3.6)*(1-k)+(ZONE_Y+(domain.active?6.8:APPROACH_ROWS/2+1.85))*k)+pan.z;
+ const tx=(sp.x+.2)*(1-k)+(W/2-(domain.active?.35:.78))*k+pan.x;
+ const tz=-((sp.y+3.6)*(1-k)+(ZONE_Y+(domain.active?6.8:APPROACH_ROWS/2+2.55))*k)+pan.z;
  camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
  const halfH=isoHalfHeight(aspect);camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
  shake=reduceMotion()?0:shake*.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
@@ -3104,7 +3133,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -4483,9 +4512,9 @@ function buildTitleScene(wide,shipX){
  const glowBall=(x,y,z,r,col,op=1)=>{const m=new THREE.Mesh(ball,addMat(col,op));m.scale.setScalar(r);m.position.set(x,y,z);sc.add(m);return m};
  const beam=(a,b,r,col)=>{const d=new THREE.Vector3().subVectors(b,a),len=d.length();for(const[rr,c,o]of[[r*3,col,.35],[r,0xffffff,1]]){const m=new THREE.Mesh(cyl,addMat(c,o));m.scale.set(rr,len,rr);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());sc.add(m)}};
  /* the Bastion on the horizon */
- /* the Overmind behind the walls, its eye burning over them */
- const OMS=2,wd=add(buildOvermind(),fx,0,fz-1,OMS);wd.userData.pips.visible=false;for(const i of[0,2,4]){const sg=buildShield();sg.position.copy(wd.userData.spires[i].g.position);wd.add(sg)}spireLook(wd.userData,[0,2,4],[],1.2);
- glowBall(fx,2.65*OMS,fz-1-1.2*OMS,1.3,0xff2e4d,.3);
+ // The title shares the same distant glint as the approach.
+ const haze=mist.group.clone();haze.visible=true;
+ add(haze,fx,4.35,fz-6,1.38);
  /* the outer wall, built as on the board (buildStatic): a hex column per wall hex, three blocks high, its red bands
     caught mid-scan (drawTitle freezes the scan clock), and force fields stacked in the three gate hexes */
  const wallM=chrome('wallA',0x5a4f86),neon=glow('wtA',WALL_RED,1,false),scanM=wallScanMat(WALL_RED,WS),WH=3;
@@ -4605,6 +4634,7 @@ function paintBox(out,WD,HT,k,fontsOk,box){const asp=WD/HT,wide=asp>=1;
  const cam=new THREE.PerspectiveCamera(fov,asp,.1,400);
  if(wide){cam.position.set(0,2.9,12);cam.lookAt(0,wide&&asp<2?3.4:4.2,-12)}else{cam.position.set(0,3.2,12);cam.lookAt(0,5.6-Math.max(0,.75-asp)*8,-12)}
  cam.updateMatrixWorld();
+ mist.update(0,cam,true); // title uses the same uniforms, even after Free Look inside the gas
  const hz=new THREE.Vector3(cam.position.x,cam.position.y,cam.position.z-1000).project(cam);const horizonY=(1-hz.y)/2*HT;
  /* sky: gradient, stars, the striped sun and a mountain line, as on the box */
  const sky=boxSky(WD,HT,horizonY,k,wide);
@@ -4799,7 +4829,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
  if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
-if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
+if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,extents:[[-.17,ZONE_Y],[W+.17,ZONE_Y+.5],[-.17,SPIRE_Y],[W+.17,SPIRE_Y],[W/2,WALL_Y+3.6]].map(([x,y],i)=>new THREE.Vector3(x,i===4?3.4:0,-y).project(camera).toArray().slice(0,2))}),
   startArenaLab,openModal,labStats,planVolley,mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
  window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};

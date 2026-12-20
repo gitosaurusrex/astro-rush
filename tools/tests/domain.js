@@ -17,6 +17,25 @@ const assert=require('node:assert/strict');
   assert((await info()).deck);
   await page.evaluate(()=>{const a=__astroRush;a.setOpt('speed','normal');a.setOpt('motion',false)});
   await frames();await shot('before');
+  // Look across the board, from behind the keep, overhead, and inside
+  // the gas. A translucent cover on a still-visible boss would leak.
+  const concealed=async()=>{
+   const a=await info();
+   assert(a.shroud&&!a.keep&&!a.active&&a.deck&&a.light===0,JSON.stringify(a));
+   return a.drift
+  };
+  const clock=await concealed();
+  await page.evaluate(()=>{__astroRush.setOpt('hints',false);document.getElementById('zF').click()});
+  assert(await page.evaluate(()=>__astroRush.freeLook().on));
+  for(const [name,az,el,d] of [['front',0,.31,20],['rear',Math.PI,.27,20],['above',.2,1.5,22],['inside',0,.3,3]]){
+   await page.evaluate(a=>__astroRush.freeLook(a),{t:[4.5,0,-62],az,el,d});
+   await frames();assert((await concealed())>clock);
+   if(name==='front')await shot('mist')
+  }
+  await page.evaluate(()=>{__astroRush.setOpt('motion',true);document.getElementById('zF').click()});
+  await page.waitForFunction(()=>!__astroRush.freeLook().on);
+  await frames();assert.equal(await concealed(),0);
+  await page.evaluate(()=>__astroRush.setOpt('motion',false));
   const fly=()=>page.evaluate(()=>{
    const a=__astroRush;window.entered=a.doMove(a.options().find(o=>o.x===4&&o.y===a.DBG.ZONE_Y&&o.a===1))
   });
@@ -31,13 +50,14 @@ const assert=require('node:assert/strict');
   const expected=['fire',16,4,56,1,0,'boss',false,false];
   assert.deepEqual(await status(),expected);
   const state=await info();
+  assert(!state.shroud&&state.keep&&state.light>0);
   assert(state.active&&!state.deck&&!state.entry&&state.opening===1);
   assert.equal(state.meshes,mode==='full'?3:2);
   assert(state.extents.flat().every(x=>Math.abs(x)<1),JSON.stringify(state.extents));
   console.log('entry',mode,JSON.stringify(state));
   await page.waitForTimeout(2600);await shot('arrival');
   await page.evaluate(()=>{const a=__astroRush;a.newGame(1);a.setOpt('motion',false)});
-  assert(!(await info()).active);
+  await frames();await concealed();
   await fly();
   await page.waitForFunction(()=>__astroRush.domainInfo().entry);
   // Read the actual event after dispatch. A missed tap would still leave
@@ -73,7 +93,7 @@ const assert=require('node:assert/strict');
   assert(await page.evaluate(()=>__astroRush.S.won));
   await page.evaluate(()=>__astroRush.newTraining());await frames();
   const reset=await info();
-  assert(reset.deck&&!reset.active&&!reset.fall);
+  assert(reset.deck&&!reset.active&&!reset.fall&&!reset.shroud&&!reset.keep);
   assert.equal(await page.evaluate(()=>__astroRush.frameErrors()),0);
   assert.deepEqual(errors,[]);
   console.log('victory and reset complete')

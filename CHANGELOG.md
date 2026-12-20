@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.46.1] - 2026-12-20
+
+### Changed
+- **The Approach.** Drifting gas hides the last six rows and the Overmind until the opening cinematic. Look for the red glint, even in Free Look and on the title screen. Your movement highlights remain visible. Reduce motion stills the clouds.
+
 ## [0.46.0] - 2026-12-20
 
 ### Added

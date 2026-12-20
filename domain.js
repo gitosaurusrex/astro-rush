@@ -175,3 +175,136 @@ root.createOvermindDomain=function(T,mode,width,rows){
  };
 };
 })(window);
+
+// Before the blackout the keep is absent from all render passes. A single
+// translucent volume and a camera-facing glint take its place, even when
+// Free Look flies behind the last row or through the gas.
+(function(root){
+'use strict';
+root.createApproachMist=function(T,mode){
+ const lite=mode==='lite',size=lite?256:512;
+ // Bake seamless fractal noise once. Use a private sequence so exploring
+ // the clouds never advances the mission dice. Mipmaps keep thin wisps
+ // stable when looking down the length of the board.
+ let seed=7123;
+ const field=new Float32Array(size*size);
+ const smooth=t=>t*t*(3-2*t);
+ for(let n=4,weight=.54;n<size;n*=2,weight*=.59){
+  const lattice=new Float32Array(n*n);
+  for(let i=0;i<lattice.length;i++){
+   seed=Math.imul(seed,1664525)+1013904223|0;
+   lattice[i]=(seed>>>0)/4294967296-.5
+  }
+  for(let j=0;j<size;j++){
+   const y=j*n/size,b=smooth(y%1),row=Math.floor(y)*n,next=(row+n)%(n*n);
+   for(let i=0;i<size;i++){
+    const x=i*n/size,a=smooth(x%1),u=Math.floor(x),v=(u+1)%n;
+    field[j*size+i]+=weight*((1-b)*((1-a)*lattice[row+u]+a*lattice[row+v])+b*((1-a)*lattice[next+u]+a*lattice[next+v]))
+   }
+  }
+ }
+ const pixels=Uint8Array.from(field,x=>Math.max(0,Math.min(255,128+300*x)));
+ const noise=new T.DataTexture(pixels,size,size,T.RedFormat);
+ noise.wrapS=noise.wrapT=T.RepeatWrapping;
+ noise.magFilter=T.LinearFilter;noise.minFilter=T.LinearMipmapLinearFilter;
+ noise.generateMipmaps=true;noise.needsUpdate=true;
+ const group=new T.Group(),clock={value:0},inside={value:false};
+ group.name='Approach nebula';
+ const half=new T.Vector3(9,3.5,8);
+ const gas=new T.Mesh(new T.BoxGeometry(half.x*2,half.y*2,half.z*2),
+  new T.ShaderMaterial({
+   defines:{LAYERS:lite?3:mode==='full'?7:5},
+   uniforms:{mist:{value:noise},clock,inside,halfSize:{value:half}},
+   transparent:true,depthWrite:false,side:T.DoubleSide,
+   vertexShader:`
+    varying vec3 local,ray;
+    void main(){
+     vec4 world=modelMatrix*vec4(position,1.);
+     local=position;
+     ray=isOrthographic? -vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]):world.xyz-cameraPosition;
+     gl_Position=projectionMatrix*viewMatrix*world;
+    }`,
+   fragmentShader:`
+    uniform float clock;
+    uniform bool inside;
+    uniform vec3 halfSize;
+    uniform sampler2D mist;
+    varying vec3 local,ray;
+    void main(){
+     if(gl_FrontFacing==inside)discard;
+     // Clip the ray to the gas, then take samples from front to back.
+     vec3 dir=normalize(ray);
+     vec3 p0=inside?local-ray:local;
+     vec3 travel=(halfSize-sign(dir)*p0)/max(abs(dir),vec3(.00001));
+     float stepSize=min(travel.x,min(travel.y,travel.z))/float(LAYERS);
+     vec3 sum=vec3(0.);
+     float light=1.;
+     for(int i=0;i<LAYERS;i++){
+      vec3 p=p0+(float(i)+.5)*stepSize*dir;
+      vec3 q=p/halfSize;
+      float edge=(1.-smoothstep(.52,1.,abs(q.x)))*(1.-smoothstep(.62,1.,abs(q.z)));
+      float height=p.y+2.1;
+      vec2 uv=vec2(p.x+.43*p.z,2.1*height+.69*p.z-.22*p.x);
+      float bank=texture2D(mist,uv*.071+vec2(.004*clock,.039*p.z)).r;
+      vec2 fold=vec2(p.z-.41*p.x,1.6*height-.51*p.x+.22*p.z);
+      float curl=texture2D(mist,fold*.165+vec2(-.008,.001)*clock+bank*.32).r;
+      float f=bank*.63+curl*.37;
+      #if LAYERS > 3
+       f+=.23*(texture2D(mist,uv*.36+vec2(.011*clock,.13)+curl*.32).r-.5);
+      #endif
+      float billow=height-3.1*(f-.5);
+      float body=1.-smoothstep(.05,4.45,billow);
+      float weight=edge*body*(.14+smoothstep(.24,.79,f)*.67);
+      float opacity=1.-exp(-weight*stepSize);
+      float wisps=smoothstep(.37,.81,f);
+      vec3 cold=mix(vec3(.063,.05,.155),vec3(.32,.46,.73),wisps);
+      vec3 violet=mix(vec3(.083,.032,.16),vec3(.56,.28,.68),wisps);
+      vec3 tint=mix(cold,violet,smoothstep(.28,.86,curl-.031*p.x));
+      tint*=.43+.7*smoothstep(-1.2,2.5,height);
+      vec3 d=p-vec3(0.,.72,-1.);
+      float ember=exp(-dot(d*d,vec3(.14,.62,.077)));
+      tint+=ember*vec3(.8,.026,.035)*(.24+wisps);
+      sum+=light*opacity*tint;
+      light*=1.-opacity;
+     }
+     gl_FragColor=vec4(sum/max(.0001,1.-light),1.-light);
+    }`
+  }));
+ gas.material.forceSinglePass=true;
+ gas.renderOrder=-.5;
+ group.add(gas);
+ // A bright, narrow slit with a white core. The glint stays fixed in
+ // space while the layers cross it. It has no interaction or hit box.
+ const eye=new T.Mesh(new T.PlaneGeometry(5.6,2.6),new T.ShaderMaterial({
+  uniforms:{clock},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`varying vec2 v;
+   void main(){
+    v=uv*2.-1.;
+    vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);
+    p.xy+=position.xy;
+    gl_Position=projectionMatrix*p;
+   }`,
+  fragmentShader:`varying vec2 v;uniform float clock;
+   void main(){
+    vec2 p=abs(v);
+    float k=.9+.1*sin(clock*1.38);
+    float line=exp(-p.y*80.-p.x*3.8);
+    float halo=exp(-dot(p*p,vec2(8.,6.)));
+    float point=1.-smoothstep(.63,1.,p.x*9.+p.y*12.);
+    vec3 c=vec3(1.,.025,.074)*(.65*halo+2.6*line);
+    c+=vec3(1.,.83,.74)*(point+.65*exp(-p.x*28.-p.y*24.));
+    gl_FragColor=vec4(c*k,1.);
+   }`
+ }));
+ eye.position.set(0,.72,-1);
+ eye.renderOrder=1;
+ group.add(eye);
+ const relative=new T.Vector3();
+ return {group,time:()=>clock.value,update(t,cam,still){
+  clock.value=still?0:t;
+  const v=relative.copy(cam.position).sub(group.position);
+  inside.value=cam.isPerspectiveCamera&&Math.abs(v.x)<half.x&&Math.abs(v.y)<half.y&&Math.abs(v.z)<half.z;
+  gas.material.depthTest=!inside.value
+ }};
+};
+})(window);
