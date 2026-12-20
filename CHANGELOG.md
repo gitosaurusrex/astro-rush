@@ -4,6 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-20
+
+### Added
+- **The Overmind’s domain.** The board fades to black on entry. A hex grid spreads out beneath your Skiff, and the brighter six rows mark the arena. Tap the board or press Space to skip the transition. Reduce motion takes you straight to the fight.
+- Machinery beyond the arena lights up as each spire falls. Destroying the last spire sends a wave of darkness across the grid.
+
+### Changed
+- The camera turns toward the Overmind to keep the Skiff, spires and mirrors in view. On narrow screens it faces the spires more directly. Movement, warnings, dice and attacks follow the same rules as 0.45.0.
+
 ## [0.45.0] - 2026-12-20
 
 ### Added

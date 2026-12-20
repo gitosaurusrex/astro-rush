@@ -22,6 +22,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/sfxr.js"></script>
 <script src="sfx-fx.js"></script>
 <script src="overmind.js"></script>
+<script src="domain.js"></script>
 <style>
 /* VOICE occasion: an outrun arcade game with a hint of vaporwave, matching the box art
    IDEA a neon glass deck floating in a synthwave void under a striped sunset sun, chrome pieces on holo tethers
@@ -362,11 +363,14 @@ button.primary,button.primary:hover:not(:disabled){background-origin:border-box}
    window; the view controls stay open, with Center and the View toggle swapped for a help button, under a FREE LOOK label */
 /* the Gatekeeper's fall (v0.28.0): letterbox bars over the board, the board's floating cards hidden */
 .cine{position:absolute;inset:0;z-index:7;pointer-events:none}
+#domainCut{position:absolute;inset:0;opacity:0;background:#02040b;display:grid;place-items:center;color:#fff3fa;
+ font:400 clamp(15px,3vw,45px) "Zen Dots",sans-serif;letter-spacing:.18em;text-shadow:0 0 22px #ff294d}
 .cine .cbar{position:absolute;left:0;right:0;height:0;background:#000;transition:height .45s ease}
 .cine .cbar.t{top:0}.cine .cbar.b{bottom:0}
 .cine.on .cbar{height:9%}
 .cine .cskip{position:absolute;right:14px;bottom:calc(9% + 10px);font:600 12px "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(233,226,255,.75);text-shadow:0 1px 4px #000;opacity:0;transition:opacity .4s .6s}
 .cine.on .cskip{opacity:1}
+body.cine #cv{pointer-events:auto}
 body.cine .ucard,body.cine .bkey,body.cine .coach,body.cine .toast,body.cine .choice,body.cine .arm,body.cine #scur,body.cine .zoom{display:none!important}
 @media (prefers-reduced-motion:reduce){.cine .cbar,.cine .cskip{transition:none}}
 body.fl{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -764,7 +768,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  <div class="toast" id="toast" data-off></div>
  <div class="choice" id="choice" role="group" aria-label="Choose an action" hidden></div>
  <div class="arm" id="arm" hidden aria-live="polite"></div>
- <div class="cine" id="cine" hidden><i class="cbar t"></i><i class="cbar b"></i><span class="cskip">Click or press Space to skip</span></div>
+ <div class="cine" id="cine" hidden><i id="domainCut">THE OVERMIND</i><i class="cbar t"></i><i class="cbar b"></i><span class="cskip">Click or press Space to skip</span></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
  <div class="zoom" id="zoom"><div class="flLbl" id="flLbl" role="status">FREE LOOK</div><div class="zbox" id="zbox"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button><button id="zPhoto" aria-label="Save photo" title="Save photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v14H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="zH" aria-label="Free look help" data-tip="flhelp">?</button><button id="zF" aria-pressed="false" data-tip="freelook">Free look</button></div><button id="zV" class="zview" data-tip="view" aria-expanded="false" aria-controls="zbox"><span class="zvl">View</span><svg class="zvb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L4 10 L9 15 M4.5 10 H14.5 A5 5 0 0 1 14.5 20 H11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </main>
@@ -879,10 +883,10 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
  </ul>
  <h3>The Gatekeeper and the Overmind</h3>
  <ul>
-  <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can fly any way (but not back out: a force field rises behind you) or hold position, and fire along any of the six hex lines. Aim lines lead only to targets you can hit. Select a target or cycle with Q / E. During Attack you can also tap a line.</li>
+  <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can hold position or fly in any direction inside the arena. The rear field blocks your return. Fire along any of the six hex lines. Aim lines lead only to targets you can hit. Select a target or cycle with Q / E. During Attack you can also tap a line.</li>
   <li><b>Red hexes</b> are warned fire: the Gatekeeper's laser beams or the Overmind's crossfire. Get off them before your turn ends.</li>
   <li><b>The Gatekeeper</b> rides a rail in front of the sealed inner wall, at the end of Sector A. Hit it 3 times from ALT 0–2 and the wall sinks away. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
-  <li><b>The approach.</b> Enter the six open rows to wake the Overmind. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
+  <li><b>The approach.</b> The board fades when you enter the Overmind’s domain. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. The two sector Pylons each power one sliding shield. With five spires, the open spire with the nearest beam fires. At four or fewer, every surviving spire can fire, even through its own shield. Destroy a spire to cancel just its fan.</li>
   <li><b>Crossfire.</b> The Overmind marks red hexes a turn ahead. At three spires, one diagonal per fan can bounce off the rim. At two or fewer, both can bounce. The Overmind holds back beams when needed so you can avoid crossfire by staying put or moving one step. Rockets can still threaten that route.</li>
   <li><b>One roll.</b> All beams covering you share one roll and can cost at most one shield. A rocket rolls separately.</li>
@@ -917,7 +921,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.45.0',RELEASED='2026-12-20';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.46.0',RELEASED='2026-12-20';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1540,7 +1544,7 @@ renderer.shadowMap.enabled=!lowPower;renderer.shadowMap.type=THREE.PCFSoftShadow
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.localClippingEnabled=true;   // shields build and dismantle (buildShield)
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0418);
 const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,300);
-const CAMDIR=new THREE.Vector3(1,1.25,1).normalize();
+const boardDirection=new THREE.Vector3(1,1.25,1).normalize(),CAMDIR=boardDirection.clone();
 let cw=800,ch=600,zoomMul=1;
 const camT=new THREE.Vector3(),pan=new THREE.Vector3();
 (function env(){const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(30,14,30),new THREE.MeshBasicMaterial({color:0x1a0b2e,side:THREE.BackSide})));
@@ -1617,7 +1621,7 @@ function backdrop(c,w,h){
   if(s>1.65){c.globalAlpha=.45;c.fillRect(a-4,b,10,1);c.fillRect(a,b-4,1,10)}}
  c.restore()}
 const skyCv=document.createElement('canvas');
-function buildSky(){const w=Math.max(2,Math.min(1600,cw|0)),h=Math.max(2,Math.min(1200,ch|0));skyCv.width=w;skyCv.height=h;const c=skyCv.getContext('2d');const R=rng(11);
+function buildSky(){if(domain.active)return;const w=Math.max(2,Math.min(1600,cw|0)),h=Math.max(2,Math.min(1200,ch|0));skyCv.width=w;skyCv.height=h;const c=skyCv.getContext('2d');const R=rng(11);
  const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#070214');gr.addColorStop(.45,'#1b0638');gr.addColorStop(.8,'#3d0b55');gr.addColorStop(1,'#5e1262');c.fillStyle=gr;c.fillRect(0,0,w,h);
  backdrop(c,w,h);
  for(let i=0;i<w*h/6200;i++){const y=R()*h*.85,s=R();c.fillStyle=`rgba(255,255,255,${(.2+s*.7)*(1-y/h)})`;c.beginPath();c.arc(R()*w,y,s>.97?1.8:.5+s*.8,0,7);c.fill()}
@@ -1691,7 +1695,7 @@ const mirror=lowPower?null:{
  vp:new THREE.Matrix4(),last:-Infinity,background:new THREE.Color(0)
 };
 function reflectDeck(cam,now){
- if(!mirror||!boardMesh||renderer.getContext().isContextLost())return;
+ if(domain.active||!mirror||!boardMesh||renderer.getContext().isContextLost())return;
  const m=mirror,scale=Math.min(.5,720/Math.max(cw,ch)),w=Math.max(1,Math.round(cw*scale)),h=Math.max(1,Math.round(ch*scale));
  if(now-m.last<50&&m.source===cam&&w===m.target.width&&h===m.target.height)return;
  m.target.setSize(w,h);m.last=now;m.source=cam;
@@ -1842,7 +1846,7 @@ function buildBoard(){if(!S)return;BY1=S.mode==='train'?L+.6:L+3.4;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(BX1-BX0,far-near).rotateX(-Math.PI/2),top);
   m.position.set((BX0+BX1)/2,0,-(near+far)/2);m.receiveShadow=true;boardMesh.add(m)}
  if(mirror){deckRim(BX1-BX0,BY1-BY0);mirror.last=-Infinity}
- scene.add(boardMesh);buildArenaMarks()}
+ scene.add(boardMesh);buildArenaMarks();boardMesh.visible=!domain.active;if(arenaG&&domain.active)arenaG.visible=false}
 /* The Gatekeeper's plain tinted rows still flicker out when the arena powers down. */
 let arenaG=null;
 function clearArenaMarks(){const g=arenaG;arenaG=null;if(!g)return;scene.remove(g);g.children.forEach(m=>{m.material.map.dispose();m.material.emissiveMap.dispose();m.material.dispose();m.geometry.dispose()})}
@@ -2334,7 +2338,19 @@ function syncOvermind(e,u,t){for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1
  const offset=reduceMotion()?0:Math.max(-.22,Math.min(.22,(sp.x-4.5)*.06))*wake;
  u.eye.position.x=u.eye.userData.inner.position.x=u.eyeHalo.position.x=offset;
  u.eye.scale.y=.12+.7*wake;u.eye.userData.inner.scale.y=u.eye.scale.y*.68;
- u.eyeHalo.material.opacity*=wake
+ u.eyeHalo.material.opacity*=wake;
+ // The keep's travelling eye is also the light source for the domain flare.
+ if(domain.active){
+  if(!u.flare){
+   const mat=domain.flareMat||(domain.flareMat=new THREE.SpriteMaterial({map:softDot(),color:0xff2052,transparent:true,depthWrite:false,
+    blending:THREE.AdditiveBlending,toneMapped:false}));
+   const glow=new THREE.Sprite(mat),line=new THREE.Sprite(mat);
+   glow.scale.set(2.8,1.15,1);line.scale.set(3.6,.095,1);
+   u.flare=new THREE.Group();u.flare.add(glow,line);root.add(u.flare)
+  }
+  u.flare.visible=true;u.flare.position.copy(u.eyeHalo.position);u.flare.position.z+=.18;
+  u.flare.children[0].material.opacity=.55+(5-e.hp)*.058+(reduceMotion()?0:.08*Math.sin(t*3.2))
+ }
 }
 /* a spire's look for the board and the title scene */
 function spireLook(u,shields,down,t){
@@ -2352,6 +2368,8 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
  for(const e of S.ents){let rec=EM.get(e.id);
   if(!e.alive){if(rec){dynG.remove(rec.g);if(rec.stand)dynG.remove(rec.stand.g);EM.delete(e.id)}continue}
   if(!rec)rec=entMesh(e);const g=rec.g,u=g.userData;
+  // Sector B is behind the field. Keep live airborne threats in view.
+  if(domain.active&&e.y<ZONE_Y&&!isAir(e)){g.visible=false;continue}
   if(isAir(e)){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y),z:e.alt+.45};g.position.copy(wp(p.x,p.y,p.z-.2));placeStand(rec.stand,p.x,p.y,p.z-.2);
    if(e.type==='fighter'){const w=Math.sin(t*1.3+e.id);if(p.yaw!=null){g.rotation.order='YXZ';g.rotation.set(p.pitch||0,p.yaw+w*.05,p.bank||0)}else g.rotation.y=w*.12}else g.rotation.y=Math.atan2(sp.x-p.x,p.y-sp.y)}
   if(u.aim){const dx=sp.x-(e.x+.5),dz=hy(e.x,e.y)-sp.y;u.aim.rotation.y=Math.atan2(dx,dz)}
@@ -2379,6 +2397,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
  for(const[id,rec]of CM)if(!S.salv.some(c=>c.id===id)){dynG.remove(rec.g,rec.mk);CM.delete(id)}
  for(const c of S.salv){let rec=CM.get(c.id);
   if(!rec){const g=buildCanister(c.kind);g.traverse(o=>o.userData.salv=c.id);const mk=buildSalvMarker(SALV_COL[c.kind]);mk.position.set(c.x+.5,0,-hy(c.x,c.y));dynG.add(g,mk);rec={g,mk,t0:now};CM.set(c.id,rec)}
+  if(domain.active&&c.y<ZONE_Y){rec.g.visible=rec.mk.visible=false;continue}
   const u=rec.g.userData,k=Math.min(1,(now-rec.t0)/500),sc=1-Math.pow(1-k,3);
   const a=1.5+.3*Math.sin(t*1.6+c.id*1.3);rec.g.position.set(c.x+.5,(a+.3)*LV,-hy(c.x,c.y));rec.g.scale.setScalar(1.22*sc);u.aura.scale.setScalar(1+.12*Math.sin(t*3.2+c.id));
   u.body.rotation.y=t*.9+c.id;u.body.rotation.z=.18*Math.sin(t*1.1+c.id);
@@ -2808,7 +2827,7 @@ const TACTICS={
  missile:'Follow the dots. Pink means it can reach you on its next flight. It flies 2 hexes the first time, then 3, adjusting altitude one level per hex. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Each Pylon powers one of the Overmind\'s shields. Line up from ALT 0 and hit it twice: that shield goes dark for good.',
  keeper:'All Range Mode is on in its arena: fire along any of the six hex lines, from ALT 0–2. It slides along its rail on a die roll, so line up again after it moves, on a diagonal if need be. Its laser beams fan out down its column and both diagonals, the very lines you hit it from: shoot first, then fly off the red hexes. Three hits bring it down, and the wall behind it sinks.',
- overmind:'Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. At four spires or fewer, even shielded spires can fire. Destroying one cancels only its beams. All red hexes share one attack roll.'};
+ overmind:'Stay on the bright hexes. Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. At four spires or fewer, even shielded spires can fire. Destroying one cancels only its beams. All red hexes share one attack roll.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Laser beams'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots) */
 function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='turret'||e.type==='flak')?SALVAGE.ghostPenalty:0),cap=n=>n&&n<=6?n+'+':null;
@@ -2897,6 +2916,87 @@ function stepAtt(now){const dt=attLast?Math.min(500,Math.max(0,now-attLast)):0;a
  att.bank+=((still?0:att.tb)-att.bank)*k;att.pitch+=((still?0:att.tp)-att.pitch)*k;att.yaw+=((still?0:att.ty)-att.yaw)*k}
 function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
+// A change of set, independent of the mission state. Direct lab starts,
+// restored runs and restarts use the same switch without replaying the cut.
+const domain={active:false,art:null,opening:1,fall:0,ruin:null,sky:null,
+ night:new THREE.Color(0x030610),entry:false,flareMat:null};
+const domainWanted=()=>S&&S.mode!=='train'&&inZone(S.ship.y);
+function domainView(on){
+ if(domain.ruin){scene.remove(domain.ruin);domain.ruin=null}
+ domain.opening=1;domain.fall=0;
+ if(on){
+  if(!domain.art){
+   domain.art=createOvermindDomain(THREE,graphicsMode,W,APPROACH_ROWS);
+   domain.art.group.position.set(W/2,0,-(ZONE_Y+.5));
+   scene.add(domain.art.group)
+  }
+  const s=S.ship;
+  domain.art.reset(s.x+.5-W/2,hy(s.x,s.y)-ZONE_Y-.5);
+  if(!domain.active)domain.sky=scene.background;
+  scene.background=domain.night;
+  pan.set(0,0,0);camT.set(W/2-.35,0,-(ZONE_Y+6.8));
+ }else if(domain.active){
+  scene.background=domain.sky;domain.sky=null;
+ }
+ const was=domain.active;
+ domain.active=on;
+ if(was&&!on){
+  buildSky();
+  for(const e of S.ents)if(e.y<ZONE_Y&&!isAir(e)&&EM.has(e.id))EM.get(e.id).g.visible=true;
+  for(const rec of CM.values())rec.g.visible=rec.mk.visible=true;
+  const flare=EM.get(overmind()?.id)?.g.userData.flare;
+  if(flare)flare.visible=false
+ }
+ if(domain.art)domain.art.group.visible=on;
+ grid.visible=staticG.visible=!on;
+ if(arenaG)arenaG.visible=!on;
+ if(boardMesh)boardMesh.visible=!on;
+ if(EDGE.g)EDGE.g.visible=!on;
+ if(!on&&mirror)mirror.last=-Infinity;
+}
+function domainFrame(t){
+ const om=overmind();
+ domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion());
+ if(domain.ruin){
+  const k=domain.fall;
+  domain.ruin.position.y=-4.6*k*k;
+  domain.ruin.scale.y=1-k*.75;
+  if(k>=1){scene.remove(domain.ruin);domain.ruin=null}
+ }
+}
+// The winning die and scoring finish as usual. Fold the keep into the
+// fading grid during the existing delay before the victory banner.
+function collapseDomain(boss){
+ if(!domain.active)return;
+ if(reduceMotion()){domain.fall=1;return}
+ const root=EM.get(boss.id)?.g;
+ if(root){
+  root.userData.pips.visible=false;
+  scene.add(root);EM.delete(boss.id);domain.ruin=root
+ }
+ shockRing(W/2,WALL_Y+1,.09,0xff3759,6,840);
+ tween(domain,{fall:1},1040)
+}
+async function enterDomain(){
+ if(reduceMotion()){domainView(true);return}
+ const bars=$('cine'),curtain=$('domainCut'),state={get shade(){return Number(curtain.style.opacity)},set shade(v){curtain.style.opacity=v}};
+ CINE.skip=false;CINE.on=true;domain.entry=true;
+ document.body.classList.add('cine');bars.hidden=false;void bars.offsetWidth;bars.classList.add('on');
+ refresh();sfx('wallRumble');
+ try{
+  await cMove(state,{shade:1},760);
+  domainView(true);domain.opening=0;
+  if(!CINE.skip)sfx('armFlicker');
+  await cWait(280);
+  await Promise.all([cMove(state,{shade:0},650),cMove(domain,{opening:1},2130)]);
+  await cWait(280)
+ }finally{
+  domain.opening=1;curtain.style.opacity='0';
+  domain.entry=false;CINE.on=false;CINE.skip=false;CINE.end=performance.now();
+  bars.classList.remove('on');bars.hidden=true;document.body.classList.remove('cine')
+ }
+}
+
 // Ease out over the last few rows. At default zoom fit the rear corners and
 // the five spires together. Zooming in restores normal Skiff tracking.
 function approachFrame(){
@@ -2905,12 +3005,19 @@ function approachFrame(){
  const t=Math.max(0,Math.min(1,(sp.y-ZONE_Y+3)/3));
  return t*t*(3-2*t)*Math.max(0,Math.min(1,2-zoomMul))
 }
-function isoHalfHeight(aspect){const k=approachFrame();
+function isoHalfHeight(aspect){
+ if(domain.active)return Math.max(5.94,5.95/aspect)/zoomMul;
+ const k=approachFrame();
  return Math.max(5+.8*k,(4.2+1.7*k)/aspect)/zoomMul}
 function updateCamera(){const sp=RP.get('ship'),k=approachFrame();
- const tx=(sp.x+.2)*(1-k)+(W/2-1.25)*k+pan.x,tz=-((sp.y+3.6)*(1-k)+(ZONE_Y+APPROACH_ROWS/2+1.85)*k)+pan.z;
+ // A narrower azimuth on portrait screens keeps both edge mirrors in view.
+ const aspect=cw/ch;
+ if(domain.active)CAMDIR.set(THREE.MathUtils.clamp((aspect-.65)*16,6,14),32+Math.max(0,1-aspect)*18,43).normalize();
+ else CAMDIR.copy(boardDirection);
+ const tx=(sp.x+.2)*(1-k)+(W/2-(domain.active?.35:1.25))*k+pan.x;
+ const tz=-((sp.y+3.6)*(1-k)+(ZONE_Y+(domain.active?6.8:APPROACH_ROWS/2+1.85))*k)+pan.z;
  camT.x+=(tx-camT.x)*.1;camT.z+=(tz-camT.z)*.1;
- const aspect=cw/ch;const halfH=isoHalfHeight(aspect);camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
+ const halfH=isoHalfHeight(aspect);camera.left=-halfH*aspect;camera.right=halfH*aspect;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();
  shake=reduceMotion()?0:shake*.86;const sx=(Math.random()-.5)*shake*.02,sz=(Math.random()-.5)*shake*.02;
  camera.position.set(camT.x+CAMDIR.x*50+sx,CAMDIR.y*50,camT.z+CAMDIR.z*50+sz);camera.lookAt(camT.x+sx,0,camT.z+sz);
  if(FL.on)updateFreeCam();if(CINE.cam)cineCam();const c=FL.on?FL.t:CINE.cam?{x:CINE.c.x,z:CINE.c.z}:camT;
@@ -2927,8 +3034,8 @@ function updateCamera(){const sp=RP.get('ship'),k=approachFrame();
    turn keys, and the enemy turn, tweens and effects hold still; ambient animation (flicker, scan lines) keeps running.
    Reset view (button, R, Esc or C) flies back to the isometric camera and only then does play resume. */
 const fcam=new THREE.PerspectiveCamera(35,1,.1,400);
-const FL_TAN=Math.tan(17.5*Math.PI/180),FL_AZ0=Math.atan2(CAMDIR.x,CAMDIR.z),FL_EL0=Math.asin(CAMDIR.y),FL_ELMAX=88*Math.PI/180,FL_DECK=.6;
-const FL={on:false,az:FL_AZ0,el:FL_EL0,d:16,t:new THREE.Vector3(),back:null,ptrs:new Map()};
+const FL_TAN=Math.tan(17.5*Math.PI/180),isoAz=()=>Math.atan2(CAMDIR.x,CAMDIR.z),isoEl=()=>Math.asin(CAMDIR.y),FL_ELMAX=88*Math.PI/180,FL_DECK=.6;
+const FL={on:false,az:isoAz(),el:isoEl(),d:16,t:new THREE.Vector3(),back:null,ptrs:new Map()};
 /* the Gatekeeper's fall plays on the same perspective camera, driven by CINE.c (see keeperFalls) */
 /* CINE.on spans the whole scene (input locked, skippable); CINE.cam only while the perspective camera has the view. c.f is
    its field of view in degrees: c.d stays the distance a 35° lens would need, so narrowing f pulls the camera back and
@@ -2940,7 +3047,7 @@ const flIsoD=()=>isoHalfHeight(cw/ch)/FL_TAN;
 const flBlocked=()=>!S||titleOn||CINE.on||!$('ovl').hidden||!$('pov').hidden||!$('victory').hidden||!$('defeat').hidden;
 function flUI(on){document.body.classList.toggle('fl',on);if(on&&innerWidth<=860)scrollTo(0,0);$('zF').setAttribute('aria-pressed',on);$('zF').textContent=on?'Reset view':'Free look'}
 function enterFreeLook(){if(FL.on)return true;if(flBlocked())return false;
- Object.assign(FL,{on:true,back:null,az:FL_AZ0,el:FL_EL0,d:flIsoD()});FL.t.set(camT.x,0,camT.z);
+ Object.assign(FL,{on:true,back:null,az:isoAz(),el:isoEl(),d:flIsoD()});FL.t.set(camT.x,0,camT.z);
  PAUSE.on=true;hover=null;tapSel=null;flUI(true);sfx('menuMove');renderGuide();refresh();
  if(!flHelpSeen&&OPT.hints){flHelpSeen=true;flHelp()}return true}
 /* the free-look help: shown the first time free look opens in a play session, and from the ? in the view controls */
@@ -2952,18 +3059,18 @@ ${coarse?touch+mouse:mouse+touch}
 <p>Tap the camera to save a PNG without the controls. Zoom in for a closer look at a piece.</p>
 <h3>Back to the game</h3><dl><dt>Reset view <kbd>R</kbd> <kbd>Esc</kbd></dt><dd>Fly back to the isometric camera and resume play</dd><dt>?</dt><dd>Brings this card back</dd></dl></div>
 <div class="btns"><button class="primary" data-close>Got it</button></div>`)}
-function exitFreeLook(){if(!FL.on||FL.back)return;let da=(FL.az-FL_AZ0)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
- FL.back={t0:performance.now(),az:FL_AZ0+da,el:FL.el,d:FL.d,t:FL.t.clone()};sfx('menuConfirm')}
+function exitFreeLook(){if(!FL.on||FL.back)return;let da=(FL.az-isoAz())%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
+ FL.back={t0:performance.now(),az:isoAz()+da,el:FL.el,d:FL.d,t:FL.t.clone()};sfx('menuConfirm')}
 /* drop free look at once (new game, title screen) */
 function flOff(){if(!FL.on)return;FL.on=false;FL.back=null;PAUSE.on=false;FL.ptrs.clear();flUI(false)}
 function updateFreeCam(){
  if(FL.back){const b=FL.back,k=Math.min(1,(performance.now()-b.t0)/450),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
-  FL.az=b.az+(FL_AZ0-b.az)*e;FL.el=b.el+(FL_EL0-b.el)*e;FL.d=b.d+(flIsoD()-b.d)*e;FL.t.lerpVectors(b.t,camT,e);FL.t.y=0;
+  FL.az=b.az+(isoAz()-b.az)*e;FL.el=b.el+(isoEl()-b.el)*e;FL.d=b.d+(flIsoD()-b.d)*e;FL.t.lerpVectors(b.t,camT,e);FL.t.y=0;
   if(k>=1){flOff();if(S)refresh();return}}
  /* below the isometric tilt the look-at point rises towards deck height, so the lowest view skims the board */
  const sp=RP.get('ship'),weight=Math.max(0,1-Math.hypot(FL.t.x-sp.x,FL.t.z+sp.y))*
   Math.max(0,Math.min(1,(4-FL.d)/1.6));
- const ty=THREE.MathUtils.lerp(FL_DECK*Math.max(0,1-FL.el/FL_EL0),sp.z*LV,weight),ce=Math.cos(FL.el);
+ const ty=THREE.MathUtils.lerp(FL_DECK*Math.max(0,1-FL.el/isoEl()),sp.z*LV,weight),ce=Math.cos(FL.el);
  fcam.aspect=cw/ch;fcam.updateProjectionMatrix();
  fcam.position.set(FL.t.x+FL.d*ce*Math.sin(FL.az),ty+FL.d*Math.sin(FL.el),FL.t.z+FL.d*ce*Math.cos(FL.az));fcam.lookAt(FL.t.x,ty,FL.t.z)}
 function cineCam(){const c=CINE.c,f=c.f||35,d=c.d*FL_TAN/Math.tan(f*Math.PI/360),ce=Math.cos(c.el);
@@ -2997,13 +3104,13 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);updateReflectors();updateOverlays(t);ovG.visible=!FL.on;updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,viewCam())}
-function cellAt(e){setRay(e);if(!ray.ray.intersectPlane(gplane,hitP))return null;const px=hitP.x,py=-hitP.z;if(px<-.15||px>W+.15||py<0||py>L+.5)return null;return hexAtPoint(px,py)}
+function cellAt(e){setRay(e);if(!ray.ray.intersectPlane(gplane,hitP))return null;const px=hitP.x,py=-hitP.z;if(px<-.15||px>W+.15||py<0||py>L+.5)return null;const cell=hexAtPoint(px,py);return domain.active&&cell&&cell.y<ZONE_Y?null:cell}
 /* Only a piece's solid, visible body takes a click. Outlines are lines, and three.js counts a ray as touching a line anywhere
    within one world unit of it (about a hex), so the Gatekeeper's and the Overmind's edges used to catch clicks on the hexes
    around them, right where their deck reflections show. Light (additive glows, shafts, beams) and hidden parts (spent
@@ -3025,7 +3132,8 @@ cv.addEventListener('pointermove',e=>{
    if(drag.orbit&&!FL.on&&!enterFreeLook()){drag.x=e.clientX;drag.y=e.clientY;return}
    if(FL.on){drag.moved=true;if(!FL.back){if(drag.orbit||e.pointerType!=='mouse')flOrbit(dx,dy);else flPan(dx,dy)}drag.x=e.clientX;drag.y=e.clientY;updateCursor();return}
    drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
-   const mvx=-dx*wpp*.7071-dy*wpp/sinE*.7071,mvz=dx*wpp*.7071-dy*wpp/sinE*.7071;pan.x+=mvx;pan.z+=mvz;camT.x+=mvx;camT.z+=mvz;drag.x=e.clientX;drag.y=e.clientY;return}}
+   const sa=Math.sin(isoAz()),ca=Math.cos(isoAz());
+   const mvx=-dx*wpp*ca-dy*wpp/sinE*sa,mvz=dx*wpp*sa-dy*wpp/sinE*ca;pan.x+=mvx;pan.z+=mvz;camT.x+=mvx;camT.z+=mvz;drag.x=e.clientX;drag.y=e.clientY;return}}
  if(e.pointerType==='mouse'&&!FL.on){hover=cellAt(e);renderGuide()}});
 cv.addEventListener('pointermove',e=>{const p=FL.ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>FL.ptrs.delete(e.pointerId));
@@ -3424,7 +3532,7 @@ function updateReadout(){const s=S.ship,roL=$('roL'),roV=$('roV');const lz=!busy
  if(g){const c=moveFuel(g);roL.textContent=`Fuel to ${cn(g.x,g.y)}`;roV.textContent='−'+c;roV.className=c>=s.fuel?'red':''}
  else if(lz&&lz.k==='ent'){roL.textContent='Ray needs';roV.textContent=lz.need+'+';roV.className='grn'}
  else if(S.phase==='move'&&!busy){roL.textContent='Fuel this move';roV.textContent='−1+';roV.className=s.fuel<=1?'red':''}
- else{roL.textContent=CINE.on?'The Gatekeeper falls':S.phase==='fire'?'No target':S.phase==='roll'?'Rolling thrust':'The Overmind\'s turn';roV.textContent='—';roV.className=''}}
+ else{roL.textContent=CINE.on?(domain.entry?'The Overmind awakens':'The Gatekeeper falls'):S.phase==='fire'?'No target':S.phase==='roll'?'Rolling thrust':'The Overmind\'s turn';roV.textContent='—';roV.className=''}}
 
 /* ---- the briefing panel: hover a control to read about it ---- */
 let tipKey=null;
@@ -3541,6 +3649,7 @@ function defaultGuide(){const s=S.ship;
    :choices.length?'Tap a line or target, or use Q / E to aim.':rayNote(lz,s)+' End the turn.';
   return{k:arm(s.y)?'All Range Mode':'Attack',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Mission over',t:S.won?'The Overmind shut down':S.mode==='train'?'Cadet run complete':S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
+ if(domain.entry)return{k:'The approach',t:'The Overmind awakens',b:'The bright hexes mark the arena. Tap the board or press Space to skip.'};
  if(CINE.on)return{k:'The arena',t:'The Gatekeeper falls',b:'The sealed wall sinks into the deck and the way on opens, then the arena powers down to plain hexes. Click or press Space to skip ahead.'};
  return{k:'The Overmind responds',t:'The Overmind\'s turn',b:'Each enemy shot rolls one die, shown in a void that opens over the board.'}}
 function renderGuide(){drawThrust();if(!S)return;let g=null,k='Navicomputer',scan=false;
@@ -3639,7 +3748,7 @@ function kill(e,award){e.alive=false;RP.delete(e.id);cutCrossfire();sfx(e.type==
   if(om&&om.alive&&om.shields.length){const s=S.ship;let i=0;om.shields.forEach((q,j)=>{const d=k=>Math.abs(SPIRES[k]-s.x);if(d(q)<d(om.shields[i]))i=j});
    const sec=om.shields.splice(i,1)[0];shieldDown(sec);log(`Pylon destroyed: +${sp.pts}. The Overmind's shield over spire ${SECT_NAME[sec]} goes dark for good.`,'good');toast(`Shield down: ${plural(om.shields.length,'shield')} left on the Overmind`)}
   else log(`Pylon destroyed: +${sp.pts}`,'good')}
- else if(e.type==='overmind'){S.won=true;log(`The last spire falls: +${sp.pts}. The Overmind goes dark!`,'good')}
+ else if(e.type==='overmind'){S.won=true;collapseDomain(e);log(`The last spire falls: +${sp.pts}. The Overmind goes dark!`,'good')}
  else if(e.type==='keeper')log(`The Gatekeeper is destroyed: +${sp.pts}`,'good')
  else log(`${sp.name} destroyed: +${sp.pts}`,'good');const sv=rollSalvage(e);refresh();return sv}
 /* ---- salvage: see SALVAGE above and design/salvage/SALVAGE.md ---- */
@@ -3750,8 +3859,11 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
   if(s.hull<=0)break}
  loopFx.k=0;attTo(null);
  if(S.mode==='train'&&s.fuel<1){s.fuel=1;log('Cadet run: emergency reserve. In a real mission, an empty tank ends the run.','sys');toast('Empty tank! The course lends you 1 emergency fuel.')}
- if(!was&&inZone(s.y)&&s.hull>0&&S.mode!=='train')log('The Overmind awakens. Its first response will mark the fan and launch a rocket.','sys');
- if(arm(s.y)!==was&&s.hull>0){armBanner(arm(s.y));if(arm(s.y))raiseEdge(inArena(s.y)?ARENA_Y0:ZONE_Y)}
+ if(!was&&domainWanted()&&s.hull>0&&s.fuel>0){
+  log('The Overmind awakens. The bright hexes mark the arena. Watch for the first fan and rocket.','sys');
+  await enterDomain()
+ }
+ if(arm(s.y)!==was&&s.hull>0){armBanner(arm(s.y));if(arm(s.y)){raiseEdge(inArena(s.y)?ARENA_Y0:ZONE_Y);if(domain.active)EDGE.g.visible=false}}
  refresh();if(checkEnd())return;
  if(S.shot){await enemyPhase();return}
  autoAim();S.phase='fire';busy=false;mark();refresh()}
@@ -3985,7 +4097,7 @@ function checkEnd(){const s=S.ship;
    the Gatekeeper (its warned lance fades out meanwhile); a beat; it bursts apart in a fireball; the sealed wall behind it
    sinks into the deck under a low rumble; the camera swings back and play resumes. Reduce motion turns the swings into
    cuts. A click or Space skips to the end. The wreck then gives back fuel and drops the banked perk's canister. ---- */
-const cineIso=()=>({x:camT.x,z:camT.z,ty:0,az:FL_AZ0,el:FL_EL0,d:flIsoD(),f:35});
+const cineIso=()=>({x:camT.x,z:camT.z,ty:0,az:isoAz(),el:isoEl(),d:flIsoD(),f:35});
 /* animate CINE.c (or any object) to `to`, eased; a skip lands it at once */
 function cMove(o,to,ms){ms*=speedK();if(CINE.skip||ms<=0){Object.assign(o,to);return Promise.resolve()}
  const from={...o},t0=performance.now();return new Promise(res=>{const f=()=>{const k=CINE.skip?1:Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
@@ -4594,7 +4706,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, turn`:'Turn'} ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
-function resetView(){flOff();restoreReflectors();for(const k in SHB)delete SHB[k];for(const k in OCH)delete OCH[k];for(const k in KCH)KCH[k]=0;clearEdge();if(V.on)V.skip=2;pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck();if(S&&S.ship&&arm(S.ship.y)&&S.ship.hull>0){buildEdge(inArena(S.ship.y)?ARENA_Y0:ZONE_Y);setEdge(1)}}
+function resetView(){flOff();restoreReflectors();for(const k in SHB)delete SHB[k];for(const k in OCH)delete OCH[k];for(const k in KCH)KCH[k]=0;clearEdge();if(V.on)V.skip=2;pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck();if(S&&S.ship&&arm(S.ship.y)&&S.ship.hull>0){buildEdge(inArena(S.ship.y)?ARENA_Y0:ZONE_Y);setEdge(1)}domainView(domainWanted())}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train'&&OPT.hints)toast(pilots>1?`Pilot ${pilot+1}: roll for thrust, then pick an altitude and a hex`:'Roll for thrust, then pick an altitude and a hex to fly to');startTurn()}
@@ -4672,7 +4784,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
 applyMotion();applyCb();
 window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,graphicsMode,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,aimPoint(d){const a=ovG.children.find(m=>m.userData.aim?.d===d)?.userData.aim;
  return a&&aimScreen(a.start.clone().lerp(a.end,.55),cv.getBoundingClientRect())},ovInfo:()=>{const n={aim:[],fill:0,red:0};ovG.children.forEach(m=>{if(m.userData.aim)n.aim.push(m.userData.aim.d);if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color.getHex()===0xff3b5c)n.red++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},outline:()=>({on:!!OUTL.g,id:OUTL.want&&OUTL.g?OUTL.want.e.id:null,sec:OUTL.want&&OUTL.g&&OUTL.want.e.type==='overmind'?OUTL.want.sec:null,meshes:OUTL.list.length,drawn:OUTL.drawn,colour:'#'+OUTL.col.getHexString(),stroke:TARGET_STROKE,red:RAY,pink:TARGET_PINK}),get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,cpOn,cpKit,takeCheckpoint,continueFromCheckpoint,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
- arm,get overmind(){return S&&overmind()},get perkAsk(){return CH.hold&&CH.acts?CH.acts.map(a=>a.t):null},syncRP,SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
+ arm,get overmind(){return S&&overmind()},get perkAsk(){return CH.hold&&CH.acts?CH.acts.map(a=>a.t):null},syncRP(){syncRP();if(domain.active!==domainWanted())domainView(domainWanted())},SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,gunCluster,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
 if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRush,Object.getOwnPropertyDescriptors({pipInfo(id){
@@ -4682,10 +4794,14 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  return{shown:on.length,outlined:p.children.filter(q=>q.layers.isEnabled(OUTL_LAYER)).length,depthWrite:p.children.every(q=>q.material.depthWrite),transparent:p.children.some(q=>q.material.transparent),
   at:on.map(q=>{const w=q.getWorldPosition(new THREE.Vector3());return{pip:scr(w.clone()),mirror:scr(w.clone().setY(-w.y))}})}},
  pipMeshes(id){const r=EM.get(id),p=r&&r.g.userData.pips;return p?p.children:[]},solidHit,snapCamera(){
- const sp=RP.get('ship');camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
+ const sp=RP.get('ship');
+ if(domain.active&&zoomMul<=1)camT.set(W/2-.35+pan.x,0,-(ZONE_Y+6.8)+pan.z);
+ else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
  if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
-if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{startArenaLab,openModal,labStats,planVolley,mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
+if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
+  meshes:domain.art?.group.children.length,extents:[[-.17,ZONE_Y],[W+.17,ZONE_Y+.5],[-.17,SPIRE_Y],[W+.17,SPIRE_Y],[W/2,WALL_Y+3.6]].map(([x,y],i)=>new THREE.Vector3(x,i===4?3.4:0,-y).project(camera).toArray().slice(0,2))}),
+  startArenaLab,openModal,labStats,planVolley,mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
  window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv);
  /* the autopilot bot (autopilot.js): not in the game's UI yet, so it loads only here, for tools/tests/autopilot.js.
