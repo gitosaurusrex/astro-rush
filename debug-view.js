@@ -421,13 +421,14 @@ function arenaSetup(){
  <p>At least one spire stays open. Starting a test replaces this run.</p>
  <p><label><input name="mirrors" type="checkbox" ${q.get('mirrors')==='0'?'':'checked'}> Edge mirrors</label></p>
  <p><label><input name="multi" type="checkbox" ${q.get('multi')==='0'?'':'checked'}> Multiple firing spires at four or fewer</label></p>
+ <p><label><input name="surge" type="checkbox" ${q.get('surge')==='1'?'checked':''}> Last spire · 3-hex first rocket flight when a one-thrust escape exists</label></p>
  <div class="btns"><button class="primary" type="submit">Start test</button><button type="button" data-close>Cancel</button></div></form>`);
  const form=document.getElementById('arenaSetup');
  form.onsubmit=e=>{
   e.preventDefault();
   const data=new FormData(form);q.set('overmind','lab');q.delete('targeting');
   for(const k of ['seed','spires','shields','hull','fuel'])q.set(k,data.get(k));
-  for(const k of ['mirrors','multi'])q.set(k,data.has(k)?'1':'0');
+  for(const k of ['mirrors','multi','surge'])q.set(k,data.has(k)?'1':'0');
   // Some browsers restrict query changes on a locally opened playtest.
   try{history.replaceState(null,'','?'+q)}catch(e){if(location.protocol!=='file:')throw e}
   A.startArenaLab(q)

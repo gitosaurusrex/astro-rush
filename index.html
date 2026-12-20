@@ -3970,6 +3970,16 @@ async function warnVolley(om){
  }
  const fan=planVolley(s,om,S.ents,S.turn,S.lab||{});
  if(m){
+  // Lab only. Commit the flight speed before the thrust die. Marking a
+  // rocket full-speed also updates its forecast, scanner and replay.
+  if(S.lab?.surge&&om.hp===1){
+   const fast={...m,fresh:false};
+   const escape=[...moveSearch(1).values()].some(o=>!o.haz&&moveFuel(o)<s.fuel&&
+    !fan.some(l=>l.hexes.some(([x,y])=>x===o.x&&y===o.y))&&
+    !rocketForecast(fast,{x:o.x,y:o.y,alt:o.a},S.ents,S.cells).hit);
+   if(escape)m.fresh=false;
+   log(escape?'Last spire · Rocket launches at full speed (3 hexes).':'Last spire · Rocket keeps its normal first flight (2 hexes).','sys')
+  }
   const sec=open[0],sx=SPIRES[sec];
   const p={x:sx+.5,y:hy(sx,SPIRE_Y),z:4.2};RP.set(m.id,p);
   sfx('homingMissile');await tween(p,{x:m.x+.5,y:hy(m.x,m.y),z:m.alt+.45},420);
@@ -4759,7 +4769,7 @@ async function startArenaLab(q){
  const live=[2,0,4,1,3].slice(0,hp);
  closeModal();menuOpen(false);
  S=fresh('voyage',seed,1,0,[],{hull});
- S.lab={run:++labRun,draw:0,mirrors:q.get('mirrors')!=='0',multi:q.get('multi')!=='0'};
+ S.lab={run:++labRun,draw:0,mirrors:q.get('mirrors')!=='0',multi:q.get('multi')!=='0',surge:q.get('surge')==='1'};
  for(const e of S.ents)if(e.type!=='overmind')e.alive=false;
  const om=overmind();om.hp=hp;om.down=SPIRES.map((_,i)=>i).filter(i=>!live.includes(i));
  om.shields=live.slice(1,1+read('shields',0,2,2));

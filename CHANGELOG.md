@@ -9,6 +9,9 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ### Changed
 - **The Approach.** Drifting gas hides the last six rows and the Overmind until the opening cinematic. Look for the red glint, even in Free Look and on the title screen. Your movement highlights remain visible. Reduce motion stills the clouds.
 
+### Playtest
+- The Overmind lab can try a three-hex first flight on the last spire. It only accelerates a new rocket if the pilot has an affordable one-thrust escape from both the fan and rocket. This option defaults to off.
+
 ## [0.46.0] - 2026-12-20
 
 ### Added
