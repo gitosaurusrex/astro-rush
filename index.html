@@ -53,7 +53,8 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .setrow b{font:600 17px "Chakra Petch",sans-serif;display:block}.setrow small{color:var(--dim);font-size:14px}
 .tgl{min-width:84px;min-height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;font:600 15px "Chakra Petch",sans-serif}
 .tgl::before{content:"";width:26px;height:14px;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 0 45%,transparent 45%)}
-.tgl[aria-checked=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+/* Keep the enabled colour even when a touch browser retains :hover. */
+.pmodal .tgl[aria-checked=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .tgl[aria-checked=true]::before{background:linear-gradient(90deg,transparent 55%,currentColor 55%)}
 /* die rolls: the void (see roll()) */
 .vroll{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
@@ -82,8 +83,12 @@ button.primary:hover:not(:disabled){background:#ff8f3d}
 .setgfx b{display:flex;align-items:center;justify-content:space-between}
 .setgfx b small{color:var(--cyan);font-weight:500}
 .setgfx .seg button{flex:1;min-width:0;min-height:44px;padding:0 3px}
-.setnote{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--yellow)}.setnote[hidden]{display:none}
-.setnote button{min-height:36px;font:600 14px "Chakra Petch",sans-serif}
+#gfxNote{width:min(440px,calc(100% - 32px));color:var(--ink);margin:auto}
+#gfxNote::backdrop{background:rgba(5,1,15,.81)}
+#gfxNote h2{font-size:clamp(20px,5vw,25px)}
+#gfxNote .btns{justify-content:flex-end}
+#gfxNote .btns button{min-height:44px}
+#gfxNote #gfxWarning{color:var(--yellow)}
 body.cb .bkey .lg[data-tip=lg-ok] i{background:#4aa8ff!important}
 body.cb .bkey .lg[data-tip=lg-zap] i{background:repeating-linear-gradient(135deg,#ffa21a 0 3px,#3a2406 3px 6px)!important}
 body.cb .bkey .lg[data-tip=lg-cf] i{background:repeating-linear-gradient(45deg,#ff3b5c 0 2px,transparent 2px 5px),repeating-linear-gradient(135deg,#ff3b5c 0 2px,#3a0c1a 2px 5px)!important}.ptog.stabs{grid-template-columns:1fr 1fr 1fr}.ptog.stabs .ptslide{width:calc(33.333% - 2.67px)}.stabs.on2 .ptslide{transform:translateX(100%)}.stabs.on3 .ptslide{transform:translateX(200%)}
@@ -626,6 +631,10 @@ body.cb .recap .k6{background:repeating-linear-gradient(0deg,#e04bad 0 2px,#4015
  .uport span,.usub{display:none}
  .uname{font-size:15px}
  .zoom{top:8px;right:8px;bottom:auto}
+ /* Keep the folded controls out of the board's hit area. Only the open tray has a back button. */
+ body:not(.fl) .zoom:not(.open){pointer-events:none;visibility:hidden}
+ body:not(.fl) .zoom:not(.open) #zV{visibility:hidden}
+ .mlist{max-height:calc(100svh - 85px);overflow-y:auto}
  .zoom button{min-height:38px;padding:6px 10px}
  .flLbl{bottom:auto;top:calc(100% + 8px)}
  .coach p{font-size:14px;line-height:1.35}
@@ -722,6 +731,12 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 #altim .lvl.locked,#afly .lvl.locked{color:white;border-color:#ff4968;background:repeating-linear-gradient(135deg,#8b152d 0 5px,#6a0a25 5px 10px);opacity:1}
 @media(max-width:1000px){#pulseAlert{top:48px}}
 @media(max-width:860px){#pulseAlert{top:10px;left:10px;transform:none;font-size:13px}}
+@media(max-width:860px){
+ #stage:has(.zoom.open){--tray:46px}
+ #stage #pulseAlert{top:calc(10px + var(--tray,0px))}
+ #stage .toast{top:calc(8px + var(--tray,0px))}
+ #stage #pulseAlert:not([hidden])~.toast{top:calc(48px + var(--tray,0px))}
+}
 </style>
 </head>
 <body>
@@ -743,6 +758,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
   <div class="hmenu"><button id="menuBtn" class="hicon" data-tip="menu" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="menuList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 H20 M4 12 H20 M4 17.5 H20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
    <div class="mlist" id="menuList" role="menu" hidden>
     <button role="menuitem" id="setBtn" data-tip="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Settings</button>
+    <button role="menuitem" id="viewItem" aria-expanded="false" aria-controls="zbox" data-tip="view" hidden>View</button>
     <button role="menuitem" id="rulesItem" data-tip="rules">Rules</button>
     <button role="menuitem" id="aboutItem" data-tip="about">About</button>
     <hr>
@@ -819,6 +835,11 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 </aside>
 
 <div class="ovl" id="ovl" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<dialog id="gfxNote" class="modal" aria-labelledby="gfxTitle" aria-describedby="gfxDetail gfxWarning">
+ <h2 id="gfxTitle"></h2>
+ <p id="gfxDetail"></p><p id="gfxWarning"></p>
+ <div class="btns"><button type="button" id="gfxCancel" autofocus>Cancel</button><button type="button" class="primary" data-reload>Apply and reload</button></div>
+</dialog>
 <div class="ovl ptop" id="pov" hidden><div class="modal pmodal" id="pmodal" role="dialog" aria-modal="true" aria-labelledby="pTitle"></div></div>
 <div class="vic" id="victory" hidden role="dialog" aria-modal="true" aria-labelledby="vicWord"><div class="vstack">
  <div class="vrays"></div><div class="vring"></div>
@@ -936,7 +957,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.47.0',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.47.1',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1227,12 +1248,7 @@ function auButtons(){const pm=$('pmodal');if(!pm)return;
  for(const r of pm.querySelectorAll('[data-vol]')){const on=r.dataset.vol==='sfx'?AU.sfxOn:AU.musOn;r.disabled=!on;r.closest('.svol').classList.toggle('off',!on)}
  for(const b of pm.querySelectorAll('[data-seg]'))b.setAttribute('aria-checked',b.dataset.val===optVal(b.dataset.seg));
  {const r=pm.querySelector('[data-dice]');if(r){r.value=DICE_OPTS.indexOf(OPT.dice);r.setAttribute('aria-valuetext',dName(OPT.dice));for(const i of pm.querySelectorAll('.sdl i'))i.classList.toggle('on',i.dataset.d===OPT.dice)}}
- const gn=pm.querySelector('#gfxNote');if(gn){const want=graphicsChoice();gn.hidden=want===graphicsMode;
-  pm.querySelector('#gfxHelp').textContent=LITE_URL?'This link locks graphics to Lite. Remove ?lite to choose another setting.':{
-   lite:'Smaller textures and simpler lighting use the least memory.',
-   standard:'Detailed lighting without shadows or deck reflections. Recommended for phones.',
-   full:'Shadows, deck reflections and extra detail. Uses the most GPU power.'}[want];
-  gn.querySelector('span').textContent=`${GFX[want]} applies after reload.`;gn.querySelector('button').textContent=S&&!titleOn&&S.phase!=='over'?'Reload now (restarts the mission)':'Reload now'}}
+}
 function setVol(kind,v){v=Math.max(0,Math.min(1,v));if(kind==='sfx'){AU.sfxVol=v;store.set('astro.sfxVol',v);if(AU.bus)AU.bus.gain.value=.8*v}
  else{AU.musVol=v;store.set('astro.musVol',v);if(AU.el)AU.el.volume=musLevel();if(SCK.el)SCK.el.volume=MUSIC[SCK.k].volume*v}}
 function toggleMusic(){AU.musOn=!AU.musOn;store.set('astro.music',AU.musOn?'1':'0');if(AU.musOn){const m=AU.mood;AU.mood=null;setMusic(m)}else if(AU.el){fadeOut(AU.el,300);AU.el=null}auButtons()}
@@ -3339,8 +3355,13 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(FL.on){if(!FL.back)flZoom(
    (--zx), so opening slides them out leftward, nearest first, and closing slides them back in. */
 function zvars(){const v=$('zV'),bs=[...$('zbox').children].filter(b=>b.offsetWidth),vl=v.offsetLeft;bs.forEach((b,i)=>{b.style.setProperty('--zx',(vl-b.offsetLeft)+'px');b.style.setProperty('--zi',i);b.style.setProperty('--zj',bs.length-1-i)})}
 function viewOpen(on){const z=$('zoom'),v=$('zV');if(on===undefined)on=!z.classList.contains('open');zvars();
- z.classList.toggle('open',on);v.setAttribute('aria-expanded',on);v.setAttribute('aria-label',on?'Hide view controls':'Show view controls');sfx('menuMove');renderGuide()}
+ z.classList.toggle('open',on);$('viewItem').setAttribute('aria-expanded',on);
+ if(phoneMQ.matches&&!on)$('menuBtn').focus({preventScroll:true});
+ v.setAttribute('aria-expanded',on);v.setAttribute('aria-label',on?'Hide view controls':'Show view controls');sfx('menuMove');renderGuide()}
 $('zV').onclick=()=>viewOpen();
+function syncViewMenu(){$('viewItem').hidden=!phoneMQ.matches}
+syncViewMenu();phoneMQ.addEventListener('change',syncViewMenu);
+$('viewItem').onclick=()=>{menuOpen(false);viewOpen();if($('zoom').classList.contains('open'))$('zIn').focus({preventScroll:true})};
 new ResizeObserver(zvars).observe($('zoom'));
 $('zIn').onclick=()=>{if(FL.on)flZoom(1/1.2);else zoomMul=Math.min(2.6,zoomMul*1.2)};
 $('zOut').onclick=()=>{if(FL.on)flZoom(1.2);else zoomMul=Math.max(.55,zoomMul/1.2)};
@@ -3387,7 +3408,7 @@ function tryFly(o){if(PAUSE.on)return false;const al=S.tut?tutAllowedMove():null
  if(al&&(o.x!==al.x||o.y!==al.y)){toast('Cadet run: fly to the ringed hex');return false}
  if(al&&S.plan!==al.a){toast(`Cadet run: set ALT ${al.a} on the altimeter first`);return false}
  doMove(o);return true}
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();saveGraphics('lite');auButtons();$('glLost').hidden=false},false);
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gfxDialog.open)gfxDialog.close();saveGraphics('lite');auButtons();$('glLost').hidden=false},false);
 {let gpu='unknown';try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}$('glGpu').textContent='GPU: '+gpu+' · '+GFX[graphicsMode]+' graphics'}
 cv.addEventListener('webglcontextrestored',()=>{$('glLost').hidden=true;ovKey='';thumbKey=''},false);
 $('glReload').onclick=()=>location.reload();
@@ -4402,7 +4423,7 @@ $('menuBtn').onclick=e=>{e.stopPropagation();menuOpen()};
 $('rulesItem').onclick=()=>{menuOpen(false);openModal($('rulesTpl').innerHTML)};
 $('aboutItem').onclick=()=>{menuOpen(false);openModal($('aboutTpl').innerHTML)};
 addEventListener('pointerdown',e=>{if(!$('menuList').hidden&&!e.target.closest('.hmenu'))menuOpen(false)},true);
-$('menuList').addEventListener('keydown',e=>{const bs=[...$('menuList').querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+$('menuList').addEventListener('keydown',e=>{const bs=[...$('menuList').querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();menuOpen(false);$('menuBtn').focus()}
  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();bs[(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length].focus()}
  else e.stopPropagation()});
@@ -4470,9 +4491,35 @@ const scSfxOf=k=>{for(const[,l]of SC_SFX)for(const r of l)if(r[0]===k)return r;r
 const PLAY_SVG='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z"/></svg>',STOP_SVG='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2h10v10H2z"/></svg>';
 const segHtml=(k,lbl,opts,dis)=>`<div class="seg" role="radiogroup" aria-label="${lbl}">${opts.map(([v,n])=>`<button role="radio" data-seg="${k}" data-val="${v}" aria-checked="false"${dis?' disabled':''}>${n}</button>`).join('')}</div>`;
 const dName=k=>({off:'Off',fast:'Fast',normal:'Normal',slow:'Slow'}[k]);
-const optVal=k=>k==='gfx'?graphicsChoice():OPT[k];
+const optVal=k=>k==='gfx'?graphicsMode:OPT[k];
+const gfxDetail={
+ lite:'Smaller textures and simpler lighting use the least memory.',
+ standard:'Detailed lighting without shadows or deck reflections. Recommended for phones.',
+ full:'Shadows, deck reflections and extra detail. Uses the most GPU power.'
+};
+// Only Apply writes a preference. Native modal focus and Escape keep Settings in place.
+const gfxDialog=$('gfxNote');
+function confirmGraphics(mode){
+ if(LITE_URL||mode===graphicsMode||!Object.hasOwn(GFX,mode))return;
+ $('gfxTitle').textContent='Switch to '+GFX[mode]+'?';
+ $('gfxDetail').textContent=gfxDetail[mode];
+ $('gfxWarning').textContent=S&&!titleOn&&S.phase!=='over'?
+  'Reloading ends your current run. You’ll lose this mission’s progress.':'The game will reload to apply this change.';
+ const apply=gfxDialog.querySelector('[data-reload]');
+ apply.disabled=false;
+ apply.onclick=()=>{
+  saveGraphics(mode);
+  if(graphicsChoice()!==mode){
+   $('gfxWarning').textContent='Your browser could not save this setting. Allow site storage to change graphics.';
+   apply.disabled=true;return
+  }
+  location.reload()
+ };
+ gfxDialog.showModal()
+}
+$('gfxCancel').onclick=()=>gfxDialog.close();
 /* options that apply at once; graphics need a reload because the renderer is built once per page */
-function setOpt(k,v){if(k==='gfx')saveGraphics(v);
+function setOpt(k,v){if(k==='gfx')return confirmGraphics(v);
  else{OPT[k]=k==='motion'?(v?'1':'0'):v;const key={speed:'astro.speed',hints:'astro.hints',cb:'astro.cb',motion:'astro.motion',warn:'astro.warnLines',autoAim:'astro.autoAim',plotter:'astro.plotter',threat:'astro.threat',rings:'astro.rings',dice:'astro.dice'}[k];store.set(key,k==='speed'||k==='dice'?v:v?'1':'0');
   if(k==='motion')applyMotion();if(k==='cb')applyCb();if(['hints','cb','warn','plotter','threat','rings'].includes(k)){ovKey='';if(S)refresh()}}
  auButtons()}
@@ -4493,8 +4540,7 @@ const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
  <h3 class="seth">Display</h3>
  <div class="setrow setgfx"><b>Graphics <small id="gfxActive">${GFX[graphicsMode]} active</small></b>
   ${segHtml('gfx','Graphics',Object.entries(GFX),LITE_URL)}
-  <small id="gfxHelp" aria-live="polite"></small>
-  <div class="setnote" id="gfxNote" hidden><span role="status"></span><button data-reload>Reload now</button></div></div>
+  <small id="gfxHelp">${LITE_URL?'This link locks graphics to Lite. Remove ?lite to choose another setting.':gfxDetail[graphicsMode]}</small></div>
  <div class="setrow"><div><b>Reduce motion</b><small>No screen shake, sweeping wall scans, moving chevrons or sliding panels, and the Skiff flies level. Follows your device until you change it.</small></div><button class="tgl" role="switch" data-sw="motion" aria-checked="false" aria-label="Reduce motion"><span>Off</span></button></div>
  <div class="setrow"><div><b>Colour-blind board</b><small>Blue and amber hexes, with stripes and cross-hatching, in place of green, yellow and red</small></div><button class="tgl" role="switch" data-sw="cb" aria-checked="false" aria-label="Colour-blind board"><span>Off</span></button></div></div>
  <div class="stab" id="stAst" role="tabpanel" aria-labelledby="stAstT" hidden>
@@ -4560,7 +4606,6 @@ $('pov').addEventListener('click',e=>{if(e.target.id==='pov'){closePanel();retur
  if(b.dataset.scplay==='music'){if(SCK.el)scStop();else scMusic($('scMus').value);return}
  if(b.dataset.scplay==='sfx'){scSfx($('scSfx').value);return}
  if(b.dataset.seg){if(b.getAttribute('aria-checked')!=='true'){sfx('menuMove');setOpt(b.dataset.seg,b.dataset.val)}return}
- if(b.dataset.reload!==undefined){location.reload();return}
  if(['hints','cb','warn','autoAim','plotter','threat','rings'].includes(b.dataset.sw)){setOpt(b.dataset.sw,!OPT[b.dataset.sw]);sfx('menuConfirm');return}
  if(b.dataset.sw==='motion'){setOpt('motion',!reduceMotion());sfx('menuConfirm');return}
  if(b.dataset.sw==='sfx')toggleSfx();else if(b.dataset.sw==='music'){toggleMusic();sfx('menuConfirm')}
@@ -4569,7 +4614,8 @@ $('pov').addEventListener('input',e=>{const r=e.target.closest('[data-vol]');if(
 $('pov').addEventListener('change',e=>{const r=e.target.closest('[data-vol]');if(r&&r.dataset.vol==='sfx')sfx('menuMove');
  if(e.target.id==='scMus'){if(SCK.el)scMusic(e.target.value);else scUI()}  // while a track plays, a new pick plays at once
  if(e.target.id==='scSfx'){scUI();scSfx(e.target.value)}});
-document.addEventListener('keydown',e=>{if($('pov').hidden)return;if(e.key==='Escape'){e.preventDefault();closePanel()}
+document.addEventListener('keydown',e=>{if(gfxDialog.open){e.stopImmediatePropagation();return}
+ if($('pov').hidden)return;if(e.key==='Escape'){e.preventDefault();closePanel()}
  const t=e.target.closest&&e.target.closest('[data-stab]');  // arrow keys move between the Settings tabs
  if(t&&/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)){e.preventDefault();const T=['gen','ast','snd'],i=T.indexOf(t.dataset.stab),k=e.key==='Home'?T[0]:e.key==='End'?T[2]:T[Math.max(0,Math.min(2,i+(e.key==='ArrowLeft'?-1:1)))];if(k!==t.dataset.stab)sfx('menuMove');settingsTab(k,true)}
  e.stopImmediatePropagation()},true);

@@ -14,7 +14,7 @@ async function profiles(touch){
     selected:buttons.filter(b=>b.getAttribute('aria-checked')==='true').map(b=>b.dataset.val),
     buttons:buttons.map(b=>b.dataset.val),disabled:buttons.filter(b=>b.disabled).length,
     fits:buttons.every(b=>b.getBoundingClientRect().left>=0&&b.getBoundingClientRect().right<=innerWidth&&b.scrollWidth<=b.clientWidth),
-    pending:!document.querySelector('#gfxNote').hidden,deck:g.deckPPC,dpr:g.dpr,shadows:g.shadows}});
+    pending:document.querySelector('#gfxNote').open,deck:g.deckPPC,dpr:g.dpr,shadows:g.shadows}});
   console.log(touch?'touch':'desktop',info);
   assert.equal(info.active,mode);assert.equal(info.caption.toLowerCase(),mode+' active');
   assert.deepEqual(info.buttons,['lite','standard','full']);assert.deepEqual(info.selected,[mode]);
@@ -25,17 +25,28 @@ async function profiles(touch){
   if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+(touch?'phone':'desktop')+'-'+mode+'.png',scale:'css'});
  }
  async function change(from,to){
+  const saved=()=>page.evaluate(()=>localStorage.getItem('astroRush.graphics'));
+  const original=await saved();
   await click(button(to));
   assert.equal(await page.evaluate(()=>__astroRush.graphicsMode),from);
-  assert.equal(await page.getAttribute(button(to),'aria-checked'),'true');
+  assert.equal(await page.getAttribute(button(from),'aria-checked'),'true');
+  assert.equal(await page.getAttribute(button(to),'aria-checked'),'false');
   assert(await page.isVisible('#gfxNote'));
+  assert.equal(await saved(),original);
+  if(touch)await click('#gfxCancel');else await page.keyboard.press('Escape');
+  assert(await page.isHidden('#gfxNote'));
+  assert(await page.isVisible('#stGen'));
+  assert.equal(await saved(),original);
+  assert.equal(await page.getAttribute(button(from),'aria-checked'),'true');
+  await click(button(to));
   await Promise.all([page.waitForEvent('load'),click('#gfxNote [data-reload]')]);
   await settings(to)}
  try{
   if(touch){
    await settings('standard');
    await page.evaluate(()=>document.querySelector('#cv').dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
-   assert.equal(await page.getAttribute(button('lite'),'aria-checked'),'true');
+   assert.equal(await page.evaluate(()=>localStorage.getItem('astroRush.graphics')),'lite');
+   assert(await page.isHidden('#gfxNote'));
    await page.reload();await settings('lite');await change('lite','full');
    // Check the actual reflection pass and touch controls in a running mission.
    await page.keyboard.press('Escape');await click('#title [data-solo]');

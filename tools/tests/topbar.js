@@ -51,8 +51,8 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  out.panel=await page.evaluate(()=>({turn:!!document.querySelector('#panel #turn'),thrust:!!document.getElementById('tDie'),om:!!document.getElementById('omRow'),steps:!!document.querySelector('#panel .step'),title:!!document.querySelector('.top h1:not(.sr)')}));
  ok(!Object.values(out.panel).some(Boolean),'old HUD pieces removed');
  /* the menu: opens, Escape closes it, Restart level asks first and then restarts the same fortress */
- await page.click('#menuBtn');out.menu=await page.evaluate(()=>[...document.querySelectorAll('#menuList button')].map(b=>b.textContent.trim()));
- ok(out.menu.join('|')==='Settings|Rules|About|Debug view`|Restart level|New game','menu items (Debug view only with ?debug)');
+ await page.click('#menuBtn');out.menu=await page.evaluate(()=>[...document.querySelectorAll('#menuList button:not([hidden])')].map(b=>b.textContent.trim()));
+ ok(out.menu.join('|')==='Settings|Rules|About|Debug view`|Overmind playtest|Restart level|New game','menu items (Debug view only with ?debug)');
  /* About: the story, the inspirations (Metroid included), and the version with its release date in the bottom-right corner */
  await page.click('#aboutItem');out.about=await page.evaluate(()=>{const m=document.getElementById('modal'),c=m.querySelector('p.credit.about'),v=c&&c.lastElementChild,r=v&&v.getBoundingClientRect(),mr=m.getBoundingClientRect();
   return{open:!document.getElementById('ovl').hidden,menuShut:document.getElementById('menuList').hidden,h:[...m.querySelectorAll('h2,h3')].map(h=>h.textContent),

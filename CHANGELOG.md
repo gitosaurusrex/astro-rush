@@ -4,6 +4,12 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.1] - 2026-12-21
+
+### Fixed
+- **Phone view controls.** Open View from the menu. The controls slide out on the board, and hints sit below them until you close the tray.
+- **Settings.** Enabled switches stay pink after a tap. Changing graphics now asks before saving and reloading. Cancel or press Escape to keep the active quality and return to Settings.
+
 ## [0.47.0] - 2026-12-21
 
 ### Changed
