@@ -967,7 +967,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.47.5',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.47.6',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -3221,7 +3221,9 @@ function cellAt(e){setRay(e);if(!ray.ray.intersectPlane(gplane,hitP))return null
    health pips) don't count either, so the hex under them gets the click. */
 function solidHit(o){if(o.isLine||o.isPoints)return false;const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&m.blending===THREE.AdditiveBlending)return false;
  for(let q=o;q;q=q.parent)if(!q.visible)return false;return true}
-function pick(e){setRay(e);const objs=[...EM.values()].map(r=>r.g);for(const r of CM.values())objs.push(r.g);if(shipG)objs.push(shipG);const hits=ray.intersectObjects(objs,true);for(const h of hits){if(!solidHit(h.object))continue;let o=h.object,sec;while(o&&o!==shipG&&o.userData.ent===undefined&&o.userData.salv===undefined){if(o.userData.spire!==undefined)sec=o.userData.spire;o=o.parent}if(!o)continue;if(o===shipG)return{ship:true};if(o.userData.salv!==undefined){if(S.salv.some(c=>c.id===o.userData.salv))return{salv:o.userData.salv};continue}const en=S.ents.find(q=>q.id===o.userData.ent);if(en&&en.alive)return{id:en.id,sec}}return null}
+/* A spire's parts carry the Overmind's entity id too, so read the spire from the whole parent chain: a click on any part
+   of spire E names spire E (Fire at turns the ray onto it), not whichever spire the ray already faces. */
+function pick(e){setRay(e);const objs=[...EM.values()].map(r=>r.g);for(const r of CM.values())objs.push(r.g);if(shipG)objs.push(shipG);const hits=ray.intersectObjects(objs,true);for(const h of hits){if(!solidHit(h.object))continue;let o=h.object,sec;for(let q=o;q&&q!==shipG;q=q.parent)if(q.userData.spire!==undefined){sec=q.userData.spire;break}while(o&&o!==shipG&&o.userData.ent===undefined&&o.userData.salv===undefined)o=o.parent;if(!o)continue;if(o===shipG)return{ship:true};if(o.userData.salv!==undefined){if(S.salv.some(c=>c.id===o.userData.salv))return{salv:o.userData.salv};continue}const en=S.ents.find(q=>q.id===o.userData.ent);if(en&&en.alive)return{id:en.id,sec}}return null}
 cv.addEventListener('pointerdown',e=>{FL.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,orbit:e.ctrlKey||e.button===2};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
