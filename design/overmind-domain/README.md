@@ -70,3 +70,19 @@ A local study ran 500 seeded missions per pilot. Each time the last spire was re
 | Three hexes only with an escape | 197 (81.4%) | 303 (85.6%) |
 
 The control ended in a first-turn win for 130 Greedy and 162 Reflex encounters. Across 368 and 705 final turns respectively, the pilots climbed on only three and seven turns. The redirected beam reduced the number of safe cells without much impact on results. The guarded launch changed a few outcomes, with little change to mean fuel burn. Human testing should check whether it creates an interesting movement decision after a miss. These small differences are exploratory. Only the guarded launch is available in the game as an opt-in lab test.
+
+## Wider keep study
+
+These are concept frames made with the game’s own hexagonal tower geometry. Only the study adds the two wings. The playable scene and camera are unchanged.
+
+| Current | Proposed |
+| --- | --- |
+| ![Central keep and two shoulders](towers-before.png) | ![Two stepped wings flank the keep](towers-after.png) |
+
+![Three-quarter view of the extended keep](towers-angle.png)
+
+Each wing mirrors twelve towers in three staggered rows. The tallest flank reaches about 85% of the central tower’s height. Lower towers step forward toward the arena. The five red crystals remain the only firing spires. The wide camera is for comparing silhouettes. On phones the outermost towers would continue beyond the edges of the normal play view.
+
+[Phone study at the existing play zoom](towers-phone.png)
+
+At this scale, the wings extend offscreen while the five targets and both side edges remain visible. A wider establishing shot during the reveal would show the full silhouette before returning to this framing.
