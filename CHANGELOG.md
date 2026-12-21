@@ -12,6 +12,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Fixed
 - **The Overmind's coordinates.** Hovering or tapping the Overmind gave its place as A34–I36, where it stood before the fortress was lengthened. It now reads A63–I65.
+- **The codex on a phone.** The bar at the top was a few pixels too wide, which cut off **Play the game** and let the page slide sideways. It now fits screens down to 320 px.
 
 ## [0.47.6] - 2026-12-21
 
