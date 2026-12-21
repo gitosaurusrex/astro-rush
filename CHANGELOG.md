@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.4] - 2026-12-21
+
+### Changed
+- **Title screen.** The illustrated box front fills the portrait menu and the wide scene appears in landscape. The floating box has a matching spine. The Gatekeeper’s three visible crystal faces fire separate straight beams.
+
 ## [0.47.3] - 2026-12-21
 
 ### Changed

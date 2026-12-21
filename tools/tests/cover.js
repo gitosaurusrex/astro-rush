@@ -14,19 +14,40 @@ async function check(phone){
    return {ratio:box.offsetWidth/box.offsetHeight,background:getComputedStyle(box).backgroundImage,
     loaded:performance.getEntriesByType('resource').filter(e=>/\/assets\/cover\./.test(e.name)).map(e=>e.name.split('/').pop())}
   });
+  assert.match(await page.locator('.spspine').evaluate(el=>getComputedStyle(el).backgroundImage),/box-spine\.svg/);
   assert.ok(Math.abs(splash.ratio-.75)<.01);
   assert.match(splash.background,/cover\.webp/);
   assert.deepEqual(splash.loaded,['cover.webp']);
-  if(process.env.SHOT)await page.screenshot({animations:'disabled',path:process.env.SHOT+(phone?'-phone.png':'-desktop.png')});
+  if(process.env.SHOT){
+   // Freeze the turn with the spine visible. Disabling animation removes the rotation.
+   await page.locator('#splash').evaluate(el=>{
+    for(const anim of el.getAnimations({subtree:true})){anim.pause();anim.currentTime=0}
+   });
+   await page.screenshot({path:process.env.SHOT+(phone?'-phone.png':'-desktop.png')});
+  }
   if(phone)await page.tap('#splash');else await page.keyboard.press('Enter');
   await page.locator('#splash').waitFor({state:'hidden'});
   await page.locator('#title [data-solo]').waitFor();
-  if(!phone){
-   const sizes=await page.evaluate(()=>Promise.all(['cover.png','cover.webp','banner.png'].map(async file=>{
+  const title=async (name,portrait)=>{
+   const art=page.locator('#title .tart img');
+   await page.waitForFunction(file=>document.querySelector('#title .tart img').currentSrc.endsWith(file),portrait?'cover.webp':'banner.webp');
+   const box=await art.evaluate(async img=>{await img.decode();return img.getBoundingClientRect().toJSON()});
+   const menu=await page.locator('.tmenu').boundingBox();
+   assert.ok(box.height>80 && box.bottom<=menu.y && menu.y+menu.height<=page.viewportSize().height);
+   assert.ok(await page.locator('#title').evaluate(t=>t.scrollHeight<=t.clientHeight+1));
+   if(process.env.SHOT)await page.screenshot({animations:'disabled',path:process.env.SHOT+'-title-'+name+'.png'});
+  };
+  await title(phone?'phone':'desktop',phone);
+  if(phone){
+   for(const [width,height] of [[320,568],[844,390],[390,844]]){
+    await page.setViewportSize({width,height});await title(String(width),width<height);
+   }
+  }else{
+   const sizes=await page.evaluate(()=>Promise.all(['cover.png','cover.webp','banner.png','banner.webp','box-spine.svg'].map(async file=>{
     const img=new Image();img.src='assets/'+file;await img.decode();
-    return [img.naturalWidth,img.naturalHeight]
+    return file==='box-spine.svg'?img.naturalWidth>0:[img.naturalWidth,img.naturalHeight]
    })));
-   assert.deepEqual(sizes,[[1200,1600],[1200,1600],[1600,640]]);
+   assert.deepEqual(sizes,[[1200,1600],[1200,1600],[1600,640],[1600,640],true]);
    if(process.argv.includes('--render-title')){
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'astro-rush-title-'));
     for(const [w,h,out] of [[1200,1600,'cover.png'],[1600,640,'banner.png']]){
@@ -36,6 +57,8 @@ async function check(phone){
     console.log('Title studies saved in',dir)
    }
   }
+  await page.click('#title [data-solo]');
+  await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});
   assert.deepEqual(errors,[]);
   console.log(phone?'Phone':'Desktop','splash and title passed')
  }finally{await browser.close()}
