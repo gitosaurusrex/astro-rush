@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Astro Rush: a chrome title over a striped synthwave sun, the Skiff blasting a Dart over a neon hex deck, and the Bastion's hex-column wall with red scanning bands and a force-field gate" width="100%">
+  <img src="assets/banner.png" alt="Astro Rush in chrome lettering above a shower of sparks as the Skiff dodges the Gatekeeper’s lasers over a blue hex grid" width="100%">
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housi
 **Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust. The twist is **altitude**: the height you fly at decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
 <p align="center">
-  <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion's hex-column wall as a Dart explodes against the sunset, a Pylon on the hex deck below and a force-field gate ahead" width="420">
+  <img src="assets/cover.png" alt="Worn Astro Rush box with the red and white Skiff banking away from the Gatekeeper’s laser fire" width="420">
 </p>
 
 ## 🚀 How to play

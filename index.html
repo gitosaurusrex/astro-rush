@@ -12,6 +12,7 @@
 <meta property="og:description" content="An outrun space game in neon 3D that plays in your browser.">
 <meta property="og:url" content="https://gitosaurusrex.github.io/astro-rush/">
 <meta property="og:image" content="https://gitosaurusrex.github.io/astro-rush/assets/banner.png">
+<meta property="og:image:alt" content="Astro Rush in chrome lettering above a shower of sparks as the Skiff dodges the Gatekeeper’s lasers over a blue hex grid">
 <meta name="twitter:card" content="summary_large_image">
 <title>Astro Rush</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -671,7 +672,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 .scur .sw{animation:scsw 1.6s ease-in-out infinite}
 @keyframes scsw{0%,100%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}.scur .sw{animation:none}}
-/* title screen: the box art, live. The 3D scene is rendered once by the game's renderer and the lettering is painted over it */
+/* Title screen. The 3D scene is rendered once by the game's renderer and the lettering is painted over it */
 .title{position:fixed;inset:0;z-index:20;background:#07021a;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;--barH:clamp(46px,7.5svh,74px)}
 .title>*{position:relative}
 .title canvas{position:absolute!important;left:0;top:0;width:100%;height:100%;display:block}
@@ -709,7 +710,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 @keyframes spFloat{0%,100%{transform:rotateY(24deg) rotateX(6deg) translateY(0)}50%{transform:rotateY(14deg) rotateX(3deg) translateY(-2.2%)}}
 .spbox{position:absolute;inset:0;transform-style:preserve-3d}
 .spbox>i{position:absolute;display:block;backface-visibility:hidden}
-.spfront{inset:0;background:#120428 url(assets/cover.png) center/cover;transform:translateZ(calc(var(--bd)/2));box-shadow:0 0 0 1px #ffffff30 inset,0 0 60px #ff3ea566}
+.spfront{inset:0;background:#120428 url(assets/cover.png) center/cover;background-image:image-set(url(assets/cover.webp) type("image/webp"),url(assets/cover.png) type("image/png"));transform:translateZ(calc(var(--bd)/2));box-shadow:0 0 0 1px #ffffff30 inset,0 0 60px #ff3ea566}
 .spfront::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff0 30%,#ffffff38 44%,#fff0 52%);animation:spShine 6s ease-in-out infinite}
 @keyframes spShine{0%,100%{opacity:.35;transform:translateX(-8%)}50%{opacity:.9;transform:translateX(8%)}}
 .spspine{top:0;left:0;width:var(--bd);height:100%;transform-origin:0 50%;transform:translateZ(calc(var(--bd)/-2)) rotateY(-90deg);background:linear-gradient(90deg,#1a0636,#2b0b52 40%,#1a0636);display:grid;place-items:center;overflow:hidden}
@@ -957,7 +958,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.47.2',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.47.3',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -4432,7 +4433,7 @@ $('restartBtn').onclick=()=>{menuOpen(false);if(!S)return;const lv=S.mode==='tra
 function restartLevel(){if(!S)return;if(S.mode==='train'){newTraining();return}startVoyage('voyage',S.seed,S.pilots,S.pilot,S.pilot?S.results:[],S.pilots>1?null:S.start)}
 
 /* ================= title screen ================= */
-/* The box art (tools/cover.html), live: the same scene built from the game's own pieces, rendered once by the
+/* Live title scene (also available in tools/cover.html) built from the game's own pieces, rendered once by the
    game's renderer and copied into the title canvas, with the chrome lettering painted on top. Redrawn on resize. */
 let titleOn=false,titleKey='',titleScene=null,titleRaf=0;
 const titleEl=$('title'),titleCv=$('titleCv');
@@ -4685,12 +4686,11 @@ function drawTitle(){if(!titleOn)return;
  const WD=Math.round(r.width*k),HT=Math.round(r.height*k),fontsOk=!document.fonts||document.fonts.check('40px "Zen Dots"');
  const key=`${WD}x${HT}|${fontsOk}`;if(key===titleKey)return;titleKey=key;
  paintBox(titleCv,WD,HT,k,fontsOk,false)}
-/* The box art itself, for the README banner, the box cover and the splash's lid (tools/cover.js calls it through
-   __astroRush.boxArt): the title scene with the box's own lettering, and no room left for the menu. */
+/* Export the live title scene without the menu. The illustrated box and banner are separate assets. */
 async function boxArt(w,h){if(document.fonts){await document.fonts.load('200px "Zen Dots"');await document.fonts.load('700 40px "Chakra Petch"')}
  const out=document.createElement('canvas');paintBox(out,w,h,1,true,true);if(!titleOn)dropTitleScene();titleKey='';drawTitle();return out.toDataURL('image/png')}
-/* The codex's unit portraits (tools/tests/codex.js calls it through __astroRush.unitArt): one piece alone on the box
-   art's backdrop, its sky and mountains (no sun) and the neon hex deck under it, three-quarter view, nothing else on the
+/* The codex's unit portraits (tools/tests/codex.js calls it through __astroRush.unitArt): one piece alone on the title
+   scene’s backdrop, its sky and mountains (no sun) and the neon hex deck under it, three-quarter view, nothing else on the
    board. Air pieces ride their holo tether a level above the deck, as in play. Health pips and the like stay off. */
 const ART={
  ship:{make:buildShip,air:0xff4fd8,ry:2.9,bank:.35,el:.2,zoom:.74},

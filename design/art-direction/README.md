@@ -1,13 +1,23 @@
-# Bastion chase
+# Gatekeeper Run
 
-These are review proofs. The live banner, box lid and title scene still use the existing artwork.
+[![Astro Rush banner with a volley passing the Skiff](../../assets/banner.png)](../../assets/banner.png)
 
-[![A Dart dives as the Skiff races under fire from a Ray turret](chase-banner.png)](chase-banner.png)
+The Skiff from the first sunset study flies toward the viewer while the Gatekeeper fires across the deck. Scuffed cardboard edges belong to the box. The wide header keeps its edges clean. Leave the final encounter out of both.
 
-[<img src="chase-cover.png" width="360" alt="The Skiff banks over the hex deck between pink bands of light on the Bastion walls">](chase-cover.png)
+| Box art | Start screen on a phone |
+| --- | --- |
+| [<img src="../../assets/cover.png" width="345" alt="The worn arcade box">](../../assets/cover.png) | [<img src="splash-phone.jpg" width="213" alt="The box above the tap prompt">](splash-phone.jpg) |
 
-The rear chase composition uses the chrome lettering and airbrushed finish of the first study. The black sky keeps the Dart clear of the wall. The Ray turret’s shot leads the eye across the deck to the impact on the left. Keep the sun, haze and final encounter out of both illustrations.
+[Desktop start screen](splash-desktop.jpg)
 
-Both stabilizers mount on the wings, clear of the engine housings. Each sloped leading edge faces the cockpit and each straight trailing edge runs beside a nozzle. Keep both metal exhaust rims visible.
+## Updating the art
 
-For production, check the wordmark at phone size, the 1600 × 640 README banner and the 1200 × 1600 box lid on the splash screen. Keep the in-game gallery as gameplay captures.
+- The README uses `assets/cover.png` at 1200 × 1600. The game loads a smaller WebP copy with the PNG as fallback. Regenerate it after any cover change with `magick assets/cover.png -quality 91 -define webp:method=6 assets/cover.webp`.
+- The README, codex home and social preview share `assets/banner.png` at 1600 × 640. Keep their image descriptions in sync.
+- Run `node tools/tests/cover.js` to check the illustrations and splash. Set `SHOT=/path/prefix` for phone and desktop captures. The live 3D title screen is independent. Use `--render-title` to export its two layouts to a temporary directory or open `tools/cover.html` for a single layout.
+
+## Earlier studies
+
+[Rear chase box](chase-cover.png) · [Rear chase banner](chase-banner.png)
+
+These studies explored rear views of the Skiff against a Dart and a Ray turret. The approved art uses the Gatekeeper encounter.

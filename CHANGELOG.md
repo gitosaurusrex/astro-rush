@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.3] - 2026-12-21
+
+### Changed
+- **Gatekeeper Run.** The start screen opens on a worn arcade box. The new cover and wide banner show the Skiff dodging the Gatekeeper’s lasers. The live title scene still uses the game’s 3D models.
+
 ## [0.47.2] - 2026-12-21
 
 ### Fixed
