@@ -11,6 +11,8 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **README.** How to play mentions how the Overmind fights back, where View is on a phone and what the graphics prompt does.
 
 ### Fixed
+- **The altitude pulse no longer clips.** The last spire's pulse borrowed the long rumble of the sinking wall, which ran on under the crossfire's beams and the next lock and pushed the sound up to 2 dB over full scale (4 with Reduce motion). It now has its own short sweep, **Altitude pulse** in the Sound check, that ends before the beams fire, and the lock sounds a tenth of a second later, clear of them. With Reduce motion, rising mirrors now hold the same beat as with motion, so their sounds don't land on your turn's chime.
+- **Nor does the Overmind's entrance.** On Fast, its rumble now speeds up with the scene, and skipping the scene fades the rumble out. The Gatekeeper's kill scene does the same. The rumble itself, **Wall sinks** in the Sound check, is also a little quieter (2 dB).
 - **The Overmind's coordinates.** Hovering or tapping the Overmind gave its place as A34–I36, where it stood before the fortress was lengthened. It now reads A63–I65.
 - **The codex on a phone.** The bar at the top was a few pixels too wide, which cut off **Play the game** and let the page slide sideways. It now fits screens down to 320 px.
 

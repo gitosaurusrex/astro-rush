@@ -568,7 +568,7 @@ $('pane-lib').addEventListener('change',e=>{if(e.target.id==='keepVol'){S.keepVo
 /* a step is [sound, game waits, sfx() delay, die rolls]: Speed scales the waits, Die rolls the rolls (as in the game since v0.36.0) */
 const DICE={off:0,fast:.5,normal:1,slow:1.5};
 /* the sounds the game plays at double rate on Fast, to match a halved animation (the reflection and the beams keep their pitch) */
-const FAST_RATE=['laserCharge','mirrorSignal','mirrorDeploy','mirrorRetract'];
+const FAST_RATE=['wallRumble','pulseSweep','laserCharge','mirrorSignal','mirrorDeploy','mirrorRetract'];
 function sceneTimes(sc){return sc.steps.map(([k,w,d=0,r=0])=>({k,rate:FAST_RATE.includes(k)?1/S.speed:1,t:w*S.speed+r*(NOTES.roll||0)*DICE[S.dice||'normal']+d}))}
 function renderCtx(){const k=S.sel,sc=NOTES.scenes.slice().sort((a,b)=>(b.steps.some(s=>s[0]===k)?1:0)-(a.steps.some(s=>s[0]===k)?1:0));
  $('pane-ctx').innerHTML=`<div id="mixer"></div><p class="note" style="margin:0 0 6px">Hear sounds the way the game strings them together, at its timing. Scenes with <b>${esc(noteOf(k).name)}</b> come first.</p>
