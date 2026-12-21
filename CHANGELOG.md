@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.6] - 2026-12-21
+
+### Fixed
+- **Choosing a spire.** Clicking any part of a spire now turns your ray onto that spire. Before, a click on a spire's side could offer Fire at the Overmind along whichever line you already faced, and in the new arena view it could hide a click on a short aim line.
+
 ## [0.47.5] - 2026-12-21
 
 ### Changed
