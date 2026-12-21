@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.2] - 2026-12-21
+
+### Fixed
+- **Sound check.** The Overmind theme now says “During the Overmind fight,” matching the Gatekeeper theme.
+
+### Changed
+- **README.** The gallery shows the Gatekeeper’s laser warnings and a close-up from Free Look.
+
 ## [0.47.1] - 2026-12-21
 
 ### Fixed

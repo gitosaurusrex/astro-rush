@@ -58,9 +58,9 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 |---|---|
 | ![The Skiff lined up with a ray turret](assets/screenshot-action.png) | ![The Skiff navigating between fuel drums and turrets](assets/screenshot-sector.png) |
 
-| Scanning a target | Plotting a move |
+| The Gatekeeper’s laser warnings | The Gatekeeper in Free Look |
 |---|---|
-| ![The scanner showing a unit on the board](assets/screenshot-scanner.png) | ![Highlighted flight paths and the action log](assets/screenshot-log.png) |
+| ![Three red paths mark the Gatekeeper’s next attack across the Skiff’s movement options](assets/screenshot-gatekeeper-arena.png) | ![The Skiff faces the Gatekeeper and its glowing red diamonds at the wall](assets/screenshot-gatekeeper-rail.png) |
 
 ## 🛠️ For developers
 
