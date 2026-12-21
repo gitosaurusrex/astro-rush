@@ -4,6 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.7] - 2026-12-21
+
+### Changed
+- **The codex covers the new Overmind fight.** The Overmind chapter is rewritten around its open arena: the entrance, the crossfire that grows as spires fall, the edge mirrors, the rocket's slow first flight and the last spire's altitude pulse, with new pictures of each. The Bastion, Flight, Combat, Units, Hazards, Gatekeeper, Interface, Missions and Controls chapters follow the rules and screens as they are now: two Pylons, aim lines, the full and small red borders, the phone View menu, the graphics prompt and the new defeat screens. Every affected picture is re-taken.
+- **README.** How to play mentions how the Overmind fights back, where View is on a phone and what the graphics prompt does.
+
+### Fixed
+- **The Overmind's coordinates.** Hovering or tapping the Overmind gave its place as A34–I36, where it stood before the fortress was lengthened. It now reads A63–I65.
+
 ## [0.47.6] - 2026-12-21
 
 ### Fixed

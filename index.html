@@ -967,7 +967,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.47.6',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.47.7',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -3720,7 +3720,7 @@ function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
   gen:`${plural(e.hp,'hit')} left. Powers one of the Overmind's shields: destroy it from ALT 0 and that shield goes dark for good.`,
   fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:e.wait?`Waiting to launch at ALT ${e.alt}. Darts launch one a turn, nearest first. Until it launches it holds this hex and doesn't fire.`:e.hunt>0?`Hunting you at ALT ${e.alt}, for ${plural(e.hunt,'more turn')}. Each turn it flies up to ${TUNE.dartSpeed} hexes to get ${TUNE.dartLead} hexes ahead of you in your column (if it is already lined up closer, it holds there), climbing or diving up to 2 steps toward your altitude. It fires straight down its column: in your column, at your altitude and within 3 hexes ahead, it hits on 4+, unless another Dart (or anything else) at that altitude is in between. Your ray outranges it by one hex.`:`Breaking off at ALT ${e.alt}: it streaks away when the Overmind next responds.`,
   missile:`Flying at ALT ${e.alt}. It flies up to ${rocketLimit(e)} hexes next, climbing or diving one level per hex. Pink dots mean it reaches you and hits on 3+. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots.`}[e.type];
- return{t:`${n} · ${e.type==='overmind'?'A34–I36':cn(e.x,e.y)}`,b:esc(d)}}
+ return{t:`${n} · ${e.type==='overmind'?`A${SPIRE_Y+1}–I${L}`:cn(e.x,e.y)}`,b:esc(d)}}
 function rayNote(lz,s){return lz.k==='wall'?`The wall at ${cn(lz.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(lz.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
   lz.k==='shield'?`A shield covers spire ${SECT_NAME[lz.sec]}: your beam would be absorbed. ${arm(s.y)?'Aim at an open spire, or wait for the shields to slide.':'Line up on an open spire.'}`:
   lz.k==='dead'?`Spire ${SECT_NAME[lz.sec]} at ${cn(lz.x,lz.y)} is already knocked out: its dead walls absorb your beam.`:

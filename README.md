@@ -28,15 +28,17 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housi
 
 Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
 
-Open **View → Free look** to pause and orbit the glass deck. Zoom in on the Skiff and tap the camera to save a photo.
+The Overmind saves its worst for last. Every spire you knock out makes the rest fight harder: more of them fire, their beams start to bounce off mirrors, and the last one hunts you by altitude. How it all works is in [its codex chapter](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html).
 
-Choose **Lite**, **Standard** or **Full** under **Settings → General → Graphics**. Phones start on Standard. Full adds reflections, shadows and finer detail on any device. Lite saves memory. Reload to apply a change, preferably between missions.
+Open **View → Free look** (on a phone, **View** is in the **☰** menu) to pause and orbit the glass deck. Zoom in on the Skiff and tap the camera to save a photo.
+
+Choose **Lite**, **Standard** or **Full** under **Settings → General → Graphics**. Phones start on Standard. Full adds reflections, shadows and finer detail on any device. Lite saves memory. The game asks before it switches, because **Apply and reload** ends your current run; **Cancel** keeps you flying.
 
 The game teaches as you go: hover anything and the navicomputer explains it, and the must-know rules are under **?** in the top bar. Everything else is in the codex.
 
 ## 📖 The codex
 
-**[The Astro Rush codex](https://gitosaurusrex.github.io/astro-rush/manual/)** is the pilot's manual, and the one place the rules are written down in full. Its pictures are rendered by the game itself and its numbers are read from it, so it always matches the version you play. It opens from the title screen's footer and from the in-game Rules.
+**[The Astro Rush codex](https://gitosaurusrex.github.io/astro-rush/manual/)** is the pilot's manual, and the one place the rules are written down in full. Its screenshots are rendered by the game itself and its numbers are read from it, and it is brought up to date with every release. It opens from the title screen's footer and from the in-game Rules.
 
 | Chapter | What's in it |
 |---|---|
@@ -46,9 +48,9 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 | [Combat](https://gitosaurusrex.github.io/astro-rush/manual/combat.html) | Your ray gun, the dice, and how the Overmind's forces shoot back |
 | [Units](https://gitosaurusrex.github.io/astro-rush/manual/units.html) | Every piece on the board and its hit table |
 | [Salvage and perks](https://gitosaurusrex.github.io/astro-rush/manual/salvage.html) | What wrecks drop, and the five perks |
-| [Hazards](https://gitosaurusrex.github.io/astro-rush/manual/hazards.html) | Walls, force fields, rams, crossfire and running dry |
+| [Hazards](https://gitosaurusrex.github.io/astro-rush/manual/hazards.html) | Walls, force fields, rams, crossfire, the altitude pulse and running dry |
 | [The Gatekeeper](https://gitosaurusrex.github.io/astro-rush/manual/gatekeeper.html) | The miniboss, its arena and its laser beams |
-| [The Overmind](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html) | Its spires, shields, crossfire and homing rockets |
+| [The Overmind](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html) | Its arena, spires, crossfire, mirrors, rockets and the last spire's pulse |
 | [Missions and scoring](https://gitosaurusrex.github.io/astro-rush/manual/missions.html) | Winning and losing, the debrief, points, levels and two-pilot games |
 | [Controls and settings](https://gitosaurusrex.github.io/astro-rush/manual/controls.html) | Every mouse, touch and keyboard control, and every setting |
 

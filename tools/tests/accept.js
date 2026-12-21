@@ -58,7 +58,7 @@ const assert=require('node:assert/strict');
   return{log,won:S.won,phase:S.phase,victoryShown:!document.getElementById('victory').hidden}});
  console.log(JSON.stringify(out,null,1));
  // Hold position: in the approach zone End turn (or Space) holds the hex in the move step; outside it the slot reads Somersault (v0.23.0)
- {const r2=await (async()=>{const {browser:b2,page:p2,errors:e2}=await open();await start(p2,'solo');
+ {const r2=await (async()=>{const {browser:b2,page:p2,errors:e2}=await open({q:'?debug&lite'});await start(p2,'solo');
   const r=await p2.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;const btn=document.getElementById('hold');
    s.x=4;s.y=12;s.alt=1;S.plan=1;S.shot=false;A.refresh();const outside={text:btn.textContent,disabled:btn.disabled};
    s.x=4;s.y=A.DBG.ZONE_Y+1;s.alt=1;S.plan=1;A.refresh();const inside={text:btn.textContent,disabled:btn.disabled};
