@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.5] - 2026-12-21
+
+### Changed
+- **Opening screen.** The box keeps turning above a softly lit floor as the start prompt gives way to the title menu. Reduce Motion skips the transition.
+
 ## [0.47.4] - 2026-12-21
 
 ### Changed

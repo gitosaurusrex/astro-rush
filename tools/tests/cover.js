@@ -7,7 +7,11 @@ async function check(phone){
  const viewport=phone?{width:390,height:844}:{width:1366,height:768};
  const {browser,page,errors}=await open({http:true,viewport,touch:phone,dpr:phone?2:1,hideDebug:true});
  try{
-  await page.locator('#splash .spfront').waitFor();
+  await page.locator('#splash').waitFor();
+  const front=page.locator('#title .spfront');
+  await front.waitFor();
+  const turn=await page.evaluateHandle(()=>document.querySelector('.spstage').getAnimations()[0]);
+  assert.equal(await page.locator('#titleControls').evaluate(el=>el.inert),true);
   await page.waitForFunction(()=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/cover.webp")),null,{timeout:15000});
   const splash=await page.evaluate(()=>{
    const box=document.querySelector('.spfront');
@@ -20,27 +24,33 @@ async function check(phone){
   assert.deepEqual(splash.loaded,['cover.webp']);
   if(process.env.SHOT){
    // Freeze the turn with the spine visible. Disabling animation removes the rotation.
-   await page.locator('#splash').evaluate(el=>{
-    for(const anim of el.getAnimations({subtree:true})){anim.pause();anim.currentTime=0}
+   await page.evaluate(()=>{
+    for(const el of document.querySelectorAll('#splash,#title')){
+     for(const anim of el.getAnimations({subtree:true})){anim.pause();anim.currentTime=0}
+    }
    });
    await page.screenshot({path:process.env.SHOT+(phone?'-phone.png':'-desktop.png')});
   }
   if(phone)await page.tap('#splash');else await page.keyboard.press('Enter');
   await page.locator('#splash').waitFor({state:'hidden'});
   await page.locator('#title [data-solo]').waitFor();
-  const title=async (name,portrait)=>{
-   const art=page.locator('#title .tart img');
-   await page.waitForFunction(file=>document.querySelector('#title .tart img').currentSrc.endsWith(file),portrait?'cover.webp':'banner.webp');
-   const box=await art.evaluate(async img=>{await img.decode();return img.getBoundingClientRect().toJSON()});
+  assert.ok(await page.evaluate(a=>a && a===document.querySelector('.spstage').getAnimations()[0],turn),'one continuous turn');
+  assert.equal(await page.locator('#titleControls').evaluate(el=>el.inert),false);
+  assert.equal(await page.locator('#title picture, #title img').count(),0);
+  assert.ok(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/assets/banner.'))));
+  const title=async name=>{
+   await page.locator('#title').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).filter(a=>a instanceof CSSTransition).map(a=>a.finished)));
+   const box=await front.boundingBox();
    const menu=await page.locator('.tmenu').boundingBox();
-   assert.ok(box.height>80 && box.bottom<=menu.y && menu.y+menu.height<=page.viewportSize().height);
+   assert.ok(box.height>80 && box.y>=0 && box.y+box.height<=menu.y && menu.y+menu.height<=page.viewportSize().height);
    assert.ok(await page.locator('#title').evaluate(t=>t.scrollHeight<=t.clientHeight+1));
-   if(process.env.SHOT)await page.screenshot({animations:'disabled',path:process.env.SHOT+'-title-'+name+'.png'});
+   assert.equal(await page.locator('#titleControls').evaluate(el=>getComputedStyle(el).opacity),'1');
+   if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'-title-'+name+'.png'});
   };
-  await title(phone?'phone':'desktop',phone);
+  await title(phone?'phone':'desktop');
   if(phone){
    for(const [width,height] of [[320,568],[844,390],[390,844]]){
-    await page.setViewportSize({width,height});await title(String(width),width<height);
+    await page.setViewportSize({width,height});await title(String(width));
    }
   }else{
    const sizes=await page.evaluate(()=>Promise.all(['cover.png','cover.webp','banner.png','banner.webp','box-spine.svg'].map(async file=>{

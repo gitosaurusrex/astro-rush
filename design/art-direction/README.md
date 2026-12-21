@@ -12,9 +12,10 @@ The Skiff from the first sunset study flies toward the viewer while the Gatekeep
 
 ## Updating the art
 
-- The README uses `assets/cover.png` at 1200 × 1600. The floating box pairs this illustration with `assets/box-spine.svg`. The title menu uses the cover in portrait and the banner in landscape.
+- The README uses `assets/cover.png` at 1200 × 1600. The floating box pairs this illustration with `assets/box-spine.svg`. Keep the same box, stars and pool of light visible throughout the opening. The floor stays clear of grid lines.
+- The prompt fades out in 140 ms. The menu and footer fade in over 220 ms starting 100 ms after the tap. The box settles over the controls in 420 ms while its six-second turn continues. Reduce Motion shows the menu immediately.
 - The README, codex home and social preview share `assets/banner.png` at 1600 × 640. Keep their image descriptions in sync.
-- The game loads WebP copies with PNG fallbacks. After changing a PNG, regenerate its WebP copy with `magick assets/cover.png -quality 91 -define webp:method=6 assets/cover.webp` or the equivalent command for `banner.png`.
+- The game loads only the cover and spine for both screens. After changing the cover, regenerate its WebP copy with `magick assets/cover.png -quality 91 -define webp:method=6 assets/cover.webp`. Keep the PNG fallback. Refresh the optional wide WebP with the equivalent command for `banner.png`.
 - Run `node tools/tests/cover.js` to check the illustrations, splash, menu and start of play. Set `SHOT=/path/prefix` for phone and desktop captures. Use `--render-title` to export the previous 3D studies to a temporary directory or open `tools/cover.html` for a single layout.
 
 ## Earlier studies
