@@ -1,0 +1,16 @@
+{
+  "n": 500,
+  "tuned": false,
+  "pilot": "reflex",
+  "wins": 309,
+  "winPct": 61.8,
+  "losses": {
+    "crossfire": 95,
+    "rocket": 55,
+    "turret": 8,
+    "fuel": 21,
+    "lance": 10,
+    "ram": 2
+  },
+  "mismatches": 0
+}

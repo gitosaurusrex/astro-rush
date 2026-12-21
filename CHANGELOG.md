@@ -4,6 +4,84 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.6] - 2026-12-21
+
+### Fixed
+- **Choosing a spire.** Clicking any part of a spire now turns your ray onto that spire. Before, a click on a spire's side could offer Fire at the Overmind along whichever line you already faced, and in the new arena view it could hide a click on a short aim line.
+
+## [0.47.5] - 2026-12-21
+
+### Changed
+- **Opening screen.** The box keeps turning above a softly lit floor as the start prompt gives way to the title menu. Reduce Motion skips the transition.
+
+## [0.47.4] - 2026-12-21
+
+### Changed
+- **Title screen.** The illustrated box front fills the portrait menu and the wide scene appears in landscape. The floating box has a matching spine. The Gatekeeper’s three visible crystal faces fire separate straight beams.
+
+## [0.47.3] - 2026-12-21
+
+### Changed
+- **Gatekeeper Run.** The start screen opens on a worn arcade box. The new cover and wide banner show the Skiff dodging the Gatekeeper’s lasers. The live title scene still uses the game’s 3D models.
+
+## [0.47.2] - 2026-12-21
+
+### Fixed
+- **Sound check.** The Overmind theme now says “During the Overmind fight,” matching the Gatekeeper theme.
+
+### Changed
+- **README.** The gallery shows the Gatekeeper’s laser warnings and a close-up from Free Look.
+
+## [0.47.1] - 2026-12-21
+
+### Fixed
+- **Phone view controls.** Open View from the menu. The controls slide out on the board, and hints sit below them until you close the tray.
+- **Settings.** Enabled switches stay pink after a tap. Changing graphics now asks before saving and reloading. Cancel or press Escape to keep the active quality and return to Settings.
+
+## [0.47.0] - 2026-12-21
+
+### Changed
+- **Last spire.** After the last rocket clears, the Overmind targets your current altitude. Watch the four lights and the striped altimeter level. Change altitude or destroy the last spire to dodge the pulse. Staying on that level costs one shield without a die roll, even where a beam crosses it. The Deflector can absorb the hit.
+- **Artwork.** The title, cover, banner and README gallery keep the Overmind out of sight. The drifting gas and distant glint remain on the playable board until the entry cinematic.
+- **Defeat.** See the unit that delivered the final blow. The Overmind takes credit for its rockets. Running dry or hitting a force field shows the powerless Skiff.
+
+### Playtest
+- Compare the altitude pulse with either rocket speed in the Overmind playtest menu. Debug snapshots now show the locked altitude.
+
+## [0.46.1] - 2026-12-20
+
+### Changed
+- **The Approach.** Drifting gas hides the last six rows and the Overmind until the opening cinematic. Look for the red glint, even in Free Look and on the title screen. Your movement highlights remain visible. Reduce motion stills the clouds.
+
+### Playtest
+- The Overmind lab can try a three-hex first flight on the last spire. It only accelerates a new rocket if the pilot has an affordable one-thrust escape from both the fan and rocket. This option defaults to off.
+
+## [0.46.0] - 2026-12-20
+
+### Added
+- **The Overmind’s domain.** The board fades to black on entry. A hex grid spreads out beneath your Skiff, and the brighter six rows mark the arena. Tap the board or press Space to skip the transition. Reduce motion takes you straight to the fight.
+- Machinery beyond the arena lights up as each spire falls. Destroying the last spire sends a wave of darkness across the grid.
+
+### Changed
+- The camera turns toward the Overmind to keep the Skiff, spires and mirrors in view. On narrow screens it faces the spires more directly. Movement, warnings, dice and attacks follow the same rules as 0.45.0.
+
+## [0.45.0] - 2026-12-20
+
+### Added
+- **The Overmind fires as a group.** One open spire fires at first. Once you destroy a spire, every surviving spire can fire, even through its own shield. Knock one out to cancel its beams. Other warnings stay active, including shared hexes.
+- **One crossfire roll per turn.** However many beams cross your hex, the whole volley rolls once and costs at most one shield. A homing rocket can still hit separately.
+- **Edge mirrors** rise from the rim. At three spires, one diagonal per fan can bounce back. At two or fewer, both can reflect. Red hexes show every threatened destination. The Overmind holds back reflections or entire fans to leave a way out of crossfire with one thrust. Check the rocket and your fuel before committing.
+- Four new effects in Settings → Audio → Sound check announce the signal, deployment, reflection and retraction. Reduce motion skips the crystal travel.
+- The [Overmind playtest](design/overmind-playtest/README.md) in debug mode lets you repeat a seeded encounter with a choice of phase, resources, mirrors and number of firing spires. Debug view and its replay viewer mark the turn at the rim.
+
+### Changed
+- **All Range Mode uses the usual movement colors.** The Gatekeeper and Overmind arenas have plain hexes. A full red border means you can fly there, but the hex is under fire. A smaller red border marks danger beyond your move.
+- **Aim lines lead to valid targets.** The selected line shines brighter. Tap a target, tap a line during Attack, or use Q / E to switch targets. Fire still requires confirmation.
+- **The Overmind has a six-row approach.** All 54 hexes are open. The two approach turrets and the third Pylon are gone. Destroying a Pylon in Sector A or B still removes a shield. The rear field blocks guns from shooting into the arena.
+- **The first warning comes on entry.** The eye tracks the approaching Skiff. Once you enter, the music changes and All Range Mode begins. The Overmind marks its fan and launches a stationary rocket on its first response. You have a turn to react before the fan fires and the rocket moves. The beams reach the edge. Your ray still reaches four hexes, or six with Overcharge.
+- **You can preview a rocket’s course.** The dots follow the move you preview and turn pink if the rocket can roll to hit you. It moves up to two hexes on its first flight and three on later flights. The scanner, autopilot, simulator and replay viewer use the same timing. Replay format 3 records the first flight and the viewer still opens formats 1 and 2.
+- The camera eases out to show the arena on entry. The [configuration C report](design/overmind-arena-c/README.md) includes phone and desktop captures and results from 2,000 seeded missions.
+
 ## [0.44.4] - 2026-12-17
 
 ### Fixed

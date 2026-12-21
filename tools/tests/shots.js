@@ -34,7 +34,7 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
   if(ok){await page.waitForTimeout(5000);let p=null;for(let i=0;i<30;i++){await page.waitForTimeout(150);const q=await page.evaluate(()=>__astroRush.screenOf(window.__shotPiece));if(p&&Math.hypot(q.x-p.x,q.y-p.y)<.5){p=q;break}p=q}
    await page.mouse.move(p.x,p.y);await page.mouse.click(p.x,p.y);await page.waitForTimeout(900);await page.screenshot({path:A+'screenshot-action.png'});
    await page.keyboard.press('Escape');await page.evaluate(()=>__astroRush.setSel(null))}else console.log('action: no layout')}
- if(on('victory')){await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.ZONE_Y+1;S.ship.alt=1;S.plan=1;S.cf=[];S.shot=false;S.phase='move';const om=A.overmind;om.shields=[];om.down=[0,1,3,4];om.hp=1;A.syncRP();A.snapCamera();A.setAim('N');A.refresh();
+ if(on('victory')){await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.SPIRE_Y-3;S.ship.alt=1;S.plan=1;S.cf=[];S.shot=false;S.phase='move';const om=A.overmind;om.shields=[];om.down=[0,1,3,4];om.hp=1;A.syncRP();A.snapCamera();A.setAim('N');A.refresh();
    await new Promise(r=>setTimeout(r,2500));A.clearRolls();A.forceRolls(6);await A.doFire()});
   await page.waitForTimeout(6500);await page.screenshot({path:A+'screenshot-victory.png'})}
  await browser.close();

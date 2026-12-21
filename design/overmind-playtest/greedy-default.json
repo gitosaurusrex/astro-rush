@@ -1,0 +1,45 @@
+{
+  "n": 2000,
+  "tuned": false,
+  "pilot": "greedy",
+  "wins": 855,
+  "winPct": 42.75,
+  "losses": {
+    "crossfire": 461,
+    "dart": 56,
+    "turret": 64,
+    "fuel": 76,
+    "rocket": 377,
+    "lance": 92,
+    "ram": 19
+  },
+  "phases": {
+    "1": {
+      "warnings": 1469,
+      "reduced": 0,
+      "multiple": 0
+    },
+    "2": {
+      "warnings": 2051,
+      "reduced": 106,
+      "multiple": 1945
+    },
+    "3": {
+      "warnings": 2321,
+      "reduced": 770,
+      "multiple": 2098
+    },
+    "4": {
+      "warnings": 2604,
+      "reduced": 1293,
+      "multiple": 2454
+    },
+    "5": {
+      "warnings": 2081,
+      "reduced": 0,
+      "multiple": 0
+    }
+  },
+  "rolls": 3519,
+  "overlaps": 860
+}

@@ -1,16 +1,13 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Astro Rush cover generator</title>
+<html lang="en"><head><meta charset="utf-8"><title>Astro Rush legacy 3D scene exporter</title>
 <style>body{margin:0;background:#0b0418;color:#eef2f5;font:14px system-ui,sans-serif}p{margin:12px}img{display:block;max-width:100%}iframe{position:absolute;left:-99999px;width:1200px;height:800px;border:0}</style></head>
 <body><p id="msg">Rendering from the game…</p><img id="out" alt="">
 <script>
-/* Renders the Astro Rush box art from the game itself: the title screen's scene (index.html, buildTitleScene) with
-   the box lettering painted over it (paintBox). Serve the repo, then open tools/cover.html?w=1200&h=1600 (box cover)
-   or ?w=1600&h=640 (README banner) and right-click the image to save it. node tools/tests/cover.js writes both
-   straight into assets/. */
+/* Export a menu-free title scene for design studies. The illustrated cover and banner ship separately. */
 const q=new URLSearchParams(location.search),w=+(q.get('w')||1200),h=+(q.get('h')||1600);
 const f=document.createElement('iframe');f.src='../index.html';document.body.appendChild(f);
 f.onload=async()=>{const msg=document.getElementById('msg');
  try{const win=f.contentWindow;for(let i=0;i<200&&!(win.__astroRush&&win.__astroRush.boxArt);i++)await new Promise(r=>setTimeout(r,50));
-  document.getElementById('out').src=await win.__astroRush.boxArt(w,h);msg.textContent=`${w}×${h}: right-click to save.`}
+  document.getElementById('out').src=await win.__astroRush.boxArt(w,h);msg.textContent=`${w}×${h}: title scene. Right-click to save a study.`}
  catch(e){msg.textContent='Could not reach the game ('+e.message+'). Serve the repo over http rather than opening this file from disk.'}};
 </script></body></html>

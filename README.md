@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Astro Rush: a chrome title over a striped synthwave sun, the Skiff blasting a Dart over a neon hex deck, the Bastion's hex-column wall with red scanning bands and a force-field gate, and the Overmind's crystal spires and the red eye of its keep behind it" width="100%">
+  <img src="assets/banner.png" alt="Astro Rush in chrome lettering above a shower of sparks as the Skiff dodges the Gatekeeper’s lasers over a blue hex grid" width="100%">
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housi
 **Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust. The twist is **altitude**: the height you fly at decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
 <p align="center">
-  <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion's hex-column wall as a Dart explodes against the sunset, a Pylon on the hex deck below and the Overmind's crystal spires and red-eyed keep behind the force-field gate" width="420">
+  <img src="assets/cover.png" alt="Worn Astro Rush box with the red and white Skiff banking away from the Gatekeeper’s laser fire" width="420">
 </p>
 
 ## 🚀 How to play
@@ -54,13 +54,13 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 
 ## 📸 Screenshots
 
-| Locked on to an open spire | All Range Mode in the approach zone |
+| Choosing a target | Navigating Sector A |
 |---|---|
-| ![The Skiff in All Range Mode, lined up on the Overmind's open centre spire: the spire it would hit is outlined in red and pink, and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-outline.png) | ![The Skiff in the approach zone: lit six-way marks on the hexes it can reach, the red hexes of one open spire's warned fan of crossfire, the aim arrows on the edges of the Skiff's hex, and the zone's banded force field standing behind it](assets/screenshot-approach.png) |
+| ![The Skiff lined up with a ray turret](assets/screenshot-action.png) | ![The Skiff navigating between fuel drums and turrets](assets/screenshot-sector.png) |
 
-| Victory | Defeat |
+| The Gatekeeper’s laser warnings | The Gatekeeper in Free Look |
 |---|---|
-| ![The gold VICTORY banner with the Skiff climbing nose-up behind it and light rays fanning out, reading Level 1 cleared, the Overmind is offline, with a Continue button over the hex board](assets/screenshot-victory.png) | ![The DEFEAT banner with the Overmind rising behind it: its keep and red eye over the armour, five crystal spires in front with red light shafts strobing out of the live ones, one spire knocked out and dark and two under honeycomb shields, reading The Overmind holds, out of fuel in the approach zone, with Retry Level 1 and Debrief buttons](assets/screenshot-defeat.png) |
+| ![Three red paths mark the Gatekeeper’s next attack across the Skiff’s movement options](assets/screenshot-gatekeeper-arena.png) | ![The Skiff faces the Gatekeeper and its glowing red diamonds at the wall](assets/screenshot-gatekeeper-rail.png) |
 
 ## 🛠️ For developers
 

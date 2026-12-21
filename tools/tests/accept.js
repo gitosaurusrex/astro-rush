@@ -1,7 +1,8 @@
-// Phase 2 acceptance checks (v0.17.0): a roll of 1 always has a move, All Range Mode switches at row 30 and aims six
+// Phase 2 acceptance checks (v0.17.0): a roll of 1 always has a move, All Range Mode switches on entry and aims six
 // ways, shields slide and wrap over the live spires, a Pylon removes a shield for good, the spires' lanes, and one hit on
 // each of the five spires wins (v0.21.0). node accept.js
 const {open,start}=require('./lib');
+const assert=require('node:assert/strict');
 (async()=>{const {browser,page,errors}=await open();
  await page.evaluate(()=>{window.__fast=true});
  await start(page,'solo');
@@ -34,16 +35,22 @@ const {open,start}=require('./lib');
   om.down=[1];om.shields=[0,2];await A.slideShields(om,1);r.skipDeadRight=om.shields.slice();await A.slideShields(om,-1);await A.slideShields(om,-1);r.skipDeadLeft=om.shields.slice();
   om.down=[];return r});
  // 4. lanes: straight up a spire's column hits it, up an armour column is absorbed, a knocked-out spire absorbs and stops firing
- out.lanes=await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship,om=A.overmind,r={};om.shields=[];om.down=[];s.y=A.DBG.ZONE_Y+2;s.alt=1;
+ out.lanes=await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship,om=A.overmind,r={};om.shields=[];om.down=[];s.y=A.DBG.SPIRE_Y-2;s.alt=1;
   s.x=4;r.E=A.laser('N').k;s.x=3;r.D=A.laser('N').k;s.x=3;r.DtoE=A.laser('NE').k+'@'+A.laser('NE').sec;s.alt=3;r.alt3=A.laser('N').k;s.alt=1;
   om.down=[2];s.x=4;r.deadE=A.laser('N').k;r.cfFromE=A.crossLines(A.closedSecs(om)).filter(l=>l.sec===2).length;r.cfAll=A.crossLines([]).length;om.down=[];return r});
+ out.warnings=await page.evaluate(()=>{
+  const A=__astroRush,S=A.S,ship={x:4,y:A.DBG.ZONE_Y+2,alt:1};
+  const origins=down=>[...new Set(A.rules.planVolley(ship,{down,hp:5-down.length,shields:[0,4]},[],S.turn).map(l=>l.sec))].sort();
+  return [origins([]),origins([3]),origins([1,3])]
+ });
+ assert.deepEqual(out.warnings,[[2],[0,1,2,4],[0,2,4]]);
  // 5. five spires, one hit each = VICTORY; a shield with no spire left to guard powers down
  out.victory=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,om=A.overmind;
   const log=[];
   for(const sec of[0,1,2,3,4]){while(A.busy||S.phase!=='move'&&S.phase!=='fire'){if(S.phase==='over')break;await new Promise(r=>setTimeout(r,50))}
    if(S.phase==='over')break;
    /* keep the target open with a shield on spire I; once only I is left, that shield must power down (the cap) */
-   om.shields=sec===4?om.shields:[4];s.x=A.SPIRES[sec];s.y=A.DBG.ZONE_Y+1;s.alt=1;s.hull=4;s.fuel=16;S.cf=[];S.ents.forEach(e=>{if(e.type==='missile')e.alive=false});
+   om.shields=sec===4?om.shields:[4];s.x=A.SPIRES[sec];s.y=A.DBG.SPIRE_Y-3;s.alt=1;s.hull=4;s.fuel=16;S.cf=[];S.ents.forEach(e=>{if(e.type==='missile')e.alive=false});
    A.setAim('N');A.clearRolls();A.forceRolls(6);const before=S.score;await A.doFire();
    log.push({sec,hp:om.hp,down:om.down.slice(),shields:om.shields.slice(),pts:S.score-before});
    if(S.phase==='move'){const o=A.options().find(q=>q.cost===0);A.clearRolls();await A.doMove(o)}}
@@ -54,7 +61,7 @@ const {open,start}=require('./lib');
  {const r2=await (async()=>{const {browser:b2,page:p2,errors:e2}=await open();await start(p2,'solo');
   const r=await p2.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;const btn=document.getElementById('hold');
    s.x=4;s.y=12;s.alt=1;S.plan=1;S.shot=false;A.refresh();const outside={text:btn.textContent,disabled:btn.disabled};
-   s.x=4;s.y=A.DBG.ZONE_Y+1;s.alt=1;S.plan=1;S.ents.filter(e=>e.type==='turret'&&e.zone==='C').forEach(e=>e.alive=false);A.refresh();const inside={text:btn.textContent,disabled:btn.disabled};
+   s.x=4;s.y=A.DBG.ZONE_Y+1;s.alt=1;S.plan=1;A.refresh();const inside={text:btn.textContent,disabled:btn.disabled};
    const f0=s.fuel;document.body.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));await new Promise(r=>setTimeout(r,1200));
    return{outside,inside,afterSpace:{x:s.x,y:s.y,alt:s.alt,phase:S.phase,fuelSpent:f0-s.fuel,button:btn.textContent}}});
   await b2.close();return{...r,errors:e2}})();

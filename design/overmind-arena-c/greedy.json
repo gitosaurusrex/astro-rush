@@ -1,0 +1,36 @@
+[
+ {
+  "name": "Overmind approach (greedy pilot, current game rules)",
+  "win": "52.4%",
+  "reachVault": "88.5%",
+  "medianTurnsToWin": 29,
+  "avgHullOnWin": "1.93",
+  "avgFuelOnWin": "7.5",
+  "losses": {
+   "rocket": "18.1%",
+   "crossfire": "13.1%",
+   "fuel": "4.9%",
+   "lance": "4.6%",
+   "turret": "3.2%",
+   "dart": "2.8%",
+   "ram": "0.9%"
+  },
+  "dmgPerGame": {
+   "dart": "1.19",
+   "rocket": "0.97",
+   "lance": "0.46",
+   "turret": "0.46",
+   "crossfire": "0.40",
+   "ram": "0.22",
+   "ion tower": "0.03",
+   "forcefield": "0.00"
+  },
+  "hitRate": "63%",
+  "grimTurnShare": "0.3%",
+  "onesThatHurt": "15% of 8891",
+  "gensPerGame": "0.51",
+  "rerollsPerLayout": "0.00",
+  "gatekeeperKills": "90.0%",
+  "bankedPerksUsed": "0.89"
+ }
+]

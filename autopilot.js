@@ -34,9 +34,9 @@
 'use strict';
 
 const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 'SECTIONS', 'SPEC', 'TUNE',
-  'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire'];
+  'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire', 'rocketLimit'];
 /* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn),
-   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y-5, ZONE_Y-2),
+   LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y, ZONE_Y),
    and the Gatekeeper's arena: ARENA_Y0, KEEP_Y, KEEP_WAKE, INNER_Y and pickLance (v0.28.0; without them there's no arena) */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
@@ -60,7 +60,7 @@ function create(R) {
   const N = W * L;
   /* rows the game keeps as numbers: the walls, where the Overmind starts to respond, where it launches rockets */
   const WALLS = R.WALLROWS || (R.OUTER_Y != null ? [R.OUTER_Y, R.INNER_Y] : [8, 18]),
-    OM_Y = R.OM_Y || R.OM_WAKE_Y || ZONE_Y - 5, ROCKET_Y = R.ROCKET_Y || ZONE_Y - 2;
+    OM_Y = R.OM_Y || R.OM_WAKE_Y || ZONE_Y, ROCKET_Y = R.ROCKET_Y || ZONE_Y;
   /* the tank holds what a level starts with (TUNE.startFuel; FUEL_MAX if the game names it) */
   const TANK = () => R.FUEL_MAX || R.TUNE.startFuel || 20;
   /* the Gatekeeper's arena (rules with ARENA_Y0): All Range Mode while it stands, a sealed wall behind it */
@@ -95,7 +95,7 @@ function create(R) {
   /* a plain copy of what the player can see. Works on the game's S and on the simulator's state alike. */
   function snapshot(S) {
     const ents = S.ents.map(e => {
-      const c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0 };
+      const c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0 };
       if (e.type === 'overmind') { c.shields = (e.shields || []).slice(); c.down = (e.down || []).slice(); }
       return c;
     });
@@ -107,13 +107,13 @@ function create(R) {
       perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
       bank: S.bank ? { k: S.bank.k || S.bank } : null,
       salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
-      turn: S.turn | 0, won: !!S.won, over: null
+      pulse:S.pulse, lab:S.lab, turn: S.turn | 0, won: !!S.won, over: null
     };
   }
   function clone(st) {
     const ents = new Array(st.ents.length);
     for (let i = 0; i < ents.length; i++) {
-      const e = st.ents[i], c = { id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt };
+      const e = st.ents[i], c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt };
       if (e.type === 'overmind') { c.shields = e.shields.slice(); c.down = e.down.slice(); }
       ents[i] = c;
     }
@@ -121,7 +121,7 @@ function create(R) {
       ship: { x: st.ship.x, y: st.ship.y, alt: st.ship.alt, hull: st.ship.hull, fuel: st.ship.fuel },
       cells: st.cells, ents, radar: Object.assign({}, st.radar), cf: st.cf, lance: st.lance,
       perk: st.perk ? { k: st.perk.k, left: st.perk.left, cb: st.perk.cb } : null, bank: st.bank,
-      salv: st.salv.map(c => Object.assign({}, c)), turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
+      salv: st.salv.map(c => Object.assign({}, c)), pulse:st.pulse, lab:st.lab, turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
     };
   }
   const omOf = st => { for (const e of st.ents) if (e.type === 'overmind') return e; return null; };
@@ -177,7 +177,7 @@ function create(R) {
       else if (e.type === 'gen') nGens++;
     }
     // a warned crossfire line ends on the first ground piece in its path (v0.42.2), so a piece shot down lets it run on
-    for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx]++;
+    for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx] = 1;
     // the warned laser beams fire in one volley, one roll if you're on any of them: lnN marks their hexes
     const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of l.hexes) lnN[hy * W + hx] = 1;
     const shut = om ? closedSecs(om) : [];
@@ -410,35 +410,48 @@ function create(R) {
       st.lance = R.pickLance(kp.x, s.x, s.y, st.ents);
     } else st.lance = [];
     const om = omOf(st);
+    const finale = T.altitudeFinale && om && om.hp === 1 && !st.lab?.rockets && R.altitudeVolley;
     if (om && om.alive && s.y >= OM_Y) {
       for (const m of st.ents) {
         if (!m.alive || m.type !== 'missile') continue;
         let mk = m.y * W + m.x, pk = -1; const held = rocketHeld(st);
-        for (let i = 0; i < 3 && m.alive; i++) {
+        for (let i = 0; i < R.rocketLimit(m) && m.alive; i++) {
           const nk = rocketToward(mk, sk, held, pk); pk = mk; mk = nk; const na = rocketAlt(m.alt, s.alt, held, mk); m.x = mk % W; m.y = (mk / W) | 0; m.alt = na;
           if (ci.w[mk] > na || (ci.f[mk] >> na & 1)) { m.alive = false; break; }
           if (mk === sk && na === s.alt) { m.alive = false; if (d6(rnd) >= 3) damage(st, true); break; }
         }
+        m.fresh = false;
         if (m.alive && R.passed(m, s)) m.alive = false;
         if (st.over) return;
       }
-      for (const l of st.cf) {
-        if (cfHexes(st, l).some(([hx, hy]) => hx === s.x && hy === s.y)) { if (d6(rnd) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
+      if (st.pulse === s.alt) {
+        damage(st, true);
+        if (st.over) return;
+      } else for (const l of st.cf) {
+        if (cfHexes(st, l).some(([hx, hy]) => hx === s.x && hy === s.y)) { if (d6(rnd) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; break; }
       }
-      st.cf = [];
+      st.pulse = null; st.cf = [];
       /* the shield die is rolled only while the Overmind has a shield to move (v0.42.3) */
       const v = om.shields.length ? d6(rnd) : 3, dir = v <= 2 ? -1 : v >= 5 ? 1 : 0;
       if (dir) { const live = liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
       let rockets = 0; for (const e of st.ents) if (e.alive && e.type === 'missile') rockets++;
-      if (s.y >= ROCKET_Y && rockets < T.liveRockets) {
+      if (!finale && s.y >= ROCKET_Y && rockets < T.liveRockets) {
         const shut = closedSecs(om), open = SPIRES.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(SPIRES[a] - s.x) - Math.abs(SPIRES[b] - s.x));
         if (open.length) {
           const sx = SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1);
-          st.ents.push({ id: -(st.ents.length + 1), type: 'missile', x: mx, y: SPIRE_Y, alt: Math.floor(rnd() * 3), hp: 1, alive: true });
+          st.ents.push({ id: -(st.ents.length + 1), fresh: true, type: 'missile', x: mx, y: SPIRE_Y, alt: Math.floor(rnd() * 3), hp: 1, alive: true });
         }
       }
     }
-    if (om && om.alive && s.y >= OM_Y) st.cf = R.pickCrossfire(s.x, s.y, closedSecs(om), T.crossfireLines, st.ents);
+    if (om && om.alive && s.y >= OM_Y) {
+      st.cf = R.planVolley
+      ? R.planVolley(s,om,st.ents,st.turn,st.lab || {})
+      : R.pickCrossfire(s.x,s.y,closedSecs(om),T.crossfireLines,st.ents);
+      if (finale) {
+        const plan = R.altitudeVolley(s,st.ents,st.cells,st.cf);
+        st.cf = plan.fan; st.pulse = plan.pulse;
+      }
+    }
     for (let i = st.salv.length - 1; i >= 0; i--) { const c = st.salv[i]; if (c.born >= st.turn) continue; c.left--; if (c.left <= 0) st.salv.splice(i, 1); }
     // perks count uses (v0.37.0), not turns: Cold burn spends the roll it boosted, here at the end of the turn
     if (st.perk && st.perk.k === 'coldburn' && st.perk.cb === st.turn) spend(st, 'coldburn');
@@ -494,13 +507,14 @@ function create(R) {
         const m = st.ents[i];
         if (n.rams && n.rams.includes(m.id)) continue;
         let mk = m.y * W + m.x, ma = m.alt, pk = -1;
-        for (let j = 0; j < 3; j++) {
+        for (let j = 0; j < R.rocketLimit(m); j++) {
           const nk = rocketToward(mk, k, ix.rh, pk); pk = mk; mk = nk; ma = rocketAlt(ma, a, ix.rh, mk);
           if (ix.w[mk] > ma || (ix.f[mk] >> ma & 1)) break;
           if (mk === k && ma === a) { TP[c] = 4 / 6; TI[c++] = i; break; }
         }
       }
-      if (ix.cfN[k]) { const p = pOf(R.TUNE.crossfireNeed + (a >= 3 ? 1 : 0)); for (let j = 0; j < ix.cfN[k]; j++) { TP[c] = p; TI[c++] = -1; } }
+      if (a === st.pulse) { TP[c] = 1; TI[c++] = -1; }
+      else if (ix.cfN[k]) { TP[c] = pOf(R.TUNE.crossfireNeed + (a >= 3 ? 1 : 0)); TI[c++] = -1; }
     }
     return c;
   }
