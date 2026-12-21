@@ -52,19 +52,20 @@ The quick score also docks a Somersault a little (`LOOP_TAX`, 0.03, `model.setLo
 
 The time cap only stops a search early on a slow device; the benchmark runs without it.
 
-On the v0.42.0 rules (the Gatekeeper's arena and fan of laser beams, the Overmind's crossfire fan, salvage and perks counting uses, the Keep or Activate now question), with `MS=0` and perks on:
+On the v0.47.7 rules (the open 9 × 6 arena, two Pylons, every live spire's fan from 4 spires down, mirrors, one shared crossfire roll, the rocket's slow first flight and the altitude pulse), with `MS=0` and perks on:
 
 | Bot | Missions | Wins | Main causes of defeat | Gatekeeper killed | Think time a turn (median / p90 / max) |
 |---|---|---|---|---|---|
-| Simulator's greedy bot | 2,000 | 23.3% | rocket 37.5%, crossfire 23.9%, turret 6.4% | 91.5% | 0.5 / 2.7 / 62 ms |
-| 0 reflex | 2,000 | 47.0% | rocket 25.1%, crossfire 13.9%, turret 7.2% | 98.2% | 0.1 / 0.5 / 26 ms |
-| 1 steady | 2,000 | 65.2% | rocket 17.6%, crossfire 10.3%, turret 3.4% | 99.0% | 54 / 161 / 748 ms |
-| 2 sharp | 2,000 | 75.3% | rocket 12.6%, crossfire 7.0%, turret 2.6% | 99.3% | 120 / 356 / 1,566 ms |
-| 3 ace | 500 | 74.8% | rocket 9.6%, crossfire 9.4%, turret 3.8% | 99.0% | 596 / 1,462 / 4,893 ms |
+| Simulator's greedy bot | 2,000 | 42.8% | crossfire 24.8%, rocket 17.4%, the Gatekeeper's beams 3.9% | 91.3% | 0.6 / 3.9 / 73 ms |
+| 0 reflex | 2,000 | 63.8% | crossfire 17.5%, rocket 10.4%, fuel 4.8% | 97.9% | 0.1 / 0.8 / 34 ms |
+| 1 steady | 500 | 78.6% | crossfire 11.0%, rocket 7.2%, the Gatekeeper's beams 1.6% | 98.4% | 88 / 344 / 1,973 ms |
+| 2 sharp | 200 | 79.5% | crossfire 13.5%, rocket 5.5%, fuel 1.0% | 99.5% | 162 / 612 / 1,692 ms |
 
-Level 3 flew 500 missions (seeds 0-499), and level 2 won 72.2% on those same seeds, so ace is worth about 2.6 points for five times the think time. Nearly every loss is now in the Overmind's approach zone, to its homing rockets and the crossfire fan; the Gatekeeper's beams cost under 1% of missions at every level. On the v0.24.0 board (before the Gatekeeper, the crossfire fan and perks) the same levels won 71.9%, 79.8%, 87.1% and 89.2%, against 28.1% for the greedy bot: the mission is harder now for both bots, and the gap between them is wider.
+Every mission is seeded from 0 up, and no action was refused (`mismatch` 0). At these sample sizes a win rate is good to about 2 points either way for the first two rows, 4 for level 1 and 6 for level 2. Level 3 hasn't been re-flown on these rules.
 
-Think times are one core of a cloud machine. In Chromium at 4x CPU throttling (about a mid-range phone), a level 1 mission took a median 212 ms a turn (max 805 ms) and a level 2 mission 721 ms (max 2.0 s); the time caps (400 ms and 1 s) keep the slowest turns in check on a real phone. Level 3's 2.5 s cap makes it a desktop level.
+The Overmind fight is easier for the bots than it was on the v0.42.0 rules, where they won 23.3%, 47.0%, 65.2% and 75.3% (2,000 missions each), and level 3 won 74.8% of 500. The rocket's slow first flight and steering cut its share of the defeats, and crossfire now leads. The altitude pulse alone rarely ends a mission (1.1% for the greedy bot, 0.3% at level 0).
+
+Think times are one core of a cloud machine, busy with other work for the v0.47.7 runs, so read the longest turns as upper limits. In Chromium at 4x CPU throttling (about a mid-range phone, measured on v0.42.0), a level 1 mission took a median 212 ms a turn (max 805 ms) and a level 2 mission 721 ms (max 2.0 s); the time caps (400 ms and 1 s) keep the slowest turns in check on a real phone. Level 3's 2.5 s cap makes it a desktop level.
 
 ## Use it
 
