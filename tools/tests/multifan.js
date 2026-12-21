@@ -59,3 +59,25 @@ for(const alt of [0,1,2,3]) for(let die=1;die<=6;die++) for(const cancel of [fal
   assert.equal(4-s.hull,+(die>=g.TUNE.crossfireNeed+(alt===3?1:0)));
 }
 console.log({cases,trimmed,shielded,overlaps,maxMirrors,rolls});
+
+// On an open final board every possible single spire must leave an in-place
+// vertical escape, including after rebuilding reflected beams from full paths.
+let locks=0;
+const cells=Array.from({length:g.L},()=>Array.from({length:g.W},()=>({w:0,f:0})));
+for(const sec of all)for(let y=g.ZONE_Y;y<=g.MAXROW;y++)for(let x=0;x<g.W;x++)
+for(const alt of [0,1,2,3])for(const turn of [0,1]){
+  const om={type:'overmind',alive:true,hp:1,down:all.filter(i=>i!==sec),shields:[]};
+  const s={x,y,alt,fuel:3},base=g.planVolley(s,om,[om],turn);
+  const {pulse,fan}=g.altitudeVolley(s,[om],cells,base);
+  assert.equal(pulse,alt);
+  for(const l of fan)assert(!g.cfLive(l,[om]).hexes.some(([u,v])=>u===x&&v===y));
+  const idle={pulse:null,fan:base};
+  assert.deepEqual(g.altitudeVolley({...s,fuel:alt===0?2:1},[],cells,base),idle);
+  assert.deepEqual(g.altitudeVolley(s,[{type:'missile',alive:true}],cells,base),idle);
+  cells[y][x].f=15;
+  assert.deepEqual(g.altitudeVolley(s,[],cells,base),idle);
+  cells[y][x].f=0;
+  locks++;
+}
+assert.equal(locks,2160);
+console.log({locks});

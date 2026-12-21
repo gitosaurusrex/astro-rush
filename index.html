@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Astro Rush: an outrun space game in neon 3D. Fly your Skiff over the Bastion's walls, juggle altitude and fuel, and roll dice to shut down the Overmind.">
+<meta name="description" content="Astro Rush: an outrun space game in neon 3D. Fly your Skiff over the Bastion's walls, juggle altitude and fuel, and roll dice to breach the fortress.">
 <meta name="theme-color" content="#0b0418">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -435,7 +435,13 @@ body.fl .flLbl{display:block}
 /* debrief buttons (end of mission): on phones, one full-width button per line, the main choice on top (v0.26.6) */
 @media (max-width:520px){.modal .btns.endb{flex-direction:column;gap:10px;margin-top:20px}.modal .btns.endb button{width:100%;min-height:48px;font-size:16px}}
 @media (max-width:520px){.debrief .dg{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.debrief .dt{padding:5px 7px}.debrief .dt span{font-size:10.5px;letter-spacing:.03em}.debrief .dt b{font-size:18px}.debrief .dt small{font-size:10.5px}}
-/* ===== defeat banner (see showDefeat): The Overmind rises behind DEFEAT ===== */
+/* Defeat reveals only what the pilot has already seen. */
+.dft:not([data-unit="overmind"]) .dward,.dft[data-unit="overmind"] .dportrait{display:none}
+.dft .dportrait{width:min(72vw,500px,58vh);aspect-ratio:400/260;position:relative;animation:dftRise .9s ease-out both}
+.dft .dportrait img{width:100%;height:76%;object-fit:contain;filter:drop-shadow(0 0 5px #ff406b88) drop-shadow(0 0 24px #ff152950)}
+.dft[data-unit="ship"] .dportrait img{filter:saturate(.45) brightness(.76) drop-shadow(0 0 20px #ff305966)}
+.dft.done .dportrait{animation:none}
+.dft .dsub{text-align:center;text-wrap:balance}
 .dft{position:fixed;inset:0;z-index:12;display:grid;place-items:center;overflow:hidden;cursor:pointer;-webkit-backdrop-filter:grayscale(.85) brightness(.55);backdrop-filter:grayscale(.85) brightness(.55);background:radial-gradient(ellipse at 50% 46%,rgba(40,6,30,.25),rgba(4,2,10,.92) 72%);animation:dftDim .9s ease-out both}
 .dft[hidden]{display:none}
 .dft::before{content:"";position:absolute;inset:0;background:rgba(255,40,90,.32);animation:dftFlash .5s ease-out both;pointer-events:none}
@@ -710,6 +716,12 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 @media (pointer:coarse){.sppress .key{display:none}.sppress .tap{display:inline}}
 @keyframes spBlink{0%{opacity:1}100%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.splash::before,.spgrid,.spstage,.spfront::after,.sppress b{animation:none}.spstage{transform:rotateY(20deg) rotateX(5deg)}}
+#pulseAlert{position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);background:#170c22f5;border:1px solid #fb4a68;box-shadow:0 0 18px #ff24402b;color:white;padding:6px 11px;font:600 14px "Chakra Petch",sans-serif;white-space:nowrap;pointer-events:none}
+#pulseAlert b{color:#ff8294;letter-spacing:.7px;margin-right:10px}
+body.fl #pulseAlert,body.cine #pulseAlert{display:none}
+#altim .lvl.locked,#afly .lvl.locked{color:white;border-color:#ff4968;background:repeating-linear-gradient(135deg,#8b152d 0 5px,#6a0a25 5px 10px);opacity:1}
+@media(max-width:1000px){#pulseAlert{top:48px}}
+@media(max-width:860px){#pulseAlert{top:10px;left:10px;transform:none;font-size:13px}}
 </style>
 </head>
 <body>
@@ -741,6 +753,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 </header>
 
 <main id="stage">
+ <div id="pulseAlert" hidden role="status"></div>
  <canvas id="cv" aria-label="3D game board"></canvas>
  <div class="coach" id="coach" hidden></div>
  <div class="ucard" id="ucard" hidden aria-live="polite">
@@ -760,7 +773,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <path d="M25.6 22.3 L28 14.4 L18.4 8.1 L6.4 9.7 L4 17.6 L13.6 23.9 Z" fill="rgba(11,4,24,.6)" stroke="#0b0418" stroke-width="3.6" stroke-linejoin="round"/><path d="M25.6 22.3 L28 14.4 L18.4 8.1 L6.4 9.7 L4 17.6 L13.6 23.9 Z" fill="none" stroke="url(#scg)" stroke-width="1.6" stroke-linejoin="round"/>
   <g clip-path="url(#scc)"><g class="sw"><rect x="14.4" y="6" width="3.2" height="20" fill="#fff" opacity=".9"/><rect x="11" y="6" width="10" height="20" fill="url(#scg)" opacity=".35"/></g></g><circle cx="16" cy="16" r="1.4" fill="#ff4fd8"/></svg>
  <div class="bkey" id="bkey" aria-label="Board key">
-    <span class="lg" data-tip="lg-ok"><i style="background:#39ffb0"></i>Clear</span>
+    <span class="lg" data-tip="lg-ok"><i style="background:#39ffb0"></i><span id="moveKey">Clear</span></span>
     <span class="lg" data-tip="lg-zap"><i style="background:#ffd23a"></i>Hazard</span>
     <span class="lg" data-tip="lg-cf"><i style="background:#ff3b5c"></i>Crossfire</span>
     <span class="lg" id="lgGun" data-tip="lg-gun"><i style="border:2px solid #ff4d5a;border-radius:50%"></i>In range</span>
@@ -826,6 +839,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 <div class="dft" id="defeat" hidden role="dialog" aria-modal="true" aria-labelledby="dftWord"><div class="dstack">
  <div class="dash"><i style="left:0%;animation-duration:4s;animation-delay:0.0s;--dx:-40px"></i><i style="left:37%;animation-duration:5s;animation-delay:0.5s;--dx:0px"></i><i style="left:74%;animation-duration:6s;animation-delay:1.0s;--dx:40px"></i><i style="left:11%;animation-duration:7s;animation-delay:1.5s;--dx:-40px"></i><i style="left:48%;animation-duration:8s;animation-delay:2.0s;--dx:0px"></i><i style="left:85%;animation-duration:4s;animation-delay:2.5s;--dx:40px"></i><i style="left:22%;animation-duration:5s;animation-delay:3.0s;--dx:-40px"></i><i style="left:59%;animation-duration:6s;animation-delay:0.0s;--dx:0px"></i><i style="left:96%;animation-duration:7s;animation-delay:0.5s;--dx:40px"></i><i style="left:33%;animation-duration:8s;animation-delay:1.0s;--dx:-40px"></i><i style="left:70%;animation-duration:4s;animation-delay:1.5s;--dx:0px"></i><i style="left:7%;animation-duration:5s;animation-delay:2.0s;--dx:40px"></i><i style="left:44%;animation-duration:6s;animation-delay:2.5s;--dx:-40px"></i><i style="left:81%;animation-duration:7s;animation-delay:3.0s;--dx:0px"></i><i style="left:18%;animation-duration:8s;animation-delay:0.0s;--dx:40px"></i><i style="left:55%;animation-duration:4s;animation-delay:0.5s;--dx:-40px"></i><i style="left:92%;animation-duration:5s;animation-delay:1.0s;--dx:0px"></i><i style="left:29%;animation-duration:6s;animation-delay:1.5s;--dx:40px"></i><i style="left:66%;animation-duration:7s;animation-delay:2.0s;--dx:-40px"></i><i style="left:3%;animation-duration:8s;animation-delay:2.5s;--dx:0px"></i><i style="left:40%;animation-duration:4s;animation-delay:3.0s;--dx:40px"></i><i style="left:77%;animation-duration:5s;animation-delay:0.0s;--dx:-40px"></i><i style="left:14%;animation-duration:6s;animation-delay:0.5s;--dx:0px"></i><i style="left:51%;animation-duration:7s;animation-delay:1.0s;--dx:40px"></i><i style="left:88%;animation-duration:8s;animation-delay:1.5s;--dx:-40px"></i><i style="left:25%;animation-duration:4s;animation-delay:2.0s;--dx:0px"></i></div>
  <div class="wrings"><span class="wr"></span><span class="wr"></span><span class="wr"></span></div>
+ <div class="dportrait" aria-hidden="true"><img id="dftUnit" alt=""></div>
  <svg class="dward" viewBox="0 0 400 260" aria-hidden="true">
   <defs><linearGradient id="ovoid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14122a"/><stop offset="1" stop-color="#05040c"/></linearGradient>
    <linearGradient id="oshaft" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd0da"/><stop offset=".2" stop-color="#ff5a7a" stop-opacity=".95"/><stop offset=".6" stop-color="#ff2e4d" stop-opacity=".5"/><stop offset="1" stop-color="#ff2e4d" stop-opacity="0"/></linearGradient>
@@ -889,6 +903,7 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. The two sector Pylons each power one sliding shield. With five spires, the open spire with the nearest beam fires. At four or fewer, every surviving spire can fire, even through its own shield. Destroy a spire to cancel just its fan.</li>
   <li><b>Crossfire.</b> The Overmind marks red hexes a turn ahead. At three spires, one diagonal per fan can bounce off the rim. At two or fewer, both can bounce. The Overmind holds back beams when needed so you can avoid crossfire by staying put or moving one step. Rockets can still threaten that route.</li>
+  <li><b>Last spire.</b> Rocket launches stop. Once the last rocket clears, four wedges light up at your current altitude. The pulse hits that level across the entire arena. Change altitude or destroy the spire before it fires. Staying at that level costs one shield without a roll, even if a beam also crosses your hex. A Deflector can absorb it. If a one-thrust altitude change in place would leave no safe route with fuel left, only the beams fire.</li>
   <li><b>One roll.</b> All beams covering you share one roll and can cost at most one shield. A rocket rolls separately.</li>
   <li><b>Homing rocket.</b> Preview a move to see its course. Pink dots mean it can roll to hit on 3+. It flies 2 hexes on its first flight and 3 after that, changing altitude one level per step. Shoot it at its altitude or slip past it.</li>
  </ul>
@@ -921,11 +936,12 @@ button,button:disabled,summary,.uport,.lg,#cv{cursor:inherit}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.46.1',RELEASED='2026-12-20';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.47.0',RELEASED='2026-12-21';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
  crossfireFan:1,     // fans include the straight ray and both on-board diagonals
+ altitudeFinale:true,
  firstRocketFlight:2, // set to 3 to remove the slower first flight
  liveRockets:1,      // homing rockets in flight at once
  dartSpeed:3,        // hexes a hunting Dart flies each turn (v0.24.0)
@@ -1477,6 +1493,26 @@ function pickCrossfire(sx,sy,closed,n,ents){
 function planVolley(ship,om,ents,turn,settings){
  return Overmind.volley({W,SPIRES,ZONE_Y,TUNE,hexLine,hexDist,stepsFrom,crossLines,closedSecs,pickCrossfire},
   ship,om,ents,turn,settings)
+}
+// Lock a single layer before the thrust roll. A pilot with one thrust
+// must be able to dodge vertically in place, with fuel left afterwards.
+function altitudeVolley(s,ents,cells,fan){
+ const idle={pulse:null,fan};
+ if(ents.some(e=>e.alive&&e.type==='missile'))return idle;
+ const cell=cells[s.y][s.x];
+ const escape=[s.alt-1,s.alt+1].some(a=>a>=0&&a<=3&&s.fuel>(a>s.alt?2:1)&&
+  cell.w<=a&&!(cell.f>>a&1)&&!ents.some(e=>e.alive&&e.x===s.x&&e.y===s.y&&
+   blocksAlt(e,a)));
+ if(!escape)return idle;
+ const safe=fan.flatMap(l=>{
+  const i=l.hexes.findIndex(([x,y])=>x===s.x&&y===s.y);
+  if(i<0)return [l];
+  // Keep the outbound beam if only its reflection crosses the Skiff.
+  if(!l.direct||i<l.direct)return [];
+  const hexes=l.hexes.slice(0,l.direct);
+  return [{...l,hexes,full:hexes,direct:0}]
+ });
+ return {pulse:s.alt,fan:safe}
 }
 function firingSpires(lines){
  const names=[...new Set(lines.map(l=>SECT_NAME[l.sec]))].sort();
@@ -2849,7 +2885,7 @@ const TACTICS={
  missile:'Follow the dots. Pink means it can reach you on its next flight. It flies 2 hexes the first time, then 3, adjusting altitude one level per hex. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Each Pylon powers one of the Overmind\'s shields. Line up from ALT 0 and hit it twice: that shield goes dark for good.',
  keeper:'All Range Mode is on in its arena: fire along any of the six hex lines, from ALT 0–2. It slides along its rail on a die roll, so line up again after it moves, on a diagonal if need be. Its laser beams fan out down its column and both diagonals, the very lines you hit it from: shoot first, then fly off the red hexes. Three hits bring it down, and the wall behind it sinks.',
- overmind:'Stay on the bright hexes. Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. At four spires or fewer, even shielded spires can fire. Destroying one cancels only its beams. All red hexes share one attack roll.'};
+ overmind:'Stay on the bright hexes. Line up on a live spire with no shield: straight up its column, or along a diagonal into one of its angled faces, from ALT 0–2. One hit knocks it out. At four spires or fewer, even shielded spires can fire. Destroying one cancels only its beams. All red hexes share one attack roll. At the last spire, watch the altimeter. Change altitude to dodge the pulse.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Laser beams'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots) */
 function hitRow(e){const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='turret'||e.type==='flak')?SALVAGE.ghostPenalty:0),cap=n=>n&&n<=6?n+'+':null;
@@ -2954,7 +2990,9 @@ function domainView(on){
   if(!domain.art){
    domain.art=createOvermindDomain(THREE,graphicsMode,W,APPROACH_ROWS);
    domain.art.group.position.set(W/2,0,-(ZONE_Y+.5));
-   scene.add(domain.art.group)
+   domain.projectors=createPulseArray(THREE,APPROACH_ROWS,LV);
+   domain.projectors.group.position.copy(domain.art.group.position);
+   scene.add(domain.art.group,domain.projectors.group)
   }
   const s=S.ship;
   domain.art.reset(s.x+.5-W/2,hy(s.x,s.y)-ZONE_Y-.5);
@@ -2976,6 +3014,8 @@ function domainView(on){
   const flare=keep?.g.userData.flare;
   if(flare)flare.visible=false
  }
+ domain.wave=0;
+ if(domain.projectors)domain.projectors.group.visible=false;
  if(domain.art)domain.art.group.visible=on;
  grid.visible=staticG.visible=!on;
  if(arenaG)arenaG.visible=!on;
@@ -2983,8 +3023,14 @@ function domainView(on){
  if(EDGE.g)EDGE.g.visible=!on;
  if(!on&&mirror)mirror.last=-Infinity;
 }
+async function dischargePulse(){
+ sfx('wallRumble');
+ if(!reduceMotion())await tween(domain,{wave:1},740);
+ domain.wave=0
+}
 function domainFrame(t){
  const om=overmind();
+ domain.projectors.update(t,S.pulse,domain.wave,reduceMotion());
  domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion());
  if(domain.ruin){
   const k=domain.fall;
@@ -3035,7 +3081,10 @@ function approachFrame(){
  return t*t*(3-2*t)*Math.max(0,Math.min(1,2-zoomMul))
 }
 function isoHalfHeight(aspect){
- if(domain.active)return Math.max(5.94,5.95/aspect)/zoomMul;
+ if(domain.active){
+  const finale=TUNE.altitudeFinale&&overmind()?.hp<=1&&!S.lab?.rockets;
+  return Math.max(5.94,(finale?7.75:5.95)/aspect)/zoomMul
+ }
  const k=approachFrame();
  return Math.max(5+.8*k,(4.2+1.7*k)/aspect)/zoomMul}
 function updateCamera(){const sp=RP.get('ship'),k=approachFrame();
@@ -3541,9 +3590,13 @@ function refresh(){if(!S)return;const s=S.ship;
  const ph=S.phase==='anim'?(S.animOf||'enemy'):S.phase==='roll'?'move':S.phase;const order=['move','fire','enemy'];
  document.querySelectorAll('.step').forEach(el=>{const i=order.indexOf(el.dataset.s),j=order.indexOf(ph);el.classList.toggle('on',i===j);el.classList.toggle('done',j>i)});placePill();
  const cur=s.alt,pl=S.phase==='move'?S.plan:s.alt,mv=S.phase==='move'&&!busy;
+ const alert=$('pulseAlert');
+ alert.hidden=S.pulse==null||S.phase==='over';
+ $('moveKey').textContent=alert.hidden?'Clear':'Move';
+ if(!alert.hidden)alert.innerHTML='<b>⚠ PULSE · ALT '+S.pulse+'</b>'+(pl===S.pulse?(S.phase==='fire'?'Still in range':'Change altitude'):pl===cur?'Pulse evaded':'ALT '+pl+' planned');
  const focusL=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.l:null;
  const tal=S.tut?tutAllowedMove():null,opts=mv?options():[];
- $('altim').innerHTML=[3,2,1,0].map(a=>{const reach=(a===cur&&opts.length>0)||opts.some(o=>o.a===a)&&(tal===null||(tal&&(a===tal.a||a===cur)));return`<button class="lvl ${a===cur?'cur':''} ${a===pl&&mv?'plan':''} ${tal&&mv&&a===tal.a&&pl!==a?'pulse':''}" data-l="${a}" data-tip="lvl${a}" role="radio" aria-checked="${a===pl}" ${!mv||!reach?'disabled':''} aria-label="Altitude ${a}">${a}${SHIPSVG}</button>`}).join('');
+ $('altim').innerHTML=[3,2,1,0].map(a=>{const reach=(a===cur&&opts.length>0)||opts.some(o=>o.a===a)&&(tal===null||(tal&&(a===tal.a||a===cur)));return`<button class="lvl ${a===S.pulse?'locked':''} ${a===cur?'cur':''} ${a===pl&&mv?'plan':''} ${tal&&mv&&a===tal.a&&pl!==a?'pulse':''}" data-l="${a}" data-tip="lvl${a}" role="radio" aria-checked="${a===pl}" ${!mv||!reach?'disabled':''} aria-label="Altitude ${a}${a===S.pulse?', pulse target':''}">${a}${SHIPSVG}</button>`}).join('');
  if(focusL!=null){const b=$('altim').querySelector(`[data-l="${focusL}"]`);if(b&&!b.disabled)b.focus()}
  $('altim').classList.toggle('one',$('altim').querySelectorAll('.lvl:not(:disabled)').length<2);
  if(!$('afly').hidden)altFly(!$('altim').classList.contains('one'));
@@ -3602,7 +3655,8 @@ function tipFor(k){const s=S.ship;
   {const lp=loopOpt();if(lp){const z=lp.ev.filter(e=>e.k==='zap').length,rm=lp.ev.find(e=>e.k==='ram');
    return{t:'Somersault',b:`Loop ${lp.top>lp.a?'up and over':'down and under'} through ALT ${lp.top} and come back to ${cn(lp.x,lp.y)} at ALT ${lp.a}, still lined up: ${plural(lp.cost,'thrust')}, fuel −1. Outside All Range Mode it's the only way to stay on your hex.${z?` <span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`:''}${rm?` <span class="warn">Rams a ${esc(rm.what)}: −1 shield.</span>`:''}${lp.ok?' Shortcut: Space.':` <span class="bad">${loopNote()}</span>`}`}}}
   return{t:S.phase==='fire'&&!busy&&!S.shot&&laser().k==='ent'?'Hold fire':'End turn',b:'Skip shooting and let the Overmind respond. Shortcut: Space.'};
- case'lg-ok':return{t:OPT.cb?'Blue hex':'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust. A red hex is under fire. A full border means you can still move there.'};
+ case'lg-ok':if(S.pulse!=null)return{t:'Move',b:'These hexes are within reach. The pulse hits every hex at ALT '+S.pulse+'. Change altitude to dodge it.'};
+  return{t:OPT.cb?'Blue hex':'Green hex',b:'A clear flight path at your planned altitude, within this turn\'s thrust. A red hex is under fire. A full border means you can still move there.'};
  case'lg-zap':return{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path crosses a force field or rams a Dart. Each costs 1 shield point.'};
  case'lg-cf':return{t:'Crossfire',b:`The Overmind warns of its next crossfire with red${OPT.cb?' cross-hatched':''} hexes. A full red border marks a destination you can reach. A smaller border shows danger beyond your move. Anything on those hexes when the Overmind fires, at any altitude, is hit on ${TUNE.crossfireNeed}+ (${TUNE.crossfireNeed+1}+ at ALT 3). All warned spires share one roll. Destroying one cancels only its own beams. A rocket rolls separately.`};
  case'lg-gun':return{t:'Red ring',b:'At least one turret or ion tower can shoot at that hex at your planned altitude. Click a turret or ion tower on the board to scan it and see its reach.'};
@@ -3653,10 +3707,11 @@ function defaultGuide(){const s=S.ship;
    const rm=g.ev.find(e=>e.k==='ram');if(rm&&pl)items.push(`<span class="warn">Rams a ${esc(rm.what)}: −1 shield, and it's destroyed.</span>`);
    const course=pl&&rocketCourse(g);
    if(course&&course.hit)items.push('<span class="bad">Homing rocket reaches you here · hits on 3+.</span>');
-   if(!z&&!rm&&pl&&!course?.hit&&!onCrossfire(g.x,g.y).length&&!onLance(g.x,g.y).length)items.push('<span class="ok">Clear flight path.</span>');
+   if(S.pulse===g.a)items.push(`<span class="bad">Pulse at ALT ${g.a}. Change altitude to avoid losing a shield.</span>`);
+   if(g.a!==S.pulse&&!z&&!rm&&pl&&!course?.hit&&!onCrossfire(g.x,g.y).length&&!onLance(g.x,g.y).length)items.push('<span class="ok">Clear flight path.</span>');
    for(const c of S.salv)if(g.path.some(([x,y])=>x===c.x&&y===c.y))items.push(`<span class="ok">Picks up the salvage canister at ${cn(c.x,c.y)}.</span>`);
    const hits=onCrossfire(g.x,g.y);
-   if(pl&&hits.length)items.push(`<span class="bad">Crossfire from ${firingSpires(hits).names}. One roll at ${TUNE.crossfireNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
+   if(g.a!==S.pulse&&pl&&hits.length)items.push(`<span class="bad">Crossfire from ${firingSpires(hits).names}. One roll at ${TUNE.crossfireNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
    {const sh=S.cf.filter(l=>l.stop&&(l.full||[]).some(([x,y])=>x===g.x&&y===g.y)&&!l.hexes.some(([x,y])=>x===g.x&&y===g.y));
     if(pl&&sh.length&&!onCrossfire(g.x,g.y).length)items.push(`<span class="ok">Sheltered from spire ${SECT_NAME[sh[0].sec]}'s crossfire by the ${esc(SPEC[sh[0].stop.type].name.toLowerCase())} in its way (while it stands).</span>`)}
    if(pl&&onLance(g.x,g.y).length)items.push(`<span class="bad">On the Gatekeeper's warned laser beam: ${TUNE.lanceNeed+(g.a>=3?1:0)}+ to hit you.</span>`);
@@ -3667,7 +3722,7 @@ function defaultGuide(){const s=S.ship;
   const turns=S.cf.filter(l=>l.direct),mirrorHint=S.cf.length&&OPT.hints?
    `<p>Firing spires · ${firingSpires(S.cf).names}. One shared roll.${turns.length?' Mirrors at '+turns.map(l=>cn(...l.hexes[l.direct-1])).join(', ')+'.':''}</p>`:'';
   const dots=rocketCourse(null);
-  const route=dots?`<p class="${dots.hit?'bad':'ok'}">Rocket · ${rocketLimit(dots.m)} hexes next. ${dots.hit?'Pink dots mean a 3+ shot if you stay.':'Preview a move to see its path.'}</p>`:'';
+  const route=S.pulse!=null?`<p class="warn">Pulse at ALT ${S.pulse}. Change altitude or knock out the last spire. You can dodge in place for one thrust.</p>`:dots?`<p class="${dots.hit?'bad':'ok'}">Rocket · ${rocketLimit(dots.m)} hexes next. ${dots.hit?'Pink dots mean a 3+ shot if you stay.':'Preview a move to see its path.'}</p>`:'';
   const lpo=loopOpt(),loopP=lpo?`<p>${lpo.ok?`To stay on this hex, press Somersault (Space): ${plural(lpo.cost,'thrust')}, fuel −1.`:loopNote()}</p>`:'';
   const ao=altOpt(),inPlace=ao?`<p class="ok">To ${ao.a>s.alt?'climb':'dive'} without moving, ${touchy?'tap':'click'} your Skiff or press ${altWord(ao)} (Space). That is your whole move: unspent thrust is lost. To ${ao.a>s.alt?'climb':'dive'} and fly, ${touchy?'tap':'click'} a lit hex.</p>`:'';
   return{k:arm(s.y)?'All Range Mode':'Your move',t:`${plural(S.thrust,'thrust')} at ${cn(s.x,s.y)}, ALT ${s.alt}`,b:`${route}${mirrorHint}${OPT.hints?'':'<!--'}<ol><li>Choose an altitude on the altimeter${S.plan!==s.alt?` (planned: <b>${S.plan}</b>)`:''}. Each level costs 1 thrust.</li><li>${touchy?'Tap a lit hex to preview, tap again to fly.':'Hover a lit hex to preview, click to fly.'}${arm(s.y)?' You can fly any way, or press Hold position (Space) to stay on this hex.':''}</li></ol>${OPT.hints?'':'-->'}${inPlace||wallNote()}${shot}${inPlace?'':loopP}`}}
@@ -3777,7 +3832,7 @@ function kill(e,award){e.alive=false;RP.delete(e.id);cutCrossfire();sfx(e.type==
   if(om&&om.alive&&om.shields.length){const s=S.ship;let i=0;om.shields.forEach((q,j)=>{const d=k=>Math.abs(SPIRES[k]-s.x);if(d(q)<d(om.shields[i]))i=j});
    const sec=om.shields.splice(i,1)[0];shieldDown(sec);log(`Pylon destroyed: +${sp.pts}. The Overmind's shield over spire ${SECT_NAME[sec]} goes dark for good.`,'good');toast(`Shield down: ${plural(om.shields.length,'shield')} left on the Overmind`)}
   else log(`Pylon destroyed: +${sp.pts}`,'good')}
- else if(e.type==='overmind'){S.won=true;collapseDomain(e);log(`The last spire falls: +${sp.pts}. The Overmind goes dark!`,'good')}
+ else if(e.type==='overmind'){S.pulse=null;S.won=true;collapseDomain(e);log(`The last spire falls: +${sp.pts}. The Overmind goes dark!`,'good')}
  else if(e.type==='keeper')log(`The Gatekeeper is destroyed: +${sp.pts}`,'good')
  else log(`${sp.name} destroyed: +${sp.pts}`,'good');const sv=rollSalvage(e);refresh();return sv}
 /* ---- salvage: see SALVAGE above and design/salvage/SALVAGE.md ---- */
@@ -3882,7 +3937,7 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
  for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y;if(plan)attTo(plan[i]);
   if(o.loop)await tween(loopFx,{k:(i+1)/o.path.length},330);else await tween(sp,{x:x+.5,y:hy(x,y),z:a+.45},moved?190:170);s.x=x;s.y=y;s.alt=a;
   const air=at(x,y).find(e=>isAir(e)&&e.alt===a);
-  if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,at:cn(x,y)});await kill(air,true)}
+  if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,type:air.type,at:cn(x,y)});await kill(air,true)}
   if(S.cells[y][x].f>>a&1){zap(x+.5,hy(x,y),a+.45);damage(1,`Force field at ${cn(x,y)}`,false,{name:'Force field',at:cn(x,y)})}
   if(s.hull>0&&moved){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)await pickUp(sv)}
   if(s.hull<=0)break}
@@ -3963,12 +4018,19 @@ function combatRandom(){
 async function warnVolley(om){
  const s=S.ship,open=liveSecs(om).filter(i=>!om.shields.includes(i)).sort((a,b)=>Math.abs(SPIRES[a]-s.x)-Math.abs(SPIRES[b]-s.x));
  let m;
- if(open.length&&s.y>=ROCKET_Y&&S.ents.filter(e=>e.alive&&e.type==='missile').length<TUNE.liveRockets){
+ const finale=TUNE.altitudeFinale&&om.hp===1&&!S.lab?.rockets;
+ if(!finale&&open.length&&s.y>=ROCKET_Y&&S.ents.filter(e=>e.alive&&e.type==='missile').length<TUNE.liveRockets){
   const sx=SPIRES[open[0]],x=sx===0?1:sx===W-1?W-2:sx+(s.x>=sx?1:-1);
   m={fresh:true,type:'missile',x,y:SPIRE_Y,alt:Math.floor(combatRandom()*3),id:S.nextId++,hp:1,alive:true};
   S.ents.push(m)
  }
- const fan=planVolley(s,om,S.ents,S.turn,S.lab||{});
+ const base=planVolley(s,om,S.ents,S.turn,S.lab||{});
+ const {pulse,fan}=finale?altitudeVolley(s,S.ents,S.cells,base):{pulse:null,fan:base};
+ S.pulse=pulse;
+ if(pulse!=null){
+  log(`Altitude pulse locked on ALT ${pulse}. Change level or destroy the last spire before it fires.`,'bad');
+  sfx('armFlicker')
+ }
  if(m){
   // Lab only. Commit the flight speed before the thrust die. Marking a
   // rocket full-speed also updates its forecast, scanner and replay.
@@ -3999,7 +4061,7 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
   const d={type:'fighter',x:s.x,y:Math.min(L-1,s.y+2),alt:s.alt,id:S.nextId++,hp:1,alive:true,script:true};S.ents.push(d);
   const p={x:d.x+.5,y:hy(d.x,d.y)+2,z:7};RP.set(d.id,p);await tween(p,{x:d.x+.5,y:hy(d.x,d.y),z:d.alt+.45},600);
   beam([d.x+.5,hy(d.x,d.y)-.3,d.alt+.3],[s.x+.5,hy(s.x,s.y),s.alt+.3],0x7dff7a);
-  await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Ambush! A Dart drops in at your altitude and hits',true);
+  await roll('Dart fires',4,false,{force:4+Math.floor(Math.random()*3)});boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Ambush! A Dart drops in at your altitude and hits',true,{name:'Dart',type:'fighter',at:cn(s.x,s.y)});
   await dartLeave(p,d.x+2.5,hy(d.x,d.y)+5);d.alive=false;RP.delete(d.id);log('The Dart streaks off into the dark')}
  /* one waiting Dart launches; a waiting Dart you've flown past is left behind */
  /* (each leaves on screen first: syncScene drops a piece's model as soon as it is no longer alive) */
@@ -4019,13 +4081,13 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
   for(const[nx,ny,na]of dartPath(f,s,S.ents)){if(!f.alive)break;
    if(nx!==f.x||ny!==f.y)await dartTurn(p,nx+.5,hy(nx,ny));
    await tween(p,{x:nx+.5,y:hy(nx,ny),z:na+.45},170);f.x=nx;f.y=ny;f.alt=na;
-   if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,hy(s.x,s.y),s.alt+.45);damage(1,'A Dart rams you',true,{name:'Dart (ram)',at:cn(f.x,f.y)});await kill(f,true)}}
+   if(f.x===s.x&&f.y===s.y&&f.alt===s.alt){boom(s.x+.5,hy(s.x,s.y),s.alt+.45);damage(1,'A Dart rams you',true,{name:'Dart (ram)',type:'fighter',at:cn(f.x,f.y)});await kill(f,true)}}
   if(!f.alive){if(s.hull<=0)break;continue}
   await dartTurn(p,s.x+.5,hy(s.x,s.y));
   const blk=f.alt===s.alt&&dartFires(f,s)?dartBlock(f,s,S.ents,S.cells):null;
   if(blk)log(`The Dart at ${cn(f.x,f.y)} holds fire: ${blk.k==='ent'?({fighter:'another Dart',missile:'a homing rocket',gen:'a Pylon',flak:'an ion tower'}[blk.e.type]||'a '+SPEC[blk.e.type].name.toLowerCase()):blk.k==='wall'?'a wall':'a force field'} at ${cn(blk.x,blk.y)} is in its line`);
   else if(f.alt===s.alt&&dartFires(f,s)){beam([f.x+.5,hy(f.x,f.y)-.3,f.alt+.3],[s.x+.5,hy(s.x,s.y),s.alt+.3],0x7dff7a);
-   const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Dart fire hits you',true,{name:'Dart',at:cn(f.x,f.y),need:4,v})}else log('Dart fire misses');if(s.hull<=0)break}
+   const v=await roll('Dart fires',4,false);if(v>=4){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,'Dart fire hits you',true,{name:'Dart',type:'fighter',at:cn(f.x,f.y),need:4,v})}else log('Dart fire misses');if(s.hull<=0)break}
   if(f.alive&&f.hunt===0)log(`The Dart at ${cn(f.x,f.y)} is on its last pass: it breaks off next turn`)}
  if(checkEnd())return;
  const guns=threats(s.x,s.y,s.alt);
@@ -4044,11 +4106,21 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
    for(let i=0,pv=null;i<rocketLimit(m)&&m.alive;i++){const[nx,ny,na]=rocketStep(m,s,S.ents,pv);const c=S.cells[ny][nx];pv=[m.x,m.y];
     await tween(p,{x:nx+.5,y:hy(nx,ny),z:na+.45},160);m.x=nx;m.y=ny;m.alt=na;
     if(c.w>na||(c.f>>na&1)){boom(nx+.5,hy(nx,ny),na+.45);kill(m,false);log('A homing rocket detonates on the defenses');break}
-    if(nx===s.x&&ny===s.y&&na===s.alt){boom(s.x+.5,hy(s.x,s.y),s.alt+.45);kill(m,false);const v=await roll('Homing rocket',3,false);if(v>=3)damage(1,'Homing rocket hits you',true,{name:'Homing rocket',at:cn(s.x,s.y),need:3,v});else log('The homing rocket glances off');break}}
+    if(nx===s.x&&ny===s.y&&na===s.alt){boom(s.x+.5,hy(s.x,s.y),s.alt+.45);kill(m,false);const v=await roll('Homing rocket',3,false);if(v>=3)damage(1,'Homing rocket hits you',true,{name:'Homing rocket',type:'missile',at:cn(s.x,s.y),need:3,v});else log('The homing rocket glances off');break}}
    m.fresh=false;
    if(m.alive&&passed(m,s)){kill(m,false);log('A homing rocket overshoots')}
    if(s.hull<=0)break}
   if(checkEnd())return;
+  // Resolve the locked altitude, never the planned one. If both threats
+  // cover the Skiff, the guaranteed pulse consumes this volley's one hit.
+  const pulse=S.pulse,pulseHit=pulse===s.alt;
+  if(pulse!=null){
+   await dischargePulse();
+   S.pulse=null;
+   if(pulseHit)damage(1,`Altitude pulse at ALT ${pulse}`,true,{name:'Altitude pulse',type:'overmind',at:cn(s.x,s.y)});
+   else log(`Altitude pulse at ALT ${pulse} avoided at ALT ${s.alt}.`,'good');
+   refresh();if(checkEnd())return
+  }
   const cf=S.cf;
   if(cf.length){
    sfx('laserCharge',0,1/speedK());await spireCharge(cf,1,1000);
@@ -4074,7 +4146,7 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
    sfx('laserFire');spireCharge(cf,0,420);
    const delay=returns.length&&!reduceMotion()?100:0;
    if(returns.length){if(delay)await wait(delay);sfx('mirrorReflect');returns.forEach(f=>f())}
-   if(hits.length){
+   if(hits.length&&!pulseHit){
     // One die and one damage event for the union of the surviving warnings.
     const {names,multiple}=firingSpires(hits),source=multiple?'spires '+names:'spire '+names;
     const need=TUNE.crossfireNeed+(s.alt>=3?1:0),v=await roll('Overmind crossfire',need,false);
@@ -4249,8 +4321,8 @@ function continueFromCheckpoint(){if(!cpOn())return false;const k=cpKit(),c=k.c,
  mark();refresh();toast('Back in the arena: the way on is open');startTurn();return true}
 
 /* ================= defeat banner =================
- The counterpart to the victory banner: the board greys out, the Overmind rises behind DEFEAT, its blocks light up,
- its eye opens and its beacon pulses while rings ripple out. Retry (solo) or Debrief lead on.
+ Show the lethal unit. Missiles belong to the Overmind. Fuel and environmental
+ losses show the powerless Skiff, even if an enemy damaged it earlier.
  The defeat music is MUSIC.defeat (see audio). Other code can listen for the 'astro:defeat' window event
  (detail: level, score, pilot, cause: 'shields' | 'fuel'). */
 function playCue(mood,evt,detail){try{window.dispatchEvent(new CustomEvent(evt,{detail}))}catch(e){}setMusic(mood)}
@@ -4259,7 +4331,15 @@ const zoneAt=y=>(ZONES.find(([a,b])=>y>=a&&y<=b)||ZONES[0])[2];
 let dftNext=null,dftTimer=0;
 function showDefeat(next){const d=$('defeat'),s=S.ship,fuel=s.fuel<=0&&s.hull>0;dftNext=next;
  $('dftWord').innerHTML=[...'DEFEAT'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
- $('dftSub').textContent=`The Overmind holds · ${fuel?'Out of fuel':'Skiff down'} ${s.y<=7?'in deep space':'in '+zoneAt(s.y)}`;
+ const last=ST().last;
+ const cause=last?.type;
+ const unit=fuel?'ship':domain.active&&(!last||cause==='overmind'||cause==='missile')?'overmind':
+  ['keeper','turret','flak','fighter'].includes(cause)?cause:'ship';
+ d.dataset.unit=unit;
+ if(unit!=='overmind')$('dftUnit').src='assets/defeat-'+unit+'.webp';
+ const caption=fuel?'Out of fuel':unit==='overmind'?'The Overmind holds':unit==='keeper'?'The Gatekeeper holds':
+  unit==='ship'?(last?.name==='Force field'?'Force field':'Skiff down'):'Downed by '+(unit==='flak'?'an ':'a ')+SPEC[unit].name;
+ $('dftSub').textContent=unit==='keeper'?caption:caption+' · '+zoneAt(s.y);
  /* after the Gatekeeper (v0.44.0): Continue leads, with what it starts with, then Retry Level, New game and Debrief */
  const cp=cpOn()&&cpKit(),go=$('dftGo');go.classList.toggle('cp',!!cp);
  go.innerHTML=S.pilots>1?'<button class="primary" data-dnext>Continue</button>':cp?`<button class="primary cpgo" data-dcont><b>Continue</b><small>from the Gatekeeper's arena</small></button><p class="cpkit"><i>${cp.hull}</i> shields · <i>${cp.fuel}</i> fuel${cp.perk?' · banked perk':''} · score <i>${cp.score.toLocaleString()}</i></p><div class="cprow"><button data-dretry>Retry Level ${S.level||1}</button><button data-dnew>New game</button><button data-dnext>Debrief</button></div>`:`<button class="primary" data-dretry>Retry Level ${S.level||1}</button><button data-dnext>Debrief</button>`;
@@ -4522,9 +4602,6 @@ function buildTitleScene(wide,shipX){
  const glowBall=(x,y,z,r,col,op=1)=>{const m=new THREE.Mesh(ball,addMat(col,op));m.scale.setScalar(r);m.position.set(x,y,z);sc.add(m);return m};
  const beam=(a,b,r,col)=>{const d=new THREE.Vector3().subVectors(b,a),len=d.length();for(const[rr,c,o]of[[r*3,col,.35],[r,0xffffff,1]]){const m=new THREE.Mesh(cyl,addMat(c,o));m.scale.set(rr,len,rr);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());sc.add(m)}};
  /* the Bastion on the horizon */
- // The title shares the same distant glint as the approach.
- const haze=mist.group.clone();haze.visible=true;
- add(haze,fx,4.35,fz-6,1.38);
  /* the outer wall, built as on the board (buildStatic): a hex column per wall hex, three blocks high, its red bands
     caught mid-scan (drawTitle freezes the scan clock), and force fields stacked in the three gate hexes */
  const wallM=chrome('wallA',0x5a4f86),neon=glow('wtA',WALL_RED,1,false),scanM=wallScanMat(WALL_RED,WS),WH=3;
@@ -4644,7 +4721,6 @@ function paintBox(out,WD,HT,k,fontsOk,box){const asp=WD/HT,wide=asp>=1;
  const cam=new THREE.PerspectiveCamera(fov,asp,.1,400);
  if(wide){cam.position.set(0,2.9,12);cam.lookAt(0,wide&&asp<2?3.4:4.2,-12)}else{cam.position.set(0,3.2,12);cam.lookAt(0,5.6-Math.max(0,.75-asp)*8,-12)}
  cam.updateMatrixWorld();
- mist.update(0,cam,true); // title uses the same uniforms, even after Free Look inside the gas
  const hz=new THREE.Vector3(cam.position.x,cam.position.y,cam.position.z-1000).project(cam);const horizonY=(1-hz.y)/2*HT;
  /* sky: gradient, stars, the striped sun and a mountain line, as on the box */
  const sky=boxSky(WD,HT,horizonY,k,wide);
@@ -4769,7 +4845,7 @@ async function startArenaLab(q){
  const live=[2,0,4,1,3].slice(0,hp);
  closeModal();menuOpen(false);
  S=fresh('voyage',seed,1,0,[],{hull});
- S.lab={run:++labRun,draw:0,mirrors:q.get('mirrors')!=='0',multi:q.get('multi')!=='0',surge:q.get('surge')==='1'};
+ S.lab={run:++labRun,draw:0,mirrors:q.get('mirrors')!=='0',multi:q.get('multi')!=='0',rockets:q.get('final')==='rocket'||q.get('surge')==='1',surge:q.get('surge')==='1'};
  for(const e of S.ents)if(e.type!=='overmind')e.alive=false;
  const om=overmind();om.hp=hp;om.down=SPIRES.map((_,i)=>i).filter(i=>!live.includes(i));
  om.shields=live.slice(1,1+read('shields',0,2,2));
@@ -4784,12 +4860,12 @@ async function startArenaLab(q){
 function labStats(){
  const safe=new Set(),s=S.ship,m=S.ents.find(e=>e.type==='missile'&&e.alive);
  for(const o of options()){
-  if(o.ev.length||moveFuel(o)>=s.fuel||onCrossfire(o.x,o.y).length)continue;
+  if(o.a===S.pulse||o.ev.length||moveFuel(o)>=s.fuel||onCrossfire(o.x,o.y).length)continue;
   if(m&&rocketForecast(m,{x:o.x,y:o.y,alt:o.a},S.ents,S.cells).hit)continue;
   safe.add(o.y*W+o.x)
  }
  const src=S.stats?.src||{};
- return {turn:S.turn,exits:S.phase==='move'?safe.size:null,rocket:src['Homing rocket']||0,fan:src['Overmind crossfire']||0}
+ return {turn:S.turn,exits:S.phase==='move'?safe.size:null,pulse:src['Altitude pulse']||0,rocket:src['Homing rocket']||0,fan:src['Overmind crossfire']||0}
 }
 
 function newGame(p){
@@ -4839,14 +4915,14 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
  if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
-if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
+if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,extents:[[-.17,ZONE_Y],[W+.17,ZONE_Y+.5],[-.17,SPIRE_Y],[W+.17,SPIRE_Y],[W/2,WALL_Y+3.6]].map(([x,y],i)=>new THREE.Vector3(x,i===4?3.4:0,-y).project(camera).toArray().slice(0,2))}),
   startArenaLab,openModal,labStats,planVolley,mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
  window.__astroRush.DBG={SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv);
  /* the autopilot bot (autopilot.js): not in the game's UI yet, so it loads only here, for tools/tests/autopilot.js.
     AstroAutopilot.create(__astroRush.rules) builds it on the game's own rules. */
- window.__astroRush.rules={planVolley,rocketLimit,rocketForecast,W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,rocketStep,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,pickLance};
+ window.__astroRush.rules={altitudeVolley,planVolley,rocketLimit,rocketForecast,W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,rocketStep,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,pickLance};
  const ap=document.createElement('script');ap.src='autopilot.js?v='+VERSION;document.head.appendChild(ap)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -88,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', code + ';return {planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'));  // THREE: the logic slice builds a few colours (v0.33.1)
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', code + ';return {altitudeVolley:typeof altitudeVolley==="function"?altitudeVolley:null,planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'));  // THREE: the logic slice builds a few colours (v0.33.1)
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
@@ -456,7 +456,8 @@ function p2Exp(G, x, y, a) {
   const g = game(); let d = 0;
   for (const t of p2Threats(G, x, y, a)) d += pHit(t.need);
   for (const f of G.ents) { if (!f.alive || f.type !== 'fighter') continue; const dy = f.y - y; if (dy > 0 && dy <= 5 && Math.abs(f.x - x) <= 2 && Math.abs(f.alt - a) <= 1) d += 0.25; }
-  for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) {
+  if (G.pulse === a) d++;
+  else for (const l of G.cf) if (l.hexes.some(([hx, hy_]) => hx === x && hy_ === y)) {
     d += pHit(g.TUNE.crossfireNeed + (a >= 3 ? 1 : 0));
     break; // one risk for the entire volley
   }
@@ -525,7 +526,7 @@ function p2TurnBot(G, st, ap, opt) {
   const s = G.ship; G.turn++;
   if (PK && p2perk(G, 'coldburn')) PK.use(G, 'roll');
   let roll = Math.min(7, d6(G) + (p2perk(G, 'coldburn') ? 1 : 0)), ms = 0, shot = false, k = 0;
-  const view = (phase) => ({ phase, shot, thrust: roll, left: phase === 'move' ? roll : 0, ship: s, cells: G.cells, ents: G.ents, radar: G.radar, cf: G.cf, lance: G.lance || [], turn: G.turn,
+  const view = (phase) => ({ phase, shot, thrust: roll, left: phase === 'move' ? roll : 0, ship: s, cells: G.cells, ents: G.ents, radar: G.radar, pulse: G.pulse, cf: G.cf, lance: G.lance || [], turn: G.turn,
     salv: G.salv || [], perk: G.perk ? { k: G.perk.k, left: G.perk.left } : null, bank: G.bank ? { k: G.bank.k || G.bank } : null });
   // the bot's own dice get a seed from the mission and turn, so a benchmark repeats exactly (it never sees G.R)
   const ask = (phase) => { const a = ap.decide(view(phase), opt.seed != null || G.idx == null ? opt : Object.assign({ seed: (G.idx * 100003 + G.turn * 101 + k++) >>> 0 }, opt)); ms += a.ms; return a; };
@@ -605,22 +606,30 @@ function p2Enemy(G) {
       if (m.alive && g.passed(m, s)) m.alive = false;
       if (s.hull <= 0) return;
     }
-    for (const l of G.cf) if ((g.cfLive ? g.cfLive(l, G.ents).hexes : l.hexes).some(([hx, hy_]) => hx === s.x && hy_ === s.y)) {
+    if (G.pulse === s.alt) {
+      dmg(G, 1, 'pulse');
+      if (s.hull <= 0) return;
+    } else for (const l of G.cf) if ((g.cfLive ? g.cfLive(l, G.ents).hexes : l.hexes).some(([hx, hy_]) => hx === s.x && hy_ === s.y)) {
       const hull = s.hull;
       if (d6(G) >= T.crossfireNeed + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'crossfire');
       G.observer?.crossfire?.(G, hull - s.hull);
       if (s.hull <= 0) return;
       break; // all spires share this die, even on a miss
     }
-    G.cf = [];
+    G.pulse = null; G.cf = [];
     const v = om.shields.length ? d6(G) : 3, dir = v <= 2 ? -1 : v >= 5 ? 1 : 0; if (dir) { const live = g.liveSecs(om), n = live.length; om.shields = om.shields.map(i => live[(live.indexOf(i) + dir + n) % n]); }
     const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
-    if (s.y >= g.ROCKET_Y && live < T.liveRockets) { const shut = g.closedSecs(om), open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(g.SPIRES[a] - s.x) - Math.abs(g.SPIRES[b] - s.x));
+    const study = G.refraction || G.planner || T.cfMode || !g.planVolley;
+    const finale = !study && T.altitudeFinale && om.hp === 1 && g.altitudeVolley;
+    if (!finale && s.y >= g.ROCKET_Y && live < T.liveRockets) { const shut = g.closedSecs(om), open = g.SECTIONS.map((_, i) => i).filter(i => !shut.includes(i)).sort((a, b) => Math.abs(g.SPIRES[a] - s.x) - Math.abs(g.SPIRES[b] - s.x));
       if (open.length) { const sx = g.SPIRES[open[0]], mx = sx === 0 ? 1 : sx === W - 1 ? W - 2 : sx + (s.x >= sx ? 1 : -1); G.ents.push({ fresh: true, type: 'missile', x: mx, y: g.SPIRE_Y, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); } }
     // Older studies pin their own warning policy. Current missions and autopilot
     // benchmarks use the browser's warning, including all shielded live sources.
-    const study = G.refraction || G.planner || T.cfMode || !g.planVolley;
     G.cf = study ? cfPick(g,s,om,T,G.ents) : g.planVolley(s,om,G.ents,G.turn);
+    if (finale) {
+      const plan = g.altitudeVolley(s, G.ents, G.cells, G.cf);
+      G.cf = plan.fan; G.pulse = plan.pulse;
+    }
     // Experimental C-R changes the warned path only after ordinary spire selection.
     if (G.refraction) G.cf = G.refraction(g, G.cf, om.hp, G.turn, s);
     // Optional simulator policy sees the board after shield and launch rolls.

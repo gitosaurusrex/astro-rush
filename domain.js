@@ -308,3 +308,63 @@ root.createApproachMist=function(T,mode){
  }};
 };
 })(window);
+
+// Four outboard emitters share one faceted hull mesh and one set of seams.
+// Each lamp on the lit layer faces the camera, including in Free Look.
+window.createPulseArray=function(T,rows,LV){
+ const group=new T.Group(),pos=[],colors=[],edges=[],lights=[];
+ const height=a=>(a+.45)*LV;
+ function face(a,b,c,hex){
+  const color=new T.Color(hex);
+  for(const p of [a,b,c]){pos.push(...p);colors.push(color.r,color.g,color.b)}
+ }
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+ const ctx=canvas.getContext('2d'),glow=ctx.createRadialGradient(64,64,0,64,64,64);
+ for(const [k,c] of [[0,'#fff'],[.14,'#fffacb'],[.22,'#ff4949'],[.4,'#ff142093'],[1,'#ff001000']])glow.addColorStop(k,c);
+ ctx.fillStyle=glow;ctx.fillRect(0,0,128,128);
+ ctx.fillStyle='#fffada';ctx.fillRect(19,63,90,2);
+ const mat=new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false,blending:T.AdditiveBlending});
+ for(const side of [-1,1])for(const z of [0,1-rows]){
+  const x=side*6.08,lo=[x,.14,z],hi=[x,height(3)+.08,z],
+   p=[x+side*.91,.63,z+.34],q=[p[0],p[1],z-.34];
+  face(lo,hi,p,0x242134);face(lo,hi,q,0x141222);
+  face(lo,p,q,0x070614);face(hi,p,q,0x423649);
+  edges.push(...lo,...hi,...lo,...p,...lo,...q,...hi,...p,...hi,...q,...p,...q);
+  for(let a=0;a<4;a++){
+   const y=height(a),top=[x,y+.09,z],bottom=[x,y-.09,z];
+   for(let i=0;i<6;i++){
+    const rim=j=>[x+.09*Math.cos(j*Math.PI/3),y,z+.09*Math.sin(j*Math.PI/3)];
+    face(top,rim(i),rim(i+1),0xb3394c);face(bottom,rim(i),rim(i+1),0x520c22)
+   }
+  }
+  const lamp=new T.Sprite(mat);lamp.position.set(x-side*.04,0,z+.09);
+  group.add(lamp);lights.push(lamp)
+ }
+ const geo=arr=>new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(arr,3));
+ group.add(new T.Mesh(geo(pos).setAttribute('color',new T.Float32BufferAttribute(colors,3)),
+  new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})),
+  new T.LineSegments(geo(edges),new T.LineBasicMaterial({color:0xed344c})));
+ const progress={value:0};
+ const wave=new T.Mesh(new T.PlaneGeometry(12.16,rows+1).rotateX(-Math.PI/2),
+  new T.ShaderMaterial({uniforms:{progress},transparent:true,depthWrite:false,side:T.DoubleSide,
+   blending:T.AdditiveBlending,vertexShader:`
+    varying vec2 v;
+    void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`
+    varying vec2 v;
+    uniform float progress;
+    void main(){
+     float d=abs(2.*v.x-1.)+progress-1.;
+     float core=1.-smoothstep(.0,.024,abs(d));
+     float tail=(1.-smoothstep(.0,.36,abs(d)))*smoothstep(-.06,.02,d);
+     gl_FragColor=vec4(1.,.1+.66*core,.18+.46*core,(core+.48*tail)*(1.-smoothstep(.93,1.,progress)));
+    }`}));
+ wave.position.z=(1-rows)/2;group.add(wave);
+ return {group,update(t,alt,k,reduced){
+  group.visible=alt!=null;
+  if(!group.visible)return;
+  const size=1.04+(reduced?0:.12*Math.sin(t*5)+.42*Math.sin(k*Math.PI));
+  for(const lamp of lights){lamp.position.y=height(alt);lamp.scale.setScalar(size)}
+  wave.visible=k>0&&!reduced;wave.position.y=height(alt);progress.value=k
+ }}
+};

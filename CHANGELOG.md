@@ -4,6 +4,16 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-21
+
+### Changed
+- **Last spire.** After the last rocket clears, the Overmind targets your current altitude. Watch the four lights and the striped altimeter level. Change altitude or destroy the last spire to dodge the pulse. Staying on that level costs one shield without a die roll, even where a beam crosses it. The Deflector can absorb the hit.
+- **Artwork.** The title, cover, banner and README gallery keep the Overmind out of sight. The drifting gas and distant glint remain on the playable board until the entry cinematic.
+- **Defeat.** See the unit that delivered the final blow. The Overmind takes credit for its rockets. Running dry or hitting a force field shows the powerless Skiff.
+
+### Playtest
+- Compare the altitude pulse with either rocket speed in the Overmind playtest menu. Debug snapshots now show the locked altitude.
+
 ## [0.46.1] - 2026-12-20
 
 ### Changed

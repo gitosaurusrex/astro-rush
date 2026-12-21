@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {open,start}=require('./lib');
 (async()=>{
- const query='overmind=lab&spires=1&seed=10020&hull=3&fuel=5';
+ const query='overmind=lab&final=rocket&spires=1&seed=10020&hull=3&fuel=5';
  const {browser,page,errors}=await open({q:'?debug&lite&'+query});
  try{
   await start(page);
@@ -18,9 +18,9 @@ const {open,start}=require('./lib');
   assert.deepEqual([normal.count,normal.limit,normal.roll,normal.exits,normal.left,normal.right],[1,2,1,2,false,false]);
   await page.evaluate(()=>{const a=__astroRush;a.setOpt('speed','fast');a.setOpt('motion',true)});
   await page.click('#menuBtn');await page.getByRole('menuitem',{name:'Overmind playtest'}).click();
-  const toggle=page.locator('#arenaSetup [name=surge]');
-  assert(!(await toggle.isChecked()));
-  await toggle.check();await page.click('#arenaSetup [type=submit]');await idle();
+  const toggle=page.locator('#arenaSetup [name=final]');
+  assert.equal(await toggle.inputValue(),'rocket');
+  await toggle.selectOption('surge');await page.click('#arenaSetup [type=submit]');await idle();
   const fast=await state();
   assert.deepEqual(fast,{...normal,limit:3,right:true,exits:1});
   // F60 is clear of the fan, but the third step of the flight reaches it.

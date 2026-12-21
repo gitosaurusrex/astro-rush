@@ -119,6 +119,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
  const zone=zoneOf(s.y)+(D.arm(s.y)?' (All Range Mode)':inArena(s.y)?' (powered down: forward moves only)':'')+(D.edge!=null?` · edge field behind row ${D.edge+1}: no step back past it`:'');
  return[`v${VERSION} · seed ${S.seed} · Level ${S.level} · ${S.mode==='train'?'cadet run':S.pilots>1?`2 pilots (pilot ${S.pilot+1})`:'solo'} · turn ${S.turn} · phase ${S.phase==='fire'?'fire (Attack step)':S.phase} · thrust die ${S.roll} → ${S.thrust} left · shot ${S.shot?'used':'ready'} · aim ${S.aim}${perk}${V.dice?` · die rolls ${V.dice}`:''}${vd?` · ROLLING NOW ${vd.tag||''} ${vd.die||''} → ${vd.v??'?'}${vd.word?' '+vd.word:''}`:''}`,
   `SKIFF ${cn(s.x,s.y)} ALT ${s.alt} · shields ${s.hull}/4 · fuel ${s.fuel} · score ${S.score} · ${zone}`+
+  (S.pulse!=null?` · PULSE ALT ${S.pulse} · one shield, no roll`:'')+
   (D.on.length?` · ON WARNED LINE ${D.on.map(w=>w.nm+(needOn(w.k,s.alt)?` (hits ${needOn(w.k,s.alt)}+)`:'')).join(', ')}`:'')+
   (radar.length?` · scanner dish down in ${radar.join(', ')}`:''),
   [k?`GATEKEEPER ${k.alive?`${cn(k.x,k.y)} · ${k.hp}/${SPEC.keeper.hp} HP · ${keeperAwake(S,k)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · wall ${S.cells[INNER_Y].some(c=>c.seal)?`row ${INNER_Y+1} sealed`:'open'}`:`down · wall open · arena powered down${S.cp?` · CHECKPOINT set: Continue flies on from row ${ARENA_Y0+1}${S.start&&S.start.conts?` (continues so far: ${S.start.conts})`:''}`:''}`}`:'',
@@ -411,7 +412,7 @@ function arenaSetup(){
  const q=new URLSearchParams(location.search);
  const field=(name,title,min,max,value)=>`<label style="display:flex;align-items:center;justify-content:space-between;margin:.55em 0">${title}<input style="width:8em;font:inherit;background:#19122f;color:white;border:1px solid #926cd7;padding:5px" type="number" name="${name}" min="${min}" max="${max}" value="${esc(q.get(name)??String(value))}" required></label>`;
  A.openModal(`<h2>Overmind playtest</h2>
- ${stats?`<p>Turn ${stats.turn}${stats.exits==null?'':' · '+stats.exits+' safe hexes before shooting'}</p><p>Damage taken · Crossfire ${stats.fan} · Rocket ${stats.rocket}</p>`:''}
+ ${stats?`<p>Turn ${stats.turn}${stats.exits==null?'':' · '+stats.exits+' safe hexes before shooting'}</p><p>Damage taken · Crossfire ${stats.fan} · Rocket ${stats.rocket} · Pulse ${stats.pulse}</p>`:''}
  <form id="arenaSetup">
  ${field('seed','Combat seed',0,2147483647,10101)}
  ${field('spires','Live spires',1,5,3)}
@@ -421,14 +422,19 @@ function arenaSetup(){
  <p>At least one spire stays open. Starting a test replaces this run.</p>
  <p><label><input name="mirrors" type="checkbox" ${q.get('mirrors')==='0'?'':'checked'}> Edge mirrors</label></p>
  <p><label><input name="multi" type="checkbox" ${q.get('multi')==='0'?'':'checked'}> Multiple firing spires at four or fewer</label></p>
- <p><label><input name="surge" type="checkbox" ${q.get('surge')==='1'?'checked':''}> Last spire · 3-hex first rocket flight when a one-thrust escape exists</label></p>
+ <p><label>Last spire <select name="final" style="font:inherit;color:white;background:#19122f;padding:5px">
+  <option value="pulse">Altitude pulse</option>
+  <option value="rocket" ${q.get('final')==='rocket'&&q.get('surge')!=='1'?'selected':''}>Rocket</option>
+  <option value="surge" ${q.get('surge')==='1'?'selected':''}>Faster rocket with escape</option>
+ </select></label></p>
  <div class="btns"><button class="primary" type="submit">Start test</button><button type="button" data-close>Cancel</button></div></form>`);
  const form=document.getElementById('arenaSetup');
  form.onsubmit=e=>{
   e.preventDefault();
   const data=new FormData(form);q.set('overmind','lab');q.delete('targeting');
   for(const k of ['seed','spires','shields','hull','fuel'])q.set(k,data.get(k));
-  for(const k of ['mirrors','multi','surge'])q.set(k,data.has(k)?'1':'0');
+  q.set('final',data.get('final')==='pulse'?'pulse':'rocket');q.set('surge',data.get('final')==='surge'?'1':'0');
+  for(const k of ['mirrors','multi'])q.set(k,data.has(k)?'1':'0');
   // Some browsers restrict query changes on a locally opened playtest.
   try{history.replaceState(null,'','?'+q)}catch(e){if(location.protocol!=='file:')throw e}
   A.startArenaLab(q)
