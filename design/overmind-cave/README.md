@@ -6,9 +6,9 @@ Built in v0.48.0. The brief: a wider, symmetrical Overmind with staggered hex to
 | --- | --- |
 | ![Blue outlines, five spires](desktop-5.jpg) | ![Bright red outlines, one spire](desktop-1.jpg) |
 
-| Phone, two spires left | The shockwave, 0.3 s after spire C falls |
+| Phone, two spires left | The shockwave, 0.3 s after spire I falls |
 | --- | --- |
-| ![The arena in portrait](phone-2.jpg) | ![A ring of white light leaves the fallen spire](shockwave.jpg) |
+| ![The arena in portrait](phone-2.jpg) | ![White light spreads from the fallen spire on the right](shockwave.jpg) |
 
 [Clip: the arrival, one hit at each spire count, and the fall](arena.mp4)
 
