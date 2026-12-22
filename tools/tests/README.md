@@ -21,7 +21,7 @@ Headless Chromium checks with [Playwright](https://playwright.dev/) (`npm i play
 | `node tactics.js` | Verifies C-T planning, legal launches, shield coverage, one-step fan exits, response history and deterministic results. See the [C-T pressure test](../../design/overmind-tactics/README.md). |
 | `node progression.js` | Tests targeting from four spires, legal warnings and evasion across all six thrust rolls. See the [progression study](../../design/overmind-progression/README.md). |
 | `node multifan.js` | Checks 2,160 last-spire warnings and their vertical escapes, verifies 12,960 combined warnings and forces all six dice at every altitude on a three-spire overlap before and after cancellation. |
-| `node pulse.js` | Verify the one-thrust dodge, ALT 0, fuel and rocket guards, re-lock, overlap and Deflector. Supports the same MODE, PHONE and SHOT options as domain.js. |
+| `node pulse.js` | Verify the one-thrust dodge, ALT 0, fuel and rocket guards, re-lock, overlap and Deflector. Then, on a portrait screen, the second-to-last spire falls: the camera eases back and the wedges rise on one clock, and they stay up, dark, with no pulse locked (v0.48.0). Supports the same MODE, PHONE and SHOT options as domain.js. |
 | `node defeat.js` | Check portraits for both bosses, three units, missiles, force fields and fuel loss. Use PHONE=1 or SHOT=/path/prefix. |
 | `node defeat-art.js` | Regenerate the five transparent WebP portraits in assets/ from the in-game models. |
 | `node lastspire.js` | Compare normal and guarded last-spire launches on seed 10020. Check the playtest selector, the forecast, the actual third step, damage, and fallback at two spires or low fuel. |

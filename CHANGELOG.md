@@ -17,6 +17,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **A wider view of the arena.** On landscape screens the camera stands further back during the Overmind fight, so the whole crescent fits. Portrait screens keep the closer view.
 
 ### Fixed
+- **The last spire's camera and wedges.** With one spire left, the view on portrait screens now eases back instead of jumping. The four wedges that send the altitude pulse rise out of the abyss and unfold as it does, with outlines that glow like the rest of the arena. They used to appear only on turns with a pulse locked and vanish in between. Now they stay up for the rest of the fight and light up when a pulse locks. Reduce Motion still cuts straight to both.
 - **Tower tops.** The Overmind's black tower tops no longer turn pink from some Free Look angles.
 
 ## [0.47.7] - 2026-12-21

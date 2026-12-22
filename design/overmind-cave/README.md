@@ -40,6 +40,7 @@ Everything else is scenery. The crescent, the shards and the columns have no hit
 - **Pit** (`overmind-arena.js`). A 32 × 32 mask tells the floor shader which hexes still stand. The rim gets real columns.
 - **Outlines.** Ribbons that keep their width on screen. `OvermindArena.damageColor` holds the five colours, pale blue to red, for the outlines, the machines and the falling light. The spires keep their own colours, so open, shielded and fallen ones read as before.
 - **Shockwave.** It travels 17 units a second from the fallen spire and flares once. There is one flash per hit, well under the three a second that [WCAG 2.3.1](https://www.w3.org/WAI/WCAG21/Understanding/three-flashes-or-below-threshold.html) allows, and none with Reduce motion.
+- **The last spire.** `lastStand` in `index.html` runs one clock, `domain.stand.k`, over 1.6 s when the second-to-last spire falls. It eases the portrait camera back and raises the four pulse wedges (`createPulseArray` in `domain.js`): each climbs out of the abyss, then unfolds on its inner edge. They stay for the rest of the fight. Their lamps burn only while a pulse is locked. A fight that opens on its last spire, and Reduce motion, start with both in place. [Clip, on a phone screen](last-spire.mp4).
 - **Shards.** One live picture of the arena, taken by a fixed camera, is sampled by every facet at its own angle. Shards never show other shards. Glass cools and dims what it shows, so a reflected outline doesn't pass for a real one.
 
 | Graphics | The shards' picture | Its size |

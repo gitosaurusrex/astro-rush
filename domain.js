@@ -338,10 +338,11 @@ root.createApproachMist=function(T,mode){
 };
 })(window);
 
-// Four outboard emitters share one faceted hull mesh and one set of seams.
+// The four pulse wedges at the arena's corners. Their hulls stay black and their seams glow with the
+// Overmind's outlines (outline: domain.art.outline).
 // Each lamp on the lit layer faces the camera, including in Free Look.
-window.createPulseArray=function(T,rows,LV){
- const group=new T.Group(),pos=[],colors=[],edges=[],lights=[];
+window.createPulseArray=function(T,rows,LV,outline){
+ const group=new T.Group(),wedges=[],lights=[];let pos,colors;
  const height=a=>(a+.45)*LV;
  function face(a,b,c,hex){
   const color=new T.Color(hex);
@@ -353,12 +354,15 @@ window.createPulseArray=function(T,rows,LV){
  ctx.fillStyle=glow;ctx.fillRect(0,0,128,128);
  ctx.fillStyle='#fffada';ctx.fillRect(19,63,90,2);
  const mat=new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false,blending:T.AdditiveBlending});
- for(const side of [-1,1])for(const z of [0,1-rows]){
-  const x=side*6.08,lo=[x,.14,z],hi=[x,height(3)+.08,z],
+ const geo=arr=>new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(arr,3));
+ const bodyMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false});
+ // Each wedge is its own group, hinged on its inner edge, so the four can rise out of the abyss one after another.
+ for(const side of [-1,1])for(const back of [0,1-rows]){
+  pos=[];colors=[];
+  const x=side*6.08,z=back,lo=[x,.14,z],hi=[x,height(3)+.08,z],
    p=[x+side*.91,.63,z+.34],q=[p[0],p[1],z-.34];
   face(lo,hi,p,0x242134);face(lo,hi,q,0x141222);
   face(lo,p,q,0x070614);face(hi,p,q,0x423649);
-  edges.push(...lo,...hi,...lo,...p,...lo,...q,...hi,...p,...hi,...q,...p,...q);
   for(let a=0;a<4;a++){
    const y=height(a),top=[x,y+.09,z],bottom=[x,y-.09,z];
    for(let i=0;i<6;i++){
@@ -366,13 +370,13 @@ window.createPulseArray=function(T,rows,LV){
     face(top,rim(i),rim(i+1),0xb3394c);face(bottom,rim(i),rim(i+1),0x520c22)
    }
   }
-  const lamp=new T.Sprite(mat);lamp.position.set(x-side*.04,0,z+.09);
+  const g=new T.Group(),seams=outline([[lo,hi],[lo,p],[lo,q],[hi,p],[hi,q],[p,q]],.8);
+  g.userData={hinge:x,gain:seams.material.uniforms.gain};
+  g.add(new T.Mesh(geo(pos).setAttribute('color',new T.Float32BufferAttribute(colors,3)),bodyMat),seams);
+  group.add(g);wedges.push(g);
+  const lamp=new T.Sprite(mat);lamp.position.set(side*6.04,0,z+.09);
   group.add(lamp);lights.push(lamp)
  }
- const geo=arr=>new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(arr,3));
- group.add(new T.Mesh(geo(pos).setAttribute('color',new T.Float32BufferAttribute(colors,3)),
-  new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})),
-  new T.LineSegments(geo(edges),new T.LineBasicMaterial({color:0xed344c})));
  const progress={value:0};
  const wave=new T.Mesh(new T.PlaneGeometry(12.16,rows+1).rotateX(-Math.PI/2),
   new T.ShaderMaterial({uniforms:{progress},transparent:true,depthWrite:false,side:T.DoubleSide,
@@ -389,11 +393,26 @@ window.createPulseArray=function(T,rows,LV){
      gl_FragColor=vec4(1.,.1+.66*core,.18+.46*core,(core+.48*tail)*(1.-smoothstep(.93,1.,progress)));
     }`}));
  wave.position.z=(1-rows)/2;group.add(wave);
- return {group,update(t,alt,k,reduced){
-  group.visible=alt!=null;
-  if(!group.visible)return;
-  const size=1.04+(reduced?0:.12*Math.sin(t*5)+.42*Math.sin(k*Math.PI));
-  for(const lamp of lights){lamp.position.y=height(alt);lamp.scale.setScalar(size)}
-  wave.visible=k>0&&!reduced;wave.position.y=height(alt);progress.value=k
+ const RISE=6,smooth=k=>k*k*(3-2*k);
+ let lit=0,last=0;
+ // up: 0 below the floor, out of sight, to 1 standing. The wedges stay for the rest of the fight and light up only while
+ // an altitude is locked (alt), so a turn without a pulse shows them dark. k is the pulse's sweep.
+ return {group,get lit(){return lit},update(t,alt,k,up,reduced){
+  const dt=Math.min(.05,Math.max(0,t-last));last=t;
+  group.visible=up>0;
+  if(!group.visible){lit=0;return}
+  const shade=smooth(Math.min(1,up*2.5));bodyMat.color.setScalar(shade);
+  wedges.forEach((g,i)=>{
+   const own=reduced?up:Math.min(1,Math.max(0,up*1.36-i*.12)),rise=smooth(Math.min(1,own/.8)),open=smooth(Math.max(0,own-.6)/.4);
+   g.position.y=-RISE*(1-rise);g.scale.x=.12+.88*open;g.position.x=g.userData.hinge*(1-g.scale.x);
+   g.userData.gain.value=.8*shade*(1+.5*lit);g.visible=own>0
+  });
+  const on=alt!=null&&up>=1?1:0;
+  // a new lock lights the lamps at its altitude; a change while they burn slides them there
+  if(alt!=null)for(const lamp of lights)lamp.position.y+=(height(alt)-lamp.position.y)*(lit&&!reduced?Math.min(1,dt*10):1);
+  lit=reduced?on:Math.min(1,Math.max(0,lit+(on?dt/.35:-dt/.25)));
+  const size=(1.04+(reduced?0:.12*Math.sin(t*5)+.42*Math.sin(k*Math.PI)))*smooth(lit);
+  for(const lamp of lights){lamp.visible=lit>0;lamp.scale.setScalar(Math.max(.001,size))}
+  wave.visible=k>0&&!reduced;if(alt!=null)wave.position.y=height(alt);progress.value=k
  }}
 };

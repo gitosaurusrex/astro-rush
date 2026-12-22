@@ -935,7 +935,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. Wherever you cross, the fight starts with your Skiff in the middle of the back row, at the altitude you flew in on. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. The two sector Pylons each power one sliding shield. With five spires, the open spire with the nearest beam fires. At four or fewer, every surviving spire can fire, even through its own shield. Destroy a spire to cancel just its fan.</li>
   <li><b>Crossfire.</b> The Overmind marks red hexes a turn ahead. At three spires, one diagonal per fan can bounce off the rim. At two or fewer, both can bounce. The Overmind holds back beams when needed so you can avoid crossfire by staying put or moving one step. Rockets can still threaten that route.</li>
-  <li><b>Last spire.</b> Rocket launches stop. Once the last rocket clears, four wedges light up at your current altitude. The pulse hits that level across the entire arena. Change altitude or destroy the spire before it fires. Staying at that level costs one shield without a roll, even if a beam also crosses your hex. A Deflector can absorb it. If a one-thrust altitude change in place would leave no safe route with fuel left, only the beams fire.</li>
+  <li><b>Last spire.</b> Rocket launches stop, and four wedges rise at the arena's corners. Once the last rocket clears, they light up at your current altitude. The pulse hits that level across the entire arena. Change altitude or destroy the spire before it fires. Staying at that level costs one shield without a roll, even if a beam also crosses your hex. A Deflector can absorb it. If a one-thrust altitude change in place would leave no safe route with fuel left, only the beams fire.</li>
   <li><b>One roll.</b> All beams covering you share one roll and can cost at most one shield. A rocket rolls separately.</li>
   <li><b>Homing rocket.</b> Preview a move to see its course. Pink dots mean it can roll to hit on 3+. It flies 2 hexes on its first flight and 3 after that, changing altitude one level per step. Shoot it at its altitude or slip past it.</li>
  </ul>
@@ -3066,7 +3066,7 @@ function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});c
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 // A change of set, independent of the mission state. Direct lab starts,
 // restored runs and restarts use the same switch without replaying the cut.
-const domain={active:false,art:null,size:new THREE.Vector2(),shown:'',opening:1,fall:0,ruin:null,sky:null,
+const domain={active:false,art:null,size:new THREE.Vector2(),shown:'',opening:1,fall:0,stand:{k:0,on:false},ruin:null,sky:null,
  night:new THREE.Color(0x030610),entry:false,flareMat:null};
 const mist=createApproachMist(THREE,graphicsMode);
 mist.group.position.set(W/2,3.51,-(ZONE_Y+7.65));
@@ -3080,7 +3080,7 @@ function domainView(on){
   if(!domain.art){
    domain.art=createOvermindDomain(THREE,graphicsMode,W,APPROACH_ROWS);
    domain.art.group.position.set(W/2,0,-(ZONE_Y+.5));
-   domain.projectors=createPulseArray(THREE,APPROACH_ROWS,LV);
+   domain.projectors=createPulseArray(THREE,APPROACH_ROWS,LV,domain.art.outline);
    domain.projectors.group.position.copy(domain.art.group.position);
    scene.add(domain.art.group,domain.projectors.group)
   }
@@ -3105,6 +3105,7 @@ function domainView(on){
   if(flare)flare.visible=false
  }
  domain.wave=0;
+ lastStand(true);
  if(domain.projectors)domain.projectors.group.visible=false;
  if(domain.art)domain.art.group.visible=on;
  grid.visible=staticG.visible=!on;
@@ -3141,6 +3142,15 @@ function reflectArena(now){
  domain.shown=key;
  set.picture(renderer,scene,[ovG,mist.group,EDGE.g,ghostG,ghostStand?.g,...[...EM.values()].map(r=>r.g.userData.pips)],now)
 }
+/* With one spire left the camera eases back and the pulse wedges rise (domain.js), on one clock, domain.stand.k. A fight
+   that opens on its last spire, and Reduce motion, start with both in place. */
+function lastStand(snap){
+ const om=overmind(),on=domain.active&&(om?TUNE.altitudeFinale&&om.hp<=1&&!S.lab?.rockets:domain.stand.on);
+ if(!snap&&on===domain.stand.on)return;
+ domain.stand={k:0,on};
+ if(on&&!snap&&!reduceMotion())tween(domain.stand,{k:1},1600);
+ else domain.stand.k=on?1:0
+}
 async function dischargePulse(){
  sfx('pulseSweep',0,1/speedK());
  if(!reduceMotion())await tween(domain,{wave:1},740);
@@ -3148,7 +3158,7 @@ async function dischargePulse(){
 }
 function domainFrame(t){
  const om=overmind();
- domain.projectors.update(t,S.pulse,domain.wave,reduceMotion());
+ domain.projectors.update(t,S.pulse,domain.wave,domain.stand.k*(1-domain.fall),reduceMotion());
  domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion());
  const size=renderer.getDrawingBufferSize(domain.size);domain.art.view(size.x,size.y);
  if(om&&EM.has(om.id))damageGlow(EM.get(om.id).g);
@@ -3216,12 +3226,12 @@ const arenaWide=aspect=>THREE.MathUtils.clamp((aspect-1)*5,0,1);
 const arenaRow=()=>ZONE_Y+6.8+.5*arenaWide(cw/ch);   // the row that view centres on
 function isoHalfHeight(aspect){
  if(domain.active){
-  const finale=TUNE.altitudeFinale&&overmind()?.hp<=1&&!S.lab?.rockets;
-  return Math.max(5.94,(finale?7.75:5.95)/aspect)*(1+.195*arenaWide(aspect))/zoomMul
+  return Math.max(5.94,(5.95+1.8*domain.stand.k)/aspect)*(1+.195*arenaWide(aspect))/zoomMul
  }
  const k=approachFrame();
  return Math.max(5+.8*k,(4.2+1.7*k)/aspect)/zoomMul}
 function updateCamera(){const sp=RP.get('ship'),k=approachFrame();
+ if(domain.active)lastStand();
  // A narrower azimuth on portrait screens keeps both edge mirrors in view.
  const aspect=cw/ch;
  if(domain.active)CAMDIR.set(THREE.MathUtils.clamp((aspect-.65)*16,6,14),32+Math.max(0,1-aspect)*18,43).normalize();
@@ -5064,7 +5074,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
  if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
-if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
+if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,heat:domain.art?.heat(),flash:domain.art?.flash(),hit:domain.art?.hit.toArray(),pictures:domain.art?.set.taken,floor:domain.art?[...domain.art.set.cells.values()]:null,
   extents:[[-.17,ZONE_Y],[W+.17,ZONE_Y+.5],[-.17,SPIRE_Y],[W+.17,SPIRE_Y],[W/2,WALL_Y+3.6]].map(([x,y],i)=>new THREE.Vector3(x,i===4?3.4:0,-y).project(camera).toArray().slice(0,2))}),
   /* what the set round the arena hides from the camera in play: playable hexes at ALT 0 and 3, and spire faces. behind is
