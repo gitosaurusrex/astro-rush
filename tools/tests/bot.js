@@ -37,6 +37,7 @@ const mode=process.argv[2]||'solo',maxT=+(process.argv[3]||80);
      v+=(o.y+(o.x&1)*.5)*(s.y<A.DBG.ZONE_Y?1:0.1);
      v-=o.th.reduce((a,t)=>a+(7-t.need)/6,0)*3;v-=o.ev.length*3;v-=o.climb*.4;
      if(cf.some(l=>l.hexes.some(([x,y])=>x===o.x&&y===o.y)))v-=3;
+     if(S.pulse===o.a)v-=8;  // the last spire's altitude pulse always hits at the ALT it locked (v0.47.0)
      const lz=evalAt(o.x,o.y,o.a,()=>{let b=null;for(const d of (o.y>=A.DBG.ZONE_Y?['N','NE','NW','SE','SW','S']:['N'])){const l=A.laser(d);if(l.k==='ent'&&(!b||val(l.e)>val(b.e)))b=l}return b});
      if(lz&&!S.shot)v+=val(lz.e)*(7-lz.need)/6*1.5;
      if(S.ship.fuel<6)for(const e of S.ents)if(e.alive&&e.type==='fuel'&&o.a===0&&e.x===o.x&&e.y>o.y&&e.y-o.y<=4)v+=4;

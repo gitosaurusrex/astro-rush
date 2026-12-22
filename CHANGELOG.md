@@ -4,6 +4,18 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.47.7] - 2026-12-21
+
+### Changed
+- **The codex covers the new Overmind fight.** The Overmind chapter is rewritten around its open arena: the entrance, the crossfire that grows as spires fall, the edge mirrors, the rocket's slow first flight and the last spire's altitude pulse, with new pictures of each. The Bastion, Flight, Combat, Units, Hazards, Gatekeeper, Interface, Missions and Controls chapters follow the rules and screens as they are now: two Pylons, aim lines, the full and small red borders, the phone View menu, the graphics prompt and the new defeat screens. Every affected picture is re-taken.
+- **README.** How to play mentions how the Overmind fights back, where View is on a phone and what the graphics prompt does.
+
+### Fixed
+- **The altitude pulse no longer clips.** The last spire's pulse borrowed the long rumble of the sinking wall, which ran on under the crossfire's beams and the next lock and pushed the sound up to 2 dB over full scale (4 with Reduce motion). It now has its own short sweep, **Altitude pulse** in the Sound check, that ends before the beams fire, and the lock sounds a tenth of a second later, clear of them. With Reduce motion, rising mirrors now hold the same beat as with motion, so their sounds don't land on your turn's chime.
+- **Nor does the Overmind's entrance.** On Fast, its rumble now speeds up with the scene, and skipping the scene fades the rumble out. The Gatekeeper's kill scene does the same. The rumble itself, **Wall sinks** in the Sound check, is also a little quieter (2 dB).
+- **The Overmind's coordinates.** Hovering or tapping the Overmind gave its place as A34–I36, where it stood before the fortress was lengthened. It now reads A63–I65.
+- **The codex on a phone.** The bar at the top was a few pixels too wide, which cut off **Play the game** and let the page slide sideways. It now fits screens down to 320 px.
+
 ## [0.47.6] - 2026-12-21
 
 ### Fixed

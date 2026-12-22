@@ -1,4 +1,4 @@
-// Re-takes the README screenshots into assets/ at 2x: node shots.js [title sector approach outline pylon action victory defeat scanner freelook log cadet]
+// Re-takes the README and codex screenshots into assets/ at 2x (README pictures never show the Overmind: see docs/governance.md): node shots.js [title sector approach outline pylon action victory defeat scanner freelook log cadet]
 // (no names = all but cadet: the tutorial is hidden until its overhaul). The debrief shot comes from a real bot mission (SHOT=<prefix> node bot.js solo); the death recap from SHOT=<png> node recap.js.
 const {open,start,ROOT}=require('./lib');const A=require('path').join(ROOT,'assets')+'/';
 const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='cadet';
@@ -13,11 +13,11 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
  if(on('sector')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.OUTER_Y+5;S.ship.alt=0;S.plan=0;S.thrust=S.left=4;S.roll=4;__fixRoll(4);A.syncRP();A.snapCamera();A.refresh()});
   await page.waitForTimeout(5000);const o=await page.evaluate(()=>{const o=__astroRush.options().filter(q=>q.a===0&&q.cost>=3).sort((a,b)=>b.y-a.y)[0];return o&&[o.x,o.y]});if(o)await hoverHex(o[0],o[1]);
   await page.screenshot({path:A+'screenshot-sector.png'});await page.mouse.move(5,5)}
- if(on('approach')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=A.DBG.ZONE_Y+1;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;__fixRoll(3);const om=A.overmind;om.shields=[1,3];om.down=[];S.cf=A.pickCrossfire(S.ship.x,S.ship.y,A.closedSecs(om),A.TUNE.crossfireLines,S.ents);A.syncRP();A.snapCamera();A.setAim('NE');A.refresh();A.raiseEdge(A.DBG.ZONE_Y)});
-  /* the camera eases after the long jump ahead: wait until the Skiff (and its aim ring) stop moving */
+ if(on('approach')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=3;S.ship.y=A.DBG.ZONE_Y+1;S.ship.alt=1;S.plan=1;S.thrust=S.left=3;S.roll=3;__fixRoll(3);const om=A.overmind;om.shields=[1,3];om.down=[];S.cf=A.pickCrossfire(S.ship.x,S.ship.y,A.closedSecs(om),A.TUNE.crossfireLines,S.ents);A.syncRP();A.snapCamera();A.setAim('NE');A.refresh()});
+  /* the camera eases after the long jump ahead: wait until the Skiff stops moving */
   for(let i=0,p=null;i<120;i++){await page.waitForTimeout(250);const q=await page.evaluate(()=>{const s=__astroRush.S.ship;return __astroRush.cellScreen(s.x,s.y)});if(p&&Math.hypot(q.x-p.x,q.y-p.y)<.2)break;p=q}
   await page.waitForTimeout(800);await page.screenshot({path:A+'screenshot-approach.png'})}
- if(on('outline')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.ZONE_Y+2;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[1];om.hp=4;A.syncRP();A.snapCamera();A.setAim('N');A.refresh();A.raiseEdge(A.DBG.ZONE_Y)});
+ if(on('outline')){await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.ZONE_Y+2;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[1];om.hp=4;A.syncRP();A.snapCamera();A.setAim('N');A.refresh()});
   await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-outline.png'});await page.evaluate(()=>__astroRush.setSel(null))}
  if(on('pylon')){await page.evaluate(()=>{const A=__astroRush,S=A.S;const g=S.ents.find(e=>e.type==='gen'&&e.zone!=='C'&&e.x>=2&&e.x<=6)||S.ents.find(e=>e.type==='gen'&&e.zone!=='C');S.ship.x=g.x;S.ship.y=Math.max(0,g.y-2);S.ship.alt=0;S.plan=0;S.cf=[];
    /* nothing between the Skiff and the Pylon, so the ray (and its target outline) lands on it */
@@ -51,13 +51,13 @@ const want=process.argv.slice(2);const on=k=>want.length?want.includes(k):k!=='c
   await page.screenshot({path:A+'screenshot-scanner.png'});console.log('scanner',errors.filter(e=>!/ERR_FAILED/.test(e)));await browser.close()}
  /* free look as a photo mode: the HUD gone, a low angle on the Overmind's spires with the Skiff in front */
  if(on('freelook')){const {browser,page,errors}=await open({hideDebug:true,dpr:2});await start(page,'solo');
-  await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.ZONE_Y+1;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[4];om.hp=4;
+  await page.evaluate(()=>{const A=__astroRush,S=A.S;S.ship.x=4;S.ship.y=A.DBG.SPIRE_Y-3;S.ship.alt=1;S.plan=1;S.cf=[];const om=A.overmind;om.shields=[0,3];om.down=[4];om.hp=4;
    for(const q of S.ents)if(q.type==='fighter'||q.type==='missile')q.alive=false;A.syncRP();A.snapCamera();A.setAim('N');A.refresh()});
   await page.waitForTimeout(4000);await page.click('#zV');await page.waitForTimeout(500);await page.click('#zF');await page.waitForTimeout(600);
   await page.click('#ovl [data-close]');await page.waitForTimeout(300);
-  /* the default view looks across the approach zone: its target sits 2.8 rows past the zone's first row (-31.8 before v0.24.0) */
-  const Zr=await page.evaluate(()=>__astroRush.DBG.ZONE_Y);
-  const F=(process.env.FL||`4.5,${-(Zr+2.8)},0.25,0.62,7`).split(',').map(Number);
+  /* the default view looks across the Overmind's arena at its spires */
+  const Yr=await page.evaluate(()=>__astroRush.DBG.SPIRE_Y);
+  const F=(process.env.FL||`4.5,${-(Yr-1.2)},0.25,0.62,7`).split(',').map(Number);
   await page.evaluate(F=>__astroRush.freeLook({t:[F[0],0,F[1]],az:F[2],el:F[3],d:F[4]}),F);
   await page.mouse.move(5,300);await page.waitForTimeout(5000);await page.screenshot({path:A+'screenshot-freelook.png'});console.log('freelook',errors);await browser.close()}
  /* the sidebar on ACTION LOG after a few turns of a real mission */

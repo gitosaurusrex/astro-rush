@@ -2,7 +2,7 @@
 const {open}=require('./lib');
 const assert=require('node:assert/strict');
 async function profiles(touch){
- const {browser,page,errors}=await open({touch,dpr:touch?3:1,viewport:touch?{width:375,height:812}:{width:1024,height:800}});
+ const {browser,page,errors}=await open({http:true,touch,dpr:touch?3:1,viewport:touch?{width:375,height:812}:{width:1024,height:800}});
  const button=mode=>'[data-seg=gfx][data-val='+mode+']';
  const click=sel=>touch?page.tap(sel):page.click(sel);
  async function settings(mode,locked=false){

@@ -19,7 +19,7 @@ Each open step has a GitHub issue; keep the issue and this page in step when a d
 
 ### 1b. Check the bot in the real game
 
-In the simulator, level 1 wins 65.2% of 2,000 missions. In the real game it won 4 of 11 missions at levels 0 to 2, three of them with the CPU slowed 4x. That's too small a sample to call, but it's below the simulator's rate. Before the bot's numbers set the difficulty levels:
+In the simulator, level 1 wins 78.6% of 500 missions on the v0.47.7 rules (65.2% of 2,000 on v0.42.0's). In the real game, on the v0.42.0 rules, it won 4 of 11 missions at levels 0 to 2, three of them with the CPU slowed 4x. That's too small a sample to call, but it's below the simulator's rate. Before the bot's numbers set the difficulty levels:
 
 - Fly a bigger batch in the real game (`node tools/tests/autopilot.js [missions] [level]`, about 4 minutes a mission), at full speed and at `THROTTLE=4`.
 - Compare causes of defeat with the simulator's (`node tools/hex-sim/bench.js`), and fix whichever side the gap comes from: the simulator's rules or the bot's model of the game.

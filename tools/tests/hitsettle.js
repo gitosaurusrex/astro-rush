@@ -32,11 +32,13 @@ const {open,start}=require('./lib');
   ok(o.hit&&o.thrust===3&&o.kinds.includes('boom'),`${d}/${sp}: the turret hits (explosion on the Skiff) and the thrust comes up 3`);
   ok(o.opened&&o.fxAtOpen===0&&o.sndAtOpen===0,`${d}/${sp}: the thrust void opens only after the explosion and its sound have finished`);
   ok(o.gapAfterFx>=beat*.9,`${d}/${sp}: then half a beat (${beat} ms) before the void opens: ${o.gapAfterFx} ms`)}
- for(const[d,beat]of[['normal',250],['slow',375]]){
+ // your hit destroys the turret, and each run clears what is near it, so these runs start on a fresh board
+ const fresh=async()=>{await page.evaluate(()=>__astroRush.newGame(1));await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000})};
+ for(const[d,beat]of[['normal',250],['slow',375]]){await fresh();
   const o=r['mine/'+d]=await run(d,'normal',true);console.log('  your hit, '+d+' rolls',JSON.stringify(o));
   ok(o.hit&&o.thrust===3&&o.kinds.includes('boom'),`your hit (${d}): the turret is destroyed in an explosion and the thrust comes up 3`);
   ok(o.opened&&o.fxAtOpen===0&&o.sndAtOpen===0,`your hit (${d}): the thrust void opens only after the explosion and its sound have finished`);
   ok(o.gapAfterFx>=beat*.9,`your hit (${d}): then half a beat (${beat} ms): ${o.gapAfterFx} ms`)}
- const off=await run('off','normal');console.log('  off',JSON.stringify(off));
+ await fresh();const off=await run('off','normal');console.log('  off',JSON.stringify(off));
  ok(off.hit&&!off.opened&&off.fxAtMove>0,'Die rolls Off: no void, and the turn starts without waiting for the explosion');
  console.log('errors',JSON.stringify(errors));await browser.close();process.exit(bad.length||errors.length?1:0)})();

@@ -40,7 +40,7 @@ groups:[
   ['mediumBoom','Medium boom','A gun or ship explodes',{w:3,s:.25,p:.6,d:.45,f:.14,r:-.05,vs:.15,vv:.3,po:-.2,pr:-.06}],
   ['bigBoom','Big boom','Deep and long, for a boss',{w:3,s:.4,p:.7,d:.65,f:.08,r:-.03,lf:.6,lr:-.05,v:.2}],
   ['debrisCrunch','Debris crunch','Rattling wreckage',{w:3,s:.15,p:.4,d:.3,f:.25,r:-.1,rp:.45}],
-  ['distantThud','Distant thud','A muffled, far-off blast',{w:3,s:.15,p:.3,d:.5,f:.06,lf:.25,lq:.3,v:.22}],
+  ['distantThud','Distant thud','A muffled, far-off blast',{w:3,s:.15,p:.3,d:.5,f:.06,lf:.25,lq:.3,v:.19}],
   ['hullCrunch','Hull crunch','You take a hit: noise diving fast',{w:3,s:.08,p:.2,d:.25,f:.55,r:-.5}],
   ['hitZap','Hit zap','A square-wave hurt sound',{s:.05,p:.3,d:.15,f:.5,r:-.55,du:.5,hf:.2}],
   ['metalClang','Metal clang','Armour struck: drops an octave',{s:.04,p:.6,d:.35,f:.55,r:-.05,am:-.3,as:.75,du:.2,hf:.2}],

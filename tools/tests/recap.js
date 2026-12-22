@@ -9,7 +9,7 @@ const CASES={
  thirds:{y:20,turn:9,src:{'Dart':1,'Homing rocket':1,'Force field':1},last:{name:'Force field',at:'C21'}},
  many:{y:58,turn:31,src:{'Dart':3,'Ray turret · Sector A':2,'Homing rocket':2,'Force field':1,'Dart (ram)':1,'Gatekeeper laser beam':1,'Ram: Dart':1,'Overmind crossfire':1},last:{name:'Overmind crossfire',at:'D59',need:4,v:5,alt:1}},
  fuel:{y:40,turn:22,fuel:true,src:{'Dart':1}},
- codex:{y:59,turn:26,score:2550,src:{'Homing rocket':2,'Dart':1,'Ray turret · Sector B':1},last:{name:'Homing rocket',at:'F60',need:3,v:4,alt:0}},
+ codex:{y:61,turn:26,score:2550,src:{'Homing rocket':2,'Dart':1,'Ray turret · Sector B':1},last:{name:'Homing rocket',at:'F62',need:3,v:4,alt:0}},
 };
 async function show(page,s){await page.evaluate(s=>{const S=__astroRush.S;S.ship.y=s.y;S.turn=s.turn;S.score=s.score||0;S.ship.hull=s.fuel?2:0;if(s.fuel)S.ship.fuel=0;
   const t=ST();Object.assign(t,{shots:19,hits:11,run:0,best:9,lost:4,inc:7,dodged:3,low:0,burned:26,gained:3,alt:[18,5,3,0],rsum:68,rn:20,src:s.src,last:s.last||null});S.phase='over';S.won=false;refresh();

@@ -38,23 +38,29 @@ For your own copy, any of these works:
 index.html          the whole game
 debug-view.js       the top-down debug view and replay viewer (loads only with ?debug)
 autopilot.js        the lookahead autopilot bot (not in the UI yet; loads only with ?debug)
+overmind.js         the Overmind's crossfire planner: which spires fire, mirror bounces and the one-thrust way out (also used by the simulator and the bot)
+domain.js           the Overmind's arena scenery: the hex grid that spreads on entry, its machinery and the pulse emitters
+sfx-fx.js           the sound effects' post effects (reverb, echo, pitch variety and so on; see docs/sound-effects.md)
+manual/             the codex, the player's manual (see docs/codex.md)
 CHANGELOG.md        what changed in each version
 CREDITS.md          music licenses and attributions
 LICENSE             MIT License for Astro Rush's own code and art
 THIRD_PARTY_NOTICES.md  licenses of the music, libraries and fonts
-assets/             cover art, banner and screenshots
+assets/             cover art, banner, box spine, DEFEAT portraits, perk badges and screenshots
 assets/audio/music/ the six music tracks (see CREDITS.md)
 docs/               these developer docs
 vercel.json         Vercel settings: static site, no build step
 .vercelignore       files and folders left out of the Vercel and GitHub Pages deployments
 .github/            workflows: deploy-pages.yml (publish on release) and release-check.yml (checks release PRs); pull_request_template.md (the follow-on checklist and Follow-on changes section)
 CLAUDE.md           notes for Claude: points to these docs, governance, the pipeline and the follow-on checklist
-tools/cover.html    renders the box art from the game in a browser
+tools/cover.html    renders the earlier 3D box art studies from the game (the shipped cover is an illustration; see docs/cover-art.md)
 tools/replay.html   opens replay files exported from the debug view
 tools/sfx.html      Audio Workbench 2.0: audit, edit, mix and export every sound effect (see docs/sound-effects.md)
 tools/sfx-*.js      the workbench's notes and scenes (sfx-notes.js), starters (sfx-library.js), rendering and WAV export (sfx-audio.js), scene mixer (sfx-mixer.js) and editor (sfx-studio.js, sfx-studio.css)
-tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot
+tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot; approach.js, refraction.js, tactics.js, progression.js and multifan.js for the Overmind studies
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
+design/art-direction/ the Gatekeeper Run cover, banner and start screen, and how to update them
+design/overmind-*/  the Overmind fight: the open arena (arena-c), mirrors (refraction), the planner (tactics), the phases (progression), the playtest lab and its measurements (playtest) and the arena reveal (domain)
 design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/stuck-skiff/  the stuck-Skiff report: before and after the climb-in-place fix
@@ -85,7 +91,7 @@ Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/
 
 ## Checks
 
-The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the sound workbench and the sounds' loudness (`sfxbench.js`, `sfxstudio.js`, `entrymix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
+The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the Overmind fight (`approach.js`, `domain.js`, `mirrors.js`, `pulse.js`, `multifan.js` and others), the sound workbench and the sounds' loudness (`sfxbench.js`, `sfxstudio.js`, `entrymix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
 
 ## Every change: the follow-on checklist
 
@@ -108,7 +114,7 @@ The [pull request template](../.github/pull_request_template.md) carries both li
 
 For each of the four, say exactly what should change, or "none" and why. Name the pictures that no longer match by the names `shots.js` and `codex.js` take. [What the follow-on report says](pipeline.md#what-the-follow-on-report-says) has an example.
 
-1. **The README.** It is for players: what the game is, a short how-to-play, four screenshots, the codex chapter table and the credits, with no rule numbers. Report a change to any of those: a headline feature, a screenshot that no longer matches (`node tools/tests/shots.js <names>` re-takes it), a codex chapter added or renamed, music or credits. Inspirations are listed in five places that must match: the About sheet, the Credits panel, `CREDITS.md`, the README and the codex.
+1. **The README.** It is for players: what the game is, a short how-to-play, four screenshots, the codex chapter table and the credits, with no rule numbers. Its pictures never show the Overmind ([standing rule](governance.md#standing-rules)). Report a change to any of those: a headline feature, a screenshot that no longer matches (`node tools/tests/shots.js <names>` re-takes it), a codex chapter added or renamed, music or credits. Inspirations are listed in five places that must match: the About sheet, the Credits panel, `CREDITS.md`, the README and the codex.
 2. **The codex.** Anything a player would notice belongs in [`manual/`](../manual/): rules, units, hazards, the interface, controls and settings. Report the page and section, what it should say, any number the game now owns that a page should quote through `data-n`, and the picture groups to re-render (`node tools/tests/codex.js <names>`). Don't run `codex.js pages` in a feature pull request: it rewrites every page's version stamp. `node tools/tests/codex.js check` fails on `main` between sweeps for that reason, and passes again after each sweep. See [The codex](codex.md).
 3. **The audio workbench.** [`tools/sfx.html`](../tools/sfx.html) reads the sounds from `index.html`; its notes and scenes live in [`tools/sfx-notes.js`](../tools/sfx-notes.js). Report a new sound's real notes (when it plays, each trigger, what it's heard with) and the scenes it belongs in, and any change to when sounds play or to game timing (waits, Speed, the die-roll void's `VT`) that the notes, the scenes or `SFX_NOTES.roll` describe. See [Sound effects](sound-effects.md). Check: `node tools/tests/sfxbench.js` and `node tools/tests/sfxstudio.js`.
 4. **The developer docs.** The page in [`docs/`](README.md) that describes what changed (for example the debug view in [Debugging](debugging.md)), and the list under [What's inside](#whats-inside) for a new file or folder.
