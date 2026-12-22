@@ -38,5 +38,6 @@ async function open(opts={}){
 // dismiss the splash and start a game from the title menu: kind = solo | duo | train
 async function start(page,kind='solo'){await page.keyboard.press('Enter');await page.waitForTimeout(300);
  await page.evaluate(k=>{document.querySelector('#title [data-'+k+']').click()},kind);
- await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:15000});}
+ // only setup, so be patient: a cloud machine without a GPU can take over 15 s to draw a new game
+ await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:45000});}
 module.exports={open,start,ROOT};

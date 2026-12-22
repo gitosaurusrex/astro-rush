@@ -193,7 +193,12 @@ tr:last-child td{border-bottom:0}
 @media (max-width:520px){
  body{font-size:16px}
  .brand span{display:none}
- .play{padding:9px 12px}
+ /* the bar fits phones down to 320 px wide, with the logo on two lines */
+ .top{gap:8px;padding:10px 12px}
+ .top .grow{display:none}
+ .brand b{font-size:17px}
+ .navbtn{padding:10px}
+ .play{margin-left:auto;padding:10px 8px;font-size:14px;letter-spacing:0}
  .pager{grid-template-columns:1fr}.pager a.next{grid-column:1}
  .perks{grid-template-columns:minmax(0,1fr)}
  .perk,.perk:nth-child(4),.perk:nth-child(5){grid-column:auto}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Overmind · Astro Rush codex</title>
-<meta name="description" content="The Overmind, Astro Rush's final boss: its five crystal spires, how to hit them, its moving shields and the Pylons that power them, warned crossfire and the homing rocket.">
+<meta name="description" content="The Overmind, Astro Rush's final boss: its five crystal spires, how to hit them, its moving shields and the Pylons that power them, crossfire and mirrors, the homing rocket and the last spire's altitude pulse.">
 <meta name="theme-color" content="#0b0418">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -17,19 +17,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.44.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.47.7</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
- <li><a class="chap" href="interface.html">Interface</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-interface">Interface</button><ul class="sub" id="sub-interface"><li class="start"><a href="interface.html">Start of chapter</a></li><li><a href="interface.html#overview">The screen at a glance</a></li><li><a href="interface.html#topbar">The top bar</a></li><li><a href="interface.html#board">The board</a></li><li><a href="interface.html#panel">The side panel</a></li><li><a href="interface.html#scanner">The scanner and unit cards</a></li><li><a href="interface.html#action">The ACTION menu</a></li><li><a href="interface.html#aim">The target outline and the aim ring</a></li><li><a href="interface.html#dice">Die rolls</a></li><li><a href="interface.html#view">Camera and free look</a></li><li><a href="interface.html#screens">Title screen and end screens</a></li></ul></li>
+ <li><a class="chap" href="interface.html">Interface</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-interface">Interface</button><ul class="sub" id="sub-interface"><li class="start"><a href="interface.html">Start of chapter</a></li><li><a href="interface.html#overview">The screen at a glance</a></li><li><a href="interface.html#topbar">The top bar</a></li><li><a href="interface.html#board">The board</a></li><li><a href="interface.html#panel">The side panel</a></li><li><a href="interface.html#scanner">The scanner and unit cards</a></li><li><a href="interface.html#action">The ACTION menu</a></li><li><a href="interface.html#aim">Aiming and the target outline</a></li><li><a href="interface.html#dice">Die rolls</a></li><li><a href="interface.html#view">Camera and free look</a></li><li><a href="interface.html#screens">Title screen and end screens</a></li></ul></li>
  <li><a class="chap" href="board.html">The Bastion</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-board">The Bastion</button><ul class="sub" id="sub-board"><li class="start"><a href="board.html">Start of chapter</a></li><li><a href="board.html#hexes">Hexes, columns and rows</a></li><li><a href="board.html#regions">The regions, in flight order</a></li><li><a href="board.html#space">Deep space</a></li><li><a href="board.html#outer">The outer wall</a></li><li><a href="board.html#sector-a">Sector A</a></li><li><a href="board.html#arena">The Gatekeeper's arena</a></li><li><a href="board.html#inner">The inner wall</a></li><li><a href="board.html#sector-b">Sector B</a></li><li><a href="board.html#zone">The approach zone</a></li><li><a href="board.html#overmind">The Overmind</a></li><li><a href="board.html#fair">A fresh fortress, never a dead end</a></li></ul></li>
  <li><a class="chap" href="flight.html">Flight and altitude</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-flight">Flight and altitude</button><ul class="sub" id="sub-flight"><li class="start"><a href="flight.html">Start of chapter</a></li><li><a href="flight.html#altitude">The four altitudes</a></li><li><a href="flight.html#turn">The turn</a></li><li><a href="flight.html#thrust">The thrust die</a></li><li><a href="flight.html#moving">Moving</a></li><li><a href="flight.html#somersault">The Somersault</a></li><li><a href="flight.html#arm">All Range Mode</a></li><li><a href="flight.html#fuel">Fuel</a></li><li><a href="flight.html#shields">Shields</a></li></ul></li>
  <li><a class="chap" href="combat.html">Combat</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-combat">Combat</button><ul class="sub" id="sub-combat"><li class="start"><a href="combat.html">Start of chapter</a></li><li><a href="combat.html#ray">Your ray gun</a></li><li><a href="combat.html#firing">Taking your shot</a></li><li><a href="combat.html#respond">The Overmind responds</a></li><li><a href="combat.html#enemy-fire">Who hits you, and where</a></li></ul></li>
  <li><a class="chap" href="units.html">Units</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-units">Units</button><ul class="sub" id="sub-units"><li class="start"><a href="units.html">Start of chapter</a></li><li><a href="units.html#skiff">Your Skiff</a></li><li><a href="units.html#dart">Dart</a></li><li><a href="units.html#turret">Ray turret</a></li><li><a href="units.html#ion-tower">Ion tower</a></li><li><a href="units.html#dish">Scanner dish</a></li><li><a href="units.html#fuel-pod">Fuel pod</a></li><li><a href="units.html#repair">Repair cell</a></li><li><a href="units.html#pylon">Pylon</a></li><li><a href="units.html#rocket">Homing rocket</a></li><li><a href="units.html#bosses">The bosses</a></li></ul></li>
  <li><a class="chap" href="salvage.html">Salvage and perks</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-salvage">Salvage and perks</button><ul class="sub" id="sub-salvage"><li class="start"><a href="salvage.html">Start of chapter</a></li><li><a href="salvage.html#canisters">Salvage canisters</a></li><li><a href="salvage.html#odds">What drops salvage, and how often</a></li><li><a href="salvage.html#perks">Perks</a></li></ul></li>
- <li><a class="chap" href="hazards.html">Hazards</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-hazards">Hazards</button><ul class="sub" id="sub-hazards"><li class="start"><a href="hazards.html">Start of chapter</a></li><li><a href="hazards.html#summary">At a glance</a></li><li><a href="hazards.html#walls">Walls and ground pieces</a></li><li><a href="hazards.html#fields">Force fields</a></li><li><a href="hazards.html#rams">Rams</a></li><li><a href="hazards.html#reach">Gun reach</a></li><li><a href="hazards.html#warned">Warned fire: laser beams and crossfire</a></li><li><a href="hazards.html#rocket">Homing rockets</a></li><li><a href="hazards.html#dry">Running out of fuel</a></li></ul></li>
+ <li><a class="chap" href="hazards.html">Hazards</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-hazards">Hazards</button><ul class="sub" id="sub-hazards"><li class="start"><a href="hazards.html">Start of chapter</a></li><li><a href="hazards.html#summary">At a glance</a></li><li><a href="hazards.html#walls">Walls and ground pieces</a></li><li><a href="hazards.html#fields">Force fields</a></li><li><a href="hazards.html#rams">Rams</a></li><li><a href="hazards.html#reach">Gun reach</a></li><li><a href="hazards.html#warned">Warned fire: laser beams and crossfire</a></li><li><a href="hazards.html#rocket">Homing rockets</a></li><li><a href="hazards.html#pulse">The altitude pulse</a></li><li><a href="hazards.html#dry">Running out of fuel</a></li></ul></li>
  <li><a class="chap" href="gatekeeper.html">The Gatekeeper</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-gatekeeper">The Gatekeeper</button><ul class="sub" id="sub-gatekeeper"><li class="start"><a href="gatekeeper.html">Start of chapter</a></li><li><a href="gatekeeper.html#arena">The arena</a></li><li><a href="gatekeeper.html#gk">The Gatekeeper</a></li><li><a href="gatekeeper.html#laser">Laser beams</a></li><li><a href="gatekeeper.html#fall">When it falls</a></li><li><a href="gatekeeper.html#rewards">Rewards</a></li></ul></li>
- <li class="cur open"><a class="chap" href="overmind.html" aria-current="page">The Overmind</a><button class="exp" type="button" aria-expanded="true" aria-controls="sub-overmind">The Overmind</button><ul class="sub" id="sub-overmind"><li class="start"><a href="#main">Start of chapter</a></li><li><a href="#wake">When it wakes</a></li><li><a href="#spires">The spires</a></li><li><a href="#shields">Shields and Pylons</a></li><li><a href="#crossfire">Crossfire</a></li><li><a href="#rocket">The homing rocket</a></li><li><a href="#guards">The approach zone's guards</a></li><li><a href="#win">Shutting it down</a></li></ul></li>
+ <li class="cur open"><a class="chap" href="overmind.html" aria-current="page">The Overmind</a><button class="exp" type="button" aria-expanded="true" aria-controls="sub-overmind">The Overmind</button><ul class="sub" id="sub-overmind"><li class="start"><a href="#main">Start of chapter</a></li><li><a href="#wake">Entering its arena</a></li><li><a href="#spires">The spires</a></li><li><a href="#shields">Shields and Pylons</a></li><li><a href="#crossfire">Crossfire</a></li><li><a href="#mirrors">Mirrors</a></li><li><a href="#rocket">The homing rocket</a></li><li><a href="#pulse">The last spire: altitude pulse</a></li><li><a href="#win">Shutting it down</a></li></ul></li>
  <li><a class="chap" href="missions.html">Missions and scoring</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-missions">Missions and scoring</button><ul class="sub" id="sub-missions"><li class="start"><a href="missions.html">Start of chapter</a></li><li><a href="missions.html#win-lose">Winning and losing</a></li><li><a href="missions.html#victory">Victory</a></li><li><a href="missions.html#defeat">Defeat</a></li><li><a href="missions.html#scoring">Scoring</a></li><li><a href="missions.html#levels">Levels</a></li><li><a href="missions.html#two">Two pilots, one console</a></li></ul></li>
  <li><a class="chap" href="controls.html">Controls and settings</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-controls">Controls and settings</button><ul class="sub" id="sub-controls"><li class="start"><a href="controls.html">Start of chapter</a></li><li><a href="controls.html#play">Flying and fighting</a></li><li><a href="controls.html#camera">Camera and screens</a></li><li><a href="controls.html#freelook">Free look</a></li><li><a href="controls.html#settings">Settings</a></li></ul></li>
 </ol></nav><!-- /codex:nav -->
@@ -41,55 +41,79 @@
 </header>
 
 <figure>
- <img src="img/om-front.jpg" width="1400" height="788" alt="The Overmind's front at deck level: five hollow crystal spires with red data crystals, red light shafts strobing out of the live ones, two sleeved in honeycomb shields, in front of the black armour and the keep's red eye">
+ <img src="img/om-front.jpg" width="1400" height="788" alt="The Overmind's front at deck level: five hollow crystal spires with red data crystals, red light shafts strobing out of the live ones, two sleeved in honeycomb shields, in front of the black armour, with the Skiff on the open deck before them">
 </figure>
 
 <section aria-labelledby="wake">
- <h2 id="wake">When it wakes</h2>
- <p>The Overmind sleeps until you are close. Once you reach row <span data-n="rows.wake">52</span>, near the end of Sector B, it wakes: its music starts, its shields start moving and it warns of its first crossfire. From row <span data-n="rows.rocket">55</span> it also keeps a homing rocket in flight. You fight it from the <a href="board.html#zone">approach zone</a>, in All Range Mode.</p>
+ <h2 id="wake">Entering its arena</h2>
+ <p>As you near the end of Sector B, drifting gas hides everything ahead, with only a glint of red in it. The Overmind sleeps behind that gas until you fly into the <a href="board.html#zone">approach zone</a>, row <span data-n="rows.wake">57</span>. Then the screen fades to black, its name appears, and the fortress reveals itself: a grid of hexes spreads out from your Skiff, the machinery behind it lights up, and the camera turns to face the keep. Tap the board or press <kbd>Space</kbd> to skip the entrance. With Reduce motion on, the arena simply appears.</p>
+ <p>The bright hexes are the arena, <span data-n="board.cols">9</span> columns wide and <span data-n="board.zoneRows">6</span> rows deep. The dim grid beyond is scenery. There is nothing on the deck but you: no guns, no Pylon and no cover. You fight here in <a href="flight.html#arm">All Range Mode</a>, with a force field at your back, and the Overmind's eye follows you wherever you go.</p>
+ <p>Entering wakes it. It warns of its first crossfire and launches its first homing rocket, but you get a full turn before either one acts.</p>
 </section>
 
 <section aria-labelledby="spires">
  <h2 id="spires">The spires</h2>
  <div class="side">
   <div>
-   <p>The five spires stand on row <span data-n="rows.spire">61</span>, in columns <b>A</b>, <b>C</b>, <b>E</b>, <b>G</b> and <b>I</b>. Each has a <b>red data crystal</b> on every face you can shoot, and a red orb glowing on its floor that sends a shaft of red light strobing out of its top.</p>
+   <p>The five spires stand on row <span data-n="rows.spire">63</span>, in columns <b>A</b>, <b>C</b>, <b>E</b>, <b>G</b> and <b>I</b>. Each has a <b>red data crystal</b> on every face you can shoot, and a red orb glowing on its floor that sends a shaft of red light strobing out of its top.</p>
    <ul>
     <li><b>Hit a crystal</b> from ALT 0, 1 or 2: straight up the spire's column, or along a diagonal into one of its angled faces. At ALT 3 your ray passes over the spires.</li>
-    <li><b>One hit knocks a spire out.</b> Its crystals go dark, its light dies, and it never fires again.</li>
+    <li><b>One hit knocks a spire out.</b> Its crystals go dark, its light dies, and it never fires again: not even the beams it has already warned of. Its red hexes fade at once, unless another spire's beam crosses the same hex.</li>
     <li>The armour between and behind the spires <b>absorbs</b> your ray, and so does a knocked-out spire.</li>
     <li>Each spire is worth <b><span data-n="TUNE.spirePts">400</span></b> points. Knock out all five to win.</li>
    </ul>
+   <p>When you can hit more than one spire, a line runs to each, with the selected one brighter. Click any part of a spire to aim at it. See <a href="interface.html#aim">Aiming</a>.</p>
   </div>
   <figure><img src="../assets/screenshot-outline.png" width="2800" height="1800" alt="The Skiff in All Range Mode lined up on the Overmind's open centre spire, the spire outlined in red and pink and a red light shaft rising from its top"></figure>
  </div>
  <div class="side">
-  <div><p>Scan the Overmind to see which spires are shielded, which are open and which are already knocked out.</p></div>
+  <div><p>Scan the Overmind to see which spires are shielded, which are open and which are already knocked out.</p><p>The arena keeps count too: with every spire you knock out, more of the machinery behind the grid turns from blue to red.</p></div>
   <figure><img src="img/card-overmind.png" width="888" height="468" alt="The Overmind's unit card: Supercomputer, fortress core, its hit table for crossfire, Shields on two spires, Open spires listed in red"></figure>
  </div>
 </section>
 
 <section aria-labelledby="shields">
  <h2 id="shields">Shields and Pylons</h2>
- <p>The Overmind starts with <b><span data-n="TUNE.wallShields">2</span> shields</b>: honeycomb sleeves over two of its spires. A shielded spire absorbs your ray.</p>
+ <p>The Overmind starts with <b><span data-n="TUNE.wallShields">2</span> shields</b>: honeycomb sleeves over two of its spires. A shielded spire absorbs your ray. The shield stops your shots, not the spire's: a shielded spire can still <a href="#crossfire">fire</a>.</p>
  <ul>
   <li><b>They move.</b> Every turn a die moves all the shields one live spire along: <b>1–2 left</b>, <b>3–4 hold</b>, <b>5–6 right</b>, wrapping round at the ends. Knocked-out spires are skipped. Once it has no shields left, there is no shield roll. A shield leaving a spire powers down, dismantling from the top, then the shield on its new spire powers up, building from the deck.</li>
   <li><b>One spire is always open.</b> A shield with no live spire left to guard powers down.</li>
-  <li><b>Pylons power them.</b> There are three Pylons on the way in: one in Sector A, one in Sector B and one in the approach zone. Each one you destroy takes one shield away for good, while it has any left. Destroy two and the Overmind has no shields at all.</li>
+  <li><b>Pylons power them.</b> There are two <a href="units.html#pylon">Pylons</a> on the way in, one in Sector A and one in Sector B. Each one you destroy takes one shield away for good. Destroy both and the Overmind has no shields at all.</li>
  </ul>
- <div class="note"><b>Tactics</b><p>The Pylons in the sectors are the cheapest shields you'll ever take down: 2 hits from the deck, with no crossfire to dodge. Every shield gone is a spire you never have to wait for.</p></div>
+ <div class="note"><b>Tactics</b><p>There is no Pylon in the arena, so the sectors are your only chance to take a shield down for good. Each Pylon costs you two hits from the deck, among the sector's guns. Weigh that against a spire you may have to wait for later, with crossfire coming every turn.</p></div>
 </section>
 
 <section aria-labelledby="crossfire">
  <h2 id="crossfire">Crossfire</h2>
  <div class="side">
   <div>
-   <p>Each <b>open</b> spire (live, without a shield) can fire along three lines: its two diagonals and <b>straight down its column</b>. Each turn the Overmind <b>warns</b> of its next volley with red striped hexes: <b>one spire's whole fan of three</b>, the spire whose line passes nearest you. It fires the fan at the end of your next turn. Like the <a href="gatekeeper.html#laser">Gatekeeper</a>, it fires <b>laser beams</b>: the data crystals facing the lines charge up red for about a second, then all three beams strike at once.</p>
-   <p>Anything on those hexes when it fires, <b>at any altitude</b>, is hit on <b><span data-n="TUNE.crossfireNeed">4</span>+</b>, or <b><span data-n="cf.alt3">5</span>+ at ALT 3</b>, above the spires. Move off the lines and it misses you completely. A beam that runs out of the back of the zone ends on the zone's force field in a ripple.</p>
-   <p><b>Ground pieces stop it.</b> A crossfire line stops just before the first ground piece in its way (a ray turret, ion tower, scanner dish, fuel pod, repair cell or Pylon), and its beam ends there in a ripple. That piece's hex and the hexes behind it aren't red and are safe at every altitude until the piece is destroyed; then the line runs on to its end. Darts and rockets don't stop it. When it picks which spire's fan to warn of, the Overmind counts only where each line reaches.</p>
-   <div class="note"><b>Tactics</b><p>The straight line runs up the very column you shoot a spire from. So line up, fire, then use your thrust to get off the red hexes, the same dance as the Gatekeeper's fan. A turret or Pylon standing in a line is cover: think twice before you shoot away the piece that shelters you.</p></div>
+   <p>A spire fires a <b>fan of three</b> laser beams: down its two diagonals and <b>straight down its column</b>. (The outer spires, A and I, have only one diagonal on the board, so they fire two.) Each turn the Overmind <b>warns</b> of its next volley with red hexes, and fires it at the end of your next turn: the crystals facing the lines charge up for about a second, then every beam strikes at once.</p>
+   <ul>
+    <li><b>All five spires standing:</b> one fan, from the open spire whose line passes nearest you.</li>
+    <li><b>Four or fewer:</b> every live spire fires, even the shielded ones.</li>
+   </ul>
+   <p>A hex with a <b>full red border</b> is one you can reach but would be under fire on. A <b>smaller red border</b> marks danger beyond your move.</p>
+   <p>However many beams cross your hex, they share <b>one roll</b>, and one hit costs one shield point. Anything on a red hex when they fire, <b>at any altitude</b>, is hit on <b><span data-n="TUNE.crossfireNeed">4</span>+</b>, or <b><span data-n="cf.alt3">5</span>+ at ALT 3</b>, above the spires. Move off the lines and they miss you completely. A beam that runs out of the back of the arena ends on the force field in a ripple.</p>
   </div>
-  <figure><img src="img/om-crossfire.jpg" width="900" height="600" alt="The centre spire's warned fan of three: red striped crossfire hexes running down both diagonals and straight down its column across the approach zone, the Skiff beside them"></figure>
+  <figure><img src="img/om-crossfire.jpg" width="900" height="600" alt="The centre spire's warned fan of three: red crossfire hexes running down both diagonals and straight down its column across the arena, the Skiff beside them"></figure>
+ </div>
+ <p><b>There is always a way out.</b> The Overmind holds back any beam that would close your last escape, so on every turn you can dodge the crossfire by holding your hex or with a single step. It doesn't make the same promise about its rocket.</p>
+ <figure class="mid"><img src="img/om-volley.jpg" width="1040" height="660" alt="Four live spires warning at once, two of them inside honeycomb shields: their fans of red hexes cross the arena around the Skiff, leaving a few clear hexes lit green"></figure>
+ <div class="note"><b>Tactics</b><p>The straight line runs up the very column you shoot a spire from. So line up, fire, then use your thrust to get off the red hexes, the same dance as the Gatekeeper's fan. Your shot can clear the way too: knock out the spire whose beam covers the hex you want, and that beam is gone before it fires.</p></div>
+</section>
+
+<section aria-labelledby="mirrors">
+ <h2 id="mirrors">Mirrors</h2>
+ <div class="side">
+  <div>
+   <p>From three spires down, the Overmind starts bouncing its beams. A <b>mirror</b> rises on the arena's side edge where a diagonal beam would leave the board, and the beam turns back across the deck.</p>
+   <ul>
+    <li><b>Three spires:</b> one diagonal of each fan can reflect.</li>
+    <li><b>Two or one:</b> both diagonals can.</li>
+   </ul>
+   <p>The red hexes always show the whole path, bounce and all, so you never have to work out the angle. A reflected beam hits just like a direct one and shares the same roll. Knock out the spire behind it and its mirror folds away at once. Mirrors can't be shot.</p>
+  </div>
+  <figure><img src="img/om-mirrors.jpg" width="1040" height="660" alt="Crossfire lines from two live spires, one inside a honeycomb shield, reaching raised mirrors on both side edges of the arena and turning back across the deck in red hexes"></figure>
  </div>
 </section>
 
@@ -97,23 +121,38 @@
  <h2 id="rocket">The homing rocket</h2>
  <div class="side">
   <div>
-   <p>From row <span data-n="rows.rocket">55</span>, the Overmind keeps <span data-n="TUNE.liveRockets">1</span> homing rocket in flight, rising out of the open spire nearest you. It flies 3 hexes a turn toward you, matching your altitude a step per hex, and hits on 3+ when it reaches you. Shoot it down at its altitude (<span data-n="SPEC.missile.pts">50</span> points), or make it overshoot by ending its move behind you. When one is gone, the next one launches. See <a href="units.html#rocket">Units</a>.</p>
+   <p>The Overmind keeps <span data-n="TUNE.liveRockets">1</span> <a href="units.html#rocket">homing rocket</a> in the arena, rising out of the open spire nearest you. It hangs in front of the spire for your next turn, then flies up to <b><span data-n="TUNE.firstRocketFlight">2</span> hexes</b> on its first flight and up to <b>3</b> on every flight after, matching your altitude a step per hex. It hits on 3+ when it reaches you.</p>
+   <p>Pick a hex and a line of <b>dots</b> shows where the rocket will fly if you go there: cyan while it falls short, <b>pink</b> when it would reach you.</p>
+   <p>Shoot it down at its altitude (<span data-n="SPEC.missile.pts">50</span> points), or make it overshoot by ending its move behind you. When one is gone, the next one launches at the end of the turn.</p>
   </div>
-  <figure><img src="img/om-rocket.jpg" width="900" height="600" alt="A homing rocket on its tether three hexes ahead of the Skiff on the approach zone's first row, the zone's force field behind the Skiff and the Overmind's spires, two of them shielded, beyond the rocket"></figure>
+  <figure><img src="img/om-rocket.jpg" width="900" height="600" alt="A homing rocket on its tether ahead of the Skiff in the arena, its course to the Skiff marked with dots, the Overmind's spires beyond"></figure>
  </div>
 </section>
 
-<section aria-labelledby="guards">
- <h2 id="guards">The approach zone's guards</h2>
- <p>Two ray turrets flank the approach zone at <b>A<span data-n="rows.zoneTurret">58</span></b> and <b>I<span data-n="rows.zoneTurret">58</span></b>, and the last Pylon stands on <b>B<span data-n="rows.zonePylon">59</span></b> or <b>H<span data-n="rows.zonePylon">59</span></b>, inside one of their reaches. Row <span data-n="rows.maxRow">60</span> is as close as you can fly.</p>
+<section aria-labelledby="pulse">
+ <h2 id="pulse">The last spire: altitude pulse</h2>
+ <div class="side">
+  <div>
+   <p>With one spire left the Overmind stops launching rockets and turns to a new weapon. Once any rocket still flying is gone, four emitters around the arena light up at <b>your current altitude</b>, that level is striped on the altimeter, and the alert reads <b>⚠ PULSE · ALT</b> and the level.</p>
+   <ul>
+    <li>At the end of your turn the pulse sweeps that <b>whole level</b>, every hex of it. If you are still there it costs <b>1 shield point, with no roll</b>.</li>
+    <li><b>Change altitude</b> to dodge it. One climb or dive on the spot is enough, for a single thrust, and it is always a safe move: that turn's crossfire stays off your hex.</li>
+    <li>If you couldn't afford that step in fuel, the pulse doesn't arm. Only the crossfire comes.</li>
+    <li>Get caught by the pulse and a beam together and you still lose only one shield point. A <b>Deflector</b> absorbs the pulse like any other hit.</li>
+    <li>Knock out the last spire before it fires and the pulse never comes.</li>
+   </ul>
+  </div>
+  <figure><img src="img/om-pulse.jpg" width="1400" height="900" alt="The last spire's altitude pulse locked: glowing emitters around the arena at the Skiff's altitude, the alert PULSE at the top of the board and the locked level striped on the altimeter"></figure>
+ </div>
+ <div class="note"><b>Tactics</b><p>The pulse asks for a change of level every turn, and ALT 3 is no place to shoot a spire from. Swap between two low altitudes while you line up, and keep enough fuel to keep moving.</p></div>
 </section>
 
 <section aria-labelledby="win">
  <h2 id="win">Shutting it down</h2>
- <p>Knock out the fifth spire and the Overmind goes offline: VICTORY. Every fuel point and shield point you have left adds to your score. See <a href="missions.html">Missions and scoring</a>. If it beats you instead, the defeat screen shows it as it stood when you fell: which spires were still lit and where its shields were.</p>
+ <p>Knock out the fifth spire and the Overmind goes offline: the keep collapses, the grid goes dark, and it's VICTORY. Every fuel point and shield point you have left adds to your score. See <a href="missions.html">Missions and scoring</a>. If it beats you instead, the defeat screen shows it as it stood when you fell: which spires were still lit and where its shields were.</p>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="gatekeeper.html"><span>◂ Previous</span>The Gatekeeper</a><a class="next" href="missions.html"><span>Next ▸</span>Missions and scoring</a></nav><p class="page-foot">Astro Rush codex · version 0.44.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="gatekeeper.html"><span>◂ Previous</span>The Gatekeeper</a><a class="next" href="missions.html"><span>Next ▸</span>Missions and scoring</a></nav><p class="page-foot">Astro Rush codex · version 0.47.7 · Every screenshot here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>
