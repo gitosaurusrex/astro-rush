@@ -4,6 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.49.1] - 2026-12-22
+
+### Changed
+- **Harder dice-free boss fights.** These changes are only in the playtest (`?debug`, Menu → Dice-free playtest). The normal game is unchanged.
+  - The Gatekeeper starts with a shield. Each turn it slides to the side that leaves you the worse shot, so firing and stepping one column over no longer beats it. Its Pylon comes back 2 turns after you destroy it.
+  - The Overmind starts with every spire but one shielded, and a shielded spire can still fire, so the first spire has to be earned. It can never shield all of them, and the last spire has no shield.
+  - Point at a hex to see how the boss will answer if you stop there: where the Gatekeeper slides, or which spires the Overmind shields.
+  - The starting shields setting now goes from 1 to 4, and 4 is the default.
+
 ## [0.49.0] - 2026-12-22
 
 ### Added

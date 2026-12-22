@@ -89,7 +89,7 @@ function create(R) {
   /* All Range Mode at row y: the approach zone, and the arena while the Gatekeeper stands (ix.arena) */
   const armAt = (ix, y) => inZone(y) || (ix.arena && inArena(y));
   /* the dice-free boss fights (st.df): in All Range Mode everything hits and thrust is fixed */
-  const DF_ = R.DiceFree, cloneDf = d => d ? Object.assign({}, d, { py: d.py && Object.assign({}, d.py) }) : null;
+  const DF_ = R.DiceFree, cloneDf = d => d ? Object.assign({}, d, { py: d.py && Object.assign({}, d.py), kp: d.kp && Object.assign({}, d.kp) }) : null;
   const freeAt = (st, y) => !!st.df && (inZone(y) || (inArena(y) && !!(keeperOf(st) || {}).alive));
   const isAir = e => !!SPEC[e.type].air;
   const cfHexes = (st, l) => R.cfLive ? R.cfLive(l, st.ents).hexes : l.hexes;
@@ -306,7 +306,7 @@ function create(R) {
   }
   function kill(st, e) {
     e.alive = false; const s = st.ship;
-    if (e.boss) { s.fuel = Math.max(s.fuel, Math.min(TANK(), s.fuel + DF_.FUEL)); if (e.boss === 'om') DF_.shot(st.df); return; }
+    if (e.boss) { s.fuel = Math.max(s.fuel, Math.min(TANK(), s.fuel + DF_.FUEL)); DF_.shot(st.df, e.boss); return; }
     if (st.df && e.type === 'gen') {
       const d = st.df, om = omOf(st); d.gens++;
       if (!d.py) { d.n = Math.max(0, d.shields - d.gens); om.shields = om.shields.slice(0, d.n); }
@@ -350,7 +350,7 @@ function create(R) {
       if (s.hull <= 0) break;
     }
     if (!st.over && s.fuel <= 0) st.over = 'lost';
-    if (!st.over && START_K >= 0 && outside && inZone(s.y)) { s.x = START_K % W; s.y = (START_K / W) | 0; if (st.df && !st.df.py) openFree(st); }
+    if (!st.over && START_K >= 0 && outside && inZone(s.y)) { s.x = START_K % W; s.y = (START_K / W) | 0; if (st.df && !st.df.py) openFree(st, 'om'); }
   }
   function collect(st, i) {
     const c = st.salv[i], s = st.ship; st.salv.splice(i, 1);
@@ -385,25 +385,32 @@ function create(R) {
   }
   /* a rocket's altitude after a step to hex k: one level toward a, and at least as high as a ground piece there */
   const rocketAlt = (ma, a, held, k) => Math.max(stepTo(ma, a), held[k]);
-  /* dice-free: the Overmind's Pylon counts down, then it places its shields (the game's freeShields and guardSpires) */
-  function openFree(st) { const at = DF_.open(st.df); if (at) raisePylon(st, DF_.spots(R)[at - 1], 'om'); }
+  /* dice-free: a boss's Pylon counts down, then the Overmind places its shields or the Gatekeeper slides (the game's
+     bossReply) */
+  function openFree(st, boss) { const at = DF_.open(R, st.df, boss, taken(st)); if (at) raisePylon(st, DF_.spots(R, boss)[at - 1], boss); }
   function raisePylon(st, [x, y], boss) { st.ents.push({ type: 'gen', boss, x, y, alt: 0, hp: 1, alive: true, id: -(st.ents.length + 1) }); }
-  function freeShields(st, om) {
-    const s = st.ship, live = liveSecs(om);
-    if (!st.df.py) openFree(st);
-    const what = DF_.tick(R, st.df, live.length, s, (x, y) => (s.x === x && s.y === y) || st.ents.some(e => e.alive && e.type !== 'overmind' && e.x === x && e.y === y));
-    if (what === 'rise') raisePylon(st, DF_.spots(R)[st.df.py.at - 1], 'om');
-    if (!st.df.n) { om.shields = []; return; }
-    const ix = index(st), hit = (x, y, a) => { const o = []; for (let d = 0; d < 6; d++) { const h = ray(st, ix, x, y, a, d); if (h && h.e === om && !o.includes(h.sec)) o.push(h.sec); } return o; };
+  const taken = st => (x, y) => (st.ship.x === x && st.ship.y === y) || st.ents.some(e => e.alive && e.type !== 'overmind' && e.x === x && e.y === y);
+  /* what your ray can hit of boss e: from here, and after each move next turn's thrust allows. f reads the hits found. */
+  function sights(st, e, f) {
+    const s = st.ship, ix = index(st), hit = (x, y, a) => { const o = []; for (let d = 0; d < 6; d++) { const h = ray(st, ix, x, y, a, d); if (h && h.e === e && !o.includes(h.sec)) o.push(h.sec); } return o; };
     const reach = []; for (const n of moves(st, ix, DF_.THRUST)) if (n.cost && !n.haz) { const secs = hit(n.x, n.y, n.a); if (secs.length) reach.push({ cost: n.cost, secs }); }
-    om.shields = DF_.guard(live, st.df.n, hit(s.x, s.y, s.alt), reach);
+    return f(hit(s.x, s.y, s.alt), reach);
   }
-  /* dice-free: the Gatekeeper's Pylon, then its slide toward your column (the game's freeKeeper) */
+  function freeShields(st, om) {
+    const live = liveSecs(om);
+    if (!st.df.py) openFree(st, 'om');
+    const what = DF_.tick(R, st.df, live.length, st.ship, taken(st));
+    if (what === 'rise') raisePylon(st, DF_.spots(R, 'om')[st.df.py.at - 1], 'om');
+    om.shields = !st.df.n ? [] : sights(st, om, (now, reach) => DF_.guard(live, st.df.n, now, reach));
+  }
   function freeKeeper(st, kp) {
-    const s = st.ship, d = st.df, at = [1, ARENA_Y0 + 1];
-    if (d.kt == null) { d.kt = DF_.EVERY + 1; if (!(s.x === at[0] && s.y === at[1])) raisePylon(st, at, 'gk'); }
-    if (st.ents.some(e => e.alive && e.boss === 'gk') && --d.kt <= 0) { d.kt = DF_.EVERY; kp.sh = 1; }
-    const nx = stepTo(kp.x, s.x); if (!(s.x === nx && s.y === KEEP_Y)) kp.x = nx;
+    const s = st.ship, d = st.df;
+    if (!d.kp) { openFree(st, 'gk'); kp.sh = 1; }
+    const what = DF_.clock(R, d, 'gk', s, taken(st), !kp.sh), x0 = kp.x;
+    if (what === 'rise') raisePylon(st, DF_.spots(R, 'gk')[d.kp.at - 1], 'gk');
+    if (what === 'shield') kp.sh = 1;
+    const x = DF_.slide(R, x0, s.y === KEEP_Y ? s.x : null, nx => { kp.x = nx; return sights(st, kp, (now, reach) => ({ now: now.length > 0, costs: reach.map(o => o.cost) })); });
+    kp.x = x;
   }
   /* the Overmind's response, in the game's order. rnd: the bot's own dice. */
   function enemy(st, rnd) {
@@ -493,7 +500,7 @@ function create(R) {
     }
     if (om && om.alive && s.y >= OM_Y) {
       st.cf = R.planVolley
-      ? R.planVolley(s,om,st.ents,st.turn,st.lab || {})
+      ? R.planVolley(s,om,st.ents,st.turn,st.df ? { ...st.lab, shielded: true } : st.lab || {})
       : R.pickCrossfire(s.x,s.y,closedSecs(om),T.crossfireLines,st.ents);
       if (finale) {
         const plan = R.altitudeVolley(s,st.ents,st.cells,st.cf);

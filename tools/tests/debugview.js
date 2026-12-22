@@ -183,10 +183,10 @@ const turns=+(process.argv[2]||6);
  // Format 4: a dice-free boss fight (v0.49.0). Live and in the viewer: its settings, the Pylon clock, the next Pylon's hex, certain hits.
  {const free=await page.evaluate(async()=>{const A=__astroRush,wait=async()=>{for(let i=0;i<1500&&(A.busy||A.S.phase!=='move');i++)await new Promise(r=>setTimeout(r,20))};
    document.getElementById('dv').hidden||A.debugView(false);A.S.phase='move';await A.startArenaLab(new URLSearchParams('overmind=free&fight=gatekeeper'));await wait();
-   A.keeper.sh=1;const keep=A.debugDump();await A.startArenaLab(new URLSearchParams('overmind=free&shields=2'));await wait();const up=A.debugDump();
+   const keep=A.debugDump();A.S.df.kp={at:0,t:1,next:2};const gate=A.debugDump();await A.startArenaLab(new URLSearchParams('overmind=free&shields=2'));await wait();const up=A.debugDump();
    A.S.ents.find(e=>e.boss&&e.alive).alive=false;A.S.df.py={at:0,t:1,next:2};A.debugView(true);await new Promise(r=>setTimeout(r,300));
-   return{keep,up,next:document.querySelectorAll('#dv polygon.dv-next').length,down:A.debugDump(),file:A.debugReplay()}});
-  ok(/DICE-FREE thrust 3/.test(free.keep)&&/SHIELDED \(breaks on a hit\)/.test(free.keep)&&/shield in 3 · kill: \+2 fuel, stays down/.test(free.keep)&&/slides toward the Skiff/.test(free.keep)&&/LASER BEAM GL S .*always hits/.test(free.keep),'dump: the dice-free Gatekeeper');
+   return{keep,gate,up,next:document.querySelectorAll('#dv polygon.dv-next').length,down:A.debugDump(),file:A.debugReplay()}});
+  ok(/DICE-FREE thrust 3/.test(free.keep)&&/SHIELDED \(breaks on a hit\)/.test(free.keep)&&/shield in 3 · kill: \+2 fuel, back 2 turns later/.test(free.keep)&&/slides to the side that leaves the worse shot/.test(free.keep)&&/LASER BEAM GL S .*always hits/.test(free.keep),'dump: the dice-free Gatekeeper');ok(/next Pylon in 1 at H32/.test(free.gate),'dump: the Gatekeeper\'s next Pylon');
   ok(/DICE-FREE holds 2 shields \(starts with 2, 0 sector Pylons down\), 1 rocket at once, Pylon shield in 3/.test(free.up)&&/B59 .*shield in 3 · kill: \+2 fuel, back 2 turns later/.test(free.up)&&/CROSSFIRE .*always hits/.test(free.up)&&!/hits the Skiff on/.test(free.up),'dump: the dice-free Overmind');
   ok(free.next===1&&/next Pylon in 1 at H59/.test(free.down),'the next Pylon is marked on its hex and named');
   ok(free.file.formatVersion===4&&free.file.snaps.at(-1).S.df.py.next===2,'the replay carries the fight');

@@ -59,10 +59,12 @@ const armRow=(S,y)=>S.mode!=='train'&&(y>=ZONE_Y||inArena(y)&&arenaLive(S));
 const edgeRow=S=>{const y=S.ship.y;return!armRow(S,y)?null:inArena(y)?ARENA_Y0:y>=ZONE_Y&&ZONE_FLOOR?ZONE_Y:null};
 const keeperAwake=(S,k)=>!!k&&k.alive&&KEEP_WAKE!=null&&S.ship.y>=KEEP_WAKE&&S.ship.y<=KEEP_Y;
 /* the dice-free boss fights: on while the Skiff is in All Range Mode. pyIn: enemy turns until a fight's Pylon adds a shield;
-   pyNext: the hex the Overmind's next one is announced on */
+   pyNext: the hex the next one is announced on, in the fight you're in. Files from v0.49.0 kept the Gatekeeper's count as
+   a number, kt. */
 const freeOn=S=>!!S.df&&armRow(S,S.ship.y);
-const pyIn=(S,e)=>e.boss==='gk'?S.df.kt:S.df.py.t;
-const pyNext=S=>S.df&&S.df.py&&S.df.py.next?[S.df.py.next===1?1:W-2,ZONE_Y+2]:null;
+const pyIn=(S,e)=>e.boss==='gk'?S.df.kp?S.df.kp.t:S.df.kt:S.df.py.t;
+const pyClock=S=>S.df?S.ship.y>=ZONE_Y?S.df.py:S.df.kp:null;
+const pyNext=S=>{const p=pyClock(S);return p&&p.next?[p.next===1?1:W-2,(S.ship.y>=ZONE_Y?ZONE_Y:ARENA_Y0-1)+2]:null};
 const odds=n=>n===1?'always':n+'+';
 /* a warned line's to-hit roll on the Skiff (1 more at ALT 3; dice-free: 1, it always hits) */
 const needOn=(k,S)=>freeOn(S)?1:NEED&&NEED[k]!=null?NEED[k]+(S.ship.alt>=3?1:0):null;
@@ -116,8 +118,8 @@ function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.en
  return{S,s,live,dead,need,threatAt,om,shOpen,dist,sorted,moves,cf,lines,on,keeper,arm:y=>armRow(S,y),edge:edgeRow(S)}}
 
 /* ---------------- text: the header lines, the entity notes and the Copy state dump ---------------- */
-/* the dice-free settings and the Overmind's Pylon clock */
-function freeText(S){const f=S.df,p=f.py;return` · DICE-FREE holds ${f.n} shield${f.n===1?'':'s'} (starts with ${f.shields}, ${f.gens} sector Pylon${f.gens===1?'':'s'} down), ${f.rockets} rocket${f.rockets===1?'':'s'} at once${p?p.at?`, Pylon shield in ${p.t}`:`, next Pylon in ${p.t}${p.next?' at '+cn(...pyNext(S)):''}`:''}`}
+/* the dice-free settings and the Pylon clock of the fight you're in */
+function freeText(S){const f=S.df,p=pyClock(S);return` · DICE-FREE holds ${f.n} shield${f.n===1?'':'s'} (starts with ${f.shields}, ${f.gens} sector Pylon${f.gens===1?'':'s'} down), ${f.rockets} rocket${f.rockets===1?'':'s'} at once${p?p.at?`, Pylon shield in ${p.t}`:`, next Pylon in ${p.t}${p.next?' at '+cn(...pyNext(S)):''}`:''}`}
 function headLines(V,D){const{S,s,om,shOpen}=D;
  /* since v0.37.0 a perk counts uses, not turns: shots, thrust rolls or volleys of turret fire; a Deflector waits for a hit */
  const PU={overcharge:'shot',lock:'shot',coldburn:'roll',ghost:'volley'},pl=p=>p.k==='deflector'?'until hit':PU[p.k]?`${p.left} ${PU[p.k]}${p.left===1?'':'s'} left`:`${p.left} left`;
@@ -146,14 +148,14 @@ function note0(e,V,D){const{s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
  if(e.type==='missile')return{t:'homing · '+(e.fresh?(RULES.FIRST_FLIGHT??2):3)+' hexes next'};
- if(e.boss)return{t:`shield in ${pyIn(D.S,e)} · kill: +2 fuel${e.boss==='gk'?', stays down':', back 2 turns later'}`};
+ if(e.boss)return{t:`shield in ${pyIn(D.S,e)} · kill: +2 fuel, back 2 turns later`};
  if(e.type==='gen')return{t:D.S.df?`kill: ${D.S.df.gens?'OM Pylon comes late':'−1 OM starting shield'}`:'kill: −1 OM shield'};
  if(e.type==='fuel')return{t:'+4 fuel'};
  if(e.type==='repair')return{t:'+1 shield'};
  if(e.type==='radar')return{t:`kill: ${e.zone} guns −1`};
  if(e.type==='overmind'){const xf=D.lines.filter(w=>w.k==='crossfire');return{t:`open ${D.shOpen.join(' ')||'none'}${xf.length?` · crossfire ${xf.map(w=>w.nm.slice(3)).join(' ')}`:''}${xf.some(w=>onLine(w.l,s.x,s.y))?' · SKIFF ON IT':''}`,hot:xf.some(w=>onLine(w.l,s.x,s.y))}}
  if(e.type==='keeper'){const gl=D.lines.filter(w=>w.k==='laser'),on=gl.filter(w=>onLine(w.l,s.x,s.y));
-  return{t:`${keeperAwake(D.S,e)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · beams ${gl.length?gl.map(w=>w.l.d).join(' ')+(NEED?` ${odds(needOn('laser',D.S))}`:''):'none warned'}${on.length?' · SKIFF ON '+on.map(w=>w.l.d).join(' '):''} · ${D.S.df?'slides toward the Skiff':'slides on a d6'}`,hot:on.length>0}}
+  return{t:`${keeperAwake(D.S,e)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · beams ${gl.length?gl.map(w=>w.l.d).join(' ')+(NEED?` ${odds(needOn('laser',D.S))}`:''):'none warned'}${on.length?' · SKIFF ON '+on.map(w=>w.l.d).join(' '):''} · ${D.S.df?'slides to the side that leaves the worse shot':'slides on a d6'}`,hot:on.length>0}}
  return{t:''}}
 const salvText=c=>`${c.kind}${c.perk?' '+c.perk:''}${c.bank?' (banks: Use or P starts it)':''} · ${c.left} moves left`;
 const hpOf=e=>e.boss?1:SPEC[e.type].hp;
@@ -439,7 +441,7 @@ function freeSetup(){
  A.openModal(`<h2>Dice-free playtest</h2>${labLine()}
  <form id="freeSetup">
  ${pick('fight','Fight',[['overmind','The Overmind'],['gatekeeper','The Gatekeeper, then fly on']],'overmind')}
- ${pick('shields','Overmind starting shields',[[1,'1'],[2,'2 (harder)']],1)}
+ ${pick('shields','Overmind starting shields',[[4,'4 (all spires but one)'],[3,'3'],[2,'2'],[1,'1 (easiest)']],4)}
  ${pick('rockets','Rockets in flight at once',[[1,'1'],[2,'2 (hardest)']],1)}
  ${pick('pylons','Sector Pylons already destroyed',[[0,'0'],[1,'1 (one shield fewer)'],[2,'2 (first Pylon late too)']],0)}
  ${num('spires','Live spires',1,5,5)}

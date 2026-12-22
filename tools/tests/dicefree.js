@@ -25,7 +25,9 @@ const session=async(q,f)=>{const {browser,page,errors}=await open({q});await sta
 const rules=()=>session('?debug&overmind=free&shields=2&rockets=2',async page=>{
  const r=await page.evaluate(async()=>{const A=__astroRush,r={};let S=A.S;const D=A.DBG,Z=D.ZONE_Y;
   r.link={shields:S.df.shields,rockets:S.df.rockets,held:A.overmind.shields.length,ship:[S.ship.x,S.ship.y],thrust:S.thrust,py:S.df.py,at:[pylon().x,pylon().y],mis:rockets().length,alt:rockets()[0].alt};
-  S=await lab('');r.def={shields:S.df.shields,rockets:S.df.rockets,held:A.overmind.shields.length};
+  S=await lab('');r.def={shields:S.df.shields,rockets:S.df.rockets,held:A.overmind.shields.length,open:5-A.overmind.shields.length};
+  /* turn 1 from the start hex: no hex reachable ends with a shot at an open spire, and the nearest spire warns though shielded */
+  r.first={kill:A.options().filter(o=>{const was={...S.ship};put(o.x,o.y,o.a);const k=['N','NE','SE','S','SW','NW'].some(d=>{const l=A.laser(d);return l.k==='ent'&&l.e===A.overmind&&!l.shielded});put(was.x,was.y,was.alt);return k}).length,cf:[...new Set(S.cf.map(l=>l.sec))],sh:A.overmind.shields.includes(S.cf[0].sec)};
   /* no die: forced rolls stay in the queue, whoever fires */
   A.clearRolls();A.forceRolls(1,1,1);const om=A.overmind;
   /* a shielded spire: the shield breaks, the spire and its warned crossfire stay */
@@ -41,7 +43,7 @@ const rules=()=>session('?debug&overmind=free&shields=2&rockets=2',async page=>{
   S=await lab('');for(const e of rockets())e.alive=false;S.cf=[];put(4,Z,3);S.df.n=3;S.df.py={at:0,t:9,next:0};pylon().alive=false;await respond();
   {const m=rockets()[0],near=A.overmind.shields.includes(2);r.launch={alt:m.alt,x:m.x,near}}
   /* the Pylon clock: 3, 2, 1, a shield, again */
-  S=await lab('');r.clock=[];for(let i=0;i<4;i++){for(const e of rockets())e.alive=false;S.cf=[];S.ship.hull=4;S.ship.fuel=20;put(4,Z,0);await respond();r.clock.push([S.df.py.t,S.df.n])}
+  S=await lab('shields=1');r.clock=[];for(let i=0;i<4;i++){for(const e of rockets())e.alive=false;S.cf=[];S.ship.hull=4;S.ship.fuel=20;put(4,Z,0);await respond();r.clock.push([S.df.py.t,S.df.n])}
   r.held=A.overmind.shields.length;
   /* one hit from ALT 0: 2 fuel, no points, back two turns later on the far side, announced a turn ahead */
   put(1,Z,0);const f0=S.ship.fuel,sc=S.score;r.py={shot:await shoot('N'),fuel:S.ship.fuel-f0,pts:S.score-sc,gone:!pylon()};r.back=[];
@@ -51,13 +53,15 @@ const rules=()=>session('?debug&overmind=free&shields=2&rockets=2',async page=>{
   /* two rockets: one launch a turn, never more than the setting */
   S=await lab('rockets=2');r.two=[rockets().length];for(let i=0;i<2;i++){S.cf=[];S.ship.hull=4;for(const m of rockets())Object.assign(m,{x:i?8:0,y:Z+5,alt:0,fresh:true});put(4,Z,3);await respond();r.two.push(rockets().length)}
   /* the last spire: no launch, a pulse as before; the shield can cover it */
-  S=await lab('spires=1&shields=1');r.last={pulse:S.pulse,mis:rockets().length,sh:A.overmind.shields.slice()};
+  S=await lab('spires=1&shields=4');r.last={pulse:S.pulse,mis:rockets().length,sh:A.overmind.shields.slice()};
+  /* a finished shield with every spire but one covered is wasted */
+  S=await lab('spires=3&shields=4');for(const e of rockets())e.alive=false;S.cf=[];S.df.py.t=1;put(4,Z,0);r.cap=[S.df.n];await respond();r.cap.push(S.df.n);
   /* sector Pylons already destroyed */
   S=await lab('shields=2&pylons=1');r.one={n:S.df.n,py:!!pylon()};
   S=await lab('shields=2&pylons=2');r.both={n:S.df.n,py:!!pylon(),t:S.df.py.t};
   return r});
  eq(r.link,{shields:2,rockets:2,held:2,ship:[4,56],thrust:3,py:{at:1,t:3,next:0},at:[1,58],mis:1,alt:1},'the link starts the Overmind fight with its settings');
- eq(r.def,{shields:1,rockets:1,held:1},'defaults: 1 shield, 1 rocket');
+ eq(r.def,{shields:4,rockets:1,held:4,open:1},'defaults: every spire but one is shielded, 1 rocket');
  eq(r.brk,{shot:{k:'ent',need:1,sh:true},hp:5,sh:[],n:0,cf:true},'a hit on a shielded spire breaks the shield only');
  eq(r.open,{shot:{k:'ent',need:1,sh:false},hp:4,down:[2],cf:0},'a hit on an open spire knocks it out and cancels its crossfire');
  eq(r.queue,3,'no die rolled for a shot');
@@ -68,32 +72,43 @@ const rules=()=>session('?debug&overmind=free&shields=2&rockets=2',async page=>{
  eq(r.back,[[0,0,2,null],[0,2,1,null],[2,0,3,[7,58]]],'the next Pylon: announced a turn ahead, on the far side');
  eq(r.parked,[1,58],'a Skiff on the announced hex sends it to the other');
  eq(r.two,[1,2,2],'two rockets at most');
- eq([r.last.pulse,r.last.mis,r.last.sh],[1,0,[2]],'the last spire: pulse, no rocket, its shield');
+ eq([r.last.pulse,r.last.mis,r.last.sh],[1,0,[]],'the last spire: pulse, no rocket, never a shield');
+ eq(r.first,{kill:0,cf:[2],sh:true},'no spire can fall on turn 1, and a shielded spire can fire');eq(r.cap,[2,2],'one spire always stays open');
  eq(r.one,{n:1,py:true},'one sector Pylon down: one shield fewer');eq(r.both,{n:0,py:false,t:2},'both down: no shield, a late Pylon')});
 
 const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=>{
  const r=await page.evaluate(async()=>{const A=__astroRush,r={};let S=A.S;const D=A.DBG,Y=D.ARENA_Y0;
-  r.start={ship:[S.ship.x,S.ship.y],thrust:S.thrust,kt:S.df.kt,at:[pylon().x,pylon().y],x:A.keeper.x,lance:S.lance.length,ahead:S.ents.some(e=>e.alive&&e.y>D.INNER_Y&&e.type==='gen')};
-  r.slide=[];for(let i=0;i<4;i++){S.ship.hull=4;S.lance=[];put(8,Y,3);await respond();r.slide.push([A.keeper.x,S.df.kt,A.keeper.sh||0])}
+  r.start={ship:[S.ship.x,S.ship.y],thrust:S.thrust,sh:A.keeper.sh,kt:S.df.kp.t,at:[pylon().x,pylon().y],x:A.keeper.x,lance:S.lance.length,ahead:S.ents.some(e=>e.alive&&e.y>D.INNER_Y&&e.type==='gen')};
+  const from=async(kx,x,y,alt=1)=>{S.ship.hull=4;S.lance=[];S.df.kp.t=3;A.keeper.x=kx;put(x,y,alt);const said=A.bossAnswer({x,y,a:alt}).x;await respond();return[A.keeper.x,said]};
+  /* it leaves the side you'd hit it on: on E35, a Skiff in column F or D sends it the other way; pinned in the corner it slides past */
+  r.slide=[await from(4,5,Y),await from(4,3,Y),await from(0,1,D.KEEP_Y)];
+  /* the user's loop from the playtest: fire, one column right, repeat. And its mirror. */
+  r.loop=[];for(const d of[1,-1]){S=await lab('fight=gatekeeper');let t=0;for(;t<8&&A.keeper.alive&&S.ship.hull===4;t++){const see=['N','NE','NW'].find(q=>A.laser(q).k==='ent'&&A.laser(q).e===A.keeper);S.phase='move';if(see)await shoot(see);
+    if(!A.keeper.alive)break;const o=A.options().find(o=>o.x===S.ship.x+d&&o.a===S.ship.alt&&o.cost===1&&o.y>=S.ship.y);if(o)put(o.x,o.y,o.a);await respond()}
+   r.loop.push(A.keeper.alive)}
+  /* its Pylon: a shield on the third turn, and no second one on top */
+  S=await lab('fight=gatekeeper');A.keeper.sh=0;r.clock=[];for(let i=0;i<3;i++){S.ship.hull=4;S.lance=[];put(8,Y,3);await respond();r.clock.push([S.df.kp.t,A.keeper.sh||0])}
   /* its shield takes one hit */
   put(8,Y+1,1);A.keeper.x=8;A.syncRP();r.brk={shot:await shoot('N'),sh:A.keeper.sh,hp:A.keeper.hp};r.hit={shot:await shoot('N'),hp:A.keeper.hp};
   /* its beams never miss */
   put(8,Y+1,3);S.ship.hull=4;S.lance=A.lanceLines(8,S.ents);await respond();r.beam=S.ship.hull;
-  /* its Pylon: 2 fuel, and it stays down */
-  put(1,Y,0);const f=S.ship.fuel;await shoot('N');r.py=[S.ship.fuel-f,!!pylon()];for(let i=0;i<4;i++){S.lance=[];S.ship.hull=4;put(0,Y,3);await respond()}r.later=[!!pylon(),A.keeper.sh||0];
+  /* its Pylon: 2 fuel, and the next rises on the far side */
+  put(1,Y,0);const f=S.ship.fuel;await shoot('N');r.py=[S.ship.fuel-f,!!pylon()];r.later=[];for(let i=0;i<3;i++){S.lance=[];S.ship.hull=4;put(0,Y,3);await respond();r.later.push([S.df.kp.next,pylon()?[pylon().x,pylon().y]:null])}
   /* a sector Pylon takes the Overmind's starting shield, the next one makes its first Pylon late */
   const g=S.ents.find(e=>e.alive&&e.type==='gen');r.gens=[[S.df.gens,A.overmind.shields.length]];await A.kill(g,true);r.gens.push([S.df.gens,A.overmind.shields.length]);
   /* once it falls the arena, and its dice-free rules, are over */
   A.keeper.alive=false;S.phase='roll';A.clearRolls();A.forceRolls(5);put(4,Y,1);await A.startTurn();r.after=S.thrust;return r});
- eq(r.start,{ship:[4,30],thrust:3,kt:3,at:[1,31],x:4,lance:3,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
- eq(r.slide,[[5,2,0],[6,1,0],[7,3,1],[8,2,1]],'it slides toward your column; its Pylon shields it on the third turn');
+ eq(r.start,{ship:[4,30],thrust:3,sh:1,kt:3,at:[1,31],x:3,lance:3,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
+ eq(r.slide,[[3,3],[5,5],[2,2]],'it slides to the side that leaves the worse shot, as previewed, and past a Skiff that pins it');
+ eq(r.loop,[true,true],'fire, one column over, repeat: no longer beats it, either way');eq(r.clock,[[2,0],[1,0],[3,1]],'its Pylon shields it on the third turn');
  eq(r.brk,{shot:{k:'ent',need:1,sh:true},sh:0,hp:3},'its shield takes one hit');eq(r.hit,{shot:{k:'ent',need:1,sh:false},hp:2},'the next hit counts');
- eq(r.beam,3,'its beams never miss');eq(r.py,[2,false],'its Pylon gives 2 fuel');eq(r.later,[false,0],'its Pylon stays down');
- eq(r.gens,[[0,1],[1,0]],'a sector Pylon takes the starting shield');eq(r.after,5,'the thrust die is back once it falls')});
+ eq(r.beam,3,'its beams never miss');eq(r.py,[2,false],'its Pylon gives 2 fuel');eq(r.later,[[0,null],[2,null],[0,[7,31]]],'its next Pylon: announced a turn ahead, on the far side');
+ eq(r.gens,[[0,4],[1,3]],'a sector Pylon takes a starting shield');eq(r.after,5,'the thrust die is back once it falls')});
 
 const words=()=>session('?debug&overmind=free',async page=>{
  const r=await page.evaluate(async()=>{const A=__astroRush,r={},$=s=>document.querySelector(s),S=A.S,Z=A.DBG.ZONE_Y;
   r.guide=$('#gb').textContent;A.setSel({id:pylon().id});r.card=$('#ucard').textContent;A.setSel({id:rockets()[0].id});r.rocket=$('#ucard').textContent;A.setSel(null);
+  r.plan=A.answerNote();A.S.phase='fire';A.refresh();r.stay=$('#gb').textContent;A.S.phase='move';
   A.overmind.shields=[2];put(4,Z+4,1);A.setAim('N');A.refresh();r.fire=[$('#roL').textContent,$('#roV').textContent];r.choice=A.choicesFor({id:A.overmind.id,sec:2}).map(c=>c.t);
   r.forks=A.forkHexes(1).filter(f=>f.x===4&&f.y===Z+4).map(f=>f.lines.map(l=>l.d));
   $('#rulesBtn').click();r.rules=$('#modal').textContent;document.querySelector('#modal [data-close]').click();
@@ -106,25 +121,28 @@ const words=()=>session('?debug&overmind=free',async page=>{
  ok(/Next shield in 3 turns/.test(r.card)&&/\+2 fuel/.test(r.card)&&/1\/1/.test(r.card),'the Pylon card: '+r.card);
  ok(/HITS YOU/.test(r.rocket)&&/YES/.test(r.rocket)&&!/\d\+/.test(r.rocket),'the rocket card says it hits: '+r.rocket);
  eq(r.fire,['Ray breaks','shield'],'the ray readout on a shielded spire');ok(r.choice[0]==='Fire at the Overmind · sure hit','the choice pop-up: '+r.choice);
- ok(r.forks.length===1&&r.forks[0].length===3,'E61 lines up with three spires');ok(/^Dice-free boss fights/.test(r.rules)&&/Flight manual/.test(r.rules),'the Rules sheet leads with the playtest rules');
- eq(r.form,['overmind','1','1','0'],'the form opens on the defaults');eq(r.off,[true,true],'choices that do nothing at the Gatekeeper are off');
+ ok(/^The Overmind shields [A-I, ]+, leaving [A-I] open\.$/.test(r.plan)&&r.stay.includes(r.plan),'the panel says how the Overmind will answer: '+r.plan+' / '+r.stay);ok(r.forks.length===1&&r.forks[0].length===3,'E61 lines up with three spires');ok(/^Dice-free boss fights/.test(r.rules)&&/Flight manual/.test(r.rules),'the Rules sheet leads with the playtest rules');
+ eq(r.form,['overmind','4','1','0'],'the form opens on the defaults');eq(r.off,[true,true],'choices that do nothing at the Gatekeeper are off');
  eq(r.began.slice(0,3),[30,2,2],'the form starts the fight it says');eq(r.again,[30,2,0],'Restart plays the same fight again')});
 
 /* the bot sees the same fight: its model's response, from random positions, against the game's */
 const bot=()=>session('?debug&overmind=free',async page=>{
  await page.waitForFunction(()=>window.AstroAutopilot);
- const r=await page.evaluate(async n=>{const A=__astroRush,D=A.DBG,ap=AstroAutopilot.create(A.rules),R=ap.model.rng(7),pick=k=>Math.floor(R()*k),out=[];let refused=0;
-  const see=S=>{const om=S.ents.find(e=>e.type==='overmind'),k=S.ents.find(e=>e.type==='keeper');return JSON.stringify({hull:S.ship.hull,sh:om.shields.slice().sort(),df:[S.df.n,S.df.gens,S.df.kt,S.df.py&&[S.df.py.at,S.df.py.t,S.df.py.next]],k:k.alive&&[k.x,k.sh||0],pulse:S.pulse??null,
+ const r=await page.evaluate(async n=>{const A=__astroRush,D=A.DBG,ap=AstroAutopilot.create(A.rules),R=ap.model.rng(7),pick=k=>Math.floor(R()*k),out=[],lied=[];let refused=0;
+  const see=S=>{const om=S.ents.find(e=>e.type==='overmind'),k=S.ents.find(e=>e.type==='keeper');return JSON.stringify({hull:S.ship.hull,sh:om.shields.slice().sort(),df:[S.df.n,S.df.gens,...['py','kp'].map(k=>S.df[k]&&[S.df[k].at,S.df[k].t,S.df[k].next])],k:k.alive&&[k.x,k.sh||0],pulse:S.pulse??null,
     cf:(S.cf||[]).map(l=>l.sec+l.hexes.map(h=>h.join()).join('/')).sort(),lance:(S.lance||[]).map(l=>l.hexes.join('/')),air:S.ents.filter(e=>e.alive&&e.type==='missile').map(e=>[e.x,e.y,e.alt]).sort().join('|'),py:S.ents.filter(e=>e.alive&&e.boss).map(e=>[e.x,e.y])})};
   for(let i=0;i<n;i++){const gk=i%4===3,S=await lab(`seed=${100+i}&shields=2&rockets=${1+i%2}&spires=${1+pick(5)}&fight=${gk?'gatekeeper':'overmind'}`);
-   if(!gk){S.df.n=pick(4);const at=pick(3),old=pylon();S.df.py={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7}else S.df.kt=1+pick(3);
-   for(let k=0;k<50;k++){put(pick(9),gk?D.ARENA_Y0+pick(4):D.ZONE_Y+pick(6),pick(4));if(!S.ents.some(e=>e.alive&&e.x===S.ship.x&&e.y===S.ship.y))break}
+   if(!gk){S.df.n=pick(4);const at=pick(3),old=pylon();S.df.py={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7}else{const at=pick(3),old=pylon();S.df.kp={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7;A.keeper.sh=pick(2);A.keeper.x=pick(9)}
+   for(let k=0;k<50;k++){put(pick(9),gk?D.ARENA_Y0+pick(5):D.ZONE_Y+pick(6),pick(4));if(!S.ents.some(e=>e.alive&&e.x===S.ship.x&&e.y===S.ship.y))break}
    S.ship.fuel=20;
    /* and the plan it picks is one the game accepts */
    A.refresh();const act=ap.decide(S,{level:0});if(act.type==='fire'){A.setAim(act.dir);if(!A.canFire())refused++}else if(act.type==='move'&&!A.options().some(o=>o.x===act.x&&o.y===act.y&&o.a===act.a))refused++;
-   const st=ap.snapshot(S);ap.model.enemy(st,ap.model.rng(1));const from=[S.ship.x,S.ship.y,S.ship.alt];await respond();
+   const st=ap.snapshot(S);ap.model.enemy(st,ap.model.rng(1));const from=[S.ship.x,S.ship.y,S.ship.alt],said=A.bossAnswer({x:S.ship.x,y:S.ship.y,a:S.ship.alt});await respond();
+   /* and what the preview promised is what the boss did */
+   if(A.S.phase!=='over'){const did=gk?A.keeper.x:A.overmind.shields.slice().sort().join(),want=gk?said.x:said.secs.slice().sort().join();if(did!==want)lied.push(`${from}: said ${want}, did ${did}`)}
    const a=see(st),b=see(A.S);if(a!==b)out.push(`${from} model ${a} game ${b}`)}
-  return{out,refused}},n);
+  return{out,lied,refused}},n);
+ ok(!r.lied.length,`the preview was wrong in ${r.lied.length} of ${n}: ${r.lied[0]}`);
  ok(!r.out.length,`the bot's model differs from the game in ${r.out.length} of ${n}: ${r.out[0]}`);ok(!r.refused,`${r.refused} plans the game refused`);console.log('model compared with the game from',n,'positions')});
 
 const normal=()=>session('?debug',async page=>{

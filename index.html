@@ -969,7 +969,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.49.0',RELEASED='2026-12-22';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.49.1',RELEASED='2026-12-22';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1437,7 +1437,8 @@ const diceFree=()=>!!(S&&S.df)&&arm(S.ship.y);
 const sure=need=>diceFree()?1:need;
 const toHit=need=>need===1?'sure hit':need+'+ to hit';
 /* how many turns a boss fight's Pylon needs for its next shield */
-const pylonCount=e=>e.boss==='gk'?S.df.kt:S.df.py.t;
+const pylonCount=e=>DiceFree.clockOf(S.df,e.boss).t;
+const pylonSpots=boss=>DiceFree.spots({W,ZONE_Y,ARENA_Y0},boss);
 function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue;const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')?SALVAGE.ghostPenalty:0);
  const n=gunNeed(e,x,y,a,r);if(n)out.push({e,need:n})}
  return out}
@@ -2620,7 +2621,7 @@ function patTex(k){if(PAT[k])return PAT[k];const c=document.createElement('canva
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3.2,3.2);return PAT[k]=t}
 function patTile(m,k,op){m.material.alphaMap=patTex(k);m.material.opacity=op;m.material.needsUpdate=true;return m}
 function applyCb(){Object.assign(SC,OPT.cb?SC_CB:SC_STD);document.body.classList.toggle('cb',OPT.cb);ovKey=''}
-const RAY=0xff3b6b;
+const RAY=0xff3b6b,ANSWER_COL=0xffb14a;
 let hoverOpts=[];
 function rocketCourses(g){
  g=g||altOpt();
@@ -2657,13 +2658,24 @@ function forkHexes(a){const out=[];if(a>2)return out;
   const ls=DIR6.map(d=>rayAt(d,{x,y,alt:a},S.ents)).filter(l=>l.k==='ent'&&l.e.type==='overmind');
   if(new Set(ls.map(l=>l.sec)).size>1)out.push({x,y,lines:ls})}
  return out}
-/* the dice-free fights' marks: where the next Pylon rises, and an arrow from each fork hex along each of its lines, gold
-   to an open spire and cyan to a shielded one */
-function drawFree(){const df=S.df;
- if(!diceFree()||!inZone(S.ship.y))return;
- if(df.py&&df.py.next){const[x,y]=DiceFree.spots({W,ZONE_Y})[df.py.next-1];
+/* the dice-free fights' marks: where the next Pylon rises, how the boss answers the hex you're planning (a ring where the
+   Gatekeeper slides, or round each spire the Overmind leaves open), and an arrow from each fork hex along each of its lines,
+   gold to an open spire and cyan to a shielded one */
+function drawFree(){const df=S.df;if(!diceFree())return;
+ const boss=inZone(S.ship.y)?'om':'gk',p=DiceFree.clockOf(df,boss);
+ if(p&&p.next){const[x,y]=pylonSpots(boss)[p.next-1];
   tile(x,y,SH_COL,.95,.018,frameGeo).scale.set(.74,1,.74);const m=tile(x,y,SH_COL,.95,.018,ringGeo);ovPulse.push({m,k:'ring'})}
- if(df.marks===false||busy||!(S.phase==='move'||S.phase==='fire'))return;
+ if(busy||!(S.phase==='move'||S.phase==='fire'))return;
+ const ans=answerNow();
+ if(ans&&boss==='gk'){const k=keeper(),mark=(geo,x,y,sc,rot)=>{for(const back of[true,false]){const m=new THREE.Mesh(geo,om(back?0x14000a:ANSWER_COL,back?.75:1));
+    m.position.set(x,back?.024:.026,-y);if(rot!=null)m.rotation.y=rot;m.scale.setScalar(sc*(back?1.18:1));m.renderOrder=back?5:6;ovG.add(m)}};
+  if(ans.x!==k.x){const fx=k.x+.5,fy=hy(k.x,KEEP_Y),tx=ans.x+.5,ty=hy(ans.x,KEEP_Y),rot=Math.atan2(-(tx-fx),ty-fy);
+   for(const q of[.52,.66])mark(chevGeo,fx+(tx-fx)*q,fy+(ty-fy)*q,1.5,rot)}
+  tile(ans.x,KEEP_Y,ANSWER_COL,1,.02,frameGeo);const m=tile(ans.x,KEEP_Y,ANSWER_COL,.95,.022,ringGeo);ovPulse.push({m,k:'ring'})}
+ if(ans&&boss==='om')for(const sec of liveSecs(overmind()))if(!ans.secs.includes(sec)){
+  const back=tile(SPIRES[sec],SPIRE_Y,0x14000a,.75,.028,frameGeo);back.scale.set(1.3,1,1.3);back.renderOrder=5;
+  for(const q of[1.12,1.36]){const m=tile(SPIRES[sec],SPIRE_Y,ANSWER_COL,1,.03,frameGeo);m.scale.set(q,1,q);m.renderOrder=6}}
+ if(boss!=='om'||df.marks===false)return;
  for(const f of forkHexes(S.phase==='move'?S.plan:S.ship.alt))for(const l of f.lines){
   const[hx,hy_]=hexFace(f.x,f.y,l.d,.66),dx=hx-(f.x+.5),dy=hy_-hy(f.x,f.y);
   for(const back of[true,false]){const m=new THREE.Mesh(chevGeo,om(back?0x14000a:l.shielded?0x8ff0ff:0xffd36e,back?.75:1));
@@ -2671,7 +2683,7 @@ function drawFree(){const df=S.df;
 function clearOv(){ovG.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose()}if(o.geometry===tileGeo&&o.material.opacity<1)o.material.dispose()});ovG.clear()}
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
- const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.marks]):''].join('|');
+ const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,S.df.marks,(keeper()||{}).x]):''].join('|');
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];OUTL.want=null;
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
@@ -3044,9 +3056,9 @@ function isThreat(e){const s=S.ship;
 /* the scan card's tactics line in a dice-free fight */
 const FREE_TACTICS={
  missile:()=>TACTICS.missile.replace('Pink means it can reach you','Pink means it hits you'),
- gen:e=>e.boss?`It adds a shield every ${DiceFree.EVERY} turns until you destroy it. One hit from ALT 0 does, and gives you ${DiceFree.FUEL} fuel.${e.boss==='gk'?' It doesn\'t come back.':' The next one rises 2 turns later, at B59 or H59, whichever is farther from you.'}`:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
- keeper:()=>'It slides one hex toward your column every turn, and its beams never miss: shoot, then end your move off the red hexes. Three hits bring it down. Its Pylon at B32 gives it a shield that takes one hit.',
- overmind:()=>'Every shot hits, yours and its own. A shield takes one hit and breaks. On its turn it moves its shields to the spires you can hit most easily, so use hexes that line up with two spires (the small arrows). At the last spire, change altitude to dodge the pulse.'};
+ gen:e=>e.boss?`It adds a shield every ${DiceFree.EVERY} turns until you destroy it. One hit from ALT 0 does, and gives you ${DiceFree.FUEL} fuel. The next one rises 2 turns later, at ${pylonSpots(e.boss).map(q=>cn(...q)).join(' or ')}, whichever is farther from you.`:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
+ keeper:()=>'It slides one hex every turn, to the side that leaves you the worse shot. Point at a hex to see where it would go. Stop off the red hexes, somewhere that lines up with it when it gets there, and fire at the start of your next turn. Three hits bring it down, plus one for each shield. It starts with one, and its Pylon makes more.',
+ overmind:()=>'Every shot hits, yours and its own. It shields every spire but one if it has the shields, and a shield takes one hit and breaks. On its turn it moves them to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires (the small arrows) are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
 function unitData(){const s=S.ship;
  if(sel.ship){const notes=[];if(s.hull<2)notes.push(['amber','Warning: shields low']);if(s.fuel<5)notes.push(['amber','Warning: fuel low']);
   if(S.perk){const P=PERKS[S.perk.k];notes.push(['mag',`Perk: ${P.n} · ${P.d} · ${perkLeft(S.perk)}`])}
@@ -3238,7 +3250,7 @@ function collapseDomain(boss){
 /* the Overmind's arena opens: the Skiff goes to its starting hex (FIGHT_START) and the set changes round it. The cinematic
    calls this behind the closed curtain, so nobody sees the jump. */
 function openArena(){
- const s=S.ship;Object.assign(s,FIGHT_START);if(S.df&&!S.df.py)openFree();
+ const s=S.ship;Object.assign(s,FIGHT_START);if(S.df&&!S.df.py)openFree('om');
  Object.assign(RP.get('ship'),{x:s.x+.5,y:hy(s.x,s.y)});
  if(wake)wake(0,false);   // no exhaust streak across the jump
  domainView(true)
@@ -3914,15 +3926,17 @@ function wallNote(){const s=S.ship;if(arm(s.y))return'';
   return a<=3?`<p class="warn">The wall at ${cn(x,y)} blocks ALT ${s.alt}. Climb to ALT ${a} to fly over it: pick ${a} on the altimeter, then ${touchy?'tap':'click'} a lit hex, or your Skiff to climb in place.</p>`:''}
  return''}
 /* the boss's shields and its Pylon, for the briefing panel in a dice-free fight */
-function freeNote(){if(!diceFree())return'';const df=S.df,out=[];
- if(inZone(S.ship.y)){const om=overmind(),p=df.py;
-  out.push(om.shields.length?`Shields on ${om.shields.map(i=>SECT_NAME[i]).sort().join(', ')}: one hit breaks each.`:'No shields up.');
-  if(p){const[x,y]=DiceFree.spots({W,ZONE_Y})[(p.at||p.next||1)-1];
-   out.push(p.at?`Pylon at ${cn(x,y)}: next shield in ${plural(p.t,'turn')}.`:p.next?`The next Pylon rises at ${cn(x,y)} this turn.`:`The next Pylon rises in ${plural(p.t,'turn')}.`)}
- }else{const k=keeper(),e=S.ents.find(q=>q.alive&&q.boss==='gk');
-  if(k.sh)out.push('The Gatekeeper is shielded: one hit breaks it.');
-  if(e)out.push(`Pylon at ${cn(e.x,e.y)}: ${k.sh?'':`shields the Gatekeeper in ${plural(df.kt,'turn')}.`}${k.sh?'it can shield the Gatekeeper again.':''}`)}
- return out.length?`<p>${out.join(' ')}</p>`:''}
+function freeNote(){if(!diceFree())return'';const out=[],zone=inZone(S.ship.y),boss=zone?'om':'gk',p=DiceFree.clockOf(S.df,boss),k=keeper();
+ if(zone){const om=overmind();out.push(om.shields.length?`Shields on ${om.shields.map(i=>SECT_NAME[i]).sort().join(', ')}: one hit breaks each.`:'No shields up.')}
+ else if(k.sh)out.push('The Gatekeeper is shielded: one hit breaks it.');
+ if(p){const at=cn(...pylonSpots(boss)[(p.at||p.next||1)-1]);
+  out.push(p.at?`Pylon at ${at}: ${!zone&&k.sh?'it can shield the Gatekeeper again.':`next shield in ${plural(p.t,'turn')}.`}`:p.next?`The next Pylon rises at ${at} this turn.`:`The next Pylon rises in ${plural(p.t,'turn')}.`)}
+ return`<p>${out.join(' ')}</p>`}
+/* how the boss answers if you stop on the hex you're planning (or stay), in words */
+function answerNote(){const a=answerNow();if(!a)return'';
+ if(a.x!=null)return`The Gatekeeper slides to ${cn(a.x,KEEP_Y)}.`;
+ const open=liveSecs(overmind()).filter(i=>!a.secs.includes(i)).map(i=>SECT_NAME[i]).join(', ');
+ return a.secs.length?`The Overmind shields ${a.secs.map(i=>SECT_NAME[i]).sort().join(', ')}${open?`, leaving ${open} open`:''}.`:''}
 function defaultGuide(){const s=S.ship;
  if(S.phase==='roll')return{k:'Thrust',t:'Rolling the thrust die',b:'Every turn starts with one die: that much thrust to spend on hex steps and altitude levels.'};
  if(S.phase==='move'&&!busy){const g=ghostOpt();
@@ -3941,6 +3955,7 @@ function defaultGuide(){const s=S.ship;
    if(pl&&onLance(g.x,g.y).length)items.push(`<span class="bad">On the Gatekeeper's warned laser beam: ${S.df?'it hits you':`${TUNE.lanceNeed+(g.a>=3?1:0)}+ to hit you`}.</span>`);
    if(!arm(s.y)&&inZone(g.y))items.push(`<span class="ok">Enters the approach zone: the fight starts on ${cn(FIGHT_START.x,FIGHT_START.y)}, in All Range Mode.</span>`);
    if(S.mode==='train'||OPT.rings)items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that hex at this altitude.');
+   {const a=answerNote();if(a)items.push(`<b>If you stop here:</b> ${a}`)}
    return{k:'Course plotter',t:`To ${cn(g.x,g.y)} at ALT ${S.plan}`,b:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul><p>${touchy?'Tap it again':'Click'} to fly.</p>`}}
   const lz=S.shot?null:laser(),shot=lz&&lz.k==='ent'?`<p>Your shot is ready: ${lz.e.type==='overmind'?'the Overmind':'the '+esc(SPEC[lz.e.type].name.toLowerCase())} is lined up (${lz.need===1?lz.shielded?'breaks its shield':'a sure hit':lz.need+'+'}). Fire now or after you move.</p>`:'';
   const turns=S.cf.filter(l=>l.direct),mirrorHint=S.cf.length&&OPT.hints?
@@ -3954,7 +3969,7 @@ function defaultGuide(){const s=S.ship;
   const lz=laser(),choices=arm(s.y)?aimDirs():[],target=lz.k==='ent';
   const t=target?`Target: ${SPEC[lz.e.type].name}`:choices.length?'Choose a target':'Nothing to shoot';
   const b=target?`${lz.e.type==='overmind'?`The Overmind's ${lz.shielded?'shielded':'open'} spire ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. ${lz.need===1?lz.shielded?'<b>Breaks its shield.</b>':'<b>A sure hit.</b>':`Roll <b>${lz.need}+</b> to hit.`} Press Fire, or select the target and pick Fire at.${choices.length>1?' Tap another line or use Q / E to switch targets.':''}`
-   :choices.length?'Tap a line or target, or use Q / E to aim.':rayNote(lz,s)+' End the turn.';
+   :(choices.length?'Tap a line or target, or use Q / E to aim.':rayNote(lz,s)+' End the turn.')+(diceFree()?' '+answerNote():'');
   return{k:arm(s.y)?'All Range Mode':'Attack',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Mission over',t:S.won?'The Overmind shut down':S.mode==='train'?'Cadet run complete':S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
  if(domain.entry)return{k:'The approach',t:'The Overmind awakens',b:'The bright hexes mark the arena. Tap the board or press Space to skip.'};
@@ -4063,30 +4078,60 @@ function kill(e,award){e.alive=false;RP.delete(e.id);cutCrossfire();sfx(e.type==
 /* ---- the dice-free boss fights (S.df, see dicefree.js) ---- */
 /* a Pylon that rose during a fight: 2 fuel and no points, since they keep coming */
 function bossPylonDown(e){const s=S.ship,df=S.df,b=s.fuel;s.fuel=Math.max(b,Math.min(TUNE.startFuel,b+DiceFree.FUEL));ST().gained+=s.fuel-b;sfx('fuelPickup',260);
- if(e.boss==='gk')log(`The Gatekeeper's Pylon is destroyed: fuel +${s.fuel-b}. It won't come back`,'good');
- else{DiceFree.shot(df);log(`Pylon destroyed: fuel +${s.fuel-b}. The next one rises 2 turns from now`,'good')}}
-/* a sector Pylon: the first takes the Overmind's starting shield (one of two, on that setting), both delay its arena Pylon */
+ DiceFree.shot(df,e.boss);log(`Pylon destroyed: fuel +${s.fuel-b}. The next one rises 2 turns from now`,'good')}
+/* a sector Pylon: the first takes one of the Overmind's starting shields, both delay its arena Pylon */
 function sectorPylonDown(sp){const df=S.df,om=overmind();df.gens++;const n=Math.max(0,df.shields-df.gens);
  if(!df.py){while(om.shields.length>n)om.shields.pop();df.n=n}
  log(`Pylon destroyed: +${sp.pts}. ${df.gens>1?"The first Pylon in the Overmind's arena will come 2 turns late":`The Overmind will start with ${n?plural(n,'shield'):'no shield'}`}.`,'good')}
 function raisePylon(x,y,boss){const e={type:'gen',boss,x,y,zone:boss==='gk'?'K':'C',id:S.nextId++,hp:1,alive:true};S.ents.push(e);ovKey='';return e}
-/* the Overmind's fight opens: its first Pylon is already standing, unless both sector Pylons are gone */
-function openFree(){const at=DiceFree.open(S.df);if(at)raisePylon(...DiceFree.spots({W,ZONE_Y})[at-1],'om')}
-/* its turn, once its shots are spent: the Pylon counts down, then it places its shields */
-async function freeShields(om){const s=S.ship,df=S.df,g={W,ZONE_Y,hexDist};
- if(!df.py)openFree();
- const what=DiceFree.tick(g,df,liveSecs(om).length,s,(x,y)=>s.x===x&&s.y===y||S.ents.some(e=>e.alive&&e.type!=='overmind'&&e.x===x&&e.y===y));
- const p=df.py,spot=p.at||p.next,name=spot?cn(...DiceFree.spots(g)[spot-1]):'';
- if(what==='shield')log(`The Pylon at ${name} finishes a shield for the Overmind. The next takes ${plural(p.t,'turn')}`,'bad');
- else if(what==='full')log(`The Pylon at ${name} finishes a shield, but the Overmind has no room for it`,'sys');
- else if(what==='rise'){const e=raisePylon(...DiceFree.spots(g)[spot-1],'om');sfx('shieldBlock');shockRing(e.x+.5,hy(e.x,e.y),.04,SH_COL,1.6,600);log(`A Pylon rises at ${name}: a shield every ${plural(p.t,'turn')} until you destroy it`,'bad')}
- else if(what==='next')log(`The next Pylon will rise at ${name}`,'bad');
- const old=om.shields.slice().sort().join(),next=guardSpires(om);await setShields(om,next);
+const hexTaken=(x,y)=>S.ship.x===x&&S.ship.y===y||S.ents.some(e=>e.alive&&e.type!=='overmind'&&e.x===x&&e.y===y);
+/* a boss fight opens: its first Pylon is already standing, unless both sector Pylons are gone (the Overmind's only) */
+function openFree(boss){const at=DiceFree.open({W,ZONE_Y,ARENA_Y0,hexDist},S.df,boss,hexTaken);if(at)raisePylon(...pylonSpots(boss)[at-1],boss)}
+/* what your ray can hit of boss e, as [spire sections] ([-1] for the Gatekeeper): now, and after each move next turn's
+   thrust reaches */
+function sights(e){const s=S.ship,hit=(x,y,alt)=>[...new Set(DIR6.map(d=>rayAt(d,{x,y,alt},S.ents)).filter(l=>l.k==='ent'&&l.e===e).map(l=>l.sec??-1))];
+ return{now:hit(s.x,s.y,s.alt),reach:[...moveSearch(DiceFree.THRUST).values()].filter(o=>o.cost&&!o.haz).map(o=>({cost:o.cost,secs:hit(o.x,o.y,o.a)})).filter(o=>o.secs.length)}}
+/* What the boss does with its turn once its shots are spent, given where the Skiff is: its Pylon's clock, then the
+   Gatekeeper's slide (x) or the spires the Overmind shields (secs). It changes nothing: the real turn applies it, and
+   the preview shows it (bossAnswer). df is the clock as it will stand; at is the hex a rising Pylon takes. */
+function bossReply(boss){
+ const g={W,ZONE_Y,ARENA_Y0,hexDist},s=S.ship,e=boss==='gk'?keeper():overmind(),ents=S.ents,df={...S.df,py:S.df.py&&{...S.df.py},kp:S.df.kp&&{...S.df.kp}};
+ const what=boss==='gk'?DiceFree.clock(g,df,'gk',s,hexTaken,!e.sh):DiceFree.tick(g,df,liveSecs(e).length,s,hexTaken);
+ const p=DiceFree.clockOf(df,boss),spot=p.at||p.next,at=spot?pylonSpots(boss)[spot-1]:null,out={what,df,t:p.t,at};
+ if(what==='rise')S.ents=ents.concat({type:'gen',boss,x:at[0],y:at[1],id:-1,hp:1,alive:true});
+ const x=e.x;
+ try{
+  if(boss==='gk')out.x=DiceFree.slide(g,x,s.y===KEEP_Y?s.x:null,nx=>{e.x=nx;const v=sights(e);return{now:v.now.length>0,costs:v.reach.map(o=>o.cost)}});
+  else{const v=df.n?sights(e):null;out.secs=v?DiceFree.guard(liveSecs(e),df.n,v.now,v.reach):[]}
+ }finally{e.x=x;S.ents=ents}
+ return out}
+/* The same, if the turn ends with the Skiff at o ({x,y,a}, and the move's events if it's a move): the Overmind's rockets
+   fly first, as they will. Null outside a dice-free fight. */
+function bossAnswer(o){if(!diceFree())return null;
+ const s=S.ship,was={x:s.x,y:s.y,alt:s.alt},ents=S.ents,boss=inZone(s.y)?'om':'gk',e=boss==='gk'?keeper():overmind();
+ if(!e||!e.alive||!DiceFree.clockOf(S.df,boss))return null;
+ const to={x:o.x,y:o.y,alt:o.a},rammed=(o.ev||[]).filter(v=>v.k==='ram').map(v=>v.id);
+ S.ents=ents.filter(q=>!rammed.includes(q.id));
+ S.ents=S.ents.map(m=>{if(!m.alive||m.type!=='missile')return m;
+  const f=rocketForecast(m,to,S.ents,S.cells),end=f.path.at(-1),c=S.cells[end.y][end.x],q={...m,...end};
+  q.alive=!(f.hit||c.w>end.alt||c.f>>end.alt&1||passed(q,to));return q});
+ Object.assign(s,to);
+ try{return bossReply(boss)}finally{Object.assign(s,was);S.ents=ents}}
+/* the answer to show: for the move being previewed, else for staying where you are */
+function answerNow(){if(!S||!S.df||busy||!(S.phase==='move'||S.phase==='fire'))return null;const s=S.ship;return bossAnswer(ghostOpt()||altOpt()||{x:s.x,y:s.y,a:s.alt})}
+/* the Pylon's half of a reply, for both bosses: the clock, a Pylon that rises, and the log. Returns what happened. */
+function applyClock(r,boss){Object.assign(S.df,{py:r.df.py,kp:r.df.kp,n:r.df.n});const name=r.at?cn(...r.at):'';
+ if(r.what==='rise'){const e=raisePylon(...r.at,boss);sfx('shieldBlock');shockRing(e.x+.5,hy(e.x,e.y),.04,SH_COL,1.6,600);log(`A Pylon rises at ${name}: a shield every ${plural(r.t,'turn')} until you destroy it`,'bad')}
+ else if(r.what==='next')log(`The next Pylon will rise at ${name}`,'bad');
+ else if(r.what==='full')log(`The Pylon at ${name} finishes a shield, but the ${boss==='gk'?'Gatekeeper already has one':'Overmind has no room for it'}`,'sys');
+ return name}
+/* the Overmind's turn, once its shots are spent: the Pylon counts down, then it places its shields */
+async function freeShields(om){
+ if(!S.df.py)openFree('om');
+ const r=bossReply('om'),name=applyClock(r,'om');
+ if(r.what==='shield')log(`The Pylon at ${name} finishes a shield for the Overmind. The next takes ${plural(r.t,'turn')}`,'bad');
+ const old=om.shields.slice().sort().join(),next=r.secs;await setShields(om,next);
  if(next.length)log(old===next.slice().sort().join()?`The Overmind keeps its ${next.length>1?'shields':'shield'} on ${next.map(i=>SECT_NAME[i]).join(', ')}`:`The Overmind shields ${next.map(i=>SECT_NAME[i]).join(', ')}: open spires ${openNames(om)}`,'sys')}
-/* the spires it covers: judged on what you could hit from here, and from every hex next turn's thrust reaches */
-function guardSpires(om){const s=S.ship,hit=(x,y,alt)=>[...new Set(DIR6.map(d=>rayAt(d,{x,y,alt},S.ents)).filter(l=>l.k==='ent'&&l.e===om).map(l=>l.sec))];
- const reach=[...moveSearch(DiceFree.THRUST).values()].filter(o=>o.cost&&!o.haz).map(o=>({cost:o.cost,secs:hit(o.x,o.y,o.a)})).filter(o=>o.secs.length);
- return DiceFree.guard(liveSecs(om),S.df.n,hit(s.x,s.y,s.alt),reach)}
 /* your hit on a shielded boss: the shield breaks, and nothing else happens (a spire's warned crossfire still fires) */
 function breakShield(e,sec){sfx('shieldBlock');
  if(e.type==='keeper'){e.sh=0;shieldTo('gk',0,SH_DOWN_MS);log("Your ray breaks the Gatekeeper's shield",'good');return}
@@ -4287,7 +4332,7 @@ async function warnVolley(om){
   m={fresh:true,type:'missile',x,y:SPIRE_Y,alt:free?Math.min(2,s.alt):Math.floor(combatRandom()*3),id:S.nextId++,hp:1,alive:true};
   S.ents.push(m)
  }
- const base=planVolley(s,om,S.ents,S.turn,S.lab||{});
+ const base=planVolley(s,om,S.ents,S.turn,S.df?{...S.lab,shielded:true}:S.lab||{});
  const {pulse,fan}=finale?altitudeVolley(s,S.ents,S.cells,base):{pulse:null,fan:base};
  S.pulse=pulse;
  if(pulse!=null){
@@ -4461,14 +4506,13 @@ async function keeperPhase(){const s=S.ship,k=keeper();
  warnLance(k)}
 function warnLance(k){const s=S.ship;
  S.lance=pickLance(k.x,s.x,s.y,S.ents);if(S.lance.length)log(S.lance.length>1?'The Gatekeeper fans its laser beams: shoot, then get off the red hexes':'The Gatekeeper aims its laser beam: get off the red hexes','bad')}
-/* dice-free: its Pylon stands at B32 from the moment it wakes and shields it every 3 turns, and it slides toward your column */
-async function freeKeeper(k,p){const s=S.ship,df=S.df,py=[1,ARENA_Y0+1];
- if(df.kt==null){df.kt=DiceFree.EVERY+1;if(!(s.x===py[0]&&s.y===py[1])){raisePylon(...py,'gk');log(`The Gatekeeper's Pylon at ${cn(...py)} is charging a shield for it. One hit from ALT 0 destroys it`,'bad')}}
- if(S.ents.some(e=>e.alive&&e.boss==='gk')&&--df.kt<=0){df.kt=DiceFree.EVERY;
-  if(!k.sh){k.sh=1;sfx('shieldBlock');log('The Pylon shields the Gatekeeper: the next hit only breaks the shield','bad');await shieldTo('gk',1,SH_UP_MS)}}
- const nx=k.x+Math.sign(s.x-k.x);
- if(nx!==k.x&&!(s.x===nx&&s.y===KEEP_Y)){sfx('shieldBlock');await tween(p,{x:nx+.5,y:hy(nx,KEEP_Y)},420);k.x=nx;log(`The Gatekeeper slides toward you, to ${cn(k.x,k.y)}`,'sys')}
- else log(`The Gatekeeper holds at ${cn(k.x,k.y)}`,'sys')}
+/* dice-free: its Pylon stands from the moment it wakes and shields it every 3 turns, and it slides to the side that leaves
+   you the worse shot */
+async function freeKeeper(k,p){
+ if(!S.df.kp){openFree('gk');k.sh=1;log('The Gatekeeper raises a shield: one hit breaks it','bad');const e=S.ents.find(q=>q.alive&&q.boss==='gk');if(e)log(`The Gatekeeper's Pylon at ${cn(e.x,e.y)} is charging the next one. One hit from ALT 0 destroys it`,'bad');sfx('shieldBlock');await shieldTo('gk',1,SH_UP_MS)}
+ const r=bossReply('gk');applyClock(r,'gk');
+ if(r.what==='shield'){k.sh=1;sfx('shieldBlock');log('The Pylon shields the Gatekeeper: the next hit only breaks the shield','bad');await shieldTo('gk',1,SH_UP_MS)}
+ sfx('shieldBlock');await tween(p,{x:r.x+.5,y:hy(r.x,KEEP_Y)},420);k.x=r.x;log(`The Gatekeeper slides to ${cn(k.x,k.y)}`,'sys')}
 const openNames=om=>SECT_NAME.filter((_,i)=>!closedSecs(om).includes(i)).join(', ')||'none';
 const downNames=om=>(om.down||[]).slice().sort().map(i=>SECT_NAME[i]).join(', ')||'none';
 /* the board x of a section's spire */
@@ -4673,10 +4717,11 @@ function nextLevel(){const lv=(S.level||1)+1;startVoyage('voyage',(Math.random()
 /* a dice-free playtest puts its own rules on top of the sheet */
 const freeRules=()=>S&&S.df?`<h2>Dice-free boss fights</h2><p>A playtest. In the Gatekeeper's arena and the Overmind's, these replace the rules below.</p><ul>
  <li><b>No dice.</b> ${DiceFree.THRUST} thrust every turn. Your ray, their beams and rockets always hit. A red hex is a lost shield.</li>
- <li><b>Shields break.</b> One hit breaks a shield. The Overmind can shield every spire it has left (at most ${DiceFree.MAX}), and places its shields just before your turn on the spires you can hit most easily. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one.</li>
- <li><b>Pylons.</b> The number over a Pylon counts the turns to its next shield. It keeps adding one every ${DiceFree.EVERY} turns until you destroy it: one hit from ALT 0, for ${DiceFree.FUEL} fuel. The Overmind's comes back 2 turns later at B59 or H59, and a cyan ring marks the hex a turn ahead.</li>
- <li><b>The Gatekeeper</b> slides one hex toward your column every turn. Its Pylon at B32 doesn't come back.</li>
- <li><b>The Overmind</b> starts with ${plural(S.df.shields,'shield')}, one fewer for each sector Pylon you destroyed. With both destroyed, its first Pylon also comes 2 turns late. It keeps ${S.df.rockets>1?'up to 2 rockets':'1 rocket'} in the air. A rocket leaves at your altitude, ALT 2 at most.</li></ul>`:'';
+ <li><b>Shields break.</b> One hit breaks a shield, and only a Pylon makes a new one. A shield doesn't stop a spire from firing.</li>
+ <li><b>They answer the hex you stop on.</b> Just before your turn, the Gatekeeper slides and the Overmind moves its shields, each to leave you the worst shots. Point at a hex, or tap it once, to see the answer: a gold ring where the Gatekeeper would go, or gold frames round each spire the Overmind would leave open.</li>
+ <li><b>Pylons.</b> The number over a Pylon counts the turns to its next shield. It keeps adding one every ${DiceFree.EVERY} turns until you destroy it: one hit from ALT 0, for ${DiceFree.FUEL} fuel. The next one rises 2 turns later on the far side, and a cyan ring marks the hex a turn ahead.</li>
+ <li><b>The Gatekeeper</b> slides one hex every turn and never holds. Its beams cover the lines you hit it from, so be lined up when your turn starts: shoot, then move. It starts with a shield and can hold one.</li>
+ <li><b>The Overmind</b> can shield every spire but one. It starts with ${plural(S.df.shields,'shield')}, one fewer for each sector Pylon you destroyed. With both destroyed, its first Pylon also comes 2 turns late. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one. It keeps ${S.df.rockets>1?'up to 2 rockets':'1 rocket'} in the air. A rocket leaves at your altitude, ALT 2 at most.</li></ul>`:'';
 const openRules=()=>openModal(freeRules()+$('rulesTpl').innerHTML);
 $('rulesBtn').onclick=openRules;
 $('newBtn').onclick=()=>{menuOpen(false);showTitle(true)};
@@ -5138,11 +5183,11 @@ async function startFreeLab(q){
  closeModal();menuOpen(false);
  S=fresh('voyage',seed,1,0,[],{hull});
  S.lab={run:++labRun,draw:0,mirrors:true,multi:true,q:String(q)};
- S.df=DiceFree.create({shields:read('shields',1,2,1),rockets:read('rockets',1,2,1),gens:read('pylons',0,gk?1:2,0)});
+ S.df=DiceFree.create({shields:read('shields',1,4,4),rockets:read('rockets',1,2,1),gens:read('pylons',0,gk?1:2,0)});
  S.df.marks=q.get('marks')!=='0';
  for(const e of S.ents)if(e.type!=='overmind'&&(!gk||e.y<ARENA_Y0))e.alive=false;
  const om=overmind(),hp=gk?5:read('spires',1,5,5),live=[2,0,4,1,3].slice(0,hp);
- om.hp=hp;om.down=SPIRES.map((_,i)=>i).filter(i=>!live.includes(i));om.shields=gk?[1,3].slice(0,S.df.n):[];
+ om.hp=hp;om.down=SPIRES.map((_,i)=>i).filter(i=>!live.includes(i));om.shields=gk?[1,3,2,4].slice(0,S.df.n):[];
  Object.assign(S.ship,gk?{x:4,y:ARENA_Y0,alt:1}:{...FIGHT_START,alt:1},{fuel:read('fuel',1,TUNE.startFuel,gk?18:16)});
  S.phase='anim';S.animOf='enemy';S.plan=1;
  resetView();busy=true;refresh();
@@ -5226,7 +5271,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  const sp=RP.get('ship');
  if(domain.active&&zoomMul<=1)camT.set(W/2-.35+pan.x,0,-arenaRow()+pan.z);
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
- if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,guardSpires,forkHexes,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
+ if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,bossAnswer,answerNote,forkHexes,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,heat:domain.art?.heat(),flash:domain.art?.flash(),hit:domain.art?.hit.toArray(),pictures:domain.art?.set.taken,floor:domain.art?[...domain.art.set.cells.values()]:null,
