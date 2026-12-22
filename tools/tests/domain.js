@@ -52,7 +52,7 @@ const assert=require('node:assert/strict');
   const state=await info();
   assert(!state.shroud&&state.keep&&state.light>0);
   assert(state.active&&!state.deck&&!state.entry&&state.opening===1);
-  assert.equal(state.meshes,mode==='full'?3:2);
+  assert.equal(state.meshes,mode==='full'?4:3);   // the floor, the machines, the set and, on Full, the dust
   assert(state.extents.flat().every(x=>Math.abs(x)<1),JSON.stringify(state.extents));
   console.log('entry',mode,JSON.stringify(state));
   await page.waitForTimeout(2600);await shot('arrival');

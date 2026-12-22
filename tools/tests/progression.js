@@ -6,6 +6,7 @@ const { planner } = require('../hex-sim/tactics.js');
 const { guarded, hasExit } = require('../hex-sim/refraction.js');
 const { progression } = require('../hex-sim/progression.js');
 const g = sim.rules(), { cells } = g.makeLayout(10101,1);
+g.FIGHT_START = null;   // the stored study flew before v0.48.0, when the fight started on the hex you crossed at
 const reference = planner(false), early = planner(false,undefined,4);
 const key = fan => fan.map(l => JSON.stringify(l.hexes)).sort().join('/');
 const timing = [];

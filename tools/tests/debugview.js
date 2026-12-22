@@ -60,6 +60,7 @@ const turns=+(process.argv[2]||6);
  ok(live.hist.turns.length>=Math.min(turns,live.turn),`history ${live.hist.turns.join(',')}`);
  ok(live.text.includes('seed '+(await page.evaluate(()=>__astroRush.S.seed)))&&live.text.includes('SKIFF '+live.ship),'dump has the seed and the Skiff');
  ok(/\nT1 [A-I]\d+@\d/.test(live.text),'dump history starts at turn 1');
+ ok(live.text.includes('OVERMIND FIGHT starts on E57')&&await page.evaluate(()=>document.querySelectorAll('#dv polygon.dv-start').length)===1,'the hex the Overmind fight starts on is ringed and named');
  if(SHOT)await page.screenshot({path:SHOT+'-live.png'});
  // the strip scrolls on its own; the window and the panels stay where they are
  const R=await page.evaluate(()=>{const D=__astroRush.DBG;return{L:D.L,W:D.W,WALL_Y:D.WALL_Y,ZONE_Y:D.ZONE_Y,OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y,ARENA_Y0:D.ARENA_Y0}});
@@ -157,6 +158,7 @@ const turns=+(process.argv[2]||6);
  ok(['C','E','G','I'].every(name=>zone.labels.some(l=>l.includes(name)&&l.endsWith('4+'))&&zone.dump.includes('XF '+name+'-')),
    'all four sources including shielded spires appear on the map and in the dump');
  ok(zone.spires==='DOWN,SHIELD,OPEN,SHIELD,OPEN','spires read down, shielded and open: '+zone.spires);
+ ok(!zone.dump.includes('OVERMIND FIGHT starts'),'dump: the starting hex goes once the fight is on');
  ok(/CROSSFIRE XF E-S from spire E going S, hits the Skiff on 4\+/.test(zone.dump),'dump: the crossfire fan');
  ok(/perk lock · 2 moves left/.test(zone.sv||''),'salvage canister row: '+zone.sv);
  if(SHOT)await page.screenshot({path:SHOT+'-zone.png'});
@@ -164,7 +166,7 @@ const turns=+(process.argv[2]||6);
  await page.evaluate(()=>{const A=__astroRush;const S=A.S;S.ents.push({type:'missile',id:S.nextId++,alive:true,x:5,y:A.DBG.SPIRE_Y,alt:1,hp:1,fresh:true})});
  const r3=await page.evaluate(()=>__astroRush.debugReplay()),f3=path.join(os.tmpdir(),'dv-format3.json');
  ok(r3.formatVersion===3&&r3.snaps.at(-1).S.ents.some(e=>e.fresh),'format 3 records the rocket speed');
- const r2=JSON.parse(JSON.stringify(r3));r2.formatVersion=2;for(const q of r2.snaps)for(const e of q.S.ents)delete e.fresh;
+ const r2=JSON.parse(JSON.stringify(r3));r2.formatVersion=2;delete r2.rules.FIGHT_START;for(const q of r2.snaps)for(const e of q.S.ents)delete e.fresh;
  ok(r2.formatVersion===2&&r2.rules.NEED&&r2.rules.NEED.laser===5&&r2.rules.KEEP_WAKE!=null&&r2.snaps.every(q=>q.sneed&&q.dice),'replay format 2: rules and per-turn salvage needs');
  const fs=require('fs'),f2=path.join(os.tmpdir(),'dv-format2.json'),f1=path.join(os.tmpdir(),'dv-format1.json');fs.writeFileSync(f2,JSON.stringify(r2));fs.writeFileSync(f3,JSON.stringify(r3));
  const r1=JSON.parse(JSON.stringify(r2));r1.formatVersion=1;for(const k of['KEEP_WAKE','OM_WAKE_Y','ROCKET_Y','SEAL_W','NEED','ZONE_FLOOR','SALV_TYPES'])delete r1.rules[k];for(const q of r1.snaps){delete q.sneed;delete q.dice}fs.writeFileSync(f1,JSON.stringify(r1));

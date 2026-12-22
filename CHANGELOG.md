@@ -4,6 +4,21 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-22
+
+### Added
+- **The Overmind's crescent.** Staggered hex towers carry the Overmind's front round both sides of the arena, six columns further out each way. They are scenery: no ray, rocket or beam reaches them.
+- **The pit.** The arena stands alone on tall hex columns that fall away into an abyss. Broken columns sink into the dark around it.
+- **The shattered mirror.** Large glass shards crack outwards behind the Overmind and show the arena live, turned, flipped and split into colours. With Lite graphics the picture refreshes once a turn. With Standard it refreshes while something moves.
+- **Damage you can see.** The outlines of the Overmind, its machinery and the pit turn red with your first hit and burn brighter with every spire that falls. Each hit also sends a shockwave of light through the arena, starting at the spire you destroyed. Reduce Motion skips the shockwave.
+
+### Changed
+- **The fight starts in one place.** Wherever you cross into the approach zone, the Skiff starts the Overmind fight in the middle of the back row, the row furthest from the Overmind. It keeps its altitude, fuel and shields. The course plotter says so before you fly in.
+- **A wider view of the arena.** On landscape screens the camera stands further back during the Overmind fight, so the whole crescent fits. Portrait screens keep the closer view.
+
+### Fixed
+- **Tower tops.** The Overmind's black tower tops no longer turn pink from some Free Look angles.
+
 ## [0.47.6] - 2026-12-21
 
 ### Fixed
