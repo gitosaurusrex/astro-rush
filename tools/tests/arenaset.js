@@ -20,6 +20,9 @@ function footprint(){
   });
   for(const p of hexes){assert(!taken.has(p.join()),'overlap at '+p);taken.add(p.join())}
  }
+ // The glow starts blue and gets redder with every spire that falls.
+ const red=[5,4,3,2,1].map(hp=>{const [r,,b]=box.window.OvermindArena.damageColor((5-hp)/4);return r-b});
+ assert(red[0]<-.4&&red[4]>.8&&red.every((v,i)=>!i||v>red[i-1]+.1),'glow '+red);
  return towers.length
 }
 (async()=>{

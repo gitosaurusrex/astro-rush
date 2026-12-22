@@ -26,13 +26,29 @@ const random=seed=>()=>{
  t=t+Math.imul(t^t>>>7,61|t)^t;
  return ((t^t>>>14)>>>0)/4294967296
 };
+// The colour of damage, one stop for each spire lost: the pale blue of a whole
+// Overmind, lilac, pink, rose, and full red on the last spire.
+const DAMAGE=[[.42,.80,1],[.66,.56,1],[.95,.34,.80],[1,.14,.36],[1,.045,.11]];
+const damageColor=heat=>{
+ const k=Math.max(0,Math.min(1,heat))*4,i=Math.min(3,Math.floor(k));
+ return DAMAGE[i].map((v,n)=>v+(DAMAGE[i+1][n]-v)*(k-i))
+};
+const DAMAGE_GLSL=`
+ vec3 damageColor(float heat){
+  float k=heat*4.;
+  vec3 c=vec3(${DAMAGE[0].map(v=>v.toFixed(3))});
+  ${DAMAGE.slice(1).map((s,i)=>`c=mix(c,vec3(${s.map(v=>v.toFixed(3))}),clamp(k-${i}.,0.,1.));`).join('\n  ')}
+  return c;
+ }`;
+// How far the towers and columns reach down, and how fast the dark takes them.
+const DEEP=15,FADE=.23;
 const GRID=32;   // the floor mask covers columns -16 to 15 and rows -8 to 23
 
 // Shared by every material below. wave() is the shockwave of the last hit: it
 // leaves the fallen spire at 17 units a second, flares once and dies away.
 // seen() follows the floor's own reveal out from the Skiff on arrival, and on
 // victory it goes dark from the Overmind outwards.
-const LIGHT=`
+const LIGHT=DAMAGE_GLSL+`
  #define NIGHT vec3(.012,.023,.052)
  uniform vec3 hit;
  uniform vec2 origin;
@@ -49,13 +65,14 @@ const LIGHT=`
 const quiet=o=>{o.frustumCulled=false;o.raycast=()=>{};return o};
 
 // Glowing outlines. Each segment [from, to, strength] is a ribbon that keeps its
-// width on screen at every zoom. Ice blue at full strength, red from the first
-// hit, then wider and brighter with every spire that falls.
+// width on screen at every zoom. Pale blue at full strength, then redder, wider
+// and brighter with every spire that falls. strength may be a pair, one for each
+// end.
 function glowLines(T,u,segments,gain=1,near=11,far=25){
  const from=[],to=[],side=[],power=[],index=[];
  segments.forEach(([a,b,w=1],i)=>{
   for(const [p,q,end,s] of [[a,b,0,-1],[a,b,0,1],[b,a,1,1],[b,a,1,-1]]){
-   from.push(...p);to.push(...q);side.push(end,s);power.push(w)
+   from.push(...p);to.push(...q);side.push(end,s);power.push(w.length?w[end]:w)
   }
   const n=i*4;index.push(n,n+1,n+2,n+2,n+1,n+3)
  });
@@ -83,16 +100,16 @@ function glowLines(T,u,segments,gain=1,near=11,far=25){
     vec4 a=projectionMatrix*m,b=projectionMatrix*modelViewMatrix*vec4(other,1.);
     vec2 d=normalize((b.xy/b.w-a.xy/a.w)*res+vec2(1e-5));
     if(side.x>.5)d=-d;
-    float hot=smoothstep(0.,.2,heat),flare=wave(position);
-    float beat=1.+(.05+.16*heat*hot)*sin(time*(1.6+1.6*heat)-length(position-hit)*.35);
-    float level=mix(.2,.42+.93*heat,hot)*beat;
+    float flare=wave(position);
+    float beat=1.+(.05+.16*heat)*sin(time*(1.6+1.6*heat)-length(position-hit)*.35);
+    float level=mix(.34,1.35,heat)*beat;
     // half the ribbon's width in pixels of a 900 pixel tall view
-    float px=(mix(3.,4.+7.*heat,hot)+flare*11.)*res.y/900.;
+    float px=(mix(3.4,11.,heat)+flare*11.)*res.y/900.;
     across=side.y;
     a.xy+=vec2(-d.y,d.x)*side.y*px*a.w/res;
     gl_Position=a;
     float fade=1.-smoothstep(range.x,range.y,length(vec2(position.x,position.z+3.)));
-    tint=(mix(vec3(.25,.7,1.),vec3(1.,.045,.11),hot)*level+flare*vec3(2.1,.75,.85))
+    tint=(damageColor(heat)*level+flare*vec3(2.1,.75,.85))
      *gain*power*fade*seen(position);
    }`,
   fragmentShader:`
@@ -137,16 +154,19 @@ function triangles(T,list,material){
 /* ---- the pit ---- */
 // Every floor hex that is still standing, as column from the centre and row
 // from the first playable one: the arena and its margin, the Overmind's own
-// ground, the four emitters' sockets and the crescent across a gap.
+// ground and the four emitters' sockets. The crescent's towers need no ground:
+// they come up out of the abyss themselves.
 function platform(rows){
  const cells=new Map(),put=(c,r)=>cells.set(c+','+r,[c,r]);
  for(let c=-5;c<=5;c++)for(let r=-1;r<=rows;r++)if(Math.abs(c)<5||r>=0)put(c,r);
  for(let c=-4;c<=4;c++)for(let r=rows+1;r<=rows+3;r++)put(c,r);
  for(let c=-2;c<=2;c++)put(c,rows+4);
  for(const c of [-6,6])for(const r of [0,rows-1])put(c,r);
- for(const [hexes] of CRESCENT)for(const [x,d] of hexes){put(x-4,rows+1+d);put(4-x,rows+1+d)}
  return cells
 }
+// the hexes the crescent's towers fill
+const crescentCells=rows=>new Set(CRESCENT.flatMap(([hexes])=>hexes.flatMap(([x,d])=>
+ [[x-4,rows+1+d].join(),[4-x,rows+1+d].join()])));
 const rowZ=(c,r)=>-(r+(c&1?.5:0));
 // the neighbour across edge i of ring(): z points at the player, rows run away
 const across=(c,r)=>{
@@ -190,15 +210,16 @@ function rock(T,u){return new T.ShaderMaterial({uniforms:u,extensions:{derivativ
    col+=wave(w)*(red*1.1+.07)*vec3(1.,.2,.27);
    vec3 q=fwidth(corner)+1e-4,s=smoothstep(vec3(0.),q*1.1,corner);
    col+=(1.-min(min(s.x,s.y),s.z))*(col*.55+vec3(.005,.008,.015));
-   float depth=w.y<0.?exp(w.y*.23):1.;
+   float depth=w.y<0.?exp(w.y*${FADE}):1.;
    float far=1.-smoothstep(11.,27.,length(vec2(w.x,w.z+3.)));
    col=mix(vec3(.010,.013,.028)+heat*vec3(.03,0.,.004),col,far*depth);
    gl_FragColor=vec4(mix(NIGHT,col,seen(w)),1.);
   }`})}
-function pit(T,u,cells,stacks,lite){
+function pit(T,u,cells,towers,stacks,lite){
+ const taken=q=>cells.has(q.join())||towers.has(q.join());
  const faces=[],lines=[],rnd=random(77),R=2/3*.985;
  function column(x,z,r,top,tone){
-  const lo=ring(x,z,r,-15,.866),hi=ring(x,z,r,top,.866);
+  const lo=ring(x,z,r,-DEEP,.866),hi=ring(x,z,r,top,.866);
   for(let i=0;i<6;i++){
    const j=(i+1)%6;
    faces.push({v:[lo[i],hi[j],lo[j]],hide:[2],tone},{v:[lo[i],hi[i],hi[j]],hide:[1],tone});
@@ -210,7 +231,7 @@ function pit(T,u,cells,stacks,lite){
   const z=rowZ(c,r),a=ring(c,z,R,top,.866),beside=across(c,r);
   for(let i=0;i<6;i++){
    const j=(i+1)%6;
-   if(!whole&&cells.has(beside[i].join()))continue;
+   if(!whole&&taken(beside[i]))continue;
    lines.push([a[i],a[j],.62*strength]);
    if(!whole&&(a[i][2]+a[j][2])/2-z<.05)continue;
    let y=top;
@@ -228,7 +249,7 @@ function pit(T,u,cells,stacks,lite){
  const chance=lite?.09:.17;
  for(let c=0;c<=15;c++)for(let r=-7;r<=13;r++){
   const roll=rnd(),drop=rnd(),tone=.72+.6*rnd();
-  if(roll>chance||[[c,r],...across(c,r)].some(q=>cells.has(q.join())))continue;
+  if(roll>chance||[[c,r],...across(c,r)].some(taken))continue;
   const y=-1.6-drop*5.5,k=.42*Math.exp(y*.16);
   for(const x of c?[c,-c]:[0]){column(x,rowZ(c,r),R,y,tone);trace(x,r,y,k,true)}
  }
@@ -358,13 +379,12 @@ function mirrorWall(T,u){
     vec3 n=normalize(cross(dFdx(w),dFdy(w)));
     vec3 e=isOrthographic?vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]):normalize(cameraPosition-world);
     float grazing=mix(.35,1.,pow(1.-abs(dot(n,e)),2.))*(.55+.6*k.x);
-    float hot=smoothstep(0.,.2,heat);
     vec3 refl=split(at.xy,normalize(n.xy+vec2(.001,.002))*.0035);
     vec3 refr=split(at.zw,normalize(vec2(n.z,n.x)+vec2(.002))*.011);
     refl=refl*1.05+.3*refl*refl;
-    refl=cool(refl,vec3(.62,.80,1.30),.52-.2*heat*hot);
-    refr=cool(refr,vec3(.70,.74,1.3),.45-.2*heat*hot);
-    vec3 tint=mix(vec3(.62,.86,1.12),vec3(1.05,.72,.86),hot*.7);
+    refl=cool(refl,vec3(.62,.80,1.30),.52-.2*heat);
+    refr=cool(refr,vec3(.70,.74,1.3),.45-.2*heat);
+    vec3 tint=mix(vec3(.62,.86,1.12),vec3(1.05,.72,.86),heat*.7);
     float slope=.5+.5*sin(w.x*.23-w.y*.31+n.x*7.+n.z*4.);
     vec3 col=vec3(.014,.023,.050)+vec3(.075,.115,.20)*(.35+.9*slope)
      *(.2+1.1*max(0.,dot(n,normalize(vec3(-.5,.6,.62)))));
@@ -375,7 +395,7 @@ function mirrorWall(T,u){
      *vec3(.20,.17,.26)*(.35+.65*k.x);
     vec3 q=fwidth(corner)+1e-4,s=smoothstep(vec3(0.),q*1.5,corner);
     float edge=1.-min(min(s.x,s.y),s.z);
-    col+=edge*mix(vec3(.34,.60,.80),vec3(.80,.38,.62)+vec3(.3,-.2,-.25)*heat,hot)*(.45+.45*k.x);
+    col+=edge*mix(vec3(.34,.60,.80),vec3(1.1,.18,.37),heat)*(.45+.45*k.x);
     col+=wave(w)*vec3(1.,.22,.30)*(.10+.12*k.x+.9*edge);
     float depth=w.y<0.?exp(w.y*.30):1.,high=1.-smoothstep(6.5,13.5,w.y);
     float far=1.-smoothstep(15.,30.,length(vec2(w.x,w.z+3.)));
@@ -391,7 +411,7 @@ function mirrorWall(T,u){
 function create(T,mode,u,rows,stacks){
  const lite=mode==='lite',full=mode==='full',group=new T.Group();
  group.name='Overmind arena';
- const cells=platform(rows),below=pit(T,u,cells,stacks,lite),wall=mirrorWall(T,u);
+ const cells=platform(rows),below=pit(T,u,cells,crescentCells(rows),stacks,lite),wall=mirrorWall(T,u);
  for(const [x,z,s,h] of stacks){
   below.lines.push(...loop(ring(x,z,s*1.02,h*.17+.03),.75),...loop(ring(x,z,s,h*.875),.75),
    ...loop(ring(x,z,s*.96,h+.02),1),...loop(ring(x,z,s*.86,h+.12),.7));
@@ -430,5 +450,5 @@ function create(T,mode,u,rows,stacks){
  return {group,wall,cells,mask:floorMask(T,cells),picture,
   get last(){return last},get taken(){return taken}}
 }
-root.OvermindArena={CRESCENT,glowLines,create};
+root.OvermindArena={CRESCENT,DEEP,FADE,DAMAGE_GLSL,damageColor,glowLines,create};
 })(window);

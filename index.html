@@ -2184,7 +2184,7 @@ function voidMat(seed,rx,ry,streaks,side){if(!etchBase)etchBase=[etchCanvas(101)
  const o={color:0x110d20,roughness:.23,metalness:.63,emissive:0xffffff,emissiveMap:t,emissiveIntensity:2.2,fog:false,side:side||THREE.FrontSide};
  const m=lowPower?new THREE.MeshStandardMaterial(o):new THREE.MeshPhysicalMaterial({...o,clearcoat:.8,clearcoatRoughness:.12});
  if(streaks)streaks.push({t,m,v:.03+((seed*.53)%1)*.05,b:t.offset.y});return m}
-const voidTop=new THREE.MeshStandardMaterial({color:0x26172e,roughness:.32,metalness:.48,envMapIntensity:.2,fog:false});   // hardly any sky, so the tops stay black at every angle
+const voidTop=new THREE.MeshBasicMaterial({color:0x08030d,fog:false});   // unlit, so the tops stay black at every angle
 const voidEdge=new THREE.LineBasicMaterial({color:SH_COL,transparent:true,opacity:.55,toneMapped:false});
 let honeyTex=null;
 function honeyMat(op,rx,ry){if(!honeyTex){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),R=32,hh=R*Math.sqrt(3)/2;x.strokeStyle='#fff';x.lineWidth=4;
@@ -2294,40 +2294,71 @@ function armourGeo(cells,h){const pts=hexUnionShape(cells),n=pts.length,cx=pts.r
  const shape=new THREE.Shape(pts.map(([x,y])=>{const[lx,lz]=omLocal(cx+(x-cx)*.93,cy+(y-cy)*.93);return new THREE.Vector2(lx,-lz)}));
  return new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:!lowPower,bevelSize:.023,bevelThickness:.025,bevelSegments:1}).rotateX(-Math.PI/2)}
 function buildArmour(cells,h,parent,streaks,seed,edge){const geo=armourGeo(cells,h);
- const m=mesh(geo,[voidTop,voidMat(seed,1,h/2.4,streaks)],0,0,0,parent);m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),edge));return m}
+ const m=mesh(geo,[voidTop,voidMat(seed,1,h/2.4,streaks)],0,0,0,parent);m.add(new THREE.LineSegments(noFoot(geo),edge));return m}
+/* a tower's outline without its foot, so no line rings it where it meets the floor (the user's ask, v0.48.0) */
+function noFoot(geo){const p=new THREE.EdgesGeometry(geo,20).attributes.position.array,out=[];
+ for(let i=0;i<p.length;i+=6)if(p[i+1]>.03||p[i+4]>.03)out.push(...p.subarray(i,i+6));
+ return new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(out,3))}
 /* The crescent (v0.48.0, the user's ask): staggered towers that carry the Overmind's front round both sides of the arena.
    Decor only: no ray, rocket or crossfire line reaches past the board, so nothing here has a rule. The footprint is
-   OvermindArena.CRESCENT, mirrored. All 30 towers share one mesh (their black tops, then three walls whose light falls
-   at different speeds) and one set of outlines, so they cost five draw calls. */
-function buildCrescent(parent,streaks,edge){const parts=[[],[],[],[]],at=['position','normal','uv'],lines=[];
- OvermindArena.CRESCENT.forEach(([cells,h],i)=>[0,1].forEach(side=>{
-  const geo=armourGeo(cells.map(([x,y])=>[side?W-1-x:x,WALL_Y+y]),h),seed=401+i*2+side,u=geo.attributes.uv;
-  for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)+(seed*.137)%1,u.getY(k)*h/2.4+(seed*.291)%1);
+   OvermindArena.CRESCENT, mirrored. The towers run down past the floor and fade into the abyss, falling light and
+   outlines included. All 30 share one mesh (their black tops, then three walls whose light falls at different speeds)
+   and one set of outlines, so they cost five draw calls. */
+const intoAbyss=y=>y<0?Math.exp(y*OvermindArena.FADE):1;
+function abyssMat(m){m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('void main() {','varying float vDeep;\nvoid main() {\n vDeep=position.y;');
+  /* below the floor a wall is only its falling light on black: skip the lighting there, which is most of the cost */
+  s.fragmentShader=s.fragmentShader.replace('void main() {',`varying float vDeep;
+void main() {
+ vec3 falling=texture2D(emissiveMap,vEmissiveMapUv).rgb*emissive;
+ if(vDeep<0.){
+  gl_FragColor=vec4(mix(vec3(.004,.005,.011),falling,exp(vDeep*${OvermindArena.FADE})),1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  return;
+ }`)};
+ return m}
+function buildCrescent(parent,streaks,deepEdge){const parts=[[],[],[],[]],at=['position','normal','uv'],lines=[],tint=[],deep=OvermindArena.DEEP;
+ /* nearest first, so a tower's long walls hide the ones behind before they are shaded */
+ const near=([cells])=>Math.min(...cells.map(c=>c[1]+(c[0]&1)*.5));
+ [...OvermindArena.CRESCENT].sort((a,b)=>near(a)-near(b)).forEach(([cells,h],i)=>[0,1].forEach(side=>{
+  const geo=armourGeo(cells.map(([x,y])=>[side?W-1-x:x,WALL_Y+y]),h+deep).translate(0,-deep,0),seed=401+i*2+side,u=geo.attributes.uv,p=geo.attributes.position;
+  for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)+(seed*.137)%1,(1-p.getY(k))*h/2.4+(seed*.291)%1);
   for(const g of geo.groups)parts[g.materialIndex?1+i%3:0].push(at.map(n=>{const a=geo.attributes[n];return a.array.subarray(g.start*a.itemSize,(g.start+g.count)*a.itemSize)}));
-  lines.push(...new THREE.EdgesGeometry(geo,20).attributes.position.array)}));
+  /* the outlines: the rim as it is, each corner in pieces that dim on the way down, and no foot */
+  const e=new THREE.EdgesGeometry(geo,20).attributes.position.array,piece=(x,y,z,X,Y,Z)=>{lines.push(x,y,z,X,Y,Z);for(const v of[y,Y])tint.push(1,1,1,intoAbyss(v))};
+  for(let k=0;k<e.length;k+=6){const[x,y,z,X,Y,Z]=e.subarray(k,k+6),top=Math.max(y,Y);
+   if(top<.03-deep)continue;
+   if(Math.min(y,Y)>=0){piece(x,y,z,X,Y,Z);continue}
+   const stops=[top,0,-1.5,-3.5,-6.5,-deep];for(let j=0;j<5;j++)piece(x,stops[j],z,x,stops[j+1],z)}}));
  const all=new THREE.BufferGeometry(),n=[0,0,0];
  at.forEach((name,k)=>{const list=parts.flat().map(p=>p[k]),out=new Float32Array(list.reduce((s,a)=>s+a.length,0));let o=0;for(const a of list){out.set(a,o);o+=a.length}
   all.setAttribute(name,new THREE.BufferAttribute(out,k===2?2:3))});
  let start=0;parts.forEach((p,i)=>{const count=p.reduce((s,q)=>s+q[0].length/3,0);all.addGroup(start,count,i);start+=count});
- const m=mesh(all,[voidTop,...[0,1,2].map(i=>voidMat(402+i,1,1,streaks))],0,0,0,parent);
- m.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3)),edge));return m}
+ const m=mesh(all,[voidTop,...[0,1,2].map(i=>abyssMat(voidMat(402+i,1,1,streaks)))],0,0,0,parent);
+ const g=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3)).setAttribute('color',new THREE.Float32BufferAttribute(tint,4));
+ m.add(new THREE.LineSegments(g,deepEdge));
+ /* the walls below the floor never catch a click meant for the hex above them */
+ m.raycast=(rc,hits)=>{const own=[];THREE.Mesh.prototype.raycast.call(m,rc,own);for(const h of own)if(h.point.y>=0)hits.push(h)};
+ return m}
 const AR1=WALL_Y,AR2=WALL_Y+1;   // the armour's two rows (34 and 35 before v0.24.0)
 const ARMOUR=[[[[0,AR1],[1,AR1],[2,AR1]],1.0],[[[3,AR1],[4,AR1],[5,AR1]],1.0],[[[6,AR1],[7,AR1],[8,AR1]],1.0],
  [[[0,AR2],[1,AR2]],1.7],[[[2,AR2],[3,AR2]],1.7],[[[4,AR2]],1.7],[[[5,AR2],[6,AR2]],1.7],[[[7,AR2],[8,AR2]],1.7]];
-function buildOvermind(){const g=new THREE.Group(),streaks=[],edge=voidEdge.clone();   // its own outlines: they turn red with damage (damageGlow)
+function buildOvermind(){const g=new THREE.Group(),streaks=[],edge=voidEdge.clone(),deepEdge=voidEdge.clone();   // its own outlines: they turn red with damage (damageGlow)
+ deepEdge.vertexColors=true;   // the crescent's carry their own fade
  const spires=SECTIONS.map((_,i)=>buildSpire(i,g,streaks));
  ARMOUR.forEach(([cells,h],i)=>buildArmour(cells,h,g,streaks,200+i*11,edge));
- const crescent=buildCrescent(g,streaks,edge);
+ const crescent=buildCrescent(g,streaks,deepEdge);
  /* the rear keep: a tall hex keep with two shoulders, and the red rhombus eye. Their walls carry the streaks; their
     tops are plain black like the armour's (CylinderGeometry groups: walls, top cap, bottom cap) */
- const keep=(bx,by,r,h,seed)=>{const[lx,lz]=omLocal(bx,by),b=new THREE.Group();b.position.set(lx,0,lz);g.add(b);mesh(hexPrism(r,h),[voidMat(seed,2,h/2.4,streaks),voidTop,voidTop],0,0,0,b);b.add(new THREE.LineSegments(new THREE.EdgesGeometry(hexPrism(r,h)),edge))};
+ const keep=(bx,by,r,h,seed)=>{const[lx,lz]=omLocal(bx,by),b=new THREE.Group();b.position.set(lx,0,lz);g.add(b);mesh(hexPrism(r,h),[voidMat(seed,2,h/2.4,streaks),voidTop,voidTop],0,0,0,b);b.add(new THREE.LineSegments(noFoot(hexPrism(r,h)),edge))};
  keep(4.5,WALL_Y+3.6,1.05,3.3,301);keep(1.6,WALL_Y+3.2,.7,2.3,302);keep(7.4,WALL_Y+3.2,.7,2.3,303);
  const[,ez]=omLocal(4.5,WALL_Y+3.6-.92);
  const eye=redGem(g,0,2.65,ez+.03,.3,1.6,.6,.3,0);
  const eyeHalo=halo(g,'eye',0xff2e4d,0,2.65,ez+.06,1.7,.35);eyeHalo.material=eyeHalo.material.clone();eyeHalo.scale.y=.72;
  setShadow(g);eyeHalo.castShadow=false;for(const s of spires){s.shaft.castShadow=s.shaft.receiveShadow=false;s.floor.castShadow=false;for(const d in s.gemDir)s.gemDir[d].hal.castShadow=s.gemDir[d].ring.castShadow=false}
  const pips=hpPips(SECTIONS.length,3.75);pips.position.z=ez;g.add(pips);
- g.userData={streaks,spires,shields:[],eye,eyeHalo,pips,edge,crescent};return g}
+ g.userData={streaks,spires,shields:[],eye,eyeHalo,pips,edges:[edge,deepEdge],crescent};return g}
 /* the build level of a shield powering up or down, by section: {b} from 0 to 1. A shield not listed stands whole if
    the Overmind holds it (om.shields) and is gone if not */
 const SHB={};
@@ -3025,7 +3056,7 @@ function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});c
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 // A change of set, independent of the mission state. Direct lab starts,
 // restored runs and restarts use the same switch without replaying the cut.
-const domain={active:false,art:null,size:new THREE.Vector2(),red:new THREE.Color(0xff2a48),shown:'',opening:1,fall:0,ruin:null,sky:null,
+const domain={active:false,art:null,size:new THREE.Vector2(),shown:'',opening:1,fall:0,ruin:null,sky:null,
  night:new THREE.Color(0x030610),entry:false,flareMat:null};
 const mist=createApproachMist(THREE,graphicsMode);
 mist.group.position.set(W/2,3.51,-(ZONE_Y+7.65));
@@ -3072,21 +3103,21 @@ function domainView(on){
  if(EDGE.g)EDGE.g.visible=!on;
  if(!on&&mirror)mirror.last=-Infinity;
 }
-/* The Overmind's outlines and the light falling down its walls: blue until the first hit, then red and brighter with every
-   spire that falls (the user's ask, v0.48.0). The spires keep their own colours, so open, shielded and fallen ones read
+/* The Overmind's outlines and the light falling down its walls: pale blue at full strength, then a step redder and brighter
+   with every spire that falls, to full red on the last one (the user's ask, v0.48.0). The spires keep their own colours, so open, shielded and fallen ones read
    as before. */
 function damageGlow(g){const u=g.userData;
  if(!u.glow){
   const a=new THREE.Vector3(),b=new THREE.Vector3(),lines=[],off=domain.art.group.position;
   g.updateMatrixWorld(true);
-  g.traverse(o=>{if(o.material!==u.edge)return;const p=o.geometry.attributes.position;
+  g.traverse(o=>{if(!u.edges.includes(o.material))return;const p=o.geometry.attributes.position,c=o.geometry.attributes.color,w=i=>.8*(c?c.getW(i):1);
    for(let i=0;i<p.count;i+=2){a.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).sub(off);b.fromBufferAttribute(p,i+1).applyMatrix4(o.matrixWorld).sub(off);
-    if(a.distanceTo(b)>.05)lines.push([a.toArray(),b.toArray(),.8])}});
+    if(a.distanceTo(b)>.05)lines.push([a.toArray(),b.toArray(),[w(i),w(i+1)]])}});
   u.glow=domain.art.outline(lines,.85,14,28);u.glow.position.copy(off).sub(g.position);g.add(u.glow)
  }
- const heat=domain.art.heat(),hot=Math.min(1,heat*5);
- u.edge.color.setHex(SH_COL).lerp(domain.red,hot);u.edge.opacity=.5+hot*(.3*heat-.3);
- for(const q of u.streaks)q.m.emissive.setRGB(1,1-hot*(.45+.45*heat),1-hot*(.40+.42*heat))
+ const heat=domain.art.heat(),c=OvermindArena.damageColor(heat);
+ for(const e of u.edges){e.color.setRGB(...c);e.opacity=.5}
+ for(const q of u.streaks)q.m.emissive.setRGB(1,1-.9*heat,1-.82*heat)
 }
 /* The shards behind the Overmind show one live picture of the arena (overmind-arena.js). On Full it takes the slot of the
    deck's reflection, which is off in here, at the same rate. Standard takes it again only while something moves, up to 10

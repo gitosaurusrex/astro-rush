@@ -84,8 +84,8 @@ root.createOvermindDomain=function(T,mode,width,rows){
  group.add(floor);
 
  // One baked mesh for the four dormant sockets and the ribbed outboard
- // engines. The signal channels turn red with the first hit and brighten as
- // more spires fall. A hit's shockwave crosses them too.
+ // engines. The signal channels turn from pale blue to red and brighten as
+ // spires fall. A hit's shockwave crosses them too.
  const pos=[],tint=[],signal=[];
  function tri(a,b,c,rgb,lamp){
   pos.push(...a,...b,...c);
@@ -143,7 +143,7 @@ root.createOvermindDomain=function(T,mode,width,rows){
  geo.setAttribute('tint',new T.Float32BufferAttribute(tint,3));
  geo.setAttribute('signal',new T.Float32BufferAttribute(signal,1));
  const machines=new T.Mesh(geo,new T.ShaderMaterial({side:T.DoubleSide,uniforms:u,
-  vertexShader:`
+  vertexShader:root.OvermindArena.DAMAGE_GLSL+`
    attribute vec3 tint;
    attribute float signal;
    uniform float heat,time,openRadius,fallRadius,rows,flash;
@@ -157,7 +157,7 @@ root.createOvermindDomain=function(T,mode,width,rows){
     float beat=.77+.23*cos(time*(1.3+heat)+p.z+p.x*.2);
     float t=flash-length(p-hit)/17.;
     float flare=flash<0.||t<0.?0.:(.8*exp(-8.*t)+.42*exp(-2.7*t))*smoothstep(0.,.04,t);
-    vec3 voltage=mix(vec3(.17,.62,.96),vec3(1.,.05,.12),smoothstep(0.,.2,heat))*(.8+.5*heat)+flare*vec3(1.5,.75,.8);
+    vec3 voltage=damageColor(heat)*(.8+.5*heat)+flare*vec3(1.5,.75,.8);
     vec3 mist=vec3(.045,.08,.14)+heat*vec3(.05,-.025,-.012);
     v=mix(vec3(.018,.036,.080),tint+mist*.52+signal*voltage*beat*(.78+heat*.98),fade*engaged);
     p.y*=engaged;
