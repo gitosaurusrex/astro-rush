@@ -55,6 +55,7 @@ tools/sfx.html      Audio Workbench 2.0: audit, edit, mix and export every sound
 tools/sfx-*.js      the workbench's notes and scenes (sfx-notes.js), starters (sfx-library.js), rendering and WAV export (sfx-audio.js), scene mixer (sfx-mixer.js) and editor (sfx-studio.js, sfx-studio.css)
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
+design/developer-bible/  campaign design and lore, illustrated PDF, editable source and workshop notes (spoilers)
 design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/stuck-skiff/  the stuck-Skiff report: before and after the climb-in-place fix

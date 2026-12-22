@@ -89,7 +89,7 @@ For more information, please refer to <http://unlicense.org/>
 
 ## Fonts
 
-Zen Dots, Chakra Petch and Barlow, served by the [Google Fonts](https://fonts.google.com/) API; the repository does not contain the font files. All three are licensed under the SIL Open Font License, Version 1.1:
+The game loads Zen Dots, Chakra Petch and Barlow from [Google Fonts](https://fonts.google.com/). The [developer bible](design/developer-bible/fonts/) bundles the font files and their licenses for offline builds. All three families use the SIL Open Font License, Version 1.1.
 
 - **Zen Dots** by Yoshimichi Ohira. Copyright 2021 The Dots Project Authors (https://github.com/googlefonts/zen-dots).
 - **Chakra Petch** by Cadson Demak. Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git).
