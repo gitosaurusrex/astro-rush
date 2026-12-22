@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-22
+
+### Added
+- **Dice-free boss fights, as a playtest.** Open the game with `?debug` and choose Menu → Dice-free playtest to fight the Gatekeeper or the Overmind with no dice: nothing misses, thrust is 3 every turn, a shield breaks on one hit, and the Overmind chooses which spires to shield. Pylons rise in both arenas and add a shield every 3 turns until you destroy them, for 2 fuel. Starting shields, rockets and the rest of the setup can be changed to try different difficulties. The normal game is unchanged.
+
 ## [0.48.0] - 2026-12-22
 
 ### Added
