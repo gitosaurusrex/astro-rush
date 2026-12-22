@@ -1,5 +1,7 @@
-// The Overmind's domain. All coordinates below are relative to the centre of
-// the first playable row. Nothing here owns an entity, a hit box or a die.
+// The Overmind's domain: the floor, the machines and the clock they share. The
+// set round it (the pit, the shattered mirror, the outlines) is overmind-arena.js.
+// All coordinates below are relative to the centre of the first playable row.
+// Nothing here owns an entity, a hit box or a die.
 (function(root){
 'use strict';
 root.createOvermindDomain=function(T,mode,width,rows){
@@ -7,10 +9,15 @@ root.createOvermindDomain=function(T,mode,width,rows){
  const group=new T.Group();
  group.name='Overmind domain';
  const u={time:{value:0},heat:{value:0},openRadius:{value:30},fallRadius:{value:-2},
-  origin:{value:new T.Vector2()},halfWidth:{value:width/2},rows:{value:rows}};
+  origin:{value:new T.Vector2()},halfWidth:{value:width/2},rows:{value:rows},
+  // the shockwave: seconds since the last hit (-1 for none) and the spire it left
+  flash:{value:-1},hit:{value:new T.Vector3(0,.9,-rows)},
+  // the drawing buffer's size, for outlines that keep their width on screen,
+  // and the floor hexes that are still standing
+  res:{value:new T.Vector2(1,1)},cells:{value:null}};
  // The live hexes and the continuation share a single surface. Select the
  // nearer of two staggered columns using the game's 4:3 flat-topped hexes.
- const floor=new T.Mesh(new T.PlaneGeometry(280,280).rotateX(-Math.PI/2),
+ const floor=new T.Mesh(new T.PlaneGeometry(34,34).rotateX(-Math.PI/2),
   new T.ShaderMaterial({uniforms:u,defines:{LITE:lite?1:0,FULL:full?1:0},
    extensions:{derivatives:true},vertexShader:`
     varying vec2 p;
@@ -21,6 +28,9 @@ root.createOvermindDomain=function(T,mode,width,rows){
    fragmentShader:`
     varying vec2 p;
     uniform float time,heat,openRadius,fallRadius,halfWidth,rows;
+    uniform float flash;
+    uniform vec3 hit;
+    uniform sampler2D cells;
     uniform vec2 origin;
     float normHex(vec2 v){vec2 a=abs(v);return max(a.y,.75*a.x+.5*a.y);}
     vec2 centre(float x){float b=.5*mod(x,2.);return vec2(x,floor(p.y-b+.5)+b);}
@@ -28,6 +38,8 @@ root.createOvermindDomain=function(T,mode,width,rows){
      float x=floor(p.x+.5);
      vec2 c=centre(x),q=centre(x+(p.x>x?1.:-1.));
      if(normHex(p-q)<normHex(p-c))c=q;
+     // Past the last standing hex there is only the drop.
+     if(texture2D(cells,(vec2(c.x+16.,floor(c.y+.01)+8.)+.5)/32.).r<.5)discard;
      vec2 v=p-c;
      float d=.5-normHex(v);
      float aa=clamp(length(fwidth(p))*.45,.002,.12);
@@ -56,6 +68,9 @@ root.createOvermindDomain=function(T,mode,width,rows){
        col+=playable*.021*vec3(.25,.65,1.)*cos(p.y*2.1+p.x*.45+time*.45);
       #endif
      #endif
+     // The shockwave of a hit crosses the floor as a ring of whole hexes.
+     float lit=flash-length(c-vec2(hit.x,-hit.z))/17.;
+     if(flash>=0.&&lit>0.)col+=exp(-7.*lit)*smoothstep(0.,.04,lit)*fog*vec3(1.,.13,.2)*(.16+1.15*rim);
      // Reveal whole hexes from the Skiff. On victory the signal dies from
      // the Overmind outwards, leaving the Skiff suspended in the dark.
      float wave=openRadius-length(c-origin);
@@ -68,8 +83,9 @@ root.createOvermindDomain=function(T,mode,width,rows){
  floor.position.y=-.009;
  group.add(floor);
 
- // One baked mesh for the four dormant sockets, ribbed outboard engines
- // and distant towers. The signal channels change colour as spires fall.
+ // One baked mesh for the four dormant sockets and the ribbed outboard
+ // engines. The signal channels turn from pale blue to red and brighten as
+ // spires fall. A hit's shockwave crosses them too.
  const pos=[],tint=[],signal=[];
  function tri(a,b,c,rgb,lamp){
   pos.push(...a,...b,...c);
@@ -87,7 +103,9 @@ root.createOvermindDomain=function(T,mode,width,rows){
    if(!cut)tri([x,y+h,z],d,c,col,lamp);
   }
  }
+ const stacks=[];
  function drumStack(x,z,s,h){
+  stacks.push([x,z,s,h]);
   drum(x,z,0,h,s,s*.92,ink);
   drum(x,z,h*.17,.04,s*1.013,s*1.013,steel,.62);
   drum(x,z,h*.72,.10,s*.98,s*.98,plate);
@@ -115,22 +133,21 @@ root.createOvermindDomain=function(T,mode,width,rows){
    drum(x,z,.096,.04,.43,.38,ink);
    drum(x,z,.136,.01,.27,.26,plate);
   }
-  for(let i=0;i<6;i++){
-   const x=sign*(8.55+(i%3)*.39),z=2.8-i*2.45;
-   drumStack(x,z,1.19,1.3+(i*7%5)*.68);
-   if(!lite)drumStack(x+sign*1.65,z-.72,1.08,2.5+(i*3%4)*.95);
-  }
-  for(let i=0;i<4;i++)drumStack(sign*(3.5+i*1.9),-rows-7.8,.96,1.4+i*.7);
+  // The engines that are left stand on columns of their own, outboard of the
+  // back row. The crescent and the abyss take the rest of the old ring.
+  drumStack(sign*6.75,2.8,1.19,1.3);
+  if(!lite)drumStack(sign*8.4,2.08,1.08,2.5);
  }
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  geo.setAttribute('tint',new T.Float32BufferAttribute(tint,3));
  geo.setAttribute('signal',new T.Float32BufferAttribute(signal,1));
  const machines=new T.Mesh(geo,new T.ShaderMaterial({side:T.DoubleSide,uniforms:u,
-  vertexShader:`
+  vertexShader:root.OvermindArena.DAMAGE_GLSL+`
    attribute vec3 tint;
    attribute float signal;
-   uniform float heat,time,openRadius,fallRadius,rows;
+   uniform float heat,time,openRadius,fallRadius,rows,flash;
+   uniform vec3 hit;
    varying vec3 v;
    void main(){
     vec3 p=position;
@@ -138,7 +155,9 @@ root.createOvermindDomain=function(T,mode,width,rows){
     float fade=1.-smoothstep(10.,19.,depth);
     float engaged=smoothstep(4.,10.,openRadius)*(1.-smoothstep(0.,10.,fallRadius));
     float beat=.77+.23*cos(time*(1.3+heat)+p.z+p.x*.2);
-    vec3 voltage=mix(vec3(.17,.62,.96),vec3(1.,.09,.19),heat);
+    float t=flash-length(p-hit)/17.;
+    float flare=flash<0.||t<0.?0.:(.8*exp(-8.*t)+.42*exp(-2.7*t))*smoothstep(0.,.04,t);
+    vec3 voltage=damageColor(heat)*(.8+.5*heat)+flare*vec3(1.5,.75,.8);
     vec3 mist=vec3(.045,.08,.14)+heat*vec3(.05,-.025,-.012);
     v=mix(vec3(.018,.036,.080),tint+mist*.52+signal*voltage*beat*(.78+heat*.98),fade*engaged);
     p.y*=engaged;
@@ -147,6 +166,9 @@ root.createOvermindDomain=function(T,mode,width,rows){
   fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'
  }));
  group.add(machines);
+ const set=root.OvermindArena.create(T,mode,u,rows,stacks);
+ u.cells.value=set.mask;
+ group.add(set.group);
  if(full){
   // Static positions, generated without advancing the mission's dice.
   const dust=[];
@@ -160,14 +182,21 @@ root.createOvermindDomain=function(T,mode,width,rows){
    depthWrite:false,transparent:true,opacity:.45,blending:T.AdditiveBlending}));
   group.add(stars);
  }
- let last=0;
- return {group,
-  reset(x,y){u.origin.value.set(x,y);u.openRadius.value=30;u.fallRadius.value=-2;last=0},
+ let last=0,struck=null;
+ return {group,set,heat:()=>u.heat.value,flash:()=>u.flash.value,hit:u.hit.value,
+  // outlines for something outside this group, given in this group's space
+  outline:(lines,gain,near,far)=>root.OvermindArena.glowLines(T,u,lines,gain,near,far),
+  // a spire fell at this point: one shockwave leaves it
+  strike(x,y,z,t){u.hit.value.set(x,y,z);struck=t},
+  view(w,h){u.res.value.set(w,h)},
+  reset(x,y){u.origin.value.set(x,y);u.openRadius.value=30;u.fallRadius.value=-2;u.flash.value=-1;last=0;struck=null},
   update(t,hp,opening,collapse,still){
    const dt=last?Math.min(.12,t-last):0;
    const heat=Math.min(1,(5-hp)*.25);
    u.heat.value+=(!last||still?1:1-Math.exp(-3*dt))*(heat-u.heat.value);
    u.time.value=still?0:t;
+   if(still||t-struck>3)struck=null;
+   u.flash.value=struck===null?-1:t-struck;
    u.openRadius.value=opening>=1?300:opening*16;
    u.fallRadius.value=collapse>=1?300:collapse*18-2;
    last=t;
@@ -309,10 +338,11 @@ root.createApproachMist=function(T,mode){
 };
 })(window);
 
-// Four outboard emitters share one faceted hull mesh and one set of seams.
+// The four pulse wedges at the arena's corners. Their hulls stay black and their seams glow with the
+// Overmind's outlines (outline: domain.art.outline).
 // Each lamp on the lit layer faces the camera, including in Free Look.
-window.createPulseArray=function(T,rows,LV){
- const group=new T.Group(),pos=[],colors=[],edges=[],lights=[];
+window.createPulseArray=function(T,rows,LV,outline){
+ const group=new T.Group(),wedges=[],lights=[];let pos,colors;
  const height=a=>(a+.45)*LV;
  function face(a,b,c,hex){
   const color=new T.Color(hex);
@@ -324,12 +354,15 @@ window.createPulseArray=function(T,rows,LV){
  ctx.fillStyle=glow;ctx.fillRect(0,0,128,128);
  ctx.fillStyle='#fffada';ctx.fillRect(19,63,90,2);
  const mat=new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false,blending:T.AdditiveBlending});
- for(const side of [-1,1])for(const z of [0,1-rows]){
-  const x=side*6.08,lo=[x,.14,z],hi=[x,height(3)+.08,z],
+ const geo=arr=>new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(arr,3));
+ const bodyMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false});
+ // Each wedge is its own group, hinged on its inner edge, so the four can rise out of the abyss one after another.
+ for(const side of [-1,1])for(const back of [0,1-rows]){
+  pos=[];colors=[];
+  const x=side*6.08,z=back,lo=[x,.14,z],hi=[x,height(3)+.08,z],
    p=[x+side*.91,.63,z+.34],q=[p[0],p[1],z-.34];
   face(lo,hi,p,0x242134);face(lo,hi,q,0x141222);
   face(lo,p,q,0x070614);face(hi,p,q,0x423649);
-  edges.push(...lo,...hi,...lo,...p,...lo,...q,...hi,...p,...hi,...q,...p,...q);
   for(let a=0;a<4;a++){
    const y=height(a),top=[x,y+.09,z],bottom=[x,y-.09,z];
    for(let i=0;i<6;i++){
@@ -337,13 +370,13 @@ window.createPulseArray=function(T,rows,LV){
     face(top,rim(i),rim(i+1),0xb3394c);face(bottom,rim(i),rim(i+1),0x520c22)
    }
   }
-  const lamp=new T.Sprite(mat);lamp.position.set(x-side*.04,0,z+.09);
+  const g=new T.Group(),seams=outline([[lo,hi],[lo,p],[lo,q],[hi,p],[hi,q],[p,q]],.8);
+  g.userData={hinge:x,gain:seams.material.uniforms.gain};
+  g.add(new T.Mesh(geo(pos).setAttribute('color',new T.Float32BufferAttribute(colors,3)),bodyMat),seams);
+  group.add(g);wedges.push(g);
+  const lamp=new T.Sprite(mat);lamp.position.set(side*6.04,0,z+.09);
   group.add(lamp);lights.push(lamp)
  }
- const geo=arr=>new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(arr,3));
- group.add(new T.Mesh(geo(pos).setAttribute('color',new T.Float32BufferAttribute(colors,3)),
-  new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})),
-  new T.LineSegments(geo(edges),new T.LineBasicMaterial({color:0xed344c})));
  const progress={value:0};
  const wave=new T.Mesh(new T.PlaneGeometry(12.16,rows+1).rotateX(-Math.PI/2),
   new T.ShaderMaterial({uniforms:{progress},transparent:true,depthWrite:false,side:T.DoubleSide,
@@ -360,11 +393,26 @@ window.createPulseArray=function(T,rows,LV){
      gl_FragColor=vec4(1.,.1+.66*core,.18+.46*core,(core+.48*tail)*(1.-smoothstep(.93,1.,progress)));
     }`}));
  wave.position.z=(1-rows)/2;group.add(wave);
- return {group,update(t,alt,k,reduced){
-  group.visible=alt!=null;
-  if(!group.visible)return;
-  const size=1.04+(reduced?0:.12*Math.sin(t*5)+.42*Math.sin(k*Math.PI));
-  for(const lamp of lights){lamp.position.y=height(alt);lamp.scale.setScalar(size)}
-  wave.visible=k>0&&!reduced;wave.position.y=height(alt);progress.value=k
+ const RISE=6,smooth=k=>k*k*(3-2*k);
+ let lit=0,last=0;
+ // up: 0 below the floor, out of sight, to 1 standing. The wedges stay for the rest of the fight and light up only while
+ // an altitude is locked (alt), so a turn without a pulse shows them dark. k is the pulse's sweep.
+ return {group,get lit(){return lit},update(t,alt,k,up,reduced){
+  const dt=Math.min(.05,Math.max(0,t-last));last=t;
+  group.visible=up>0;
+  if(!group.visible){lit=0;return}
+  const shade=smooth(Math.min(1,up*2.5));bodyMat.color.setScalar(shade);
+  wedges.forEach((g,i)=>{
+   const own=reduced?up:Math.min(1,Math.max(0,up*1.36-i*.12)),rise=smooth(Math.min(1,own/.8)),open=smooth(Math.max(0,own-.6)/.4);
+   g.position.y=-RISE*(1-rise);g.scale.x=.12+.88*open;g.position.x=g.userData.hinge*(1-g.scale.x);
+   g.userData.gain.value=.8*shade*(1+.5*lit);g.visible=own>0
+  });
+  const on=alt!=null&&up>=1?1:0;
+  // a new lock lights the lamps at its altitude; a change while they burn slides them there
+  if(alt!=null)for(const lamp of lights)lamp.position.y+=(height(alt)-lamp.position.y)*(lit&&!reduced?Math.min(1,dt*10):1);
+  lit=reduced?on:Math.min(1,Math.max(0,lit+(on?dt/.35:-dt/.25)));
+  const size=(1.04+(reduced?0:.12*Math.sin(t*5)+.42*Math.sin(k*Math.PI)))*smooth(lit);
+  for(const lamp of lights){lamp.visible=lit>0;lamp.scale.setScalar(Math.max(.001,size))}
+  wave.visible=k>0&&!reduced;if(alt!=null)wave.position.y=height(alt);progress.value=k
  }}
 };

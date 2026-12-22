@@ -5,6 +5,7 @@ const sim = require('../hex-sim/sim.js');
 const { planner, run, fans } = require('../hex-sim/tactics.js');
 const { guarded, hasExit } = require('../hex-sim/refraction.js');
 const g = sim.rules(), { cells } = g.makeLayout(10101,1);
+g.FIGHT_START = null;   // the stored study flew before v0.48.0, when the fight started on the hex you crossed at
 const timers = [];
 let positions=0, changed=0, habits=0, rejected=0, escapes=0;
 function situation(x,y,alt,hp,config) {

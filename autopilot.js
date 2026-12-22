@@ -37,6 +37,7 @@ const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 
   'hexStep', 'hexDist', 'hy', 'gunNeed', 'dartStep', 'passed', 'dartFires', 'pickCrossfire', 'rocketLimit'];
 /* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn),
    LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y, ZONE_Y),
+   FIGHT_START (v0.48.0: the hex {x,y} the Overmind fight starts on, wherever the Skiff crosses into its zone),
    and the Gatekeeper's arena: ARENA_Y0, KEEP_Y, KEEP_WAKE, INNER_Y and pickLance (v0.28.0; without them there's no arena) */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
@@ -61,6 +62,8 @@ function create(R) {
   /* rows the game keeps as numbers: the walls, where the Overmind starts to respond, where it launches rockets */
   const WALLS = R.WALLROWS || (R.OUTER_Y != null ? [R.OUTER_Y, R.INNER_Y] : [8, 18]),
     OM_Y = R.OM_Y || R.OM_WAKE_Y || ZONE_Y, ROCKET_Y = R.ROCKET_Y || ZONE_Y;
+  /* where the Overmind fight starts (rules with FIGHT_START): its board cell, or -1 to stay where the Skiff crossed */
+  const START_K = R.FIGHT_START ? R.FIGHT_START.y * W + R.FIGHT_START.x : -1;
   /* the tank holds what a level starts with (TUNE.startFuel; FUEL_MAX if the game names it) */
   const TANK = () => R.FUEL_MAX || R.TUNE.startFuel || 20;
   /* the Gatekeeper's arena (rules with ARENA_Y0): All Range Mode while it stands, a sealed wall behind it */
@@ -228,6 +231,8 @@ function create(R) {
     for (const kk of order) {
       const n = best[kk]; if (n.cost === 0 && !hold) continue;
       n.x = n.k % W; n.y = (n.k / W) | 0; n.fuel = 1 + n.climb; out.push(n);
+      // n.x, n.y stay the hex to click; n.k is where the Skiff ends up, which is what the scoring reads
+      if (START_K >= 0 && !inZone(s.y) && inZone(n.y)) { n.end = n.k; n.k = START_K; }
     }
     // the Somersault (rules with LOOP_COST): outside the zone, loop through the altitude above (below, from ALT 3) and
     // back to the same hex and altitude, for LOOP_COST thrust and 1 fuel; zaps and rams on the way as on any path
@@ -242,7 +247,7 @@ function create(R) {
     }
     return out;
   }
-  function pathOf(n) { const p = []; for (let q = n; q && q.par; q = q.par) p.push([q.k % W, (q.k / W) | 0, q.a]); return p.reverse(); }
+  function pathOf(n) { const p = []; for (let q = n; q && q.par; q = q.par) { const k = q.end != null ? q.end : q.k; p.push([k % W, (k / W) | 0, q.a]); } return p.reverse(); }
 
   /* ---------------- the ray: the game's laser() ---------------- */
   function ray(st, ix, x, y, a, d) {
@@ -317,7 +322,7 @@ function create(R) {
     return true;
   }
   function fly(st, n) {
-    const s = st.ship, ci = cellInfo(st.cells);
+    const s = st.ship, ci = cellInfo(st.cells), outside = !inZone(s.y);
     s.fuel = Math.max(0, s.fuel - n.fuel);
     for (const [x, y, a] of pathOf(n)) {
       const moved = x !== s.x || y !== s.y; s.x = x; s.y = y; s.alt = a;
@@ -327,6 +332,7 @@ function create(R) {
       if (s.hull <= 0) break;
     }
     if (!st.over && s.fuel <= 0) st.over = 'lost';
+    if (!st.over && START_K >= 0 && outside && inZone(s.y)) { s.x = START_K % W; s.y = (START_K / W) | 0; }
   }
   function collect(st, i) {
     const c = st.salv[i], s = st.ship; st.salv.splice(i, 1);

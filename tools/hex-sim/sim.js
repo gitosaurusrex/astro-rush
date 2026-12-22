@@ -88,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', code + ';return {altitudeVolley:typeof altitudeVolley==="function"?altitudeVolley:null,planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'));  // THREE: the logic slice builds a few colours (v0.33.1)
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', code + ';return {altitudeVolley:typeof altitudeVolley==="function"?altitudeVolley:null,planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,FIGHT_START:typeof FIGHT_START==="undefined"?null:FIGHT_START,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'));  // THREE: the logic slice builds a few colours (v0.33.1)
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
@@ -504,9 +504,11 @@ function p2Fire(G, st, sh) {
   }
   if (sh.e.hp <= 0) { p2Kill(G, sh.e); if (PK) PK.drop(G, sh.e); }
 }
+// where a move leaves the Skiff: since v0.48.0 the Overmind fight starts on one hex, wherever you cross into its zone
+function p2Land(G, o) { const at = game().FIGHT_START; return at && !p2zone(G.ship.y) && p2zone(o.y) ? { ...o, x: at.x, y: at.y } : o; }
 // fly a move option; false if the mission ended on the way (shields or fuel)
 function p2Move(G, st, best) {
-  const s = G.ship;
+  const s = G.ship, land = p2Land(G, best);
   s.fuel -= best.fuel; st.fuelBurn += best.fuel;
   for (const [px, py, pa] of best.path) {
     const moved = px !== s.x || py !== s.y; s.x = px; s.y = py; s.alt = pa;
@@ -516,6 +518,7 @@ function p2Move(G, st, best) {
     if (PK && moved) PK.collectAt(G, px, py);
   }
   if (s.fuel <= 0) { G.cause = 'fuel'; s.hull = 0; return false; }
+  s.x = land.x; s.y = land.y;
   return true;
 }
 // A turn flown by a bot from autopilot.js (or anything with its decide()). The bot sees a plain view of the board
@@ -562,13 +565,13 @@ function p2Turn(G, st) {
   if (G.observer && p2zone(s.y)) G.observer.turn(G, opts);
   if (!opts.length) { st.stuck++; G.cause = G.cause || 'stuck'; s.hull = 0; return; }
   const now = p2Shot(G, s.x, s.y, s.alt);
-  let best = null, bs = -1e9; for (const o of opts) { const v = p2Score(G, o, now); if (v > bs) { bs = v; best = o; } }
+  let best = null, bs = -1e9; for (const o of opts) { const v = p2Score(G, p2Land(G, o), now); if (v > bs) { bs = v; best = o; } }
   // a camping pilot: still lined up on something after this turn's shot, so loop in place to fire again next turn
   if (G.loop && G.loop.camp && now) { const lp = opts.find(o => o.loop && !o.haz); if (lp) best = lp; }
-  const eD = p2Exp(G, best.x, best.y, best.a) + best.zap + best.ram;
+  const land = p2Land(G, best), eD = p2Exp(G, land.x, land.y, best.a) + best.zap + best.ram;
   if (roll === 1) { st.ones++; if (eD >= 0.5) st.badOnes++; } if (eD >= 1) st.grimTurns++; st.turns++;
   if (best.loop) st.loops++;
-  const after = p2Shot(G, best.x, best.y, best.a); let shot = false;
+  const after = p2Shot(G, land.x, land.y, best.a); let shot = false;
   if (PK) PK.avail(G, !!now);
   if (now && now.v > 0.05 && (!after || now.v >= after.v)) { p2Fire(G, st, now); shot = true; if (G.won) return; }
   if (!p2Move(G, st, best)) return;
