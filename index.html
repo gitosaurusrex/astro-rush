@@ -969,7 +969,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.49.1',RELEASED='2026-12-22';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.49.2',RELEASED='2026-12-23';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1597,6 +1597,9 @@ function gemCharge(store,keys,v,ms){const to={};for(const d of keys){to[d]=v;if(
  for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];if(w.obj!==store)continue;for(const d of keys)delete w.to[d];if(!Object.keys(w.to).length){tweens.splice(i,1);w.res()}}
  return tween(store,to,ms)}
 const keeperCharge=(dirs,v,ms)=>gemCharge(KCH,dirs,v,ms);
+/* where one of the Gatekeeper's beams starts: its crystal facing that way, or its relay on the rail (dice-free fights) */
+const lanceGem=l=>l.relay?[l.x+.5,hy(l.x,KEEP_Y),gemZ()]:keeperGem(l.x,l.d);
+const lanceCharge=(ls,v,ms)=>keeperCharge([...new Set(ls.map(l=>l.relay?'relay':l.d))],v,ms);
 const spireCharge=(lines,v,ms)=>gemCharge(OCH,lines.map(l=>l.sec+l.d),v,ms);
 /* like the crossfire since v0.42.2 (the user's ask: same mechanics and visuals), a ground piece in the way stops a beam
    just before it (cfCut). Today no ground piece can stand in the arena, so this only matters if one ever does. */
@@ -2671,7 +2674,8 @@ function drawFree(){const df=S.df;if(!diceFree())return;
     m.position.set(x,back?.024:.026,-y);if(rot!=null)m.rotation.y=rot;m.scale.setScalar(sc*(back?1.18:1));m.renderOrder=back?5:6;ovG.add(m)}};
   if(ans.x!==k.x){const fx=k.x+.5,fy=hy(k.x,KEEP_Y),tx=ans.x+.5,ty=hy(ans.x,KEEP_Y),rot=Math.atan2(-(tx-fx),ty-fy);
    for(const q of[.52,.66])mark(chevGeo,fx+(tx-fx)*q,fy+(ty-fy)*q,1.5,rot)}
-  tile(ans.x,KEEP_Y,ANSWER_COL,1,.02,frameGeo);const m=tile(ans.x,KEEP_Y,ANSWER_COL,.95,.022,ringGeo);ovPulse.push({m,k:'ring'})}
+  tile(ans.x,KEEP_Y,ANSWER_COL,1,.02,frameGeo);const m=tile(ans.x,KEEP_Y,ANSWER_COL,.95,.022,ringGeo);ovPulse.push({m,k:'ring'});
+  if(ans.relay!=null){tile(ans.relay,KEEP_Y,0xff8a4a,1,.021,frameGeo).scale.set(.62,1,.62)}}
  if(ans&&boss==='om')for(const sec of liveSecs(overmind()))if(!ans.secs.includes(sec)){
   const back=tile(SPIRES[sec],SPIRE_Y,0x14000a,.75,.028,frameGeo);back.scale.set(1.3,1,1.3);back.renderOrder=5;
   for(const q of[1.12,1.36]){const m=tile(SPIRES[sec],SPIRE_Y,ANSWER_COL,1,.03,frameGeo);m.scale.set(q,1,q);m.renderOrder=6}}
@@ -2683,7 +2687,7 @@ function drawFree(){const df=S.df;if(!diceFree())return;
 function clearOv(){ovG.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose()}if(o.geometry===tileGeo&&o.material.opacity<1)o.material.dispose()});ovG.clear()}
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
- const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,S.df.marks,(keeper()||{}).x]):''].join('|');
+ const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d+(l.direct||0)).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,S.df.marks,(keeper()||{}).x]):''].join('|');
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];OUTL.want=null;
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
@@ -2710,7 +2714,7 @@ function updateOverlays(t){
   }
   if(warnOn){
    for(const l of S.cf)fanSegments(l,spireGem(l.x,l.d),cfEnd(l),(a,b)=>ovG.add(beamMesh(wp(...a),wp(...b),.014,om(0xff3b5c,.45))));
-   for(const l of S.lance||[])ovG.add(beamMesh(wp(...keeperGem(l.x,l.d)),wp(...lanceEnd(l)),.014,om(0xff3b5c,.45)))
+   for(const l of S.lance||[])fanSegments(l,lanceGem(l),lanceEnd(l),(a,b)=>ovG.add(beamMesh(wp(...a),wp(...b),.014,om(0xff3b5c,.45))))
   }
   const g=ghostOpt();
   if(g){const s=S.ship;const pts=[[s.x+.5,hy(s.x,s.y)],...g.path.filter(([x,y],i,p)=>i===0?x!==s.x||y!==s.y:x!==p[i-1][0]||y!==p[i-1][1]).map(([x,y])=>[x+.5,hy(x,y)])];
@@ -2769,7 +2773,7 @@ function fadeLines(ls,from,remaining=[]){if(!ls.length)return;const g=new THREE.
    bm.material.userData.op0=.45;mats.push(bm.material);g.add(bm)
   })}
  scene.add(g);FX.push({g,age:0,d:LANCE_FADE_MS,k:'fade',mats})}
-function fadeLance(){const ls=S.lance||[];S.lance=[];ovKey='';fadeLines(ls,l=>keeperGem(l.x,l.d))}
+function fadeLance(){const ls=S.lance||[];foldMirrors(ls);S.lance=[];ovKey='';fadeLines(ls,lanceGem)}
 /* Perimeter reflectors. The saved warning owns the path, including the count
    of direct hexes. Render objects are transient, just like the charging gems. */
 const reflectors=[];let mirrorHaloMat,mirrorTrimMat;
@@ -2828,8 +2832,28 @@ function clearReflectors(list=reflectors.slice()){
 }
 function restoreReflectors(){
  clearReflectors();
- for(const l of S.cf||[])if(l.direct)buildReflector(l,true)
+ for(const l of(S.cf||[]).concat(S.lance||[]))if(l.direct)buildReflector(l,true);
+ clearRelay();const l=(S.lance||[]).find(l=>l.relay);if(l)buildRelay(l.x,1)
 }
+/* the Gatekeeper's relay, in a dice-free fight: a crystal on the rail that fires a second fan down the column you stopped
+   in. Like the mirrors it isn't a piece: nothing can hit it, and only the beams it warns of are saved. */
+let relay=null;
+function buildRelay(x,k){const g=new THREE.Group(),h=gemZ()*LV;scene.add(g);
+ const pad=new THREE.Mesh(G('keepPad',()=>new THREE.CircleGeometry(SP_R*1.25,6).rotateX(-Math.PI/2).scale(1,1,.866)),glow('keepPad',0xffcf5a,.18));pad.position.y=.018;pad.scale.set(.7,1,.7);g.add(pad);
+ const post=new THREE.Mesh(G('relayPost',()=>new THREE.CylinderGeometry(.035,.13,1,6)),chrome('keepGold',0xc99a3a));g.add(post);
+ const gem=new THREE.Mesh(G('mirrorFacet',()=>new THREE.OctahedronGeometry(1)),new THREE.MeshStandardMaterial({color:0xd0001c,emissive:GEM_E0.clone(),emissiveIntensity:1.3,roughness:.2,flatShading:true}));gem.scale.set(.13,.24,.13);g.add(gem);
+ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot(),color:0xff214b,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(halo);
+ return relay={g,post,gem,halo,h,x,k}}
+function clearRelay(){if(!relay)return;scene.remove(relay.g);relay.gem.material.dispose();relay.halo.material.dispose();relay=null}
+function updateRelay(t){const r=relay;if(!r)return;const c=KCH.relay||0,h=r.h*r.k,a=Math.floor(r.x),f=r.x-a;
+ r.g.position.copy(wp(r.x+.5,hy(a,KEEP_Y)*(1-f)+hy(Math.min(W-1,a+1),KEEP_Y)*f,0));r.g.visible=r.k>.02;
+ r.post.scale.y=Math.max(.001,h);r.post.position.y=h/2;r.gem.position.y=r.halo.position.y=.03+h;r.gem.rotation.y=reduceMotion()?0:t*.9;
+ r.gem.material.emissive.copy(GEM_E0).lerp(GEM_HOT,c);r.halo.scale.setScalar(.7+.7*c);r.halo.material.opacity=.4+.5*c}
+/* it slides to column x, rises there if it was down, or sinks away (null: it has no fan to fire) */
+async function moveRelay(x){
+ if(x==null){const r=relay;if(r){await tween(r,{k:0},260);if(relay===r)clearRelay()}return}
+ if(relay)return tween(relay,{x,k:1},360);
+ return tween(buildRelay(x,0),{k:1},360)}
 async function raiseMirrors(fan){
  const list=fan.filter(l=>l.direct).map(l=>buildReflector(l,false));
  const ms=S.seenMirror?430:750;S.seenMirror=true;
@@ -3057,7 +3081,7 @@ function isThreat(e){const s=S.ship;
 const FREE_TACTICS={
  missile:()=>TACTICS.missile.replace('Pink means it can reach you','Pink means it hits you'),
  gen:e=>e.boss?`It adds a shield every ${DiceFree.EVERY} turns until you destroy it. One hit from ALT 0 does, and gives you ${DiceFree.FUEL} fuel. The next one rises 2 turns later, at ${pylonSpots(e.boss).map(q=>cn(...q)).join(' or ')}, whichever is farther from you.`:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
- keeper:()=>'It slides one hex every turn, to the side that leaves you the worse shot. Point at a hex to see where it would go. Stop off the red hexes, somewhere that lines up with it when it gets there, and fire at the start of your next turn. Three hits bring it down, plus one for each shield. It starts with one, and its Pylon makes more.',
+ keeper:()=>`It slides one hex every turn, to the side that leaves you the worse shot. Its relay goes to the column you stop in and fires a second fan from there, so where you stop decides where the red falls. Point at a hex to see where both would go. Three hits bring it down, plus one for each shield, and its Pylon makes more shields. After your first hit past the shield, its beams also turn back off the arena's sides.`,
  overmind:()=>'Every shot hits, yours and its own. It shields every spire but one if it has the shields, and a shield takes one hit and breaks. On its turn it moves them to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires (the small arrows) are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
 function unitData(){const s=S.ship;
  if(sel.ship){const notes=[];if(s.hull<2)notes.push(['amber','Warning: shields low']);if(s.fuel<5)notes.push(['amber','Warning: fuel low']);
@@ -3391,7 +3415,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);if(S)reflectArena(now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateRelay(t);updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);if(S)reflectArena(now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -3934,7 +3958,7 @@ function freeNote(){if(!diceFree())return'';const out=[],zone=inZone(S.ship.y),b
  return`<p>${out.join(' ')}</p>`}
 /* how the boss answers if you stop on the hex you're planning (or stay), in words */
 function answerNote(){const a=answerNow();if(!a)return'';
- if(a.x!=null)return`The Gatekeeper slides to ${cn(a.x,KEEP_Y)}.`;
+ if(a.x!=null)return`The Gatekeeper slides to ${cn(a.x,KEEP_Y)}${a.relay==null?'. That is your column, so its relay stays down':` and its relay to ${cn(a.relay,KEEP_Y)}, your column`}.`;
  const open=liveSecs(overmind()).filter(i=>!a.secs.includes(i)).map(i=>SECT_NAME[i]).join(', ');
  return a.secs.length?`The Overmind shields ${a.secs.map(i=>SECT_NAME[i]).sort().join(', ')}${open?`, leaving ${open} open`:''}.`:''}
 function defaultGuide(){const s=S.ship;
@@ -4116,7 +4140,7 @@ function bossAnswer(o){if(!diceFree())return null;
   const f=rocketForecast(m,to,S.ents,S.cells),end=f.path.at(-1),c=S.cells[end.y][end.x],q={...m,...end};
   q.alive=!(f.hit||c.w>end.alt||c.f>>end.alt&1||passed(q,to));return q});
  Object.assign(s,to);
- try{return bossReply(boss)}finally{Object.assign(s,was);S.ents=ents}}
+ try{const r=bossReply(boss);if(boss==='gk')r.relay=r.x===o.x?null:o.x;return r}finally{Object.assign(s,was);S.ents=ents}}
 /* the answer to show: for the move being previewed, else for staying where you are */
 function answerNow(){if(!S||!S.df||busy||!(S.phase==='move'||S.phase==='fire'))return null;const s=S.ship;return bossAnswer(ghostOpt()||altOpt()||{x:s.x,y:s.y,a:s.alt})}
 /* the Pylon's half of a reply, for both bosses: the clock, a Pylon that rises, and the log. Returns what happened. */
@@ -4432,28 +4456,9 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
   const cf=S.cf;
   if(cf.length){
    sfx('laserCharge',0,1/speedK());await spireCharge(cf,1,1000);
-   const hits=onCrossfire(s.x,s.y),returns=[];
-   const fire=(a,b)=>beam(a,b,0xff3b5c,{laser:true,quiet:true});
-   for(const ln of cf){
-    const on=hits.includes(ln),z=on?s.alt+.3:spireGemZ(),end=ln.hexes.at(-1)||[ln.stop.x,ln.stop.y];
-    const reflected=ln.direct&&ln.hexes.length>ln.direct;
-    const dir=reflected?(ln.d==='SW'?'SE':'SW'):ln.d;
-    const [nx,ny]=hexStep(...end,dir),out=!on&&!ln.stop&&EDGE.g&&EDGE.y0===ZONE_Y&&nx>=0&&nx<W&&ny<ZONE_Y;
-    const [fx,fy]=out?hexFace(...end,dir,1):[end[0]+.5,hy(...end)];
-    const to=on?[s.x+.5,hy(s.x,s.y),z]:ln.stop?cfEnd(ln):[fx,fy,z];
-    const from=spireGem(ln.x,ln.d);
-    const impact=()=>{if(out)edgeHit(fx,fy,z);else if(!on&&ln.stop)edgeHit(...to,true)};
-    // Direct contact ends that ray before the mirror. A reflected hit must
-    // pass through the rim first, including on a hex shared with another line.
-    if(reflected&&(!on||ln.hexes.findIndex(([x,y])=>x===s.x&&y===s.y)>=ln.direct)){
-     const bend=mirrorPoint(ln);fire(from,bend);
-     returns.push(()=>{fire(bend,to);impact();
-      const r=reflectors.find(r=>r.l===ln);if(r){r.flash=1;tween(r,{flash:0},140)}})
-    }else{fire(from,to);impact()}
-   }
+   const hits=onCrossfire(s.x,s.y),returns=fireLines(cf,hits,l=>spireGem(l.x,l.d),cfEnd,spireGemZ(),(x,y,d)=>{const[nx,ny]=hexStep(x,y,d);return EDGE.y0===ZONE_Y&&nx>=0&&nx<W&&ny<ZONE_Y});
    sfx('laserFire');spireCharge(cf,0,420);
-   const delay=returns.length&&!reduceMotion()?100:0;
-   if(returns.length){if(delay)await wait(delay);sfx('mirrorReflect');returns.forEach(f=>f())}
+   const delay=await fireReturns(returns);
    if(hits.length&&!pulseHit){
     // One die and one damage event for the union of the surviving warnings.
     const {names,multiple}=firingSpires(hits),source=multiple?'spires '+names:'spire '+names;
@@ -4477,6 +4482,32 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
  {const me=S;await hitSettle();if(S!==me||S.phase==='over')return}
  ST().alt[s.alt]++;S.turn++;sfx('turnEnd');
  await startTurn()}
+/* Fires warned beams all at once: the Overmind's crossfire and the Gatekeeper's fans. hits: the lines the Skiff is on. from
+   and endOf give a line's crystal and its far end, both at height z0. out(x,y,d): whether a beam leaving that hex runs out
+   on the edge field. Returns the reflected halves, for fireReturns to play a beat later. */
+function fireLines(lines,hits,from,endOf,z0,out){const s=S.ship,returns=[],fire=(a,b)=>beam(a,b,0xff3b5c,{laser:true,quiet:true});
+ for(const ln of lines){
+  const on=hits.includes(ln),z=on?s.alt+.3:z0,end=ln.hexes.at(-1)||[ln.stop.x,ln.stop.y];
+  const reflected=ln.direct&&ln.hexes.length>ln.direct;
+  const dir=reflected?(ln.d==='SW'?'SE':'SW'):ln.d;
+  /* a beam that runs out of the arena's near edge ends on the edge field, not in midair */
+  const off=!on&&!ln.stop&&!!EDGE.g&&out(...end,dir);
+  const [fx,fy]=off?hexFace(...end,dir,1):[end[0]+.5,hy(...end)];
+  /* a beam stopped by a ground piece ends short of it in a ripple (v0.42.2) */
+  const to=on?[s.x+.5,hy(s.x,s.y),z]:ln.stop?endOf(ln):[fx,fy,z];
+  const impact=()=>{if(off)edgeHit(fx,fy,z);else if(!on&&ln.stop)edgeHit(...to,true)};
+  // Direct contact ends that ray before the mirror. A reflected hit must
+  // pass through the rim first, including on a hex shared with another line.
+  if(reflected&&(!on||ln.hexes.findIndex(([x,y])=>x===s.x&&y===s.y)>=ln.direct)){
+   const bend=mirrorPoint(ln);fire(from(ln),bend);
+   returns.push(()=>{fire(bend,to);impact();
+    const r=reflectors.find(r=>r.l===ln);if(r){r.flash=1;tween(r,{flash:0},140)}})
+  }else{fire(from(ln),to);impact()}
+ }
+ return returns}
+/* the reflected halves. Resolves to how long they held the turn up, in ms. */
+async function fireReturns(returns){if(!returns.length)return 0;const delay=reduceMotion()?0:100;
+ if(delay)await wait(delay);sfx('mirrorReflect');returns.forEach(f=>f());return delay}
 /* The Gatekeeper's turn, once you're 2 rows short of its arena: it fires the lance it warned of last turn, slides one hex
    along its rail on a d6 (1-2 left, 3-4 hold, 5-6 right; it holds rather than run into the Skiff or off the board), then
    warns of its next lance: the fan of three (TUNE.lanceFan; before v0.33.0, the diagonal passing nearest you). */
@@ -4484,21 +4515,15 @@ async function keeperPhase(){const s=S.ship,k=keeper();
  if(!keeperAwake(k)){S.lance=[];return}
  if(!S.keeperSeen){S.keeperSeen=true;log('The Gatekeeper wakes on its rail. The wall behind it stays sealed until it falls.','bad');toast('The Gatekeeper: shoot it down to open the wall')}
  const p=RP.get(k.id)||{x:k.x+.5,y:hy(k.x,KEEP_Y)};RP.set(k.id,p);
- if(S.lance.length){sfx('laserCharge',0,1/speedK());await keeperCharge(S.lance.map(l=>l.d),1,1000)}
- /* the whole fan fires in one volley (user, v0.33.1): every beam strikes at once, then one roll if you're on a line */
- let hitLine=null;
- for(const ln of S.lance){const on=ln.hexes.some(([x,y])=>x===s.x&&y===s.y),z=on?s.alt+.3:gemZ(),end=ln.hexes[ln.hexes.length-1]||[ln.stop.x,ln.stop.y];if(on)hitLine=ln;
-  /* a beam that runs out of the arena's near edge ends on the edge field, not in midair */
-  const o=keeperGem(k.x,ln.d),out=!on&&!ln.stop&&!!EDGE.g&&hexStep(end[0],end[1],ln.d)[1]<ARENA_Y0,[fx,fy]=out?hexFace(end[0],end[1],ln.d,1):[end[0]+.5,hy(end[0],end[1])];
-  /* a beam stopped by a ground piece ends short of it in a ripple, like the crossfire (v0.42.2) */
-  const to=on?[s.x+.5,hy(s.x,s.y),z]:ln.stop?lanceEnd(ln):[fx,fy,z];
-  beam(o,to,0xff3b5c,{laser:true,quiet:true});if(out)edgeHit(fx,fy,z);else if(!on&&ln.stop)edgeHit(...to,true)}
- if(S.lance.length){sfx('laserFire');keeperCharge(S.lance.map(l=>l.d),0,420)}
+ if(S.lance.length){sfx('laserCharge',0,1/speedK());await lanceCharge(S.lance,1,1000)}
+ /* every beam fires in one volley (user, v0.33.1): they all strike at once, then one roll if you're on a line */
+ const hits=onLance(s.x,s.y),hitLine=hits[0],returns=fireLines(S.lance,hits,lanceGem,lanceEnd,gemZ(),(x,y,d)=>hexStep(x,y,d)[1]<ARENA_Y0);
+ if(S.lance.length){sfx('laserFire');lanceCharge(S.lance,0,420);await fireReturns(returns)}
  if(hitLine){const need=sure(TUNE.lanceNeed+(s.alt>=3?1:0)),v=await roll('Gatekeeper laser',need,false);
   if(v>=need){boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,"The Gatekeeper's laser beam hits you",true,{name:'Gatekeeper laser beam',type:'keeper',id:k.id,at:cn(s.x,s.y),need,v})}else log("The Gatekeeper's laser beam misses")}
  else if(S.lance.length)await wait(450);
- fadeLance();keeperCharge(['S','SW','SE'],0,300);if(s.hull<=0)return;
- if(S.df){await freeKeeper(k,p);warnLance(k);return}
+ fadeLance();keeperCharge(['S','SW','SE','relay'],0,300);if(s.hull<=0)return;
+ if(S.df){await freeKeeper(k,p);await warnBeams(k);return}
  const v=await roll('Gatekeeper',0,false,{kind:'om',word:n=>{const d=n<=2?-1:n>=5?1:0,x=k.x+d;return!d||x<0||x>=W||(s.x===x&&s.y===KEEP_Y)?'HOLD':d<0?'◀ SLIDE LEFT':'SLIDE RIGHT ▶'}});pendingRoll='';
  const dir=v<=2?-1:v>=5?1:0,nx=k.x+dir,blocked=nx<0||nx>=W||(s.x===nx&&s.y===KEEP_Y);
  if(dir&&!blocked){sfx('shieldBlock');await tween(p,{x:nx+.5,y:hy(nx,KEEP_Y)},420);k.x=nx;log(`The Gatekeeper slides ${dir<0?'left':'right'} to ${cn(k.x,k.y)} (rolled ${v})`,'sys')}
@@ -4506,6 +4531,11 @@ async function keeperPhase(){const s=S.ship,k=keeper();
  warnLance(k)}
 function warnLance(k){const s=S.ship;
  S.lance=pickLance(k.x,s.x,s.y,S.ents);if(S.lance.length)log(S.lance.length>1?'The Gatekeeper fans its laser beams: shoot, then get off the red hexes':'The Gatekeeper aims its laser beam: get off the red hexes','bad')}
+/* dice-free: its own fan, a second from the relay over your column, and mirrors once it's down to 2 hits (DiceFree.beams) */
+async function warnBeams(k){const s=S.ship,ls=DiceFree.beams({W,ARENA_Y0,KEEP_Y,pickLance,hexLine,stepsFrom,cfLive},k.hp,k.x,s,S.ents),n=ls.filter(l=>l.direct).length,relayed=ls.some(l=>l.relay);
+ await moveRelay(relayed?s.x:null);S.lance=ls;ovKey='';
+ log(`The Gatekeeper fans its laser beams from ${cn(k.x,KEEP_Y)}${relayed?`, and its relay fires down your column from ${cn(s.x,KEEP_Y)}`:''}${n?`, with ${plural(n,'reflection')}`:''}. Leave the red hexes`,'bad');
+ if(n)await raiseMirrors(ls)}
 /* dice-free: its Pylon stands from the moment it wakes and shields it every 3 turns, and it slides to the side that leaves
    you the worse shot */
 async function freeKeeper(k,p){
@@ -4549,7 +4579,7 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  /* the music cuts, the lance fades, and the camera swings down to the deck in front of the Gatekeeper */
  if(AU.el){fadeOut(AU.el,250);AU.el=null}AU.mood='hush';
  /* the rail and the lance fade off the deck first, then the cinematic cuts in */
- fadeLance();await fadeRail(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;CINE.cam=true;document.body.classList.add('cine');
+ fadeLance();moveRelay(null);await fadeRail(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;CINE.cam=true;document.body.classList.add('cine');
  const cv_=$('cine');cv_.hidden=false;void cv_.offsetWidth;cv_.classList.add('on');refresh();
  /* stand on the far side from the Skiff so it never fills the foreground */
  const side=s.x+.5<kx?1:s.x+.5>kx?-1:(kx<4.5?1:-1);
@@ -4718,9 +4748,9 @@ function nextLevel(){const lv=(S.level||1)+1;startVoyage('voyage',(Math.random()
 const freeRules=()=>S&&S.df?`<h2>Dice-free boss fights</h2><p>A playtest. In the Gatekeeper's arena and the Overmind's, these replace the rules below.</p><ul>
  <li><b>No dice.</b> ${DiceFree.THRUST} thrust every turn. Your ray, their beams and rockets always hit. A red hex is a lost shield.</li>
  <li><b>Shields break.</b> One hit breaks a shield, and only a Pylon makes a new one. A shield doesn't stop a spire from firing.</li>
- <li><b>They answer the hex you stop on.</b> Just before your turn, the Gatekeeper slides and the Overmind moves its shields, each to leave you the worst shots. Point at a hex, or tap it once, to see the answer: a gold ring where the Gatekeeper would go, or gold frames round each spire the Overmind would leave open.</li>
+ <li><b>They answer the hex you stop on.</b> Just before your turn, the Gatekeeper slides and the Overmind moves its shields, each to leave you the worst shots. Point at a hex, or tap it once, to see the answer: a gold ring where the Gatekeeper would go, an orange frame where its relay would, or gold frames round each spire the Overmind would leave open.</li>
  <li><b>Pylons.</b> The number over a Pylon counts the turns to its next shield. It keeps adding one every ${DiceFree.EVERY} turns until you destroy it: one hit from ALT 0, for ${DiceFree.FUEL} fuel. The next one rises 2 turns later on the far side, and a cyan ring marks the hex a turn ahead.</li>
- <li><b>The Gatekeeper</b> slides one hex every turn and never holds. Its beams cover the lines you hit it from, so be lined up when your turn starts: shoot, then move. It starts with a shield and can hold one.</li>
+ <li><b>The Gatekeeper</b> slides one hex every turn and never holds. Its beams cover the lines you hit it from, so be lined up when your turn starts: shoot, then move. A relay on its rail follows you to the column you stop in and fires a second fan from there, so you choose where it aims. It can't be shot. Once the Gatekeeper is down to 2 hits, mirrors on the arena's sides turn its beams back. It starts with a shield and can hold one.</li>
  <li><b>The Overmind</b> can shield every spire but one. It starts with ${plural(S.df.shields,'shield')}, one fewer for each sector Pylon you destroyed. With both destroyed, its first Pylon also comes 2 turns late. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one. It keeps ${S.df.rockets>1?'up to 2 rockets':'1 rocket'} in the air. A rocket leaves at your altitude, ALT 2 at most.</li></ul>`:'';
 const openRules=()=>openModal(freeRules()+$('rulesTpl').innerHTML);
 $('rulesBtn').onclick=openRules;
@@ -5284,12 +5314,12 @@ if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domain
    const seen=p=>{rc.set(p.clone().addScaledVector(dir,-45),dir);rc.far=44.9;const hits=[];for(const o of solid)THREE.Mesh.prototype.raycast.call(o,rc,hits);return!hits.length};
    const hidden=[],off=[];for(let y=ZONE_Y;y<=MAXROW;y++)for(let x=0;x<W;x++)for(const a of[0,3]){const p=wp(x+.5,hy(x,y),a),q=p.clone().project(camera);if(!seen(p))hidden.push(cn(x,y)+'@'+a);if(Math.abs(q.x)>1||Math.abs(q.y)>1)off.push(cn(x,y)+'@'+a)}
    return{hidden,off,spires:SPIRES.filter(x=>!seen(wp(x+.5,hy(x,SPIRE_Y)-.62,1.4))).length,behind:[1.5,4.5,7.5].filter(x=>!seen(wp(x,WALL_Y+2.4,0))).length}},
-  startArenaLab,openModal,labStats,planVolley,mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
+  startArenaLab,openModal,labStats,planVolley,relayAt:()=>relay?relay.x:null,mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
  window.__astroRush.DBG={FIGHT_START,SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv);
  /* the autopilot bot (autopilot.js): not in the game's UI yet, so it loads only here, for tools/tests/autopilot.js.
     AstroAutopilot.create(__astroRush.rules) builds it on the game's own rules. */
- window.__astroRush.rules={FIGHT_START,altitudeVolley,planVolley,rocketLimit,rocketForecast,W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,rocketStep,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,pickLance,DiceFree};
+ window.__astroRush.rules={FIGHT_START,altitudeVolley,planVolley,rocketLimit,rocketForecast,W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,rocketStep,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,pickLance,hexLine,stepsFrom,DiceFree};
  const ap=document.createElement('script');ap.src='autopilot.js?v='+VERSION;document.head.appendChild(ap)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

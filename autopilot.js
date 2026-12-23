@@ -112,7 +112,7 @@ function create(R) {
     return {
       ship: { x: s.x, y: s.y, alt: s.alt, hull: s.hull, fuel: s.fuel },
       cells: S.cells, ents, radar: Object.assign({}, S.radar || {}),
-      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes })),
+      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes, full: l.full })),
       perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
       bank: S.bank ? { k: S.bank.k || S.bank } : null,
       salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
@@ -189,7 +189,7 @@ function create(R) {
     // a warned crossfire line ends on the first ground piece in its path (v0.42.2), so a piece shot down lets it run on
     for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx] = 1;
     // the warned laser beams fire in one volley, one roll if you're on any of them: lnN marks their hexes
-    const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of l.hexes) lnN[hy * W + hx] = 1;
+    const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of cfHexes(st, l)) lnN[hy * W + hx] = 1;
     const shut = om ? closedSecs(om) : [];
     const nSh = om ? om.shields.length : 0, nOpen = om ? SPIRES.length - shut.length : 0;
     // the ground pieces a homing rocket steers around (v0.44.4): gh without the Gatekeeper
@@ -454,14 +454,14 @@ function create(R) {
     // then it warns of its next fan
     const kp = ARENA ? keeperOf(st) : null;
     if (kp && kp.alive && s.y >= KEEP_WAKE && s.y <= KEEP_Y) {
-      let on = false; for (const l of st.lance || []) { for (const [hx, hy] of l.hexes) if (hx === s.x && hy === s.y) { on = true; break; } if (on) break; }
+      let on = false; for (const l of st.lance || []) { for (const [hx, hy] of cfHexes(st, l)) if (hx === s.x && hy === s.y) { on = true; break; } if (on) break; }
       if (on) { if (free || d6(rnd) >= R.TUNE.lanceNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
       if (st.df) freeKeeper(st, kp);
       else {
         const v = d6(rnd), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0, nx = kp.x + dir;
         if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === KEEP_Y)) kp.x = nx;
       }
-      st.lance = R.pickLance(kp.x, s.x, s.y, st.ents);
+      st.lance = st.df ? DF_.beams(R, kp.hp, kp.x, s, st.ents) : R.pickLance(kp.x, s.x, s.y, st.ents);
     } else st.lance = [];
     const om = omOf(st);
     const finale = T.altitudeFinale && om && om.hp === 1 && !st.lab?.rockets && R.altitudeVolley;

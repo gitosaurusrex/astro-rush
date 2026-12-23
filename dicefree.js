@@ -86,6 +86,37 @@ function slide(g, x, taken, see) {
   return best
 }
 
+// The Gatekeeper's beams for its next turn, once it has slid to column x. Its own fan of three, then a second fan from the
+// relay, a crystal on its rail that stops over the column the Skiff stopped in (relay: true; none when that is column x).
+// The relay's rail hex is on its straight beam. Once the Gatekeeper is down to BOUNCE hits, a diagonal that ends on a side
+// column turns back into the arena, like the Overmind's edge mirrors: direct counts the hexes before the turn. A beam that
+// would leave the Skiff no hex to dodge to, staying or one step away, is left out.
+const BOUNCE = 2;
+function beams(g, hp, x, ship, ents) {
+  const cut = l => { const c = g.cfLive(l,ents); return {...l,full:l.full || l.hexes,hexes:c.hexes,stop:c.stop} };
+  const exits = [[ship.x,ship.y],...g.stepsFrom(ship.x,ship.y,ship.alt,true)].filter(([a,b]) => !ents.some(e => e.alive && e.x === a && e.y === b));
+  const clear = ls => exits.some(([a,b]) => !ls.some(l => l.hexes.some(([u,v]) => u === a && v === b)));
+  let all = g.pickLance(x,ship.x,ship.y,ents);
+  const turnBack = fan => {
+    if (hp > BOUNCE) return;
+    for (const l of fan) {
+      const [u,v] = l.hexes.at(-1) || [], d = u === 0 && l.d === 'SW' ? 'SE' : u === g.W-1 && l.d === 'SE' ? 'SW' : null;
+      if (l.stop || !d || !all.includes(l)) continue;
+      const more = g.hexLine(u,v,d,g.W).filter(([,y]) => y >= g.ARENA_Y0);
+      if (!more.length) continue;
+      const full = l.hexes.concat(more), next = all.map(q => q === l ? cut({...l,direct:l.hexes.length,full,hexes:full}) : q);
+      if (clear(next)) all = next
+    }
+  };
+  turnBack(all.slice());
+  if (ship.x === x) return all;
+  const straightFirst = (a, b) => (b.d === 'S')-(a.d === 'S'), second = g.pickLance(ship.x,ship.x,ship.y,ents).sort(straightFirst)
+    .map(l => { if (l.d !== 'S') return {...l,relay:true}; const full = [[ship.x,g.KEEP_Y]].concat(l.full); return cut({...l,relay:true,full,hexes:full}) });
+  for (const l of second) if (clear(all.concat(l))) all = all.concat(l);
+  turnBack(second);
+  return all
+}
+
 // Which live spires to shield: the set that leaves you the fewest and dearest shots. now: the spires you can hit from
 // where you are, whatever covers them. reach: one entry for each move you could make next turn, {cost, secs}.
 function guard(live, n, now, reach) {
@@ -102,7 +133,7 @@ function guard(live, n, now, reach) {
   return best
 }
 
-const api = {THRUST,EVERY,FUEL,create,cap,spots,clockOf,open,clock,tick,shot,slide,guard};
+const api = {THRUST,EVERY,FUEL,create,cap,spots,clockOf,open,clock,tick,shot,slide,beams,guard};
 if (typeof module === 'object' && module.exports) module.exports = api;
 else root.DiceFree = api;
 })(globalThis);

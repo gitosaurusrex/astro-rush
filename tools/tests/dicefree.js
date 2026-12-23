@@ -86,6 +86,19 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   r.loop=[];for(const d of[1,-1]){S=await lab('fight=gatekeeper');let t=0;for(;t<8&&A.keeper.alive&&S.ship.hull===4;t++){const see=['N','NE','NW'].find(q=>A.laser(q).k==='ent'&&A.laser(q).e===A.keeper);S.phase='move';if(see)await shoot(see);
     if(!A.keeper.alive)break;const o=A.options().find(o=>o.x===S.ship.x+d&&o.a===S.ship.alt&&o.cost===1&&o.y>=S.ship.y);if(o)put(o.x,o.y,o.a);await respond()}
    r.loop.push(A.keeper.alive)}
+  /* the relay: over the column you stop in, as previewed, with a fan of its own and its rail hex red; none in the Gatekeeper's column */
+  const beams=()=>S.lance.map(l=>(l.relay?'relay ':'')+l.d+(l.direct?' back':'')).join();
+  S=await lab('fight=gatekeeper');A.keeper.x=2;S.lance=[];S.df.kp.t=3;put(6,Y+1,1);{const said=A.bossAnswer({x:6,y:Y+1,a:1}).relay;await respond();const R=S.lance.filter(l=>l.relay);r.relay={said,x:[...new Set(R.map(l=>l.x))],d:R.map(l=>l.d),rail:R[0].hexes[0],up:A.relayAt()}}
+  S.ship.hull=4;S.lance=[];A.keeper.x=6;put(5,Y+1,1);r.own=A.bossAnswer({x:5,y:Y+1,a:1});await respond();r.own=[r.own.x,r.own.relay,A.keeper.x,A.relayAt(),S.lance.some(l=>l.relay)];
+  /* a relay beam hits like the others */
+  S.ship.hull=4;S.lance=[{d:'S',x:0,relay:true,hexes:[[0,Y+2],[0,Y+1],[0,Y]]}];put(0,Y+1,3);await respond();r.relayHit=S.ship.hull;
+  /* down to 2 hits its diagonals turn back at the sides, with a mirror up for each; a reflected hex hits */
+  S.ship.hull=4;S.lance=[];A.keeper.hp=3;A.keeper.x=4;put(4,Y,1);await respond();r.calm=S.lance.some(l=>l.direct);
+  S.ship.hull=4;S.lance=[];A.keeper.hp=2;A.keeper.x=6;put(3,Y+1,1);await respond();const B=S.lance.filter(l=>l.direct);r.back={n:B.length>0,up:A.mirrors().length===B.length,inside:B.every(l=>l.hexes.every(([,y])=>y>=Y&&y<=D.KEEP_Y))};
+  {const b=B.find(l=>l.hexes.length>l.direct),h=b.hexes[b.direct];put(h[0],h[1],3);S.ship.hull=4;await respond();r.backHit=S.ship.hull}
+  /* never boxed in: from every hex, at every hit count, staying put or one step away is safe */
+  r.boxed=0;{const e=S.ents.filter(q=>q.alive),g={W:9,ARENA_Y0:Y,KEEP_Y:D.KEEP_Y,pickLance:A.pickLance,...A.rules};for(const hp of[1,2,3])for(let kx=0;kx<9;kx++)for(let x=0;x<9;x++)for(let y=Y;y<=D.KEEP_Y;y++){if(x===kx&&y===D.KEEP_Y)continue;
+    const ls=A.rules.DiceFree.beams(g,hp,kx,{x,y,alt:1},e),on=([a,b])=>ls.some(l=>l.hexes.some(([u,v])=>u===a&&v===b));if(![[x,y],...A.rules.stepsFrom(x,y,1,true)].some(q=>!on(q)))r.boxed++}}
   /* its Pylon: a shield on the third turn, and no second one on top */
   S=await lab('fight=gatekeeper');A.keeper.sh=0;r.clock=[];for(let i=0;i<3;i++){S.ship.hull=4;S.lance=[];put(8,Y,3);await respond();r.clock.push([S.df.kp.t,A.keeper.sh||0])}
   /* its shield takes one hit */
@@ -98,9 +111,12 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   const g=S.ents.find(e=>e.alive&&e.type==='gen');r.gens=[[S.df.gens,A.overmind.shields.length]];await A.kill(g,true);r.gens.push([S.df.gens,A.overmind.shields.length]);
   /* once it falls the arena, and its dice-free rules, are over */
   A.keeper.alive=false;S.phase='roll';A.clearRolls();A.forceRolls(5);put(4,Y,1);await A.startTurn();r.after=S.thrust;return r});
- eq(r.start,{ship:[4,30],thrust:3,sh:1,kt:3,at:[1,31],x:3,lance:3,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
+ eq(r.start,{ship:[4,30],thrust:3,sh:1,kt:3,at:[1,31],x:3,lance:6,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
  eq(r.slide,[[3,3],[5,5],[2,2]],'it slides to the side that leaves the worse shot, as previewed, and past a Skiff that pins it');
  eq(r.loop,[true,true],'fire, one column over, repeat: no longer beats it, either way');eq(r.clock,[[2,0],[1,0],[3,1]],'its Pylon shields it on the third turn');
+ eq(r.relay,{said:6,x:[6],d:['S','SW','SE'],rail:[6,34],up:6},'the relay stops over your column, as previewed, and warns of its own fan');
+ eq([r.own[1]===(r.own[0]===5?null:5),r.own[0]===r.own[2],(r.own[3]===null)===(r.own[1]===null),r.own[4]===(r.own[1]!==null)],[true,true,true,true],'no relay when the Gatekeeper is in your column: '+r.own);
+ eq(r.relayHit,3,'a relay beam costs a shield');eq(r.calm,false,'no mirrors at full strength');eq(r.back,{n:true,up:true,inside:true},'its beams turn back once it is down to 2 hits');eq(r.backHit,3,'a reflected beam hits');eq(r.boxed,0,'there is always a hex to dodge to');
  eq(r.brk,{shot:{k:'ent',need:1,sh:true},sh:0,hp:3},'its shield takes one hit');eq(r.hit,{shot:{k:'ent',need:1,sh:false},hp:2},'the next hit counts');
  eq(r.beam,3,'its beams never miss');eq(r.py,[2,false],'its Pylon gives 2 fuel');eq(r.later,[[0,null],[2,null],[0,[7,31]]],'its next Pylon: announced a turn ahead, on the far side');
  eq(r.gens,[[0,4],[1,3]],'a sector Pylon takes a starting shield');eq(r.after,5,'the thrust die is back once it falls')});
@@ -132,14 +148,14 @@ const bot=()=>session('?debug&overmind=free',async page=>{
   const see=S=>{const om=S.ents.find(e=>e.type==='overmind'),k=S.ents.find(e=>e.type==='keeper');return JSON.stringify({hull:S.ship.hull,sh:om.shields.slice().sort(),df:[S.df.n,S.df.gens,...['py','kp'].map(k=>S.df[k]&&[S.df[k].at,S.df[k].t,S.df[k].next])],k:k.alive&&[k.x,k.sh||0],pulse:S.pulse??null,
     cf:(S.cf||[]).map(l=>l.sec+l.hexes.map(h=>h.join()).join('/')).sort(),lance:(S.lance||[]).map(l=>l.hexes.join('/')),air:S.ents.filter(e=>e.alive&&e.type==='missile').map(e=>[e.x,e.y,e.alt]).sort().join('|'),py:S.ents.filter(e=>e.alive&&e.boss).map(e=>[e.x,e.y])})};
   for(let i=0;i<n;i++){const gk=i%4===3,S=await lab(`seed=${100+i}&shields=2&rockets=${1+i%2}&spires=${1+pick(5)}&fight=${gk?'gatekeeper':'overmind'}`);
-   if(!gk){S.df.n=pick(4);const at=pick(3),old=pylon();S.df.py={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7}else{const at=pick(3),old=pylon();S.df.kp={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7;A.keeper.sh=pick(2);A.keeper.x=pick(9)}
+   if(!gk){S.df.n=pick(4);const at=pick(3),old=pylon();S.df.py={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7}else{const at=pick(3),old=pylon();S.df.kp={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7;A.keeper.sh=pick(2);A.keeper.hp=1+pick(3);A.keeper.x=pick(9)}
    for(let k=0;k<50;k++){put(pick(9),gk?D.ARENA_Y0+pick(5):D.ZONE_Y+pick(6),pick(4));if(!S.ents.some(e=>e.alive&&e.x===S.ship.x&&e.y===S.ship.y))break}
    S.ship.fuel=20;
    /* and the plan it picks is one the game accepts */
    A.refresh();const act=ap.decide(S,{level:0});if(act.type==='fire'){A.setAim(act.dir);if(!A.canFire())refused++}else if(act.type==='move'&&!A.options().some(o=>o.x===act.x&&o.y===act.y&&o.a===act.a))refused++;
    const st=ap.snapshot(S);ap.model.enemy(st,ap.model.rng(1));const from=[S.ship.x,S.ship.y,S.ship.alt],said=A.bossAnswer({x:S.ship.x,y:S.ship.y,a:S.ship.alt});await respond();
    /* and what the preview promised is what the boss did */
-   if(A.S.phase!=='over'){const did=gk?A.keeper.x:A.overmind.shields.slice().sort().join(),want=gk?said.x:said.secs.slice().sort().join();if(did!==want)lied.push(`${from}: said ${want}, did ${did}`)}
+   if(A.S.phase!=='over'){const did=gk?A.keeper.x+' relay '+(A.S.lance.find(l=>l.relay)||{x:null}).x:A.overmind.shields.slice().sort().join(),want=gk?said.x+' relay '+said.relay:said.secs.slice().sort().join();if(did!==want)lied.push(`${from}: said ${want}, did ${did}`)}
    const a=see(st),b=see(A.S);if(a!==b)out.push(`${from} model ${a} game ${b}`)}
   return{out,lied,refused}},n);
  ok(!r.lied.length,`the preview was wrong in ${r.lied.length} of ${n}: ${r.lied[0]}`);
