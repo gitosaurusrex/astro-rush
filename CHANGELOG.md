@@ -4,6 +4,28 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.49.2] - 2026-12-24
+
+### Changed
+- **A more dangerous dice-free Gatekeeper.** Only in the playtest (`?debug`, Menu → Dice-free playtest). The normal game is unchanged.
+  - A relay crystal on its rail goes to the column you stop in and fires a second fan of beams from there, so where you stop decides where the red falls.
+  - Once the Gatekeeper is down to 2 hits, mirrors on the arena's sides turn its beams back in, as they do in the Overmind fight.
+  - There is always a safe hex within one thrust, and pointing at a hex shows where both the Gatekeeper and its relay would go.
+
+## [0.49.1] - 2026-12-22
+
+### Changed
+- **Harder dice-free boss fights.** These changes are only in the playtest (`?debug`, Menu → Dice-free playtest). The normal game is unchanged.
+  - The Gatekeeper starts with a shield. Each turn it slides to the side that leaves you the worse shot, so firing and stepping one column over no longer beats it. Its Pylon comes back 2 turns after you destroy it.
+  - The Overmind starts with every spire but one shielded, and a shielded spire can still fire, so the first spire has to be earned. It can never shield all of them, and the last spire has no shield.
+  - Point at a hex to see how the boss will answer if you stop there: where the Gatekeeper slides, or which spires the Overmind shields.
+  - The starting shields setting now goes from 1 to 4, and 4 is the default.
+
+## [0.49.0] - 2026-12-22
+
+### Added
+- **Dice-free boss fights, as a playtest.** Open the game with `?debug` and choose Menu → Dice-free playtest to fight the Gatekeeper or the Overmind with no dice: nothing misses, thrust is 3 every turn, a shield breaks on one hit, and the Overmind chooses which spires to shield. Pylons rise in both arenas and add a shield every 3 turns until you destroy them, for 2 fuel. Starting shields, rockets and the rest of the setup can be changed to try different difficulties. The normal game is unchanged.
+
 ## [0.48.0] - 2026-12-22
 
 ### Added

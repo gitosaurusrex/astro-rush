@@ -46,9 +46,10 @@ function guarded(g, fan, hp, turn, ship) {
 
 // Rank direct fans before adding mirrors. Never re-plan after the warning:
 // the only change before resolution is removing a destroyed source.
-function volley(g, ship, om, ents, turn, {mirrors=true,multi=true}={}) {
+// shielded (the dice-free fights): with all five spires standing, a shielded spire can fire too, as it can later on.
+function volley(g, ship, om, ents, turn, {mirrors=true,multi=true,shielded=false}={}) {
   if (!multi || om.hp > 4 || !g.TUNE.crossfireFan) {
-    const base = g.pickCrossfire(ship.x,ship.y,g.closedSecs(om),g.TUNE.crossfireLines,ents);
+    const base = g.pickCrossfire(ship.x,ship.y,shielded ? om.down || [] : g.closedSecs(om),g.TUNE.crossfireLines,ents);
     return mirrors && g.TUNE.crossfireFan ? guarded(g,base,om.hp,turn,ship) : base;
   }
   const lines = g.crossLines(om.down || [],ents);
