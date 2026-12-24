@@ -96,9 +96,19 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   S.ship.hull=4;S.lance=[];A.keeper.hp=3;A.keeper.x=4;put(4,Y,1);await respond();r.calm=S.lance.some(l=>l.direct);
   S.ship.hull=4;S.lance=[];A.keeper.hp=2;A.keeper.x=6;put(3,Y+1,1);await respond();const B=S.lance.filter(l=>l.direct);r.back={n:B.length>0,up:A.mirrors().length===B.length,inside:B.every(l=>l.hexes.every(([,y])=>y>=Y&&y<=D.KEEP_Y))};
   {const b=B.find(l=>l.hexes.length>l.direct),h=b.hexes[b.direct];put(h[0],h[1],3);S.ship.hull=4;await respond();r.backHit=S.ship.hull}
-  /* never boxed in: from every hex, at every hit count, staying put or one step away is safe */
-  r.boxed=0;{const e=S.ents.filter(q=>q.alive),g={W:9,ARENA_Y0:Y,KEEP_Y:D.KEEP_Y,pickLance:A.pickLance,...A.rules};for(const hp of[1,2,3])for(let kx=0;kx<9;kx++)for(let x=0;x<9;x++)for(let y=Y;y<=D.KEEP_Y;y++){if(x===kx&&y===D.KEEP_Y)continue;
-    const ls=A.rules.DiceFree.beams(g,hp,kx,{x,y,alt:1},e),on=([a,b])=>ls.some(l=>l.hexes.some(([u,v])=>u===a&&v===b));if(![[x,y],...A.rules.stepsFrom(x,y,1,true)].some(q=>!on(q)))r.boxed++}}
+  /* never boxed in: from every hex and altitude, at every hit count, with its Pylon down or on either spot, the game's own
+     one-thrust moves (Hold among them) include a hex that isn't red, and still do if the Pylon is shot before you move */
+  r.boxed=[];{const ents=S.ents,k=A.keeper,g={W:9,ARENA_Y0:Y,KEEP_Y:D.KEEP_Y,pickLance:A.pickLance,...A.rules},rest=ents.filter(q=>q.boss!=='gk');S.phase='move';S.thrust=1;
+   for(const at of[0,1,7])for(let kx=0;kx<9;kx++){k.x=kx;S.ents=at?rest.concat({type:'gen',boss:'gk',x:at,y:Y+1,zone:'K',id:-9,hp:1,alive:true}):rest;
+    for(let x=0;x<9;x++)for(let y=Y;y<=D.KEEP_Y;y++)for(const alt of[0,1,2,3]){if(x===kx&&y===D.KEEP_Y||x===at&&y===Y+1&&!alt)continue;Object.assign(S.ship,{x,y,alt});
+     const go=A.options().filter(o=>!o.ev.length);
+     for(const hp of[1,2,3]){const ls=A.rules.DiceFree.beams(g,hp,kx,S.ship,S.ents,S.cells);
+      for(const f of['hexes','full'])if(!go.some(o=>!ls.some(l=>(l[f]||l.hexes).some(([u,v])=>u===o.x&&v===o.y))))r.boxed.push([x,y,alt,kx,hp,at,f].join())}}}
+   S.ents=ents;r.boxed=[r.boxed.length,r.boxed[0]]}
+  /* the route that found a gap, in real turns: E31, F33, H35 at ALT 1 without firing. The sealed wall behind H35 is no way out */
+  S=await lab('fight=gatekeeper');for(const[x,y]of[[5,Y+2],[7,D.KEEP_Y]]){const o=A.options().find(o=>o.x===x&&o.y===y&&o.a===1);if(!o)break;put(x,y,1);await respond()}
+  S.thrust=1;r.rail={at:[S.ship.x,S.ship.y,S.ship.alt],hull:S.ship.hull,out:A.options().some(o=>!o.ev.length&&!S.lance.some(l=>l.hexes.some(([u,v])=>u===o.x&&v===o.y)))};
+  S=await lab('fight=gatekeeper');
   /* its Pylon: a shield on the third turn, and no second one on top */
   S=await lab('fight=gatekeeper');A.keeper.sh=0;r.clock=[];for(let i=0;i<3;i++){S.ship.hull=4;S.lance=[];put(8,Y,3);await respond();r.clock.push([S.df.kp.t,A.keeper.sh||0])}
   /* its shield takes one hit */
@@ -116,7 +126,7 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
  eq(r.loop,[true,true],'fire, one column over, repeat: no longer beats it, either way');eq(r.clock,[[2,0],[1,0],[3,1]],'its Pylon shields it on the third turn');
  eq(r.relay,{said:6,x:[6],d:['S','SW','SE'],rail:[6,34],up:6},'the relay stops over your column, as previewed, and warns of its own fan');
  eq([r.own[1]===(r.own[0]===5?null:5),r.own[0]===r.own[2],(r.own[3]===null)===(r.own[1]===null),r.own[4]===(r.own[1]!==null)],[true,true,true,true],'no relay when the Gatekeeper is in your column: '+r.own);
- eq(r.relayHit,3,'a relay beam costs a shield');eq(r.calm,false,'no mirrors at full strength');eq(r.back,{n:true,up:true,inside:true},'its beams turn back once it is down to 2 hits');eq(r.backHit,3,'a reflected beam hits');eq(r.boxed,0,'there is always a hex to dodge to');
+ eq(r.relayHit,3,'a relay beam costs a shield');eq(r.calm,false,'no mirrors at full strength');eq(r.back,{n:true,up:true,inside:true},'its beams turn back once it is down to 2 hits');eq(r.backHit,3,'a reflected beam hits');eq(r.boxed,[0,null],'one thrust always reaches a hex that is not red');eq(r.rail,{at:[7,34,1],hull:4,out:true},'and it does at H35 after E31, F33');
  eq(r.brk,{shot:{k:'ent',need:1,sh:true},sh:0,hp:3},'its shield takes one hit');eq(r.hit,{shot:{k:'ent',need:1,sh:false},hp:2},'the next hit counts');
  eq(r.beam,3,'its beams never miss');eq(r.py,[2,false],'its Pylon gives 2 fuel');eq(r.later,[[0,null],[2,null],[0,[7,31]]],'its next Pylon: announced a turn ahead, on the far side');
  eq(r.gens,[[0,4],[1,3]],'a sector Pylon takes a starting shield');eq(r.after,5,'the thrust die is back once it falls')});

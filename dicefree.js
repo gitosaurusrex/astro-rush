@@ -90,12 +90,15 @@ function slide(g, x, taken, see) {
 // relay, a crystal on its rail that stops over the column the Skiff stopped in (relay: true; none when that is column x).
 // The relay's rail hex is on its straight beam. Once the Gatekeeper is down to BOUNCE hits, a diagonal that ends on a side
 // column turns back into the arena, like the Overmind's edge mirrors: direct counts the hexes before the turn. A beam that
-// would leave the Skiff no hex to dodge to, staying or one step away, is left out.
+// would leave the Skiff no safe hex, staying or one thrust away, is left out. Only a hex it can fly to counts: not one
+// behind a wall (the sealed wall is right behind the rail) or a force field, or with a piece on it.
 const BOUNCE = 2;
-function beams(g, hp, x, ship, ents) {
+function beams(g, hp, x, ship, ents, cells) {
   const cut = l => { const c = g.cfLive(l,ents); return {...l,full:l.full || l.hexes,hexes:c.hexes,stop:c.stop} };
-  const exits = [[ship.x,ship.y],...g.stepsFrom(ship.x,ship.y,ship.alt,true)].filter(([a,b]) => !ents.some(e => e.alive && e.x === a && e.y === b));
-  const clear = ls => exits.some(([a,b]) => !ls.some(l => l.hexes.some(([u,v]) => u === a && v === b)));
+  const open = ([a,b,alt]) => cells[b][a].w <= alt && !(cells[b][a].f >> alt & 1) && !ents.some(e => e.alive && e.x === a && e.y === b);
+  const exits = [[ship.x,ship.y],...g.stepsFrom(ship.x,ship.y,ship.alt,true).filter(open)];
+  // full: past a Pylon that stops the beam today, since shooting it before you move lets the beam run on
+  const clear = ls => exits.some(([a,b]) => !ls.some(l => (l.full || l.hexes).some(([u,v]) => u === a && v === b)));
   let all = g.pickLance(x,ship.x,ship.y,ents);
   const turnBack = fan => {
     if (hp > BOUNCE) return;

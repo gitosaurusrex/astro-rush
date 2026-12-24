@@ -969,7 +969,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.49.2',RELEASED='2026-12-23';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.49.2',RELEASED='2026-12-24';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -4532,7 +4532,7 @@ async function keeperPhase(){const s=S.ship,k=keeper();
 function warnLance(k){const s=S.ship;
  S.lance=pickLance(k.x,s.x,s.y,S.ents);if(S.lance.length)log(S.lance.length>1?'The Gatekeeper fans its laser beams: shoot, then get off the red hexes':'The Gatekeeper aims its laser beam: get off the red hexes','bad')}
 /* dice-free: its own fan, a second from the relay over your column, and mirrors once it's down to 2 hits (DiceFree.beams) */
-async function warnBeams(k){const s=S.ship,ls=DiceFree.beams({W,ARENA_Y0,KEEP_Y,pickLance,hexLine,stepsFrom,cfLive},k.hp,k.x,s,S.ents),n=ls.filter(l=>l.direct).length,relayed=ls.some(l=>l.relay);
+async function warnBeams(k){const s=S.ship,ls=DiceFree.beams({W,ARENA_Y0,KEEP_Y,pickLance,hexLine,stepsFrom,cfLive},k.hp,k.x,s,S.ents,S.cells),n=ls.filter(l=>l.direct).length,relayed=ls.some(l=>l.relay);
  await moveRelay(relayed?s.x:null);S.lance=ls;ovKey='';
  log(`The Gatekeeper fans its laser beams from ${cn(k.x,KEEP_Y)}${relayed?`, and its relay fires down your column from ${cn(s.x,KEEP_Y)}`:''}${n?`, with ${plural(n,'reflection')}`:''}. Leave the red hexes`,'bad');
  if(n)await raiseMirrors(ls)}

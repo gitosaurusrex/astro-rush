@@ -39,7 +39,7 @@ At the Overmind you start with what the middle simulated mission arrives with: 3
 8. **The Gatekeeper** starts with a shield and can hold one. After its beams fire it slides one hex, always, to the side that leaves you the worse shot. If the Skiff is right beside it on its row it slides past, so it can't be pinned in a corner.
 9. **The Gatekeeper's relay.** A crystal on its rail goes to the column you stop in and fires a second fan of three from there, so where you stop decides where the red falls. The relay can't be shot. If the Gatekeeper is in your column itself, the relay stays down.
 10. **Mirrors.** Once the Gatekeeper is down to 2 hits, diagonal beams that reach the arena's sides turn back in, from both fans. This is the Overmind's mirror rule, met here first.
-11. **There is always a way out.** A relay beam or a reflection that would leave you no hex to dodge to, staying or one step away, is left out.
+11. **There is always a way out.** A relay beam or a reflection that would leave you no safe hex, staying or one thrust away, is left out. Only hexes the Skiff can fly to count, so the sealed wall behind the rail doesn't, and it stays true if you shoot the Pylon first. The Overmind's crossfire has its own older version of this rule, shared with the normal game and unchanged here. It has one small gap: at ALT 0 on B60 or H60, right behind a standing Pylon, some volleys leave only two-thrust dodges.
 
 The last spire's altitude pulse is unchanged. Outside All Range Mode the dice work as usual, for guns and Darts too.
 
@@ -105,20 +105,20 @@ Simulated pilots only, on the bot's model of the game.
 | Gatekeeper: "fire, one column over, repeat" | wins on turn 3, no damage, both ways | never wins | never wins |
 | Gatekeeper: one move repeated, from E31 (74 patterns) | 10 win without damage | none | none |
 | Gatekeeper: two moves alternated, from E31 (2,738 patterns) | 300 win without damage | none | none |
-| Gatekeeper: hexes you can end on safely, average turn | not measured | 72% | 40% |
-| Simple pilot: turns the Gatekeeper lasts | 2.8 | 6.8 | 6.9 |
-| Simple pilot: shields lost beating it | 0.05 | 0.55 | 0.85 |
-| Simple pilot: shot down there | none of 147 | 4 of 298 | 33 of 298 |
-| Simple pilot: out of fuel there | none of 147 | 22 of 298 | none of 298 |
+| Gatekeeper: hexes you can end on safely, average turn | not measured | 72% | 44% |
+| Simple pilot: turns the Gatekeeper lasts | 2.8 | 6.8 | 6.8 |
+| Simple pilot: shields lost beating it | 0.05 | 0.55 | 0.72 |
+| Simple pilot: shot down there | none of 147 | 4 of 298 | 26 of 298 |
+| Simple pilot: out of fuel there | none of 147 | 22 of 298 | 1 of 298 |
 | Overmind: safe kills on turn 1 | 2 hexes | none | none |
 | Overmind: turn-1 stops that leave a safe kill on turn 2 | 41 of 46 | 1 of 37 | the same |
-| Simple pilot: whole missions won, of 300 | 58% | 36% | 30% |
+| Simple pilot: whole missions won, of 300 | 58% | 36% | 31% |
 
-At the Overmind, 47% of the hexes in reach are safe to end on, on the same measure, and the simple pilot wins about 4 fights in 10.
+At the Overmind, 47% of the hexes in reach are safe to end on, on the same measure, and the simple pilot wins 35% of the fights it reaches.
 
 - **From every entry column,** 2 of 24,642 two-move patterns beat the Gatekeeper without damage. Both are zigzags of 6 turns, from D31 and F31.
 - **Both fights stay winnable.** A planner that sees every reply in advance beats the Gatekeeper without damage from every entry column, in 6 or 7 turns. It won 90 of 90 Overmind fights from simulated arrivals, losing no shields, in 10 turns at most.
-- **Careless play costs more.** A pilot that ends one turn in four on a random hex is shot down by the Gatekeeper in 27% of fights, against 8% in 0.49.1 (60 fights each).
+- **Careless play costs more.** A pilot that ends one turn in four on a random hex is shot down by the Gatekeeper in 17% of fights, against 8% in 0.49.1 (60 fights each).
 - The simple pilot looks one turn ahead and picks up no salvage. The planner shows that a fight is fair, not that it is easy. Starting shields below 4 and two rockets have not been simulated under these rules.
 
 Run `node tools/tests/dicefree.js` to check the rules, the text on screen, the bot's model against the game, and that the normal game is untouched.

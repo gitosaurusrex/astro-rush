@@ -4,13 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.49.2] - 2026-12-23
+## [0.49.2] - 2026-12-24
 
 ### Changed
 - **A more dangerous dice-free Gatekeeper.** Only in the playtest (`?debug`, Menu → Dice-free playtest). The normal game is unchanged.
   - A relay crystal on its rail goes to the column you stop in and fires a second fan of beams from there, so where you stop decides where the red falls.
   - Once the Gatekeeper is down to 2 hits, mirrors on the arena's sides turn its beams back in, as they do in the Overmind fight.
-  - There is always a hex to dodge to, and pointing at a hex shows where both the Gatekeeper and its relay would go.
+  - There is always a safe hex within one thrust, and pointing at a hex shows where both the Gatekeeper and its relay would go.
 
 ## [0.49.1] - 2026-12-22
 
