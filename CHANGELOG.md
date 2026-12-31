@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-31
+
+### Changed
+- **The Gatekeeper covers ground.** You asked whether it could roll to move more than one hex, like your thrust. It now rolls a die each turn and walks that many hexes along its rail, turning back when it reaches an end, instead of sliding one hex or holding. Three gold arrows on the rail show which way it is heading before you move, so you can wait for it ahead of the arrows: only the distance is up to the die. If its walk would end on your Skiff, it steps over you to the next hex. The die roll says how far it moves, the scan card says which way it is heading, and the rules sheet explains it.
+
+### Added
+- **Straight to the Gatekeeper.** With `?debug&fight=gatekeeper` in the address, the game opens in the Gatekeeper's arena. Add `stride=3` to try a shorter walk (1 to 3 hexes).
+
 ## [0.48.1] - 2026-12-31
 
 ### Added

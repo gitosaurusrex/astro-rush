@@ -247,8 +247,8 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  await park(3,D.A0+1,1);
  /* inside the arena: its edge force field stands behind the Skiff (v0.33.1) */
  await page.evaluate(A0=>__astroRush.raiseEdge(A0),D.A0);
- /* its turn: hold (3), then warn of its fan of three laser beams (v0.33.0) */
- await page.evaluate(async()=>{const A=__astroRush;A.S.lance=[];A.clearRolls();A.forceRolls(3);await A.keeperPhase();A.setAim('N');A.refresh()});
+ /* its turn: walk 3 hexes (v0.49.0) back to the middle of its rail, then warn of its fan of three laser beams (v0.33.0) */
+ await page.evaluate(async()=>{const A=__astroRush;A.S.lance=[];Object.assign(A.keeper,{x:7,dir:-1});A.clearRolls();A.forceRolls(3);await A.keeperPhase();A.setAim('N');A.refresh()});
  let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
  const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
  await shot(page,'gk-arena.jpg',around({x:(p.x+k.x)/2,y:(p.y+k.y)/2+20},1040,585),{css:true});
