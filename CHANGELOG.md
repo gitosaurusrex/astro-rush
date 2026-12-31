@@ -4,6 +4,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-31
+
+### Changed
+- **Every enemy gets a drawn DEFEAT screen.** You asked for the units to match the Overmind's illustration instead of showing their rendered models, and to be larger. The Gatekeeper, the ray turret, the ion tower and the Dart are now drawn like the Overmind's fortress: glowing outlines over black, red crystals, slow red light. Each stands as tall as the fortress, with its foot a little below the word DEFEAT. The powerless Skiff, shown after a force field or an empty tank, is drawn to match.
+
+### Fixed
+- **The buttons stay on screen when you hold a phone sideways.** On a short screen the Overmind's DEFEAT drawing pushed Retry and Debrief off the bottom. The drawing and the word now shrink to fit.
+
+### Added
+- **Straight to any DEFEAT screen.** `?debug&defeat=gatekeeper` opens the game on that banner. It also takes `turret`, `tower`, `dart`, `overmind`, `rocket`, `field` and `fuel`; add `&cp` for the Continue card.
+
 ## [0.51.0] - 2026-12-31
 
 ### Changed
