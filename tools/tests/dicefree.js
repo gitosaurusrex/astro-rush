@@ -4,7 +4,7 @@
 // Pylons), what the panel, the scan card, the Rules sheet and the setup form say, that restarting plays the same fight
 // again, and that the bot's model (autopilot.js) predicts the game's response from random positions. Last, that a normal
 // mission carries none of it.
-//   node dicefree.js [positions]     PART=rules|words|bot|normal runs one part; SHOT=<prefix> saves pictures of both fights
+//   node dicefree.js [positions]     PART=rules|arrival|words|bot|normal runs one part; SHOT=<prefix> saves pictures of both fights
 const {open,start}=require('./lib');
 const n=+(process.argv[2]||8),PART=process.env.PART,SHOT=process.env.SHOT;
 const fail=[],ok=(c,m)=>{if(!c)fail.push(m)},eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),`${m}: ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`);
@@ -178,7 +178,15 @@ const normal=()=>session('?debug',async page=>{
   S.phase='roll';A.clearRolls();A.forceRolls(6);await A.startTurn();return{df:'df'in S,need:n0,sh:A.laser('N').k,thrust:S.thrust,rules,forks:A.forkHexes(1).every(f=>f.lines.every(l=>!l.shielded))}});
  eq(r,{df:false,need:3,sh:'shield',thrust:6,rules:'Flight manual',forks:true},'a normal mission: dice, odds and blocking shields as before')});
 
-(async()=>{const jobs=[];if(want('rules'))jobs.push(rules,gatekeeper);if(want('words'))jobs.push(words);if(want('bot'))jobs.push(bot);if(want('normal'))jobs.push(normal);
+/* flying in from outside: the Overmind's reveal (v0.48.1) plays, and the first Pylon arrives with the solid floor */
+const arrival=()=>session('?debug&overmind=entry',async page=>{
+ const r=await page.evaluate(async()=>{const A=__astroRush,S=A.S,I=A.domainInfo,till=async f=>{for(let i=0;i<1500;i++){if(f())return;await new Promise(r=>setTimeout(r,20))}throw Error('the arrival is stuck')};await idle();A.setOpt('motion',false);
+  S.df=A.rules.DiceFree.create({shields:4,rockets:1,gens:0});A.doMove(A.options().find(o=>o.x===4&&o.y===A.DBG.ZONE_Y&&o.a===1));
+  await till(()=>I().entry&&I().dawn.eye>0&&!I().opening);await new Promise(r=>setTimeout(r,300));const dark=[!!pylon(),I().pylon];
+  dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true}));await till(()=>!I().entry);await idle();await new Promise(r=>setTimeout(r,300));return{dark,after:I().pylon,ship:[S.ship.x,S.ship.y]}});
+ eq(r,{dark:[true,false],after:true,ship:[4,56]},"the Overmind's reveal hides its Pylon until the floor is there")});
+
+(async()=>{const jobs=[];if(want('rules'))jobs.push(rules,gatekeeper);if(want('arrival'))jobs.push(arrival);if(want('words'))jobs.push(words);if(want('bot'))jobs.push(bot);if(want('normal'))jobs.push(normal);
  /* two at a time */
  await Promise.all([0,1].map(async()=>{while(jobs.length)await jobs.shift()()}));
  if(SHOT)for(const[f,q]of[['overmind',''],['gatekeeper','&fight=gatekeeper']]){const {browser,page}=await open({q:'?debug&overmind=free'+q,dpr:2,hideDebug:true});await start(page,'solo');await page.waitForTimeout(1500);await page.screenshot({path:`${SHOT}-${f}.png`});await browser.close()}

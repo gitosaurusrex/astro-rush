@@ -4,7 +4,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
-## [0.49.2] - 2026-12-24
+## [0.49.2] - 2026-12-31
 
 ### Changed
 - **A more dangerous dice-free Gatekeeper.** Only in the playtest (`?debug`, Menu → Dice-free playtest). The normal game is unchanged.
@@ -25,6 +25,17 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Added
 - **Dice-free boss fights, as a playtest.** Open the game with `?debug` and choose Menu → Dice-free playtest to fight the Gatekeeper or the Overmind with no dice: nothing misses, thrust is 3 every turn, a shield breaks on one hit, and the Overmind chooses which spires to shield. Pylons rise in both arenas and add a shield every 3 turns until you destroy them, for 2 fuel. Starting shields, rockets and the rest of the setup can be changed to try different difficulties. The normal game is unchanged.
+
+## [0.48.1] - 2026-12-31
+
+### Added
+- **Three sounds**, all in the Sound check: **The Overmind draws power**, a deep boom also played higher and lighter, **Spires fire up**, and **The Overmind's fanfare**, a blast of low brass.
+
+### Changed
+- **The Overmind reveals itself like a film scene.** You asked not to see the whole complex in a black void for a split second at the start, and then for the reveal to be shot with the camera. The title fades back to black, and the scene opens on the Overmind's red eye, head-on and filling the screen, as the camera slowly pulls out. Cut to its tower, alone in the dark: a low boom, and its edges flicker on, then light starts to fall down its walls. Cut to a wide view that sinks to a stop at floor level, in the middle of the battlefield, looking up: the outlines of the other towers flicker on from the centre outwards, each ring with a smaller, higher boom, and falling light follows the same way. The five spires fire tall blasts of red light that sink to their usual height, and the cavern walls fade in on one last deep boom. A blast of low brass marks each cut. All the while the Overmind stands on a dark, polished floor of hexes that reflects it, a little roughly. Then the camera rises over your Skiff to the game's view, and there the solid hexes blip in from under you as the dark floor round them drops away into the pit. The scene takes about 22 seconds at Normal speed. A click, a tap or Space still skips it, Fast halves it, and Reduce Motion still goes straight to the fight.
+
+### Fixed
+- **The Overmind's eye.** A corner of its tower no longer cuts a notch out of the glow round the eye. In Free Look the glow stays centred on the eye from every angle, and zoomed far out, the arena's outlines no longer show through what is in front of them.
 
 ## [0.48.0] - 2026-12-22
 
