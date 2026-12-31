@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-31
+
+### Changed
+- **The Gatekeeper is a walking gun.** You asked for a Gatekeeper that isn't a spire, something mobile built by whoever built the Overmind, and picked the walker. A small black hull hangs between three blade legs, with nothing but red light joining them. The hull and the two front legs each carry a red crystal, one for each of its three laser beams. It walks its gold track one hex at a time, a leg after another, and all three legs stand clear of the wall on every column. When it falls, it breaks into blades, hull plates and crystals. Its rules are the same: three hits, the same beams, the same die roll.
+
 ## [0.48.1] - 2026-12-31
 
 ### Added

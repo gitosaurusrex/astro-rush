@@ -142,7 +142,7 @@ function note0(e,V,D){const{s}=D;
  if(e.type==='radar')return{t:`kill: ${e.zone} guns −1`};
  if(e.type==='overmind'){const xf=D.lines.filter(w=>w.k==='crossfire');return{t:`open ${D.shOpen.join(' ')||'none'}${xf.length?` · crossfire ${xf.map(w=>w.nm.slice(3)).join(' ')}`:''}${xf.some(w=>onLine(w.l,s.x,s.y))?' · SKIFF ON IT':''}`,hot:xf.some(w=>onLine(w.l,s.x,s.y))}}
  if(e.type==='keeper'){const gl=D.lines.filter(w=>w.k==='laser'),on=gl.filter(w=>onLine(w.l,s.x,s.y));
-  return{t:`${keeperAwake(D.S,e)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · beams ${gl.length?gl.map(w=>w.l.d).join(' ')+(NEED?` ${needOn('laser',s.alt)}+`:''):'none warned'}${on.length?' · SKIFF ON '+on.map(w=>w.l.d).join(' '):''} · slides on a d6`,hot:on.length>0}}
+  return{t:`${keeperAwake(D.S,e)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · beams ${gl.length?gl.map(w=>w.l.d).join(' ')+(NEED?` ${needOn('laser',s.alt)}+`:''):'none warned'}${on.length?' · SKIFF ON '+on.map(w=>w.l.d).join(' '):''} · walks on a d6`,hot:on.length>0}}
  return{t:''}}
 const salvText=c=>`${c.kind}${c.perk?' '+c.perk:''}${c.bank?' (banks: Use or P starts it)':''} · ${c.left} moves left`;
 const altOf=e=>SPEC[e.type].air?String(e.alt):'h'+SPEC[e.type].h;
