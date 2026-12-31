@@ -25,6 +25,7 @@
 <script src="overmind.js"></script>
 <script src="overmind-arena.js"></script>
 <script src="domain.js"></script>
+<script src="keeper-concepts.js"></script>
 <style>
 /* VOICE occasion: an outrun arcade game with a hint of vaporwave, matching the box art
    IDEA a neon glass deck floating in a synthwave void under a striped sunset sun, chrome pieces on holo tethers
@@ -1596,7 +1597,7 @@ let softTex=null;function softDot(){if(!softTex){const n=64,c=document.createEle
 /* where a data crystal sits: buildKeeper puts each one .43 of the way to the next hex centre, at 48% of the body's height,
    so laser beams and their warning lines start at the crystal's centre */
 function gemZ(){return(.09+SPIRE_H*1.1*.48)/LV}
-function keeperGem(kx,d){const[x,y]=hexFace(kx,KEEP_Y,d,.86);return[x,y,gemZ()]}
+function keeperGem(kx,d){const c=KC.body&&KC.body.userData.muzzle[d];if(c)return[kx+.5+c[0],hy(kx,KEEP_Y)-c[2],c[1]/LV];const[x,y]=hexFace(kx,KEEP_Y,d,.86);return[x,y,gemZ()]}
 /* a spire's crystal: buildSpire puts it the same .43 toward the next hex, at 48% of the spire's height */
 function spireGemZ(){return SPIRE_H*.48/LV}
 function spireGem(sx,d){const[x,y]=hexFace(sx,SPIRE_Y,d,.86);return[x,y,spireGemZ()]}
@@ -2309,7 +2310,11 @@ function buildSpire(sec,parent,streaks){const x=SPIRES[sec],[lx,lz]=omLocal(x+.5
 /* The Gatekeeper: a lone crystal spire of the Overmind's kind, a little taller, riding its rail a hand's width above the
    deck on a gold collar. Red data crystals sit on every face a shot can reach (all but the one toward the wall), a red
    light shaft strobes out of its open top, and three health pips float over it. */
-function buildKeeper(){const g=new THREE.Group(),streaks=[],H=SPIRE_H*1.1,R=SP_R,lift=.09,gemDir={};
+/* design study (?debug&keeper=...): which concept body the Gatekeeper wears; '' is the spire in play today */
+const KC={name:'',body:null,demo:false};
+function buildKeeper(){const concept=KC.name&&KeeperConcepts.build[KC.name];
+ if(concept)return KC.body=concept({G,glow,voidMat,redGem,chargeGem,halo,hpPips});
+ KC.body=null;const g=new THREE.Group(),streaks=[],H=SPIRE_H*1.1,R=SP_R,lift=.09,gemDir={};
  const body=new THREE.Group();body.position.y=lift;g.add(body);
  body.add(new THREE.Mesh(hexPrism(R,H,true),voidMat(171,1.3,H/2.4,streaks,THREE.DoubleSide)));
  body.add(new THREE.LineSegments(G('keepE',()=>new THREE.EdgesGeometry(hexPrism(R,H))),voidEdge));
@@ -2607,7 +2612,9 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(u.spires){g.visible=domain.active;syncOvermind(e,u,t)}
   if(e.type==='keeper'&&u.gemDir)for(const d in u.gemDir)gemGlow(u.gemDir[d],KCH[d]||0,t);
   if(e.type==='keeper'){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y)};g.position.set(p.x,0,-p.y);for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1;
-   const pulse=.35+.65*Math.pow(.5+.5*Math.sin(t*1.9),3),awake=S.ship.y>=KEEP_WAKE;u.shaft.material.opacity=awake?pulse:pulse*.35;u.floor.material.color.setScalar(.12+.88*(.55+.45*pulse)*(awake?1:.5))}}
+   const pulse=.35+.65*Math.pow(.5+.5*Math.sin(t*1.9),3),awake=S.ship.y>=KEEP_WAKE;
+   if(u.anim){const from=e.x+.5,f=Math.max(-1,Math.min(1,p.x-from));u.anim(t,{f:Math.abs(f)<.002?0:f,still:reduceMotion(),hp:e.hp,charge:Math.max(KCH.S||0,KCH.SW||0,KCH.SE||0)})}
+   u.shaft.material.opacity=awake?pulse:pulse*.35;u.floor.material.color.setScalar(.12+.88*(.55+.45*pulse)*(awake?1:.5))}}
  overmindLight.intensity=wl;if(domain.active){const o=overmind();if(o&&o.alive){overmindLight.intensity=(1.8+.6*Math.sin(t*2.2))*domain.dawn.room}}
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  const lth=loopFx.k*Math.PI*2,lr=.5,ly=sp.y+lr*Math.sin(lth),lz=sp.z+loopFx.dir*lr*(1-Math.cos(lth));
@@ -5214,6 +5221,31 @@ function newGame(p){
  if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='entry')return approachDemo();
  if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='reveal')return revealDemo();
  startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
+/* design study: straight into the arena, the fan warned, with a bar to swap the Gatekeeper's body and drive it */
+function keeperDemo(name){
+ KC.name=KeeperConcepts.build[name]?name:'';KC.demo=true;if(titleOn){$('splash').click();hideTitle()}
+ S=fresh('voyage',4242,1,0,[]);for(const e of S.ents)if(e.type==='fighter')e.alive=false;
+ Object.assign(S.ship,{x:3,y:KEEP_Y-3,alt:1,fuel:30});Object.assign(S,{phase:'move',turn:12,thrust:4,roll:4,left:4,plan:1,shot:false,keeperSeen:true});
+ S.lance=pickLance(keeper().x,S.ship.x,S.ship.y,S.ents);resetView();raiseEdge(ARENA_Y0);busy=false;refresh();
+ /* for stills: hold the body partway through a slide */
+ window.__astroRush.keeperPose=f=>{const k=keeper();if(!f){RP.delete(k.id);return}const n=k.x+Math.sign(f),a=Math.abs(f),y0=hy(k.x,KEEP_Y);RP.set(k.id,{x:k.x+.5+f,y:y0+(hy(n,KEEP_Y)-y0)*a})};
+ let bar=$('kcBar');if(bar)return;
+ bar=document.createElement('div');bar.id='kcBar';bar.style.cssText='position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:30;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:max-content;max-width:94%';
+ const css='min-height:44px;padding:0 14px;font:600 14px/1 inherit;color:#eaf6ff;background:#0b0620e0;border:1px solid #6fe2ff88;border-radius:4px;cursor:pointer';
+ bar.innerHTML=[['','Now'],...Object.entries(KeeperConcepts.NAMES)].map(([k,n])=>`<button data-kc="${k}" style="${css}">${n}</button>`).join('')+['Slide','Fire','Hit'].map(n=>`<button data-kd="${n}" style="${css};border-color:#ff4d6acc">${n}</button>`).join('');
+ const lit=()=>bar.querySelectorAll('[data-kc]').forEach(b=>{const on=b.dataset.kc===KC.name;b.style.background=on?'#6fe2ff':'#0b0620e0';b.style.color=on?'#0b0620':'#eaf6ff';b.setAttribute('aria-pressed',on)});
+ let going=false,way=1;
+ bar.addEventListener('click',async ev=>{const b=ev.target.closest('button'),k=keeper();if(!b||going||busy||!k)return;
+  if(b.dataset.kc!=null){KC.name=b.dataset.kc;const r=EM.get(k.id);if(r){dynG.remove(r.g);EM.delete(k.id)}lit();return}
+  going=true;try{
+   if(b.dataset.kd==='Hit')k.hp=k.hp>1?k.hp-1:3;
+   if(b.dataset.kd==='Slide'){if(k.x+way<1||k.x+way>7)way=-way;const nx=k.x+way,p=RP.get(k.id)||{x:k.x+.5,y:hy(k.x,KEEP_Y)};RP.set(k.id,p);
+    S.lance=[];ovKey='';refresh();sfx('shieldBlock');await tween(p,{x:nx+.5,y:hy(nx,KEEP_Y)},900);k.x=nx;S.lance=pickLance(nx,S.ship.x,S.ship.y,S.ents);ovKey='';refresh()}
+   if(b.dataset.kd==='Fire'){const ds=S.lance.map(l=>l.d);sfx('laserCharge');await keeperCharge(ds,1,1000);
+    for(const l of S.lance){const e=l.hexes[l.hexes.length-1];beam(keeperGem(k.x,l.d),[e[0]+.5,hy(e[0],e[1]),gemZ()],0xff3b5c,{laser:true,quiet:true})}
+    sfx('laserFire');await keeperCharge(ds,0,420)}
+  }finally{going=false}});
+ stage.appendChild(bar);lit()}
 function newTraining(){startVoyage('train',1,1,0,[])}
 function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
  const gv=ghostG&&ghostG.visible;if(ghostG){ghostG.visible=true;ghostStand.g.visible=true}
@@ -5226,7 +5258,8 @@ function start(data){const saved=data&&data.S;
  if(saved&&saved.cells&&saved.cells.length===L&&saved.hex===2&&!preKeeper&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;S.level=S.level||1;S.start=S.start||{level:S.level,hull:4,score:0};S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;S.bank=S.bank||null;S.lance=S.lance||[];S.cf=S.cf||[];
   const reroll=S.phase==='roll'||(S.phase!=='over'&&!S.thrust);if(S.phase==='anim'||S.phase==='roll')S.phase='move';resetView();renderLog();mark();refresh();if(reroll)startTurn();if(S.phase==='over'&&S.mode==='train')finishTraining()}
  else{newTraining();showTitle(false);showSplash()}
- warmUp();requestAnimationFrame(frame)}
+ warmUp();requestAnimationFrame(frame);
+ if(gfxURL.searchParams.has('debug')&&gfxURL.searchParams.has('keeper')){keeperDemo(gfxURL.searchParams.get('keeper'))}}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
 /* hex helper self-test for the debug hook: neighbours on both column parities, distance symmetry, lines in all 6 directions */
