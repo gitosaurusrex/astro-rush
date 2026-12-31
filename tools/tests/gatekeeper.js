@@ -57,29 +57,29 @@ const {open,start}=require('./lib');
  // the walk's rule, over every column, heading, roll and Skiff column on the rail row
  out.walk=await page.evaluate(()=>{const D=__astroRush.DBG,bad=[];for(let x=0;x<D.W;x++)for(const d of[-1,1])for(let v=1;v<=6;v++)for(let q=-1;q<D.W;q++){if(q===x)continue;
   const w=D.keeperWalk(x,d,v,q<0?null:{x:q,y:D.KEEP_Y}),p=[x,...w.path];
-  if(w.x!==p[p.length-1]||w.x===q||p.some(c=>c<0||c>=D.W)||p.some((c,i)=>i&&Math.abs(c-p[i-1])!==1)||w.x+w.dir<0||w.x+w.dir>=D.W||(q<0?w.path.length!==v:![v,v+1].includes(w.path.length)))bad.push([x,d,v,q])}
+  if(w.x!==p[p.length-1]||w.x===q||p.some(c=>c<0||c>=D.W)||p.some((c,i)=>i&&Math.abs(c-p[i-1])!==1)||(q<0?w.path.length!==v:![v,v+1].includes(w.path.length)))bad.push([x,d,v,q])}
   return{bad:bad.slice(0,5),turn:D.keeperWalk(7,1,4,null)}});
- ok(!out.walk.bad.length,'the walk is 1 hex a pip, on the rail, never ending on the Skiff');ok(out.walk.turn.x===5&&out.walk.turn.dir===-1,'it turns back at the end of the rail');
- // the Gatekeeper's turn: walk 1 hex right (die 1), aim a lance
- out.slide=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.lance=[];A.clearRolls();A.keeper.dir=1;A.forceRolls(1);await A.keeperPhase();
-  return{x:A.keeper.x,lance:S.lance.map(l=>({d:l.d,n:l.hexes.length,ys:l.hexes.map(h=>h[1])}))}});
- ok(out.slide.x===5,'a roll of 1 walks it 1 hex the way it heads');
- ok(out.slide.lance.map(l=>l.d).join()==='SW,S,SE'&&out.slide.lance.every(l=>l.ys.every(y=>y>=D.A0&&y<=D.KY)),'a fan of three warned lances (down-left, straight down, down-right), inside the arena');
+ ok(!out.walk.bad.length,'the walk is 1 hex a pip, on the rail, never ending on the Skiff');ok(out.walk.turn.x===5,'it turns back at the end of the rail');
+ // the Gatekeeper's turn: walk 1 hex the way the preview says, aim its beams
+ out.slide=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.lance=[];A.clearRolls();await A.keeperPhase();S.lance=[];S.ship.hull=4;A.keeper.x=4;A.keeper.step=1;const q=S.ship,said=A.bossAnswer({x:q.x,y:q.y,a:q.alt}).x;await A.keeperPhase();
+  return{x:A.keeper.x,said,lance:S.lance.filter(l=>!l.relay).map(l=>({d:l.d,n:l.hexes.length,ys:l.hexes.map(h=>h[1])}))}});
+ ok(out.slide.x===out.slide.said&&[3,5].includes(out.slide.x),'a step of 1 walks it 1 hex, the way the preview said');
+ ok(out.slide.lance.map(l=>l.d).sort().join()==='S,SE,SW'&&out.slide.lance.every(l=>l.ys.every(y=>y>=D.A0&&y<=D.KY)),'a fan of three warned lances (down-left, straight down, down-right), inside the arena');
  ok((out.slide.lance.find(l=>l.d==='S')||{n:0}).n===D.KY-D.A0,'the straight lance runs down its column to the arena floor');
- // v0.33.0: every hex you can hit it from is on the fan, and the lance needs TUNE.lanceNeed (5+)
+ // v0.33.0: every hex you can hit it from is on the fan
  out.fanCover=await page.evaluate(()=>{const A=__astroRush,S=A.S,k=A.keeper,D=A.DBG,on=new Set(S.lance.flatMap(l=>l.hexes.map(h=>h+'')));let lined=0,off=0;
-  for(const d of['S','SW','SE'])for(const[x,y]of A.hex.hexLine(k.x,D.KEEP_Y,d,4))if(y>=D.ARENA_Y0){lined++;if(!on.has(x+','+y))off++}return{lined,off,need:A.TUNE.lanceNeed}});
- ok(out.fanCover.lined>0&&out.fanCover.off===0,'no hex in ray range of the Gatekeeper is left off the fan');ok(out.fanCover.need===5,'the lance hits on 5+');
+  for(const d of['S','SW','SE'])for(const[x,y]of A.hex.hexLine(k.x,D.KEEP_Y,d,4))if(y>=D.ARENA_Y0){lined++;if(!on.has(x+','+y))off++}return{lined,off}});
+ ok(out.fanCover.lined>0&&out.fanCover.off===0,'no hex in ray range of the Gatekeeper is left off the fan');
  if(process.env.SHOT){await page.waitForTimeout(400);await page.screenshot({path:process.env.SHOT+'-lance.png'})}
- // stand on the lance: it fires (6 hits), it walks 6 hexes (5 to 8 and back to 5), and the old hexes fade
+ // stand on a beam: it hits for certain, the Gatekeeper walks 6 hexes (from F, left to A and back to B, or right to I and back to F), and the old hexes fade
  out.hit=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,[x,y]=S.lance[0].hexes[0];s.x=x;s.y=y;s.alt=1;A.syncRP();
-  const h0=s.hull;A.clearRolls();A.forceRolls(6,6);let done=false;const fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);await new Promise(r=>setTimeout(r,40))}
+  const h0=s.hull;A.keeper.x=5;A.keeper.step=6;let done=false;const fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);await new Promise(r=>setTimeout(r,40))}
   for(const f of A.fxInfo())fx.add(f.split(':')[0]);return{lost:h0-s.hull,x:A.keeper.x,fx:[...fx]}});   // the fade can outlast the phase when die rolls are Off
- ok(out.hit.lost===1,'lance hit costs a shield');ok(out.hit.x===5,'a 6 walks it to the rail\'s end and back');
+ ok(out.hit.lost===1,'lance hit costs a shield');ok([1,5].includes(out.hit.x),'6 hexes take it to the rail\'s end and back: '+out.hit.x);
  ok(out.hit.fx.includes('fade'),'spent lance fades out');
  // it never lands on the Skiff: it goes one hex further, over it
- out.block=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;s.x=A.keeper.x+1;s.y=A.DBG.KEEP_Y;s.alt=1;A.syncRP();S.lance=[];A.clearRolls();A.keeper.dir=1;A.forceRolls(1);await A.keeperPhase();const x=A.keeper.x;A.keeper.x=5;return x});
- ok(out.block===7,'it steps over the Skiff rather than land on it');
+ out.block=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;A.keeper.x=0;s.x=1;s.y=A.DBG.KEEP_Y;s.alt=1;A.syncRP();S.lance=[];A.keeper.step=1;await A.keeperPhase();const x=A.keeper.x;Object.assign(A.keeper,{x:5,sh:0});return x});
+ ok(out.block===2,'it steps over the Skiff rather than land on it');
  // three hits: the cinematic
  await park(5,D.A0+1,1,3);
  const hit=async last=>{await page.evaluate(()=>{const A=__astroRush;A.S.shot=false;A.S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh()});

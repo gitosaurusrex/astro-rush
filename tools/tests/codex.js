@@ -21,7 +21,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 
 /* ---- the numbers the pages quote, read from the running game (?debug exposes DBG) ---- */
 async function facts(page){return page.evaluate(()=>{const A=__astroRush,D=A.DBG,T=A.TUNE,r=y=>y+1,span=(a,b)=>a===b?String(a):a+'–'+b;
- const f={version:D.VERSION,TUNE:T,SPEC:D.SPEC,SALVAGE:D.SALVAGE,PERKS:D.PERKS,ship:{shields:4},cf:{alt3:T.crossfireNeed+1},
+ const f={version:D.VERSION,TUNE:T,SPEC:D.SPEC,SALVAGE:D.SALVAGE,PERKS:D.PERKS,ship:{shields:4},boss:{thrust:A.rules.DiceFree.THRUST,every:A.rules.DiceFree.EVERY,fuel:A.rules.DiceFree.FUEL,stride:T.keeperStride},
   board:{cols:D.W,rows:D.L,zoneRows:D.MAXROW-D.ZONE_Y+1},darts:{l1:D.dartsFor(1),max:D.dartsFor(99)},
   sectorA:{turrets:3,flak:1},sectorB:{turrets:4,flak:2}};
  /* salvage's d20 (v0.36.0): the roll a kill needs at its base chance, and what a dry kill or running low takes off */
@@ -31,7 +31,7 @@ async function facts(page){return page.evaluate(()=>{const A=__astroRush,D=A.DBG
   maxRow:r(D.MAXROW),spire:r(D.SPIRE_Y),armour:span(r(D.WALL_Y),D.L),overmind:span(r(D.SPIRE_Y),D.L),wake:r(D.OM_WAKE_Y),rocket:r(D.ROCKET_Y)};
  /* the Gatekeeper's arena (v0.28.0): the last rows of Sector A, with its rail on the row before the inner wall */
  if(D.KEEP_Y!=null){f.rows.sectorA=span(r(D.OUTER_Y+1),r(D.ARENA_Y0-1));f.rows.arena=span(r(D.ARENA_Y0),r(D.KEEP_Y));f.rows.arenaFirst=r(D.ARENA_Y0);
-  f.rows.rail=r(D.KEEP_Y);f.rows.keeperWake=r(D.KEEP_WAKE);f.keeper={fuel:T.keeperFuel,lance:T.lanceNeed,lance3:T.lanceNeed+1,alt:'0–2'}}
+  f.rows.rail=r(D.KEEP_Y);f.rows.keeperWake=r(D.KEEP_WAKE);f.keeper={fuel:T.keeperFuel,alt:'0–2'}}
  else f.rows.sectorA=span(r(D.OUTER_Y+1),r(D.INNER_Y-1));
  return f})}
 const pick=(o,k)=>k.split('.').reduce((v,p)=>v==null?v:v[p],o);
@@ -247,8 +247,8 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  await park(3,D.A0+1,1);
  /* inside the arena: its edge force field stands behind the Skiff (v0.33.1) */
  await page.evaluate(A0=>__astroRush.raiseEdge(A0),D.A0);
- /* its turn: walk 3 hexes (v0.49.0) back to the middle of its rail, then warn of its fan of three laser beams (v0.33.0) */
- await page.evaluate(async()=>{const A=__astroRush;A.S.lance=[];Object.assign(A.keeper,{x:7,dir:-1});A.clearRolls();A.forceRolls(3);await A.keeperPhase();A.setAim('N');A.refresh()});
+ /* its turn: walk to near the middle of its rail, then warn of its own fan and its relay's (v0.51.0) */
+ await page.evaluate(async()=>{const A=__astroRush;A.S.lance=[];Object.assign(A.keeper,{x:2,step:2});await A.keeperPhase();A.setAim('N');A.refresh()});
  let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
  const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
  await shot(page,'gk-arena.jpg',around({x:(p.x+k.x)/2,y:(p.y+k.y)/2+20},1040,585),{css:true});

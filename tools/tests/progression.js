@@ -79,8 +79,8 @@ for (const hp of [5,3,2,1]) for (let i=0;i<12;i++) {
 }
 const a = progression(3,24), b = progression(4,24);
 assert.deepEqual(a.phases[0],b.phases[0]);
-/* recorded at v0.50.0: the archive's missions predate the Gatekeeper's longer walk and Sector A's extra row, which change every seed's flight */
-assert.equal(a.winBySeed,'000000110111011100001110');
+/* recorded at v0.51.0: the archive's missions predate the longer arena and the boss fights without dice, which change every seed's flight */
+assert.equal(a.winBySeed,'010001110101011011011100');
 assert.deepEqual(b,progression(4,24));
 assert.equal(b.phases[1].reflectedTurns,0);
 assert.equal(b.phases[1].noFanExit,0);

@@ -4,6 +4,18 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-31
+
+### Changed
+- **No dice in the boss fights.** You asked for both bosses to go diceless. In the Gatekeeper's arena and the Overmind's you now get 3 thrust every turn, and nothing misses: not your ray, their beams or their rockets. The sectors keep their dice.
+- **Shields break.** Your ray breaks a shield instead of being absorbed. The Overmind starts with four of its five spires shielded and moves the shields it has left to the spires you could hit most easily, always leaving one open. Each Pylon you destroy on the way there takes one away. The Gatekeeper starts with a shield of its own.
+- **Pylons in both arenas.** A Pylon counts down over its hex and gives the boss a new shield every 3 turns. One hit destroys it and gives you 2 fuel, and another rises two turns later on a hex marked in advance.
+- **The Gatekeeper walks without a die.** Its roll, 1 to 6 hexes, now happens out of sight before your turn. Gold frames show the two hexes it can reach, and it picks the one that leaves you the worse shot. A crystal on its track, the relay, goes to the column you stop in and fires a second fan of beams from there. Once it is down to 2 hits, its beams turn back off the arena's sides.
+- **You can see the reply coming.** Point at a hex, or stay put, and the board shows what the boss will do if you stop there: where the Gatekeeper and its relay will go, or which spires the Overmind will leave open. Arrows mark hexes that line up with two spires.
+
+### Added
+- **Straight into either fight.** `?debug&fight=gatekeeper` and `?debug&fight=overmind` open the game in the fight. **Boss fight playtest** in the debug menu has the settings.
+
 ## [0.50.0] - 2026-12-31
 
 ### Changed

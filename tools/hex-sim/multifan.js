@@ -1,10 +1,10 @@
-// Seeded mission comparison. Use "tuned" to test the optional difficulty pair.
+// Seeded mission comparison. Use "tuned" to test a faster first rocket.
 // Pass "reflex" as the last argument to drive sim.js with the game's autopilot.
 'use strict';
 const sim = require('./sim');
 const {create} = require('../../autopilot');
 const n = Number(process.argv[2] || 2000), tuned = process.argv[3] === 'tuned';
-const tune = tuned ? {firstRocketFlight:3, crossfireNeed:3} : {};
+const tune = tuned ? {firstRocketFlight:3} : {};
 const reflex = process.argv[4] === 'reflex';
 const phases = {};
 let rolls = 0, overlaps = 0;

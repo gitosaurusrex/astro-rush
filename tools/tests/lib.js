@@ -1,5 +1,5 @@
 // Shared Playwright helpers for the Astro Rush checks. The game loads with ?debug so the test helpers
-// (forceRolls, kill, slideShields) are on window.__astroRush.
+// (forceRolls, kill, setShields) are on window.__astroRush.
 // Where jsDelivr is blocked (some sandboxes), set ASTRO_VENDOR to a folder holding the npm packs
 // three-0.158.0/package and jsfxr-1.4.1/package (npm pack three@0.158.0 jsfxr@1.4.1, then extract);
 // set ASTRO_NO_AUDIO=1 to skip the music files.

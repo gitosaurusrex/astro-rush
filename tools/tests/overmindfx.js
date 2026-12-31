@@ -25,13 +25,15 @@ const {open,start}=require('./lib');
  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+15000));
  out.idle=await page.evaluate(()=>({sleeves:__astroRush.shieldSleeves(),och:__astroRush.och}));
  ok(JSON.stringify(out.idle.sleeves.filter(q=>q.vis).map(q=>[q.sec,q.b]))==='[[1,1],[3,1]]','sleeves stand whole on spires B and D ('+JSON.stringify(out.idle.sleeves)+')');
- // the Overmind's turn: the line fires (you are off it), the shield die rolls 6 (move right)
- await page.evaluate(()=>{const A=__astroRush;A.clearRolls();A.forceRolls(6);A.doHold()});
+ // the Overmind's turn: the line fires (you are off it), it moves its two shields where it said it would
+ await page.evaluate(()=>{const A=__astroRush;const S=A.S,s=S.ship;S.df.n=2;S.df.py={at:0,t:9,next:0};for(const e of S.ents)if(e.boss)e.alive=false;window.went=A.bossAnswer({x:s.x,y:s.y,a:s.alt}).secs.slice().sort();A.doHold()});
+ const went=await page.evaluate(()=>window.went),gone=[1,3].filter(i=>!went.includes(i)),come=went.filter(i=>![1,3].includes(i)),part=(q,l)=>l.some(i=>new RegExp('(^| )'+i+':0\\.\\d').test(q.sl));
+ ok(went.length===2&&gone.length&&come.length,'the shields have somewhere to go: '+went);
  const tl=[];let shot1=false,shot2=false;
  for(let elapsed=0;elapsed<25000;elapsed+=80){const q=await page.evaluate(()=>{const A=__astroRush;return{t:0,ph:A.S.phase,busy:A.busy,och:Math.min(...window.charged.map(k=>A.och[k]||0)),laser:A.fxInfo().filter(f=>/^laser/.test(f)).length,shb:A.shb,sl:(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' '),sh:A.overmind.shields.join('')}});
   q.t=elapsed;tl.push(q);
   if(process.env.SHOT&&!shot1&&q.och>.6){shot1=true;await page.screenshot({path:process.env.SHOT+'-charge.png'})}
-  if(process.env.SHOT&&!shot2&&Object.values(q.shb).some(b=>b>.3&&b<.8)&&q.sh==='24'&&/2:0\.[3-7]/.test(q.sl)){shot2=true;await page.screenshot({path:process.env.SHOT+'-build.png'})}
+  if(process.env.SHOT&&!shot2&&Object.values(q.shb).some(b=>b>.3&&b<.8)&&part(q,come)){shot2=true;await page.screenshot({path:process.env.SHOT+'-build.png'})}
   if(q.ph==='move'&&!q.busy&&q.t>1500)break;await page.clock.fastForward(80)}
  await page.clock.resume();
  out.timeline=tl.map(q=>`${q.t} ${q.ph} och=${q.och.toFixed(2)} laser=${q.laser} sh=${q.sh} shb=${JSON.stringify(q.shb)} sleeves=[${q.sl}]`);
@@ -40,18 +42,18 @@ const {open,start}=require('./lib');
  ok(tl.some(q=>q.laser===11),'eleven laser beams fire in one volley');
  ok(firstLaser>=0,'the crossfire fires as a laser beam');
  ok(tl[tl.length-1].och===0,'the crystal settles back after the volley');
- ok(tl.some(q=>/(^| )1:0\.\d/.test(q.sl)),'the shield leaving spire B dismantles (part-built sleeve on B)');
- ok(tl.some(q=>/(^| )2:0\.\d/.test(q.sl)),'the shield arriving on spire C builds up (part-built sleeve on C)');
- ok(!tl.some(q=>/(^| )2:0\.\d/.test(q.sl)&&/(^| )1:0\.\d/.test(q.sl)),'it powers down first, then up (never both part-built at once)');
+ ok(tl.some(q=>part(q,gone)),'a shield that leaves dismantles (part-built sleeve on '+gone+')');
+ ok(tl.some(q=>part(q,come)),'a shield that arrives builds up (part-built sleeve on '+come+')');
+ ok(!tl.some(q=>part(q,gone)&&part(q,come)),'it powers down first, then up (never both part-built at once)');
  const end=tl[tl.length-1];
- ok(end.sh==='24'&&end.sl==='2:1 4:1'&&!Object.keys(end.shb).length,'after the move: whole sleeves on C and E only ('+end.sl+')');
- // a Pylon kill dismantles its shield
- out.pylon=await page.evaluate(async()=>{const A=__astroRush,S=A.S,om=A.overmind;om.shields=[2,4];S.ship.x=8;const g=S.ents.find(e=>e.type==='gen');g.alive=true;A.kill(g,true);
+ ok([...end.sh].sort().join()===went.join()&&end.sl===went.map(i=>i+':1').join(' ')&&!Object.keys(end.shb).length,'after the move: whole sleeves on the shielded spires only ('+end.sl+')');
+ // a sector Pylon's kill dismantles one of the starting shields
+ out.pylon=await page.evaluate(async()=>{const A=__astroRush,S=A.S,om=A.overmind;om.shields=[2,4];Object.assign(S.df,{shields:2,gens:0,n:2,py:null});S.ship.x=8;const g=S.ents.find(e=>e.type==='gen'&&!e.boss);g.alive=true;A.kill(g,true);
   const r={shields:om.shields.slice(),shb:A.shb};await new Promise(res=>setTimeout(res,250));r.mid=(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b);await new Promise(res=>setTimeout(res,900));r.end=(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b);return r});
  ok(JSON.stringify(out.pylon.shields)==='[2]'&&out.pylon.shb[4]>.9,'a Pylon kill starts dismantling the shield on E ('+JSON.stringify(out.pylon)+')');
  ok(out.pylon.end.join(' ')==='2:1','the dismantled sleeve is gone');
  // Reduce motion: the shields switch at once
- out.still=await page.evaluate(async()=>{const A=__astroRush,om=A.overmind;A.setOpt('motion',true);om.shields=[0,2];const t=performance.now();await A.slideShields(om,1);
+ out.still=await page.evaluate(async()=>{const A=__astroRush,om=A.overmind;A.setOpt('motion',true);om.shields=[0,2];const t=performance.now();await A.setShields(om,[1,3]);
   const r={ms:Math.round(performance.now()-t),shb:A.shb,shields:om.shields.slice()};await new Promise(res=>setTimeout(res,200));r.sl=(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' ');A.setOpt('motion',false);return r});
  ok(out.still.ms<100&&!Object.keys(out.still.shb).length&&out.still.sl==='1:1 3:1','Reduce motion: the shields switch at once ('+JSON.stringify(out.still)+')');
  // v0.42.2: a crossfire line stops just before the first ground piece in its way (the piece's hex isn't on it). Spire I's straight line runs down column I

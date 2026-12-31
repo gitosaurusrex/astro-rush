@@ -46,9 +46,10 @@ function guarded(g, fan, hp, turn, ship) {
 
 // Rank direct fans before adding mirrors. Never re-plan after the warning:
 // the only change before resolution is removing a destroyed source.
-function volley(g, ship, om, ents, turn, {mirrors=true,multi=true}={}) {
+// A shielded spire can fire too (at five spires only since v0.51.0; shielded:false is the rule before that, for old studies).
+function volley(g, ship, om, ents, turn, {mirrors=true,multi=true,shielded=true}={}) {
   if (!multi || om.hp > 4 || !g.TUNE.crossfireFan) {
-    const base = g.pickCrossfire(ship.x,ship.y,g.closedSecs(om),g.TUNE.crossfireLines,ents);
+    const base = g.pickCrossfire(ship.x,ship.y,shielded ? om.down || [] : g.closedSecs(om),g.TUNE.crossfireLines,ents);
     return mirrors && g.TUNE.crossfireFan ? guarded(g,base,om.hp,turn,ship) : base;
   }
   const lines = g.crossLines(om.down || [],ents);
@@ -122,7 +123,7 @@ function reactions(g, view, m, launch, moves, shotAt, bias) {
     const attack = spire(shot);
     const contact = rocket && g.rocketForecast(rocket,{x,y,alt:a},state.ents,state.cells).hit;
     return { cell:y*g.W+x, cost:o.cost, fuel:o.fuel, contact, shot, attack,
-      fanChance:(7-g.TUNE.crossfireNeed-(a === 3 ? 1 : 0))/6, habit:bias ? bias(o,shot,ship) : 0 };
+      fanChance:1, habit:bias ? bias(o,shot,ship) : 0 };
   });
 }
 
