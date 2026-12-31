@@ -4,7 +4,7 @@
 // up (OCH), then the line fires as a laser beam (FX 'laser') and the crystal settles back. The shields no longer fly
 // from spire to spire: a shield leaving a spire dismantles from the top, then the spire it moves to builds one up from
 // the deck (SHB build levels, one kept sleeve per spire). A Pylon kill dismantles its shield; Reduce motion switches them
-// at once. Since v0.42.2 a line stops at the first ground piece in its way (a test turret on I58 shelters I57) and
+// at once. Since v0.42.2 a line stops at the first ground piece in its way (a test turret on I59 shelters I58) and
 // runs on once that piece is destroyed. SHOT=<prefix> saves a frame mid-charge and one mid-build.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open({clock:true,...(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:process.env.LITE?{q:"?debug&lite",viewport:{width:900,height:600}}:{})});
@@ -55,14 +55,14 @@ const {open,start}=require('./lib');
   const r={ms:Math.round(performance.now()-t),shb:A.shb,shields:om.shields.slice()};await new Promise(res=>setTimeout(res,200));r.sl=(A.shieldSleeves()||[]).filter(q=>q.vis).map(q=>q.sec+':'+q.b).join(' ');A.setOpt('motion',false);return r});
  ok(out.still.ms<100&&!Object.keys(out.still.shb).length&&out.still.sl==='1:1 3:1','Reduce motion: the shields switch at once ('+JSON.stringify(out.still)+')');
  // v0.42.2: a crossfire line stops just before the first ground piece in its way (the piece's hex isn't on it). Spire I's straight line runs down column I
- // through a synthetic turret on I58. The real approach is empty.
+ // through a synthetic turret on I59. The real approach is empty.
  out.block=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,om=A.overmind;A.setOpt('motion',false);
   const t={type:'turret',id:S.nextId++,x:8,y:D.ZONE_Y+1,zone:'C',alive:true,hp:1};S.ents.push(t);A.syncRP();om.shields=[0,2];om.down=[];om.hp=5;
   s.x=8;s.y=D.ZONE_Y;s.alt=0;s.hull=4;S.shot=true;S.phase='fire';S.thrust=0;S.left=0;S.plan=0;
   S.cf=A.pickCrossfire(s.x,s.y,A.closedSecs(om),1,S.ents);A.refresh();
   const I=S.cf.find(l=>l.sec===4&&l.d==='S'),onI=l=>l.hexes.some(([x,y])=>x===8&&y===D.ZONE_Y);
   return{sec:S.cf.map(l=>l.sec+l.d).join(' '),hexes:I&&I.hexes.map(p=>p.join(',')).join(' '),full:I&&I.full.length,stop:I&&I.stop&&I.stop.type,on:S.cf.some(onI),log:S.log.length}});
- ok(out.block.stop==='turret'&&out.block.hexes===`8,61 8,60 8,59 8,58`&&out.block.full===6&&!out.block.on,'spire I\'s straight line stops just before the turret on I58 (its hex not red), I57 behind it is off the line ('+JSON.stringify(out.block)+')');
+ ok(out.block.stop==='turret'&&out.block.hexes===`8,62 8,61 8,60 8,59`&&out.block.full===6&&!out.block.on,'spire I\'s straight line stops just before the turret on I59 (its hex not red), I58 behind it is off the line ('+JSON.stringify(out.block)+')');
  // the Overmind fires: no crossfire roll against the Skiff sheltered behind the turret (the turret itself still shoots)
  await page.waitForTimeout(300);out.warnMine=await page.evaluate(()=>__astroRush.ovInfo().beams||0);
  await page.evaluate(()=>{const A=__astroRush;A.S.log=[];A.clearRolls();A.forceRolls(6,3);A.doHold()});
@@ -76,5 +76,5 @@ const {open,start}=require('./lib');
  out.unblock=await page.evaluate(()=>{const A=__astroRush,S=A.S,D=A.DBG,om=A.overmind;om.shields=[0,2];S.cf=A.pickCrossfire(8,D.ZONE_Y,A.closedSecs(om),1,S.ents);
   const t=S.ents.find(e=>e.type==='turret'&&e.x===8&&e.y===D.ZONE_Y+1);const before=S.cf.some(l=>l.hexes.some(([x,y])=>x===8&&y===D.ZONE_Y));A.kill(t,false);A.refresh();
   const I=S.cf.find(l=>l.sec===4&&l.d==='S');return{before,after:S.cf.some(l=>l.hexes.some(([x,y])=>x===8&&y===D.ZONE_Y)),stop:I&&I.stop,n:I&&I.hexes.length}});
- ok(!out.unblock.before&&out.unblock.after&&out.unblock.stop===null&&out.unblock.n===6,'with the turret destroyed the line runs on over I57 ('+JSON.stringify(out.unblock)+')');
+ ok(!out.unblock.before&&out.unblock.after&&out.unblock.stop===null&&out.unblock.n===6,'with the turret destroyed the line runs on over I58 ('+JSON.stringify(out.unblock)+')');
  out.errors=errors;out.fails=fails;console.log(JSON.stringify(out,null,1));await browser.close();process.exit(fails.length||errors.length?1:0)})();

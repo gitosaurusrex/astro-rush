@@ -18,7 +18,7 @@ const assert=require('node:assert/strict');
     [0,1,2,3].map(i=>lock(i,3)),lock(0,2),lock(1,1),lock(2,5,[{type:'missile',alive:true}]),test.fan.map(l=>l.hexes),
     document.querySelector('#altim .locked').dataset.l]
   });
-  assert.deepEqual(init,[1,1,false,false,[0,1,2,3],null,null,null,[[[5,59]]],'1']);
+  assert.deepEqual(init,[1,1,false,false,[0,1,2,3],null,null,null,[[[5,60]]],'1']);
   assert(await page.isVisible('#pulseAlert'));
   await shot('lock');
   await page.evaluate(()=>{const a=__astroRush;a.setPlanTo(0);a.setOpt('motion',false)});

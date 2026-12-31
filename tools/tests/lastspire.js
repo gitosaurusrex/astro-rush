@@ -23,11 +23,11 @@ const {open,start}=require('./lib');
   await toggle.selectOption('surge');await page.click('#arenaSetup [type=submit]');await idle();
   const fast=await state();
   assert.deepEqual(fast,{...normal,limit:3,right:true,exits:1});
-  // F60 is clear of the fan, but the third step of the flight reaches it.
+  // F61 is clear of the fan, but the third step of the flight reaches it.
   const hit=await page.evaluate(async()=>{
    const a=__astroRush,s=a.S;
    a.clearRolls();a.forceRolls(6,1,2);
-   await a.doMove(a.options().find(o=>o.x===5&&o.y===59&&o.a===1));
+   await a.doMove(a.options().find(o=>o.x===5&&o.y===a.DBG.ZONE_Y+3&&o.a===1));
    if(s.phase==='fire')await a.doHold();
    return [s.ship.hull,a.labStats().rocket]
   });
@@ -37,6 +37,6 @@ const {open,start}=require('./lib');
    await idle();assert.equal((await state()).limit,2)
   }
   assert.deepEqual(errors,[]);
-  console.log('Last spire passed. F60 threatened, D60 clear, full-speed flight hits once. Earlier and fuel-limited launches unchanged.')
+  console.log('Last spire passed. F61 threatened, D61 clear, full-speed flight hits once. Earlier and fuel-limited launches unchanged.')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

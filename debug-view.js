@@ -23,11 +23,13 @@ const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG)
 /* format 2 files from v0.44.0 on may also carry the checkpoint: S.cp is true once it is set (the game keeps a whole copy
    of the state there; a recorded turn keeps only the flag) and S.start.conts counts continues */
 /* files from v0.48.0 on also carry FIGHT_START, the hex the Overmind fight starts on; without it nothing is marked */
+/* files from v0.49.0 on carry the Gatekeeper's heading (dir on its piece, -1 left or 1 right) and KEEP_STRIDE, the hexes a
+   6 walks it; without them it slid 1 hex on a d6 */
 /* replay format 2 (v0.37.1) adds the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's
    height, the to-hit rolls of the warned laser lines, the approach zone's floor and which pieces can drop salvage */
 const RULES=GAME?(D=>({FIGHT_START:D.FIGHT_START,SPEC:D.SPEC,VERSION:D.VERSION,SECT_NAME:D.SECT_NAME,ZONE_Y:D.ZONE_Y,WALL_Y:D.WALL_Y,SPIRE_Y:D.SPIRE_Y,SPIRES:D.SPIRES,MAXROW:D.MAXROW,W:D.W,L:D.L,COLS:D.COLS,
  OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y,ARENA_Y0:D.ARENA_Y0,KEEP_Y:D.KEEP_Y,SECTIONS:A.SECTIONS,ghostPenalty:D.SALVAGE.ghostPenalty,
- KEEP_WAKE:D.KEEP_WAKE,OM_WAKE_Y:D.OM_WAKE_Y,ROCKET_Y:D.ROCKET_Y,FIRST_FLIGHT:A.TUNE.firstRocketFlight,SEAL_W:D.SEAL_W,NEED:{crossfire:A.TUNE.crossfireNeed,laser:A.TUNE.lanceNeed},ZONE_FLOOR:true,SALV_TYPES:Object.keys(D.SALVAGE.base)}))(A.DBG):FILE.data.rules;
+ KEEP_WAKE:D.KEEP_WAKE,KEEP_STRIDE:A.TUNE.keeperStride,OM_WAKE_Y:D.OM_WAKE_Y,ROCKET_Y:D.ROCKET_Y,FIRST_FLIGHT:A.TUNE.firstRocketFlight,SEAL_W:D.SEAL_W,NEED:{crossfire:A.TUNE.crossfireNeed,laser:A.TUNE.lanceNeed},ZONE_FLOOR:true,SALV_TYPES:Object.keys(D.SALVAGE.base)}))(A.DBG):FILE.data.rules;
 /* replays from before v0.21 carry no spires: they draw with today's layout */
 const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,SPIRE_Y=RULES.SPIRE_Y??WALL_Y-1,SPIRES=RULES.SPIRES||[0,2,4,6,8],VERSION=GAME?RULES.VERSION:FILE.data.game;
 /* hex geometry, the same as the game's (flat-topped hexes in offset columns; tools/tests/debugview.js compares them) */
@@ -123,7 +125,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
   (S.pulse!=null?` · PULSE ALT ${S.pulse} · one shield, no roll`:'')+
   (D.on.length?` · ON WARNED LINE ${D.on.map(w=>w.nm+(needOn(w.k,s.alt)?` (hits ${needOn(w.k,s.alt)}+)`:'')).join(', ')}`:'')+
   (radar.length?` · scanner dish down in ${radar.join(', ')}`:''),
-  [k?`GATEKEEPER ${k.alive?`${cn(k.x,k.y)} · ${k.hp}/${SPEC.keeper.hp} HP · ${keeperAwake(S,k)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · wall ${S.cells[INNER_Y].some(c=>c.seal)?`row ${INNER_Y+1} sealed`:'open'}`:`down · wall open · arena powered down${S.cp?` · CHECKPOINT set: Continue flies on from row ${ARENA_Y0+1}${S.start&&S.start.conts?` (continues so far: ${S.start.conts})`:''}`:''}`}`:'',
+  [k?`GATEKEEPER ${k.alive?`${cn(k.x,k.y)} · ${k.hp}/${SPEC.keeper.hp} HP · ${keeperAwake(S,k)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'}${walks(k)?' · '+walks(k):''} · wall ${S.cells[INNER_Y].some(c=>c.seal)?`row ${INNER_Y+1} sealed`:'open'}`:`down · wall open · arena powered down${S.cp?` · CHECKPOINT set: Continue flies on from row ${ARENA_Y0+1}${S.start&&S.start.conts?` (continues so far: ${S.start.conts})`:''}`:''}`}`:'',
    om?`OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}${OM_WAKE_Y!=null?` · crossfire from row ${OM_WAKE_Y+1}, rockets from row ${ROCKET_Y+1}`:''}`:''].filter(Boolean).join(' · ')]}
 /* the warned lines on one line of text: names, then each kind's to-hit roll */
 function linesText(D){if(!D.lines.length)return'';const ks=[...new Set(D.lines.map(w=>w.k))];
@@ -132,6 +134,7 @@ function linesText(D){if(!D.lines.length)return'';const ks=[...new Set(D.lines.m
 function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.laser&&V.laser.id===e.id&&V.laser.k==='ent';
  const parts=[ray?`in ray line ${V.laser.need}+`:'',n.t&&n.t!=='—'?n.t:'',sn==null?'':sn<=1?'salvage sure':`salvage ${sn}+`].filter(Boolean);
  return Object.assign({},n,{t:parts.join(' · ')||'—',ray:ray&&!n.hot})}
+const walks=k=>k.dir&&RULES.KEEP_STRIDE?`heads ${k.dir<0?'left (to A)':`right (to ${COLS[W-1]})`}, walks ${RULES.KEEP_STRIDE===6?'d6':`up to ${RULES.KEEP_STRIDE}`} hexes`:'';
 function note0(e,V,D){const{s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
@@ -142,7 +145,7 @@ function note0(e,V,D){const{s}=D;
  if(e.type==='radar')return{t:`kill: ${e.zone} guns −1`};
  if(e.type==='overmind'){const xf=D.lines.filter(w=>w.k==='crossfire');return{t:`open ${D.shOpen.join(' ')||'none'}${xf.length?` · crossfire ${xf.map(w=>w.nm.slice(3)).join(' ')}`:''}${xf.some(w=>onLine(w.l,s.x,s.y))?' · SKIFF ON IT':''}`,hot:xf.some(w=>onLine(w.l,s.x,s.y))}}
  if(e.type==='keeper'){const gl=D.lines.filter(w=>w.k==='laser'),on=gl.filter(w=>onLine(w.l,s.x,s.y));
-  return{t:`${keeperAwake(D.S,e)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · beams ${gl.length?gl.map(w=>w.l.d).join(' ')+(NEED?` ${needOn('laser',s.alt)}+`:''):'none warned'}${on.length?' · SKIFF ON '+on.map(w=>w.l.d).join(' '):''} · walks on a d6`,hot:on.length>0}}
+  return{t:`${keeperAwake(D.S,e)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · beams ${gl.length?gl.map(w=>w.l.d).join(' ')+(NEED?` ${needOn('laser',s.alt)}+`:''):'none warned'}${on.length?' · SKIFF ON '+on.map(w=>w.l.d).join(' '):''} · ${walks(e)||'walks on a d6'}`,hot:on.length>0}}
  return{t:''}}
 const salvText=c=>`${c.kind}${c.perk?' '+c.perk:''}${c.bank?' (banks: Use or P starts it)':''} · ${c.left} moves left`;
 const altOf=e=>SPEC[e.type].air?String(e.alt):'h'+SPEC[e.type].h;
@@ -161,7 +164,7 @@ function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEn
  const pos=(GAME&&!V.replay&&A.edge)?A.edge:null;if(pos&&pos.on&&pos.y0!==D.edge)out.push(`  (the 3D field stands behind row ${pos.y0+1})`);
  for(const w of D.lines){const n=needOn(w.k,s.alt);out.push(`${w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from} going ${w.l.d}${n?`, hits the Skiff on ${n}+`:''}${onLine(w.l,s.x,s.y)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}${w.l.stop?` · STOPS before the ${(SPEC[w.l.stop.type]||{name:w.l.stop.type}).name}${w.l.stop.x!=null?' on '+cn(w.l.stop.x,w.l.stop.y):''} (v0.42.2: a ground piece stops it; its hex and the hexes behind are safe)`:''}`)}
  const sealed=S.cells[INNER_Y]?S.cells[INNER_Y].map((c,x)=>c.seal&&c.w?x:-1).filter(x=>x>=0):[];
- if(sealed.length)out.push(`SEALED WALL row ${INNER_Y+1} ${sealed.length===W?COLS[0]+'–'+COLS[W-1]:sealed.map(x=>COLS[x]).join(',')} W${S.cells[INNER_Y][sealed[0]].w}: nothing passes until the Gatekeeper falls, then it sinks`);
+ if(sealed.length)out.push(`SEALED WALL row ${INNER_Y+1} ${sealed.length===W?COLS[0]+'–'+COLS[W-1]:sealed.map(x=>COLS[x]).join(',')} W${S.cells[INNER_Y][sealed[0]].w}: nothing passes until the Gatekeeper falls, then it sinks${KEEP_Y!=null&&S.cells[INNER_Y-1][0].pit?` (row ${INNER_Y}, the trench behind its track, is closed with it)`:''}`);
  if(GAME&&!V.replay){const sb=A.shb||{},ks=Object.keys(sb).filter(k=>sb[k]>0&&sb[k]<1);if(ks.length)out.push(`SHIELDS BUILDING ${ks.map(k=>SECT_NAME[k]+' '+sb[k]).join(', ')} (0 = gone, 1 = whole)`)}
  const walls=[];for(let y=0;y<L;y++){const r=[];for(let x=0;x<W;x++){const c=S.cells[y][x];if(c.w||c.f)r.push(cn(x,y)+':'+(c.w?'W'+c.w+(c.seal?' sealed':''):'')+(c.f?'F'+span(ffList(c.f)):''))}if(r.length)walls.push(`row ${y+1}: ${r.join(' ')}`)}
  out.push('WALLS (W = wall height, F = force field at those ALTs)');walls.forEach(w=>out.push('  '+w));
@@ -201,9 +204,9 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
   const here=D.live.filter(e=>e.type!=='overmind'&&e.x===x&&e.y===y),salv=(S.salv||[]).filter(q=>q.x===x&&q.y===y),ship=s.x===x&&s.y===y;
   const busyHex=here.length||salv.length||ship;
   t+=`<text x="${cx.toFixed(1)}" y="${(cy+(busyHex||c.w||c.f?-w*.2:fs*.35)).toFixed(1)}" font-size="${(busyHex||c.w||c.f?fs*.82:fs*.9).toFixed(1)}" fill="${busyHex?'#d3d8e6':'#838ba0'}" text-anchor="middle">${cn(x,y)}</text>`;
-  if((c.w||c.f)&&!busyHex)t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.24).toFixed(1)}" font-size="${(fs*.82).toFixed(1)}" font-weight="700" fill="${c.w&&c.seal?'#d9c6ff':c.w?'#f0f0f0':'#7ad7ff'}" text-anchor="middle">${(c.w?(c.seal?'SEAL ':'')+'W'+c.w:'')+(c.f?(c.w?' ':'')+'F'+span(ffList(c.f)):'')}</text>`;
+  if((c.w||c.f)&&!busyHex)t+=`<text x="${cx.toFixed(1)}" y="${(cy+w*.24).toFixed(1)}" font-size="${(fs*.82).toFixed(1)}" font-weight="700" fill="${c.w&&c.seal?'#d9c6ff':c.w?'#f0f0f0':'#7ad7ff'}" text-anchor="middle">${(c.w?(c.pit?'PIT ':c.seal?'SEAL ':'')+'W'+c.w:'')+(c.f?(c.w?' ':'')+'F'+span(ffList(c.f)):'')}</text>`;
   const chips=[];if(ship)chips.push(['SK@'+s.alt,'#ffffff','#0b2a80','#3d7bff']);
-  for(const e of here)chips.push([code(e)+(SPEC[e.type].air?'@'+e.alt:''),COL[e.type]]);
+  for(const e of here)chips.push([code(e)+(SPEC[e.type].air?'@'+e.alt:e.type==='keeper'&&e.dir?(e.dir<0?'◀':'▶'):''),COL[e.type]]);
   for(const q of salv)chips.push(['SV'+q.id,COL.salv]);
   chips.forEach((ch,i)=>{t+=chip(cx,cy+w*.06+(i-(chips.length-1)/2)*fs*1.35,...ch)})}
  /* the Gatekeeper's rail: gold dashes along its row while it stands */

@@ -92,7 +92,8 @@ assert.deepEqual(lanes,[144,198]);
 const base=run('guarded',24), moving=run('adaptive',24);
 assert.deepEqual(base.phases[0],moving.phases[0]);
 assert.deepEqual(moving,run('adaptive',24));
-assert.equal(base.winBySeed,require('../../design/overmind-refraction/guarded.json').winBySeed.slice(0,24));
+/* recorded at v0.50.0: the archive's missions predate the Gatekeeper's longer walk and Sector A's extra row, which change every seed's flight */
+assert.equal(base.winBySeed,'000000111110011101001110');
 timers.sort((a,b)=>a-b);
 console.log({lanes,positions,changed,habits,rejected,escapes,smokeMissions:72,
   medianMs:timers[Math.floor(.5*timers.length)],p95Ms:timers[Math.floor(.95*timers.length)]});

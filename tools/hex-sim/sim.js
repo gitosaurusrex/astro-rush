@@ -88,7 +88,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', code + ';return {altitudeVolley:typeof altitudeVolley==="function"?altitudeVolley:null,planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,FIGHT_START:typeof FIGHT_START==="undefined"?null:FIGHT_START,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'));  // THREE: the logic slice builds a few colours (v0.33.1)
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', code + ';return {altitudeVolley:typeof altitudeVolley==="function"?altitudeVolley:null,planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,FIGHT_START:typeof FIGHT_START==="undefined"?null:FIGHT_START,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,keeperWalk:typeof keeperWalk==="undefined"?null:keeperWalk,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'));  // THREE: the logic slice builds a few colours (v0.33.1)
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
   return GAME;
@@ -486,7 +486,7 @@ function p2Kill(G, e) {
   if (e.type === 'gen') { G.gensDown++; const om = p2om(G); if (om && om.alive && om.shields.length) { const c = k => g.SPIRES[k]; let i = 0; om.shields.forEach((q, j) => { if (Math.abs(c(q) - s.x) < Math.abs(c(om.shields[i]) - s.x)) i = j; }); om.shields.splice(i, 1); } }
   if (e.type === 'overmind') G.won = true;
   if (e.type === 'keeper') { // the wall sinks, +TUNE.keeperFuel, and a perk is banked for later
-    for (const c of G.cells[g.INNER_Y]) if (c.seal) { c.w = 0; c.f = 0; c.seal = false; }
+    for (const r of G.cells) for (const c of r) if (c.seal) { c.w = 0; c.f = 0; c.seal = false; }
     s.fuel = Math.min(g.TUNE.startFuel, s.fuel + (g.TUNE.keeperFuel || 0)); G.lance = [];
     G.bank = ['overcharge', 'lock', 'deflector', 'coldburn', 'ghost'][Math.floor(G.R() * 5)];
     // as the game does (dropBanked): the perk drops in a canister on the Gatekeeper's hex, banked once you fly through it
@@ -652,14 +652,16 @@ function cfPick(g, s, om, T, ents) {
   const shut = g.closedSecs(om);
   return T.cfMode === 'all' ? g.crossLines(shut, ents) : g.pickCrossfire(s.x, s.y, shut, T.crossfireLines, ents);
 }
-// the Gatekeeper's turn, as keeperPhase in index.html: the warned lance fires, the slide die, then the next lance
+// the Gatekeeper's turn, as keeperPhase in index.html: the warned lance fires, it walks its die roll (keeperWalk, v0.49.0;
+// 1 hex on a d6 before that, when ASTRO_INDEX points at an older page), then the next lance
 function p2KeeperPhase(G) {
   const g = game(), T = g.TUNE, s = G.ship, k = p2keeper(G);
   if (!k || !k.alive || s.y < g.KEEP_WAKE || s.y > g.KEEP_Y) { G.lance = []; return; }
   G.kTurns = (G.kTurns || 0) + 1;
   for (const l of G.lance || []) if (l.hexes.some(([hx, hy_]) => hx === s.x && hy_ === s.y)) { G.lanceRolls = (G.lanceRolls || 0) + 1; if (d6(G) >= (T.lanceNeed || T.crossfireNeed) + (s.alt >= 3 ? 1 : 0)) dmg(G, 1, 'lance'); if (s.hull <= 0) return; }
   const v = d6(G), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0, nx = k.x + dir;
-  if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === g.KEEP_Y)) k.x = nx;
+  if (g.keeperWalk) { const w = g.keeperWalk(k.x, k.dir, v, s); k.x = w.x; k.dir = w.dir; }
+  else if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === g.KEEP_Y)) k.x = nx;
   G.lance = g.pickLance(k.x, s.x, s.y, G.ents);
 }
 function runP2Bot(n, ap, opt, tune, from, pk) {
@@ -713,7 +715,7 @@ if (require.main === module) {
   if (process.argv[3] === 'keeper') { // the Gatekeeper's attack: today's one diagonal vs the fan of three (v0.33.0)
     const r = (name, tune) => { const st = runP2(n, tune), pct = x => (100 * x / st.runs).toFixed(1) + '%', rep = report(name, st), k = st.keeperKills || 1;
       return { name, win: rep.win, gatekeeperKills: pct(st.keeperKills), shieldsToLance: rep.dmgPerGame.lance || '0.00', lanceRollsPerMission: (st.lanceRolls / st.runs).toFixed(2), keeperTurnsToKill: (st.killTurns / k).toFixed(1), fuelAtKill: (st.fuelAtKill / k).toFixed(1), diedInArena: Object.fromEntries(Object.entries(st.arenaDeaths || {}).map(([c, v]) => [c, pct(v)])), losses: rep.losses, avgHullOnWin: rep.avgHullOnWin }; };
-    const sets = { today: ['Today: one diagonal, 4+', { lanceFan: 0, lanceNeed: 4, lanceReach: 12 }], fan4: ['Fan of three, 4+', { lanceFan: 1, lanceNeed: 4, lanceReach: 12 }], fan5: ['Fan of three, 5+', { lanceFan: 1, lanceNeed: 5, lanceReach: 12 }], fan6: ['Fan of three, 6+', { lanceFan: 1, lanceNeed: 6, lanceReach: 12 }], fan4r3: ['Fan of three, 4+, lances reach 3 hexes', { lanceFan: 1, lanceNeed: 4, lanceReach: 3 }], fan4r2: ['Fan of three, 4+, lances reach 2 hexes', { lanceFan: 1, lanceNeed: 4, lanceReach: 2 }] };
+    const sets = { now: ['The rules as they are', {}], stride3: ['Gatekeeper walks 1-3 hexes', { keeperStride: 3 }], today: ['Today: one diagonal, 4+', { lanceFan: 0, lanceNeed: 4, lanceReach: 12 }], fan4: ['Fan of three, 4+', { lanceFan: 1, lanceNeed: 4, lanceReach: 12 }], fan5: ['Fan of three, 5+', { lanceFan: 1, lanceNeed: 5, lanceReach: 12 }], fan6: ['Fan of three, 6+', { lanceFan: 1, lanceNeed: 6, lanceReach: 12 }], fan4r3: ['Fan of three, 4+, lances reach 3 hexes', { lanceFan: 1, lanceNeed: 4, lanceReach: 3 }], fan4r2: ['Fan of three, 4+, lances reach 2 hexes', { lanceFan: 1, lanceNeed: 4, lanceReach: 2 }] };
     const pick = (process.argv[4] || Object.keys(sets).join(',')).split(',');
     console.log(JSON.stringify(pick.map(k => r(...sets[k])), null, 1)); process.exit(0); }
   if (process.argv[3] === 'loop') { const r = (name, loop) => { const st = runP2(n, null, loop); return { ...report(name, st), somersaultsPerGame: (st.loops / st.runs).toFixed(2), shotsPerGame: (st.shots / st.runs).toFixed(1) }; };

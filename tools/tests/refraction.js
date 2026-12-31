@@ -41,7 +41,7 @@ for (let sec=0; sec<5; sec++) {
     }
   }
 }
-assert.deepEqual([...traps].sort(), ['C→B62','E→E59','G→H62']);
+assert.deepEqual([...traps].sort(), ['C→B63','E→E60','G→H63']);
 // Force every possible crossfire die against every hex at every altitude.
 // A mirror-only hex must still roll. Intersections get exactly one chance,
 // including when the first die misses.

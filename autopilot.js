@@ -38,7 +38,8 @@ const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 
 /* optional rules, used when the game has them: SALVAGE (perk numbers), nextDart (Darts that launch one a turn),
    LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y, ZONE_Y),
    FIGHT_START (v0.48.0: the hex {x,y} the Overmind fight starts on, wherever the Skiff crosses into its zone),
-   and the Gatekeeper's arena: ARENA_Y0, KEEP_Y, KEEP_WAKE, INNER_Y and pickLance (v0.28.0; without them there's no arena) */
+   and the Gatekeeper's arena: ARENA_Y0, KEEP_Y, KEEP_WAKE, INNER_Y and pickLance (v0.28.0; without them there's no arena), and
+   keeperWalk (v0.49.0: the Gatekeeper walks its die roll the way it heads, e.dir; without it, 1 hex on a d6) */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
    (later rounds double it for the survivors). depth: turns per playout after this one (Infinity = to the end).
@@ -98,7 +99,7 @@ function create(R) {
   /* a plain copy of what the player can see. Works on the game's S and on the simulator's state alike. */
   function snapshot(S) {
     const ents = S.ents.map(e => {
-      const c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0 };
+      const c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0, dir: e.dir };
       if (e.type === 'overmind') { c.shields = (e.shields || []).slice(); c.down = (e.down || []).slice(); }
       return c;
     });
@@ -116,7 +117,7 @@ function create(R) {
   function clone(st) {
     const ents = new Array(st.ents.length);
     for (let i = 0; i < ents.length; i++) {
-      const e = st.ents[i], c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt };
+      const e = st.ents[i], c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt, dir: e.dir };
       if (e.type === 'overmind') { c.shields = e.shields.slice(); c.down = e.down.slice(); }
       ents[i] = c;
     }
@@ -405,14 +406,15 @@ function create(R) {
     }
     if (fired) spend(st, 'ghost');   // one use a turn the guns fire at you, however many
     // the Gatekeeper, once you're 2 rows short of its arena: last turn's warned beams fire in one volley (one roll if
-    // you're on any of them), it slides along its rail on a d6 (holding rather than run into you or off the board),
+    // you're on any of them), it walks its die roll along its rail (R.keeperWalk),
     // then it warns of its next fan
     const kp = ARENA ? keeperOf(st) : null;
     if (kp && kp.alive && s.y >= KEEP_WAKE && s.y <= KEEP_Y) {
       let on = false; for (const l of st.lance || []) { for (const [hx, hy] of l.hexes) if (hx === s.x && hy === s.y) { on = true; break; } if (on) break; }
       if (on) { if (d6(rnd) >= R.TUNE.lanceNeed + (s.alt >= 3 ? 1 : 0)) damage(st, true); if (st.over) return; }
       const v = d6(rnd), dir = v <= 2 ? -1 : v >= 5 ? 1 : 0, nx = kp.x + dir;
-      if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === KEEP_Y)) kp.x = nx;
+      if (R.keeperWalk) { const w = R.keeperWalk(kp.x, kp.dir, v, s); kp.x = w.x; kp.dir = w.dir; }
+      else if (dir && nx >= 0 && nx < W && !(s.x === nx && s.y === KEEP_Y)) kp.x = nx;
       st.lance = R.pickLance(kp.x, s.x, s.y, st.ents);
     } else st.lance = [];
     const om = omOf(st);

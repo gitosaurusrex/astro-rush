@@ -55,7 +55,7 @@ const {open}=require('./lib');
   if(process.env.SHOT){await page.waitForTimeout(2000);await page.screenshot({path:process.env.SHOT+'-double-'+first.mode+'.png'})}
   assert.equal(double.mirrors.length,3);assert.equal(double.shields,1);
   assert.equal(double.fan.filter(l=>l[3]).length,3);
-  // Force a miss on the shared E59 hex. A second die would be a hit.
+  // Force a miss on the shared E60 hex. A second die would be a hit.
   const fired=await page.evaluate(async()=>{
    const A=__astroRush,S=A.S,s=S.ship;
    s.y=A.DBG.ZONE_Y+2;A.syncRP();
@@ -87,7 +87,7 @@ const {open}=require('./lib');
   const audio=await page.evaluate(()=>Object.fromEntries(Object.entries(__astroRush.audio.SFX)
    .filter(([k])=>k.startsWith('mirror')).map(([k])=>[k,sounds.includes(k)])));
   console.log(audio);assert.equal(Object.keys(audio).length,4);assert(Object.values(audio).every(Boolean));
-  // E61 is covered by A, E and I. Destroy E. The two shielded fans
+  // E62 is covered by A, E and I. Destroy E. The two shielded fans
   // retain the same paths and share one roll even though the phase changed.
   const cancel=await page.evaluate(async()=>{
    const A=__astroRush;A.clearRolls();await A.startArenaLab(new URLSearchParams('spires=3'));

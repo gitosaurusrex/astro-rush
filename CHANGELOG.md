@@ -7,7 +7,16 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ## [0.50.0] - 2026-12-31
 
 ### Changed
-- **The Gatekeeper is a walking gun.** You asked for a Gatekeeper that isn't a spire, something mobile built by whoever built the Overmind, and picked the walker. A small black hull hangs between three blade legs, with nothing but red light joining them. The hull and the two front legs each carry a red crystal, one for each of its three laser beams. It walks its gold track one hex at a time, a leg after another, and all three legs stand clear of the wall on every column. When it falls, it breaks into blades, hull plates and crystals. The DEFEAT banner shows the new body too. Its rules are the same: three hits, the same beams, the same die roll.
+- **The Gatekeeper is a walking gun.** You asked for a Gatekeeper that isn't a spire, something mobile built by whoever built the Overmind, and picked the walker. A small black hull hangs between three blade legs, with nothing but red light joining them. The hull and the two front legs each carry a red crystal, one for each of its three laser beams. It takes a step for every hex it walks. When it falls, it breaks into blades, hull plates and crystals, and the DEFEAT banner shows the new body too.
+- **It stands square on its hex.** You found it hard to tell which hexes it covers and asked for its track to move a row forward. It now stands upright in the middle of its hex, with its front legs along its two diagonal beams and the third straight behind it. A dark trench, closed like the wall, separates its track from the wall. Sector A is one row longer to make room, so the arena you fly in is as deep as before, and every row past the Gatekeeper is numbered one higher: the Overmind's spires now stand on row 64. Three hits still open the wall, and the trench with it.
+
+## [0.49.0] - 2026-12-31
+
+### Changed
+- **The Gatekeeper covers ground.** You asked whether it could roll to move more than one hex, like your thrust. It now rolls a die each turn and walks that many hexes along its rail, turning back when it reaches an end, instead of sliding one hex or holding. Three gold arrows on the rail show which way it is heading before you move, so you can wait for it ahead of the arrows: only the distance is up to the die. If its walk would end on your Skiff, it steps over you to the next hex. The die roll says how far it moves, the scan card says which way it is heading, and the rules sheet explains it.
+
+### Added
+- **Straight to the Gatekeeper.** With `?debug&fight=gatekeeper` in the address, the game opens in the Gatekeeper's arena. Add `stride=3` to try a shorter walk (1 to 3 hexes).
 
 ## [0.48.1] - 2026-12-31
 

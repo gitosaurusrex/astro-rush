@@ -40,7 +40,7 @@ assert.equal(cases,12960);
 assert(trimmed&&shielded&&overlaps&&maxMirrors===4);
 
 // Force all six dice on a three-source overlap, then destroy E. The remaining
-// two fans still cover E61. Neither a hit nor a miss consumes a second die.
+// two fans still cover E62. Neither a hit nor a miss consumes a second die.
 let rolls=0;
 for(const alt of [0,1,2,3]) for(let die=1;die<=6;die++) for(const cancel of [false,true]){
   const om={type:'overmind',id:1,alive:true,hp:3,down:[1,3],shields:[]};
