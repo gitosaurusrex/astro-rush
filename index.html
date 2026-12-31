@@ -372,6 +372,7 @@ button.primary,button.primary:hover:not(:disabled){background-origin:border-box}
 .cine{position:absolute;inset:0;z-index:7;pointer-events:none}
 #domainCut{position:absolute;inset:0;opacity:0;background:#02040b;display:grid;place-items:center;color:#fff3fa;
  font:400 clamp(15px,3vw,45px) "Zen Dots",sans-serif;letter-spacing:.18em;text-shadow:0 0 22px #ff294d}
+#domainCut b{font-weight:inherit}
 .cine .cbar{position:absolute;left:0;right:0;height:0;background:#000;transition:height .45s ease}
 .cine .cbar.t{top:0}.cine .cbar.b{bottom:0}
 .cine.on .cbar{height:9%}
@@ -804,7 +805,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
  <div class="toast" id="toast" data-off></div>
  <div class="choice" id="choice" role="group" aria-label="Choose an action" hidden></div>
  <div class="arm" id="arm" hidden aria-live="polite"></div>
- <div class="cine" id="cine" hidden><i id="domainCut">THE OVERMIND</i><i class="cbar t"></i><i class="cbar b"></i><span class="cskip">Click or press Space to skip</span></div>
+ <div class="cine" id="cine" hidden><i id="domainCut"><b>THE OVERMIND</b></i><i class="cbar t"></i><i class="cbar b"></i><span class="cskip">Click or press Space to skip</span></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
  <div class="zoom" id="zoom"><div class="flLbl" id="flLbl" role="status">FREE LOOK</div><div class="zbox" id="zbox"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button><button id="zPhoto" aria-label="Save photo" title="Save photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v14H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="zH" aria-label="Free look help" data-tip="flhelp">?</button><button id="zF" aria-pressed="false" data-tip="freelook">Free look</button></div><button id="zV" class="zview" data-tip="view" aria-expanded="false" aria-controls="zbox"><span class="zvl">View</span><svg class="zvb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L4 10 L9 15 M4.5 10 H14.5 A5 5 0 0 1 14.5 20 H11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </main>
@@ -968,7 +969,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.48.0',RELEASED='2026-12-22';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.48.1',RELEASED='2026-12-31';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1207,6 +1208,23 @@ const SFX={
     is gone before the crossfire fires (the full rumble under it clipped); played faster on Fast */
  pulseSweep:[[0,{"wave_type":3,"p_env_attack":0.16,"p_env_sustain":0.4,"p_env_punch":0.1,"p_env_decay":0.42,"p_base_freq":0.045,"p_freq_limit":0,"p_freq_ramp":-0.02,"p_freq_dramp":0,"p_vib_strength":0.25,"p_vib_speed":0.12,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.16,"p_lpf_ramp":0,"p_lpf_resonance":0.3,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1808,"sample_rate":44100,"sample_size":8}],
   [0,{"wave_type":2,"p_env_attack":0.18,"p_env_sustain":0.38,"p_env_punch":0,"p_env_decay":0.42,"p_base_freq":0.07,"p_freq_limit":0,"p_freq_ramp":-0.03,"p_freq_dramp":0,"p_vib_strength":0.12,"p_vib_speed":0.25,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.5,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1205,"sample_rate":44100,"sample_size":8}]],
+ /* the Overmind draws power (v0.48.1): a deep boom as its keep lights up, and higher, lighter ones as the towers round it do */
+ powerBoom:[[0,{"wave_type":2,"p_env_attack":0.03,"p_env_sustain":0.3,"p_env_punch":0.55,"p_env_decay":0.78,"p_base_freq":0.2,"p_freq_limit":0,"p_freq_ramp":-0.14,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.12},"reverb":{"room":0.85,"damp":0.6,"mix":0.25}}}],
+  [0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.12,"p_env_punch":0.7,"p_env_decay":0.5,"p_base_freq":0.08,"p_freq_limit":0,"p_freq_ramp":-0.05,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.3,"p_lpf_ramp":-0.1,"p_lpf_resonance":0.2,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.06,"sample_rate":44100,"sample_size":8}]],
+ /* a trailer's blast of low brass on each cut of its reveal (v0.48.1): detuned saw waves on D, an octave under and a fifth and an octave over */
+ overmindBrass:[[0,{"wave_type":1,"p_env_attack":0.12,"p_env_sustain":0.5,"p_env_punch":0.35,"p_env_decay":0.92,"p_base_freq":0.097,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0.0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.5,"p_lpf_ramp":-0.03,"p_lpf_resonance":0.25,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.0564,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.35},"reverb":{"room":0.88,"damp":0.55,"mix":0.3}}}],
+  [0,{"wave_type":1,"p_env_attack":0.12,"p_env_sustain":0.5,"p_env_punch":0.35,"p_env_decay":0.92,"p_base_freq":0.1399,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0.0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.826,"p_lpf_ramp":-0.03,"p_lpf_resonance":0.25,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.0507,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.35},"reverb":{"room":0.88,"damp":0.55,"mix":0.3}}}],
+  [0,{"wave_type":1,"p_env_attack":0.12,"p_env_sustain":0.5,"p_env_punch":0.35,"p_env_decay":0.92,"p_base_freq":0.1417,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0.0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.826,"p_lpf_ramp":-0.03,"p_lpf_resonance":0.25,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.0507,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.35},"reverb":{"room":0.88,"damp":0.55,"mix":0.3}}}],
+  [0,{"wave_type":1,"p_env_attack":0.12,"p_env_sustain":0.5,"p_env_punch":0.35,"p_env_decay":0.92,"p_base_freq":0.174,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0.0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.8,"p_lpf_ramp":-0.03,"p_lpf_resonance":0.25,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.0392,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.35},"reverb":{"room":0.88,"damp":0.55,"mix":0.3}}}],
+  [0,{"wave_type":1,"p_env_attack":0.12,"p_env_sustain":0.5,"p_env_punch":0.35,"p_env_decay":0.8,"p_base_freq":0.2021,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0.0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.82,"p_lpf_ramp":-0.03,"p_lpf_resonance":0.25,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.0279,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.35},"reverb":{"room":0.88,"damp":0.55,"mix":0.3}}}],
+  [0,{"wave_type":3,"p_env_attack":0.12,"p_env_sustain":0.5,"p_env_punch":0.35,"p_env_decay":0.6,"p_base_freq":0.1097,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0.0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.45,"p_lpf_ramp":-0.03,"p_lpf_resonance":0.25,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.0279,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.35},"reverb":{"room":0.88,"damp":0.55,"mix":0.4}}}]],
+ /* its spires fire up (v0.48.1): three blasts 200 ms apart (FIRE_GAP), from the middle spire outwards */
+ spireBlast:[[0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0.75,"p_env_decay":0.62,"p_base_freq":0.2,"p_freq_limit":0,"p_freq_ramp":-0.05,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":-0.12,"p_lpf_freq":0.6,"p_lpf_ramp":-0.06,"p_lpf_resonance":0.1,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.055,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.3}}}],
+  [0,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.32,"p_env_punch":0.5,"p_env_decay":0.66,"p_base_freq":0.2,"p_freq_limit":0,"p_freq_ramp":-0.05,"p_freq_dramp":0,"p_vib_strength":0.1,"p_vib_speed":0.4,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.1,"p_pha_ramp":-0.05,"p_lpf_freq":0.5,"p_lpf_ramp":0,"p_lpf_resonance":0.2,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.047,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.3}}}],
+  [200,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0.75,"p_env_decay":0.62,"p_base_freq":0.2,"p_freq_limit":0,"p_freq_ramp":-0.05,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":-0.12,"p_lpf_freq":0.6,"p_lpf_ramp":-0.06,"p_lpf_resonance":0.1,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.055,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.3}}}],
+  [200,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.32,"p_env_punch":0.5,"p_env_decay":0.66,"p_base_freq":0.225,"p_freq_limit":0,"p_freq_ramp":-0.05,"p_freq_dramp":0,"p_vib_strength":0.1,"p_vib_speed":0.4,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.1,"p_pha_ramp":-0.05,"p_lpf_freq":0.5,"p_lpf_ramp":0,"p_lpf_resonance":0.2,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.047,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.3}}}],
+  [400,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0.75,"p_env_decay":0.62,"p_base_freq":0.2,"p_freq_limit":0,"p_freq_ramp":-0.05,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":-0.12,"p_lpf_freq":0.6,"p_lpf_ramp":-0.06,"p_lpf_resonance":0.1,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.055,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.3}}}],
+  [400,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.32,"p_env_punch":0.5,"p_env_decay":0.66,"p_base_freq":0.25,"p_freq_limit":0,"p_freq_ramp":-0.05,"p_freq_dramp":0,"p_vib_strength":0.1,"p_vib_speed":0.4,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.1,"p_pha_ramp":-0.05,"p_lpf_freq":0.5,"p_lpf_ramp":0,"p_lpf_resonance":0.2,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.047,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.3}}}]],
  /* v0.31.0: one row of the Gatekeeper's arena flickering out, a short buzzing power-down */
  armFlicker:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.07,"p_env_punch":0.35,"p_env_decay":0.16,"p_base_freq":0.34,"p_freq_limit":0,"p_freq_ramp":-0.28,"p_freq_dramp":0,"p_vib_strength":0.55,"p_vib_speed":0.72,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.3,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.55,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.06,"p_hpf_ramp":0,"sound_vol":0.18,"sample_rate":44100,"sample_size":8},
  /* the Gatekeeper's laser beams (v0.33.1): a rising whine while its crystals charge (about 1 s, the charge animation; played faster on Fast),
@@ -1244,14 +1262,16 @@ const musLevel=()=>(MUSIC[AU.mood]?MUSIC[AU.mood].volume:.5)*AU.musVol;
 function auCtx(){if(!AU.ctx){try{const A=window.AudioContext||window.webkitAudioContext;AU.ctx=new A();AU.bus=AU.ctx.createGain();AU.bus.gain.value=.8*AU.sfxVol;AU.bus.connect(AU.ctx.destination)}catch(e){return null}}
  if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return AU.ctx}
 function sfxBuf(p){try{const b=window.jsfxr.sfxr.toWebAudio(p,AU.ctx).buffer;return p.fx&&window.SFXFX?SFXFX.applyBuffer(b,p.fx,AU.ctx):b}catch(e){return null}}
-function sfx(name,delay=0,rate=1){if(!AU.sfxOn||AU.quiet)return;return sfxPlay(name,delay,rate)}
+function sfx(name,delay=0,rate=1,vol=1){if(!AU.sfxOn||AU.quiet)return;return sfxPlay(name,delay,rate,vol)}
 /* fade out a sound still playing (g: what sfx returned), for a scene the player skips */
 function sfxFade(g){if(g)g.gain.setTargetAtTime(0,AU.ctx.currentTime,.03)}
 /* play a sound whatever the switch says (the Settings sound check uses this directly); rate speeds it up (Fast).
    Returns the play's own gain, for sfxFade */
-function sfxPlay(name,delay=0,rate=1){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;const L=Array.isArray(p)?p:[[0,p]];
- if(!AU.buf[name])AU.buf[name]=L.map(([t,q])=>[t,sfxBuf(q)]);
- const g=AU.ctx.createGain();g.connect(AU.bus);
+/* render a sound ahead of its first play, so a heavy one doesn't stall the picture */
+function sfxWarm(name){if(!AU.ctx||!window.jsfxr||AU.buf[name])return;const p=SFX[name];AU.buf[name]=(Array.isArray(p)?p:[[0,p]]).map(([t,q])=>[t,sfxBuf(q)])}
+function sfxPlay(name,delay=0,rate=1,vol=1){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;const L=Array.isArray(p)?p:[[0,p]];
+ sfxWarm(name);
+ const g=AU.ctx.createGain();g.gain.value=vol;g.connect(AU.bus);
  const now=AU.ctx.currentTime+delay/1000,u=Math.random()*2-1;  // one pitch-variety roll per play, shared by the layers
  AU.buf[name].forEach(([t,b],i)=>{if(!b)return;const s=AU.ctx.createBufferSource();s.buffer=b;if(rate!==1)s.playbackRate.value=rate;const fx=L[i][1].fx;
   (fx&&window.SFXFX?SFXFX.route(AU.ctx,s,fx,u):s).connect(g);s.start(now+t/1000/rate);AU.tail=Math.max(AU.tail,now+(t/1000+b.duration)/rate)});
@@ -1773,16 +1793,28 @@ function reflectDeck(cam,now){
  if(domain.active||!mirror||!boardMesh||renderer.getContext().isContextLost())return;
  const m=mirror,scale=Math.min(.5,720/Math.max(cw,ch)),w=Math.max(1,Math.round(cw*scale)),h=Math.max(1,Math.round(ch*scale));
  if(now-m.last<50&&m.source===cam&&w===m.target.width&&h===m.target.height)return;
- m.target.setSize(w,h);m.last=now;m.source=cam;
+ m.last=now;m.source=cam;
+ // Only the pieces and walls are reflected. In particular never sample the deck
+ // from its own framebuffer, reflect warnings, or spend another shadow pass.
+ mirrorView(m,cam,w,h,[dynG,staticG])
+}
+/* One picture of `shown` (children of the scene) as cam sees it upside down in the plane y=0, into m.target; m.vp places it.
+   cut: leave out whatever is below the plane, for a floor that things reach down through. */
+function mirrorView(m,cam,w,h,shown,cut){
+ m.target.setSize(w,h);
  const eye=cam.isPerspectiveCamera?m.persp:m.ortho;
  cam.updateMatrixWorld();
  eye.matrixAutoUpdate=false;
  eye.matrix.multiplyMatrices(m.plane,cam.matrixWorld).multiply(m.flip);
  eye.updateMatrixWorld(true);eye.projectionMatrix.copy(cam.projectionMatrix);
+ if(cut){   // tilt the near plane into the floor (Lengyel's oblique clipping); perspective only
+  const e=eye.projectionMatrix.elements,p=new THREE.Plane(new THREE.Vector3(0,1,0),0).applyMatrix4(eye.matrixWorldInverse),
+   c=new THREE.Vector4(p.normal.x,p.normal.y,p.normal.z,p.constant);
+  c.multiplyScalar(2/c.dot(new THREE.Vector4((Math.sign(c.x)+e[8])/e[0],(Math.sign(c.y)+e[9])/e[5],-1,(1+e[10])/e[14])));
+  e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w
+ }
  m.vp.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse);
- // Only the pieces and walls are reflected. In particular never sample the deck
- // from its own framebuffer, reflect warnings, or spend another shadow pass.
- const hidden=scene.children.filter(o=>o.visible&&!o.isLight&&o!==dynG&&o!==staticG);
+ const hidden=scene.children.filter(o=>o.visible&&!o.isLight&&!shown.includes(o));
  for(const o of [ghostG,ghostStand?.g])if(o?.visible)hidden.push(o);
  // health pips are a read-out over the piece, not part of it: they never show in the deck
  for(const r of EM.values()){const p=r.g.userData.pips;if(p?.visible)hidden.push(p)}
@@ -2314,16 +2346,18 @@ function noFoot(geo){const p=new THREE.EdgesGeometry(geo,20).attributes.position
    outlines included. All 30 share one mesh (their black tops, then three walls whose light falls at different speeds)
    and one set of outlines, so they cost five draw calls. */
 const intoAbyss=y=>y<0?Math.exp(y*OvermindArena.FADE):1;
+/* a wall that runs down into the abyss; dawnLit and the rest come from OvermindArena.dawning, which wraps it */
 function abyssMat(m){m.onBeforeCompile=s=>{
   s.vertexShader=s.vertexShader.replace('void main() {','varying float vDeep;\nvoid main() {\n vDeep=position.y;');
   /* below the floor a wall is only its falling light on black: skip the lighting there, which is most of the cost */
   s.fragmentShader=s.fragmentShader.replace('void main() {',`varying float vDeep;
 void main() {
- vec3 falling=texture2D(emissiveMap,vEmissiveMapUv).rgb*emissive;
+ vec3 falling=texture2D(emissiveMap,vEmissiveMapUv).rgb*emissive*dawnLit(vDawn.xz,dawnKeep.y,dawnRun.x);
  if(vDeep<0.){
-  gl_FragColor=vec4(mix(vec3(.004,.005,.011),falling,exp(vDeep*${OvermindArena.FADE})),1.);
+  gl_FragColor=vec4(mix(vec3(.004,.005,.011)*dawnRoom,falling,exp(vDeep*${OvermindArena.FADE})),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  gl_FragColor.rgb=max(gl_FragColor.rgb,${OvermindArena.VOID}*(1.-dawnRoom));
   return;
  }`)};
  return m}
@@ -2353,6 +2387,18 @@ function buildCrescent(parent,streaks,deepEdge){const parts=[[],[],[],[]],at=['p
 const AR1=WALL_Y,AR2=WALL_Y+1;   // the armour's two rows (34 and 35 before v0.24.0)
 const ARMOUR=[[[[0,AR1],[1,AR1],[2,AR1]],1.0],[[[3,AR1],[4,AR1],[5,AR1]],1.0],[[[6,AR1],[7,AR1],[8,AR1]],1.0],
  [[[0,AR2],[1,AR2]],1.7],[[[2,AR2],[3,AR2]],1.7],[[[4,AR2]],1.7],[[[5,AR2],[6,AR2]],1.7],[[[7,AR2],[8,AR2]],1.7]];
+/* the eye from close up: facets nested inside the rhombus, filaments running in to a white-hot core */
+function irisMat(){const w=1024,h=384,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),r=rng(77);
+ x.fillStyle='#000';x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.scale(w/2,h/2);
+ const gem=k=>{x.beginPath();x.moveTo(-k,0);x.lineTo(0,-k);x.lineTo(k,0);x.lineTo(0,k);x.closePath()};
+ gem(1);x.clip();x.globalCompositeOperation='lighter';
+ for(let i=0;i<240;i++){const a=r()*2*Math.PI,k=1/(Math.abs(Math.cos(a))+Math.abs(Math.sin(a))),p=k*(.12+.2*r()),q=k*(.45+.5*r());
+  x.strokeStyle=`rgba(255,${50+110*r()|0},${20+50*r()|0},${(.1+.28*r()).toFixed(2)})`;x.lineWidth=.003+.005*r();
+  x.beginPath();x.moveTo(Math.cos(a)*p,Math.sin(a)*p);x.lineTo(Math.cos(a)*q,Math.sin(a)*q);x.stroke()}
+ for(const[k,o,l]of[[.985,.9,.014],[.8,.35,.008],[.62,.6,.01],[.4,.45,.008],[.22,.9,.012]]){gem(k);x.strokeStyle=`rgba(255,150,110,${o})`;x.lineWidth=l;x.stroke()}
+ const core=x.createRadialGradient(0,0,0,0,0,.42);core.addColorStop(0,'rgba(255,245,240,1)');core.addColorStop(.25,'rgba(255,170,130,.75)');core.addColorStop(1,'rgba(255,40,30,0)');
+ x.fillStyle=core;x.fillRect(-1,-1,2,2);
+ return new THREE.MeshBasicMaterial({map:canvasTex(c),transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false,fog:false})}   // no depth test: it lies in the middle of the gem
 function buildOvermind(){const g=new THREE.Group(),streaks=[],edge=voidEdge.clone(),deepEdge=voidEdge.clone();   // its own outlines: they turn red with damage (damageGlow)
  deepEdge.vertexColors=true;   // the crescent's carry their own fade
  const spires=SECTIONS.map((_,i)=>buildSpire(i,g,streaks));
@@ -2365,9 +2411,21 @@ function buildOvermind(){const g=new THREE.Group(),streaks=[],edge=voidEdge.clon
  const[,ez]=omLocal(4.5,WALL_Y+3.6-.92);
  const eye=redGem(g,0,2.65,ez+.03,.3,1.6,.6,.3,0);
  const eyeHalo=halo(g,'eye',0xff2e4d,0,2.65,ez+.06,1.7,.35);eyeHalo.material=eyeHalo.material.clone();eyeHalo.scale.y=.72;
- setShadow(g);eyeHalo.castShadow=false;for(const s of spires){s.shaft.castShadow=s.shaft.receiveShadow=false;s.floor.castShadow=false;for(const d in s.gemDir)s.gemDir[d].hal.castShadow=s.gemDir[d].ring.castShadow=false}
+ for(const o of[eye,eye.userData.inner])o.material=o.material.clone();   // its own, so it can fade in alone
+ OvermindArena.dawning(eye.material,'glow');
+ /* the arrival opens on the eye from close up: fine detail that only shows there */
+ const iris=new THREE.Mesh(G('iris',()=>new THREE.PlaneGeometry(.96,.36)),irisMat());iris.position.set(0,2.65,ez+.03);iris.visible=false;g.add(iris);
+ /* the arrival lights it part by part (enterDomain): every wall, outline and black top follows domain.dawn */
+ const dusk=new Map(),own=new Set(spires.flatMap(s=>s.frms));   // the crystals' frames change colour one by one: spireLook and dawnPieces keep them
+ g.traverse(o=>{if(!o.material||o===eye||o===eye.userData.inner||own.has(o.material))return;
+  const kind=m=>o.isLine?'line':m.emissiveMap?'wall':m===voidTop||m===MC.get('omHole')||m===MC.get('fittings')?'room':null;
+  const swap=m=>{const k=kind(m);if(!k)return m;let d=dusk.get(m);
+   /* edge, deepEdge and the walls are this Overmind's own; the rest are shared with other pieces, so they are copied */
+   if(!d){d=OvermindArena.dawning(k==='wall'||m===edge||m===deepEdge?m:m.clone(),k);dusk.set(m,d)}return d};
+  if(o.isLine||o.isMesh)o.material=Array.isArray(o.material)?o.material.map(swap):swap(o.material)});
+ setShadow(g);eyeHalo.castShadow=iris.castShadow=iris.receiveShadow=false;for(const s of spires){s.shaft.castShadow=s.shaft.receiveShadow=false;s.floor.castShadow=false;for(const d in s.gemDir)s.gemDir[d].hal.castShadow=s.gemDir[d].ring.castShadow=false}
  const pips=hpPips(SECTIONS.length,3.75);pips.position.z=ez;g.add(pips);
- g.userData={streaks,spires,shields:[],eye,eyeHalo,pips,edges:[edge,deepEdge],crescent};return g}
+ g.userData={streaks,spires,shields:[],eye,eyeHalo,iris,pips,edges:[edge,deepEdge],crescent};return g}
 /* the build level of a shield powering up or down, by section: {b} from 0 to 1. A shield not listed stands whole if
    the Overmind holds it (om.shields) and is gone if not */
 const SHB={};
@@ -2472,7 +2530,7 @@ function syncOvermind(e,u,t){for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1
  /* one sleeve per spire, kept and hidden when not in use, so shields moving every turn build nothing new */
  SPIRES.forEach((x,sec)=>{const anim=SHB[sec],b=anim?anim.b:e.shields.includes(sec)?1:0;let sg=u.shields[sec];
   if(!sg&&b<=0)return;if(!sg){sg=u.shields[sec]=buildShield();const[lx,lz]=omLocal(secX(sec),hy(x,SPIRE_Y));sg.position.set(lx,0,lz);root.add(sg)}
-  shieldLevel(sg,b);if(b>0)sg.children[0].material.map.offset.y=t*.04;if(b>=.5)covered.push(sec)});
+  shieldLevel(sg,b*spireDawn(sec));if(b>0)sg.children[0].material.map.offset.y=t*.04;if(b>=.5)covered.push(sec)});
  spireLook(u,covered,e.down||[],t);
  // The eye follows the approaching Skiff. This visual cue never arms a weapon.
  const sp=RP.get('ship'),wake=Math.max(0,Math.min(1,(sp.y-ZONE_Y+5)/5));
@@ -2480,6 +2538,7 @@ function syncOvermind(e,u,t){for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1
  u.eye.position.x=u.eye.userData.inner.position.x=u.eyeHalo.position.x=offset;
  u.eye.scale.y=.12+.7*wake;u.eye.userData.inner.scale.y=u.eye.scale.y*.68;
  u.eyeHalo.material.opacity*=wake;
+ if(domain.entry||u.dusk)dawnPieces(u);
  // The keep's travelling eye is also the light source for the domain flare.
  if(domain.active){
   if(!u.flare){
@@ -2489,10 +2548,37 @@ function syncOvermind(e,u,t){for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1
    glow.scale.set(2.8,1.15,1);line.scale.set(3.6,.095,1);
    u.flare=new THREE.Group();u.flare.add(glow,line);root.add(u.flare)
   }
-  u.flare.visible=true;u.flare.position.copy(u.eyeHalo.position);u.flare.position.z+=.18;
-  u.flare.children[0].material.opacity=.55+(5-e.hp)*.058+(reduceMotion()?0:.08*Math.sin(t*3.2))
+  u.flare.visible=true;u.flare.position.copy(u.eyeHalo.position);
+  // towards the camera, clear of the keep's corner
+  const cam=viewCam();if(cam===camera)u.flare.position.addScaledVector(CAMDIR,.7);
+  else{const v=root.worldToLocal(eyeSight.copy(cam.position)).sub(u.eyeHalo.position),far=v.length();u.flare.position.addScaledVector(v,Math.min(.7,far*.25)/far)}
+  const eye=domain.dawn.eye;
+  domain.flareMat.color.setHex(0xff2052).lerp(FLARE_DARK,1-domain.dawn.room);   // a purer red alone in the dark
+  u.flare.children[0].material.opacity=(.55+(5-e.hp)*.058+(reduceMotion()?0:.08*Math.sin(t*3.2)))*eye;
+  u.flare.children[1].scale.x=3.6*(.3+.7*eye)   // on arrival the glint opens out from the eye
  }
 }
+const eyeSight=new THREE.Vector3(),FLARE_DARK=new THREE.Color(0xff0c1c);
+/* the arrival: the spires fire one after another, the middle one first, each with a tall blast of light that sinks to the
+   shaft it keeps in play. domain.dawn.fire runs from 0 to 1 over FIRE_MS. lit: how far the spire is on; tall: its blast. */
+const FIRE_MS=2000,FIRE_GAP=200,BLAST_TALL=5.2;
+function spireFire(sec){
+ if(!domain.entry)return{lit:1,tall:0};
+ const ms=domain.dawn.fire*FIRE_MS-FIRE_GAP*Math.abs(sec-(SPIRES.length-1)/2),k=Math.max(0,Math.min(1,(ms-420)/1150));
+ return{lit:Math.max(0,Math.min(1,ms/90)),tall:ms<=0?0:Math.min(1,ms/150)*(1-k*k*(3-2*k))}}
+const spireDawn=sec=>spireFire(sec).lit;
+/* the arrival (enterDomain), for the parts of the Overmind that light up whole: the eye, and each spire's crystals, frames
+   and light shaft. Runs once more after it, to leave everything as it was. */
+function dawnPieces(u){const d=domain.dawn;u.dusk=domain.entry;
+ const q=u.eye.material,inner=u.eye.userData.inner;if(q.transparent!==d.eye<1){q.transparent=d.eye<1;q.needsUpdate=true}
+ q.opacity=d.eye;inner.material.opacity=.85*d.eye;u.eyeHalo.material.opacity*=d.eye;
+ u.eye.visible=inner.visible=u.eyeHalo.visible=d.eye>0;u.pips.visible=domain.opening>0;
+ u.iris.visible=domain.entry&&d.eye>0;u.iris.material.opacity=d.eye*(1-d.room);u.iris.position.x=u.eye.position.x;u.iris.scale.y=u.eye.scale.y;
+ for(const r of u.spires){const{lit:k,tall}=spireFire(r.sec),m=r.shaft.material;
+  m.opacity=(m.opacity+(1-m.opacity)*tall)*k;m.color.setRGB(1+.6*tall,1-.9*tall,1-.9*tall);
+  r.shaft.scale.set(1+.3*tall,1+(BLAST_TALL-1)*tall,1+.3*tall);r.floor.material.color.multiplyScalar(k*(1+tall));r.floor.visible=k>0;
+  for(const m of r.frms)m.opacity*=k;
+  for(const id in r.gemDir){const g=r.gemDir[id];g.core.visible=k>0;g.core.material.emissiveIntensity*=k*(1+tall);g.inner.material.opacity=.85*k;g.hal.material.opacity*=k}}}
 /* a spire's look for the board and the title scene */
 function spireLook(u,shields,down,t){
  for(const r of u.spires){const dead=down.includes(r.sec),open=!shields.includes(r.sec);
@@ -2511,6 +2597,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(!rec)rec=entMesh(e);const g=rec.g,u=g.userData;
   // Sector B is behind the field. Keep live airborne threats in view.
   if(domain.active&&e.y<ZONE_Y&&!isAir(e)){g.visible=false;continue}
+  if(isAir(e)&&domain.entry)g.visible=rec.stand.g.visible=domain.opening>0;
   if(isAir(e)){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y),z:e.alt+.45};g.position.copy(wp(p.x,p.y,p.z-.2));placeStand(rec.stand,p.x,p.y,p.z-.2);
    if(e.type==='fighter'){const w=Math.sin(t*1.3+e.id);if(p.yaw!=null){g.rotation.order='YXZ';g.rotation.set(p.pitch||0,p.yaw+w*.05,p.bank||0)}else g.rotation.y=w*.12}else g.rotation.y=Math.atan2(sp.x-p.x,p.y-sp.y)}
   if(u.aim){const dx=sp.x-(e.x+.5),dz=hy(e.x,e.y)-sp.y;u.aim.rotation.y=Math.atan2(dx,dz)}
@@ -2521,10 +2608,10 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(e.type==='keeper'&&u.gemDir)for(const d in u.gemDir)gemGlow(u.gemDir[d],KCH[d]||0,t);
   if(e.type==='keeper'){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y)};g.position.set(p.x,0,-p.y);for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1;
    const pulse=.35+.65*Math.pow(.5+.5*Math.sin(t*1.9),3),awake=S.ship.y>=KEEP_WAKE;u.shaft.material.opacity=awake?pulse:pulse*.35;u.floor.material.color.setScalar(.12+.88*(.55+.45*pulse)*(awake?1:.5))}}
- overmindLight.intensity=wl;if(domain.active){const o=overmind();if(o&&o.alive){overmindLight.intensity=1.8+.6*Math.sin(t*2.2)}}
+ overmindLight.intensity=wl;if(domain.active){const o=overmind();if(o&&o.alive){overmindLight.intensity=(1.8+.6*Math.sin(t*2.2))*domain.dawn.room}}
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  const lth=loopFx.k*Math.PI*2,lr=.5,ly=sp.y+lr*Math.sin(lth),lz=sp.z+loopFx.dir*lr*(1-Math.cos(lth));
- shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone;shipStand.g.visible=!wreck.gone&&!wreck.down;
+ shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone&&domain.dawn.room>0;shipStand.g.visible=!wreck.gone&&!wreck.down&&domain.dawn.room>0;
  shipG.rotation.order='YXZ';shipG.rotation.set(wreck.pitch+loopFx.dir*lth+att.pitch,att.yaw,wreck.roll+att.bank);
  if(wake&&!PAUSE.on)wake(t,!reduceMotion()&&shipG.visible&&S.phase==='anim'&&S.animOf==='move');
  const burn=reduceMotion()?1:((S.animOf==='move'&&S.phase==='anim')||loopFx.k?1.85:1)+.14*Math.sin(t*41);
@@ -3066,7 +3153,11 @@ function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});c
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 // A change of set, independent of the mission state. Direct lab starts,
 // restored runs and restarts use the same switch without replaying the cut.
-const domain={active:false,art:null,size:new THREE.Vector2(),shown:'',opening:1,fall:0,stand:{k:0,on:false},ruin:null,sky:null,
+/* dawn is how much of the Overmind the arrival has shown so far (enterDomain): its eye, the central keep's outline and
+   tracers, how far the other towers' tracers and outlines have spread from the keep, and the light on the rest. */
+const DAWN={eye:1,outline:1,tracers:1,outlineRun:OvermindArena.DAY,tracerRun:OvermindArena.DAY,fire:1,room:1},
+ DARK={eye:0,outline:0,tracers:0,outlineRun:1.3,tracerRun:1.3,fire:0,room:0},DAWN_END=16.5,RINGS=6;   // past the tips of the crescent
+const domain={active:false,dawn:{...DAWN},art:null,size:new THREE.Vector2(),shown:'',opening:1,fall:0,stand:{k:0,on:false},ruin:null,sky:null,
  night:new THREE.Color(0x030610),entry:false,flareMat:null};
 const mist=createApproachMist(THREE,graphicsMode);
 mist.group.position.set(W/2,3.51,-(ZONE_Y+7.65));
@@ -3075,7 +3166,7 @@ scene.add(mist.group);
 const domainWanted=()=>S&&S.mode!=='train'&&inZone(S.ship.y);
 function domainView(on){
  if(domain.ruin){scene.remove(domain.ruin);domain.ruin=null}
- domain.opening=1;domain.fall=0;
+ domain.opening=1;domain.fall=0;Object.assign(domain.dawn,DAWN);
  if(on){
   if(!domain.art){
    domain.art=createOvermindDomain(THREE,graphicsMode,W,APPROACH_ROWS);
@@ -3124,18 +3215,33 @@ function damageGlow(g){const u=g.userData;
   g.traverse(o=>{if(!u.edges.includes(o.material))return;const p=o.geometry.attributes.position,c=o.geometry.attributes.color,w=i=>.8*(c?c.getW(i):1);
    for(let i=0;i<p.count;i+=2){a.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).sub(off);b.fromBufferAttribute(p,i+1).applyMatrix4(o.matrixWorld).sub(off);
     if(a.distanceTo(b)>.05)lines.push([a.toArray(),b.toArray(),[w(i),w(i+1)]])}});
-  u.glow=domain.art.outline(lines,.85,14,28);u.glow.position.copy(off).sub(g.position);g.add(u.glow)
+  u.glow=domain.art.outline(lines,.85,14,28,true);u.glow.position.copy(off).sub(g.position);g.add(u.glow)
  }
  const heat=domain.art.heat(),c=OvermindArena.damageColor(heat);
  for(const e of u.edges){e.color.setRGB(...c);e.opacity=.5}
  for(const q of u.streaks)q.m.emissive.setRGB(1,1-.9*heat,1-.82*heat)
 }
+/* The dark floor the Overmind stands on during its reveal (domain.art.still) reflects it: one blurred picture, taken only
+   while the scene runs, from 30 times a second on Full to 12 on Lite. */
+const still={target:null,persp:new THREE.PerspectiveCamera(),plane:new THREE.Matrix4().makeScale(1,-1,1),flip:new THREE.Matrix4().makeScale(-1,1,1),
+ vp:new THREE.Matrix4(),last:-Infinity,background:new THREE.Color(0)};
+function reflectStill(now){
+ if(!domain.entry||!domain.active||!CINE.cam||domain.opening>=1||now-still.last<(LITE?80:lowPower?50:33)||renderer.getContext().isContextLost())return;
+ const k=Math.min(.6,(LITE?420:lowPower?640:900)/Math.max(cw,ch));
+ still.target??=new THREE.WebGLRenderTarget(1,1,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+ still.last=now;
+ const parts=[domain.art.floor,domain.art.still,...domain.art.set.ground].filter(o=>o.visible);
+ parts.forEach(o=>o.visible=false);
+ try{mirrorView(still,fcam,Math.max(1,Math.round(cw*k)),Math.max(1,Math.round(ch*k)),[dynG,domain.art.group],true)}
+ finally{parts.forEach(o=>o.visible=true)}
+ domain.art.reflect(still.target.texture,still.vp)
+}
 /* The shards behind the Overmind show one live picture of the arena (overmind-arena.js). On Full it takes the slot of the
    deck's reflection, which is off in here, at the same rate. Standard takes it again only while something moves, up to 10
    times a second, and Lite once a turn or when the Overmind changes. */
 function reflectArena(now){
- if(!domain.active||renderer.getContext().isContextLost())return;
- const set=domain.art.set,om=overmind(),key=[S.turn,om?.hp,om?.shields,domain.opening>=1,domain.fall].join();
+ if(!domain.active||domain.dawn.room<=0||renderer.getContext().isContextLost())return;
+ const set=domain.art.set,om=overmind(),key=[S.turn,om?.hp,om?.shields,Math.floor(domain.opening*3),domain.fall].join();
  const moving=tweens.length||FX.length||domain.art.flash()>=0||domain.opening<1;
  const due=mirror?now-set.last>=50:key!==domain.shown||!LITE&&moving&&now-set.last>=100;
  if(!due)return;
@@ -3158,8 +3264,9 @@ async function dischargePulse(){
 }
 function domainFrame(t){
  const om=overmind();
+ OvermindArena.dawn(domain.dawn,4.5,-(WALL_Y+3.6));   // the central keep's place (buildOvermind)
  domain.projectors.update(t,S.pulse,domain.wave,domain.stand.k*(1-domain.fall),reduceMotion());
- domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion());
+ domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion(),domain.dawn.room,domain.entry);
  const size=renderer.getDrawingBufferSize(domain.size);domain.art.view(size.x,size.y);
  if(om&&EM.has(om.id))damageGlow(EM.get(om.id).g);
  if(domain.ruin){
@@ -3190,24 +3297,84 @@ function openArena(){
  if(wake)wake(0,false);   // no exhaust streak across the jump
  domainView(true)
 }
+/* The arrival (v0.48.1, the user's shot list). The clouds fade to black under the title, and the title fades back to
+   black. Then, in the dark, all seen head-on:
+   1. the Overmind's eye fills the screen, and the camera slowly pulls out;
+   2. cut further back, still pulling away: a low boom, the central keep's outline flickers on, then its tracers (the
+      light falling down its walls);
+   3. cut to a much wider shot, back over the spires and down to a stop at floor level in the middle of the battlefield:
+      the outlines of the towers flicker on from the keep out to both tips, each ring with a smaller, higher boom, and
+      their tracers follow the same way. The spires fire tall blasts of light that sink to their height in play, and
+      the cavern walls fade in on one last boom.
+   A blast of low brass marks each cut. All of it stands on a dark floor that reflects it, a little roughly. Then the
+   camera pulls back and up to the game's view, and there the solid floor blips in hex by hex. */
 async function enterDomain(){
  if(reduceMotion()){openArena();return}
- const bars=$('cine'),curtain=$('domainCut'),state={get shade(){return Number(curtain.style.opacity)},set shade(v){curtain.style.opacity=v}};
+ const bars=$('cine'),curtain=$('domainCut'),title=curtain.firstElementChild,dawn=domain.dawn,BEAT=2*HALF_BEAT,
+  see=o=>({get v(){return Number(o.style.opacity)},set v(v){o.style.opacity=v}}),shade=see(curtain),word=see(title),
+  heard=[],hz=1/speedK(),line=k=>k,   // hz: sounds keep up with Fast
+  brass=v=>{if(!CINE.skip)heard.push(sfx('overmindBrass',0,hz,v))},
+  KEEP_Z=-(WALL_Y+2.6),view=(d,ty)=>({x:4.5,z:KEEP_Z,ty,az:0,el:0,d,f:35}),   // KEEP_Z: the front of the keep, where the eye is
+  /* a wide lens standing at height y and row z, turned up to a point at height ty on the keep; wide: degrees from side to side */
+  stand=(y,z,ty,wide)=>{const dz=z-KEEP_Z,f=2*Math.atan(Math.max(Math.tan(wide*Math.PI/360)/(cw/ch),.6));
+   return{x:4.5,z:KEEP_Z,ty,az:0,el:Math.atan2(y-ty,dz),d:Math.hypot(dz,y-ty)*Math.tan(f/2)/FL_TAN,f:f*180/Math.PI}};
  CINE.skip=false;CINE.on=true;domain.entry=true;
  document.body.classList.add('cine');bars.hidden=false;void bars.offsetWidth;bars.classList.add('on');
- refresh();const rumble=sfx('wallRumble',0,1/speedK());
+ title.style.opacity=1;refresh();heard.push(sfx('wallRumble',0,hz));
  try{
-  await cMove(state,{shade:1},760);
-  openArena();domain.opening=0;
-  if(!CINE.skip)sfx('armFlicker');
-  await cWait(280);
-  await Promise.all([cMove(state,{shade:0},650),cMove(domain,{opening:1},2130)]);
+  await cMove(shade,{v:1},760);
+  /* draw the whole arena a few times behind the closed curtain, so nothing stalls when it comes into view, then go dark */
+  openArena();await cWait(400);
+  if(AU.sfxOn)for(const k of['powerBoom','spireBlast','overmindBrass']){sfxWarm(k);await cWait(30)}
+  Object.assign(dawn,DARK);domain.opening=0;
+  await cMove(word,{v:0},550);
+  /* 1: the eye */
+  brass(.64);
+  CINE.cam=true;shot(()=>view(Math.min(fitW(.8),fitH(.5)),2.65),()=>view(fitW(1.7),2.65),3600);
+  await cMove(shade,{v:0},200);
+  await cMove(dawn,{eye:1},800);
+  await cWait(2300);
+  /* 2: the keep */
+  brass(.75);
+  shot(()=>view(Math.max(fitW(2.9),fitH(3.2)),2.1),()=>view(Math.max(fitW(4.6),fitH(4.6)),1.55),3300);
+  await cWait(BEAT/2);
+  if(!CINE.skip){heard.push(sfx('powerBoom',0,hz,.65),sfx('armFlicker',0,hz,.5));shake=5}
+  for(const[outline,ms]of[[.9,60],[.15,90],[.15,70],[1,60],[.35,100],[1,180]])await cMove(dawn,{outline},ms);
+  await cWait(150);
+  await cMove(dawn,{tracers:1},700);
+  await cWait(2*BEAT);
+  /* 3: from over the spires, back and down to floor level in the middle of the battlefield */
+  brass(.93);
+  shot(()=>stand(2.6,-(SPIRE_Y-2),2.5,104),()=>stand(.5,-(ZONE_Y+2.4),2.2,100),4000,k=>1-(1-k)**3);
+  await cWait(BEAT/2);
+  for(let i=1;i<=RINGS;i++){
+   if(!CINE.skip)heard.push(sfx('powerBoom',0,hz*(1.33+.17*i),.57));
+   await cMove(dawn,{outlineRun:DAWN_END-(DAWN_END-1.3)*(1-i/RINGS)},2100/RINGS,line)
+  }
+  await cMove(dawn,{tracerRun:DAWN_END},1700);
+  await cWait(BEAT/2);
+  if(!CINE.skip){heard.push(sfx('spireBlast',0,hz,.96));shake=16}
+  await cMove(dawn,{fire:1},FIRE_MS,line);
+  await cWait(BEAT/2);
+  /* the cavern walls, on one last boom */
+  if(!CINE.skip){heard.push(sfx('powerBoom',0,hz*.72,1.25));shake=0}
+  await cMove(dawn,{room:1},1500);
+  await cWait(3*BEAT);
+  /* and back to the game's view: up first, clear over the Skiff, then back; the lens narrows on the way, as in keeperFalls */
+  CINE.shot=null;const{el,ty,...back}=cineIso();
+  await Promise.all([cMove(CINE.c,{el,ty},1300),cMove(CINE.c,{...back,f:1.2},2600)]);
+  await cWait(BEAT/2);
+  /* there, the solid floor blips in hex by hex from the Skiff, and the dark one round it drops away into the pit */
+  if(!CINE.skip)heard.push(sfx('wallRumble',0,hz,.8));
+  await cMove(domain,{opening:1},2130);
+  if(!CINE.skip)sfxFade(heard.at(-1));   // its tail and the banner's chime add up to more than full scale
   await cWait(280)
  }finally{
-  /* skipped: fade the rumble first, or its peak lands on the banner's chime and clips */
-  if(CINE.skip){sfxFade(rumble);await wait(120/speedK())}
-  domain.opening=1;curtain.style.opacity='0';
-  domain.entry=false;CINE.on=false;CINE.skip=false;CINE.end=performance.now();
+  /* skipped: fade its sounds first, or a peak lands on the banner's chime and clips */
+  if(CINE.skip){heard.forEach(sfxFade);await wait(120/speedK())}
+  cineCamOff();shake=0;
+  domain.opening=1;Object.assign(dawn,DAWN);curtain.style.opacity='0';
+  domain.entry=false;still.target?.dispose();CINE.on=false;CINE.skip=false;CINE.end=performance.now();
   bars.classList.remove('on');bars.hidden=true;document.body.classList.remove('cine')
  }
 }
@@ -3262,7 +3429,15 @@ const FL={on:false,az:isoAz(),el:isoEl(),d:16,t:new THREE.Vector3(),back:null,pt
 /* CINE.on spans the whole scene (input locked, skippable); CINE.cam only while the perspective camera has the view. c.f is
    its field of view in degrees: c.d stays the distance a 35° lens would need, so narrowing f pulls the camera back and
    flattens the view toward the isometric camera's, for a seamless cut back to it (v0.31.0) */
-const CINE={on:false,cam:false,skip:false,c:{x:0,z:0,ty:0,az:0,el:0,d:10,f:35}};
+const CINE={on:false,cam:false,skip:false,shot:null,c:{x:0,z:0,ty:0,az:0,el:0,d:10,f:35}};
+/* a camera shot (the Overmind's arrival): CINE.c glides from one framing to another over ms while the scene plays on, and
+   the next shot simply cuts. from and to are functions, read every frame, so a framing follows the window's shape.
+   Distance changes by the same share each moment, which reads as a steady pull. */
+function shot(from,to,ms,ease=k=>k){CINE.shot={from,to,ease,ms:ms*speedK(),t0:performance.now()};still.last=-Infinity;runShot()}
+function runShot(){const s=CINE.shot,k=s.ease(Math.min(1,(performance.now()-s.t0)/s.ms)),a=s.from(),b=s.to();
+ for(const p in a)CINE.c[p]=p==='d'?a.d*Math.pow(b.d/a.d,k):a[p]+(b[p]-a[p])*k}
+/* how far back a 35° lens stands for a width or a height to span the picture (between the letterbox bars) */
+const fitW=w=>w/(2*FL_TAN*cw/ch),fitH=h=>h/(2*FL_TAN*.82);
 const viewCam=()=>FL.on||CINE.cam?fcam:camera;
 /* the perspective distance that frames the board like the isometric camera at the current zoom */
 const flIsoD=()=>isoHalfHeight(cw/ch)/FL_TAN;
@@ -3295,12 +3470,12 @@ function updateFreeCam(){
  const ty=THREE.MathUtils.lerp(FL_DECK*Math.max(0,1-FL.el/isoEl()),sp.z*LV,weight),ce=Math.cos(FL.el);
  fcam.aspect=cw/ch;fcam.updateProjectionMatrix();
  fcam.position.set(FL.t.x+FL.d*ce*Math.sin(FL.az),ty+FL.d*Math.sin(FL.el),FL.t.z+FL.d*ce*Math.cos(FL.az));fcam.lookAt(FL.t.x,ty,FL.t.z)}
-function cineCam(){const c=CINE.c,f=c.f||35,d=c.d*FL_TAN/Math.tan(f*Math.PI/360),ce=Math.cos(c.el);
+function cineCam(){if(CINE.shot)runShot();const c=CINE.c,f=c.f||35,d=c.d*FL_TAN/Math.tan(f*Math.PI/360),ce=Math.cos(c.el);
  fcam.aspect=cw/ch;fcam.fov=f;fcam.near=Math.max(.1,d-40);fcam.far=d+400;fcam.updateProjectionMatrix();
  const sh=reduceMotion()?0:shake*.012,sx=(Math.random()-.5)*sh,sy=(Math.random()-.5)*sh;
  fcam.position.set(c.x+d*ce*Math.sin(c.az)+sx,c.ty+d*Math.sin(c.el)+sy,c.z+d*ce*Math.cos(c.az));fcam.lookAt(c.x,c.ty,c.z)}
 /* hand the view back from the cinematic's perspective camera to the isometric one, and reset the lens for free look */
-function cineCamOff(){CINE.cam=false;CINE.c.f=35;fcam.fov=35;fcam.near=.1;fcam.far=400;fcam.updateProjectionMatrix()}
+function cineCamOff(){CINE.cam=false;CINE.shot=null;CINE.c.f=35;fcam.fov=35;fcam.near=.1;fcam.far=400;fcam.updateProjectionMatrix()}
 function flOrbit(dx,dy){FL.az-=dx*.008;FL.el=Math.max(0,Math.min(FL_ELMAX,FL.el+dy*.006))}
 function flZoom(f){FL.d=Math.max(1.35,Math.min(60,FL.d*f))}
 /* drag the look-at point over the board, in screen directions for the current heading */
@@ -3326,7 +3501,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);if(S)reflectArena(now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);if(S){reflectArena(now);reflectStill(now)}renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -4364,8 +4539,8 @@ function checkEnd(){const s=S.ship;
    cuts. A click or Space skips to the end. The wreck then gives back fuel and drops the banked perk's canister. ---- */
 const cineIso=()=>({x:camT.x,z:camT.z,ty:0,az:isoAz(),el:isoEl(),d:flIsoD(),f:35});
 /* animate CINE.c (or any object) to `to`, eased; a skip lands it at once */
-function cMove(o,to,ms){ms*=speedK();if(CINE.skip||ms<=0){Object.assign(o,to);return Promise.resolve()}
- const from={...o},t0=performance.now();return new Promise(res=>{const f=()=>{const k=CINE.skip?1:Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+function cMove(o,to,ms,ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2){ms*=speedK();if(CINE.skip||ms<=0){Object.assign(o,to);return Promise.resolve()}
+ const from={...o},t0=performance.now();return new Promise(res=>{const f=()=>{const k=CINE.skip?1:Math.min(1,(performance.now()-t0)/ms),e=ease(k);
   for(const p in to)o[p]=from[p]+(to[p]-from[p])*e;if(k<1)requestAnimationFrame(f);else res()};f()})}
 function cWait(ms){ms*=speedK();const t0=performance.now();return new Promise(res=>{const f=()=>{if(CINE.skip||performance.now()-t0>=ms)res();else setTimeout(f,30)};f()})}
 /* a skip key that lands just after the cinematic ends is swallowed too, so mashing Space to skip doesn't also end the turn */
@@ -4611,6 +4786,8 @@ const SC_SFX=[['Weapons',[['playerLaser','Skiff ray','You fire your ray'],['over
   ['laserCharge','Laser charge-up','Data crystals charge before laser beams fire: the Gatekeeper\'s, and the Overmind\'s spires before crossfire'],['laserFire','Laser beams','The Gatekeeper\'s fan or the Overmind\'s crossfire fires, all at once']]],
  ['Hits and explosions',[['hullHit','Hull hit','Your Skiff takes a hit'],['armourHit','Armour hit','Your ray damages an ion tower, Pylon or the Gatekeeper without destroying it'],['shieldBlock','Deflector','The Deflector absorbs a hit, or a spire\'s force field falls'],
   ['explosion','Explosion','An enemy or a pickup blows up'],['skiffExplosion','Skiff destroyed','Your Skiff blows up with its shields gone'],['overmindExplosion','Boss destroyed','The Gatekeeper or the Overmind falls'],['wallRumble','Wall sinks','The sealed wall sinks into the deck after the Gatekeeper falls'],
+  ['powerBoom','The Overmind draws power','A deep boom as its keep lights up, and higher ones as its towers do'],['spireBlast','Spires fire up','The Overmind\'s spires blast light into the air as it reveals itself'],
+  ['overmindBrass','The Overmind\'s fanfare','One blast of low brass on each camera cut as it reveals itself'],
   ['pulseSweep','Altitude pulse','The Overmind\'s last spire sweeps one altitude'],
   ['armFlicker','Arena powers down','The arena\'s tinted rows flicker out, row by row, after the Gatekeeper falls']]],
  ['Pickups',[['fuelPickup','Fuel','You shoot a fuel pod or collect a fuel canister'],['shieldPickup','Shield repair','You shoot a repair cell or collect a shield canister'],
@@ -4994,6 +5171,11 @@ function approachDemo(){
  S.plan=1;S.thrust=S.roll=S.left=1;S.phase='move';
  resetView();log('Playtest · Fly to E57 to enter the approach.','sys');mark();refresh()
 }
+// The same, but the Skiff flies that hex by itself: straight to the Overmind's reveal.
+async function revealDemo(){
+ approachDemo();const run=S;await wait(500);
+ if(S===run)await doMove(options().find(o=>o.x===4&&o.y===ZONE_Y&&o.a===1))
+}
 // Development fixture. Each run uses a separate seeded combat stream so
 // changing the sound or render settings cannot affect a repeated playtest.
 let labRun=0;
@@ -5030,6 +5212,7 @@ function labStats(){
 function newGame(p){
  if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='lab')return startArenaLab(new URLSearchParams(location.search));
  if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='entry')return approachDemo();
+ if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='reveal')return revealDemo();
  startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
 function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
@@ -5074,7 +5257,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
  if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
-if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
+if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,dawn:{...domain.dawn},darkFloor:!!domain.art?.still.visible,cam:CINE.cam?{...CINE.c}:null,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,heat:domain.art?.heat(),flash:domain.art?.flash(),hit:domain.art?.hit.toArray(),pictures:domain.art?.set.taken,floor:domain.art?[...domain.art.set.cells.values()]:null,
   extents:[[-.17,ZONE_Y],[W+.17,ZONE_Y+.5],[-.17,SPIRE_Y],[W+.17,SPIRE_Y],[W/2,WALL_Y+3.6]].map(([x,y],i)=>new THREE.Vector3(x,i===4?3.4:0,-y).project(camera).toArray().slice(0,2))}),
   /* what the set round the arena hides from the camera in play: playable hexes at ALT 0 and 3, and spire faces. behind is

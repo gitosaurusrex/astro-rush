@@ -40,8 +40,9 @@ const names=r=>[...new Set(r.sounds.map(s=>s.name))].join(', ');
   if(fire&&!motion)ok(Math.max(...sweep.map(s=>s.end))<fire.at,`${what}: the sweep is over before the beams fire`);
   ok(r.peak<0,`${what}: the turn stays under full scale (${r.peak} dBFS)`)}
  console.log('errors',JSON.stringify(errors));if(errors.length)fails.push('page errors');await browser.close();
- /* the entrance, watched to the end and skipped as its rumble swells, at both speeds */
- for(const [what,speed,skip] of [['entrance','normal',null],['entrance, Fast','fast',null],['entrance skipped','normal',900],['entrance skipped, Fast','fast',450]]){
+ /* the entrance, watched to the end and skipped as its rumble swells, at both speeds. The spires' blasts and the
+    rumble as the walls light up (v0.48.1) are skipped too */
+ for(const [what,speed,skip] of [['entrance','normal',null],['entrance, Fast','fast',null],['entrance skipped','normal',900],['entrance skipped, Fast','fast',450],['entrance skipped as the spires fire','normal',13000],['entrance skipped as the walls light up','normal',15000],['entrance skipped as the floor blips in','normal',20800]]){
   const {browser,page,errors}=await open({q:'?debug&lite'});await page.evaluate(METER);await start(page,'solo');await page.evaluate(NAMES);await ready(page);
   await page.evaluate(speed=>{const A=__astroRush,S=A.S,s=S.ship;A.setOpt('speed',speed);A.setOpt('motion',false);for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type))q.alive=false;
    s.x=4;s.y=A.DBG.ZONE_Y-1;s.alt=1;s.fuel=20;s.hull=4;S.shot=false;S.plan=1;S.thrust=S.left=2;S.cf=[];A.syncRP();A.refresh()},speed);
@@ -49,7 +50,7 @@ const names=r=>[...new Set(r.sounds.map(s=>s.name))].join(', ');
   await page.evaluate(()=>{const A=__astroRush;A.doMove(A.options().find(o=>o.x===4&&o.y===A.DBG.ZONE_Y+1&&o.a===1))});
   await page.waitForFunction(()=>__started.some(s=>s.name==='wallRumble'),null,{timeout:15000});
   if(skip){await page.waitForTimeout(skip);await page.keyboard.press('Space')}
-  await page.waitForFunction(()=>__started.some(s=>s.name==='shieldBlock'),null,{timeout:15000});
+  await page.waitForFunction(()=>__started.some(s=>s.name==='shieldBlock'),null,{timeout:45000});
   const r=await read(page);ok(r.peak<0,`${what}: the mix stays under full scale (${r.peak} dBFS: ${names(r)})`);
   if(errors.length)fails.push('page errors '+errors);await browser.close()}
  console.log(fails.length?'FAILED '+fails.length:'all ok');process.exit(fails.length?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -25,7 +25,7 @@ const {open,start}=require('./lib');
  const enter=async(y0,y1)=>{await park(4,y0,1);
   return page.evaluate(async([y1])=>{const A=__astroRush,S=A.S;window.__heard.length=0;S.thrust=S.left=2;
    const o=A.options().find(o=>o.x===4&&o.y===y1&&o.a===1);if(!o)return{err:'no move to row '+y1};
-   const w=A.doMove(o);const t0=Date.now();while(!window.__heard.some(h=>h.name==='shieldBlock')&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,30));
+   const w=A.doMove(o);const t0=Date.now();while(!window.__heard.some(h=>h.name==='shieldBlock')&&Date.now()-t0<45000)await new Promise(r=>setTimeout(r,30));
    const hs=window.__heard.slice();await w;
    const b=hs.find(h=>h.name==='bonus'),f=hs.find(h=>h.name==='shieldBlock');if(!b||!f)return{names:hs.map(h=>h.name)};
    /* every sound that overlaps the banner's chime or the field's hum, mixed on a 48 kHz grid by nearest sample */
