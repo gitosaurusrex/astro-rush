@@ -1,5 +1,5 @@
 // Bake transparent defeat portraits from the game models once, off the player's GPU.
-// Run from the repo root with the same Playwright setup as cover.js.
+// Run from the repo root with the same Playwright setup as cover.js. Name pieces to bake only those: node defeat-art.js keeper
 const {open,ROOT}=require('./lib'),path=require('path'),fs=require('fs');
 const assert=require('node:assert/strict');
 (async()=>{
@@ -21,7 +21,7 @@ const assert=require('node:assert/strict');
     if(type==='ship'){
      u.eng.forEach(e=>e.visible=false);
      obj.rotation.set(-.58,2.72,.38,'YXZ')
-    }else obj.rotation.y=({fighter:-.55,turret:-.2,flak:-.35})[type]||0;
+    }else obj.rotation.y=({fighter:-.55,turret:-.2,flak:-.35,keeper:-.3})[type]||0;
     sc.add(obj);obj.updateMatrixWorld(true);
     cam.position.set(.56,type==='ship'?.63:type==='keeper'?.22:.43,1).normalize().multiplyScalar(10);
     cam.lookAt(0,0,0);cam.updateMatrixWorld(true);
@@ -43,6 +43,7 @@ const assert=require('node:assert/strict');
   });
   assert.deepEqual(errors,[]);
   for(const [type,data] of Object.entries(art)){
+   if(process.argv.length>2&&!process.argv.includes(type))continue;
    assert(data.startsWith('data:image/webp;'));
    fs.writeFileSync(path.join(ROOT,'assets','defeat-'+type+'.webp'),Buffer.from(data.split(',')[1],'base64'))
   }
