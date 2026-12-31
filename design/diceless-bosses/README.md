@@ -98,7 +98,7 @@ It isn't built, and these numbers don't support it.
 
 ## Is either perk too strong?
 
-Targeting lock and Ghost signal are a trial. Both start with a full perk. The first two columns are the autopilot's quick pilot with one careless turn in four (300 Gatekeeper fights, 400 Overmind fights with 2 to 4 shields and 13 to 19 fuel). The last is a pilot that reads one reply ahead (80 Gatekeeper fights).
+Targeting lock and Ghost signal went in as a trial, and stayed after a playtest on 2026-12-31. Each run starts with a full perk. The first two columns are the autopilot's quick pilot with one careless turn in four (300 Gatekeeper fights, 400 Overmind fights with 2 to 4 shields and 13 to 19 fuel). The last is a pilot that reads one reply ahead (80 Gatekeeper fights).
 
 | Perk you start with | Gatekeeper, quick pilot | Overmind, quick pilot | Gatekeeper, reads ahead |
 | --- | --- | --- | --- |
@@ -113,12 +113,8 @@ Targeting lock and Ghost signal are a trial. Both start with a full perk. The fi
 - **At the Gatekeeper the lock saves a turn or so,** because it skips one shield. Three uses that each went through a shield would have been another matter, so it is one shot.
 - **The fastest clean win hardly moves.** A planner needed 6 to 7 turns at the Gatekeeper with no perk or the lock, and 5 to 6 with Ghost signal (four columns).
 - **Ghost signal keeps the way out:** 0 of 127,575 Gatekeeper positions, over every column it could aim at, are boxed in. At the Overmind the share is the same as without it (540 of 99,510).
-- **One thing to watch when playing:** with the lock, a shielded spire can fall on your first turn at the Overmind.
+- **With the lock, a shielded spire can fall on your first turn** at the Overmind, which makes it a four-spire fight. Holding the lock back until turn two was simulated (600 fights): it drops the quick pilot from 50% to 38%, against 35% with no perk, so the perk would hardly be worth saving. It stays as it is.
 
 ## What ALT 3 changes
 
 Beams passing beneath ALT 3 raise the Gatekeeper's safe hexes from 46% to 57% for the pilot that reads ahead. Whole missions come out the same (300 simulated, 35% won, the Gatekeeper beaten in 279 of 297 fights), because the quick pilot hardly ever climbs that high in a fight. It adds no shot: ALT 3 is above both bosses, and every turn up there still burns fuel.
-
-## Open
-
-- **The two perks are a trial.** Keep, change or drop them after playing.
