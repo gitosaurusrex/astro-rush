@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.48.1] - 2026-12-31
+
+### Changed
+- **The Overmind reveals itself piece by piece.** You asked not to see the whole complex in a black void for a split second at the start. Now the title fades back to black, and the Overmind's red eye fades in alone. A beat later the outline of its tower flickers on, and light starts to fall down its walls. Two beats after that, light spreads down the towers around it, from the centre out to both tips of the crescent, and their outlines follow the same way. Only then do the cavern walls light up and the floor blip in under your Skiff. The scene takes about 12 seconds at Normal speed. A click, a tap or Space still skips it, and Reduce Motion still goes straight to the fight.
+
+### Fixed
+- **The Overmind's eye.** A corner of its tower no longer cuts a notch out of the glow round the eye.
+
 ## [0.48.0] - 2026-12-22
 
 ### Added

@@ -16,6 +16,35 @@ Choose **Start 1 Player Game** for each link. Starting a test replaces the curre
 - [Three spires](../../index.html?debug&overmind=lab&spires=3&seed=10101) starts on the first warning. Can you see the two edges, find an escape and distinguish a safe move from a threatened one? Try the same turn in Lite on a phone.
 - [Last spire](../../index.html?debug&overmind=lab&spires=1&seed=10101) starts with the centre spire lined up. A successful shot brings down the keep and extinguishes the grid. Start training afterwards to check that the normal board returns.
 
+## The reveal (v0.48.1)
+
+The first version lifted the curtain on the whole Overmind, already lit, in a black void. The user asked for it to come out of the dark in pieces.
+
+![Before, the whole Overmind as the title fades; after, the eye alone](reveal-before-after.jpg)
+
+![Eight moments of the reveal, from the title to the finished arena](reveal-steps.jpg)
+
+[Clip](reveal.mp4) · [Entry fixture](../../index.html?debug&overmind=entry)
+
+One beat is 500 ms, twice the game's `HALF_BEAT`. Times are at Normal speed, from the start of the fade to black.
+
+| Starts at | What happens | Takes |
+| --- | --- | --- |
+| 0 s | Fade to black under the title, and hold | 1.2 s |
+| 1.2 s | The title fades. The void behind it is empty | 0.75 s |
+| 1.9 s | The eye fades in alone | 0.8 s |
+| 3.2 s | One beat later, the central keep's outline flickers on (two dips, under the three flashes a second of WCAG 2.3.1) | 0.6 s |
+| 3.9 s | The keep's tracers fade up | 0.7 s |
+| 5.6 s | Two beats later, the other towers' tracers, from the keep out to both tips of the crescent | 1.5 s |
+| 7.1 s | Their outlines, the same way. The spires' crystals, light shafts and shields come with them | 1.3 s |
+| 8.4 s | The cavern walls fade up, with the light on the towers' faces | 1 s |
+| 9.4 s | The floor opens hex by hex from the Skiff, then the machines round it rise | 2.1 s |
+| 11.8 s | All Range Mode | |
+
+`enterDomain` in `index.html` runs `domain.dawn` through those steps. `OvermindArena.dawning` teaches the Overmind's materials to follow it: their own light (tracers, outlines) by distance from the keep, everything else by the light in the room. A part that is still dark is exactly the colour of the void, so it leaves no silhouette. The arena is drawn once in full behind the closed curtain first, so nothing stalls when it comes into view.
+
+Run `node tools/tests/reveal.js`.
+
 ## Scope
 
 The bright 9 × 6 area is the existing approach. The dim grid and outboard machinery occupy no playable hexes. The light shifts from blue to red as spires fall. The last spire activates the four sockets when it can warn an altitude attack.

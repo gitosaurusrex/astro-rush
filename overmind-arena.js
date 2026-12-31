@@ -44,10 +44,65 @@ const DAMAGE_GLSL=`
 const DEEP=15,FADE=.23;
 const GRID=32;   // the floor mask covers columns -16 to 15 and rows -8 to 23
 
+/* ---- the reveal ---- */
+// How much of the Overmind the arrival has shown (enterDomain in index.html).
+// dawnKeep: the central keep's outline, then its tracers (the light falling
+// down its walls), 0 to 1. dawnRun: how far from the keep the other towers'
+// tracers, then their outlines, have spread. dawnRoom: the light on everything
+// that doesn't glow by itself. Outside the arrival all of it stands open.
+const DAY=1e4,SPREAD=2.2,VOID='vec3(.0118,.0235,.0627)';   // VOID is domain.night
+const dawnUniforms={dawnAxis:{value:{x:0,y:0}},dawnKeep:{value:{x:1,y:1}},dawnRun:{value:{x:DAY,y:DAY}},dawnRoom:{value:1}};
+const DAWN_GLSL=`
+ uniform vec2 dawnAxis,dawnKeep,dawnRun;
+ uniform float dawnRoom;
+ float dawnLit(vec2 p,float keep,float run){
+  float r=length(p-dawnAxis);
+  return r<1.3?keep:1.-smoothstep(run-${SPREAD.toFixed(1)},run,r);
+ }`;
+// d: {outline, tracers, tracerRun, outlineRun, room}, axis: the keep's x and z
+function dawn(d,x,z){
+ const u=dawnUniforms;
+ Object.assign(u.dawnAxis.value,{x,y:z});
+ Object.assign(u.dawnKeep.value,{x:d.outline,y:d.tracers});
+ Object.assign(u.dawnRun.value,{x:d.tracerRun,y:d.outlineRun});
+ u.dawnRoom.value=d.room
+}
+// the same spread for a piece that is lit whole, at x, z
+function dawnAt(x,z){
+ const u=dawnUniforms,run=u.dawnRun.value.y,r=Math.hypot(x-u.dawnAxis.value.x,z-u.dawnAxis.value.y);
+ const k=Math.max(0,Math.min(1,(r-run+SPREAD)/SPREAD));
+ return 1-k*k*(3-2*k)
+}
+// Teaches one of three.js's own materials the reveal. kind: 'wall' keeps its
+// tracers apart from the light that falls on it, 'line' is an outline, and
+// 'room' only follows the light.
+function dawning(m,kind){
+ const before=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.onBeforeCompile=(s,r)=>{
+  before.call(m,s,r);
+  Object.assign(s.uniforms,dawnUniforms);
+  const put=(part,at,code)=>{s[part]=s[part].replace(at,code)};
+  put('vertexShader','#include <common>','#include <common>\nvarying vec2 vDawn;');
+  put('vertexShader','#include <project_vertex>','#include <project_vertex>\nvDawn=(modelMatrix*vec4(position,1.)).xz;');
+  put('fragmentShader','#include <common>','#include <common>\nvarying vec2 vDawn;'+DAWN_GLSL);
+  if(kind==='line')put('fragmentShader','#include <opaque_fragment>',
+   'diffuseColor.a*=dawnLit(vDawn,dawnKeep.x,dawnRun.y);\n#include <opaque_fragment>');
+  if(kind==='wall')put('fragmentShader','#include <opaque_fragment>',
+   'outgoingLight=mix(totalEmissiveRadiance*dawnLit(vDawn,dawnKeep.y,dawnRun.x),outgoingLight,dawnRoom);\n#include <opaque_fragment>');
+  // unlit, a wall is exactly the colour of the void behind it
+  if(kind==='wall')put('fragmentShader','#include <dithering_fragment>',
+   `#include <dithering_fragment>\ngl_FragColor.rgb=max(gl_FragColor.rgb,${VOID}*(1.-dawnRoom));`);
+  if(kind==='room')put('fragmentShader','#include <dithering_fragment>',
+   `#include <dithering_fragment>\ngl_FragColor.rgb=mix(${VOID},gl_FragColor.rgb,dawnRoom);`)
+ };
+ m.customProgramCacheKey=()=>'dawn '+kind+key;
+ return m
+}
+
 // Shared by every material below. wave() is the shockwave of the last hit: it
 // leaves the fallen spire at 17 units a second, flares once and dies away.
 // seen() follows the floor's own reveal out from the Skiff on arrival, and on
-// victory it goes dark from the Overmind outwards.
+// victory it goes dark from the Overmind outwards (standing).
 const LIGHT=DAMAGE_GLSL+`
  #define NIGHT vec3(.012,.023,.052)
  uniform vec3 hit;
@@ -57,18 +112,15 @@ const LIGHT=DAMAGE_GLSL+`
   float t=flash-length(p-hit)/17.;
   return flash<0.||t<0.?0.:(.8*exp(-8.*t)+.42*exp(-2.7*t))*smoothstep(0.,.04,t);
  }
- float seen(vec3 p){
-  vec2 q=vec2(p.x,-p.z);
-  return smoothstep(-1.,2.5,openRadius*1.9-length(q-origin))
-   *smoothstep(-1.,1.5,length(q-vec2(0.,rows+1.))-fallRadius*1.25);
- }`;
+ float standing(vec3 p){return smoothstep(-1.,1.5,length(vec2(p.x,-p.z)-vec2(0.,rows+1.))-fallRadius*1.25);}
+ float seen(vec3 p){return smoothstep(-1.,2.5,openRadius*1.9-length(vec2(p.x,-p.z)-origin))*standing(p);}`;
 const quiet=o=>{o.frustumCulled=false;o.raycast=()=>{};return o};
 
 // Glowing outlines. Each segment [from, to, strength] is a ribbon that keeps its
 // width on screen at every zoom. Pale blue at full strength, then redder, wider
 // and brighter with every spire that falls. strength may be a pair, one for each
-// end.
-function glowLines(T,u,segments,gain=1,near=11,far=25){
+// end. The Overmind's own outlines (keep) follow its reveal, not the floor's.
+function glowLines(T,u,segments,gain=1,near=11,far=25,keep=false){
  const from=[],to=[],side=[],power=[],index=[];
  segments.forEach(([a,b,w=1],i)=>{
   for(const [p,q,end,s] of [[a,b,0,-1],[a,b,0,1],[b,a,1,1],[b,a,1,-1]]){
@@ -83,9 +135,9 @@ function glowLines(T,u,segments,gain=1,near=11,far=25){
  geo.setAttribute('power',new T.Float32BufferAttribute(power,1));
  geo.setIndex(index);
  const mesh=quiet(new T.Mesh(geo,new T.ShaderMaterial({
-  uniforms:{...u,gain:{value:gain},range:{value:new T.Vector2(near,far)}},
+  uniforms:{...u,...dawnUniforms,gain:{value:gain},range:{value:new T.Vector2(near,far)}},
   transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
-  vertexShader:LIGHT+`
+  vertexShader:LIGHT+DAWN_GLSL+`
    attribute vec3 other;
    attribute vec2 side;
    attribute float power;
@@ -110,7 +162,7 @@ function glowLines(T,u,segments,gain=1,near=11,far=25){
     gl_Position=a;
     float fade=1.-smoothstep(range.x,range.y,length(vec2(position.x,position.z+3.)));
     tint=(damageColor(heat)*level+flare*vec3(2.1,.75,.85))
-     *gain*power*fade*seen(position);
+     *gain*power*fade*${keep?'standing(position)*dawnLit((modelMatrix*vec4(position,1.)).xz,dawnKeep.x,dawnRun.y)':'seen(position)'};
    }`,
   fragmentShader:`
    varying float across;
@@ -347,7 +399,7 @@ function shards(){
 function mirrorWall(T,u){
  const list=shards(),coords=[],kind=[];
  for(const t of list)for(const q of t.uv){coords.push(...q);kind.push(t.glass,t.bevel)}
- const mesh=triangles(T,list,new T.ShaderMaterial({uniforms:{...u,picture:{value:null}},
+ const mesh=triangles(T,list,new T.ShaderMaterial({uniforms:{...u,...dawnUniforms,picture:{value:null}},
   side:T.DoubleSide,extensions:{derivatives:true},
   vertexShader:`
    attribute vec3 bary;
@@ -361,7 +413,7 @@ function mirrorWall(T,u){
     world=(modelMatrix*vec4(position,1.)).xyz;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
-  fragmentShader:LIGHT+`
+  fragmentShader:LIGHT+DAWN_GLSL+`
    varying vec3 w,world,corner;
    varying vec4 at;
    varying vec2 k;
@@ -400,7 +452,8 @@ function mirrorWall(T,u){
     float depth=w.y<0.?exp(w.y*.30):1.,high=1.-smoothstep(6.5,13.5,w.y);
     float far=1.-smoothstep(15.,30.,length(vec2(w.x,w.z+3.)));
     col=mix(vec3(.006,.008,.020),col,depth*high*far);
-    gl_FragColor=vec4(mix(NIGHT,col,seen(w)),1.);
+    // on arrival the whole wall fades up at once, before the floor
+    gl_FragColor=vec4(mix(NIGHT,col,dawnRoom*standing(w)),1.);
    }`}));
  mesh.geometry.setAttribute('coords',new T.Float32BufferAttribute(coords,4));
  mesh.geometry.setAttribute('kind',new T.Float32BufferAttribute(kind,2));
@@ -418,7 +471,8 @@ function create(T,mode,u,rows,stacks){
   const top=ring(x,z,s*.97,h);
   ring(x,z,s*1.03,0).forEach((a,i)=>below.lines.push([a,top[i],1]))
  }
- group.add(below.mesh,wall,glowLines(T,u,below.lines));
+ const ground=[below.mesh,glowLines(T,u,below.lines)];
+ group.add(wall,...ground);
  // The shards' picture. Full keeps it live, like the deck's reflection it
  // stands in for. Standard and Lite only take it again when told to.
  const size=full?[1088,640]:lite?[544,320]:[816,480];
@@ -447,8 +501,8 @@ function create(T,mode,u,rows,stacks){
   wall.material.uniforms.picture.value=target.texture;
   last=now;taken++
  }
- return {group,wall,cells,mask:floorMask(T,cells),picture,
+ return {group,wall,ground,cells,mask:floorMask(T,cells),picture,
   get last(){return last},get taken(){return taken}}
 }
-root.OvermindArena={CRESCENT,DEEP,FADE,DAMAGE_GLSL,damageColor,glowLines,create};
+root.OvermindArena={CRESCENT,DEEP,FADE,DAMAGE_GLSL,DAY,VOID,damageColor,dawn,dawnAt,dawning,glowLines,create};
 })(window);

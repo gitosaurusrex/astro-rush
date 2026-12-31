@@ -372,6 +372,7 @@ button.primary,button.primary:hover:not(:disabled){background-origin:border-box}
 .cine{position:absolute;inset:0;z-index:7;pointer-events:none}
 #domainCut{position:absolute;inset:0;opacity:0;background:#02040b;display:grid;place-items:center;color:#fff3fa;
  font:400 clamp(15px,3vw,45px) "Zen Dots",sans-serif;letter-spacing:.18em;text-shadow:0 0 22px #ff294d}
+#domainCut b{font-weight:inherit}
 .cine .cbar{position:absolute;left:0;right:0;height:0;background:#000;transition:height .45s ease}
 .cine .cbar.t{top:0}.cine .cbar.b{bottom:0}
 .cine.on .cbar{height:9%}
@@ -804,7 +805,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
  <div class="toast" id="toast" data-off></div>
  <div class="choice" id="choice" role="group" aria-label="Choose an action" hidden></div>
  <div class="arm" id="arm" hidden aria-live="polite"></div>
- <div class="cine" id="cine" hidden><i id="domainCut">THE OVERMIND</i><i class="cbar t"></i><i class="cbar b"></i><span class="cskip">Click or press Space to skip</span></div>
+ <div class="cine" id="cine" hidden><i id="domainCut"><b>THE OVERMIND</b></i><i class="cbar t"></i><i class="cbar b"></i><span class="cskip">Click or press Space to skip</span></div>
  <div class="glLost" id="glLost" hidden><div><b>Graphics paused</b><p>Your browser reset the 3D view. Reloading switches to lite graphics, which are much easier on phones.</p><button class="primary" id="glReload">Reload in lite graphics</button><p class="glGpu" id="glGpu"></p></div></div>
  <div class="zoom" id="zoom"><div class="flLbl" id="flLbl" role="status">FREE LOOK</div><div class="zbox" id="zbox"><button id="zIn" aria-label="Zoom in" data-tip="zoom">+</button><button id="zOut" aria-label="Zoom out" data-tip="zoom">−</button><button id="zC" data-tip="center">Center</button><button id="zPhoto" aria-label="Save photo" title="Save photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v14H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="zH" aria-label="Free look help" data-tip="flhelp">?</button><button id="zF" aria-pressed="false" data-tip="freelook">Free look</button></div><button id="zV" class="zview" data-tip="view" aria-expanded="false" aria-controls="zbox"><span class="zvl">View</span><svg class="zvb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L4 10 L9 15 M4.5 10 H14.5 A5 5 0 0 1 14.5 20 H11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </main>
@@ -968,7 +969,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.48.0',RELEASED='2026-12-22';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.48.1',RELEASED='2026-12-31';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2314,16 +2315,18 @@ function noFoot(geo){const p=new THREE.EdgesGeometry(geo,20).attributes.position
    outlines included. All 30 share one mesh (their black tops, then three walls whose light falls at different speeds)
    and one set of outlines, so they cost five draw calls. */
 const intoAbyss=y=>y<0?Math.exp(y*OvermindArena.FADE):1;
+/* a wall that runs down into the abyss; dawnLit and the rest come from OvermindArena.dawning, which wraps it */
 function abyssMat(m){m.onBeforeCompile=s=>{
   s.vertexShader=s.vertexShader.replace('void main() {','varying float vDeep;\nvoid main() {\n vDeep=position.y;');
   /* below the floor a wall is only its falling light on black: skip the lighting there, which is most of the cost */
   s.fragmentShader=s.fragmentShader.replace('void main() {',`varying float vDeep;
 void main() {
- vec3 falling=texture2D(emissiveMap,vEmissiveMapUv).rgb*emissive;
+ vec3 falling=texture2D(emissiveMap,vEmissiveMapUv).rgb*emissive*dawnLit(vDawn,dawnKeep.y,dawnRun.x);
  if(vDeep<0.){
-  gl_FragColor=vec4(mix(vec3(.004,.005,.011),falling,exp(vDeep*${OvermindArena.FADE})),1.);
+  gl_FragColor=vec4(mix(vec3(.004,.005,.011)*dawnRoom,falling,exp(vDeep*${OvermindArena.FADE})),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  gl_FragColor.rgb=max(gl_FragColor.rgb,${OvermindArena.VOID}*(1.-dawnRoom));
   return;
  }`)};
  return m}
@@ -2365,6 +2368,15 @@ function buildOvermind(){const g=new THREE.Group(),streaks=[],edge=voidEdge.clon
  const[,ez]=omLocal(4.5,WALL_Y+3.6-.92);
  const eye=redGem(g,0,2.65,ez+.03,.3,1.6,.6,.3,0);
  const eyeHalo=halo(g,'eye',0xff2e4d,0,2.65,ez+.06,1.7,.35);eyeHalo.material=eyeHalo.material.clone();eyeHalo.scale.y=.72;
+ for(const o of[eye,eye.userData.inner])o.material=o.material.clone();   // its own, so it can fade in alone
+ /* the arrival lights it part by part (enterDomain): every wall, outline and black top follows domain.dawn */
+ const dusk=new Map();
+ g.traverse(o=>{if(!o.material||o===eye||o===eye.userData.inner)return;
+  const kind=m=>o.isLine?'line':m.emissiveMap?'wall':m===voidTop||m===MC.get('omHole')||m===MC.get('fittings')?'room':null;
+  const swap=m=>{const k=kind(m);if(!k)return m;let d=dusk.get(m);
+   /* edge, deepEdge and the walls are this Overmind's own; the rest are shared with other pieces, so they are copied */
+   if(!d){d=OvermindArena.dawning(k==='wall'||m===edge||m===deepEdge?m:m.clone(),k);dusk.set(m,d)}return d};
+  if(o.isLine||o.isMesh)o.material=Array.isArray(o.material)?o.material.map(swap):swap(o.material)});
  setShadow(g);eyeHalo.castShadow=false;for(const s of spires){s.shaft.castShadow=s.shaft.receiveShadow=false;s.floor.castShadow=false;for(const d in s.gemDir)s.gemDir[d].hal.castShadow=s.gemDir[d].ring.castShadow=false}
  const pips=hpPips(SECTIONS.length,3.75);pips.position.z=ez;g.add(pips);
  g.userData={streaks,spires,shields:[],eye,eyeHalo,pips,edges:[edge,deepEdge],crescent};return g}
@@ -2472,7 +2484,7 @@ function syncOvermind(e,u,t){for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1
  /* one sleeve per spire, kept and hidden when not in use, so shields moving every turn build nothing new */
  SPIRES.forEach((x,sec)=>{const anim=SHB[sec],b=anim?anim.b:e.shields.includes(sec)?1:0;let sg=u.shields[sec];
   if(!sg&&b<=0)return;if(!sg){sg=u.shields[sec]=buildShield();const[lx,lz]=omLocal(secX(sec),hy(x,SPIRE_Y));sg.position.set(lx,0,lz);root.add(sg)}
-  shieldLevel(sg,b);if(b>0)sg.children[0].material.map.offset.y=t*.04;if(b>=.5)covered.push(sec)});
+  shieldLevel(sg,b*spireDawn(sec));if(b>0)sg.children[0].material.map.offset.y=t*.04;if(b>=.5)covered.push(sec)});
  spireLook(u,covered,e.down||[],t);
  // The eye follows the approaching Skiff. This visual cue never arms a weapon.
  const sp=RP.get('ship'),wake=Math.max(0,Math.min(1,(sp.y-ZONE_Y+5)/5));
@@ -2480,6 +2492,7 @@ function syncOvermind(e,u,t){for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1
  u.eye.position.x=u.eye.userData.inner.position.x=u.eyeHalo.position.x=offset;
  u.eye.scale.y=.12+.7*wake;u.eye.userData.inner.scale.y=u.eye.scale.y*.68;
  u.eyeHalo.material.opacity*=wake;
+ if(domain.entry||u.dusk)dawnPieces(u);
  // The keep's travelling eye is also the light source for the domain flare.
  if(domain.active){
   if(!u.flare){
@@ -2489,10 +2502,23 @@ function syncOvermind(e,u,t){for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1
    glow.scale.set(2.8,1.15,1);line.scale.set(3.6,.095,1);
    u.flare=new THREE.Group();u.flare.add(glow,line);root.add(u.flare)
   }
-  u.flare.visible=true;u.flare.position.copy(u.eyeHalo.position);u.flare.position.z+=.18;
-  u.flare.children[0].material.opacity=.55+(5-e.hp)*.058+(reduceMotion()?0:.08*Math.sin(t*3.2))
+  u.flare.visible=true;u.flare.position.copy(u.eyeHalo.position).addScaledVector(CAMDIR,.7);   // towards the camera, clear of the keep's corner
+  const eye=domain.dawn.eye;
+  u.flare.children[0].material.opacity=(.55+(5-e.hp)*.058+(reduceMotion()?0:.08*Math.sin(t*3.2)))*eye;
+  u.flare.children[1].scale.x=3.6*(.3+.7*eye)   // on arrival the glint opens out from the eye
  }
 }
+/* how far the arrival has lit the spire of section sec, 0 to 1 */
+const spireDawn=sec=>domain.entry?OvermindArena.dawnAt(secX(sec),-hy(SPIRES[sec],SPIRE_Y)):1;
+/* the arrival (enterDomain), for the parts of the Overmind that light up whole: the eye, and each spire's crystals, frames
+   and light shaft, which come up with its outline. Runs once more after it, to leave everything as it was. */
+function dawnPieces(u){const d=domain.dawn;u.dusk=domain.entry;
+ const q=u.eye.material,inner=u.eye.userData.inner;if(q.transparent!==d.eye<1){q.transparent=d.eye<1;q.needsUpdate=true}
+ q.opacity=d.eye;inner.material.opacity=.85*d.eye;u.eyeHalo.material.opacity*=d.eye;
+ u.eye.visible=inner.visible=u.eyeHalo.visible=d.eye>0;u.pips.visible=domain.opening>0;
+ for(const r of u.spires){const k=spireDawn(r.sec);r.shaft.material.opacity*=k;r.floor.material.color.multiplyScalar(k);r.floor.visible=k>0;
+  for(const m of r.frms)m.opacity*=k;
+  for(const id in r.gemDir){const g=r.gemDir[id];g.core.visible=k>0;g.core.material.emissiveIntensity*=k;g.inner.material.opacity=.85*k;g.hal.material.opacity*=k}}}
 /* a spire's look for the board and the title scene */
 function spireLook(u,shields,down,t){
  for(const r of u.spires){const dead=down.includes(r.sec),open=!shields.includes(r.sec);
@@ -2511,6 +2537,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(!rec)rec=entMesh(e);const g=rec.g,u=g.userData;
   // Sector B is behind the field. Keep live airborne threats in view.
   if(domain.active&&e.y<ZONE_Y&&!isAir(e)){g.visible=false;continue}
+  if(isAir(e)&&domain.entry)g.visible=rec.stand.g.visible=domain.opening>0;
   if(isAir(e)){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y),z:e.alt+.45};g.position.copy(wp(p.x,p.y,p.z-.2));placeStand(rec.stand,p.x,p.y,p.z-.2);
    if(e.type==='fighter'){const w=Math.sin(t*1.3+e.id);if(p.yaw!=null){g.rotation.order='YXZ';g.rotation.set(p.pitch||0,p.yaw+w*.05,p.bank||0)}else g.rotation.y=w*.12}else g.rotation.y=Math.atan2(sp.x-p.x,p.y-sp.y)}
   if(u.aim){const dx=sp.x-(e.x+.5),dz=hy(e.x,e.y)-sp.y;u.aim.rotation.y=Math.atan2(dx,dz)}
@@ -2521,10 +2548,10 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(e.type==='keeper'&&u.gemDir)for(const d in u.gemDir)gemGlow(u.gemDir[d],KCH[d]||0,t);
   if(e.type==='keeper'){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y)};g.position.set(p.x,0,-p.y);for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1;
    const pulse=.35+.65*Math.pow(.5+.5*Math.sin(t*1.9),3),awake=S.ship.y>=KEEP_WAKE;u.shaft.material.opacity=awake?pulse:pulse*.35;u.floor.material.color.setScalar(.12+.88*(.55+.45*pulse)*(awake?1:.5))}}
- overmindLight.intensity=wl;if(domain.active){const o=overmind();if(o&&o.alive){overmindLight.intensity=1.8+.6*Math.sin(t*2.2)}}
+ overmindLight.intensity=wl;if(domain.active){const o=overmind();if(o&&o.alive){overmindLight.intensity=(1.8+.6*Math.sin(t*2.2))*domain.dawn.room}}
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  const lth=loopFx.k*Math.PI*2,lr=.5,ly=sp.y+lr*Math.sin(lth),lz=sp.z+loopFx.dir*lr*(1-Math.cos(lth));
- shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone;shipStand.g.visible=!wreck.gone&&!wreck.down;
+ shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone&&domain.opening>0;shipStand.g.visible=!wreck.gone&&!wreck.down&&domain.opening>0;
  shipG.rotation.order='YXZ';shipG.rotation.set(wreck.pitch+loopFx.dir*lth+att.pitch,att.yaw,wreck.roll+att.bank);
  if(wake&&!PAUSE.on)wake(t,!reduceMotion()&&shipG.visible&&S.phase==='anim'&&S.animOf==='move');
  const burn=reduceMotion()?1:((S.animOf==='move'&&S.phase==='anim')||loopFx.k?1.85:1)+.14*Math.sin(t*41);
@@ -3066,7 +3093,11 @@ function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});c
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 // A change of set, independent of the mission state. Direct lab starts,
 // restored runs and restarts use the same switch without replaying the cut.
-const domain={active:false,art:null,size:new THREE.Vector2(),shown:'',opening:1,fall:0,stand:{k:0,on:false},ruin:null,sky:null,
+/* dawn is how much of the Overmind the arrival has shown so far (enterDomain): its eye, the central keep's outline and
+   tracers, how far the other towers' tracers and outlines have spread from the keep, and the light on the rest. */
+const DAWN={eye:1,outline:1,tracers:1,tracerRun:OvermindArena.DAY,outlineRun:OvermindArena.DAY,room:1},
+ DARK={eye:0,outline:0,tracers:0,tracerRun:1.3,outlineRun:1.3,room:0},DAWN_END=16.5;   // past the tips of the crescent
+const domain={active:false,dawn:{...DAWN},art:null,size:new THREE.Vector2(),shown:'',opening:1,fall:0,stand:{k:0,on:false},ruin:null,sky:null,
  night:new THREE.Color(0x030610),entry:false,flareMat:null};
 const mist=createApproachMist(THREE,graphicsMode);
 mist.group.position.set(W/2,3.51,-(ZONE_Y+7.65));
@@ -3075,7 +3106,7 @@ scene.add(mist.group);
 const domainWanted=()=>S&&S.mode!=='train'&&inZone(S.ship.y);
 function domainView(on){
  if(domain.ruin){scene.remove(domain.ruin);domain.ruin=null}
- domain.opening=1;domain.fall=0;
+ domain.opening=1;domain.fall=0;Object.assign(domain.dawn,DAWN);
  if(on){
   if(!domain.art){
    domain.art=createOvermindDomain(THREE,graphicsMode,W,APPROACH_ROWS);
@@ -3124,7 +3155,7 @@ function damageGlow(g){const u=g.userData;
   g.traverse(o=>{if(!u.edges.includes(o.material))return;const p=o.geometry.attributes.position,c=o.geometry.attributes.color,w=i=>.8*(c?c.getW(i):1);
    for(let i=0;i<p.count;i+=2){a.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).sub(off);b.fromBufferAttribute(p,i+1).applyMatrix4(o.matrixWorld).sub(off);
     if(a.distanceTo(b)>.05)lines.push([a.toArray(),b.toArray(),[w(i),w(i+1)]])}});
-  u.glow=domain.art.outline(lines,.85,14,28);u.glow.position.copy(off).sub(g.position);g.add(u.glow)
+  u.glow=domain.art.outline(lines,.85,14,28,true);u.glow.position.copy(off).sub(g.position);g.add(u.glow)
  }
  const heat=domain.art.heat(),c=OvermindArena.damageColor(heat);
  for(const e of u.edges){e.color.setRGB(...c);e.opacity=.5}
@@ -3134,8 +3165,8 @@ function damageGlow(g){const u=g.userData;
    deck's reflection, which is off in here, at the same rate. Standard takes it again only while something moves, up to 10
    times a second, and Lite once a turn or when the Overmind changes. */
 function reflectArena(now){
- if(!domain.active||renderer.getContext().isContextLost())return;
- const set=domain.art.set,om=overmind(),key=[S.turn,om?.hp,om?.shields,domain.opening>=1,domain.fall].join();
+ if(!domain.active||domain.dawn.room<=0||renderer.getContext().isContextLost())return;
+ const set=domain.art.set,om=overmind(),key=[S.turn,om?.hp,om?.shields,Math.floor(domain.opening*3),domain.fall].join();
  const moving=tweens.length||FX.length||domain.art.flash()>=0||domain.opening<1;
  const due=mirror?now-set.last>=50:key!==domain.shown||!LITE&&moving&&now-set.last>=100;
  if(!due)return;
@@ -3158,8 +3189,9 @@ async function dischargePulse(){
 }
 function domainFrame(t){
  const om=overmind();
+ OvermindArena.dawn(domain.dawn,4.5,-(WALL_Y+3.6));   // the central keep's place (buildOvermind)
  domain.projectors.update(t,S.pulse,domain.wave,domain.stand.k*(1-domain.fall),reduceMotion());
- domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion());
+ domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion(),domain.dawn.room);
  const size=renderer.getDrawingBufferSize(domain.size);domain.art.view(size.x,size.y);
  if(om&&EM.has(om.id))damageGlow(EM.get(om.id).g);
  if(domain.ruin){
@@ -3190,23 +3222,42 @@ function openArena(){
  if(wake)wake(0,false);   // no exhaust streak across the jump
  domainView(true)
 }
+/* The arrival (v0.48.1, the user's order). The clouds fade to black under the title, and the title fades back to black.
+   Then, in a void: the Overmind's eye alone; a beat later the central keep's outline flickers on, and its tracers (the
+   light falling down its walls) soon after; two beats, then the tracers of the towers round it, spreading from the keep to
+   both tips of the crescent, and their outlines the same way. Only then does the cavern's light come up, and the floor
+   opens hex by hex from the Skiff. */
 async function enterDomain(){
  if(reduceMotion()){openArena();return}
- const bars=$('cine'),curtain=$('domainCut'),state={get shade(){return Number(curtain.style.opacity)},set shade(v){curtain.style.opacity=v}};
+ const bars=$('cine'),curtain=$('domainCut'),title=curtain.firstElementChild,dawn=domain.dawn,BEAT=2*HALF_BEAT,
+  see=o=>({get v(){return Number(o.style.opacity)},set v(v){o.style.opacity=v}}),shade=see(curtain),word=see(title);
  CINE.skip=false;CINE.on=true;domain.entry=true;
  document.body.classList.add('cine');bars.hidden=false;void bars.offsetWidth;bars.classList.add('on');
- refresh();const rumble=sfx('wallRumble',0,1/speedK());
+ title.style.opacity=1;refresh();let rumble=sfx('wallRumble',0,1/speedK());
  try{
-  await cMove(state,{shade:1},760);
-  openArena();domain.opening=0;
+  await cMove(shade,{v:1},760);
+  /* draw the whole arena a few times behind the closed curtain, so nothing stalls when it comes into view, then go dark */
+  openArena();await cWait(400);
+  Object.assign(dawn,DARK);domain.opening=0;
+  await cMove(word,{v:0},550);
+  await cMove(shade,{v:0},200);
+  await cMove(dawn,{eye:1},800);
+  await cWait(BEAT);
   if(!CINE.skip)sfx('armFlicker');
-  await cWait(280);
-  await Promise.all([cMove(state,{shade:0},650),cMove(domain,{opening:1},2130)]);
+  for(const[outline,ms]of[[.9,60],[.15,90],[.15,70],[1,60],[.35,100],[1,180]])await cMove(dawn,{outline},ms);
+  await cWait(150);
+  await cMove(dawn,{tracers:1},700);
+  await cWait(2*BEAT);
+  await cMove(dawn,{tracerRun:DAWN_END},1500);
+  await cMove(dawn,{outlineRun:DAWN_END},1300);
+  if(!CINE.skip)rumble=sfx('wallRumble',0,1/speedK());
+  await cMove(dawn,{room:1},1000);
+  await cMove(domain,{opening:1},2130);
   await cWait(280)
  }finally{
   /* skipped: fade the rumble first, or its peak lands on the banner's chime and clips */
   if(CINE.skip){sfxFade(rumble);await wait(120/speedK())}
-  domain.opening=1;curtain.style.opacity='0';
+  domain.opening=1;Object.assign(dawn,DAWN);curtain.style.opacity='0';
   domain.entry=false;CINE.on=false;CINE.skip=false;CINE.end=performance.now();
   bars.classList.remove('on');bars.hidden=true;document.body.classList.remove('cine')
  }
@@ -5074,7 +5125,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
  if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
-if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
+if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,dawn:{...domain.dawn},fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,heat:domain.art?.heat(),flash:domain.art?.flash(),hit:domain.art?.hit.toArray(),pictures:domain.art?.set.taken,floor:domain.art?[...domain.art.set.cells.values()]:null,
   extents:[[-.17,ZONE_Y],[W+.17,ZONE_Y+.5],[-.17,SPIRE_Y],[W+.17,SPIRE_Y],[W/2,WALL_Y+3.6]].map(([x,y],i)=>new THREE.Vector3(x,i===4?3.4:0,-y).project(camera).toArray().slice(0,2))}),
   /* what the set round the arena hides from the camera in play: playable hexes at ALT 0 and 3, and spire faces. behind is

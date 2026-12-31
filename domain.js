@@ -169,6 +169,7 @@ root.createOvermindDomain=function(T,mode,width,rows){
  const set=root.OvermindArena.create(T,mode,u,rows,stacks);
  u.cells.value=set.mask;
  group.add(set.group);
+ let stars=null;
  if(full){
   // Static positions, generated without advancing the mission's dice.
   const dust=[];
@@ -178,19 +179,24 @@ root.createOvermindDomain=function(T,mode,width,rows){
   }
   const motes=new T.BufferGeometry();
   motes.setAttribute('position',new T.Float32BufferAttribute(dust,3));
-  const stars=new T.Points(motes,new T.PointsMaterial({size:1.35,sizeAttenuation:false,color:0x81bbff,
+  stars=new T.Points(motes,new T.PointsMaterial({size:1.35,sizeAttenuation:false,color:0x81bbff,
    depthWrite:false,transparent:true,opacity:.45,blending:T.AdditiveBlending}));
   group.add(stars);
  }
  let last=0,struck=null;
  return {group,set,heat:()=>u.heat.value,flash:()=>u.flash.value,hit:u.hit.value,
   // outlines for something outside this group, given in this group's space
-  outline:(lines,gain,near,far)=>root.OvermindArena.glowLines(T,u,lines,gain,near,far),
+  outline:(lines,gain,near,far,keep)=>root.OvermindArena.glowLines(T,u,lines,gain,near,far,keep),
   // a spire fell at this point: one shockwave leaves it
   strike(x,y,z,t){u.hit.value.set(x,y,z);struck=t},
   view(w,h){u.res.value.set(w,h)},
   reset(x,y){u.origin.value.set(x,y);u.openRadius.value=30;u.fallRadius.value=-2;u.flash.value=-1;last=0;struck=null},
-  update(t,hp,opening,collapse,still){
+  // room: the light on the walls, 0 to 1. Until it comes up, and until the floor
+  // starts to open, those parts aren't drawn at all.
+  update(t,hp,opening,collapse,still,room=1){
+   for(const o of [floor,machines,...set.ground])o.visible=opening>0;
+   set.wall.visible=room>0;
+   if(stars){stars.visible=room>0;stars.material.opacity=.45*room}
    const dt=last?Math.min(.12,t-last):0;
    const heat=Math.min(1,(5-hp)*.25);
    u.heat.value+=(!last||still?1:1-Math.exp(-3*dt))*(heat-u.heat.value);
