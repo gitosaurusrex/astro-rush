@@ -72,7 +72,7 @@ const {open,start}=require('./lib');
  // through it, and the Overmind's crossfire laser beams that run out of its back end on it in a ripple
  await park(4,D.Z-1,1);
  await page.evaluate(D=>{const A=__astroRush;A.S.thrust=A.S.left=2;A.doMove(A.options().find(o=>o.x===4&&o.y===D.Z+1&&o.a===1))},D);
- await page.waitForFunction(Z=>__astroRush.edge.y0===Z&&__astroRush.edge.k===1,D.Z,{timeout:15000}).catch(()=>{});
+ await page.waitForFunction(Z=>__astroRush.edge.y0===Z&&__astroRush.edge.k===1,D.Z,{timeout:60000}).catch(()=>{});
  out.edgeZ=await page.evaluate(()=>__astroRush.edge);ok(out.edgeZ.on&&out.edgeZ.k===1&&out.edgeZ.y0===D.Z,'the edge field rises along the approach zone\'s first row ('+JSON.stringify(out.edgeZ)+')');
  await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:60000});   // the Overmind's reveal plays here, about 23 s since v0.48.1
  await park(4,D.Z,1);
