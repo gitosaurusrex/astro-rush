@@ -22,7 +22,7 @@ const assert=require('node:assert/strict');
   },speed);
   const look=()=>page.evaluate(()=>{
    const i=__astroRush.domainInfo(),c=document.getElementById('domainCut');
-   return {entry:i.entry,opening:i.opening,...i.dawn,cam:i.cam,dark:i.darkFloor,shade:+c.style.opacity,word:+c.firstElementChild.style.opacity}
+   return {entry:i.entry,opening:i.opening,...i.dawn,cam:i.cam,dark:i.darkFloor,shake:__astroRush.shake,shade:+c.style.opacity,word:+c.firstElementChild.style.opacity}
   });
   // Lit pixels of the arena: how many, how many of them blue (the eye is red, outlines and
   // tracers are pale blue), and how far they reach from left to right. The void and the scan lines and
@@ -49,6 +49,7 @@ const assert=require('node:assert/strict');
    if(!d.entry)break;
    // The curtain never lifts on anything but the dark: whatever is behind it is hidden first, and the title is gone.
    if(d.shade<1){
+    if(d.room>0)assert.equal(d.shake,0,'nothing shakes from the last boom on');
     assert(d.dark,'the dark floor is there all the time, at '+t);
     if(!shown.length)assert(!d.eye&&!d.room&&!d.opening&&d.word===0,JSON.stringify(d));
     shown.push(t);if(d.cam)track.push({t,open:d.opening,...d.cam});

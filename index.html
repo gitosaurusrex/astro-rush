@@ -3357,7 +3357,7 @@ async function enterDomain(){
   await cMove(dawn,{fire:1},FIRE_MS,line);
   await cWait(BEAT/2);
   /* the cavern walls, on one last boom */
-  if(!CINE.skip){heard.push(sfx('powerBoom',0,hz*.72,1.25));shake=9}
+  if(!CINE.skip){heard.push(sfx('powerBoom',0,hz*.72,1.25));shake=0}
   await cMove(dawn,{room:1},1500);
   await cWait(3*BEAT);
   /* and back to the game's view: up first, clear over the Skiff, then back; the lens narrows on the way, as in keeperFalls */

@@ -39,7 +39,7 @@ One beat is 500 ms, twice the game's `HALF_BEAT`. Times are at Normal speed, fro
 | 7.9 s | The other towers' outlines flicker on, from the keep out to both tips (2.1 s) | | Six booms, each higher than the last |
 | 10.0 s | Their tracers, the same way (1.7 s) | | |
 | 11.9 s | The spires fire, the middle one first, then sink to their usual height (2 s) | At rest, with a shake | Three blasts, 200 ms apart |
-| 14.2 s | The cavern walls fade up (1.5 s) and hold for three beats | At rest, with a lighter shake | The low boom again, lower and longer |
+| 14.2 s | The cavern walls fade up (1.5 s) and hold for three beats | At rest, perfectly still (the user's ask) | The low boom again, lower and longer |
 | 17.2 s | The whole arena, still on its dark floor | Up over the Skiff and back to the game's view (2.6 s) | |
 | 20.1 s | The solid hexes blip in from the Skiff outwards, and the dark floor round them drops away into the pit (2.1 s) | At rest in the game's view | The rumble again |
 | 22.5 s | All Range Mode | | |
