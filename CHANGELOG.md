@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-31
+
+### Added
+- **The Skiff turns to face its target.** In the Gatekeeper and Overmind fights it now swings its nose round to the target you choose, or the one auto-aim takes, in a quick, smooth turn with a slight lean. Change your mind mid-turn and it carries on from where it is, the shorter way round. A shot fired straight after choosing waits a fraction of a second for the nose to come round. Fast game speed halves the turn, and Reduce motion makes it at once. Your shots, odds and moves are unchanged.
+
 ## [0.48.1] - 2026-12-31
 
 ### Added

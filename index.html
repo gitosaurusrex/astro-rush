@@ -969,7 +969,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.48.1',RELEASED='2026-12-31';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.49.0',RELEASED='2026-12-31';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2612,14 +2612,17 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  const lth=loopFx.k*Math.PI*2,lr=.5,ly=sp.y+lr*Math.sin(lth),lz=sp.z+loopFx.dir*lr*(1-Math.cos(lth));
  shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone&&domain.dawn.room>0;shipStand.g.visible=!wreck.gone&&!wreck.down&&domain.dawn.room>0;
- shipG.rotation.order='YXZ';shipG.rotation.set(wreck.pitch+loopFx.dir*lth+att.pitch,att.yaw,wreck.roll+att.bank);
+ shipG.rotation.order='YXZ';
+ /* a bank leans the Skiff the way it flies, so turned to face a target it is part roll and part pitch */
+ const fc=Math.cos(att.face),fs=Math.sin(att.face);
+ shipG.rotation.set(wreck.pitch+loopFx.dir*lth+att.pitch-att.bank*fs,att.face+att.yaw*fc,wreck.roll+att.bank*fc+faceLean());
  if(wake&&!PAUSE.on)wake(t,!reduceMotion()&&shipG.visible&&S.phase==='anim'&&S.animOf==='move');
  const burn=reduceMotion()?1:((S.animOf==='move'&&S.phase==='anim')||loopFx.k?1.85:1)+.14*Math.sin(t*41);
  for(const f of shipG.userData.eng){
   f.scale.z=wreck.dead?.01:wreck.sputter?(Math.random()<.45?.01:.3+Math.random()*.6):burn;
   f.position.z=.38+.08*f.scale.z}
  const go=S.phase==='move'?ghostOpt():null;ghostG.visible=ghostStand.g.visible=!!go;
- if(go){ghostG.position.copy(wp(go.x+.5,hy(go.x,go.y),S.plan+.25));placeStand(ghostStand,go.x+.5,hy(go.x,go.y),S.plan+.25)}
+ if(go){ghostG.position.copy(wp(go.x+.5,hy(go.x,go.y),S.plan+.25));ghostG.rotation.y=att.face;placeStand(ghostStand,go.x+.5,hy(go.x,go.y),S.plan+.25)}
  fenceMat.opacity=.75+.25*Math.sin(t*9);fenceTex.offset.x=t*.6;if(EDGE.g)EDGE.g.userData.mat.opacity=fenceMat.opacity*(.85+.15*Math.sin(t*2.3));
  /* salvage canisters bob around mid-height (between ALT 1 and 2), turning slowly; the band flickers on the last turn */
  for(const[id,rec]of CM)if(!S.salv.some(c=>c.id===id)){dynG.remove(rec.g,rec.mk);CM.delete(id)}
@@ -3133,7 +3136,7 @@ const loopFx={k:0,dir:1};
    nose-down to dive, steeper for a bigger climb or dive; it levels out when the move ends. Darts hover, so they turn to
    face instead (dartTurn). bank/pitch/yaw (radians) chase their targets tb/tp/ty in game time: they hold still while
    paused (free look), settle twice as fast on Fast, and stay level with Reduce motion. The Somersault keeps its own loop. */
-const att={bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0};
+const att={bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0,face:0,spin:0};
 const ATT_MS=70,bankFor=n=>Math.min(1.1,.25+.22*n),pitchFor=n=>Math.min(.6,.2+.14*n);
 /* targets for each step of a path from (x0,a0): a run of same-way column changes (or climbs, or dives) holds one bank (or
    pitch) sized by how many it holds, across at most one other step in between; a step outside any run flies level */
@@ -3147,9 +3150,23 @@ function attPlan(path,x0,a0){const n=path.length,tg=path.map(()=>({b:0,p:0,y:0})
 function attTo(t){att.tb=t?t.b:0;att.tp=t?t.p:0;att.ty=t?t.y:0}
 /* own clock, not the frame's 50 ms-capped step, so a slow frame rate can't leave the Skiff banked after the move */
 let attLast=0;
-function stepAtt(now){const dt=attLast?Math.min(500,Math.max(0,now-attLast)):0;attLast=now;if(PAUSE.on)return;const k=1-Math.exp(-dt/(ATT_MS*speedK())),still=reduceMotion();
+/* In a boss fight the Skiff turns to face the target you choose (the user's, 2026-12-31), whether you pick it, Q or E
+   steps to it or auto-aim takes it. face is its heading (radians, 0 = up the board) and spin how fast that changes: a
+   critically damped spring, so a turn starts and ends gently, never overshoots, takes the shorter way round, and a new
+   target mid-turn carries on from the angle and speed it has. It leans into the turn. S.aim is N outside All Range Mode, so
+   the Skiff flies forward there as ever. Reduce motion turns it at once, with no sweep. */
+const FACE_MS=75,FACE_NEAR=.2;
+const faceWant=()=>{const[dx,dz]=hexDirW(S.ship.x,S.ship.y,S.aim||'N');return Math.atan2(-dx,-dz)};
+const faceLeft=()=>{const d=faceWant()-att.face;return Math.atan2(Math.sin(d),Math.cos(d))};
+const faceLean=()=>Math.max(-.35,Math.min(.35,att.spin*speedK()*.05));
+function stepFace(dt){const left=faceLeft();if(reduceMotion()||Math.abs(left)<1e-4&&Math.abs(att.spin)<1e-3){att.face=faceWant();att.spin=0;return}
+ const w=1000/(FACE_MS*speedK()),t=dt/1000,e=Math.exp(-w*t),c=att.spin-w*left,want=att.face+left;
+ att.face=want+(c*t-left)*e;att.spin=(att.spin-w*c*t)*e}
+/* a shot fired straight after choosing waits, a fraction of a second at most, for the nose to come round */
+async function faceTarget(){for(let i=0;i<30&&!reduceMotion()&&Math.abs(faceLeft())>FACE_NEAR;i++)await wait(16)}
+function stepAtt(now){const dt=attLast?Math.min(500,Math.max(0,now-attLast)):0;attLast=now;if(PAUSE.on)return;stepFace(dt);const k=1-Math.exp(-dt/(ATT_MS*speedK())),still=reduceMotion();
  att.bank+=((still?0:att.tb)-att.bank)*k;att.pitch+=((still?0:att.tp)-att.pitch)*k;att.yaw+=((still?0:att.ty)-att.yaw)*k}
-function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0});const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
+function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0,face:S?faceWant():0,spin:0});const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 // A change of set, independent of the mission state. Direct lab starts,
 // restored runs and restarts use the same switch without replaying the cut.
@@ -4285,7 +4302,8 @@ const OMK=['ent','shield','dead','armour','over'];
 const shotAt=lz=>OMK.includes(lz.k)&&(lz.k!=='ent'||lz.e.type==='overmind')?hexFace(lz.x,lz.y,lz.d,lz.k==='shield'?-1.05:-.86):[lz.x+.5,hy(lz.x,lz.y)];
 async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
  if(S.tut&&tutStep()){const st=tutStep();if(st.kind!=='fire'||lz.e!==tutTarget(st)){toast('Cadet run: not yet, follow the coach card');return}}
- const after=S.phase==='fire';busy=true;S.phase='anim';S.animOf='fire';refresh();
+ const me=S,after=S.phase==='fire';busy=true;S.phase='anim';S.animOf='fire';refresh();
+ if(Math.abs(faceLeft())>FACE_NEAR){await faceTarget();if(S!==me)return}
  const s=S.ship,e=lz.e,[tx,ty]=shotAt(lz),sy=hy(s.x,s.y),dx=tx-(s.x+.5),dy=ty-sy,dl=Math.hypot(dx,dy)||1;
  beam([s.x+.5+dx/dl*.4,sy+dy/dl*.4,s.alt+.27],[tx,ty,s.alt+.27],RAY);
  const v=await roll(`Your ray · ${SPEC[e.type].name}`,lz.need,true);
@@ -5198,6 +5216,17 @@ async function startArenaLab(q){
  log(`Playtest · Seed ${seed} · ${plural(hp,'spire')} · ${plural(om.shields.length,'shield')}`,'sys');
  await warnVolley(om);await startTurn()
 }
+/* ?debug&facing=gatekeeper or overmind: straight into that fight, on a hex where turning to a target shows */
+function facingDemo(boss){
+ if(titleOn){$('splash').click();hideTitle()}
+ const gk=boss==='gatekeeper';S=fresh('voyage',4242,1,0,[]);
+ for(const e of S.ents)if(e.type!=='overmind'&&e.type!=='keeper')e.alive=false;
+ if(!gk){keeper().alive=false;overmind().shields=[]}
+ Object.assign(S.ship,gk?{x:4,y:KEEP_Y-2,alt:1,fuel:30}:{x:4,y:SPIRE_Y-2,alt:1,fuel:30});
+ Object.assign(S,{phase:'move',thrust:6,roll:6,left:6,plan:1,shot:false,keeperSeen:true});
+ if(gk)S.lance=pickLance(keeper().x,S.ship.x,S.ship.y,S.ents);
+ resetView();log(`Playtest · Facing the target · ${gk?'Gatekeeper':'Overmind'}`,'sys');mark();refresh()
+}
 function labStats(){
  const safe=new Set(),s=S.ship,m=S.ents.find(e=>e.type==='missile'&&e.alive);
  for(const o of options()){
@@ -5274,6 +5303,7 @@ if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domain
  /* the autopilot bot (autopilot.js): not in the game's UI yet, so it loads only here, for tools/tests/autopilot.js.
     AstroAutopilot.create(__astroRush.rules) builds it on the game's own rules. */
  window.__astroRush.rules={FIGHT_START,altitudeVolley,planVolley,rocketLimit,rocketForecast,W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,rocketStep,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,pickLance};
+ const facing=gfxURL.searchParams.get('facing');if(facing)addEventListener('load',()=>facingDemo(facing));
  const ap=document.createElement('script');ap.src='autopilot.js?v='+VERSION;document.head.appendChild(ap)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
