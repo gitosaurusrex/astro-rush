@@ -65,9 +65,7 @@ const DAWN_GLSL=`
   return r<1.3?keep:t<=0.?0.:t<1.?.9:t<2.2?.12:t<3.1?1.:t<4.1?.4:1.;
  }
  // until the spread sets out, the keep stands alone: nothing round it hides its foot
- bool dawnAlone(vec2 p){return dawnRun.y<=1.3&&length(p-dawnAxis)>1.3;}
- // alone in the dark, the keep's foot sinks out of sight
- float dawnFoot(vec2 p,float y){return length(p-dawnAxis)<1.3?mix(smoothstep(.1,1.3,y),1.,dawnRoom):1.;}`;
+ bool dawnAlone(vec2 p){return dawnRun.y<=1.3&&length(p-dawnAxis)>1.3;}`;
 // d: {outline, tracers, tracerRun, outlineRun, room}, axis: the keep's x and z
 function dawn(d,x,z){
  const u=dawnUniforms;
@@ -90,9 +88,9 @@ function dawning(m,kind){
   put('fragmentShader','#include <common>','#include <common>\nvarying vec3 vDawn;'+DAWN_GLSL);
   put('fragmentShader','#include <clipping_planes_fragment>','if(dawnAlone(vDawn.xz))discard;\n#include <clipping_planes_fragment>');
   if(kind==='line')put('fragmentShader','#include <opaque_fragment>',
-   'diffuseColor.a*=dawnFlick(vDawn.xz,dawnKeep.x,dawnRun.y)*dawnFoot(vDawn.xz,vDawn.y);\n#include <opaque_fragment>');
+   'diffuseColor.a*=dawnFlick(vDawn.xz,dawnKeep.x,dawnRun.y);\n#include <opaque_fragment>');
   if(kind==='wall')put('fragmentShader','#include <opaque_fragment>',
-   'outgoingLight=mix(totalEmissiveRadiance*dawnLit(vDawn.xz,dawnKeep.y,dawnRun.x)*dawnFoot(vDawn.xz,vDawn.y),outgoingLight,dawnRoom);\n#include <opaque_fragment>');
+   'outgoingLight=mix(totalEmissiveRadiance*dawnLit(vDawn.xz,dawnKeep.y,dawnRun.x),outgoingLight,dawnRoom);\n#include <opaque_fragment>');
   if(kind==='glow')put('fragmentShader','#include <opaque_fragment>','outgoingLight=mix(totalEmissiveRadiance,outgoingLight,dawnRoom);\n#include <opaque_fragment>');
   // unlit, a wall is exactly the colour of the void behind it
   if(kind==='wall')put('fragmentShader','#include <dithering_fragment>',
@@ -153,7 +151,7 @@ function glowLines(T,u,segments,gain=1,near=11,far=25,keep=false){
    void main(){
     // Lift the ribbon a hair towards the camera, clear of the faces it borders.
     vec4 m=modelViewMatrix*vec4(position,1.);
-    if(isOrthographic)m.z+=.07;else m.xyz*=.996;
+    if(isOrthographic)m.z+=.07;else m.xyz*=1.-min(.004,.07/length(m.xyz));
     vec4 a=projectionMatrix*m,b=projectionMatrix*modelViewMatrix*vec4(other,1.);
     vec2 d=normalize((b.xy/b.w-a.xy/a.w)*res+vec2(1e-5));
     if(side.x>.5)d=-d;

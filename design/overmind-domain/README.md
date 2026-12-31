@@ -22,43 +22,41 @@ The first version lifted the curtain on the whole Overmind, already lit, in a bl
 
 ![Before, the whole Overmind as the title fades; after, the eye alone, filling the screen](reveal-before-after.jpg)
 
-![Twelve moments of the reveal, from the eye to the finished arena](reveal-steps.jpg)
+![Nine moments of the reveal, from the eye to the finished arena](reveal-steps.jpg)
 
-[Clip, with sound](reveal.mp4) · [Entry fixture](../../index.html?debug&overmind=entry)
+[Play it](../../index.html?debug&overmind=reveal): choose **Start 1 Player Game** and it starts
 
 One beat is 500 ms, twice the game's `HALF_BEAT`. Times are at Normal speed, from the start of the fade to black.
 
 | Starts at | Picture | Camera | Sound |
 | --- | --- | --- | --- |
-| 0 s | Fade to black under the title, then the title fades. The void behind it is empty | | A rumble (Wall sinks) |
-| 1.9 s | The eye fades in alone (0.8 s) | **Shot 1:** fills the screen, slowly pulls out | |
-| 5.0 s | The eye, further off | **Shot 2:** cut back, still pulling away | |
+| 0 s | Fade to black under the title, then the title fades. Only darkness behind it | | A rumble (Wall sinks) |
+| 1.9 s | The eye fades in alone (0.8 s) | **Shot 1:** fills the screen, slowly pulls out | Low brass |
+| 5.0 s | The eye, further off | **Shot 2:** cut back, still pulling away | Low brass |
 | 5.3 s | The central keep's outline flickers on (0.5 s) | | Low boom, with a crackle under it |
 | 5.9 s | The keep's tracers fade up (0.7 s), then two beats | | |
-| 7.6 s | The keep, smaller | **Shot 3:** cut to a wide lens over the spires. It backs away and sinks, slowing to a stop at 11.6 s at floor level in the middle of the battlefield, looking up | |
+| 7.6 s | The keep, smaller | **Shot 3:** cut to a wide lens over the spires. It backs away and sinks, slowing to a stop at 11.6 s at floor level in the middle of the battlefield | Low brass |
 | 7.9 s | The other towers' outlines flicker on, from the keep out to both tips (2.1 s) | | Six booms, each higher than the last |
 | 10.0 s | Their tracers, the same way (1.7 s) | | |
 | 11.9 s | The spires fire, the middle one first, then sink to their usual height (2 s) | At rest, with a shake | Three blasts, 200 ms apart |
 | 14.2 s | The cavern walls fade up (1.5 s) and hold for three beats | At rest, with a lighter shake | The low boom again, lower and longer |
-| 17.2 s | The floor opens hex by hex from the Skiff (2.1 s) | Back to the game's view | The rumble again |
-| 20.1 s | All Range Mode | | |
+| 17.2 s | The whole arena, still on its dark floor | Up over the Skiff and back to the game's view (2.6 s) | |
+| 20.1 s | The solid hexes blip in from the Skiff outwards, and the dark floor round them drops away into the pit (2.1 s) | At rest in the game's view | The rumble again |
+| 22.5 s | All Range Mode | | |
 
 Flicker keeps to WCAG 2.3.1: no part of the picture dips more than twice.
 
-### Two choices still open
+### Settled on the way
 
-| | Default | Other |
-| --- | --- | --- |
-| Back to the game's view | [`reveal=zoom`](../../index.html?debug&overmind=entry&reveal=zoom): the camera rises over the Skiff and pulls back as the floor opens under it. It shows where the Skiff stands under all that | [`reveal=fade`](../../index.html?debug&overmind=entry&reveal=fade): the scene fades to black, then the game's view fades in and the floor opens. The scene ends on the last boom, and takes 1 s longer |
-| A blast of low brass on each cut, like a film trailer | [`brass=0`](../../index.html?debug&overmind=entry&brass=0): none | [`brass=1`](../../index.html?debug&overmind=entry&brass=1): on all three. The low boom of shot 2 is a quarter quieter under it |
-
-The switches work only with `?debug`. The code for the choices not taken comes out.
+The user picked the camera's flight back over a fade through black, and a blast of low brass on each cut. Then they asked for a floor: without one the Overmind floated in space, and you could see through the feet of its towers.
 
 ### How it works
 
 `enterDomain` in `index.html` is the shot list. `shot(from, to, ms, ease)` cuts to a framing and glides to another while the lights play, so adding or retiming a shot is one line. Framings are given as a width or height to fit (`fitW`, `fitH`), or as a place to stand and how many degrees to see from side to side, so each one fits a phone held upright as well as a wide window. In shot 1 the narrow screen crops the eye's corners to keep it tall.
 
-`domain.dawn` holds how far each light has come. `OvermindArena.dawning` teaches the Overmind's materials to follow it: their own light (tracers, outlines) by distance from the keep, everything else by the light in the room. A part that is still dark is exactly the colour of the void, so it leaves no silhouette. Until the towers' turn nothing else is drawn at all, so the keep stands at its full height and its foot sinks into the dark. The eye has a layer of fine detail that shows only during the scene. The arena is drawn once in full behind the closed curtain first, so nothing stalls when it comes into view.
+`domain.dawn` holds how far each light has come. `OvermindArena.dawning` teaches the Overmind's materials to follow it: their own light (tracers, outlines) by distance from the keep, everything else by the light in the room. A part that is still dark is exactly the colour of the void, so it leaves no silhouette. Until the towers' turn nothing else is drawn at all, so the keep stands alone at its full height. The eye has a layer of fine detail that shows only during the scene. The arena is drawn once in full behind the closed curtain first, so nothing stalls when it comes into view.
+
+The dark floor (`still` in `domain.js`) is one plane under everything, there from the first frame to the last solid hex. It shows a picture of the arena taken from below the floor (`reflectStill` in `index.html`), blurred towards the viewer and broken up by a small tilt of each hex, slight unevenness and grain, so it reads as polished stone and not as a mirror. The picture is taken only during this scene: 30 times a second on Full, 20 on Standard and 12 on Lite, at a smaller size each. In play the floor is the usual one, and nothing is spent on it.
 
 Run `node tools/tests/reveal.js`.
 

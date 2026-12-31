@@ -75,7 +75,7 @@ root.createOvermindDomain=function(T,mode,width,rows){
      // the Overmind outwards, leaving the Skiff suspended in the dark.
      float wave=openRadius-length(c-origin);
      float loss=length(c-vec2(0.,rows+1.))-fallRadius;
-     if(openRadius<200.&&wave<-1.)discard;   // not there yet: the towers' feet show through
+     if(openRadius<200.&&wave<-.25)discard;   // not there yet: the reveal's dark floor shows
      col+=ice*(.23+.55*rim)*max(0.,1.-abs(wave))*fog;
      col+=mix(fire,ice,.22)*(.42+.55*rim)*max(0.,1.-abs(loss))*fog;
      col=mix(night,col,smoothstep(-.7,.35,min(wave,loss)));
@@ -83,6 +83,85 @@ root.createOvermindDomain=function(T,mode,width,rows){
     }`}));
  floor.position.y=-.009;
  group.add(floor);
+
+ // The dark floor of the reveal: one still, polished surface under everything,
+ // so the Overmind stands on something. It shows index.html's picture of what is
+ // above it, broken up by the hexes' own small tilts, by grain and by a blur
+ // that runs towards the viewer. As the solid floor opens, its hexes give way:
+ // to solid ones on the platform, and to the pit everywhere else.
+ const seen={image:{value:null},place:{value:new T.Matrix4()},room:{value:0}};
+ const still=new T.Mesh(new T.PlaneGeometry(110,110).rotateX(-Math.PI/2),
+  new T.ShaderMaterial({uniforms:{...u,...seen},defines:{TAPS:lite?3:full?9:5},
+   extensions:{derivatives:true,shaderTextureLOD:true},vertexShader:`
+    varying vec3 w;
+    varying vec2 p;
+    void main(){
+     p=vec2(position.x,-position.z);
+     vec4 q=modelMatrix*vec4(position,1.);
+     w=q.xyz;
+     gl_Position=projectionMatrix*viewMatrix*q;
+    }`,
+   fragmentShader:`
+    varying vec3 w;
+    varying vec2 p;
+    uniform sampler2D image,cells;
+    uniform mat4 place;
+    uniform vec2 origin;
+    uniform float openRadius,room;
+    float normHex(vec2 v){vec2 a=abs(v);return max(a.y,.75*a.x+.5*a.y);}
+    vec2 centre(float x){float b=.5*mod(x,2.);return vec2(x,floor(p.y-b+.5)+b);}
+    float hash(vec2 v){vec3 q=fract(vec3(v.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+    float noise(vec2 v){
+     vec2 i=floor(v),f=fract(v);f*=f*(3.-2.*f);
+     return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+    }
+    void main(){
+     float x=floor(p.x+.5);
+     vec2 c=centre(x),q=centre(x+(p.x>x?1.:-1.));
+     if(normHex(p-q)<normHex(p-c))c=q;
+     vec2 at=(vec2(c.x+16.,floor(c.y+.01)+8.)+.5)/32.;
+     bool stands=max(abs(at.x-.5),abs(at.y-.5))<.5&&texture2D(cells,at).r>.5;
+     float wave=openRadius*(stands?1.:1.6)-length(c-origin);
+     if(openRadius>0.&&wave>0.)discard;
+     float d=.5-normHex(p-c);
+     float px=max(length(dFdx(p)),length(dFdy(p)));
+     float near=1.-smoothstep(.02,.16,px);
+     vec3 e=cameraPosition-w;
+     float reach=length(e),slope=abs(e.y)/reach;
+     vec2 to=normalize(e.xz+1e-4);
+     // the surface: each hex set a touch askew, then unevenness, then grain
+     vec2 bump=(vec2(hash(c+3.7),hash(c+9.1))-.5)*.12
+      +(vec2(noise(p*1.7),noise(p*1.7+17.))-.5)*.05
+      +(vec2(noise(p*29.),noise(p*29.+41.))-.5)*.05*near;
+     vec2 across=vec2(-to.y,to.x);
+     float rough=.5+noise(p*.9+5.);
+     vec3 sum=vec3(0.);float total=0.;
+     for(int i=0;i<TAPS;i++){
+      float k=2.*(float(i)+hash(gl_FragCoord.xy+float(i)*7.))/float(TAPS)-1.;
+      vec2 s=w.xz+bump+(to*k*(.16+.03*min(reach,12.))+across*(hash(gl_FragCoord.yx+float(i)*3.)-.5)*.13)*rough;
+      vec4 v=place*vec4(s.x,0.,s.y,1.);
+      vec2 st=v.xy/v.w*.5+.5,edge=min(st,1.-st);
+      float g=(1.-k*k*.7);
+      sum+=g*smoothstep(-.01,.03,min(edge.x,edge.y))*texture2DLodEXT(image,st,1.1+rough).rgb;
+      total+=g;
+     }
+     vec3 night=vec3(.0118,.0235,.0627);
+     vec3 lit=max(vec3(0.),sum/total-night*(1.-room)*.6);
+     lit=pow(lit,vec3(.8));
+     float sheen=mix(.42,.8,pow(1.-slope,3.));
+     float seam=smoothstep(.004,.02+px*.7,d);
+     lit*=sheen*mix(.45,1.,seam)*(1.+near*.55*(noise(p*47.)+noise(p*19.)-1.));
+     float far=1.-smoothstep(15.,34.,length(p-vec2(0.,4.)));
+     vec3 col=night+lit*far;
+     // the same pale flash as the solid floor's as the opening reaches a hex
+     float rim=1.-smoothstep(.004,.02+px,d);
+     col+=step(.001,openRadius)*vec3(.31,.65,.88)*(.12+.5*rim)*max(0.,1.-abs(wave))*(1.-smoothstep(6.,17.,length(p-vec2(0.,3.))));
+     gl_FragColor=vec4(col,1.);
+    }`}));
+ still.position.y=-.015;
+ still.visible=false;
+ still.frustumCulled=false;still.raycast=()=>{};
+ group.add(still);
 
  // One baked mesh for the four dormant sockets and the ribbed outboard
  // engines. The signal channels turn from pale blue to red and brighten as
@@ -162,6 +241,7 @@ root.createOvermindDomain=function(T,mode,width,rows){
     vec3 mist=vec3(.045,.08,.14)+heat*vec3(.05,-.025,-.012);
     v=mix(vec3(.018,.036,.080),tint+mist*.52+signal*voltage*beat*(.78+heat*.98),fade*engaged);
     p.y*=engaged;
+    p.y-=.1*(1.-smoothstep(3.,5.,openRadius));   // under the reveal's floor until they rise
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
    }`,
   fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'
@@ -185,7 +265,10 @@ root.createOvermindDomain=function(T,mode,width,rows){
   group.add(stars);
  }
  let last=0,struck=null;
- return {group,set,heat:()=>u.heat.value,flash:()=>u.flash.value,hit:u.hit.value,
+ return {group,set,floor,still,
+  // the reveal's floor: the picture it reflects, and the matrix that places it
+  reflect(texture,matrix){seen.image.value=texture;seen.place.value.copy(matrix)},
+  heat:()=>u.heat.value,flash:()=>u.flash.value,hit:u.hit.value,
   // outlines for something outside this group, given in this group's space
   outline:(lines,gain,near,far,keep)=>root.OvermindArena.glowLines(T,u,lines,gain,near,far,keep),
   // a spire fell at this point: one shockwave leaves it
@@ -194,15 +277,17 @@ root.createOvermindDomain=function(T,mode,width,rows){
   reset(x,y){u.origin.value.set(x,y);u.openRadius.value=30;u.fallRadius.value=-2;u.flash.value=-1;last=0;struck=null},
   // room: the light on the walls, 0 to 1. Until it comes up, and until the floor
   // starts to open, those parts aren't drawn at all.
-  update(t,hp,opening,collapse,still,room=1){
+  // reveal: the arrival is running, on its dark floor.
+  update(t,hp,opening,collapse,calm,room=1,reveal=false){
+   still.visible=reveal;seen.room.value=room;
    for(const o of [floor,machines,...set.ground])o.visible=opening>0;
    set.wall.visible=room>0;
    if(stars){stars.visible=room>0;stars.material.opacity=.45*room}
    const dt=last?Math.min(.12,t-last):0;
    const heat=Math.min(1,(5-hp)*.25);
-   u.heat.value+=(!last||still?1:1-Math.exp(-3*dt))*(heat-u.heat.value);
-   u.time.value=still?0:t;
-   if(still||t-struck>3)struck=null;
+   u.heat.value+=(!last||calm?1:1-Math.exp(-3*dt))*(heat-u.heat.value);
+   u.time.value=calm?0:t;
+   if(calm||t-struck>3)struck=null;
    u.flash.value=struck===null?-1:t-struck;
    u.openRadius.value=opening>=1?300:opening*16;
    u.fallRadius.value=collapse>=1?300:collapse*18-2;

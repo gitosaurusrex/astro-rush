@@ -1793,16 +1793,28 @@ function reflectDeck(cam,now){
  if(domain.active||!mirror||!boardMesh||renderer.getContext().isContextLost())return;
  const m=mirror,scale=Math.min(.5,720/Math.max(cw,ch)),w=Math.max(1,Math.round(cw*scale)),h=Math.max(1,Math.round(ch*scale));
  if(now-m.last<50&&m.source===cam&&w===m.target.width&&h===m.target.height)return;
- m.target.setSize(w,h);m.last=now;m.source=cam;
+ m.last=now;m.source=cam;
+ // Only the pieces and walls are reflected. In particular never sample the deck
+ // from its own framebuffer, reflect warnings, or spend another shadow pass.
+ mirrorView(m,cam,w,h,[dynG,staticG])
+}
+/* One picture of `shown` (children of the scene) as cam sees it upside down in the plane y=0, into m.target; m.vp places it.
+   cut: leave out whatever is below the plane, for a floor that things reach down through. */
+function mirrorView(m,cam,w,h,shown,cut){
+ m.target.setSize(w,h);
  const eye=cam.isPerspectiveCamera?m.persp:m.ortho;
  cam.updateMatrixWorld();
  eye.matrixAutoUpdate=false;
  eye.matrix.multiplyMatrices(m.plane,cam.matrixWorld).multiply(m.flip);
  eye.updateMatrixWorld(true);eye.projectionMatrix.copy(cam.projectionMatrix);
+ if(cut){   // tilt the near plane into the floor (Lengyel's oblique clipping); perspective only
+  const e=eye.projectionMatrix.elements,p=new THREE.Plane(new THREE.Vector3(0,1,0),0).applyMatrix4(eye.matrixWorldInverse),
+   c=new THREE.Vector4(p.normal.x,p.normal.y,p.normal.z,p.constant);
+  c.multiplyScalar(2/c.dot(new THREE.Vector4((Math.sign(c.x)+e[8])/e[0],(Math.sign(c.y)+e[9])/e[5],-1,(1+e[10])/e[14])));
+  e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w
+ }
  m.vp.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse);
- // Only the pieces and walls are reflected. In particular never sample the deck
- // from its own framebuffer, reflect warnings, or spend another shadow pass.
- const hidden=scene.children.filter(o=>o.visible&&!o.isLight&&o!==dynG&&o!==staticG);
+ const hidden=scene.children.filter(o=>o.visible&&!o.isLight&&!shown.includes(o));
  for(const o of [ghostG,ghostStand?.g])if(o?.visible)hidden.push(o);
  // health pips are a read-out over the piece, not part of it: they never show in the deck
  for(const r of EM.values()){const p=r.g.userData.pips;if(p?.visible)hidden.push(p)}
@@ -2599,7 +2611,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
  overmindLight.intensity=wl;if(domain.active){const o=overmind();if(o&&o.alive){overmindLight.intensity=(1.8+.6*Math.sin(t*2.2))*domain.dawn.room}}
  const now=performance.now(),fl=now<flashT&&((now/70|0)&1);
  const lth=loopFx.k*Math.PI*2,lr=.5,ly=sp.y+lr*Math.sin(lth),lz=sp.z+loopFx.dir*lr*(1-Math.cos(lth));
- shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone&&domain.opening>0;shipStand.g.visible=!wreck.gone&&!wreck.down&&domain.opening>0;
+ shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone&&domain.dawn.room>0;shipStand.g.visible=!wreck.gone&&!wreck.down&&domain.dawn.room>0;
  shipG.rotation.order='YXZ';shipG.rotation.set(wreck.pitch+loopFx.dir*lth+att.pitch,att.yaw,wreck.roll+att.bank);
  if(wake&&!PAUSE.on)wake(t,!reduceMotion()&&shipG.visible&&S.phase==='anim'&&S.animOf==='move');
  const burn=reduceMotion()?1:((S.animOf==='move'&&S.phase==='anim')||loopFx.k?1.85:1)+.14*Math.sin(t*41);
@@ -3209,6 +3221,21 @@ function damageGlow(g){const u=g.userData;
  for(const e of u.edges){e.color.setRGB(...c);e.opacity=.5}
  for(const q of u.streaks)q.m.emissive.setRGB(1,1-.9*heat,1-.82*heat)
 }
+/* The dark floor the Overmind stands on during its reveal (domain.art.still) reflects it: one blurred picture, taken only
+   while the scene runs, from 30 times a second on Full to 12 on Lite. */
+const still={target:null,persp:new THREE.PerspectiveCamera(),plane:new THREE.Matrix4().makeScale(1,-1,1),flip:new THREE.Matrix4().makeScale(-1,1,1),
+ vp:new THREE.Matrix4(),last:-Infinity,background:new THREE.Color(0)};
+function reflectStill(now){
+ if(!domain.entry||!domain.active||!CINE.cam||domain.opening>=1||now-still.last<(LITE?80:lowPower?50:33)||renderer.getContext().isContextLost())return;
+ const k=Math.min(.6,(LITE?420:lowPower?640:900)/Math.max(cw,ch));
+ still.target??=new THREE.WebGLRenderTarget(1,1,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+ still.last=now;
+ const parts=[domain.art.floor,domain.art.still,...domain.art.set.ground].filter(o=>o.visible);
+ parts.forEach(o=>o.visible=false);
+ try{mirrorView(still,fcam,Math.max(1,Math.round(cw*k)),Math.max(1,Math.round(ch*k)),[dynG,domain.art.group],true)}
+ finally{parts.forEach(o=>o.visible=true)}
+ domain.art.reflect(still.target.texture,still.vp)
+}
 /* The shards behind the Overmind show one live picture of the arena (overmind-arena.js). On Full it takes the slot of the
    deck's reflection, which is off in here, at the same rate. Standard takes it again only while something moves, up to 10
    times a second, and Lite once a turn or when the Overmind changes. */
@@ -3239,7 +3266,7 @@ function domainFrame(t){
  const om=overmind();
  OvermindArena.dawn(domain.dawn,4.5,-(WALL_Y+3.6));   // the central keep's place (buildOvermind)
  domain.projectors.update(t,S.pulse,domain.wave,domain.stand.k*(1-domain.fall),reduceMotion());
- domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion(),domain.dawn.room);
+ domain.art.update(t,om?.hp??0,domain.opening,domain.fall,reduceMotion(),domain.dawn.room,domain.entry);
  const size=renderer.getDrawingBufferSize(domain.size);domain.art.view(size.x,size.y);
  if(om&&EM.has(om.id))damageGlow(EM.get(om.id).g);
  if(domain.ruin){
@@ -3271,7 +3298,7 @@ function openArena(){
  domainView(true)
 }
 /* The arrival (v0.48.1, the user's shot list). The clouds fade to black under the title, and the title fades back to
-   black. Then, in a void, all seen head-on:
+   black. Then, in the dark, all seen head-on:
    1. the Overmind's eye fills the screen, and the camera slowly pulls out;
    2. cut further back, still pulling away: a low boom, the central keep's outline flickers on, then its tracers (the
       light falling down its walls);
@@ -3279,16 +3306,14 @@ function openArena(){
       the outlines of the towers flicker on from the keep out to both tips, each ring with a smaller, higher boom, and
       their tracers follow the same way. The spires fire tall blasts of light that sink to their height in play, and
       the cavern walls fade in on one last boom.
-   Then the floor opens hex by hex in the game's view. Two choices are still open, so ?debug plays either side of each:
-   &reveal=zoom or fade (the camera pulls back and up, or the scene fades to black and in again), and &brass=1 or 0
-   (a blast of low brass on each cut). */
-const revealPick=(k,def)=>gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get(k)||def,REVEAL_BACK=revealPick('reveal','zoom'),REVEAL_BRASS=revealPick('brass','0')==='1';
+   A blast of low brass marks each cut. All of it stands on a dark floor that reflects it, a little roughly. Then the
+   camera pulls back and up to the game's view, and there the solid floor blips in hex by hex. */
 async function enterDomain(){
  if(reduceMotion()){openArena();return}
  const bars=$('cine'),curtain=$('domainCut'),title=curtain.firstElementChild,dawn=domain.dawn,BEAT=2*HALF_BEAT,
   see=o=>({get v(){return Number(o.style.opacity)},set v(v){o.style.opacity=v}}),shade=see(curtain),word=see(title),
   heard=[],hz=1/speedK(),line=k=>k,   // hz: sounds keep up with Fast
-  brass=v=>{if(REVEAL_BRASS&&!CINE.skip)heard.push(sfx('overmindBrass',0,hz,v))},
+  brass=v=>{if(!CINE.skip)heard.push(sfx('overmindBrass',0,hz,v))},
   KEEP_Z=-(WALL_Y+2.6),view=(d,ty)=>({x:4.5,z:KEEP_Z,ty,az:0,el:0,d,f:35}),   // KEEP_Z: the front of the keep, where the eye is
   /* a wide lens standing at height y and row z, turned up to a point at height ty on the keep; wide: degrees from side to side */
   stand=(y,z,ty,wide)=>{const dz=z-KEEP_Z,f=2*Math.atan(Math.max(Math.tan(wide*Math.PI/360)/(cw/ch),.6));
@@ -3300,59 +3325,56 @@ async function enterDomain(){
   await cMove(shade,{v:1},760);
   /* draw the whole arena a few times behind the closed curtain, so nothing stalls when it comes into view, then go dark */
   openArena();await cWait(400);
-  if(AU.sfxOn)for(const k of['powerBoom','spireBlast',...REVEAL_BRASS?['overmindBrass']:[]]){sfxWarm(k);await cWait(30)}
+  if(AU.sfxOn)for(const k of['powerBoom','spireBlast','overmindBrass']){sfxWarm(k);await cWait(30)}
   Object.assign(dawn,DARK);domain.opening=0;
   await cMove(word,{v:0},550);
   /* 1: the eye */
-  brass(.8);
+  brass(.64);
   CINE.cam=true;shot(()=>view(Math.min(fitW(.8),fitH(.5)),2.65),()=>view(fitW(1.7),2.65),3600);
   await cMove(shade,{v:0},200);
   await cMove(dawn,{eye:1},800);
   await cWait(2300);
   /* 2: the keep */
-  brass(.9);
-  shot(()=>view(Math.max(fitW(2.9),fitH(3.2)),2.1),()=>view(Math.max(fitW(4.6),fitH(4.6)),1.8),3300);
+  brass(.75);
+  shot(()=>view(Math.max(fitW(2.9),fitH(3.2)),2.1),()=>view(Math.max(fitW(4.6),fitH(4.6)),1.55),3300);
   await cWait(BEAT/2);
-  if(!CINE.skip){heard.push(sfx('powerBoom',0,hz,REVEAL_BRASS?.75:1),sfx('armFlicker',0,hz,.6));shake=5}
+  if(!CINE.skip){heard.push(sfx('powerBoom',0,hz,.65),sfx('armFlicker',0,hz,.5));shake=5}
   for(const[outline,ms]of[[.9,60],[.15,90],[.15,70],[1,60],[.35,100],[1,180]])await cMove(dawn,{outline},ms);
   await cWait(150);
   await cMove(dawn,{tracers:1},700);
   await cWait(2*BEAT);
   /* 3: from over the spires, back and down to floor level in the middle of the battlefield */
-  brass(1);
-  shot(()=>stand(2.6,-(SPIRE_Y-2),2.5,104),()=>stand(.5,-(ZONE_Y+2.4),2.9,100),4000,k=>1-(1-k)**3);
+  brass(.93);
+  shot(()=>stand(2.6,-(SPIRE_Y-2),2.5,104),()=>stand(.5,-(ZONE_Y+2.4),2.2,100),4000,k=>1-(1-k)**3);
   await cWait(BEAT/2);
   for(let i=1;i<=RINGS;i++){
-   if(!CINE.skip)heard.push(sfx('powerBoom',0,hz*(1.33+.17*i),.6));
+   if(!CINE.skip)heard.push(sfx('powerBoom',0,hz*(1.33+.17*i),.57));
    await cMove(dawn,{outlineRun:DAWN_END-(DAWN_END-1.3)*(1-i/RINGS)},2100/RINGS,line)
   }
   await cMove(dawn,{tracerRun:DAWN_END},1700);
   await cWait(BEAT/2);
-  if(!CINE.skip){heard.push(sfx('spireBlast',0,hz));shake=16}
+  if(!CINE.skip){heard.push(sfx('spireBlast',0,hz,.96));shake=16}
   await cMove(dawn,{fire:1},FIRE_MS,line);
   await cWait(BEAT/2);
   /* the cavern walls, on one last boom */
   if(!CINE.skip){heard.push(sfx('powerBoom',0,hz*.72,1.25));shake=9}
   await cMove(dawn,{room:1},1500);
   await cWait(3*BEAT);
-  /* and back to the game's view, where the floor opens hex by hex from the Skiff */
-  if(REVEAL_BACK==='fade'){
-   await cMove(shade,{v:1},600);cineCamOff();await cWait(BEAT/2);
-   if(!CINE.skip)heard.push(sfx('wallRumble',0,hz,.8));
-   await cMove(shade,{v:0},600);await cMove(domain,{opening:1},2130)
-  }else{
-   CINE.shot=null;if(!CINE.skip)heard.push(sfx('wallRumble',0,hz,.8));
-   /* up first, clear over the Skiff, then back; the lens narrows on the way, as in keeperFalls */
-   const{el,ty,...back}=cineIso();
-   await Promise.all([cMove(CINE.c,{el,ty},1300),cMove(CINE.c,{...back,f:1.2},2600),cWait(470).then(()=>cMove(domain,{opening:1},2130))])
-  }
+  /* and back to the game's view: up first, clear over the Skiff, then back; the lens narrows on the way, as in keeperFalls */
+  CINE.shot=null;const{el,ty,...back}=cineIso();
+  await Promise.all([cMove(CINE.c,{el,ty},1300),cMove(CINE.c,{...back,f:1.2},2600)]);
+  await cWait(BEAT/2);
+  /* there, the solid floor blips in hex by hex from the Skiff, and the dark one round it drops away into the pit */
+  if(!CINE.skip)heard.push(sfx('wallRumble',0,hz,.8));
+  await cMove(domain,{opening:1},2130);
+  if(!CINE.skip)sfxFade(heard.at(-1));   // its tail and the banner's chime add up to more than full scale
   await cWait(280)
  }finally{
   /* skipped: fade its sounds first, or a peak lands on the banner's chime and clips */
   if(CINE.skip){heard.forEach(sfxFade);await wait(120/speedK())}
   cineCamOff();shake=0;
   domain.opening=1;Object.assign(dawn,DAWN);curtain.style.opacity='0';
-  domain.entry=false;CINE.on=false;CINE.skip=false;CINE.end=performance.now();
+  domain.entry=false;still.target?.dispose();CINE.on=false;CINE.skip=false;CINE.end=performance.now();
   bars.classList.remove('on');bars.hidden=true;document.body.classList.remove('cine')
  }
 }
@@ -3411,7 +3433,7 @@ const CINE={on:false,cam:false,skip:false,shot:null,c:{x:0,z:0,ty:0,az:0,el:0,d:
 /* a camera shot (the Overmind's arrival): CINE.c glides from one framing to another over ms while the scene plays on, and
    the next shot simply cuts. from and to are functions, read every frame, so a framing follows the window's shape.
    Distance changes by the same share each moment, which reads as a steady pull. */
-function shot(from,to,ms,ease=k=>k){CINE.shot={from,to,ease,ms:ms*speedK(),t0:performance.now()};runShot()}
+function shot(from,to,ms,ease=k=>k){CINE.shot={from,to,ease,ms:ms*speedK(),t0:performance.now()};still.last=-Infinity;runShot()}
 function runShot(){const s=CINE.shot,k=s.ease(Math.min(1,(performance.now()-s.t0)/s.ms)),a=s.from(),b=s.to();
  for(const p in a)CINE.c[p]=p==='d'?a.d*Math.pow(b.d/a.d,k):a[p]+(b[p]-a[p])*k}
 /* how far back a 35° lens stands for a width or a height to span the picture (between the letterbox bars) */
@@ -3479,7 +3501,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);if(S)reflectArena(now);renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);if(S){reflectArena(now);reflectStill(now)}renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -5149,6 +5171,11 @@ function approachDemo(){
  S.plan=1;S.thrust=S.roll=S.left=1;S.phase='move';
  resetView();log('Playtest · Fly to E57 to enter the approach.','sys');mark();refresh()
 }
+// The same, but the Skiff flies that hex by itself: straight to the Overmind's reveal.
+async function revealDemo(){
+ approachDemo();const run=S;await wait(500);
+ if(S===run)await doMove(options().find(o=>o.x===4&&o.y===ZONE_Y&&o.a===1))
+}
 // Development fixture. Each run uses a separate seeded combat stream so
 // changing the sound or render settings cannot affect a repeated playtest.
 let labRun=0;
@@ -5185,6 +5212,7 @@ function labStats(){
 function newGame(p){
  if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='lab')return startArenaLab(new URLSearchParams(location.search));
  if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='entry')return approachDemo();
+ if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='reveal')return revealDemo();
  startVoyage('voyage',(Math.random()*2**31)|0,p,0,[])}
 function newTraining(){startVoyage('train',1,1,0,[])}
 function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0,0,0);
@@ -5229,7 +5257,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
  if(mirror)mirror.last=-Infinity;updateCamera()},slideShields,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
-if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,dawn:{...domain.dawn},cam:CINE.cam?{...CINE.c}:null,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
+if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,dawn:{...domain.dawn},darkFloor:!!domain.art?.still.visible,cam:CINE.cam?{...CINE.c}:null,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,heat:domain.art?.heat(),flash:domain.art?.flash(),hit:domain.art?.hit.toArray(),pictures:domain.art?.set.taken,floor:domain.art?[...domain.art.set.cells.values()]:null,
   extents:[[-.17,ZONE_Y],[W+.17,ZONE_Y+.5],[-.17,SPIRE_Y],[W+.17,SPIRE_Y],[W/2,WALL_Y+3.6]].map(([x,y],i)=>new THREE.Vector3(x,i===4?3.4:0,-y).project(camera).toArray().slice(0,2))}),
   /* what the set round the arena hides from the camera in play: playable hexes at ALT 0 and 3, and spire faces. behind is

@@ -52,7 +52,8 @@ const assert=require('node:assert/strict');
   const state=await info();
   assert(!state.shroud&&state.keep&&state.light>0);
   assert(state.active&&!state.deck&&!state.entry&&state.opening===1);
-  assert.equal(state.meshes,mode==='full'?4:3);   // the floor, the machines, the set and, on Full, the dust
+  assert.equal(state.meshes,mode==='full'?5:4);   // the floor, the reveal's dark one (hidden), the machines, the set and, on Full, the dust
+  assert(!state.darkFloor);
   assert(state.extents.flat().every(x=>Math.abs(x)<1),JSON.stringify(state.extents));
   console.log('entry',mode,JSON.stringify(state));
   await page.waitForTimeout(2600);await shot('arrival');
