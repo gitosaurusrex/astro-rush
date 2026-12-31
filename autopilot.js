@@ -93,6 +93,8 @@ function create(R) {
   const freeAt = (st, y) => !!st.df && (inZone(y) || (inArena(y) && !!(keeperOf(st) || {}).alive));
   const isAir = e => !!SPEC[e.type].air;
   const cfHexes = (st, l) => R.cfLive ? R.cfLive(l, st.ents).hexes : l.hexes;
+  /* those that hit at altitude a (DiceFree.strikes): relay and reflected beams pass beneath ALT 3 */
+  const hitsAt = (st, l, a) => { const h = cfHexes(st, l); return DF_.strikes({ hexes: h, relay: l.relay, direct: l.direct }, a); };
   const pOf = need => need > 0 ? Math.max(0, Math.min(6, 7 - need)) / 6 : 0;
   const spireOf = (x, y) => y === SPIRE_Y ? SPIRES.indexOf(x) : -1;
   const liveSecs = om => SPIRES.map((_, i) => i).filter(i => !om.down.includes(i));
@@ -110,11 +112,11 @@ function create(R) {
     return {
       ship: { x: s.x, y: s.y, alt: s.alt, hull: s.hull, fuel: s.fuel },
       cells: S.cells, ents, radar: Object.assign({}, S.radar || {}),
-      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes, full: l.full })),
+      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full, direct: l.direct })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes, full: l.full, direct: l.direct, relay: l.relay })),
       perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
       bank: S.bank ? { k: S.bank.k || S.bank } : null,
       salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
-      pulse:S.pulse, lab:S.lab, df: cloneDf(S.df), turn: S.turn | 0, won: !!S.won, over: null
+      pulse:S.pulse, lab:S.lab, was: S.was || null, df: cloneDf(S.df), turn: S.turn | 0, won: !!S.won, over: null
     };
   }
   function clone(st) {
@@ -128,7 +130,7 @@ function create(R) {
       ship: { x: st.ship.x, y: st.ship.y, alt: st.ship.alt, hull: st.ship.hull, fuel: st.ship.fuel },
       cells: st.cells, ents, radar: Object.assign({}, st.radar), cf: st.cf, lance: st.lance,
       perk: st.perk ? { k: st.perk.k, left: st.perk.left, cb: st.perk.cb } : null, bank: st.bank,
-      salv: st.salv.map(c => Object.assign({}, c)), pulse:st.pulse, lab:st.lab, df: cloneDf(st.df), turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
+      salv: st.salv.map(c => Object.assign({}, c)), pulse:st.pulse, lab:st.lab, was: st.was, df: cloneDf(st.df), turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
     };
   }
   const omOf = st => { for (const e of st.ents) if (e.type === 'overmind') return e; return null; };
@@ -185,8 +187,10 @@ function create(R) {
     }
     // a warned crossfire line ends on the first ground piece in its path (v0.42.2), so a piece shot down lets it run on
     for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx] = 1;
+    for (const l of st.cf) for (const [hx, hy] of hitsAt(st, l, 3)) cfN[hy * W + hx] = 2;   // 2: at ALT 3 too
     // the warned laser beams fire in one volley, one roll if you're on any of them: lnN marks their hexes
     const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of cfHexes(st, l)) lnN[hy * W + hx] = 1;
+    for (const l of st.lance || []) for (const [hx, hy] of hitsAt(st, l, 3)) lnN[hy * W + hx] = 2;
     const shut = om ? closedSecs(om) : [];
     const nSh = om ? om.shields.length : 0, nOpen = om ? SPIRES.length - shut.length : 0;
     // the ground pieces a homing rocket steers around (v0.44.4): gh without the Gatekeeper
@@ -271,14 +275,14 @@ function create(R) {
           const om = ix.om; if (!om || !om.alive) return null;
           const sh = om.shields.includes(sec);   // a shielded spire is a target too, and the hit breaks the shield
           if (a >= 3 || sec < 0 || om.down.includes(sec) || (sh && !free)) return null;
-          return { e: om, i: st.ents.indexOf(om), sec, r, need, d, sh };
+          return { e: om, i: st.ents.indexOf(om), sec, r, need, d, sh: sh && !lock, pierce: sh && lock, free };
         }
       }
       if (ix.w[k] > a) return null;
       let hit = -1;
       if (ix.g[k] >= 0 && a < SPEC[st.ents[ix.g[k]].type].h) hit = ix.g[k];
       for (const ai of ix.air) { const e = st.ents[ai]; if (e.alt === a && e.y * W + e.x === k && (hit < 0 || ai < hit)) hit = ai; }
-      if (hit >= 0) return { e: st.ents[hit], i: hit, sec: -1, r, need, d, sh: !!st.ents[hit].sh };
+      if (hit >= 0) { const sh = !!st.ents[hit].sh, pierce = sh && free && lock; return { e: st.ents[hit], i: hit, sec: -1, r, need, d, sh: sh && !pierce, pierce, free }; }
       if (ix.f[k] >> a & 1) return null;
     }
     return null;
@@ -316,13 +320,15 @@ function create(R) {
   /* one use of the running perk k; the last one ends it */
   function spend(st, k) { if (perkOn(st, k) && --st.perk.left <= 0) st.perk = null; }
   function fire(st, h, v) {
-    if (st.perk && (st.perk.k === 'overcharge' || st.perk.k === 'lock') && --st.perk.left <= 0) st.perk = null;   // a shot, hit or miss
+    // a shot, hit or miss; in a boss fight Targeting lock waits for a shield, and going through one ends it
+    if (h.pierce) st.perk = null;
+    else if (st.perk && (st.perk.k === 'overcharge' || (st.perk.k === 'lock' && !h.free)) && --st.perk.left <= 0) st.perk = null;
     if (v < h.need) return false;
     const e = st.ents[h.i];
     if (h.sh) { if (e.type === 'keeper') e.sh = 0; else { e.shields = e.shields.filter(i => i !== h.sec); st.df.n = Math.max(0, st.df.n - 1); } return true; }
     e.hp--;
     // a knocked-out spire's warned fan never fires (v0.44.4)
-    if (e.type === 'overmind') { e.down.push(h.sec); st.cf = st.cf.filter(l => l.sec !== h.sec); if (e.hp <= 0) kill(st, e); }
+    if (e.type === 'overmind') { e.down.push(h.sec); if (h.pierce) e.shields = e.shields.filter(i => i !== h.sec); st.cf = st.cf.filter(l => l.sec !== h.sec); if (e.hp <= 0) kill(st, e); }
     else if (e.hp <= 0) kill(st, e);
     return true;
   }
@@ -376,8 +382,11 @@ function create(R) {
   function openFree(st, boss) { const at = DF_.open(R, st.df, boss, taken(st)); if (at) raisePylon(st, DF_.spots(R, boss)[at - 1], boss); }
   function raisePylon(st, [x, y], boss) { st.ents.push({ type: 'gen', boss, x, y, alt: 0, hp: 1, alive: true, id: -(st.ents.length + 1) }); }
   const taken = st => (x, y) => (st.ship.x === x && st.ship.y === y) || st.ents.some(e => e.alive && e.type !== 'overmind' && e.x === x && e.y === y);
+  /* where a boss takes the Skiff to be while Ghost signal runs: where it started the turn (the game's ghostAim) */
+  const ghostAim = st => st.df && perkOn(st, 'ghost') && armAt(index(st), st.ship.y) ? DF_.fooled(st.was, st.ship, y => armAt(index(st), y) && inZone(y) === inZone(st.ship.y)) : null;
   /* what your ray can hit of boss e: from here, and after each move next turn's thrust allows. f reads the hits found. */
   function sights(st, e, f) {
+    const from = ghostAim(st); if (from) st = Object.assign({}, st, { perk: st.perk, was: null, ship: Object.assign({}, st.ship, { x: from.x, y: from.y, alt: from.alt }) });
     const s = st.ship, ix = index(st), hit = (x, y, a) => { const o = []; for (let d = 0; d < 6; d++) { const h = ray(st, ix, x, y, a, d); if (h && h.e === e && !o.includes(h.sec)) o.push(h.sec); } return o; };
     const reach = []; for (const n of moves(st, ix, DF_.THRUST)) if (n.cost && !n.haz) { const secs = hit(n.x, n.y, n.a); if (secs.length) reach.push({ cost: n.cost, secs }); }
     return f(hit(s.x, s.y, s.alt), reach);
@@ -433,14 +442,15 @@ function create(R) {
       const need = R.gunNeed(e, s.x, s.y, s.alt, (st.radar[e.zone] ? 1 : 0) + r0);
       if (need) { fired = true; if (d6(rnd) >= need) damage(st, true); if (st.over) return; }
     }
-    if (fired) spend(st, 'ghost');   // one use a turn the guns fire at you, however many
+    const aim = ghostAim(st);
+    if (fired && !aim) spend(st, 'ghost');   // one use a turn the guns fire at you, however many (or a boss is fooled, below)
     // the Gatekeeper, once you're 2 rows short of its arena: last turn's warned beams fire in one volley, it takes the
     // walk it showed, then it warns of its next beams and rolls its next walk (the bot's own guess at a hidden die)
     const kp = ARENA ? keeperOf(st) : null;
     if (kp && kp.alive && s.y >= KEEP_WAKE && s.y <= KEEP_Y) {
-      if ((st.lance || []).some(l => cfHexes(st, l).some(([hx, hy]) => hx === s.x && hy === s.y))) { damage(st, true); if (st.over) return; }
+      if ((st.lance || []).some(l => hitsAt(st, l, s.alt).some(([hx, hy]) => hx === s.x && hy === s.y))) { damage(st, true); if (st.over) return; }
       freeKeeper(st, kp);
-      st.lance = DF_.beams(R, kp.hp, kp.x, s, st.ents, st.cells);
+      st.lance = DF_.beams(R, kp.hp, kp.x, s, st.ents, st.cells, aim || s);
       kp.step = R.strideOf(d6(rnd));
     } else st.lance = [];
     const om = omOf(st);
@@ -462,7 +472,7 @@ function create(R) {
         damage(st, true);
         if (st.over) return;
       } else for (const l of st.cf) {
-        if (cfHexes(st, l).some(([hx, hy]) => hx === s.x && hy === s.y)) { damage(st, true); if (st.over) return; break; }
+        if (hitsAt(st, l, s.alt).some(([hx, hy]) => hx === s.x && hy === s.y)) { damage(st, true); if (st.over) return; break; }
       }
       st.pulse = null; st.cf = [];
       freeShields(st, om);
@@ -476,12 +486,14 @@ function create(R) {
       }
     }
     if (om && om.alive && s.y >= OM_Y) {
-      st.cf = R.planVolley(s,om,st.ents,st.turn,st.lab || {});
+      st.cf = R.planVolley(s,om,st.ents,st.turn,st.lab || {},aim || s);
       if (finale) {
-        const plan = R.altitudeVolley(s,st.ents,st.cells,st.cf);
+        const plan = R.altitudeVolley(s,st.ents,st.cells,st.cf,aim || s);
         st.cf = plan.fan; st.pulse = plan.pulse;
       }
     }
+    if (aim) spend(st, 'ghost');
+    st.was = { x: s.x, y: s.y, alt: s.alt };
     for (let i = st.salv.length - 1; i >= 0; i--) { const c = st.salv[i]; if (c.born >= st.turn) continue; c.left--; if (c.left <= 0) st.salv.splice(i, 1); }
     // perks count uses (v0.37.0), not turns: Cold burn spends the roll it boosted, here at the end of the turn
     if (st.perk && st.perk.k === 'coldburn' && st.perk.cb === st.turn) spend(st, 'coldburn');
@@ -526,7 +538,7 @@ function create(R) {
       if (R.dartFires(DF, DS)) { TP[c] = .5; TI[c++] = i; }
     }
     const r0 = perkOn(st, 'ghost') ? SALV.ghostPenalty : 0;
-    if (ix.kp && ix.kp.alive && ix.lnN[k] && y >= KEEP_WAKE && y <= KEEP_Y) { TP[c] = 1; TI[c++] = ix.kpI; }
+    if (ix.kp && ix.kp.alive && ix.lnN[k] > (a > 2 ? 1 : 0) && y >= KEEP_WAKE && y <= KEEP_Y) { TP[c] = 1; TI[c++] = ix.kpI; }
     for (const i of ix.guns) {
       const e = st.ents[i]; if (DIST[(e.y * W + e.x) * N + k] > 2) continue;
       const need = R.gunNeed(e, x, y, a, (st.radar[e.zone] ? 1 : 0) + r0); if (need) { TP[c] = pOf(need); TI[c++] = i; }
@@ -544,7 +556,7 @@ function create(R) {
         }
       }
       if (a === st.pulse) { TP[c] = 1; TI[c++] = -1; }
-      else if (ix.cfN[k]) { TP[c] = 1; TI[c++] = -1; }
+      else if (ix.cfN[k] > (a > 2 ? 1 : 0)) { TP[c] = 1; TI[c++] = -1; }
     }
     return c;
   }

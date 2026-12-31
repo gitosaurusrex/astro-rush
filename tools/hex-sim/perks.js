@@ -48,7 +48,7 @@ function hooks(mode, stats, startFuel) {
     useBank(G) { if (!G.bank) return; const b = G.bank, src = b.keeper ? 'keeper' : 'salv'; G.bank = null; G.banksUsed = (G.banksUsed || 0) + 1; start(G, b.k, src); },
     avail(G, any) { const p = G.perk; if (p && any) { p.f.avail = true; if (p.firstAvail == null) p.firstAvail = G.turn - p.t0; } },
     shot(G, sh) { const p = G.perk; if (!p) return; p.shots++; p.f.shot = true; if (sh.r >= 3) p.far++; },
-    use(G, what, e) { const p = G.perk; if (!p) return; if (what === 'roll') { p.rolls++; p.f.roll = true; } else if (what === 'gun' && (e.type === 'turret' || e.type === 'flak')) { p.guns++; p.f.gun = true; } else if (what === 'absorb') p.abs++; },
+    use(G, what, e) { const p = G.perk; if (!p) return; if (what === 'roll') { p.rolls++; p.f.roll = true; } else if (what === 'gun' && (e.type === 'turret' || e.type === 'flak')) { p.guns++; p.f.gun = true; } else if (what === 'fooled') { p.guns++; p.f.gun = true; } else if (what === 'absorb') p.abs++; },
     end(G, why) { rec(G, why); G.perk = null; },
     drop(G, e) {
       if (BASE[e.type] == null) return; const s = G.ship;

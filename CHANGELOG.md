@@ -12,9 +12,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 - **Pylons in both arenas.** A Pylon counts down over its hex and gives the boss a new shield every 3 turns. One hit destroys it and gives you 2 fuel, and another rises two turns later on a hex marked in advance.
 - **The Gatekeeper walks without a die.** Its roll, 1 to 6 hexes, now happens out of sight before your turn. Gold frames show the two hexes it can reach, and it picks the one that leaves you the worse shot. A crystal on its track, the relay, goes to the column you stop in and fires a second fan of beams from there. Once it is down to 2 hits, its beams turn back off the arena's sides.
 - **You can see the reply coming.** Point at a hex, or stay put, and the board shows what the boss will do if you stop there: where the Gatekeeper and its relay will go, or which spires the Overmind will leave open. Arrows mark hexes that line up with two spires.
+- **Two perks work differently against a boss.** You asked what Targeting lock and Ghost signal are for once nothing misses. With Targeting lock, your next shot at a shielded boss goes through the shield and hits what is behind it. The shield stays up, and the lock is used up. With Ghost signal, the boss aims at the hex you started the turn on instead of the one you stop on, for up to three turns; a violet mark shows where. Homing rockets still find you. In the sectors both work as before. This is a trial.
+- **ALT 3 is worth the climb.** It used to make the enemy's rolls miss more, which means nothing without dice, and you picked a new job for it. At ALT 3 the beams from the Gatekeeper's relay, and any beam that has turned back, pass beneath you. Plan ALT 3 and those hexes stop being red, with a faint outline left where the beam runs. Direct beams still hit you up there, and your ray can't reach either boss.
 
 ### Added
-- **Straight into either fight.** `?debug&fight=gatekeeper` and `?debug&fight=overmind` open the game in the fight. **Boss fight playtest** in the debug menu has the settings.
+- **Straight into either fight.** `?debug&fight=gatekeeper` and `?debug&fight=overmind` open the game in the fight. Add `&perk=lock` or `&perk=ghost` to start with a perk. **Boss fight playtest** in the debug menu has the settings.
 
 ## [0.50.0] - 2026-12-31
 

@@ -42,8 +42,8 @@ for (let sec=0; sec<5; sec++) {
   }
 }
 assert.deepEqual([...traps].sort(), ['C→B63','E→E60','G→H63']);
-// The crossfire is certain (v0.51.0): every warned hex costs one shield at every altitude, a mirror-only hex and an
-// intersection of several lines included. Every other hex is safe.
+// The crossfire is certain (v0.51.0): every warned hex costs one shield, a mirror-only hex and an intersection of
+// several lines included, except that a reflected beam passes beneath ALT 3. Every other hex is safe.
 let shots = 0, returnHits = 0, intersectionHits = 0;
 const cells = Array.from({length:g.L}, () => Array.from({length:g.W}, () => ({w:0,f:0})));
 for (const sec of g.SPIRES.keys()) {
@@ -52,9 +52,9 @@ for (const sec of g.SPIRES.keys()) {
   const om = { id:1, type:'overmind', alive:true, hp:2, down, shields:[] };
   const cf = refract(g, fan, 2, 2);
   for (let x=0;x<g.W;x++) for (let y=g.ZONE_Y;y<=g.MAXROW;y++) {
-    const covers = l => l.hexes.some(([u,v]) => u === x && v === y);
-    const hits = cf.filter(covers).length;
     for (let alt=0;alt<4;alt++) {
+      const covers = l => (alt === 3 && l.direct ? l.hexes.slice(0,l.direct) : l.hexes).some(([u,v]) => u === x && v === y);
+      const hits = cf.filter(covers).length;
       let crossed = 0;
       const G = { ship:{ x,y,alt,hull:4,fuel:9 }, ents:[om], cells, refraction:refract, cf, nextId:2, radar:{}, log:{},
         df:g.DiceFree.create({shields:0,rockets:1,gens:2}), turn:2, R:() => .5, observer:{ crossfire() { crossed++; } } };

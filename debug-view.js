@@ -20,7 +20,8 @@ const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG)
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
 /* Format 4 carries the boss fights' own state: S.df (settings, the Pylon clock), boss on the Pylons that rise in a fight, sh
    on a shielded Gatekeeper and step, the hexes it walks next. Boss fights have no dice from v0.51.0 on. A file without
-   S.df is from before that, and draws the dice rules. */
+   S.df is from before that, and draws the dice rules. S.was is the hex and altitude the turn started on, which a boss aims
+   at while Ghost signal runs. */
 /* Format 3 records missile.fresh. Absent in older snapshots means full speed.
    Dimensions and wake rows always come from the file. */
 /* format 2 files from v0.44.0 on may also carry the checkpoint: S.cp is true once it is set (the game keeps a whole copy
@@ -74,6 +75,8 @@ const needOn=(k,S)=>freeOn(S)?1:NEED&&NEED[k]!=null?NEED[k]+(S.ship.alt>=3?1:0):
 /* the warned laser lines: the Overmind's crossfire (one shared roll across all warned spires) and the Gatekeeper's laser
    beams (its fan of three since v0.33.0; S.lance in the game's state) */
 const onLine=(l,x,y)=>l.hexes.some(([a,b])=>a===x&&b===y);
+/* the same for the Skiff: in a boss fight, relay beams and the reflected part of a beam pass beneath ALT 3 (DiceFree.strikes) */
+const onSkiff=(l,S)=>{const{x,y,alt}=S.ship,i=l.hexes.findIndex(([a,b])=>a===x&&b===y);return i>=0&&!(freeOn(S)&&alt>2&&(l.relay||l.direct&&i>=l.direct))};
 function warned(S){return[...(S.cf||[]).map(l=>({l,k:'crossfire',nm:`XF ${SECT_NAME[l.sec]}-${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`spire ${SECT_NAME[l.sec]}`})),
  ...(S.lance||[]).map(l=>({l,k:'laser',nm:`${l.relay?'GR':'GL'} ${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`the Gatekeeper${l.relay?"'s relay":''} at ${cn(l.x,KEEP_Y)}`}))]}
 /* the board's stretches, first and last row of each (0-based), for the zone band and the overview strip */
@@ -82,7 +85,7 @@ const HURT=/−\d+ shield|hits you|rams you|you lose|crash/i;
 
 /* ---------------- history: one snapshot at the start of every turn of the current level ---------------- */
 const H={key:'',snaps:[],events:new Map(),view:-1}; // view -1 = live
-function sumLaser(l){return l?{k:l.k,x:l.x,y:l.y,d:l.d,id:l.e?l.e.id:null,need:l.need||null,sec:l.sec,...(l.shielded?{shielded:true}:{})}:null}
+function sumLaser(l){return l?{k:l.k,x:l.x,y:l.y,d:l.d,id:l.e?l.e.id:null,need:l.need||null,sec:l.sec,...(l.shielded?{shielded:true}:{}),...(l.pierce?{pierce:true}:{})}:null}
 function sumOpts(){try{return A.options().map(o=>({x:o.x,y:o.y,a:o.a,cost:o.cost,haz:o.ev.length}))}catch(e){return[]}}
 /* what the guns can do, worked out with the game's own rule so recorded turns need no game to draw:
    threat = the easiest hit any ray turret or ion tower has on each hex at the Skiff's ALT, needs = each gun's roll on the Skiff */
@@ -117,7 +120,7 @@ function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.en
  const sorted=live.slice().sort((a,b)=>dist(a)-dist(b)||a.id-b.id);
  const moves=new Map();for(const o of V.opts){const k=o.x+','+o.y;if(!moves.has(k))moves.set(k,[]);moves.get(k).push(o.a)}
  const lines=warned(S),cf=new Map();lines.forEach(w=>w.l.hexes.forEach(([x,y])=>{const k=x+','+y;cf.set(k,(cf.get(k)||[]).concat(w.nm))}));
- const on=lines.filter(w=>onLine(w.l,s.x,s.y)),keeper=keeperOf(S);
+ const on=lines.filter(w=>onSkiff(w.l,S)),keeper=keeperOf(S);
  return{S,s,live,dead,need,threatAt,om,shOpen,dist,sorted,moves,cf,lines,on,keeper,arm:y=>armRow(S,y),edge:edgeRow(S)}}
 
 /* ---------------- text: the header lines, the entity notes and the Copy state dump ---------------- */
@@ -125,7 +128,7 @@ function derive(V){const S=V.S,s=S.ship,live=S.ents.filter(e=>e.alive),dead=S.en
 function freeText(S){const f=S.df,p=pyClock(S);return` · holds ${f.n} shield${f.n===1?'':'s'} (starts with ${f.shields}, ${f.gens} sector Pylon${f.gens===1?'':'s'} down), ${f.rockets} rocket${f.rockets===1?'':'s'} at once${p?p.at?`, Pylon shield in ${p.t}`:`, next Pylon in ${p.t}${p.next?' at '+cn(...pyNext(S)):''}`:''}`}
 function headLines(V,D){const{S,s,om,shOpen}=D;
  /* since v0.37.0 a perk counts uses, not turns: shots, thrust rolls or volleys of turret fire; a Deflector waits for a hit */
- const PU={overcharge:'shot',lock:'shot',coldburn:'roll',ghost:'volley'},pl=p=>p.k==='deflector'?'until hit':PU[p.k]?`${p.left} ${PU[p.k]}${p.left===1?'':'s'} left`:`${p.left} left`;
+ const PU={overcharge:'shot',lock:'shot',coldburn:'roll',ghost:'volley'},pl=p=>p.k==='deflector'?'until hit':p.k==='lock'&&freeOn(S)?'until it goes through a shield':PU[p.k]?`${p.left} ${PU[p.k]}${p.left===1?'':'s'} left`:`${p.left} left`;
  const perk=(S.perk?` · perk ${S.perk.k} (${pl(S.perk)})`:'')+(S.bank?` · banked ${S.bank.k}`:'')+
   /* live only (v0.38.0): a perk swap the game is waiting on, Keep or Activate */
   (GAME&&!V.replay&&A.perkAsk?` · ASKING ${A.perkAsk.join(' or ')}`:'');
@@ -151,7 +154,7 @@ function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.
 function walkTo(S,k,d){let x=k.x;const on=()=>{if(x+d<0||x+d>=W)d=-d;x+=d};for(let n=k.step;n>0;n--)on();if(S.ship.y===k.y&&S.ship.x===x)on();return x}
 const walks=(S,k)=>S.df&&k.step?`walks ${k.step} to ${[...new Set([-1,1].map(d=>cn(walkTo(S,k,d),k.y)))].join(' or ')}`
  :k.dir&&RULES.KEEP_STRIDE?`heads ${k.dir<0?'left (to A)':`right (to ${COLS[W-1]})`}, walks ${RULES.KEEP_STRIDE===6?'d6':`up to ${RULES.KEEP_STRIDE}`} hexes`:'';
-function note0(e,V,D){const{s}=D;
+function note0(e,V,D){const{S,s}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
  if(e.type==='missile')return{t:'homing · '+(e.fresh?(RULES.FIRST_FLIGHT??2):3)+' hexes next'};
@@ -160,15 +163,15 @@ function note0(e,V,D){const{s}=D;
  if(e.type==='fuel')return{t:'+4 fuel'};
  if(e.type==='repair')return{t:'+1 shield'};
  if(e.type==='radar')return{t:`kill: ${e.zone} guns −1`};
- if(e.type==='overmind'){const xf=D.lines.filter(w=>w.k==='crossfire');return{t:`open ${D.shOpen.join(' ')||'none'}${xf.length?` · crossfire ${xf.map(w=>w.nm.slice(3)).join(' ')}`:''}${xf.some(w=>onLine(w.l,s.x,s.y))?' · SKIFF ON IT':''}`,hot:xf.some(w=>onLine(w.l,s.x,s.y))}}
- if(e.type==='keeper'){const gl=D.lines.filter(w=>w.k==='laser'),on=gl.filter(w=>onLine(w.l,s.x,s.y));
+ if(e.type==='overmind'){const xf=D.lines.filter(w=>w.k==='crossfire');return{t:`open ${D.shOpen.join(' ')||'none'}${xf.length?` · crossfire ${xf.map(w=>w.nm.slice(3)).join(' ')}`:''}${xf.some(w=>onSkiff(w.l,S))?' · SKIFF ON IT':''}`,hot:xf.some(w=>onSkiff(w.l,S))}}
+ if(e.type==='keeper'){const gl=D.lines.filter(w=>w.k==='laser'),on=gl.filter(w=>onSkiff(w.l,S));
   return{t:`${keeperAwake(D.S,e)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'} · beams ${gl.length?gl.map(w=>w.nm.replace(/^GL /,'')).join(' ')+(NEED?` ${odds(needOn('laser',D.S))}`:''):'none warned'}${on.length?' · SKIFF ON '+on.map(w=>w.nm.replace(/^GL /,'')).join(' '):''} · ${walks(D.S,e)||'walks on a d6'}`,hot:on.length>0}}
  return{t:''}}
 const salvText=c=>`${c.kind}${c.perk?' '+c.perk:''}${c.bank?' (banks: Use or P starts it)':''} · ${c.left} moves left`;
 const hpOf=e=>e.boss?1:SPEC[e.type].hp;
 const altOf=e=>SPEC[e.type].air?String(e.alt):'h'+SPEC[e.type].h;
 const hexOf=e=>e.type==='overmind'?`A${SPIRE_Y+1}–I${WALL_Y+2}`:cn(e.x,e.y);
-function rayText(V,S){const l=V.laser;if(!l)return'none';const t=l.k==='ent'?(()=>{const e=S.ents.find(q=>q.id===l.id);return(e?code(e):'?')+(e&&e.type==='overmind'?' '+SECT_NAME[l.sec]:'')+(l.need===1?l.shielded?' breaks its shield':' always hits':' needs '+l.need+'+')})():{wall:'wall',fence:'force field',shield:'shield ('+SECT_NAME[l.sec]+')',dead:'dead spire ('+SECT_NAME[l.sec]+')',armour:'OVERMIND armour',over:'passes over OVERMIND',none:'nothing'}[l.k]||l.k;return`${l.d} → ${t} at ${cn(l.x,l.y)}`}
+function rayText(V,S){const l=V.laser;if(!l)return'none';const t=l.k==='ent'?(()=>{const e=S.ents.find(q=>q.id===l.id);return(e?code(e):'?')+(e&&e.type==='overmind'?' '+SECT_NAME[l.sec]:'')+(l.need===1?l.pierce?' goes through its shield':l.shielded?' breaks its shield':' always hits':' needs '+l.need+'+')})():{wall:'wall',fence:'force field',shield:'shield ('+SECT_NAME[l.sec]+')',dead:'dead spire ('+SECT_NAME[l.sec]+')',armour:'OVERMIND armour',over:'passes over OVERMIND',none:'nothing'}[l.k]||l.k;return`${l.d} → ${t} at ${cn(l.x,l.y)}`}
 function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEnd(n),out=[];
  out.push(`ASTRO RUSH DEBUG ${V.replay?`REPLAY of turn ${V.turn} (${V.final?'end of game':'start of turn'})`:'LIVE'}${FILE?' from file '+FILE.name:''}`);
  for(const l of headLines(V,D))if(l)out.push(l);
@@ -180,7 +183,7 @@ function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEn
  const runs=[];for(const r of armRows){const l=runs[runs.length-1];if(l&&l[1]===r-1)l[1]=r;else runs.push([r,r])}
  out.push(`ALL RANGE MODE rows ${runs.map(([a,b])=>a===b?a:a+'–'+b).join(', ')||'none'}${ARENA_Y0!=null&&!arenaLive(S)?' (the arena powered down when the Gatekeeper fell)':''} · EDGE FIELD ${D.edge!=null?`behind row ${D.edge+1}: no step back past it`:'none'}${FIGHT_START&&S.mode!=='train'&&S.ship.y<ZONE_Y?` · OVERMIND FIGHT starts on ${cn(FIGHT_START.x,FIGHT_START.y)}`:''}`);
  const pos=(GAME&&!V.replay&&A.edge)?A.edge:null;if(pos&&pos.on&&pos.y0!==D.edge)out.push(`  (the 3D field stands behind row ${pos.y0+1})`);
- for(const w of D.lines){const n=needOn(w.k,S);out.push(`${w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from} going ${w.l.d}${n?n===1?', always hits':`, hits the Skiff on ${n}+`:''}${onLine(w.l,s.x,s.y)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}${w.l.stop?` · STOPS before the ${(SPEC[w.l.stop.type]||{name:w.l.stop.type}).name}${w.l.stop.x!=null?' on '+cn(w.l.stop.x,w.l.stop.y):''} (v0.42.2: a ground piece stops it; its hex and the hexes behind are safe)`:''}`)}
+ for(const w of D.lines){const n=needOn(w.k,S);out.push(`${w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from} going ${w.l.d}${n?n===1?', always hits':`, hits the Skiff on ${n}+`:''}${onSkiff(w.l,S)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}${w.l.stop?` · STOPS before the ${(SPEC[w.l.stop.type]||{name:w.l.stop.type}).name}${w.l.stop.x!=null?' on '+cn(w.l.stop.x,w.l.stop.y):''} (v0.42.2: a ground piece stops it; its hex and the hexes behind are safe)`:''}`)}
  const sealed=S.cells[INNER_Y]?S.cells[INNER_Y].map((c,x)=>c.seal&&c.w?x:-1).filter(x=>x>=0):[];
  if(sealed.length)out.push(`SEALED WALL row ${INNER_Y+1} ${sealed.length===W?COLS[0]+'–'+COLS[W-1]:sealed.map(x=>COLS[x]).join(',')} W${S.cells[INNER_Y][sealed[0]].w}: nothing passes until the Gatekeeper falls, then it sinks${KEEP_Y!=null&&S.cells[INNER_Y-1][0].pit?` (row ${INNER_Y}, the trench behind its track, is closed with it)`:''}`);
  if(GAME&&!V.replay){const sb=A.shb||{},ks=Object.keys(sb).filter(k=>sb[k]>0&&sb[k]<1);if(ks.length)out.push(`SHIELDS BUILDING ${ks.map(k=>SECT_NAME[k]+' '+sb[k]).join(', ')} (0 = gone, 1 = whole)`)}
@@ -450,6 +453,7 @@ function freeSetup(){
  ${pick('fight','Fight',[['overmind','The Overmind'],['gatekeeper','The Gatekeeper, then fly on']],'overmind')}
  ${pick('shields','Overmind starting shields',[[4,'4 (all spires but one)'],[3,'3'],[2,'2'],[1,'1 (easiest)']],4)}
  ${pick('rockets','Rockets in flight at once',[[1,'1'],[2,'2 (hardest)']],1)}
+ ${pick('perk','Perk you start with',[['','None'],['lock','Targeting lock (goes through a shield)'],['ghost','Ghost signal (it aims at the hex you left)'],['overcharge','Overcharge'],['deflector','Deflector'],['coldburn','Cold burn']],'')}
  ${pick('pylons','Sector Pylons already destroyed',[[0,'0'],[1,'1 (one shield fewer)'],[2,'2 (first Pylon late too)']],0)}
  ${num('spires','Live spires',1,5,5)}
  ${num('hull','Skiff shields',1,4,gate?4:3)}
@@ -465,7 +469,7 @@ function freeSetup(){
  form.fight.onchange=()=>{const gk=form.fight.value==='gatekeeper';form.hull.value=gk?4:3;form.fuel.value=gk?18:16;sync()};sync();
  form.onsubmit=e=>{e.preventDefault();const data=new FormData(form);
   for(const k of['mirrors','multi','final','surge','targeting'])q.delete(k);
-  q.delete('overmind');for(const k of['fight','shields','rockets','pylons','spires','hull','fuel','seed'])if(data.has(k))q.set(k,data.get(k));else q.delete(k);
+  q.delete('overmind');for(const k of['fight','shields','rockets','perk','pylons','spires','hull','fuel','seed'])if(data.has(k))q.set(k,data.get(k));else q.delete(k);
   q.set('marks',data.has('marks')?'1':'0');startLab(q)}
 }
 // The setup is debug-only. The fixture uses the normal enemy turn and controls.

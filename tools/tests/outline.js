@@ -52,8 +52,8 @@ const {open,start}=require('./lib');
  await page.evaluate(()=>document.getElementById('zF').click());await page.waitForTimeout(600);await page.evaluate(()=>{const b=document.querySelector('[data-close]');if(b&&b.offsetParent)b.click()});
  const f0=(await O()).drawn;await frames(5);out.freeLook=(await O()).drawn-f0;ok(out.freeLook===0,'no outline in free look');
  await page.evaluate(()=>document.getElementById('zF').click());await page.waitForTimeout(600);
- // the piece is destroyed: the outline lets go
- await page.evaluate(id=>{const A=__astroRush,e=A.S.ents.find(q=>q.id===id);e.alive=false;A.refresh()},tu.id);await frames(4);
+ // the piece is destroyed, with nothing behind it in line (levels are random): the outline lets go
+ await page.evaluate(id=>{const A=__astroRush,e=A.S.ents.find(q=>q.id===id);for(const q of A.S.ents)if(q.x===e.x&&q.y>=e.y&&q.type!=='overmind')q.alive=false;A.refresh()},tu.id);await frames(4);
  ok(!(await O()).on,'no outline once the piece is gone');
  await page.evaluate(()=>__astroRush.setOpt('motion',false));
 

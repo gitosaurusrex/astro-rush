@@ -15,7 +15,7 @@ const {open,start}=require('./lib');
     roll:s.roll,alt:m[0].alt,draw:s.lab.draw,fan:s.cf.map(l=>l.hexes)}
   });
   const normal=await state();
-  assert.deepEqual([normal.count,normal.limit,normal.roll,normal.exits,normal.left,normal.right],[1,2,3,13,false,false]);
+  assert.deepEqual([normal.count,normal.limit,normal.roll,normal.exits,normal.left,normal.right],[1,2,3,15,false,false]);
   await page.evaluate(()=>{const a=__astroRush;a.setOpt('speed','fast');a.setOpt('motion',true)});
   await page.click('#menuBtn');await page.getByRole('menuitem',{name:'Overmind playtest'}).click();
   const toggle=page.locator('#arenaSetup [name=final]');

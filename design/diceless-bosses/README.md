@@ -17,6 +17,7 @@ Straight into a fight, from `?debug`:
 | Longest Gatekeeper walk | `stride=1` to `6` | 6 |
 | Live spires, Skiff shields, fuel, seed | `spires=`, `hull=`, `fuel=`, `seed=` | |
 | Gatekeeper's column | `keeper=A` to `I` | |
+| Perk you start with | `perk=lock`, `ghost`, `overcharge`, `deflector` or `coldburn` | what you carry in |
 | Mark hexes that line up with two spires | `marks=0` hides them | on |
 
 ## Rules
@@ -34,6 +35,9 @@ Straight into a fight, from `?debug`:
 9. **Its relay.** A crystal on its rail goes to the column you stop in and fires a second fan of three. The relay can't be shot. If the Gatekeeper stops in your column, the relay stays down.
 10. **Its mirrors.** Once it is down to 2 hits, diagonal beams that reach the arena's sides turn back in, as the Overmind's do.
 11. **There is always a way out.** A relay beam or a reflection that would leave no safe hex, staying or one thrust away, is left out. The Overmind's crossfire has its own older version of this rule with one small gap: at ALT 0 beside or behind a standing Pylon (110 of 19,902 positions) some volleys leave only two-thrust dodges. You always have 3.
+12. **Targeting lock** waits for a shield. Your next shot at a shielded boss goes through and hits what is behind it: the Gatekeeper loses a hit, or the spire falls. That ends the lock, whatever uses were left. The shield is not broken: the Gatekeeper keeps its own, and the Overmind moves a fallen spire's shield to another spire on its turn, if it has room. Shots at open spires, Pylons and rockets don't use the lock.
+13. **Ghost signal** makes the boss aim at the hex and altitude you started the turn on. The Gatekeeper's walk and relay, the Overmind's shields, crossfire and altitude pulse all go by it. Homing rockets still fly at you and rise where you are. Each turn it is fooled uses one of the three; staying put uses none. A violet mark shows where it aims, and the preview shows the answer it will really give. The way out in rule 11 is still counted from where you are.
+14. **ALT 3** lifts you over the relay's beams and the reflected part of any beam. Direct beams, rockets and the altitude pulse still hit. The way out in rule 11 doesn't count on it, so there is one at every altitude either way.
 
 ![The Gatekeeper](gatekeeper.jpg)
 
@@ -46,6 +50,14 @@ Straight into a fight, from `?debug`:
 ![The Overmind](overmind.jpg)
 
 *Four of five spires shielded, a Pylon counting down to the next shield, and the open spire framed in gold.*
+
+![Ghost signal](ghost-signal.jpg)
+
+*Ghost signal: the violet mark is the hex the Gatekeeper aims at. You are about to stop two hexes away, and its relay will still go to the old column.*
+
+![ALT 3](alt3.jpg)
+
+*The same turn planned at ALT 3. The small faint outlines are beams that pass beneath you.*
 
 ## How the Gatekeeper picks its walk
 
@@ -84,7 +96,29 @@ An idea on the table was that a standing Pylon jams your perks. The worry was th
 
 It isn't built, and these numbers don't support it.
 
+## Is either perk too strong?
+
+Targeting lock and Ghost signal are a trial. Both start with a full perk. The first two columns are the autopilot's quick pilot with one careless turn in four (300 Gatekeeper fights, 400 Overmind fights with 2 to 4 shields and 13 to 19 fuel). The last is a pilot that reads one reply ahead (80 Gatekeeper fights).
+
+| Perk you start with | Gatekeeper, quick pilot | Overmind, quick pilot | Gatekeeper, reads ahead |
+| --- | --- | --- | --- |
+| None | won 98%, 9.0 turns | won 35% | won 80%, 9.5 turns |
+| **Targeting lock** | won 97%, 8.3 turns | won 49% | won 86%, 8.1 turns |
+| **Ghost signal** | won 99%, 8.7 turns | won 49% | won 81%, 8.7 turns |
+| Overcharge | won 99%, 9.0 turns | won 48% | |
+| Cold burn | won 98%, 8.4 turns | won 43% | |
+| Deflector | won 100%, 7.4 turns | won 37% | |
+
+- **Both land beside Overcharge** at the Overmind, so neither stands out.
+- **At the Gatekeeper the lock saves a turn or so,** because it skips one shield. Three uses that each went through a shield would have been another matter, so it is one shot.
+- **The fastest clean win hardly moves.** A planner needed 6 to 7 turns at the Gatekeeper with no perk or the lock, and 5 to 6 with Ghost signal (four columns).
+- **Ghost signal keeps the way out:** 0 of 127,575 Gatekeeper positions, over every column it could aim at, are boxed in. At the Overmind the share is the same as without it (540 of 99,510).
+- **One thing to watch when playing:** with the lock, a shielded spire can fall on your first turn at the Overmind.
+
+## What ALT 3 changes
+
+Beams passing beneath ALT 3 raise the Gatekeeper's safe hexes from 46% to 57% for the pilot that reads ahead. Whole missions come out the same (300 simulated, 35% won, the Gatekeeper beaten in 279 of 297 fights), because the quick pilot hardly ever climbs that high in a fight. It adds no shot: ALT 3 is above both bosses, and every turn up there still burns fuel.
+
 ## Open
 
-- **Targeting lock** does nothing where nothing misses. Its new effect is undecided.
-- **ALT 3** no longer makes you harder to hit in the arenas. A proposal, not built: at ALT 3 the relay's beams and reflected beams pass beneath you. It would raise the Gatekeeper's safe hexes from 46% to 56% without adding a shot, since ALT 3 is above both bosses. Whole missions came out the same (300 simulated), because the quick pilot hardly ever climbs that high in a fight.
+- **The two perks are a trial.** Keep, change or drop them after playing.

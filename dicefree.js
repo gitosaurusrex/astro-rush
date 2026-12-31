@@ -89,14 +89,16 @@ function stride(g, ways, see) {
 // column turns back into the arena, like the Overmind's edge mirrors: direct counts the hexes before the turn. A beam that
 // would leave the Skiff no safe hex, staying or one thrust away, is left out. Only a hex it can fly to counts: not one
 // behind a wall (the sealed wall is right behind the rail) or a force field, or with a piece on it.
+// aim: where the Gatekeeper takes the Skiff to be. Only Ghost signal makes that a different hex, and the relay goes there.
+// The safe hexes are always counted from the Skiff itself.
 const BOUNCE = 2;
-function beams(g, hp, x, ship, ents, cells) {
+function beams(g, hp, x, ship, ents, cells, aim = ship) {
   const cut = l => { const c = g.cfLive(l,ents); return {...l,full:l.full || l.hexes,hexes:c.hexes,stop:c.stop} };
   const open = ([a,b,alt]) => cells[b][a].w <= alt && !(cells[b][a].f >> alt & 1) && !ents.some(e => e.alive && e.x === a && e.y === b);
   const exits = [[ship.x,ship.y],...g.stepsFrom(ship.x,ship.y,ship.alt,true).filter(open)];
   // full: past a Pylon that stops the beam today, since shooting it before you move lets the beam run on
   const clear = ls => exits.some(([a,b]) => !ls.some(l => (l.full || l.hexes).some(([u,v]) => u === a && v === b)));
-  let all = g.pickLance(x,ship.x,ship.y,ents);
+  let all = g.pickLance(x,aim.x,aim.y,ents);
   const turnBack = fan => {
     if (hp > BOUNCE) return;
     for (const l of fan) {
@@ -109,13 +111,22 @@ function beams(g, hp, x, ship, ents, cells) {
     }
   };
   turnBack(all.slice());
-  if (ship.x === x) return all;
-  const straightFirst = (a, b) => (b.d === 'S')-(a.d === 'S'), second = g.pickLance(ship.x,ship.x,ship.y,ents).sort(straightFirst)
-    .map(l => { if (l.d !== 'S') return {...l,relay:true}; const full = [[ship.x,g.KEEP_Y]].concat(l.full); return cut({...l,relay:true,full,hexes:full}) });
+  if (aim.x === x) return all;
+  const straightFirst = (a, b) => (b.d === 'S')-(a.d === 'S'), second = g.pickLance(aim.x,aim.x,aim.y,ents).sort(straightFirst)
+    .map(l => { if (l.d !== 'S') return {...l,relay:true}; const full = [[aim.x,g.KEEP_Y]].concat(l.full); return cut({...l,relay:true,full,hexes:full}) });
   for (const l of second) if (clear(all.concat(l))) all = all.concat(l);
   turnBack(second);
   return all
 }
+
+// The hexes of a warned beam that hit a Skiff at this altitude. At ALT 3 a relay's beams and the reflected part of any beam
+// pass beneath it. The way out (beams, overmind.js) doesn't count on that: it holds at every altitude without it.
+const CLEAR = 3;
+const strikes = (l, alt) => alt < CLEAR ? l.hexes : l.relay ? [] : l.direct ? l.hexes.slice(0,l.direct) : l.hexes;
+
+// Ghost signal in a boss fight: the boss aims at the hex and altitude the Skiff started its turn on. was: that place, ship:
+// where it is now, same: whether a row is in the same fight. Null when it aims at the Skiff itself.
+const fooled = (was, ship, same) => was && same(was.y) && (was.x !== ship.x || was.y !== ship.y || was.alt !== ship.alt) ? was : null;
 
 // Which live spires to shield: the set that leaves you the fewest and dearest shots. now: the spires you can hit from
 // where you are, whatever covers them. reach: one entry for each move you could make next turn, {cost, secs}.
@@ -133,7 +144,7 @@ function guard(live, n, now, reach) {
   return best
 }
 
-const api = {THRUST,EVERY,FUEL,create,cap,spots,clockOf,open,clock,tick,shot,stride,beams,guard};
+const api = {THRUST,EVERY,FUEL,create,cap,spots,clockOf,open,clock,tick,shot,stride,beams,CLEAR,strikes,fooled,guard};
 if (typeof module === 'object' && module.exports) module.exports = api;
 else root.DiceFree = api;
 })(globalThis);

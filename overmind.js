@@ -47,9 +47,10 @@ function guarded(g, fan, hp, turn, ship) {
 // Rank direct fans before adding mirrors. Never re-plan after the warning:
 // the only change before resolution is removing a destroyed source.
 // A shielded spire can fire too (at five spires only since v0.51.0; shielded:false is the rule before that, for old studies).
-function volley(g, ship, om, ents, turn, {mirrors=true,multi=true,shielded=true}={}) {
+// aim: where it takes the Skiff to be (Ghost signal makes that its last hex). The way out is always the Skiff's own.
+function volley(g, ship, om, ents, turn, {mirrors=true,multi=true,shielded=true}={}, aim=ship) {
   if (!multi || om.hp > 4 || !g.TUNE.crossfireFan) {
-    const base = g.pickCrossfire(ship.x,ship.y,shielded ? om.down || [] : g.closedSecs(om),g.TUNE.crossfireLines,ents);
+    const base = g.pickCrossfire(aim.x,aim.y,shielded ? om.down || [] : g.closedSecs(om),g.TUNE.crossfireLines,ents);
     return mirrors && g.TUNE.crossfireFan ? guarded(g,base,om.hp,turn,ship) : base;
   }
   const lines = g.crossLines(om.down || [],ents);
@@ -59,8 +60,8 @@ function volley(g, ship, om, ents, turn, {mirrors=true,multi=true,shielded=true}
     if (!base.length) continue;
     let distance = Infinity;
     for (const l of base) for (const [u,v] of l.hexes)
-      distance = Math.min(distance,g.hexDist(u,v,ship.x,ship.y));
-    groups.push({base, distance, dx:Math.abs(x-ship.x), sec});
+      distance = Math.min(distance,g.hexDist(u,v,aim.x,aim.y));
+    groups.push({base, distance, dx:Math.abs(x-aim.x), sec});
   }
   groups.sort((a,b) => a.distance-b.distance || a.dx-b.dx || a.sec-b.sec);
   // The seeded study guards each source first. This also allows a two-mirror
