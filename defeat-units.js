@@ -2,7 +2,8 @@
    view in glowing outline over black, seams and falling streaks of light, red crystals and slow red light. The numbers
    follow the models (buildKeeper, buildTurret, buildFlak, buildDart, buildShip), so change both together.
 
-   Every drawing fills the fortress's box: 400 x 260, from about y 28 to y 252, so its foot shows a little below the word.
+   Every drawing stands in the fortress's box, 400 x 260, from about y 28 to y 252, so its foot shows a little below the word
+   (the Dart, seen at an angle, runs a little past the sides).
    The word covers everything under y 195; keep what identifies a piece above that.
 
    The classes carry the build-up, shared with the fortress: wbody rises, lit flashes in tier order (t0 to t2) and holds,
@@ -36,7 +37,8 @@ const DefeatUnits=(()=>{
    both(m=>{const[x,y]=m([[66,104]])[0];return halo(x,y,30)+gem(x,y,13,28)})+
    halo(200,122,52)+gem(200,122,21,40,'eye')}
 
- /* the ray turret: a studded hex base, a ring, the drum and its pale dome, the barrel pointing straight at you */
+ /* the ray turret: a studded hex base, a ring, the drum and its pale dome, turned about 50 degrees
+    so its barrel swings out past you to the left */
  function turret(){const C='#4df0dc',P='#f0eaff';
   return tier(0,shape([[52,206],[348,206],[372,252],[28,252]],C)+seam('M126 206 L114 252 M274 206 L286 252',C)+
     streaks(C,[[70,214,24],[334,216,22,1]]))+
@@ -46,10 +48,12 @@ const DefeatUnits=(()=>{
     shape([[114,128],[286,128],[294,168],[106,168]],C)+seam('M146 128 L142 168 M254 128 L258 168',C)+streaks(C,[[124,136,24],[132,140,16,1],[272,134,26,1],[280,146,14]]))+
    tier(2,`<path d="M114 128 A86 90 0 0 1 286 128 Z" fill="url(#udome)" ${line(P)}/><path class="lit" d="M114 128 A86 90 0 0 1 286 128 Z" fill="${P}"/>`+
     `<path d="M170 43 Q176 30 200 30 Q224 30 230 43 Z" fill="url(#uvoid)" ${line(C,2.6)}/>`+
-    seam('M152 128 Q152 74 178 44 M248 128 Q248 74 222 44',P,.4)+`<path d="M130 112 A70 74 0 0 1 162 58" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/>`)+
-   `<path d="M178 78 A22 22 0 0 1 222 78 L234 118 H166 Z" fill="url(#uvoid)" ${line(C)}/>`+seam('M188 62 L181 100 M212 62 L219 100',C)+
-   `<circle cx="200" cy="122" r="36" fill="#07060f" ${line(C)}/><circle cx="200" cy="122" r="25" fill="#020205" ${line(C,1.6)}/>`+
-   halo(200,122,34)+`<circle class="eye" cx="200" cy="122" r="14" fill="${RED}"/>`}
+    seam('M128 128 Q134 70 184 43 M214 128 Q216 74 206 43 M268 128 Q262 72 222 44',P,.4)+
+    `<path d="M242 66 A70 74 0 0 1 270 112" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/><ellipse cx="238" cy="92" rx="13" ry="16" transform="rotate(-28 238 92)" fill="#1b5c66" ${line(C,1.8)}/>`)+
+   tier(2,shape([[178,74],[186,106],[74,142],[62,108]],C)+seam('M180 82 L65 117',C)+streaks(C,[[118,106,14,1],[140,98,18]])+shape([[84,96],[97,136],[60,150],[44,110]],C,{w:3}))+
+   `<ellipse cx="180" cy="90" rx="12" ry="21" transform="rotate(-18 180 90)" fill="url(#uvoid)" ${line(C,2.6)}/>`+
+   halo(52,130,40)+`<ellipse cx="52" cy="130" rx="17" ry="22" transform="rotate(-18 52 130)" fill="#020205" ${line(C,3)}/>`+
+   `<ellipse class="eye" cx="52" cy="130" rx="8.5" ry="12.5" transform="rotate(-18 52 130)" fill="${RED}"/>`}
 
  /* the ion tower: a tapering tower with its hazard band, a slab on top, and four barrels tipped up at you */
  function flak(){const C='#b98cff',H='#ff5fae',L=y=>134-(y-108)*30/144,R=y=>400-L(y),b0=126,b1=148;
@@ -64,17 +68,16 @@ const DefeatUnits=(()=>{
     streaks(C,[[142,160,30],[148,176,18,1],[176,156,34,1],[214,162,28],[258,158,26,1],[264,170,20]]))+
    `<g class="gem"><polygon points="${pts([[L(b0),b0],[R(b0),b0],[R(b1),b1],[L(b1),b1]])}" fill="#2a0618"/><polygon points="${pts([[L(b0),b0],[R(b0),b0],[R(b1),b1],[L(b1),b1]])}" fill="url(#uhaz)" ${line(H,1.6)}/></g>`}
 
- /* the Dart from above, diving at you: a hex body with its red eye, two long guns with bright tips */
- function fighter(){const C='#3df08a',hex=(r,y)=>[[0,-r],[r*.866,-r/2],[r*.866,r/2],[0,r],[-r*.866,r/2],[-r*.866,-r/2]].map(([a,b])=>[+(200+a).toFixed(1),+(y+b).toFixed(1)]);
-  const gun=[[92,38],[126,34],[112,178],[74,174]],tip=[[66,172],[120,178],[82,254]];
-  return both((m,i)=>{const[a,b]=m([[95,40],[123,37]]);return shaft(`M${a} L${b} L${i?270:130} -24 L${i?298:102} -22 Z`,i?1.1:.4)})+
-   tier(0,`<rect x="104" y="72" width="192" height="22" fill="url(#uvoid)" ${line(C,2.6)}/><rect x="98" y="116" width="204" height="22" fill="url(#uvoid)" ${line(C,2.6)}/>`)+
-   tier(1,both((m,i)=>shape(m(gun),C)+seam('M'+m([[109,36]])[0]+' L'+m([[93,176]])[0],C)+
-    streaks(C,i?[[282,54,34,1],[296,86,46],[306,130,30,1]]:[[116,50,40],[100,76,36,1],[92,122,38]])))+
-   both((m,i)=>shape(m(tip),C,{fill:'url(#udart)'})+seam('M'+m([[93,175]])[0]+' L'+m([[82,254]])[0],'#d8ffe6',.6))+
-   tier(2,shape(hex(78,108),C)+seam(hex(65,108).map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ')+' Z',C)+streaks(C,[[152,90,28],[158,110,18,1],[240,84,24,1],[246,106,26]])+
-    shape(hex(46,108),C,{w:2.6}))+
-   halo(200,110,52)+`<circle class="eye" cx="200" cy="110" r="23" fill="${RED}"/><path d="M187 101 A17 17 0 0 1 202 93" stroke="#fff" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".7"/>`}
+ /* the Dart, turned and seen as its old model render was: these are buildDart's outlines and edges projected from there
+    (yaw -.55, camera 0.56, 0.43, 1), so its two long guns point down past you to the left, the bright tips leading */
+ function fighter(){const C='#3df08a',part=(a,d,o)=>shape(a,C,o)+`<path d="${d}" stroke="${C}" stroke-width="1.8" stroke-linecap="round" opacity=".8" fill="none"/>`;
+  const trail=(a,b,dx,dy,w)=>shaft(`M${a} L${b} L${b[0]+dx} ${b[1]-dy-6} L${a[0]+dx} ${a[1]-dy+6} Z`,w,'url(#utrail)');
+  return trail([297,72],[297,109],96,12,.4)+trail([430,150],[430,187],84,24,1.1)+
+   tier(0,part([[3,92],[281,57],[297,72],[297,109],[19,145],[3,130]],'M19 145 L19 107 M19 107 L297 72 M19 107 L3 92')+streaks(C,[[92,121,16,1],[116,122,18]])+part([[-30,108],[12,78],[20,77],[28,88],[31,105],[28,118],[20,120]],'M27 118 L-30 108',{fill:'url(#udart)'}))+
+   tier(1,part([[145,169],[147,125],[162,80],[256,61],[349,81],[364,126],[362,170],[253,191]],'M160 118 L145 169 M253 137 L160 118 M253 137 L253 191 M253 137 L348 119 M348 119 L362 170 M348 119 L349 81 M162 80 L160 118')+streaks(C,[[177,146,24],[190,138,34,1],[304,140,26],[320,144,18,1]]))+
+   tier(2,part([[180,117],[181,87],[196,63],[256,51],[314,64],[329,87],[328,117],[254,132]],'M195 87 L180 117 M254 99 L195 87 M254 99 L254 132 M254 99 L313 88 M313 88 L328 117 M313 88 L314 64 M196 63 L195 87',{w:2.6}))+
+   halo(230,78,63)+`<circle class="eye" cx="230" cy="78" r="37" fill="${RED}"/><path d="M208 72 A24 24 0 0 1 228 55" stroke="#fff" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".7"/>`+
+   tier(1,part([[170,202],[402,138],[430,150],[430,187],[198,252],[170,239]],'M198 215 L198 252 M198 215 L430 150 M198 215 L170 202')+streaks(C,[[262,194,18],[334,173,18,1],[380,162,20]])+part([[142,216],[184,187],[192,185],[200,196],[203,214],[200,227],[192,228]],'M200 227 L142 216',{fill:'url(#udart)'}))}
 
  /* no enemy to show (a force field, an empty tank): the VICTORY banner's Skiff, going down with its lights out */
  function ship(){const C='#b9b3d6',D='#8a3a52',P=(x,y)=>[+(200+x*256).toFixed(1),+(4+(.47-y)*256).toFixed(1)],w=[[0,.47],[.47,-.27],[.38,-.33],[-.38,-.33],[-.47,-.27]].map(p=>P(...p));
@@ -90,7 +93,8 @@ const DefeatUnits=(()=>{
 <linearGradient id="ushaft" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd0da"/><stop offset=".2" stop-color="#ff5a7a" stop-opacity=".95"/><stop offset=".6" stop-color="${RED}" stop-opacity=".5"/><stop offset="1" stop-color="${RED}" stop-opacity="0"/></linearGradient>
 <linearGradient id="ubeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a7a" stop-opacity=".9"/><stop offset=".5" stop-color="${RED}" stop-opacity=".45"/><stop offset="1" stop-color="${RED}" stop-opacity=".08"/></linearGradient>
 <linearGradient id="udome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f86c4"/><stop offset="1" stop-color="#1c1838"/></linearGradient>
-<linearGradient id="udart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f5a33"/><stop offset="1" stop-color="#3df08a"/></linearGradient>
+<linearGradient id="udart" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#1f9a58"/><stop offset="1" stop-color="#5dffa4"/></linearGradient>
+<linearGradient id="utrail"><stop offset="0" stop-color="#ffd0da"/><stop offset=".2" stop-color="#ff5a7a" stop-opacity=".95"/><stop offset=".6" stop-color="${RED}" stop-opacity=".5"/><stop offset="1" stop-color="${RED}" stop-opacity="0"/></linearGradient>
 <radialGradient id="ueye"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff5a6e"/><stop offset="1" stop-color="${RED}" stop-opacity="0"/></radialGradient>
 <pattern id="uhaz" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="11" height="22" fill="#ff5fae"/></pattern></defs>`;
  const DRAW={keeper,turret,flak,fighter,ship};
