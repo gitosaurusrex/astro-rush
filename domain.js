@@ -75,6 +75,7 @@ root.createOvermindDomain=function(T,mode,width,rows){
      // the Overmind outwards, leaving the Skiff suspended in the dark.
      float wave=openRadius-length(c-origin);
      float loss=length(c-vec2(0.,rows+1.))-fallRadius;
+     if(openRadius<200.&&wave<-1.)discard;   // not there yet: the towers' feet show through
      col+=ice*(.23+.55*rim)*max(0.,1.-abs(wave))*fog;
      col+=mix(fire,ice,.22)*(.42+.55*rim)*max(0.,1.-abs(loss))*fog;
      col=mix(night,col,smoothstep(-.7,.35,min(wave,loss)));

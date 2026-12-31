@@ -58,7 +58,16 @@ const DAWN_GLSL=`
  float dawnLit(vec2 p,float keep,float run){
   float r=length(p-dawnAxis);
   return r<1.3?keep:1.-smoothstep(run-${SPREAD.toFixed(1)},run,r);
- }`;
+ }
+ // the same for outlines, which flicker as the spread reaches them: on, dim, on, half, on
+ float dawnFlick(vec2 p,float keep,float run){
+  float r=length(p-dawnAxis),t=(run-r)*${(5/SPREAD).toFixed(3)};
+  return r<1.3?keep:t<=0.?0.:t<1.?.9:t<2.2?.12:t<3.1?1.:t<4.1?.4:1.;
+ }
+ // until the spread sets out, the keep stands alone: nothing round it hides its foot
+ bool dawnAlone(vec2 p){return dawnRun.y<=1.3&&length(p-dawnAxis)>1.3;}
+ // alone in the dark, the keep's foot sinks out of sight
+ float dawnFoot(vec2 p,float y){return length(p-dawnAxis)<1.3?mix(smoothstep(.1,1.3,y),1.,dawnRoom):1.;}`;
 // d: {outline, tracers, tracerRun, outlineRun, room}, axis: the keep's x and z
 function dawn(d,x,z){
  const u=dawnUniforms;
@@ -67,28 +76,24 @@ function dawn(d,x,z){
  Object.assign(u.dawnRun.value,{x:d.tracerRun,y:d.outlineRun});
  u.dawnRoom.value=d.room
 }
-// the same spread for a piece that is lit whole, at x, z
-function dawnAt(x,z){
- const u=dawnUniforms,run=u.dawnRun.value.y,r=Math.hypot(x-u.dawnAxis.value.x,z-u.dawnAxis.value.y);
- const k=Math.max(0,Math.min(1,(r-run+SPREAD)/SPREAD));
- return 1-k*k*(3-2*k)
-}
 // Teaches one of three.js's own materials the reveal. kind: 'wall' keeps its
-// tracers apart from the light that falls on it, 'line' is an outline, and
-// 'room' only follows the light.
+// tracers apart from the light that falls on it, 'line' is an outline, 'glow'
+// keeps only its own light in the dark, and 'room' only follows the light.
 function dawning(m,kind){
  const before=m.onBeforeCompile,key=m.customProgramCacheKey();
  m.onBeforeCompile=(s,r)=>{
   before.call(m,s,r);
   Object.assign(s.uniforms,dawnUniforms);
   const put=(part,at,code)=>{s[part]=s[part].replace(at,code)};
-  put('vertexShader','#include <common>','#include <common>\nvarying vec2 vDawn;');
-  put('vertexShader','#include <project_vertex>','#include <project_vertex>\nvDawn=(modelMatrix*vec4(position,1.)).xz;');
-  put('fragmentShader','#include <common>','#include <common>\nvarying vec2 vDawn;'+DAWN_GLSL);
+  put('vertexShader','#include <common>','#include <common>\nvarying vec3 vDawn;');
+  put('vertexShader','#include <project_vertex>','#include <project_vertex>\nvDawn=(modelMatrix*vec4(position,1.)).xyz;');
+  put('fragmentShader','#include <common>','#include <common>\nvarying vec3 vDawn;'+DAWN_GLSL);
+  put('fragmentShader','#include <clipping_planes_fragment>','if(dawnAlone(vDawn.xz))discard;\n#include <clipping_planes_fragment>');
   if(kind==='line')put('fragmentShader','#include <opaque_fragment>',
-   'diffuseColor.a*=dawnLit(vDawn,dawnKeep.x,dawnRun.y);\n#include <opaque_fragment>');
+   'diffuseColor.a*=dawnFlick(vDawn.xz,dawnKeep.x,dawnRun.y)*dawnFoot(vDawn.xz,vDawn.y);\n#include <opaque_fragment>');
   if(kind==='wall')put('fragmentShader','#include <opaque_fragment>',
-   'outgoingLight=mix(totalEmissiveRadiance*dawnLit(vDawn,dawnKeep.y,dawnRun.x),outgoingLight,dawnRoom);\n#include <opaque_fragment>');
+   'outgoingLight=mix(totalEmissiveRadiance*dawnLit(vDawn.xz,dawnKeep.y,dawnRun.x)*dawnFoot(vDawn.xz,vDawn.y),outgoingLight,dawnRoom);\n#include <opaque_fragment>');
+  if(kind==='glow')put('fragmentShader','#include <opaque_fragment>','outgoingLight=mix(totalEmissiveRadiance,outgoingLight,dawnRoom);\n#include <opaque_fragment>');
   // unlit, a wall is exactly the colour of the void behind it
   if(kind==='wall')put('fragmentShader','#include <dithering_fragment>',
    `#include <dithering_fragment>\ngl_FragColor.rgb=max(gl_FragColor.rgb,${VOID}*(1.-dawnRoom));`);
@@ -162,7 +167,7 @@ function glowLines(T,u,segments,gain=1,near=11,far=25,keep=false){
     gl_Position=a;
     float fade=1.-smoothstep(range.x,range.y,length(vec2(position.x,position.z+3.)));
     tint=(damageColor(heat)*level+flare*vec3(2.1,.75,.85))
-     *gain*power*fade*${keep?'standing(position)*dawnLit((modelMatrix*vec4(position,1.)).xz,dawnKeep.x,dawnRun.y)':'seen(position)'};
+     *gain*power*fade*${keep?'standing(position)*dawnFlick((modelMatrix*vec4(position,1.)).xz,dawnKeep.x,dawnRun.y)':'seen(position)'};
    }`,
   fragmentShader:`
    varying float across;
@@ -249,6 +254,8 @@ function rock(T,u){return new T.ShaderMaterial({uniforms:u,extensions:{derivativ
   varying vec3 w,corner;
   varying float shade;
   void main(){
+   // on arrival, a column the reveal hasn't reached hides nothing behind it
+   if(openRadius<200.&&seen(w)<.004)discard;
    vec3 n=normalize(cross(dFdx(w),dFdy(w)));
    if(!gl_FrontFacing)n=-n;
    float key=max(0.,dot(n,normalize(vec3(-.55,.62,.56))));
@@ -504,5 +511,5 @@ function create(T,mode,u,rows,stacks){
  return {group,wall,ground,cells,mask:floorMask(T,cells),picture,
   get last(){return last},get taken(){return taken}}
 }
-root.OvermindArena={CRESCENT,DEEP,FADE,DAMAGE_GLSL,DAY,VOID,damageColor,dawn,dawnAt,dawning,glowLines,create};
+root.OvermindArena={CRESCENT,DEEP,FADE,DAMAGE_GLSL,DAY,VOID,damageColor,dawn,dawning,glowLines,create};
 })(window);

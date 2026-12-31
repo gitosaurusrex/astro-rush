@@ -6,11 +6,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [0.48.1] - 2026-12-31
 
+### Added
+- **Two sounds**, both in the Sound check: **The Overmind draws power**, a deep boom also played higher and lighter, and **Spires fire up**.
+
 ### Changed
-- **The Overmind reveals itself piece by piece.** You asked not to see the whole complex in a black void for a split second at the start. Now the title fades back to black, and the Overmind's red eye fades in alone. A beat later the outline of its tower flickers on, and light starts to fall down its walls. Two beats after that, light spreads down the towers around it, from the centre out to both tips of the crescent, and their outlines follow the same way. Only then do the cavern walls light up and the floor blip in under your Skiff. The scene takes about 12 seconds at Normal speed. A click, a tap or Space still skips it, and Reduce Motion still goes straight to the fight.
+- **The Overmind reveals itself like a film scene.** You asked not to see the whole complex in a black void for a split second at the start, and then for the reveal to be shot with the camera. The title fades back to black, and the scene opens on the Overmind's red eye, head-on and filling the screen, as the camera slowly pulls out. Cut to its tower, alone in the dark: a low boom, and its edges flicker on, then light starts to fall down its walls. Cut to a wide view that sinks to a stop at floor level, in the middle of the battlefield, looking up: the outlines of the other towers flicker on from the centre outwards, each ring with a smaller, higher boom, and falling light follows the same way. The five spires fire tall blasts of red light that sink to their usual height, and the cavern walls fade in on one last deep boom. Then the camera rises over your Skiff to the game's view while the floor blips in underneath. The scene takes about 20 seconds at Normal speed. A click, a tap or Space still skips it, Fast halves it, and Reduce Motion still goes straight to the fight.
 
 ### Fixed
-- **The Overmind's eye.** A corner of its tower no longer cuts a notch out of the glow round the eye.
+- **The Overmind's eye.** A corner of its tower no longer cuts a notch out of the glow round the eye. In Free Look the glow stays centred on the eye from every angle.
 
 ## [0.48.0] - 2026-12-22
 

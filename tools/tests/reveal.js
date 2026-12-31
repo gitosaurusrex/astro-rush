@@ -1,10 +1,10 @@
 // The Overmind's arrival (v0.48.1), stepped on a fake clock from the row outside the zone: node reveal.js
-// MODE=lite|standard|full, PHONE=1 and SHOT=/tmp/reveal are optional.
+// MODE=lite|standard|full, PHONE=1, SHOT=/tmp/reveal and BACK=zoom|fade (how the camera returns) are optional.
 const {open}=require('./lib');
 const assert=require('node:assert/strict');
 (async()=>{
- const mode=process.env.MODE||'lite',phone=!!process.env.PHONE;
- const {browser,page,errors}=await open({q:'?debug&overmind=entry&'+mode,clock:true,hideDebug:true,
+ const mode=process.env.MODE||'lite',phone=!!process.env.PHONE,back=process.env.BACK||'zoom';
+ const {browser,page,errors}=await open({q:'?debug&overmind=entry&reveal='+back+'&'+mode,clock:true,hideDebug:true,
   viewport:phone?{width:390,height:844}:{width:960,height:600},touch:phone});
  try{
   const STEP=50;
@@ -22,7 +22,7 @@ const assert=require('node:assert/strict');
   },speed);
   const look=()=>page.evaluate(()=>{
    const i=__astroRush.domainInfo(),c=document.getElementById('domainCut');
-   return {entry:i.entry,opening:i.opening,...i.dawn,shade:+c.style.opacity,word:+c.firstElementChild.style.opacity}
+   return {entry:i.entry,opening:i.opening,...i.dawn,cam:i.cam,shade:+c.style.opacity,word:+c.firstElementChild.style.opacity}
   });
   // Lit pixels of the arena: how many, how many of them blue (the eye is red, outlines and
   // tracers are pale blue), and how far they reach from left to right. The void and the scan lines and
@@ -32,16 +32,16 @@ const assert=require('node:assert/strict');
    return page.evaluate(async data=>{
     const im=await createImageBitmap(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))])),c=new OffscreenCanvas(im.width,im.height).getContext('2d');
     c.drawImage(im,0,0);const w=im.width,y0=Math.ceil(im.height*.1),y1=Math.floor(im.height*.9),d=c.getImageData(0,y0,w,y1-y0).data;
-    let n=0,blue=0,left=w,right=0;
-    for(let i=0;i<d.length;i+=4)if(Math.max(d[i],d[i+1],d[i+2])>=40){const x=i/4%w;n++;if(d[i+2]>d[i]+20)blue++;left=Math.min(left,x);right=Math.max(right,x)}
-    return {n:n/(w*(y1-y0)),blue,wide:n?(right-left)/w:0}
+    let n=0,blue=0,red=0,left=w,right=0;
+    for(let i=0;i<d.length;i+=4)if(Math.max(d[i],d[i+1],d[i+2])>=40){const x=i/4%w;n++;if(d[i+2]>d[i]+20)blue++;if(d[i]>140&&d[i]>d[i+2]+60)red++;left=Math.min(left,x);right=Math.max(right,x)}
+    return {n:n/(w*(y1-y0)),blue,red,wide:n?(right-left)/w:0}
    },png.toString('base64'))
   };
 
   await fly();
-  let closed=false,t=0,shown=[];const first={},done={},seen={};
-  const parts={eye:[0,1],outline:[0,1],tracers:[0,1],tracerRun:[1.3,16.5],outlineRun:[1.3,16.5],room:[0,1],opening:[0,1]};
-  for(;t<20000;t+=STEP){
+  let closed=false,t=0,shown=[];const first={},done={},seen={},track=[];
+  const parts={eye:[0,1],outline:[0,1],tracers:[0,1],outlineRun:[1.3,16.5],tracerRun:[1.3,16.5],fire:[0,1],room:[0,1],opening:[0,1]};
+  for(;t<30000;t+=STEP){
    await page.clock.runFor(STEP);const d=await look();
    if(d.shade===1)closed=true;
    if(!closed)continue;
@@ -49,7 +49,7 @@ const assert=require('node:assert/strict');
    // The curtain never lifts on anything but the dark: whatever is behind it is hidden first, and the title is gone.
    if(d.shade<1){
     if(!shown.length)assert(!d.eye&&!d.room&&!d.opening&&d.word===0,JSON.stringify(d));
-    shown.push(t);
+    shown.push(t);if(d.cam)track.push({t,...d.cam});
     for(const k in parts){
      if(first[k]===undefined&&d[k]>parts[k][0])first[k]=t;
      if(done[k]===undefined&&d[k]>=parts[k][1])done[k]=t
@@ -60,43 +60,57 @@ const assert=require('node:assert/strict');
     await at('void',d.eye===0);
     await at('eye',d.eye===1&&d.outline===0);
     await at('outline',d.outline===1&&d.tracers===0&&t>=first.outline+500);
-    await at('tracers',d.tracers===1&&d.tracerRun===1.3);
-    await at('spread',d.tracerRun>6&&d.tracerRun<16);
-    await at('towers',d.tracerRun===16.5&&d.outlineRun===1.3);
-    await at('outlines',d.outlineRun===16.5&&d.room===0);
+    await at('tracers',d.tracers===1&&d.outlineRun===1.3);
+    await at('spread',d.outlineRun>4&&d.outlineRun<7);
+    await at('towers',d.outlineRun===16.5&&d.tracerRun===1.3);
+    await at('streams',d.tracerRun===16.5&&d.fire===0);
+    await at('blast',d.fire>.27&&d.fire<.4);
+    await at('settled',d.fire===1&&d.room===0);
     await at('walls',d.room===1&&d.opening===0);
     await at('floor',d.opening===1)
    }
   }
   console.log('starts',JSON.stringify(first),'ends',JSON.stringify(done),'over',t);
-  // the user's order, each part after the one before has finished, with a beat (500 ms) before the keep's outline and two
-  // before the other towers
+  // the user's order, each part after the one before has finished, with two beats (500 ms each) before the other towers
   const order=Object.keys(parts);
   order.slice(1).forEach((k,i)=>assert(first[k]>=done[order[i]],k+' starts before '+order[i]+' is done'));
-  assert(first.outline-done.eye>=450&&first.tracerRun-done.tracers>=950);
-  for(const k in seen)console.log(k.padEnd(9),'lit',(100*seen[k].n).toFixed(2)+'%','width',(100*seen[k].wide).toFixed(0)+'%','blue',seen[k].blue);
+  assert(first.outlineRun-done.tracers>=950);
+  // The camera: head-on, three shots, each cut further back than the last and pulling away all the time, down to a stop at
+  // floor level in the middle of the battlefield. at: how far it stands from the keep, up: its height.
+  const RAD=Math.PI/180,film=track.filter(c=>c.t<=done.room).map(c=>{const D=c.d*Math.tan(17.5*RAD)/Math.tan(c.f/2*RAD);return{t:c.t,az:c.az,z:c.z+D*Math.cos(c.el),up:c.ty+D*Math.sin(c.el),frame:2*c.d*Math.tan(17.5*RAD)}});
+  const cuts=film.filter((c,i)=>i&&c.frame>film[i-1].frame*1.25).map(c=>c.t);
+  console.log('cuts',cuts,'camera height and row',film.filter((c,i)=>i%12===0).map(c=>c.up.toFixed(1)+'/'+(-c.z).toFixed(1)).join(' '));
+  assert.equal(cuts.length,2);
+  assert(cuts[0]>done.eye&&cuts[0]<=first.outline&&cuts[1]>done.tracers&&cuts[1]<=first.outlineRun);
+  assert(film.every(c=>Math.abs(c.az)<.01));
+  const pull=film.filter(c=>c.t<cuts[1]),wide=film.filter(c=>c.t>=cuts[1]),rest=wide.filter(c=>c.t>=done.tracerRun+150);
+  assert(pull.every((c,i)=>!i||c.z>pull[i-1].z)&&wide.every((c,i)=>!i||c.z>=wide[i-1].z-1e-6));
+  assert(wide[1].z-wide[0].z>5*(wide[60].z-wide[59].z)&&rest.length>50);
+  assert(rest.every(c=>Math.abs(c.z-rest[0].z)<1e-3&&c.up>.3&&c.up<.8&&-c.z>57&&-c.z<60));   // rows 56 to 61, floor at 0
+  for(const k in seen)console.log(k.padEnd(9),'lit',(100*seen[k].n).toFixed(2)+'%','width',(100*seen[k].wide).toFixed(0)+'%','blue',seen[k].blue,'red',seen[k].red);
   assert.equal(seen.void.n,0);                       // nothing at all before the eye
-  assert(seen.eye.n>0&&seen.eye.n<.05&&seen.eye.wide<(phone?.6:.35));
-  assert(seen.eye.blue===0&&seen.outline.blue>50&&seen.tracers.blue>seen.outline.blue);
-  assert(seen.outline.wide<(phone?.6:.35)&&seen.tracers.wide<(phone?.6:.35));
-  if(!phone)assert(seen.spread.wide>.4&&seen.towers.wide>.95);   // the towers' light runs out to both sides
-  assert(seen.towers.n>seen.tracers.n*1.5&&seen.outlines.n>seen.towers.n&&seen.walls.n>seen.outlines.n&&seen.floor.n>seen.walls.n);
+  assert(seen.eye.n>.6&&seen.eye.wide>.99&&seen.eye.blue===0);          // which fills the screen
+  assert(seen.outline.n<.3&&seen.outline.blue>50&&seen.tracers.blue>seen.outline.blue);
+  assert(seen.spread.wide>.25&&seen.spread.wide<.9&&seen.towers.wide>.95);   // the towers' outlines run out to both sides
+  assert(seen.towers.blue>seen.spread.blue&&seen.streams.blue>seen.towers.blue*1.15);
+  assert(seen.towers.red<seen.blast.red/4&&seen.blast.red>3*seen.settled.red);   // tall red blasts, then the usual shafts
+  assert(seen.walls.n>seen.settled.n&&seen.floor.n>seen.walls.n);
   const day=await page.evaluate(()=>__astroRush.domainInfo().dawn);
-  assert(day.eye===1&&day.room===1&&day.tracerRun>1e3&&day.outlineRun>1e3);
+  assert(day.eye===1&&day.room===1&&day.fire===1&&day.tracerRun>1e3&&day.outlineRun>1e3);
 
   // Skipping lands on the finished arena from any point in it.
-  for(const wait of [300,2200,4300,7000,9400]){
+  for(const wait of [300,2200,3500,6000,10000,13200,15400,18600]){
    await fly();await page.clock.runFor(wait);
    assert((await look()).entry,'still running at '+wait);
    await page.keyboard.press('Space');await page.clock.runFor(1000);
    const d=await look();
-   assert(!d.entry&&d.shade===0,JSON.stringify(d));
+   assert(!d.entry&&d.shade===0&&d.cam===null,JSON.stringify(d));
    assert.deepEqual(await page.evaluate(()=>__astroRush.domainInfo().dawn),day);
    assert.equal(d.opening,1)
   }
   console.log('skip complete');
   assert.equal(await page.evaluate(()=>__astroRush.frameErrors()),0);
   assert.deepEqual(errors,[]);
-  console.log('reveal complete',mode,phone?'phone':'desktop')
+  console.log('reveal complete',mode,back,phone?'phone':'desktop')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
