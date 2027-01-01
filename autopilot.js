@@ -113,7 +113,7 @@ function create(R) {
     return {
       ship: { x: s.x, y: s.y, alt: s.alt, hull: s.hull, fuel: s.fuel },
       cells: S.cells, ents, radar: Object.assign({}, S.radar || {}),
-      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full, direct: l.direct })), lance: (S.lance || []).map(l => ({ d: l.d, at: l.at, x: l.x, hexes: l.hexes, full: l.full })), posts: S.posts || [],
+      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full, direct: l.direct })), lance: (S.lance || []).map(l => ({ d: l.d, x: l.x, hexes: l.hexes, full: l.full })), posts: S.posts || [],
       perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
       bank: S.bank ? { k: S.bank.k || S.bank } : null,
       salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
@@ -461,7 +461,7 @@ function create(R) {
       const lit = DF_.erupt(st.df, lines, st.posts); st.posts = lit.posts;
       if (lit.pylon) { const e = st.ents.find(q => q.alive && q.id === lit.pylon.id); if (e) { kill(st, e); DF_.trodden(st.df, 'gk'); } }
       freeKeeper(st, kp);
-      st.lance = DF_.stomps(R, kp.x, s, st.ents, st.cells, st.posts, ghostAim(st), st.df.mark);
+      st.lance = DF_.stomps(R, kp.x, s, st.ents, st.cells, st.posts);
       kp.step = R.strideOf(d6(rnd));
     } else { st.lance = []; st.posts = []; }
     const om = omOf(st);
