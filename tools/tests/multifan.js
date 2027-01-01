@@ -39,31 +39,27 @@ for (let mask=1;mask<31;mask++) {
 assert.equal(cases,12960);
 assert(trimmed&&shielded&&overlaps&&maxMirrors===4);
 
-// Force all six dice on a three-source overlap, then destroy E. The remaining
-// two fans still cover E61. Neither a hit nor a miss consumes a second die.
-let rolls=0;
-for(const alt of [0,1,2,3]) for(let die=1;die<=6;die++) for(const cancel of [false,true]){
+// Stand on a three-source overlap, then break E. The remaining two fans still cover E62. The crossfire is certain
+// (v0.51.0), at ALT 3 too, and all the fans on a hex together cost one shield.
+const cells=Array.from({length:g.L},()=>Array.from({length:g.W},()=>({w:0,f:0})));
+let hits3=0;
+for(const alt of [0,1,2,3]) for(const cancel of [false,true]){
   const om={type:'overmind',id:1,alive:true,hp:3,down:[1,3],shields:[]};
-  const s={x:4,y:g.ZONE_Y+4,alt,hull:4};
+  const s={x:4,y:g.ZONE_Y+4,alt,hull:4,fuel:9};
   const cf=g.planVolley({...s,y:g.ZONE_Y+2},om,[om],0);
-  const G={ship:s,turn:1,ents:[om],cf,radar:{},log:{},nextId:2,R:()=>.99};
-  if(cancel)sim.p2Fire(G,{shots:0,hits:0},{e:om,sec:2,need:3});
+  const G={ship:s,turn:1,ents:[om],cells,cf,radar:{},log:{},nextId:2,R:()=>.99,df:g.DiceFree.create({shields:0,rockets:1,gens:2})};
+  if(cancel)sim.p2Fire(G,{shots:0,hits:0},{e:om,sec:2,need:1});
   assert.deepEqual(G.cf,cf.filter(l=>!cancel||l.sec!==2));
   const hits=G.cf.filter(l=>l.hexes.some(([u,v])=>u===s.x&&v===s.y));
   assert.equal(new Set(hits.map(l=>l.sec)).size,cancel?2:3);
-  const before=rolls;
-  G.observer={crossfire(){rolls++}};
-  G.R=()=>(die-.5)/6;
-  sim.p2Enemy(G);
-  assert.equal(rolls-before,1);
-  assert.equal(4-s.hull,+(die>=g.TUNE.crossfireNeed+(alt===3?1:0)));
+  sim.p2Enemy(G);hits3++;
+  assert.equal(4-s.hull,1);
 }
-console.log({cases,trimmed,shielded,overlaps,maxMirrors,rolls});
+console.log({cases,trimmed,shielded,overlaps,maxMirrors,hits3});
 
 // On an open final board every possible single spire must leave an in-place
 // vertical escape, including after rebuilding reflected beams from full paths.
 let locks=0;
-const cells=Array.from({length:g.L},()=>Array.from({length:g.W},()=>({w:0,f:0})));
 for(const sec of all)for(let y=g.ZONE_Y;y<=g.MAXROW;y++)for(let x=0;x<g.W;x++)
 for(const alt of [0,1,2,3])for(const turn of [0,1]){
   const om={type:'overmind',alive:true,hp:1,down:all.filter(i=>i!==sec),shields:[]};

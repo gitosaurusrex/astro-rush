@@ -1,5 +1,5 @@
 // Phase 2 acceptance checks (v0.17.0): a roll of 1 always has a move, All Range Mode switches on entry and aims six
-// ways, shields slide and wrap over the live spires, a Pylon removes a shield for good, the spires' lanes, and one hit on
+// ways, a sector Pylon removes a starting shield for good, a hit breaks a shield and leaves its spire, the spires' lanes, and one hit on
 // each of the five spires wins (v0.21.0). node accept.js
 const {open,start}=require('./lib');
 const assert=require('node:assert/strict');
@@ -26,14 +26,13 @@ const assert=require('node:assert/strict');
   s.y=Z+1;s.x=4;const rays={};for(const d of['N','NE','NW','SE','SW','S']){const l=A.laser(d);rays[d]=l.k+'@'+l.x+','+l.y}
   r.rays=rays;s.y=Z-4;r.outsideAimForcedN=(()=>{A.setAim('SE');return A.laser().d})();
   s.x=sv.x;s.y=sv.y;s.alt=sv.alt;S.thrust=sv.th;return r});
- // 3. shields slide and wrap over the live spires; a Pylon kill removes a shield for good; a knocked-out spire is skipped
+ // 3. every spire but one starts shielded; a sector Pylon's kill removes a shield for good; a hit on a shielded spire breaks it
  out.shields=await page.evaluate(async()=>{const A=__astroRush,S=A.S,om=A.overmind,r={start:om.shields.slice()};
-  om.down=[];om.shields=[0,2,4];await A.slideShields(om,1);r.right=om.shields.slice();await A.slideShields(om,1);r.right2=om.shields.slice();
-  await A.slideShields(om,-1);await A.slideShields(om,-1);await A.slideShields(om,-1);r.left3=om.shields.slice();
-  om.shields=[0,2,4];const g=S.ents.find(e=>e.type==='gen'&&e.alive);S.ship.x=8;A.kill(g,true);r.afterGen=om.shields.slice();
-  for(let i=0;i<5;i++)await A.slideShields(om,1);r.after5slides=om.shields.slice();r.count=om.shields.length;
-  om.down=[1];om.shields=[0,2];await A.slideShields(om,1);r.skipDeadRight=om.shields.slice();await A.slideShields(om,-1);await A.slideShields(om,-1);r.skipDeadLeft=om.shields.slice();
+  const g=S.ents.find(e=>e.type==='gen'&&e.alive);S.ship.x=8;A.kill(g,true);r.afterGen=om.shields.slice();
+  om.down=[];om.shields=[0,2];S.df.n=2;Object.assign(S.ship,{x:4,y:A.DBG.SPIRE_Y-3,alt:1});A.syncRP();A.setAim('N');await A.doFire();r.broken=om.shields.slice();r.hp=om.hp;
   om.down=[];return r});
+ assert.deepEqual([out.shields.start.length,out.shields.afterGen.length,out.shields.broken,out.shields.hp],[4,3,[0],5]);
+ await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move');
  // 4. lanes: straight up a spire's column hits it, up an armour column is absorbed, a knocked-out spire absorbs and stops firing
  out.lanes=await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship,om=A.overmind,r={};om.shields=[];om.down=[];s.y=A.DBG.SPIRE_Y-2;s.alt=1;
   s.x=4;r.E=A.laser('N').k;s.x=3;r.D=A.laser('N').k;s.x=3;r.DtoE=A.laser('NE').k+'@'+A.laser('NE').sec;s.alt=3;r.alt3=A.laser('N').k;s.alt=1;
@@ -44,19 +43,19 @@ const assert=require('node:assert/strict');
   return [origins([]),origins([3]),origins([1,3])]
  });
  assert.deepEqual(out.warnings,[[2],[0,1,2,4],[0,2,4]]);
- // 5. five spires, one hit each = VICTORY; a shield with no spire left to guard powers down
+ // 5. five open spires, one hit each = VICTORY
  out.victory=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,om=A.overmind;
   const log=[];
   for(const sec of[0,1,2,3,4]){while(A.busy||S.phase!=='move'&&S.phase!=='fire'){if(S.phase==='over')break;await new Promise(r=>setTimeout(r,50))}
    if(S.phase==='over')break;
-   /* keep the target open with a shield on spire I; once only I is left, that shield must power down (the cap) */
-   om.shields=sec===4?om.shields:[4];s.x=A.SPIRES[sec];s.y=A.DBG.SPIRE_Y-3;s.alt=1;s.hull=4;s.fuel=16;S.cf=[];S.ents.forEach(e=>{if(e.type==='missile')e.alive=false});
+   om.shields=[];S.df.n=0;S.df.py={at:0,t:9,next:0};S.shot=false;s.x=A.SPIRES[sec];s.y=A.DBG.SPIRE_Y-3;s.alt=1;s.hull=4;s.fuel=16;S.cf=[];S.ents.forEach(e=>{if(e.type==='missile')e.alive=false});
    A.setAim('N');A.clearRolls();A.forceRolls(6);const before=S.score;await A.doFire();
    log.push({sec,hp:om.hp,down:om.down.slice(),shields:om.shields.slice(),pts:S.score-before});
    if(S.phase==='move'){const o=A.options().find(q=>q.cost===0);A.clearRolls();await A.doMove(o)}}
   await new Promise(r=>setTimeout(r,6000));
   return{log,won:S.won,phase:S.phase,victoryShown:!document.getElementById('victory').hidden}});
  console.log(JSON.stringify(out,null,1));
+ assert(out.victory.won&&out.victory.log.length===5&&out.victory.log.every((l,i)=>l.hp===4-i),'five spires, one hit each, win');
  // Hold position: in the approach zone End turn (or Space) holds the hex in the move step; outside it the slot reads Somersault (v0.23.0)
  {const r2=await (async()=>{const {browser:b2,page:p2,errors:e2}=await open({q:'?debug&lite'});await start(p2,'solo');
   const r=await p2.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;const btn=document.getElementById('hold');

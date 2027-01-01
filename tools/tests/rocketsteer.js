@@ -32,14 +32,14 @@ const {open,start}=require('./lib');
     intoPiece:path.filter(([x,y])=>ground.has(x+','+y)&&!(x===sp[0]&&y===sp[1])).length,
     closer:dist([m.x,m.y],sp)<dist(rk,sp),log:S.log.slice(0,S.log.length-n0).map(l=>l.m).filter(t=>/rocket/i.test(t))}};
   const Z=D.ZONE_Y+2,r={};
-  /* a turret straight between the rocket (E62, ALT 0) and the Skiff (E57, ALT 0) */
+  /* a turret straight between the rocket (E63, ALT 0) and the Skiff (E58, ALT 0) */
   r.turret=await turn([4,Z-2,0],[['turret',4,Z+2]],[4,Z+3,0],3,3,3);
   /* the same with a Pylon, and with an ion tower (2 high) */
   r.pylon=await turn([4,Z-2,0],[['gen',4,Z+2]],[4,Z+3,0],3,3,3);
   r.flak=await turn([4,Z-2,0],[['flak',4,Z+2]],[4,Z+3,0],3,3,3);
-  /* walled off: every hex toward the Skiff from the rocket on E61 holds a piece */
+  /* walled off: every hex toward the Skiff from the rocket on E62 holds a piece */
   {const fwd=['S','SW','SE'].map(d=>R.hexStep(4,Z+2,d));r.boxed=await turn([4,Z-2,0],fwd.map(([x,y])=>['turret',x,y]),[4,Z+2,0],3,3,3);r.boxed.blockers=fwd}
-  /* the Skiff at ALT 2 over an ion tower (2 high) on E60; the rocket next to it on E61 at ALT 0 dives in over the tower
+  /* the Skiff at ALT 2 over an ion tower (2 high) on E61; the rocket next to it on E62 at ALT 0 dives in over the tower
      (the tower itself fires first and misses on a forced 1; the rocket's forced 6 hits) */
   r.over=await turn([4,Z+1,2],[['flak',4,Z+1]],[4,Z+2,0],1,6,3,3);
   return r});

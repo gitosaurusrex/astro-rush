@@ -90,7 +90,7 @@ const assert=require('node:assert/strict');
   const pull=film.filter(c=>c.t<cuts[1]),wide=film.filter(c=>c.t>=cuts[1]),rest=wide.filter(c=>c.t>=done.tracerRun+150);
   assert(pull.every((c,i)=>!i||c.z>pull[i-1].z)&&wide.every((c,i)=>!i||c.z>=wide[i-1].z-1e-6));
   assert(wide[1].z-wide[0].z>5*(wide[60].z-wide[59].z)&&rest.length>50);
-  assert(rest.every(c=>Math.abs(c.z-rest[0].z)<1e-3&&c.up>.3&&c.up<.8&&-c.z>57&&-c.z<60));   // rows 56 to 61, floor at 0
+  assert(rest.every(c=>Math.abs(c.z-rest[0].z)<1e-3&&c.up>.3&&c.up<.8&&-c.z>58&&-c.z<61));   // rows 57 to 62, floor at 0
   for(const k in seen)console.log(k.padEnd(9),'lit',(100*seen[k].n).toFixed(2)+'%','width',(100*seen[k].wide).toFixed(0)+'%','blue',seen[k].blue,'red',seen[k].red,'low',seen[k].low);
   assert.equal(seen.void.n,0);                       // nothing at all before the eye
   assert(seen.eye.n>.6&&seen.eye.wide>.99&&seen.eye.blue===0);          // which fills the screen

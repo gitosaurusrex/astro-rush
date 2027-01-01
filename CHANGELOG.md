@@ -4,6 +4,45 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-31
+
+### Changed
+- **Every enemy gets a drawn DEFEAT screen.** You asked for the units to match the Overmind's illustration instead of showing their rendered models, and to be larger. The Gatekeeper, the ray turret, the ion tower and the Dart are now drawn like the Overmind's fortress: glowing outlines over black, red crystals, slow red light. Each stands as tall as the fortress, with its foot a little below the word DEFEAT. The powerless Skiff, shown after a force field or an empty tank, is drawn to match.
+
+### Fixed
+- **The buttons stay on screen when you hold a phone sideways.** On a short screen the Overmind's DEFEAT drawing pushed Retry and Debrief off the bottom. The drawing and the word now shrink to fit.
+
+### Added
+- **Straight to any DEFEAT screen.** `?debug&defeat=gatekeeper` opens the game on that banner. It also takes `turret`, `tower`, `dart`, `overmind`, `rocket`, `field` and `fuel`; add `&cp` for the Continue card.
+
+## [0.51.0] - 2026-12-31
+
+### Changed
+- **No dice in the boss fights.** You asked for both bosses to go diceless. In the Gatekeeper's arena and the Overmind's you now get 3 thrust every turn, and nothing misses: not your ray, their beams or their rockets. The sectors keep their dice.
+- **Shields break.** Your ray breaks a shield instead of being absorbed. The Overmind starts with four of its five spires shielded and moves the shields it has left to the spires you could hit most easily, always leaving one open. Each Pylon you destroy on the way there takes one away. The Gatekeeper starts with a shield of its own.
+- **Pylons in both arenas.** A Pylon counts down over its hex and gives the boss a new shield every 3 turns. One hit destroys it and gives you 2 fuel, and another rises two turns later on a hex marked in advance.
+- **The Gatekeeper walks without a die.** Its roll, 1 to 6 hexes, now happens out of sight before your turn. Gold frames show the two hexes it can reach, and it picks the one that leaves you the worse shot. A crystal on its track, the relay, goes to the column you stop in and fires a second fan of beams from there. Once it is down to 2 hits, its beams turn back off the arena's sides.
+- **You can see the reply coming.** Point at a hex, or stay put, and the board shows what the boss will do if you stop there: where the Gatekeeper and its relay will go, or which spires the Overmind will leave open. Arrows mark hexes that line up with two spires.
+- **Two perks work differently against a boss.** You asked what Targeting lock and Ghost signal are for once nothing misses. With Targeting lock, your next shot at a shielded boss goes through the shield and hits what is behind it. The shield stays up, and the lock is used up. With Ghost signal, the boss aims at the hex you started the turn on instead of the one you stop on, for up to three turns; a violet mark shows where. Homing rockets still find you. In the sectors both work as before.
+- **ALT 3 is worth the climb.** It used to make the enemy's rolls miss more, which means nothing without dice, and you picked a new job for it. At ALT 3 the beams from the Gatekeeper's relay, and any beam that has turned back, pass beneath you. Plan ALT 3 and those hexes stop being red, with a faint outline left where the beam runs. Direct beams still hit you up there, and your ray can't reach either boss.
+
+### Added
+- **Straight into either fight.** `?debug&fight=gatekeeper` and `?debug&fight=overmind` open the game in the fight. Add `&perk=lock` or `&perk=ghost` to start with a perk. **Boss fight playtest** in the debug menu has the settings.
+
+## [0.50.0] - 2026-12-31
+
+### Changed
+- **The Gatekeeper is a walking gun.** You asked for a Gatekeeper that isn't a spire, something mobile built by whoever built the Overmind, and picked the walker. A small black hull hangs between three blade legs, with nothing but red light joining them. The hull and the two front legs each carry a red crystal, one for each of its three laser beams. It takes a step for every hex it walks. When it falls, it breaks into blades, hull plates and crystals, and the DEFEAT banner shows the new body too.
+- **It stands square on its hex.** You found it hard to tell which hexes it covers and asked for its track to move a row forward. It now stands upright in the middle of its hex, with its front legs along its two diagonal beams and the third straight behind it. A dark trench, closed like the wall, separates its track from the wall. Sector A is one row longer to make room, so the arena you fly in is as deep as before, and every row past the Gatekeeper is numbered one higher: the Overmind's spires now stand on row 64. Three hits still open the wall, and the trench with it.
+
+## [0.49.0] - 2026-12-31
+
+### Changed
+- **The Gatekeeper covers ground.** You asked whether it could roll to move more than one hex, like your thrust. It now rolls a die each turn and walks that many hexes along its rail, turning back when it reaches an end, instead of sliding one hex or holding. Three gold arrows on the rail show which way it is heading before you move, so you can wait for it ahead of the arrows: only the distance is up to the die. If its walk would end on your Skiff, it steps over you to the next hex. The die roll says how far it moves, the scan card says which way it is heading, and the rules sheet explains it.
+
+### Added
+- **Straight to the Gatekeeper.** With `?debug&fight=gatekeeper` in the address, the game opens in the Gatekeeper's arena. Add `stride=3` to try a shorter walk (1 to 3 hexes).
+
 ## [0.48.1] - 2026-12-31
 
 ### Added

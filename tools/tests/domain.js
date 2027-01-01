@@ -47,7 +47,7 @@ const assert=require('node:assert/strict');
    const a=__astroRush,s=a.S;
    return [s.phase,s.ship.fuel,s.ship.hull,s.ship.y,s.ship.alt,s.cf.length,a.audio.mood,a.cine.on,a.busy]
   });
-  const expected=['fire',16,4,56,1,0,'boss',false,false];
+  const expected=['fire',16,4,57,1,0,'boss',false,false];
   assert.deepEqual(await status(),expected);
   const state=await info();
   assert(!state.shroud&&state.keep&&state.light>0);

@@ -55,7 +55,7 @@ const {open}=require('./lib');
   if(process.env.SHOT){await page.waitForTimeout(2000);await page.screenshot({path:process.env.SHOT+'-double-'+first.mode+'.png'})}
   assert.equal(double.mirrors.length,3);assert.equal(double.shields,1);
   assert.equal(double.fan.filter(l=>l[3]).length,3);
-  // Force a miss on the shared E59 hex. A second die would be a hit.
+  // The shared E60 hex: a certain hit (v0.51.0), and one shield however many lines cross it.
   const fired=await page.evaluate(async()=>{
    const A=__astroRush,S=A.S,s=S.ship;
    s.y=A.DBG.ZONE_Y+2;A.syncRP();
@@ -63,11 +63,11 @@ const {open}=require('./lib');
    const n=S.cf.filter(l=>l.hexes.some(([x,y])=>x===s.x&&y===s.y)).length;
    const before=s.hull;
    A.setOpt('motion',false);S.phase='fire';S.shot=true;
-   A.clearRolls();A.forceRolls(1,6,3);await A.doHold();
+   await A.doHold();
    return {n,loss:before-s.hull,rolls:S.stats.inc}
   });
   await idle();console.log(fired);
-  assert(fired.n>=2);assert.equal(fired.loss,0);assert.equal(fired.rolls,1);
+  assert(fired.n>=2);assert.equal(fired.loss,1);assert.equal(fired.rolls,1);
   const mix=await page.evaluate(async()=>{
    // Render the actual scheduled buffers through the maximum effects bus gain.
    const ctx=new OfflineAudioContext(1,44100*5,44100),bus=ctx.createGain();
@@ -87,8 +87,8 @@ const {open}=require('./lib');
   const audio=await page.evaluate(()=>Object.fromEntries(Object.entries(__astroRush.audio.SFX)
    .filter(([k])=>k.startsWith('mirror')).map(([k])=>[k,sounds.includes(k)])));
   console.log(audio);assert.equal(Object.keys(audio).length,4);assert(Object.values(audio).every(Boolean));
-  // E61 is covered by A, E and I. Destroy E. The two shielded fans
-  // retain the same paths and share one roll even though the phase changed.
+  // E62 is covered by A, E and I. Destroy E. The two shielded fans
+  // retain the same paths and cost one shield even though the phase changed.
   const cancel=await page.evaluate(async()=>{
    const A=__astroRush;A.clearRolls();await A.startArenaLab(new URLSearchParams('spires=3'));
    const S=A.S,s=S.ship;s.y=A.DBG.ZONE_Y+4;A.syncRP();
@@ -101,19 +101,15 @@ const {open}=require('./lib');
   });
   assert.deepEqual(cancel,{before:[0,2,4],after:[0,4],unchanged:true});
   await page.waitForFunction(()=>__astroRush.mirrors().length===2);
-  for(const die of [6,1]){
-   if(die===1)await trial('spires=4');
-   const check=await page.evaluate(async die=>{
-    const A=__astroRush,S=A.S,s=S.ship;
-    s.y=A.DBG.ZONE_Y+4;A.syncRP();
-    S.ents.find(e=>e.type==='missile'&&e.alive).alive=false;
-    const hull=s.hull,inc=S.stats?.inc||0;
-    S.phase='fire';S.shot=true;A.clearRolls();A.forceRolls(die,6,3);
-    await A.doHold();
-    return {rolls:S.stats.inc-inc,damage:hull-s.hull,roll6:S.log.some(l=>l.m.includes('shields move right (rolled 6)'))}
-   },die);
-   assert.deepEqual(check,{rolls:1,damage:die===6?1:0,roll6:true});
-  }
+  const kept=await page.evaluate(async()=>{
+   const A=__astroRush,S=A.S,s=S.ship;
+   s.y=A.DBG.ZONE_Y+4;A.syncRP();
+   S.ents.find(e=>e.type==='missile'&&e.alive).alive=false;
+   const hull=s.hull,inc=S.stats?.inc||0;
+   S.phase='fire';S.shot=true;await A.doHold();
+   return {rolls:S.stats.inc-inc,damage:hull-s.hull}
+  });
+  assert.deepEqual(kept,{rolls:1,damage:1});
   for(const hp of [1,4,5]){
    const st=await trial('spires='+hp);assert.equal(st.hp,hp);assert.equal(st.mirrors.length,hp===1?2:0);
   }

@@ -38,7 +38,7 @@ function footprint(){
   await page.waitForFunction(()=>__astroRush.S.ship.y===__astroRush.DBG.ZONE_Y-1&&!__astroRush.busy);
 
   // Cross the line at both edges, up to three rows deep and at every altitude,
-  // each time from the row outside. The fight always starts on E57.
+  // each time from the row outside. The fight always starts on E58.
   const enter=(x,deep,alt,motion)=>page.evaluate(async([x,deep,alt,motion])=>{
    const a=__astroRush;a.newGame(1);a.setOpt('motion',motion);a.setOpt('speed','fast');
    Object.assign(a.S.ship,{x,alt});a.S.plan=alt;a.S.thrust=a.S.left=6;a.syncRP();a.refresh?.();

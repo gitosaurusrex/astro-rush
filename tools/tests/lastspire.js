@@ -15,19 +15,18 @@ const {open,start}=require('./lib');
     roll:s.roll,alt:m[0].alt,draw:s.lab.draw,fan:s.cf.map(l=>l.hexes)}
   });
   const normal=await state();
-  assert.deepEqual([normal.count,normal.limit,normal.roll,normal.exits,normal.left,normal.right],[1,2,1,2,false,false]);
+  assert.deepEqual([normal.count,normal.limit,normal.roll,normal.exits,normal.left,normal.right],[1,2,3,15,false,false]);
   await page.evaluate(()=>{const a=__astroRush;a.setOpt('speed','fast');a.setOpt('motion',true)});
   await page.click('#menuBtn');await page.getByRole('menuitem',{name:'Overmind playtest'}).click();
   const toggle=page.locator('#arenaSetup [name=final]');
   assert.equal(await toggle.inputValue(),'rocket');
   await toggle.selectOption('surge');await page.click('#arenaSetup [type=submit]');await idle();
-  const fast=await state();
-  assert.deepEqual(fast,{...normal,limit:3,right:true,exits:1});
-  // F60 is clear of the fan, but the third step of the flight reaches it.
+  const fast=await state();assert(fast.exits<normal.exits&&fast.exits>0,'the fast rocket leaves fewer exits, but some: '+fast.exits);
+  assert.deepEqual(fast,{...normal,limit:3,right:true,exits:fast.exits});
+  // F61 is clear of the fan, but the third step of the flight reaches it.
   const hit=await page.evaluate(async()=>{
    const a=__astroRush,s=a.S;
-   a.clearRolls();a.forceRolls(6,1,2);
-   await a.doMove(a.options().find(o=>o.x===5&&o.y===59&&o.a===1));
+   await a.doMove(a.options().find(o=>o.x===5&&o.y===a.DBG.ZONE_Y+3&&o.a===1));
    if(s.phase==='fire')await a.doHold();
    return [s.ship.hull,a.labStats().rocket]
   });
@@ -37,6 +36,6 @@ const {open,start}=require('./lib');
    await idle();assert.equal((await state()).limit,2)
   }
   assert.deepEqual(errors,[]);
-  console.log('Last spire passed. F60 threatened, D60 clear, full-speed flight hits once. Earlier and fuel-limited launches unchanged.')
+  console.log('Last spire passed. F61 threatened, D61 clear, full-speed flight hits once. Earlier and fuel-limited launches unchanged.')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
