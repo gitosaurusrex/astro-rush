@@ -12,12 +12,16 @@ The Skiff from the first sunset study flies toward the viewer while the Gatekeep
 
 ## The walker (v0.53.4)
 
-Until v0.53.4 the art showed the Gatekeeper as a hexagonal spire with a pink shaft of light over it. Only that part was repainted. [`repaint/`](repaint/) holds what it takes to do it again when the Gatekeeper changes:
+Until v0.53.4 the art showed the Gatekeeper as a hexagonal spire with a pink shaft of light over it. That part was repainted, and the Skiff was corrected to match the game (below). [`repaint/`](repaint/) holds what it takes to do it again when the Gatekeeper changes:
 
-- `cover-plate.webp` and `banner-plate.webp`: both pictures with no Gatekeeper and no beams.
+- `cover-plate.webp` and `banner-plate.webp`: both pictures with the corrected Skiff, and with no Gatekeeper and no beams.
 - `paint-gatekeeper.js`: paints the walker, its beams, its reflection and the start of the Skiff's trails onto the plates. The shape is `buildKeeper`'s own (`index.html`), so copy any change to its measurements across. `node design/art-direction/repaint/paint-gatekeeper.js <folder>` writes `cover.png` and `banner.png` there.
 
 ![The spire and the walker](repaint/before-after.jpg)
+
+The painted Skiff follows the game's model (`buildShip` in `index.html`): two red fins standing clear of the fuselage at equal distances, a black vent between each fin and the fuselage, a red panel outside each fin, two engines and a silver strip along each wing. To check it, render the model from the painting's angle and compare. Left to right: the old painting, the model, the painting now.
+
+![The old Skiff, the game's model and the new Skiff](repaint/skiff-and-model.jpg)
 
 ## Updating the art
 
