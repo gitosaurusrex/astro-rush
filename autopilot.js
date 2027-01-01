@@ -222,7 +222,7 @@ function create(R) {
           if (ix.w[k] > a || a < ix.gh[k]) continue;
           let zap = n.zap, ram = n.ram, rams = n.rams;
           if (ix.f[k] >> a & 1) zap++;
-          const burn = n.burn + (k !== n.k ? ix.pst[k] : 0);   // one shield for every flare it lands on
+          const burn = n.burn + (a < DF_.FLARE && (k !== n.k || n.a >= DF_.FLARE) ? ix.pst[k] : 0);   // one shield for every flare it flies into (DiceFree.sears)
           for (const ai of ix.air) {
             const e = st.ents[ai];
             if (e.alt === a && e.y * W + e.x === k && !(rams && rams.includes(e.id))) { ram++; rams = rams ? rams.concat([e.id]) : [e.id]; break; }
@@ -286,7 +286,7 @@ function create(R) {
       if (ix.g[k] >= 0 && a < SPEC[st.ents[ix.g[k]].type].h) hit = ix.g[k];
       for (const ai of ix.air) { const e = st.ents[ai]; if (e.alt === a && e.y * W + e.x === k && (hit < 0 || ai < hit)) hit = ai; }
       if (hit >= 0) { const e = st.ents[hit], sh = !!e.sh, pierce = sh && free && lock;
-        let gem; if (e.type === 'keeper') { gem = DF_.GEM_AT[D[d]]; if (!e.gems.includes(gem)) return null; }   // each crystal only along its own line
+        let gem; if (e.type === 'keeper') { gem = DF_.GEM_AT[D[d]]; if (a < DF_.GEM_LOW || !e.gems.includes(gem)) return null; }   // each crystal only along its own line, and not from ALT 0
         return { e, i: hit, sec: -1, r, need, d, gem, sh: sh && !pierce, pierce, free }; }
       if (ix.f[k] >> a & 1) return null;
     }
@@ -342,10 +342,10 @@ function create(R) {
     const s = st.ship, ci = cellInfo(st.cells), outside = !inZone(s.y);
     s.fuel = Math.max(0, s.fuel - n.fuel);
     for (const [x, y, a] of pathOf(n)) {
-      const moved = x !== s.x || y !== s.y; s.x = x; s.y = y; s.alt = a;
+      const moved = x !== s.x || y !== s.y, was = { x: s.x, y: s.y, alt: s.alt }; s.x = x; s.y = y; s.alt = a;
       for (const e of st.ents) if (e.alive && isAir(e) && e.x === x && e.y === y && e.alt === a) { e.alive = false; s.hull--; if (s.hull <= 0) st.over = 'lost'; break; }
       if (ci.f[y * W + x] >> a & 1) { s.hull--; if (s.hull <= 0) st.over = 'lost'; }
-      if (moved && s.hull > 0 && st.posts.some(p => p.x === x && p.y === y)) damage(st, true);
+      if (s.hull > 0 && st.posts.length && DF_.sears(was, s, (px, py) => st.posts.some(p => p.x === px && p.y === py))) damage(st, true);
       if (s.hull > 0 && moved) { const c = st.salv.findIndex(q => q.x === x && q.y === y); if (c >= 0 && (st.salv[c].kind !== 'perk' || st.salv[c].bank || activate(st, st.salv[c].perk))) collect(st, c); }
       if (s.hull <= 0) break;
     }
@@ -461,7 +461,7 @@ function create(R) {
       const lit = DF_.erupt(st.df, lines, st.posts); st.posts = lit.posts;
       if (lit.pylon) { const e = st.ents.find(q => q.alive && q.id === lit.pylon.id); if (e) { kill(st, e); DF_.trodden(st.df, 'gk'); } }
       freeKeeper(st, kp);
-      st.lance = DF_.stomps(R, kp.x, s, st.ents, st.cells, st.posts, ghostAim(st));
+      st.lance = DF_.stomps(R, kp.x, s, st.ents, st.cells, st.posts, ghostAim(st), st.df.mark);
       kp.step = R.strideOf(d6(rnd));
     } else { st.lance = []; st.posts = []; }
     const om = omOf(st);

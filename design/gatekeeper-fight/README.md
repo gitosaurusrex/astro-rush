@@ -1,6 +1,6 @@
 # The Gatekeeper's stomp
 
-Since v0.54.0 the Gatekeeper fights with its feet. It marks three lines and the hexes round where you stopped, a stomp turns them into plasma flares, and you win by dropping its shield and destroying its three red crystals one at a time. Its legs are never harmed. This replaces the laser beams, the relay and the mirrors of v0.51.0 ([diceless boss fights](../diceless-bosses/README.md), rules 8 to 10 and the Gatekeeper's part of 12 to 14).
+Since v0.54.0 the Gatekeeper fights with its feet. It marks three lines and the hex you stopped on, a stomp turns them into plasma flares, and you win by dropping its shield and destroying its three red crystals one at a time. Its legs are never harmed. This replaces the laser beams, the relay and the mirrors of v0.51.0 ([diceless boss fights](../diceless-bosses/README.md), rules 8 to 10 and the Gatekeeper's part of 12 to 14).
 
 Straight into the fight, from `?debug`:
 
@@ -24,12 +24,13 @@ Straight into the fight, from `?debug`:
 ## Rules
 
 - **Three lines, always.** Its legs are never harmed, so it stomps all three lines whatever crystals it has left. Destroying a crystal cancels that line for the turn only.
-- **Where you stand.** It also marks the hex you stopped on and the six around it, so waiting costs a shield and you move at least two hexes a turn.
+- **Where you stand.** It also marks the hex you stopped on, so waiting costs a shield. The second build marked the six hexes round it as well, which was too much once flares cost a shield each and could be flown over. `&mark=0` leaves only the three lines, to compare.
 - **Its shield is its Pylon.** While the Pylon stands the shield is back at the end of every turn. Destroy the Pylon (one hit from ALT 0, 2 fuel) and the shield drops at once. The next Pylon rises at the end of your second turn after that, and the shield with it.
-- **Plasma flares** burn through your next two turns (`BURN`). Each one you fly into costs a shield, at every altitude: cross two and stop on a third and you lose three. A Deflector absorbs the first. Staying on one is free unless the next stomp hits it, and so is leaving it. They never stop your ray: when they did, a careful pilot's wins fell from 100% to 67%.
+- **Plasma flares** burn through your next two turns (`BURN`). The eruption hits every altitude. Settled, they stand just under ALT 3 (`FLARE`), so ALT 3 flies over them. Each one you fly into lower down, or drop into from ALT 3, costs a shield: cross two and stop on a third and you lose three. A Deflector absorbs the first. Staying on one is free unless the next stomp hits it, and so is leaving it. They never stop your ray: when they did, a careful pilot's wins fell from 100% to 67%.
+- **Three altitudes, three jobs.** ALT 3 crosses the flares, ALT 1 and 2 hit the crystals (`GEM_LOW`; at ALT 0 the ray passes between its legs), and ALT 0 hits the Pylon.
 - **Each crystal has its own line.** Fire N, straight up its column, for the middle crystal; NE for the left one; NW for the right one.
 - **Its own Pylon.** A line that runs into it stops there, and the stomp destroys the Pylon: you get the 2 fuel, and the next one rises 3 turns later. It picks the other way to walk when that avoids it.
-- **There is always a way out.** Two thrust always reach a hex off the red, without flying into a flare. When they wouldn't, the mark shrinks to your own hex, and then lines are held back.
+- **There is always a way out.** Two thrust always reach a hex off the red, without changing altitude or flying into a flare. When they wouldn't, lines are held back.
 - **On one side crystal** it stays at least 3 columns clear of the side that crystal points at. Without that, the last crystal was often out of reach.
 - **Targeting lock** goes through the shield and destroys the crystal behind it. **Ghost signal** makes it choose its walk, and mark its hexes, as if you were still where you started.
 
@@ -42,7 +43,7 @@ Straight into the fight, from `?debug`:
 - **The charge.** The crystals with a line marked glow up as the leg lifts, peak as the foot lands 0.95 s later and let go with the boom, the same way the Overmind's spires charge (`gemGlow`, `STOMP_MS`).
 - **A destroyed crystal** bursts into red shards and is gone. The ray runs up to the crystal it hits. The first build broke the leg off at the knee; the playtest asked for the legs to stay.
 - One slim amber beam a hex with a soft glow at its foot. Full walls of light were too much clutter.
-- The wave leaves the Gatekeeper at 85 ms a hex. Each flare peaks at twice its resting height, settles and flickers, then drops fast while its glow closes (`POST_T`).
+- The wave leaves the Gatekeeper at 85 ms a hex. Each flare peaks at 2.4 times its resting height, well past ALT 3, settles and flickers, then drops fast while its glow closes (`POST_T`).
 - The rail, the relay and the amber arrows are gone from this arena. The amber circle on the hex it will walk to stays, and faint amber frames mark the two it can reach.
 - A hex that is both red and behind a flare has an amber frame inside the red one.
 - The red ring under each foot shows only while that foot is on the deck: it goes as the leg lifts, in a step or a stomp, and for good just before the fall's cinematic (`keeperFeet`).
@@ -54,18 +55,20 @@ Straight into the fight, from `?debug`:
 
 ## Numbers
 
-The first build took a line away with every crystal, let you stand still for free and shielded the Gatekeeper every 3 turns. The playtest called it trivial and mostly waiting. The second build charged one shield a move however many flares you crossed, and the next playtest asked for one each. The fight alone, in a fast model of it, with three pilots: one that takes the first good shot (150 fights), one that looks a turn ahead (80) and one that looks three ahead (14):
+The first build took a line away with every crystal, let you stand still for free and shielded the Gatekeeper every 3 turns. The playtest called it trivial and mostly waiting. The second build charged one shield a move however many flares you crossed, and the next playtest asked for one each. After the third, the eruption kept hitting every altitude but settled flares can be flown over. The fight alone, in a fast model of it, with three pilots: one that takes the first good shot (150 fights), one that looks a turn ahead (80) and one that looks three ahead (14):
 
-| | First build, one turn | First build, two turns | Second build, one turn | Second build, two turns | **The game: every flare costs a shield** |
-| --- | --- | --- | --- | --- | --- |
-| Turns the strongest pilot sits still | 23% | 36% | 9% | 9% | 7% |
-| Careless pilot wins | 80% | 59% | 83% | 44% | 36% |
-| Careful pilot wins | 99% | 91% | 99% | 95% | 79% |
-| Shields a careless pilot loses | 1.9 | 2.6 | 2.1 | 3.2 | 3.4 |
-| Shields a careful pilot loses | 0.5 | 0.9 | 0.9 | 1.5 | 1.8 |
+| | First build, one turn | First build, two turns | Second build, one turn | Second build, two turns | Third build, every flare costs a shield | **The game: over them at ALT 3** |
+| --- | --- | --- | --- | --- | --- | --- |
+| Turns the strongest pilot sits still | 23% | 36% | 9% | 9% | 7% | 4% |
+| Careless pilot wins | 80% | 59% | 83% | 44% | 36% | 56% |
+| Careful pilot wins | 99% | 91% | 99% | 95% | 79% | 83% |
+| Shields a careless pilot loses | 1.9 | 2.6 | 2.1 | 3.2 | 3.4 | 2.6 |
+| Shields a careful pilot loses | 0.5 | 0.9 | 0.9 | 1.5 | 1.8 | 1.3 |
+
+With the three lines only (`&mark=0`) a careless pilot wins 67%, a careful one 84%, and the strongest sits still on 14% of its turns. With the splash of seven hexes kept, 28% and 68%.
 
 Also tried: marking only your own hex until the last crystal (careless 93%), a Pylon that rises a turn sooner (73%, but one shot between Pylons), and marking nothing (waiting stays). Longer flares on their own only add waiting.
 
 The model marks the same hexes as the game in 99% of 2,896 random positions. The rest differ in which line is held back.
 
-Whole missions with the greedy pilot, 400 each (`node tools/hex-sim/sim.js 400 keeper`): it beats the Gatekeeper in 66% on v0.53.4, 74% in the first build's gentle setting, 62% and 49% in the second build's one and two turns, and 38% now that every flare costs a shield.
+Whole missions with the greedy pilot, 400 each (`node tools/hex-sim/sim.js 400 keeper`): it beats the Gatekeeper in 66% on v0.53.4, 74% in the first build's gentle setting, 62% and 49% in the second build's one and two turns, 38% in the third, where every flare cost a shield, and 50% now that ALT 3 clears them.

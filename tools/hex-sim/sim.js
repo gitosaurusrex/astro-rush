@@ -421,7 +421,7 @@ function p2Options(G, thrust) {
       let zap = st.zap, ram = st.ram; const rams = st.rams.slice();
       if (G.cells[y][x].f >> a & 1) zap++;
       const air = p2at(G, x, y).find(e => isAir(e) && e.alt === a && !rams.includes(e.id)); if (air) { ram++; rams.push(air.id); }
-      const burn = st.burn + ((x !== st.x || y !== st.y) && postAt(G, x, y) ? 1 : 0);   // one shield for every plasma flare it lands on
+      const burn = st.burn + (DiceFree.sears({ x: st.x, y: st.y, alt: st.a }, { x, y, alt: a }, (px, py) => postAt(G, px, py)) ? 1 : 0);   // one shield for every plasma flare it flies into
       const ns = { x, y, a, cost: st.cost + 1, haz: zap + ram + burn, zap, ram, burn, rams, climb: st.climb + (a > st.a ? 1 : 0), path: st.path.concat([[x, y, a]]) }, kk = key(x, y, a);
       if (better(ns, next.get(kk))) next.set(kk, ns); if (better(ns, best.get(kk))) best.set(kk, ns);
     }
@@ -451,7 +451,7 @@ function p2Ray(G, x, y, a, d) {
     if (sec >= 0 || cy >= g.WALL_Y) { const om = p2om(G); if (!om || !om.alive || a >= 3 || sec < 0 || om.down.includes(sec)) return null; const sh = om.shields.includes(sec); if (sh && !armY(G, y)) return null; return { e: om, sec, r, need: needOf(G, r), ...p2Behind(G, sh) }; }
     if (c.w > a) return null;
     const es = p2at(G, cx, cy).filter(e => blocksAlt(e, a)), gem = es.length && es[0].type === 'keeper' ? DiceFree.GEM_AT[d] : undefined;
-    if (es.length && es[0].type === 'keeper' && !es[0].gems.includes(gem)) return null;   // each crystal only along its own line
+    if (es.length && es[0].type === 'keeper' && (a < DiceFree.GEM_LOW || !es[0].gems.includes(gem))) return null;   // each crystal only along its own line, and not from ALT 0
     if (es.length) return { e: es[0], gem, r, need: needOf(G, r), ...p2Behind(G, !!es[0].sh) };
     if (c.f >> a & 1) return null;
   }
@@ -529,10 +529,10 @@ function p2Move(G, st, best) {
   const s = G.ship, land = p2Land(G, best);
   s.fuel -= best.fuel; st.fuelBurn += best.fuel;
   for (const [px, py, pa] of best.path) {
-    const moved = px !== s.x || py !== s.y; s.x = px; s.y = py; s.alt = pa;
+    const moved = px !== s.x || py !== s.y, was = { x: s.x, y: s.y, alt: s.alt }; s.x = px; s.y = py; s.alt = pa;
     const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { G.myRam = true; dmg(G, 1, 'ram'); G.myRam = false; air.alive = false; if (PK && s.hull > 0) PK.drop(G, air); }
     if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
-    if (moved && postAt(G, px, py)) { G.postHits = (G.postHits || 0) + 1; dmg(G, 1, 'plasma flare'); }
+    if (DiceFree.sears(was, s, (a, b) => postAt(G, a, b))) { G.postHits = (G.postHits || 0) + 1; dmg(G, 1, 'plasma flare'); }
     if (s.hull <= 0) return false;
     if (PK && moved) PK.collectAt(G, px, py);
   }
@@ -700,7 +700,7 @@ function p2KeeperPhase(G) {
   const x0 = k.x, hit = o => DIR6.some(d => { const h = p2Ray(G, o.x, o.y, o.a, d); return h && h.e === k; });
   const see = x => { k.x = x; return { now: hit({ x: s.x, y: s.y, a: s.alt }), costs: p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz && hit(o)).map(o => o.cost), trod: g.lanceLines(x, G.ents).some(l => l.stop && l.stop.type === 'gen') }; };
   const ways = g.keeperWays(x0, k.step, s, k.gems); k.x = p2Seen(G, () => DiceFree.stride(g, ways, see)).x;
-  G.lance = DiceFree.stomps({ W, ARENA_Y0: g.ARENA_Y0, KEEP_Y: g.KEEP_Y, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.x, s, G.ents, G.cells, G.posts, p2Aim(G)); if (PK && p2Aim(G)) PK.use(G, 'fooled');
+  G.lance = DiceFree.stomps({ W, ARENA_Y0: g.ARENA_Y0, KEEP_Y: g.KEEP_Y, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.x, s, G.ents, G.cells, G.posts, p2Aim(G), G.df.mark); if (PK && p2Aim(G)) PK.use(G, 'fooled');
   k.step = g.strideOf(d6(G));
 }
 function runP2Bot(n, ap, opt, tune, from, pk) {

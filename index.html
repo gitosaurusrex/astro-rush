@@ -940,9 +940,9 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
   <li><b>Pylons</b> rise in both arenas and make the boss's shields. The number over one of the Overmind's counts the turns to its next shield. Destroy it with one hit from ALT 0 for 2 fuel. The Gatekeeper's own stomp destroys one that stands in its way, and you still get the fuel. Another rises 2 turns later on the far side; a cyan ring marks the hex a turn ahead.</li>
   <li><b>See the answer first.</b> Point at a hex, or tap it once, to see what the boss will do if you stop there: a gold ring where the Gatekeeper will stop, or gold frames round the spires the Overmind will leave open.</li>
   <li><b>Two perks change here.</b> <b>Targeting lock:</b> your next shot at a shielded boss goes through the shield and hits what is behind it, which uses up the lock. The shield stays up. <b>Ghost signal:</b> the boss aims at the hex you started the turn on, marked in violet, not the one you stop on. Up to 3 turns; rockets still find you.</li>
-  <li><b>The Gatekeeper</b> guards the sealed inner wall at the end of Sector A. It carries three red crystals. Destroy all three and the wall sinks away. Each crystal can only be hit along its own line, from ALT 0–2: fire straight up its column for the middle crystal, up and to the right for its left crystal, up and to the left for its right crystal.</li>
+  <li><b>The Gatekeeper</b> guards the sealed inner wall at the end of Sector A. It carries three red crystals. Destroy all three and the wall sinks away. Each crystal can only be hit along its own line, from ALT 1 or 2: fire straight up its column for the middle crystal, up and to the right for its left crystal, up and to the left for its right crystal.</li>
   <li><b>Its shield is its Pylon.</b> While the Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, and stays down until the next one rises 2 turns later. That is your opening.</li>
-  <li><b>The stomp.</b> Three red lines cross the arena, and the hex you stopped on and the six around it turn red too, so keep moving. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a plasma flare erupts on every red hex. Destroy a crystal from its line and that line doesn't erupt this turn. The flares burn through your next two turns. Every flare you fly into costs one shield, at any altitude: cross two and stop on a third, and you lose three. Staying on one is free until the next stomp hits it, and your ray passes through them.</li>
+  <li><b>The stomp.</b> Three red lines cross the arena, and the hex you stopped on turns red too, so keep moving. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a plasma flare erupts on every red hex. The eruption reaches every altitude. Destroy a crystal from its line and that line doesn't erupt this turn. The flares then settle below ALT 3 and burn through your next two turns, so you can fly over them at ALT 3. Lower down, every flare you fly into costs one shield: cross two and stop in a third, and you lose three. Dropping into one from ALT 3 costs one as well. Staying in one is free until the next stomp hits it, and your ray passes through them.</li>
   <li><b>Its walk.</b> After the stomp it walks 1 to 6 hexes left or right, turning back at the ends. Gold frames mark the two hexes it can reach, and it picks the one that leaves you the worse shot. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. Wherever you cross, the fight starts with your Skiff in the middle of the back row, at the altitude you flew in on. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. It starts with 4 shields, one fewer for each sector Pylon you destroyed; with both destroyed, its first arena Pylon also comes 2 turns late. Before each of your turns it moves its shields to the spires you can hit most easily, but one spire always stays open. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one.</li>
@@ -1493,8 +1493,8 @@ function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue
  return out}
 /* Every (hex, altitude) this turn's thrust reaches. 1 thrust per hex step, 1 per altitude level, level changes in any
    number and any order. Walls and ground pieces block; force fields and air units can be flown through (each costs a
-   shield). Flying onto a hex with one of the Gatekeeper's plasma flares costs one too, at any altitude, every time; staying
-   on one, or climbing there, is free. For each destination the search keeps the path with the fewest hazards, then the fewest climbs (fuel), then
+   shield). Flying into one of the Gatekeeper's plasma flares costs one too, every time: onto its hex below ALT 3, or down into
+   it from ALT 3, which flies over them. Staying in one, or climbing there, is free (DiceFree.sears). For each destination the search keeps the path with the fewest hazards, then the fewest climbs (fuel), then
    the least thrust. */
 function moveSearch(thrust){const s=S.ship,key=(x,y,a)=>x+','+y+','+a;
  const blocked=(x,y,a)=>S.cells[y][x].w>a||at(x,y).some(e=>!isAir(e)&&blocksAlt(e,a));
@@ -1503,7 +1503,7 @@ function moveSearch(thrust){const s=S.ship,key=(x,y,a)=>x+','+y+','+a;
  for(let k=0;k<thrust&&front.length;k++){const next=new Map();
   for(const st of front)for(const[x,y,a]of stepsFrom(st.x,st.y,st.a,arm(st.y))){if(blocked(x,y,a))continue;
    const ev=st.ev.slice();if(S.cells[y][x].f>>a&1)ev.push({k:'zap',x,y,a});
-   if((x!==st.x||y!==st.y)&&onPost(x,y))ev.push({k:'burn',x,y,a});
+   if(DiceFree.sears({x:st.x,y:st.y,alt:st.a},{x,y,alt:a},onPost))ev.push({k:'burn',x,y,a});
    const air=at(x,y).find(e=>isAir(e)&&e.alt===a&&!st.ev.some(v=>v.id===e.id));if(air)ev.push({k:'ram',x,y,a,what:SPEC[air.type].name,id:air.id});
    const ns={x,y,a,cost:st.cost+1,haz:ev.length,climb:st.climb+(a>st.a?1:0),path:st.path.concat([[x,y,a]]),ev},kk=key(x,y,a);
    if(better(ns,next.get(kk)))next.set(kk,ns);if(better(ns,best.get(kk)))best.set(kk,ns)}
@@ -1541,7 +1541,7 @@ function rayAt(d,s,ents){
   if(c.w>s.alt&&!c.pit)return{k:'wall',r,x,y,d};   // your ray crosses the trench to the wall behind it
   const target=ents.find(e=>e.alive&&covers(e,x,y)&&blocksAlt(e,s.alt));
   /* the Gatekeeper is hit in the crystal at the end of this line, while it still has that one */
-  if(target&&target.type==='keeper'){const gem=DiceFree.GEM_AT[d];
+  if(target&&target.type==='keeper'){const gem=DiceFree.GEM_AT[d];if(s.alt<DiceFree.GEM_LOW)return{k:'under',r,x,y,d,e:target};
    return DiceFree.gemsOf(target).includes(gem)?{k:'ent',r,x,y,d,e:target,gem,need:needOf(r),...(target.sh?behind:{})}:{k:'nogem',r,x,y,d,gem,e:target}}
   if(target)return{k:'ent',r,x,y,d,e:target,need:needOf(r)};
   if(c.f>>s.alt&1)return{k:'fence',r,x,y,d}}
@@ -3041,11 +3041,12 @@ function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;const al=S.tut
 
 /* ---- the Gatekeeper's plasma flares (v0.54.0; the look and the motion are the user's pick, design/gatekeeper-fight/README.md) ----
    S.posts says where they stand. They erupt in a wave that starts at the Gatekeeper and runs out along each line, shoot up to
-   twice their resting height, settle, and flicker softly until their time is up. Then they drop into the deck while the glow on
+   over twice their resting height, settle, and flicker softly until their time is up. Then they drop into the deck while the glow on
    their hex closes. A flare is three upright strips of light that turn to face the camera, over a glow on the deck. Each layer
    is one instanced mesh, and how bright a flare is goes into its colour, since they only add light.
-   Reduce motion: they simply stand, or don't. Times are in ms, heights in multiples of a flare at rest (POST_H). */
-const POST_T={wave:60,step:85,rise:130,settle:460,peak:2,fall:170,collapse:260,flicker:.16},POST_H=1.5,POST_MAX=96;
+   Reduce motion: they simply stand, or don't. Times are in ms, heights in multiples of a flare at rest
+   (POST_H, just under ALT 3, so a Skiff up there clears it; the eruption shoots well past it). */
+const POST_T={wave:60,step:85,rise:130,settle:460,peak:2.4,fall:170,collapse:260,flicker:.16},POST_H=1.25,POST_MAX=96;
 const POST_BEAMS=[[.15,0xff8c14,.3],[.066,0xffb432,.65],[.027,0xfff6d6,1]];   // width, colour, strength
 const LIT=[];let litClock=0,litG=null;
 const clamp01=u=>Math.max(0,Math.min(1,u)),smooth01=u=>u*u*(3-2*u);
@@ -3256,7 +3257,7 @@ const TACTICS={
  fighter:'Change altitude to slip it, or match its altitude and shoot first.',
  missile:'Follow the dots. Pink means it hits you on its next flight. It flies 2 hexes the first time, then 3, adjusting altitude one level per hex. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
- keeper:'Destroy its three red crystals, each along its own line from ALT 0–2: straight up its column for the middle one, up-right for its left one, up-left for its right one. The red lines erupt when your turn ends, and so do the hexes round the one you stopped on, so move at least two hexes every turn. A crystal destroyed from its line cancels that line for the turn. Its shield comes back every turn while its Pylon stands: destroy the Pylon first, then you have 2 turns to hit crystals. Plasma flares burn for two turns where it stomped: each one you fly into costs a shield, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
+ keeper:'Destroy its three red crystals, each along its own line from ALT 1 or 2: straight up its column for the middle one, up-right for its left one, up-left for its right one. The red lines erupt when your turn ends, at every altitude, and so does the hex you stopped on, so move every turn. A crystal destroyed from its line cancels that line for the turn. Its shield comes back every turn while its Pylon stands: destroy the Pylon first, then you have 2 turns to hit crystals. Plasma flares burn for two turns where it stomped: each one you fly into costs a shield, but ALT 3 flies over them, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
  overmind:'Every shot hits, yours and its own. Line up on a spire from ALT 0–2: straight up its column, or along a diagonal. One hit knocks out an open spire, and a shield takes one hit and breaks. On its turn it moves its shields to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires (the small arrows) are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Its lines'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots). The bosses never miss: 'YES' */
@@ -3293,7 +3294,7 @@ function unitData(){const s=S.ship;
    tactic:'Fly through its hex at any altitude before it expires to collect it. It never blocks your ray or your flight, and nothing can destroy it.'}}
  const e=selEnt(),sp=SPEC[e.type];
  const sub={turret:'Ground gun · '+ZONE(e.zone),flak:'Ground gun · '+ZONE(e.zone),radar:'Spotter · '+ZONE(e.zone),fuel:'Supply',repair:'Supply',fighter:e.script?'Robot fighter · practice':'Robot fighter',missile:'The Overmind\'s weapon',gen:'Shield generator · '+ZONE(e.zone),overmind:'Supercomputer · fortress core',keeper:'Miniboss · the arena'}[e.type];
- const alt=e.type==='overmind'||e.type==='keeper'?'0–2':e.type==='flak'?'0–1':sp.air?String(e.alt):'0';
+ const alt=e.type==='overmind'?'0–2':e.type==='keeper'?'1–2':e.type==='flak'?'0–1':sp.air?String(e.alt):'0';
  const supply=e.type==='fuel'||e.type==='repair';
  const tag=e.boss?`SUPPLY <b>+${DiceFree.FUEL} fuel</b>`:supply?`SUPPLY <b>${e.type==='fuel'?'+4 fuel':'+1 shield'}</b>`:`BOUNTY <b>+${sp.pts.toLocaleString()}</b>`;
  const hpMax=e.boss?1:sp.hp,meta=[['HP',e.hp+'/'+hpMax,'u-hp'],['ALT',alt,'u-alt']];const rg=rangeOf(e);if(rg)meta.push(['RANGE',rg,'u-range']);
@@ -4174,14 +4175,14 @@ function freeTip(k){const T=DiceFree.THRUST;
   cost:S.phase==='move'&&ghostOpt()?null:{t:'Ray gun',b:'In All Range Mode your ray hits anything it lines up with. A shield takes the hit and breaks.'},
   'step-fire':{t:'Step 2 · Attack',b:'One free shot every turn, before or after you move, along any of the six hex lines, up to '+rayRange()+' hexes. It always hits. A shield takes the hit and breaks.'},
   'step-enemy':{t:'Step 3 · The Overmind',b:'Everything warned happens: rockets that reach you hit, and red hexes are hit for certain. Then its Pylon counts down, it answers the hex you stopped on, and it warns of its next shots.'},
-  'lg-zap':{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path costs a shield: it flies into the Gatekeeper\'s plasma flares (one shield for each), or rams a rocket.'},
+  'lg-zap':{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path costs a shield: it flies into the Gatekeeper\'s plasma flares (one shield for each; ALT 3 clears them), or rams a rocket.'},
   'lg-cf':{t:'Warned fire',b:`Red${OPT.cb?' cross-hatched':''} hexes are hit for certain when your turn ends, at the altitude you plan. At ALT 3, the Overmind's reflected beams pass beneath you. All the lines together cost one shield. A rocket costs its own.`}}[k]||null}
 function tipFor(k){const s=S.ship;
  if(k&&diceFree()){const f=freeTip(k);if(f)return f}
  if(k&&k.startsWith('lvl')){const a=+k.slice(3);const L_=LVLS[a];let x,cls='ok';
   const n=Math.abs(a-s.alt);if(a===s.alt)x='Your Skiff is flying here now.';else if(S.phase==='move'&&!planOK(a)){x=`Out of reach this turn: ${plural(n,'level')} away, and you have ${plural(S.thrust,'thrust')}.`;cls='bad'}else x=a>s.alt?`Click to plan a climb: ${plural(n,'thrust')}, and 1 extra fuel per level.`:`Click to plan a dive: ${plural(n,'thrust')}. Diving costs no fuel.`;
   if(S.phase!=='move'&&a!==s.alt){x='Altitude can be changed during the move step.';cls='warn'}
-  const b=a===3&&diceFree()?'Above both bosses: your ray can\'t reach them from here. The Overmind\'s reflected beams pass beneath you. Everything else still hits, and the Gatekeeper\'s plasma flares reach up here too.':L_.b;
+  const b=a===3&&diceFree()?'Above both bosses: your ray can\'t reach them from here. The Overmind\'s reflected beams pass beneath you. You fly over the Gatekeeper\'s plasma flares once they settle. Everything else still hits, its stomp too.':L_.b;
   return{t:`Altitude ${a} · ${L_.n}`,b:`<p>${b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
  switch(k){
  case'tab-hud':return{t:'Navicomputer',b:'What you can do right now, and tactics for whatever you scan. Your score, shields, fuel and controls stay put above it.'};
@@ -4245,6 +4246,7 @@ function rayNote(lz,s){return lz.k==='wall'?`The wall at ${cn(lz.x,lz.y)} blocks
   lz.k==='dead'?`Spire ${SECT_NAME[lz.sec]} at ${cn(lz.x,lz.y)} is already knocked out: its dead walls absorb your beam.`:
   lz.k==='armour'?`The Overmind's armour at ${cn(lz.x,lz.y)} absorbs your beam: only the crystal spires in row ${SPIRE_Y+1} can be hit.`:
   lz.k==='nogem'?(lz.gem?`You have already destroyed the Gatekeeper's ${GEM_NAME[lz.gem]}: its others can only be hit along their own lines.`:'None of the Gatekeeper\'s crystals can be hit from here.'):
+  lz.k==='under'?'At ALT 0 your beam passes between the Gatekeeper\'s legs. Climb to ALT 1 or 2 to hit its crystals.':
   lz.k==='over'?'At ALT 3 your beam passes over the Overmind\'s spires. Drop to ALT 0–2 to hit them.':`Nothing at ALT ${s.alt} along that line for ${rayRange()} hexes.`}
 /* A wall straight ahead (within 2 hexes) that blocks the Skiff's altitude: say how high it has to climb to clear it */
 function wallNote(){const s=S.ship;if(arm(s.y))return'';
@@ -4584,13 +4586,13 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
  log(o.loop?`Somersault on ${cn(o.x,o.y)} at ALT ${o.a}, looping through ALT ${o.top}: ${o.cost} of ${plural(S.thrust,'thrust')} (fuel −${c})`:`${what} to ${cn(o.x,o.y)} at ALT ${o.a}: ${o.cost} of ${plural(S.thrust,'thrust')} (${c?`fuel −${c}`:'free on the cadet run'})`);
  if(o.loop){ST().loops=(ST().loops||0)+1;loopFx.dir=o.top>o.a?1:-1;loopFx.k=0;sfx('menuConfirm')}
  const plan=o.loop?null:attPlan(o.path,s.x,s.alt);
- for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y;if(plan)attTo(plan[i]);
+ for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y,was={x:s.x,y:s.y,alt:s.alt};if(plan)attTo(plan[i]);
   if(o.loop)await tween(loopFx,{k:(i+1)/o.path.length},330);else await tween(sp,{x:x+.5,y:hy(x,y),z:a+.45},moved?190:170);s.x=x;s.y=y;s.alt=a;
   const air=at(x,y).find(e=>isAir(e)&&e.alt===a);
   if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,type:air.type,at:cn(x,y)});await kill(air,true)}
   if(S.cells[y][x].f>>a&1){zap(x+.5,hy(x,y),a+.45);damage(1,`Force field at ${cn(x,y)}`,false,{name:'Force field',at:cn(x,y)})}
-  /* into the Gatekeeper's plasma flares: one shield for each it lands on. A Deflector absorbs the first */
-  if(moved&&onPost(x,y)&&s.hull>0){boom(x+.5,hy(x,y),a+.45,0xffb432);damage(1,`You fly into a plasma flare at ${cn(x,y)}`,true,{name:'Plasma flare',type:'keeper',at:cn(x,y)})}
+  /* into the Gatekeeper's plasma flares: one shield for each it flies into. A Deflector absorbs the first */
+  if(s.hull>0&&DiceFree.sears(was,s,onPost)){boom(x+.5,hy(x,y),a+.45,0xffb432);damage(1,`You fly into a plasma flare at ${cn(x,y)}`,true,{name:'Plasma flare',type:'keeper',at:cn(x,y)})}
   if(s.hull>0&&moved){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)await pickUp(sv)}
   if(s.hull<=0)break}
  loopFx.k=0;attTo(null);
@@ -4860,7 +4862,7 @@ function rollStride(k){k.step=strideOf(1+Math.floor(combatRandom()*6));ovKey=''}
 /* the boss has warned of its next shots, aimed at the hex you left: one use of Ghost signal */
 function foolBoss(){const a=ghostAim();if(!a)return;log(`Ghost signal: it aimed at ${cn(a.x,a.y)}, where you started the turn`,'good');spendPerk('ghost')}
 /* the lines its stomp will light at the end of your turn (DiceFree.stomps) */
-function warnStomp(k){const s=S.ship,ls=DiceFree.stomps({W,ARENA_Y0,KEEP_Y,lanceLines,stepsFrom},k.x,s,S.ents,S.cells,S.posts||[],ghostAim()),n=ls.filter(l=>!l.at).length;S.lance=ls;ovKey='';
+function warnStomp(k){const s=S.ship,ls=DiceFree.stomps({W,ARENA_Y0,KEEP_Y,lanceLines,stepsFrom},k.x,s,S.ents,S.cells,S.posts||[],ghostAim(),S.df.mark),n=ls.filter(l=>!l.at).length;S.lance=ls;ovKey='';
  log(ls.length?`The Gatekeeper marks ${[n?`${plural(n,'line')} from ${cn(k.x,KEEP_Y)}`:'',ls.length>n?`the hexes around ${cn(...ls.at(-1).hexes[0])}`:''].filter(Boolean).join(' and ')}: it stomps when your turn ends. Leave the red hexes`:'The Gatekeeper holds its stomp back: it would leave you nowhere to go','bad')}
 /* its Pylon stands from the moment it wakes and shields it every few turns, and it walks the way it showed */
 async function freeKeeper(k,p){
@@ -5550,7 +5552,7 @@ async function startBossLab(q){
  TUNE.keeperStride=read('stride',1,6,6);
  S=fresh('voyage',seed,1,0,[],{hull});
  S.lab={run:++labRun,draw:0,mirrors:true,multi:true,q:String(q)};
- S.df=DiceFree.create({shields:read('shields',1,4,TUNE.wallShields),rockets:read('rockets',1,2,TUNE.liveRockets),gens:read('pylons',0,gk?1:2,0)});
+ S.df=DiceFree.create({shields:read('shields',1,4,TUNE.wallShields),rockets:read('rockets',1,2,TUNE.liveRockets),gens:read('pylons',0,gk?1:2,0),mark:read('mark',0,1,1)});
  S.df.marks=q.get('marks')!=='0';
  for(const e of S.ents)if(e.type!=='overmind'&&(!gk||e.y<ARENA_Y0))e.alive=false;
  const om=overmind(),hp=gk?5:read('spires',1,5,5),live=[2,0,4,1,3].slice(0,hp),col=COLS.indexOf((q.get('keeper')||'').toUpperCase()||'?');
