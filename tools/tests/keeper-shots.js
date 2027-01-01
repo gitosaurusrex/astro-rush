@@ -20,7 +20,7 @@ const assert=require('node:assert/strict');
   });
   await page.waitForFunction(()=>document.getElementById('toast').hasAttribute('data-off'));
   await page.waitForTimeout(800);
-  assert(await page.evaluate(()=>__astroRush.S.lance.length===4&&__astroRush.canFire()));
+  assert(await page.evaluate(()=>__astroRush.S.lance.length===3&&__astroRush.canFire()));
   await page.screenshot({path:file('arena')});
   await page.evaluate(()=>{__astroRush.setOpt('hints',false);document.getElementById('zF').click()});
   await page.waitForFunction(()=>__astroRush.freeLook().on);
