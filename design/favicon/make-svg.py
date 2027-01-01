@@ -2,7 +2,8 @@
 """Writes the favicon's SVGs: the Skiff from above, nose up, on a nebula.
 
 The Skiff's outline, tips, fins, body, canopy and nozzles use the coordinates of buildShip() and skiffTrim() in
-index.html (x right, z down, in board hexes), so it is the game's ship and not a lookalike. Two levels of detail:
+index.html (x right, z down, in board hexes), so it is the game's ship and not a lookalike. One difference, asked for by
+the owner to match the box art: the tail fins hug the body and the black vents sit outside them. Two levels of detail:
   icon.svg   browser tabs: big shapes only, body and canopy exactly two pixels wide at 16 px
   touch.svg  home screens (rendered to apple-touch-icon.png): square tile, all the trim, more stars
 Usage: python3 make-svg.py [out folder] [nebula]   (then node render.js; see README.md)
@@ -71,11 +72,11 @@ def tile(fine, rx):
     if fine:
         line = lambda s: f'M{f(X(s*.122))} {f(Y(-.167))}L{f(X(s*.322))} {f(Y(.145))}'
         o.append(f'<path d="{line(-1)}{line(1)}" stroke="#9aa0c8" stroke-width="{f(.013*k)}"/>')
-        o.append(f'<path fill="#1a1535" d="{rects(.126,.104,.056,.13)}"/>')
-        o.append('<path fill="#acbbd8" d="' + ''.join(rects(.126, .055+.023*i, .05, .009) for i in range(5)) + f'{rects(.255,.248,.032,.012)}"/>')
+        o.append(f'<path fill="#1a1535" d="{rects(.142,.15,.056,.13)}"/>')
+        o.append('<path fill="#acbbd8" d="' + ''.join(rects(.142, .101+.023*i, .05, .009) for i in range(5)) + f'{rects(.255,.248,.032,.012)}"/>')
         o.append(f'<path fill="#ed2659" d="{rects(.255,.192,.028,.073)}"/>')
-        o.append(f'<path fill="#b00c3a" d="{rects(.19,.215,.03,.25)}{rects(.08,.224,.018,.16)}"/>')
         o.append(f'<path fill="#30353d" d="{rects(.07,.335,.09,.09)}"/><path fill="#acbbd8" d="{rects(.07,.31,.106,.038)}"/><path fill="#ffbf69" d="{rects(.07,.379,.092,.011)}"/>')
+        o.append(f'<path fill="#b00c3a" d="{rects(.089,.215,.032,.25)}"/>')   # the tail fins, over the nozzles
     bw, top, bot = (.075, -.305, .345) if fine else (.0708, -.325, .345)
     o.append(f'<rect x="{f(X(-bw))}" y="{f(Y(top))}" width="{f(2*bw*k)}" height="{f((bot-top)*k)}" rx="{f(bw*k)}" fill="url(#r)"/>')
     cw, ch, cz = (.063, .14, -.1) if fine else (.0708, .15, -.11)
