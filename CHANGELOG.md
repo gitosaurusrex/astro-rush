@@ -8,7 +8,7 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ### Changed
 - **The box art shows the walking Gatekeeper.** The front of the box on the start and title screens, and the banner, still showed the old spire. The Skiff now races out from between the legs of the three-legged walker, which fires one beam from each of its three crystals. The lettering, the walls and the worn edges are as they were.
-- **The Skiff on the box matches the one you fly.** You noticed that one tail fin hugged the fuselage while the other stood clear of it. In the game both stand clear, with a black vent between each fin and the fuselage, so the painted Skiff now follows the model: matching fins that are red all over, a vent beside each, two engines instead of four, and the silver strips on the wings.
+- **The Skiff on the box matches the one you fly.** You noticed that one tail fin hugged the fuselage while the other stood clear of it. In the game both stand clear, with a black vent between each fin and the fuselage, so the painted Skiff now follows the model: matching fins that are red all over, a vent beside each, two engines side by side at the tail instead of four, and the silver strips on the wings.
 
 ## [0.53.2] - 2027-01-01
 

@@ -19,7 +19,7 @@ Until v0.53.4 the art showed the Gatekeeper as a hexagonal spire with a pink sha
 
 ![The spire and the walker](repaint/before-after.jpg)
 
-The painted Skiff follows the game's model (`buildShip` in `index.html`): two red fins standing clear of the fuselage at equal distances, a black vent between each fin and the fuselage, a red panel outside each fin, two engines and a silver strip along each wing. To check it, render the model from the painting's angle and compare. Left to right: the old painting, the model, the painting now.
+The painted Skiff follows the game's model (`buildShip` in `index.html`): two red fins standing clear of the fuselage at equal distances, a black vent between each fin and the fuselage, a red panel outside each fin, two engines side by side at the tail, and a silver strip along each wing. To check it, render the model from the painting's angle and compare. Left to right: the old painting, the model, the painting now.
 
 ![The old Skiff, the game's model and the new Skiff](repaint/skiff-and-model.jpg)
 
