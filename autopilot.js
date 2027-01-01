@@ -39,7 +39,7 @@ const RULE_KEYS = ['W', 'L', 'MAXROW', 'ZONE_Y', 'WALL_Y', 'SPIRE_Y', 'SPIRES', 
    LOOP_COST (the Somersault's thrust), dartPath (hunting Darts), WALLROWS (or OUTER_Y and INNER_Y), OM_Y (or OM_WAKE_Y) and ROCKET_Y (rows; defaults 8 and 18, ZONE_Y, ZONE_Y),
    FIGHT_START (v0.48.0: the hex {x,y} the Overmind fight starts on, wherever the Skiff crosses into its zone),
    and what the boss fights need (v0.51.0: no dice in All Range Mode; every mission state carries df): DiceFree (dicefree.js),
-   planVolley (overmind.js) and the Gatekeeper's arena: ARENA_Y0, KEEP_Y, KEEP_WAKE, INNER_Y, pickLance and keeperWays */
+   planVolley (overmind.js) and the Gatekeeper's arena: ARENA_Y0, KEEP_Y, KEEP_WAKE, INNER_Y, lanceLines and keeperWays */
 
 /* Budgets. cand: plans that reach the playouts. sims: playouts per plan in the first round of successive halving
    (later rounds double it for the survivors). depth: turns per playout after this one (Infinity = to the end).
@@ -68,7 +68,7 @@ function create(R) {
   /* the tank holds what a level starts with (TUNE.startFuel; FUEL_MAX if the game names it) */
   const TANK = () => R.FUEL_MAX || R.TUNE.startFuel || 20;
   /* the Gatekeeper's arena (rules with ARENA_Y0): All Range Mode while it stands, a sealed wall behind it */
-  const ARENA = R.ARENA_Y0 != null && R.KEEP_Y != null && !!R.pickLance;
+  const ARENA = R.ARENA_Y0 != null && R.KEEP_Y != null && !!R.lanceLines;
   const ARENA_Y0 = ARENA ? R.ARENA_Y0 : -1, KEEP_Y = ARENA ? R.KEEP_Y : -1, KEEP_WAKE = ARENA ? (R.KEEP_WAKE != null ? R.KEEP_WAKE : R.ARENA_Y0 - 2) : -1;
   const USES = (R.SALVAGE && R.SALVAGE.perkUses) || { overcharge: 3, lock: 3, deflector: 1, coldburn: 3, ghost: 3 };
   /* the game's direction orders matter: the move search keeps the first of equal paths, as the game's does */
@@ -93,8 +93,8 @@ function create(R) {
   const freeAt = (st, y) => !!st.df && (inZone(y) || (inArena(y) && !!(keeperOf(st) || {}).alive));
   const isAir = e => !!SPEC[e.type].air;
   const cfHexes = (st, l) => R.cfLive ? R.cfLive(l, st.ents).hexes : l.hexes;
-  /* those that hit at altitude a (DiceFree.strikes): relay and reflected beams pass beneath ALT 3 */
-  const hitsAt = (st, l, a) => { const h = cfHexes(st, l); return DF_.strikes({ hexes: h, relay: l.relay, direct: l.direct }, a); };
+  /* those that hit at altitude a (DiceFree.strikes): reflected beams pass beneath ALT 3 */
+  const hitsAt = (st, l, a) => { const h = cfHexes(st, l); return DF_.strikes({ hexes: h, direct: l.direct }, a); };
   const pOf = need => need > 0 ? Math.max(0, Math.min(6, 7 - need)) / 6 : 0;
   const spireOf = (x, y) => y === SPIRE_Y ? SPIRES.indexOf(x) : -1;
   const liveSecs = om => SPIRES.map((_, i) => i).filter(i => !om.down.includes(i));
@@ -106,13 +106,14 @@ function create(R) {
     const ents = S.ents.map(e => {
       const c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0, step: e.step, boss: e.boss, sh: e.sh };
       if (e.type === 'overmind') { c.shields = (e.shields || []).slice(); c.down = (e.down || []).slice(); }
+      if (e.type === 'keeper') c.legs = DF_ ? DF_.legsOf(e).slice() : [];
       return c;
     });
     const s = S.ship;
     return {
       ship: { x: s.x, y: s.y, alt: s.alt, hull: s.hull, fuel: s.fuel },
       cells: S.cells, ents, radar: Object.assign({}, S.radar || {}),
-      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full, direct: l.direct })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes, full: l.full, direct: l.direct, relay: l.relay })),
+      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full, direct: l.direct })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes, full: l.full })), posts: S.posts || [],
       perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
       bank: S.bank ? { k: S.bank.k || S.bank } : null,
       salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
@@ -124,11 +125,12 @@ function create(R) {
     for (let i = 0; i < ents.length; i++) {
       const e = st.ents[i], c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt, step: e.step, boss: e.boss, sh: e.sh };
       if (e.type === 'overmind') { c.shields = e.shields.slice(); c.down = e.down.slice(); }
+      if (e.type === 'keeper') c.legs = e.legs;
       ents[i] = c;
     }
     return {
       ship: { x: st.ship.x, y: st.ship.y, alt: st.ship.alt, hull: st.ship.hull, fuel: st.ship.fuel },
-      cells: st.cells, ents, radar: Object.assign({}, st.radar), cf: st.cf, lance: st.lance,
+      cells: st.cells, ents, radar: Object.assign({}, st.radar), cf: st.cf, lance: st.lance, posts: st.posts,
       perk: st.perk ? { k: st.perk.k, left: st.perk.left, cb: st.perk.cb } : null, bank: st.bank,
       salv: st.salv.map(c => Object.assign({}, c)), pulse:st.pulse, lab:st.lab, was: st.was, df: cloneDf(st.df), turn: st.turn, won: st.won, over: st.over, nextId: st.nextId
     };
@@ -188,14 +190,14 @@ function create(R) {
     // a warned crossfire line ends on the first ground piece in its path (v0.42.2), so a piece shot down lets it run on
     for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx] = 1;
     for (const l of st.cf) for (const [hx, hy] of hitsAt(st, l, 3)) cfN[hy * W + hx] = 2;   // 2: at ALT 3 too
-    // the warned laser beams fire in one volley, one roll if you're on any of them: lnN marks their hexes
+    // the lines the Gatekeeper stomps when the turn ends (lnN), at every altitude, and the light posts standing now (pst)
     const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of cfHexes(st, l)) lnN[hy * W + hx] = 1;
-    for (const l of st.lance || []) for (const [hx, hy] of hitsAt(st, l, 3)) lnN[hy * W + hx] = 2;
+    const pst = new Uint8Array(N); for (const p of st.posts || []) pst[p.y * W + p.x] = 1;
     const shut = om ? closedSecs(om) : [];
     const nSh = om ? om.shields.length : 0, nOpen = om ? SPIRES.length - shut.length : 0;
     // the ground pieces a homing rocket steers around (v0.44.4): gh without the Gatekeeper
     const rh = Int8Array.from(gh); if (kp && kp.alive) rh[kp.y * W + kp.x] = 0;
-    return { w: ci.w, f: ci.f, gate: ci.gate, sealed: cs.sealed && !(kp && !kp.alive), g, gh, rh, air, om, kp, kpI: kp ? st.ents.indexOf(kp) : -1, arena, guns, darts, rockets, picks, cfN, lnN, shut, nSh, nOpen, nGens, waiting };
+    return { w: ci.w, f: ci.f, gate: ci.gate, sealed: cs.sealed && !(kp && !kp.alive), g, gh, rh, air, om, kp, kpI: kp ? st.ents.indexOf(kp) : -1, arena, guns, darts, rockets, picks, cfN, lnN, pst, shut, nSh, nOpen, nGens, waiting };
   }
 
   /* ---------------- moves: the game's moveSearch ---------------- */
@@ -204,7 +206,7 @@ function create(R) {
   function moves(st, ix, thrust) {
     const s = st.ship, k0 = s.y * W + s.x, bs = MS.bs, ns = MS.ns, best = MS.best, next = MS.next;
     const tb = ++MS.t; let tn;
-    const st0 = { k: k0, a: s.alt, cost: 0, haz: 0, zap: 0, ram: 0, climb: 0, rams: null, par: null };
+    const st0 = { k: k0, a: s.alt, cost: 0, haz: 0, zap: 0, ram: 0, burn: 0, climb: 0, rams: null, par: null };
     const order = [k0 * 4 + s.alt]; bs[order[0]] = tb; best[order[0]] = st0;
     let front = [st0];
     for (let t = 0; t < thrust && front.length; t++) {
@@ -220,15 +222,16 @@ function create(R) {
           if (ix.w[k] > a || a < ix.gh[k]) continue;
           let zap = n.zap, ram = n.ram, rams = n.rams;
           if (ix.f[k] >> a & 1) zap++;
+          const burn = n.burn || (k !== n.k ? ix.pst[k] : 0);   // one shield a move, however many posts it crosses
           for (const ai of ix.air) {
             const e = st.ents[ai];
             if (e.alt === a && e.y * W + e.x === k && !(rams && rams.includes(e.id))) { ram++; rams = rams ? rams.concat([e.id]) : [e.id]; break; }
           }
-          const haz = zap + ram, climb = n.climb + (a > n.a ? 1 : 0), cost = n.cost + 1, kk = k * 4 + a;
+          const haz = zap + ram + burn, climb = n.climb + (a > n.a ? 1 : 0), cost = n.cost + 1, kk = k * 4 + a;
           const inN = ns[kk] === tn, inB = bs[kk] === tb;
           const bN = !inN || better(haz, climb, cost, next[kk]), bB = !inB || better(haz, climb, cost, best[kk]);
           if (!bN && !bB) continue;
-          const nn = { k, a, cost, haz, zap, ram, climb, rams, par: n };
+          const nn = { k, a, cost, haz, zap, ram, burn, climb, rams, par: n };
           if (bN) { if (!inN) { ns[kk] = tn; nlist.push(kk); } next[kk] = nn; }
           if (bB) { if (!inB) { bs[kk] = tb; order.push(kk); } best[kk] = nn; }
         }
@@ -282,7 +285,9 @@ function create(R) {
       let hit = -1;
       if (ix.g[k] >= 0 && a < SPEC[st.ents[ix.g[k]].type].h) hit = ix.g[k];
       for (const ai of ix.air) { const e = st.ents[ai]; if (e.alt === a && e.y * W + e.x === k && (hit < 0 || ai < hit)) hit = ai; }
-      if (hit >= 0) { const sh = !!st.ents[hit].sh, pierce = sh && free && lock; return { e: st.ents[hit], i: hit, sec: -1, r, need, d, sh: sh && !pierce, pierce, free }; }
+      if (hit >= 0) { const e = st.ents[hit], sh = !!e.sh, pierce = sh && free && lock;
+        let leg; if (e.type === 'keeper') { leg = DF_.LEG_AT[D[d]]; if (!e.legs.includes(leg)) return null; }   // each leg only along its own line
+        return { e, i: hit, sec: -1, r, need, d, leg, sh: sh && !pierce, pierce, free }; }
       if (ix.f[k] >> a & 1) return null;
     }
     return null;
@@ -312,7 +317,7 @@ function create(R) {
     else if (e.type === 'overmind') { st.won = true; st.over = 'won'; }
     else if (e.type === 'keeper') {
       // the wall sinks (index() switches to the open board), the wreck gives fuel, the banked perk drops in a canister
-      s.fuel = Math.min(TANK(), s.fuel + (R.TUNE.keeperFuel || 0)); st.lance = [];
+      s.fuel = Math.min(TANK(), s.fuel + (R.TUNE.keeperFuel || 0)); st.lance = []; st.posts = [];
       for (const q of st.ents) if (q.boss === 'gk') q.alive = false;
       st.salv = st.salv.concat([{ x: e.x, y: e.y, kind: 'perk', perk: '?', bank: true, born: st.turn, left: SALV.lifetime || 2 }]);
     }
@@ -326,7 +331,8 @@ function create(R) {
     if (v < h.need) return false;
     const e = st.ents[h.i];
     if (h.sh) { if (e.type === 'keeper') e.sh = 0; else { e.shields = e.shields.filter(i => i !== h.sec); st.df.n = Math.max(0, st.df.n - 1); } return true; }
-    e.hp--;
+    // a cut leg takes its warned line with it
+    if (h.leg) { e.legs = e.legs.filter(d => d !== h.leg); e.hp = e.legs.length; st.lance = st.lance.filter(l => l.d !== h.leg); } else e.hp--;
     // a knocked-out spire's warned fan never fires (v0.44.4)
     if (e.type === 'overmind') { e.down.push(h.sec); if (h.pierce) e.shields = e.shields.filter(i => i !== h.sec); st.cf = st.cf.filter(l => l.sec !== h.sec); if (e.hp <= 0) kill(st, e); }
     else if (e.hp <= 0) kill(st, e);
@@ -334,11 +340,12 @@ function create(R) {
   }
   function fly(st, n) {
     const s = st.ship, ci = cellInfo(st.cells), outside = !inZone(s.y);
-    s.fuel = Math.max(0, s.fuel - n.fuel);
+    s.fuel = Math.max(0, s.fuel - n.fuel); let lit = false;
     for (const [x, y, a] of pathOf(n)) {
       const moved = x !== s.x || y !== s.y; s.x = x; s.y = y; s.alt = a;
       for (const e of st.ents) if (e.alive && isAir(e) && e.x === x && e.y === y && e.alt === a) { e.alive = false; s.hull--; if (s.hull <= 0) st.over = 'lost'; break; }
       if (ci.f[y * W + x] >> a & 1) { s.hull--; if (s.hull <= 0) st.over = 'lost'; }
+      if (moved && !lit && s.hull > 0 && st.posts.some(p => p.x === x && p.y === y)) { lit = true; damage(st, true); }
       if (s.hull > 0 && moved) { const c = st.salv.findIndex(q => q.x === x && q.y === y); if (c >= 0 && (st.salv[c].kind !== 'perk' || st.salv[c].bank || activate(st, st.salv[c].perk))) collect(st, c); }
       if (s.hull <= 0) break;
     }
@@ -404,7 +411,8 @@ function create(R) {
     const what = DF_.clock(R, d, 'gk', s, taken(st), !kp.sh);
     if (what === 'rise') raisePylon(st, DF_.spots(R, 'gk')[d.kp.at - 1], 'gk');
     if (what === 'shield') kp.sh = 1;
-    kp.x = DF_.stride(R, R.keeperWays(kp.x, kp.step, s), nx => { kp.x = nx; return sights(st, kp, (now, reach) => ({ now: now.length > 0, costs: reach.map(o => o.cost) })); }).x;
+    const trod = nx => R.lanceLines(nx, st.ents).some(l => kp.legs.includes(l.d) && l.stop && l.stop.type === 'gen');
+    kp.x = DF_.stride(R, R.keeperWays(kp.x, kp.step, s, kp.legs), nx => { kp.x = nx; return sights(st, kp, (now, reach) => ({ now: now.length > 0, costs: reach.map(o => o.cost), trod: trod(nx) })); }).x;
   }
   /* the Overmind's response, in the game's order. rnd: the bot's own dice. */
   function enemy(st, rnd) {
@@ -444,15 +452,18 @@ function create(R) {
     }
     const aim = ghostAim(st);
     if (fired && !aim) spend(st, 'ghost');   // one use a turn the guns fire at you, however many (or a boss is fooled, below)
-    // the Gatekeeper, once you're 2 rows short of its arena: last turn's warned beams fire in one volley, it takes the
-    // walk it showed, then it warns of its next beams and rolls its next walk (the bot's own guess at a hidden die)
+    // the Gatekeeper, once you're 2 rows short of its arena: it stomps the lines it warned of last turn, takes the
+    // walk it showed, then it warns of its next lines and rolls its next walk (the bot's own guess at a hidden die)
     const kp = ARENA ? keeperOf(st) : null;
     if (kp && kp.alive && s.y >= KEEP_WAKE && s.y <= KEEP_Y) {
-      if ((st.lance || []).some(l => hitsAt(st, l, s.alt).some(([hx, hy]) => hx === s.x && hy === s.y))) { damage(st, true); if (st.over) return; }
+      const lines = st.lance.map(l => Object.assign({}, l, R.cfLive(l, st.ents)));
+      if (lines.some(l => l.hexes.some(([hx, hy]) => hx === s.x && hy === s.y))) { damage(st, true); if (st.over) return; }
+      const lit = DF_.erupt(st.df, kp, lines, st.posts); st.posts = lit.posts;
+      if (lit.pylon) { const e = st.ents.find(q => q.alive && q.id === lit.pylon.id); if (e) { kill(st, e); DF_.trodden(st.df, 'gk'); } }
       freeKeeper(st, kp);
-      st.lance = DF_.beams(R, kp.hp, kp.x, s, st.ents, st.cells, aim || s);
+      st.lance = DF_.stomps(R, kp.legs, kp.x, s, st.ents, st.cells, st.posts);
       kp.step = R.strideOf(d6(rnd));
-    } else st.lance = [];
+    } else { st.lance = []; st.posts = []; }
     const om = omOf(st);
     const finale = T.altitudeFinale && om && om.hp === 1 && !st.lab?.rockets && R.altitudeVolley;
     if (om && om.alive && s.y >= OM_Y) {
@@ -538,7 +549,7 @@ function create(R) {
       if (R.dartFires(DF, DS)) { TP[c] = .5; TI[c++] = i; }
     }
     const r0 = perkOn(st, 'ghost') ? SALV.ghostPenalty : 0;
-    if (ix.kp && ix.kp.alive && ix.lnN[k] > (a > 2 ? 1 : 0) && y >= KEEP_WAKE && y <= KEEP_Y) { TP[c] = 1; TI[c++] = ix.kpI; }
+    if (ix.kp && ix.kp.alive && ix.lnN[k] && y >= KEEP_WAKE && y <= KEEP_Y) { TP[c] = 1; TI[c++] = ix.kpI; }
     for (const i of ix.guns) {
       const e = st.ents[i]; if (DIST[(e.y * W + e.x) * N + k] > 2) continue;
       const need = R.gunNeed(e, x, y, a, (st.radar[e.zone] ? 1 : 0) + r0); if (need) { TP[c] = pOf(need); TI[c++] = i; }
@@ -573,15 +584,18 @@ function create(R) {
   /* fuel pods on the board: TUNE.fuelPods in each of Sectors A and B (3 each before v0.24.0) */
   const PODS = 2 * (R.TUNE.fuelPods || 3);
   const fuelNeed = (y, hp, khp) => Math.max(0, ZONE_Y - y) / 2.6 + 2 + hp * 1.6 + khp * 1.5;
-  /* KD[kx*N+k]: hexes from k to the nearest arena hex with a clear line (N, NE or NW, 4 hexes) to a Gatekeeper at column kx */
-  const KD = new Int8Array(ARENA ? W * N : 0);
-  if (ARENA) for (let kx = 0; kx < W; kx++) {
-    const kk = KEEP_Y * W + kx, on = [];
-    for (let y = ARENA_Y0; y < KEEP_Y; y++) for (let x = 0; x < W; x++) {
-      const k0 = y * W + x;
-      for (const d of [0, 1, 5]) { let k = k0; for (let r = 1; r <= 4; r++) { k = STEP[d * N + k]; if (k < 0 || !inArena((k / W) | 0)) break; if (k === kk) { on.push(k0); break; } } }
+  /* KD[leg][kx*N+k]: hexes from k to the nearest arena hex with a line (4 hexes) to that leg of a Gatekeeper at column kx */
+  const KD = {};
+  if (ARENA) for (const d of [0, 1, 5]) {
+    const at = KD[DF_.LEG_AT[D[d]]] = new Int8Array(W * N);
+    for (let kx = 0; kx < W; kx++) {
+      const kk = KEEP_Y * W + kx, on = [];
+      for (let y = ARENA_Y0; y <= KEEP_Y; y++) for (let x = 0; x < W; x++) {
+        const k0 = y * W + x; let k = k0;
+        for (let r = 1; r <= 4; r++) { k = STEP[d * N + k]; if (k < 0 || !inArena((k / W) | 0)) break; if (k === kk) { on.push(k0); break; } }
+      }
+      for (let k = 0; k < N; k++) { let bd = 9; for (const h of on) bd = Math.min(bd, DIST[k * N + h]); at[kx * N + k] = bd; }
     }
-    for (let k = 0; k < N; k++) { let bd = 9; for (const h of on) bd = Math.min(bd, DIST[k * N + h]); KD[kx * N + k] = bd; }
   }
   /* close ramps from 0 at row 21 to 1 at the approach zone, so no feature jumps at its edge */
   function featsOf(q, f) {
@@ -615,7 +629,7 @@ function create(R) {
     // the sealed wall has no gate while the Gatekeeper stands: the keeper features weigh the fight instead
     if (y < ZONE_Y) for (const wr of WALLS) { if (y >= wr || wr - y > 5) continue; if (!(ix.sealed && wr === R.INNER_Y)) gate = ix.gate[wr][x * 4 + a] * (6 - (wr - y)) / 5; break; }
     const kp = ix.kp, kAlive = !!(kp && kp.alive);
-    const kline = kAlive && y >= KEEP_WAKE - 2 && y <= KEEP_Y ? Math.min(3, Math.max(...R.keeperWays(kp.x, kp.step).map(w => KD[w.x * N + k]))) : 0;   // it picks the worse of the two hexes it can reach
+    const kline = kAlive && y >= KEEP_WAKE - 2 && y <= KEEP_Y ? Math.min(3, Math.max(...R.keeperWays(kp.x, kp.step, null, kp.legs).map(w => Math.min(...kp.legs.map(d => KD[d][w.x * N + k]))))) : 0;   // it picks the worse of the two hexes it can reach
     let spire = 0;
     if (y >= ZONE_Y - 8 && om && om.alive) { let bd = 9; for (let i = 0; i < SPIRES.length; i++) if (!ix.shut.includes(i)) bd = Math.min(bd, DIST[(SPIRE_Y * W + SPIRES[i]) * N + k]); spire = Math.min(8, Math.max(0, bd - 2)); }
     return { x, y, a, fuel, hull, hp: om && om.alive ? om.hp : 0, sh: ix.nSh, open: ix.nOpen, gens: ix.nGens, pods, reps, rocket, gate, spire, podLine,
@@ -647,13 +661,15 @@ function create(R) {
     q.hull = h0; return v;
   }
   /* the value of shot h (hit or miss) on top of a move whose response is in TP/TI[0..c) */
-  function shotValue(q, h, c, base, hull) {
+  function shotValue(q, h, c, base, hull, st, k) {
     const p = pOf(h.need); let hv;
     if (h.sh) {   // the hit only breaks a shield
       save(q); if (h.sec >= 0) { q.sh--; q.open++; } hv = EV(q, c, -1, hull) + (h.sec < 0 ? 0.03 : 0); restore(q);
     } else if (h.e.type === 'overmind' && h.e.hp <= 1) hv = 1;
     else {
-      let kills = -1; if (h.e.hp <= 1) for (let t = 0; t < c; t++) if (TI[t] === h.i) { kills = h.i; break; }
+      // (a cut leg's line never erupts: its hit goes if no other line covers the hex)
+      const safe = h.leg && !st.lance.some(l => l.d !== h.leg && cfHexes(st, l).some(([hx, hy]) => hy * W + hx === k));
+      let kills = -1; if (h.e.hp <= 1 || safe) for (let t = 0; t < c; t++) if (TI[t] === h.i) { kills = h.i; break; }
       save(q); const changed = hitQ(q, h.e);
       hv = !changed && kills < 0 ? base : EV(q, c, kills, q.hull - SAVE.hull + hull);
       restore(q);
@@ -668,13 +684,16 @@ function create(R) {
      could be taken before it instead, and pv[i] is the move's value with pres[i] taken first. */
   function score(st, ix, n, canShoot, pres) {
     const s = st.ship, x = n.k % W, y = (n.k / W) | 0, a = n.a;
-    let hull = s.hull - n.haz; const fuel = s.fuel - n.fuel, dead = -1 + y * 1e-3;
+    // the Deflector absorbs flying into the light, and that uses it up
+    const soak = n.burn && perkOn(st, 'deflector') ? 1 : 0;
+    let hull = s.hull - n.haz + soak; const fuel = s.fuel - n.fuel, dead = -1 + y * 1e-3;
     const pv = pres.length ? new Array(pres.length) : null;
     if (hull <= 0 || fuel <= 0) {
       for (let i = 0; i < pres.length; i++) pv[i] = pres[i].e.type === 'overmind' && pres[i].e.hp <= 1 && !pres[i].sh ? pOf(pres[i].need) : dead;
       return { v: dead, post: null, pv };
     }
     const c = threatsAt(st, ix, n), q = qAt(st, ix, x, y, a, fuel, hull);
+    if (soak) q.defl = 0;
     // salvage canisters the move flies through (not the hex it starts on): supplies, a perk, or the Gatekeeper's banked perk
     let bonus = 0;
     if (st.salv.length) {
@@ -690,8 +709,8 @@ function create(R) {
     }
     const base = EV(q, c, -1, hull);
     let v = base, post = null;
-    if (canShoot) for (const h of shots(st, ix, x, y, a)) { const val = shotValue(q, h, c, base, hull); if (val > v + 1e-9) { v = val; post = h; } }
-    for (let i = 0; i < pres.length; i++) pv[i] = shotValue(q, pres[i], c, base, hull);
+    if (canShoot) for (const h of shots(st, ix, x, y, a)) { const val = shotValue(q, h, c, base, hull, st, n.k); if (val > v + 1e-9) { v = val; post = h; } }
+    for (let i = 0; i < pres.length; i++) pv[i] = shotValue(q, pres[i], c, base, hull, st, n.k);
     // V can't see time: a Somersault looks as safe as standing still and costs only the fuel. Tax it, so the quick score
     // loops to fire again rather than to wait (tuned with tools/hex-sim/bench.js; playouts weigh the rest).
     if (n.loop) bonus -= LOOP_TAX;

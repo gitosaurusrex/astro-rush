@@ -2,6 +2,8 @@
 
 Since v0.51.0 the Gatekeeper and the Overmind fight without dice. In the sectors the thrust die and to-hit rolls stay as they were.
 
+Since v0.54.0 the Gatekeeper [stomps](../gatekeeper-fight/README.md) instead of firing beams: its relay and mirrors (rules 9 and 10) are gone, and the ring without arrows shows where it will walk.
+
 Straight into a fight, from `?debug`:
 
 - [The Gatekeeper](../../index.html?debug&fight=gatekeeper), then Sector B with dice, then the Overmind

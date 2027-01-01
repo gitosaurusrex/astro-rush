@@ -15,7 +15,7 @@ const assert=require('node:assert/strict');
    for(const e of s.ents)if(e.type==='fighter')e.alive=false;
    a.syncRP();a.snapCamera();a.raiseEdge(a.DBG.ARENA_Y0);
    Object.assign(a.keeper,{x:4,step:6});a.S.shot=true;await a.keeperPhase();
-   Object.assign(a.keeper,{x:4,step:3,sh:0});s.lance=a.rules.DiceFree.beams({W:9,ARENA_Y0:a.DBG.ARENA_Y0,KEEP_Y:a.DBG.KEEP_Y,pickLance:a.pickLance,...a.rules},3,4,s.ship,s.ents,s.cells);s.shot=false;a.syncRP();   // its beams from the middle, shield down
+   Object.assign(a.keeper,{x:4,step:3,sh:0});s.lance=a.rules.DiceFree.stomps({W:9,...a.rules},a.rules.DiceFree.LEGS,4,s.ship,s.ents,s.cells,s.posts);s.shot=false;a.syncRP();   // its lines from the middle, shield down
    a.setAim('N');a.refresh()
   });
   await page.waitForFunction(()=>document.getElementById('toast').hasAttribute('data-off'));
@@ -30,6 +30,6 @@ const assert=require('node:assert/strict');
   await page.click('#zPhoto');
   await (await download).saveAs(file('rail'));
   assert.deepEqual(errors,[]);
-  console.log('Gatekeeper, three warnings, live target and rail photo captured.')
+  console.log('Gatekeeper, three warnings, live target and close-up photo captured.')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

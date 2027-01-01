@@ -5,8 +5,8 @@
 // column letters stay in sight, every hex name is at least 9 px, the zone band reads its rows from the game, and the
 // strip follows the Skiff when the view opens and when a replay step moves it off screen.
 // Since v0.37.1 it also sets the arena and the approach zone directly (no flying there) and checks the pieces added since
-// v0.28.0: the sealed wall, the Gatekeeper's rail and fan of laser beams, All Range Mode rows, the edge force fields,
-// the spires' crossfire fan, salvage needs, the banked perk, and replay formats 1 to 4 (4, v0.49.0: the fights).
+// v0.28.0: the sealed wall, the Gatekeeper's legs, stomp lines and light posts, All Range Mode rows, the edge force fields,
+// the spires' crossfire fan, salvage needs, the banked perk, and replay formats 1 to 5 (4, v0.51.0: the fights; 5, v0.54.0: the stomp).
 //   node debugview.js [turns]      SHOT=<path prefix> also saves <prefix>-live.png and <prefix>-replay.png (1440x900 @2x)
 const {open,start,ROOT}=require('./lib');
 const path=require('path'),os=require('os');
@@ -121,31 +121,31 @@ const turns=+(process.argv[2]||6);
  ok(!verr.length,'viewer errors: '+verr.join('; '));
  await v.close();
  // ---- the pieces added since v0.28.0 (v0.37.1): each state is set directly, nothing is flown there ----
- // the arena: the Gatekeeper awake on its rail, its fan of three warned, the Skiff on the straight beam, the edge field up
+ // the arena: the Gatekeeper awake with two legs left, both lines warned, a light post up, the Skiff on the hind leg's line, the edge field up
  const arena=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,k=A.keeper;
   for(const q of S.ents)if(['missile','fighter'].includes(q.type))q.alive=false;
   S.pity=0; // Use the base salvage odds regardless of missed drops during the history check.
-  k.alive=true;k.hp=2;k.x=4;for(const c of S.cells[D.INNER_Y]){c.w=D.SEAL_W;c.seal=true}
-  s.x=4;s.y=D.ARENA_Y0+2;s.alt=1;s.hull=4;s.fuel=20;S.phase='move';S.thrust=2;S.left=2;S.plan=1;S.shot=false;S.cf=[];S.lance=A.lanceLines(k.x);S.bank={k:'deflector'};
+  k.alive=true;k.legs=['SW','S'];k.hp=2;k.x=4;S.posts=[{x:2,y:D.ARENA_Y0,t:2}];for(const c of S.cells[D.INNER_Y]){c.w=D.SEAL_W;c.seal=true}
+  s.x=4;s.y=D.ARENA_Y0+2;s.alt=1;s.hull=4;s.fuel=20;S.phase='move';S.thrust=2;S.left=2;S.plan=1;S.shot=false;S.cf=[];S.lance=A.lanceLines(k.x).filter(l=>l.d!=='SE');S.bank={k:'deflector'};
   const om=A.overmind;om.shields=[1,3];om.down=[];om.hp=5;om.alive=true;A.syncRP();await A.raiseEdge(D.ARENA_Y0);A.refresh();A.debugView(true);await new Promise(r=>setTimeout(r,400));
   const dv=document.getElementById('dv'),tx=[...dv.querySelectorAll('.dv-board text')].map(t=>t.textContent);
-  return{dump:A.debugDump(),top:dv.querySelector('.dv-top').textContent,seal:tx.filter(t=>/^SEAL W4$/.test(t)).length,labels:tx.filter(t=>/^GL /.test(t)),
+  return{dump:A.debugDump(),top:dv.querySelector('.dv-top').textContent,seal:tx.filter(t=>/^SEAL W4$/.test(t)).length,labels:tx.filter(t=>/^ST /.test(t)),lit:tx.filter(t=>/^LP /.test(t)),posts:dv.querySelectorAll('.dv-board .dv-post').length,
    rail:[...dv.querySelectorAll('.dv-board polyline')].some(l=>l.getAttribute('stroke')==='#ffc94a'),edge:dv.querySelectorAll('.dv-board path[stroke="#bff6ff"]').length,
    gk:[...dv.querySelectorAll('.dv-p1 tr')].map(r=>r.textContent).find(t=>t.startsWith('GK')),hot:!!dv.querySelector('.dv-p1 tr td.dv-hot'),D:{A0:D.ARENA_Y0,IY:D.INNER_Y,ZY:D.ZONE_Y,W:D.W}}});
  const AD=arena.D;
  ok(arena.seal===AD.W,`sealed wall drawn as SEAL W4 on every column (${arena.seal})`);
- ok(arena.rail,'the Gatekeeper\'s rail is drawn');ok(arena.edge===1,'the arena\'s edge field is drawn');
- ok(arena.labels.join()==='GL SW always,GL S always,GL SE always','the fan of three laser beams is named with its roll: '+arena.labels.join());
- ok(/GATEKEEPER E\d+ · 2\/3 HP · awake/.test(arena.top)&&/ON WARNED LINE GL S \(hits always\)/.test(arena.top),'header: the Gatekeeper awake, the Skiff on the straight beam');
- ok(/awake · beams SW S SE · SKIFF ON S · walks \d to/.test(arena.gk||'')&&arena.hot,'the Gatekeeper\'s row: beams, the Skiff on one, in red: '+arena.gk);
+ ok(!arena.rail&&arena.posts===1&&arena.lit.join()==='LP 2','a light post with its turns left, and no rail');ok(arena.edge===1,'the arena\'s edge field is drawn');
+ ok(arena.labels.join()==='ST SW always,ST S always','the lines of the legs it has left are named: '+arena.labels.join());
+ ok(/GATEKEEPER E\d+ · 2\/3 legs \(SW S\) · awake/.test(arena.top)&&/ON WARNED LINE ST S \(hits always\)/.test(arena.top),'header: the Gatekeeper awake, the Skiff on a warned line');
+ ok(/awake · legs SW S · stomps SW S · SKIFF ON S · walks \d to/.test(arena.gk||'')&&arena.hot,'the Gatekeeper\'s row: legs and lines, the Skiff on one, in red: '+arena.gk);
  ok(arena.dump.includes(`ALL RANGE MODE rows ${AD.A0+1}–${AD.IY-1}, ${AD.ZY+1}–`)&&arena.dump.includes(`EDGE FIELD behind row ${AD.A0+1}`),'dump: All Range Mode rows and the edge field');
- ok(arena.dump.includes(`SEALED WALL row ${AD.IY+1} A–I W4`)&&/LASER BEAM GL S from the Gatekeeper at E\d+ going S, always hits · SKIFF ON IT/.test(arena.dump),'dump: the sealed wall and the beams');
+ ok(arena.dump.includes(`SEALED WALL row ${AD.IY+1} A–I W4`)&&/STOMP LINE ST S from the Gatekeeper's hind leg at E\d+ going S, always hits · SKIFF ON IT/.test(arena.dump)&&/LIGHT POSTS .*: C31 2 turns/.test(arena.dump),'dump: the sealed wall, the stomp lines and the light posts');
  ok(/banked deflector/.test(arena.dump)&&/· die rolls \w+/.test(arena.dump),'dump: the banked perk and the Die rolls setting');
  ok(/salvage 1[4-7]\+/.test(arena.dump),'dump: salvage d20 needs on guns');
  if(SHOT)await page.screenshot({path:SHOT+'-arena.png'});
  // after the fall: the wall is gone, the arena is plain hexes, no edge field there; the approach zone with four firing spires
  const zone=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;A.kill(A.keeper);for(const r of S.cells)for(const c of r)if(c.seal){c.w=0;c.seal=c.pit=false}
-  const om=A.overmind;om.down=[0];om.hp=4;om.shields=[1,3];S.lance=[];
+  const om=A.overmind;om.down=[0];om.hp=4;om.shields=[1,3];S.lance=[];S.posts=[];
   s.x=3;s.y=D.ZONE_Y+1;s.alt=1;S.cf=A.rules.planVolley(s,om,S.ents,S.turn);
   S.salv=[];A.dropAt(s.x+1,s.y+1,'perk','lock');A.syncRP();A.refresh();await new Promise(r=>setTimeout(r,400));
   const dv=document.getElementById('dv'),tx=[...dv.querySelectorAll('.dv-board text')].map(t=>t.textContent);
@@ -165,8 +165,8 @@ const turns=+(process.argv[2]||6);
  // Export the two-step rocket and also open both earlier replay formats.
  await page.evaluate(()=>{const A=__astroRush;const S=A.S;S.ents.push({type:'missile',id:S.nextId++,alive:true,x:5,y:A.DBG.SPIRE_Y,alt:1,hp:1,fresh:true})});
  const r4=await page.evaluate(()=>__astroRush.debugReplay()),f3=path.join(os.tmpdir(),'dv-format3.json');
- ok(r4.formatVersion===4&&r4.snaps.every(q=>q.S.df)&&!r4.rules.NEED,'format 4: a mission carries the boss fights\' state');
- const r3=JSON.parse(JSON.stringify(r4));r3.formatVersion=3;r3.rules.NEED={crossfire:4,laser:5};for(const q of r3.snaps)delete q.S.df;   // as files from before v0.51.0 were
+ ok(r4.formatVersion===5&&r4.snaps.every(q=>q.S.df&&q.S.posts)&&r4.rules.KEEP_EDGE===3&&!r4.rules.NEED,'format 5: a mission carries the boss fights\' state');
+ const r3=JSON.parse(JSON.stringify(r4));r3.formatVersion=3;r3.rules.NEED={crossfire:4,laser:5};for(const q of r3.snaps){delete q.S.df;delete q.S.posts}   // as files from before v0.51.0 were
  ok(r3.snaps.at(-1).S.ents.some(e=>e.fresh),'format 3 records the rocket speed');
  const r2=JSON.parse(JSON.stringify(r3));r2.formatVersion=2;delete r2.rules.FIGHT_START;for(const q of r2.snaps)for(const e of q.S.ents)delete e.fresh;
  ok(r2.formatVersion===2&&r2.rules.NEED&&r2.rules.NEED.laser===5&&r2.rules.KEEP_WAKE!=null&&r2.snaps.every(q=>q.sneed&&q.dice),'replay format 2: rules and per-turn salvage needs');
@@ -180,20 +180,26 @@ const turns=+(process.argv[2]||6);
   ok(t.includes('homing · '+(want===3?2:3)+' hexes next'),'rocket speed in format '+want);
   ok(want>=2?/hits the Skiff on 4\+/.test(t)&&/salvage 1[4-7]\+/.test(t):!/hits the Skiff on/.test(t),`format ${want}: to-hit rolls ${want>=2?'shown':'left out'}`);
   if(SHOT&&want===3)await pg.screenshot({path:SHOT+'-viewer-zone.png'});await pg.close()}
- // Format 4: a boss fight without dice (v0.51.0). Live and in the viewer: its settings, the Pylon clock, the next Pylon's hex, certain hits.
+ // Formats 4 and 5: a boss fight without dice (v0.51.0). Live and in the viewer: its settings, the Pylon clock, the next Pylon's hex, certain hits.
  {const free=await page.evaluate(async()=>{const A=__astroRush,wait=async()=>{for(let i=0;i<1500&&(A.busy||A.S.phase!=='move');i++)await new Promise(r=>setTimeout(r,20))};
    document.getElementById('dv').hidden||A.debugView(false);A.S.phase='move';await A.startArenaLab(new URLSearchParams('overmind=free&fight=gatekeeper'));await wait();
-   const keep=A.debugDump();A.S.df.kp={at:0,t:1,next:2};const gate=A.debugDump();await A.startArenaLab(new URLSearchParams('overmind=free&shields=2'));await wait();const up=A.debugDump();
+   const keep=A.debugDump(),gk=A.debugReplay();A.S.df.kp={at:0,t:1,next:2};const gate=A.debugDump();await A.startArenaLab(new URLSearchParams('overmind=free&shields=2'));await wait();const up=A.debugDump();
    A.S.ents.find(e=>e.boss&&e.alive).alive=false;A.S.df.py={at:0,t:1,next:2};A.debugView(true);await new Promise(r=>setTimeout(r,300));
-   return{keep,gate,up,next:document.querySelectorAll('#dv polygon.dv-next').length,down:A.debugDump(),file:A.debugReplay()}});
-  ok(/NO DICE · thrust 3/.test(free.keep)&&/SHIELDED \(breaks on a hit\)/.test(free.keep)&&/shield in 3 · kill: \+2 fuel, back 2 turns later/.test(free.keep)&&/walks \d to [A-I]35/.test(free.keep)&&/LASER BEAM GL S .*always hits/.test(free.keep),'dump: the Gatekeeper');ok(/next Pylon in 1 at H32/.test(free.gate),'dump: the Gatekeeper\'s next Pylon');
+   return{keep,gk,gate,up,next:document.querySelectorAll('#dv polygon.dv-next').length,down:A.debugDump(),file:A.debugReplay()}});
+  ok(/NO DICE · thrust 3/.test(free.keep)&&/SHIELDED \(breaks on a hit\)/.test(free.keep)&&/shield in 3 · kill: \+2 fuel, back 2 turns later/.test(free.keep)&&/walks \d to [A-I]35/.test(free.keep)&&/STOMP LINE ST S .*always hits/.test(free.keep),'dump: the Gatekeeper');ok(/next Pylon in 1 at H32/.test(free.gate),'dump: the Gatekeeper\'s next Pylon');
   ok(/holds 2 shields \(starts with 2, 0 sector Pylons down\), 1 rocket at once, Pylon shield in 3/.test(free.up)&&/B60 .*shield in 3 · kill: \+2 fuel, back 2 turns later/.test(free.up)&&/CROSSFIRE .*always hits/.test(free.up)&&!/hits the Skiff on/.test(free.up),'dump: the Overmind');
   ok(free.next===1&&/next Pylon in 1 at H60/.test(free.down),'the next Pylon is marked on its hex and named');
-  ok(free.file.formatVersion===4&&free.file.snaps.at(-1).S.df.py.next===2,'the replay carries the fight');
-  const f4=path.join(os.tmpdir(),'dv-format4.json');fs.writeFileSync(f4,JSON.stringify(free.file));const pg=await browser.newPage({viewport:{width:1440,height:900}}),pe=[];pg.on('pageerror',e=>pe.push(e.message));
+  ok(free.file.formatVersion===5&&free.file.snaps.at(-1).S.df.py.next===2,'the replay carries the fight');
+  const f4=path.join(os.tmpdir(),'dv-format5.json');fs.writeFileSync(f4,JSON.stringify(free.file));const pg=await browser.newPage({viewport:{width:1440,height:900}}),pe=[];pg.on('pageerror',e=>pe.push(e.message));
   await pg.goto('file://'+path.join(ROOT,'tools','replay.html'));await pg.setInputFiles('#pick',f4);await pg.waitForFunction(()=>window.__dvViewer,null,{timeout:10000});
   const t=await pg.evaluate(()=>__dvViewer.dump()),marks=await pg.evaluate(()=>document.querySelectorAll('polygon.dv-next').length);
-  ok(!pe.length&&/next Pylon in 1 at H60/.test(t)&&/always hits/.test(t)&&marks===1,'viewer opens a format 4 file: '+pe.join('; '));
-  if(SHOT)await pg.screenshot({path:SHOT+'-viewer-free.png'});await pg.close()}
+  ok(!pe.length&&/next Pylon in 1 at H60/.test(t)&&/always hits/.test(t)&&marks===1,'viewer opens a format 5 file: '+pe.join('; '));
+  if(SHOT)await pg.screenshot({path:SHOT+'-viewer-free.png'});await pg.close()
+  /* a format 4 file, from before the stomp: laser beams, the relay's too, and the rail */
+  const old=free.gk,q=old.snaps.at(-1).S,o4=path.join(os.tmpdir(),'dv-format4.json');old.formatVersion=4;delete old.rules.KEEP_EDGE;for(const n of old.snaps){delete n.S.posts;delete n.S.df.hard;for(const e of n.S.ents)delete e.legs}
+  q.ents.find(e=>e.type==='keeper').hp=2;q.lance=[{d:'S',x:4,hexes:[[4,33],[4,32]]},{d:'S',x:6,relay:true,hexes:[[6,34],[6,33]]}];fs.writeFileSync(o4,JSON.stringify(old));
+  const p4=await browser.newPage({viewport:{width:1440,height:900}}),e4=[];p4.on('pageerror',e=>e4.push(e.message));await p4.goto('file://'+path.join(ROOT,'tools','replay.html'));await p4.setInputFiles('#pick',o4);await p4.waitForFunction(()=>window.__dvViewer,null,{timeout:10000});
+  const d4=await p4.evaluate(()=>({t:__dvViewer.dump(),rail:!!document.querySelector('.dv-board polyline[stroke="#ffc94a"]')}));
+  ok(!e4.length&&/2\/3 HP/.test(d4.t)&&/LASER BEAM GL S from the Gatekeeper at/.test(d4.t)&&/LASER BEAM GR S from the Gatekeeper's relay/.test(d4.t)&&d4.rail,'viewer opens a format 4 file with the old beams: '+e4.join('; '));await p4.close()}
  console.log(JSON.stringify({passed:!fail.length,fail,turn:live.turn,history:live.hist.turns,replayTop:rep.top},null,1));
  console.log('errors',errors);await browser.close();process.exit(fail.length?1:0)})();

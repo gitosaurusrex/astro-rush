@@ -935,12 +935,14 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
  <ul>
   <li><b>All Range Mode.</b> In the Gatekeeper's arena (until it falls) and in the approach zone you can hold position or fly in any direction inside the arena. The rear field blocks your return. Fire along any of the six hex lines. Aim lines lead only to targets you can hit. Select a target or cycle with Q / E. During Attack you can also tap a line.</li>
   <li><b>No dice.</b> In both boss fights you get 3 thrust every turn and nothing misses: not your ray, their beams or rockets.</li>
-  <li><b>Red hexes</b> are warned fire: the Gatekeeper's laser beams or the Overmind's crossfire. End your turn on one and you lose one shield, however many beams cross it. At ALT 3 the relay's beams and beams that have turned back pass beneath you, so those hexes aren't red when you plan ALT 3; the rest still hit you up there. There is nearly always a hex off the red within one thrust.</li>
+  <li><b>Red hexes</b> are hit when your turn ends: by the Gatekeeper's stomp or the Overmind's crossfire. End your turn on one and you lose one shield, however many lines cross it. At ALT 3 the Overmind's reflected beams pass beneath you, so those hexes aren't red when you plan ALT 3; everything else still hits you up there. There is nearly always a hex off the red within one thrust.</li>
   <li><b>Shields break.</b> A boss's shield takes one hit and is gone. A shielded spire can still fire.</li>
-  <li><b>Pylons</b> rise in both arenas. The number over one counts the turns to the next shield it makes. Destroy it with one hit from ALT 0 for 2 fuel. Another rises 2 turns later on the far side; a cyan ring marks the hex a turn ahead.</li>
-  <li><b>See the answer first.</b> Point at a hex, or tap it once, to see what the boss will do if you stop there: a gold ring where the Gatekeeper will stop and an orange frame where its relay will fire from, or gold frames round the spires the Overmind will leave open.</li>
+  <li><b>Pylons</b> rise in both arenas. The number over one counts the turns to the next shield it makes. Destroy it with one hit from ALT 0 for 2 fuel. The Gatekeeper's own stomp destroys one that stands in its way, and you still get the fuel. Another rises 2 turns later on the far side; a cyan ring marks the hex a turn ahead.</li>
+  <li><b>See the answer first.</b> Point at a hex, or tap it once, to see what the boss will do if you stop there: a gold ring where the Gatekeeper will stop, or gold frames round the spires the Overmind will leave open.</li>
   <li><b>Two perks change here.</b> <b>Targeting lock:</b> your next shot at a shielded boss goes through the shield and hits what is behind it, which uses up the lock. The shield stays up. <b>Ghost signal:</b> the boss aims at the hex you started the turn on, marked in violet, not the one you stop on. Up to 3 turns; rockets still find you.</li>
-  <li><b>The Gatekeeper</b> walks a gold track in front of the sealed inner wall, at the end of Sector A. After you move it walks 1 to 6 hexes left or right, turning back at the ends. Gold frames mark the two hexes it can reach, and it picks the one that leaves you the worse shot. Its relay follows you to the column you stop in and fires a second fan from there. Hit it 3 times from ALT 0–2, plus once for each shield, and the wall sinks away. At 2 hits left, its beams also turn back off the arena's sides. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
+  <li><b>The Gatekeeper</b> stands on three legs in front of the sealed inner wall, at the end of Sector A. Cut all three and the wall sinks away. Each leg can only be hit along its own line, from ALT 0–2: fire straight up its column for the hind leg, up and to the right for its left leg, up and to the left for its right leg. A hit on its shield only breaks the shield.</li>
+  <li><b>The stomp.</b> Each leg marks a red line across the arena. When your turn ends it stomps, and a light post erupts on every red hex. Cut a leg first and its line never erupts. The posts stand through your next turn, or your next two once it has lost a leg, and two from the start on later levels. Flying onto a post's hex costs one shield at any altitude, but only one a turn however many you cross. Staying on one is free, and your ray passes through them.</li>
+  <li><b>Its walk.</b> After the stomp it walks 1 to 6 hexes left or right, turning back at the ends. Gold frames mark the two hexes it can reach, and it picks the one that leaves you the worse shot. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. Wherever you cross, the fight starts with your Skiff in the middle of the back row, at the altitude you flew in on. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. It starts with 4 shields, one fewer for each sector Pylon you destroyed; with both destroyed, its first arena Pylon also comes 2 turns late. Before each of your turns it moves its shields to the spires you can hit most easily, but one spire always stays open. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one.</li>
   <li><b>Crossfire.</b> With five spires, the one with the nearest beam fires. At four or fewer, every surviving spire can fire. Destroy a spire to cancel just its fan. At three spires, one diagonal per fan can bounce off the rim. At two or fewer, both can bounce.</li>
@@ -976,7 +978,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.53.4',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.54.0',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -993,13 +995,11 @@ const TUNE={
  genBonus:500,       // points for each Pylon
  wallShields:4,      // shields the Overmind starts its fight with; each sector Pylon destroyed takes one (2 until v0.51.0, when shields started to break)
  spirePts:400,       // points for each of the Overmind's five spires knocked out
- keeperHits:3,       // hits to destroy the Gatekeeper, the mid-level miniboss (v0.28.0)
+ keeperHard:2,       // the first level whose Gatekeeper fights on its harder setting: posts always stand two turns, its Pylon shields every 2 (v0.54.0; 1: every level, 99: none)
  keeperStride:6,     // the most hexes the Gatekeeper walks along its rail in a turn: 1 to this many, rolled out of sight and shown before you move (v0.51.0)
  keeperPts:800,      // points for the Gatekeeper
  keeperFuel:3,       // fuel the Gatekeeper's wreck gives back (the fight costs about 3)
  cpFuel:15,          // Continue from the Gatekeeper's arena (v0.44.0): never less fuel than this (half a tank)
- lanceFan:1,         // 1: the Gatekeeper warns a fan of three lances each turn (down-left, straight down its column, down-right); 0: only the diagonal nearest you (until v0.33.0)
- lanceReach:12       // hexes each lance reaches across the arena (12: all of it)
 };
 /* The board, in flight order (internal rows; the board labels add 1): deep space, the outer wall, Sector A, the inner
    wall, Sector B, the approach zone and the Overmind. v0.24.0 doubled the sectors (8 / 9 / 10 rows before), and v0.50.0
@@ -1025,10 +1025,10 @@ const inZone=y=>y>=ZONE_Y;
    from the Overmind (the user's ask, v0.48.0). It keeps its altitude, fuel and shields. */
 const FIGHT_START={x:W>>1,y:ZONE_Y};
 /* The Gatekeeper (v0.28.0): the mid-level miniboss. The last rows of Sector A, ARENA_Y0 to KEEP_Y, are its arena, where
-   All Range Mode switches on, as in the approach zone. It walks a rail (its gold track) along row KEEP_Y in front of the inner wall, which
+   All Range Mode switches on, as in the approach zone. It walks along row KEEP_Y, its rail, in front of the inner wall, which
    is sealed (full height, every altitude) until the Gatekeeper falls and the wall sinks into the deck. You can't fly back
    out of the arena's near edge. Sector A's own pieces stop 3 rows short of the arena, so no gun reaches into it.
-   The row between its track and the wall, PIT_Y, is a dark trench (v0.50.0, the user's ask): it gives the Gatekeeper room to
+   The row between its rail and the wall, PIT_Y, is a dark trench (v0.50.0, the user's ask): it gives the Gatekeeper room to
    stand square on its hex. Its cells are sealed like the wall's (and marked pit), so nothing flies in behind the Gatekeeper,
    where none of its beams reach; they open with the wall. */
 const PIT_Y=INNER_Y-1,KEEP_Y=PIT_Y-1,ARENA_Y0=KEEP_Y-4,SEAL_W=4;
@@ -1131,7 +1131,7 @@ const SPEC={
  flak:{hp:2,h:2,pts:250,name:'Ion tower'},
  repair:{hp:1,h:1,pts:100,name:'Repair cell'},
  gen:{hp:TUNE.genHits,h:1,pts:TUNE.genBonus,name:'Pylon'},
- keeper:{hp:TUNE.keeperHits,h:3,pts:TUNE.keeperPts,name:'Gatekeeper'},
+ keeper:{hp:DiceFree.LEGS.length,h:3,pts:TUNE.keeperPts,name:'Gatekeeper'},
  overmind:{hp:SECTIONS.length,h:3,pts:TUNE.spirePts,name:'The Overmind'}};
 const PH={turret:.44,fuel:.4,repair:.38,radar:.2,flak:.88,gen:.5,overmind:1.3,keeper:1.35};
 /* Salvage drops. Every number here mirrors design/salvage/SALVAGE.md: change the doc first, then this. */
@@ -1217,6 +1217,12 @@ const SFX={
  titleSelect:{"wave_type":0,"p_env_attack":0,"p_env_sustain":0.09,"p_env_punch":0.2,"p_env_decay":0.16,"p_base_freq":0.52,"p_freq_limit":0,"p_freq_ramp":0.05,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.25,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.15,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
  titleStart:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3609,"p_env_punch":0,"p_env_decay":0.3248,"p_base_freq":0.3078,"p_freq_limit":0,"p_freq_ramp":0.2239,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0.6642,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
  overmindExplosion:[[0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.35,"p_env_punch":0.7,"p_env_decay":0.6,"p_base_freq":0.1,"p_freq_limit":0,"p_freq_ramp":-0.04,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.25,"p_pha_ramp":-0.1,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1389,"sample_rate":44100,"sample_size":8}],[0,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0,"p_env_decay":0.5,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":-0.25,"p_freq_dramp":0,"p_vib_strength":0.3,"p_vib_speed":0.5,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":-0.05,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1389,"sample_rate":44100,"sample_size":8}],[180,{"wave_type":3,"p_env_attack":0.05,"p_env_sustain":0.5,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.04,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.4,"p_lpf_ramp":-0.04,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1389,"sample_rate":44100,"sample_size":8}],[520,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.5,"p_env_decay":0.45,"p_base_freq":0.16,"p_freq_limit":0,"p_freq_ramp":-0.08,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1389,"sample_rate":44100,"sample_size":8}]],
+ /* the Gatekeeper's stomp (v0.54.0): a sine thump falling from about 200 Hz to 40, the crack of the foot on the deck, a low body
+    whose overtones carry it on a phone's speaker, and the deck rumbling on while the light posts run out */
+ keeperStomp:[[0,{"wave_type":2,"p_env_attack":0.03,"p_env_sustain":0.2,"p_env_punch":0.8,"p_env_decay":0.55,"p_base_freq":0.25,"p_freq_limit":0,"p_freq_ramp":-0.215,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.0837,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.2},"reverb":{"room":0.8,"damp":0.7,"mix":0.2}}}],
+  [0,{"wave_type":3,"p_env_attack":0.04,"p_env_sustain":0.06,"p_env_punch":0.8,"p_env_decay":0.3,"p_base_freq":0.15,"p_freq_limit":0,"p_freq_ramp":-0.12,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.32,"p_lpf_ramp":-0.1,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.062,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.25}}}],
+  [0,{"wave_type":0,"p_env_attack":0.05,"p_env_sustain":0.14,"p_env_punch":0.6,"p_env_decay":0.4,"p_base_freq":0.2,"p_freq_limit":0,"p_freq_ramp":-0.17,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.2,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.2,"p_lpf_ramp":-0.02,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.031,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.25}}}],
+  [60,{"wave_type":3,"p_env_attack":0.1,"p_env_sustain":0.38,"p_env_punch":0,"p_env_decay":0.6,"p_base_freq":0.05,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.14,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.062,"sample_rate":44100,"sample_size":8}]],
  /* the sealed wall sinking into the deck (v0.28.0): a long, dark noise rumble under a low sine drone, about 3.4 s */
  wallRumble:[[0,{"wave_type":3,"p_env_attack":0.3,"p_env_sustain":0.95,"p_env_punch":0.1,"p_env_decay":0.7,"p_base_freq":0.045,"p_freq_limit":0,"p_freq_ramp":-0.02,"p_freq_dramp":0,"p_vib_strength":0.25,"p_vib_speed":0.12,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.16,"p_lpf_ramp":0,"p_lpf_resonance":0.3,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1626,"sample_rate":44100,"sample_size":8}],
   [0,{"wave_type":2,"p_env_attack":0.35,"p_env_sustain":0.9,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.07,"p_freq_limit":0,"p_freq_ramp":-0.03,"p_freq_dramp":0,"p_vib_strength":0.12,"p_vib_speed":0.25,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.5,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.108,"sample_rate":44100,"sample_size":8}]],
@@ -1244,7 +1250,7 @@ const SFX={
   [400,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.32,"p_env_punch":0.5,"p_env_decay":0.66,"p_base_freq":0.25,"p_freq_limit":0,"p_freq_ramp":-0.05,"p_freq_dramp":0,"p_vib_strength":0.1,"p_vib_speed":0.4,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.1,"p_pha_ramp":-0.05,"p_lpf_freq":0.5,"p_lpf_ramp":0,"p_lpf_resonance":0.2,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.047,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.3}}}]],
  /* v0.31.0: one row of the Gatekeeper's arena flickering out, a short buzzing power-down */
  armFlicker:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.07,"p_env_punch":0.35,"p_env_decay":0.16,"p_base_freq":0.34,"p_freq_limit":0,"p_freq_ramp":-0.28,"p_freq_dramp":0,"p_vib_strength":0.55,"p_vib_speed":0.72,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.3,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.55,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.06,"p_hpf_ramp":0,"sound_vol":0.18,"sample_rate":44100,"sample_size":8},
- /* the Gatekeeper's laser beams (v0.33.1): a rising whine while its crystals charge (about 1 s, the charge animation; played faster on Fast),
+ /* laser beams, since v0.54.0 only the Overmind's (v0.33.1): a rising whine while its crystals charge (about 1 s, the charge animation; played faster on Fast),
     then one crackling zap for the whole volley that dies away with the beams (about 0.7 s) */
  mirrorSignal:[[0,{"wave_type":2,"p_env_attack":0.016,"p_env_sustain":0.062,"p_env_punch":0.08,"p_env_decay":0.19,"p_base_freq":0.415,"p_freq_limit":0,"p_freq_ramp":0.025,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.035,"p_hpf_ramp":0,"sound_vol":0.15,"sample_rate":44100,"sample_size":8}],[38,{"wave_type":2,"p_env_attack":0.015,"p_env_sustain":0.045,"p_env_punch":0.08,"p_env_decay":0.16,"p_base_freq":0.508,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.035,"p_hpf_ramp":0,"sound_vol":0.107,"sample_rate":44100,"sample_size":8}]],
  mirrorDeploy:[[0,{"wave_type":1,"p_env_attack":0.21,"p_env_sustain":0.16,"p_env_punch":0.08,"p_env_decay":0.32,"p_base_freq":0.205,"p_freq_limit":0,"p_freq_ramp":0.188,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.25,"p_pha_ramp":-0.16,"p_lpf_freq":0.33,"p_lpf_ramp":0.34,"p_lpf_resonance":0,"p_hpf_freq":0.035,"p_hpf_ramp":0,"sound_vol":0.13,"sample_rate":44100,"sample_size":8}],[224,{"wave_type":2,"p_env_attack":0.01,"p_env_sustain":0.055,"p_env_punch":0.08,"p_env_decay":0.272,"p_base_freq":0.508,"p_freq_limit":0,"p_freq_ramp":0.025,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.035,"p_hpf_ramp":0,"sound_vol":0.18,"sample_rate":44100,"sample_size":8}],[239,{"wave_type":2,"p_env_attack":0.01,"p_env_sustain":0.04,"p_env_punch":0.08,"p_env_decay":0.227,"p_base_freq":0.621,"p_freq_limit":0,"p_freq_ramp":-0.02,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.035,"p_hpf_ramp":0,"sound_vol":0.13,"sample_rate":44100,"sample_size":8}]],
@@ -1398,7 +1404,7 @@ function makeLayout(seed,level=1){
  for(let x=0;x<W;x++){cells[INNER_Y][x]={w:SEAL_W,f:0,seal:true};cells[PIT_Y][x]={w:SEAL_W,f:0,seal:true,pit:true}}
  const add=o=>{o.id=id++;o.hp=SPEC[o.type].hp;o.alive=true;ents.push(o);return o};
  /* Only the two sector Pylons power the Overmind. Its six-row approach stays empty. */
- const fixed=[{type:'overmind',x:0,y:WALL_Y,zone:'C',shields:shieldStart(TUNE.wallShields),down:[]},{type:'keeper',x:4,y:KEEP_Y,zone:'K',step:strideOf(1+(seed>>>4)%6)}];
+ const fixed=[{type:'overmind',x:0,y:WALL_Y,zone:'C',shields:shieldStart(TUNE.wallShields),down:[]},{type:'keeper',x:4,y:KEEP_Y,zone:'K',step:strideOf(1+(seed>>>4)%6),legs:DiceFree.LEGS.slice()}];
  for(const o of fixed)occ.add(o.x+','+o.y);
  const build=(name,R)=>{const ri=n=>Math.floor(R()*n),mine=[];
   const all=()=>ents.concat(fixed,mine.filter(Boolean));
@@ -1456,7 +1462,7 @@ function makeTraining(){
 let S=null,STABLE=null,busy=false;
 function fresh(mode,seed,pilots,pilot,results,lv){lv=lv||{};const level=lv.level||1,hull=lv.hull||4,carry=lv.score||0,best=lv.best||0,tries=(lv.tries||0)+1;
  const lay=mode==='train'?makeTraining():makeLayout(seed,level);
- return{mode,seed,level,start:{level,hull,score:carry,best,tries},cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull,fuel:mode==='train'?9:TUNE.startFuel},score:carry,turn:1,phase:'roll',plan:2,thrust:0,roll:0,shot:false,aim:'N',cf:[],radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,bank:null,lance:[],hex:2,df:mode==='train'?null:DiceFree.create({shields:TUNE.wallShields,rockets:TUNE.liveRockets}),tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
+ return{mode,seed,level,start:{level,hull,score:carry,best,tries},cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull,fuel:mode==='train'?9:TUNE.startFuel},score:carry,turn:1,phase:'roll',plan:2,thrust:0,roll:0,shot:false,aim:'N',cf:[],radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,bank:null,lance:[],posts:[],hex:2,df:mode==='train'?null:DiceFree.create({shields:TUNE.wallShields,rockets:TUNE.liveRockets,hard:level>=TUNE.keeperHard}),tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
 }
 const mark=()=>{try{STABLE=JSON.stringify(S)}catch(e){}};
 const covers=(e,x,y)=>e.type==='overmind'?(y>=e.y&&y<e.y+2)||spireOf(x,y)>=0:(e.x===x&&e.y===y);
@@ -1487,7 +1493,8 @@ function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue
  return out}
 /* Every (hex, altitude) this turn's thrust reaches. 1 thrust per hex step, 1 per altitude level, level changes in any
    number and any order. Walls and ground pieces block; force fields and air units can be flown through (each costs a
-   shield). For each destination the search keeps the path with the fewest hazards, then the fewest climbs (fuel), then
+   shield). Flying onto a hex with one of the Gatekeeper's light posts costs one too, at any altitude, but only once a move
+   however many it crosses; staying on one, or climbing there, is free. For each destination the search keeps the path with the fewest hazards, then the fewest climbs (fuel), then
    the least thrust. */
 function moveSearch(thrust){const s=S.ship,key=(x,y,a)=>x+','+y+','+a;
  const blocked=(x,y,a)=>S.cells[y][x].w>a||at(x,y).some(e=>!isAir(e)&&blocksAlt(e,a));
@@ -1496,6 +1503,7 @@ function moveSearch(thrust){const s=S.ship,key=(x,y,a)=>x+','+y+','+a;
  for(let k=0;k<thrust&&front.length;k++){const next=new Map();
   for(const st of front)for(const[x,y,a]of stepsFrom(st.x,st.y,st.a,arm(st.y))){if(blocked(x,y,a))continue;
    const ev=st.ev.slice();if(S.cells[y][x].f>>a&1)ev.push({k:'zap',x,y,a});
+   if((x!==st.x||y!==st.y)&&onPost(x,y)&&!ev.some(v=>v.k==='burn'))ev.push({k:'burn',x,y,a});
    const air=at(x,y).find(e=>isAir(e)&&e.alt===a&&!st.ev.some(v=>v.id===e.id));if(air)ev.push({k:'ram',x,y,a,what:SPEC[air.type].name,id:air.id});
    const ns={x,y,a,cost:st.cost+1,haz:ev.length,climb:st.climb+(a>st.a?1:0),path:st.path.concat([[x,y,a]]),ev},kk=key(x,y,a);
    if(better(ns,next.get(kk)))next.set(kk,ns);if(better(ns,best.get(kk)))best.set(kk,ns)}
@@ -1532,7 +1540,10 @@ function rayAt(d,s,ents){
    if(om.shields.includes(sec))return free?{k:'ent',r,x,y,d,sec,e:om,need:1,...behind}:{k:'shield',r,x,y,d,sec,e:om};return{k:'ent',r,x,y,d,sec,e:om,need:needOf(r)}}
   if(c.w>s.alt&&!c.pit)return{k:'wall',r,x,y,d};   // your ray crosses the trench to the wall behind it
   const target=ents.find(e=>e.alive&&covers(e,x,y)&&blocksAlt(e,s.alt));
-  if(target)return{k:'ent',r,x,y,d,e:target,need:needOf(r),...(target.sh?behind:{})};
+  /* the Gatekeeper is hit in the leg at the end of this line, while it still stands on it */
+  if(target&&target.type==='keeper'){const leg=DiceFree.LEG_AT[d];
+   return DiceFree.legsOf(target).includes(leg)?{k:'ent',r,x,y,d,e:target,leg,need:needOf(r),...(target.sh?behind:{})}:{k:'noleg',r,x,y,d,leg,e:target}}
+  if(target)return{k:'ent',r,x,y,d,e:target,need:needOf(r)};
   if(c.f>>s.alt&1)return{k:'fence',r,x,y,d}}
  const last=line[line.length-1]||[s.x,s.y];return{k:'none',r:line.length,x:last[0],y:last[1],d}}
 /* in All Range Mode, aim at something worth shooting: the current line if it has a target, else the first line that
@@ -1577,9 +1588,6 @@ function crossLines(closed,ents){const out=[];
    edge facing the piece, so the beam never reaches the Overmind's own piece (the user's ask) */
 function cfEnd(l){const e=l.hexes[l.hexes.length-1];if(!l.stop)return[e[0]+.5,hy(e[0],e[1]),spireGemZ()];
  const[x,y]=e?hexFace(e[0],e[1],l.d,1):hexFace(l.x,SPIRE_Y,l.d,1);return[x,y,spireGemZ()]}
-/* the Gatekeeper's beam ends the same way, at its crystals' height */
-function lanceEnd(l){const e=l.hexes[l.hexes.length-1];if(!l.stop)return[e[0]+.5,hy(e[0],e[1]),gemZ()];
- const[x,y]=e?hexFace(e[0],e[1],l.d,1):hexFace(l.x,KEEP_Y,l.d,1);return[x,y,gemZ()]}
 const cutCrossfire=()=>{if(!S)return;for(const l of(S.cf||[]).concat(S.lance||[]))cfCut(l,S.ents)};
 function pickCrossfire(sx,sy,closed,n,ents){
  const ls=crossLines(closed,ents).map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist||Math.abs(a.x-sx)-Math.abs(b.x-sx));
@@ -1617,13 +1625,14 @@ function firingSpires(lines){
 }
 /* the warned lines that hit a Skiff on this hex at altitude a (DiceFree.strikes) */
 const onCrossfire=(x,y,a=S.ship.alt)=>S.cf.filter(l=>DiceFree.strikes(l,a).some(([hx,hy_])=>hx===x&&hy_===y));
-/* The Gatekeeper's lance: like a spire's crossfire, a line back across the arena from its rail, every altitude. Since
-   v0.33.0 it fans three at once (TUNE.lanceFan): down-left, straight down its column and down-right, which are the only
-   lines you can hit it from, so you shoot first and then fly off the red hexes. Each turn it warns of them (red hexes)
-   and fires them in its next turn, and they never miss (v0.51.0). It wakes once the Skiff is 2 rows short of the arena. */
+/* The Gatekeeper's stomp (v0.54.0; laser beams before). Each leg it stands on sends one line back across the arena from its
+   rail: down-left, straight down its column and down-right, which are also the lines you hit those legs from. It warns of
+   them (red hexes, S.lance) before your turn. When the turn ends it stomps, and a light post erupts on every hex of them
+   (S.posts) and stands through your next turn or two. It wakes once the Skiff is 2 rows short of the arena. */
 const KEEP_WAKE=ARENA_Y0-2;
 /* the Gatekeeper's data crystals charge before they fire (v0.33.1, the user's ask): the crystal facing each warned beam
    glows up toward an intense red, the beam fires from it, and the crystal settles back. KCH holds each face's charge, 0 to 1.
+   Since v0.54.0 they charge as it rears up, and let go as its foot lands.
    Since v0.34.1 the Overmind's spires charge and fire their crossfire the same way (the user's ask): OCH holds each spire
    crystal's charge, keyed section + face ('2SW'). chargeGem builds a crystal that can charge, gemGlow draws its charge. */
 const KCH={S:0,SW:0,SE:0},OCH={},GEM_E0=new THREE.Color(0xd0001c),GEM_HOT=new THREE.Color(0xff0000),GEM_I0=new THREE.Color(0xff1030),GEM_IHOT=new THREE.Color(0xe00000),GEM_H0=new THREE.Color(0xff2e63),GEM_HHOT=new THREE.Color(0xff0000);
@@ -1632,9 +1641,6 @@ let ringTex=null;function softRing(){if(!ringTex){const n=128,c=document.createE
  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(.74,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,n,n);ringTex=new THREE.CanvasTexture(c)}return ringTex}
 let softTex=null;function softDot(){if(!softTex){const n=64,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
  g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,n,n);softTex=new THREE.CanvasTexture(c)}return softTex}
-/* where the Gatekeeper's data crystals sit (KEEP_GUNS), so laser beams and their warning lines start at the crystal's centre */
-function gemZ(){return KEEP_GUNS.S[1]/LV}
-function keeperGem(kx,d){const[x,h,z]=KEEP_GUNS[d];return[kx+.5+x,hy(kx,KEEP_Y)-z,h/LV]}
 /* a spire's crystal: buildSpire puts it the same .43 toward the next hex, at 48% of the spire's height */
 function spireGemZ(){return SPIRE_H*.48/LV}
 function spireGem(sx,d){const[x,y]=hexFace(sx,SPIRE_Y,d,.86);return[x,y,spireGemZ()]}
@@ -1643,26 +1649,21 @@ function gemCharge(store,keys,v,ms){const to={};for(const d of keys){to[d]=v;if(
  for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];if(w.obj!==store)continue;for(const d of keys)delete w.to[d];if(!Object.keys(w.to).length){tweens.splice(i,1);w.res()}}
  return tween(store,to,ms)}
 const keeperCharge=(dirs,v,ms)=>gemCharge(KCH,dirs,v,ms);
-/* where one of the Gatekeeper's beams starts: its crystal facing that way, or its relay on the rail */
-const lanceGem=l=>l.relay?[l.x+.5,hy(l.x,KEEP_Y),gemZ()]:keeperGem(l.x,l.d);
-const lanceCharge=(ls,v,ms)=>keeperCharge([...new Set(ls.map(l=>l.relay?'relay':l.d))],v,ms);
 const spireCharge=(lines,v,ms)=>gemCharge(OCH,lines.map(l=>l.sec+l.d),v,ms);
-/* like the crossfire since v0.42.2 (the user's ask: same mechanics and visuals), a ground piece in the way stops a beam
-   just before it (cfCut). Today no ground piece can stand in the arena, so this only matters if one ever does. */
-function lanceLines(kx,ents){const out=[];for(const d of TUNE.lanceFan?['SW','S','SE']:['SW','SE']){const hexes=hexLine(kx,KEEP_Y,d,TUNE.lanceReach).filter(([,y])=>inArena(y));if(hexes.length)out.push(cfCut({d,x:kx,hexes},ents||[]))}return out}
-function pickLance(kx,sx,sy,ents){const ls=lanceLines(kx,ents);if(TUNE.lanceFan)return ls;return ls.map(l=>({...l,dist:Math.min(...l.hexes.map(([x,y])=>hexDist(x,y,sx,sy)))})).sort((a,b)=>a.dist-b.dist).slice(0,1)}
-const onLance=(x,y,a=S.ship.alt)=>(S.lance||[]).filter(l=>DiceFree.strikes(l,a).some(([hx,hy_])=>hx===x&&hy_===y));
+/* a line from each of its three legs, to the arena's edge. Its own Pylon stops one just before it, like the crossfire
+   (cfCut), and the stomp destroys that Pylon (DiceFree.erupt). */
+function lanceLines(kx,ents){const out=[];for(const d of DiceFree.LEGS){const hexes=hexLine(kx,KEEP_Y,d,L).filter(([,y])=>inArena(y));if(hexes.length)out.push(cfCut({d,x:kx,hexes},ents||[]))}return out}
+const onLance=(x,y)=>(S.lance||[]).filter(l=>l.hexes.some(([hx,hy_])=>hx===x&&hy_===y));
+const onPost=(x,y)=>(S.posts||[]).find(p=>p.x===x&&p.y===y);
+const LEG_NAME={SW:'left leg',S:'hind leg',SE:'right leg'};
 /* The Gatekeeper's walk (v0.49.0, the user's ask: more than one hex, like thrust): n hexes along its rail from column x,
-   setting off dir (-1 left, 1 right) and turning back at the end. It never lands on the Skiff: a walk that would end there
-   goes one hex further, over it. Returns the columns it passes, in order, and the one it stops on.
+   setting off dir (-1 left, 1 right) and turning back at the end (DiceFree.walk). legs: those it stands on, which can keep
+   it off one end of the rail (DiceFree.limits).
    How far it walks next (k.step) is rolled out of sight before your turn (rollStride, v0.51.0) and on show, with the hex it
    would stop on either way. Which way it goes is its answer to the hex you stop on (DiceFree.stride), and the board shows
    that too. Pure, so the simulator and the autopilot walk it the same way. */
-function keeperWalk(x,dir,n,ship){const path=[],step=()=>{if(x+dir<0||x+dir>=W)dir=-dir;x+=dir;path.push(x)};
- for(;n>0;n--)step();
- if(ship&&ship.y===KEEP_Y&&ship.x===x)step();
- return{path,x}}
-const keeperWays=(x,n,ship)=>[keeperWalk(x,-1,n,ship),keeperWalk(x,1,n,ship)];
+const keeperWalk=(x,dir,n,ship,legs=DiceFree.LEGS)=>DiceFree.walk({W,KEEP_Y},x,dir,n,ship,DiceFree.limits({W},legs));
+const keeperWays=(x,n,ship,legs)=>[keeperWalk(x,-1,n,ship,legs),keeperWalk(x,1,n,ship,legs)];
 /* a d6 as hexes to walk: 1 a pip, or fewer with a shorter TUNE.keeperStride */
 function strideOf(v){return Math.ceil(v*TUNE.keeperStride/6)}
 const keeperAwake=k=>!!k&&k.alive&&S.ship.y>=KEEP_WAKE&&S.ship.y<=KEEP_Y;
@@ -2079,34 +2080,14 @@ function wallScan(t){const still=reduceMotion();wallScanU.uTrail.value=still?0:1
 const staticG=new THREE.Group();scene.add(staticG);
 /* the sealed wall behind the Gatekeeper is built in its own group, so it can sink into the deck when the Gatekeeper falls */
 let gateG=null;
-/* the Gatekeeper's rail: a dashed gold track through the middle of each hex of its row. A mesh rather than paint on the
-   deck, so it can fade away the moment the Gatekeeper falls (fadeRail), before the cinematic starts. */
-let railG=null;
-function buildRail(){railG=null;const k=keeper();if(!k||!k.alive)return;railG=new THREE.Group();staticG.add(railG);
- const m=new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.7,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
- const geo=G('railDash',()=>new THREE.PlaneGeometry(1,.055).rotateX(-Math.PI/2)),DASH=.16,P=.26;
- const pts=[[.05,hy(0,KEEP_Y)]];for(let x=0;x<W;x++)pts.push([x+.5,hy(x,KEEP_Y)]);pts.push([W-.05,hy(W-1,KEEP_Y)]);
- let off=0;for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i],len=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/len,uy=(by-ay)/len;
-  for(let n=Math.floor(off/P);n*P<off+len;n++){const a=Math.max(off,n*P)-off,b=Math.min(off+len,n*P+DASH)-off;if(b<=a)continue;
-   const d=new THREE.Mesh(geo,m),c=(a+b)/2;d.scale.x=b-a;d.position.set(ax+ux*c,.012,-(ay+uy*c));d.rotation.y=Math.atan2(uy,ux);railG.add(d)}
-  off+=len}
- /* the trench behind the track: black hexes over the deck's grid, so it reads as somewhere you can't fly. It goes with the track. */
+/* the trench behind the Gatekeeper's row: black hexes over the deck's grid, so it reads as somewhere you can't fly. Meshes
+   rather than paint on the deck, so they can fade away the moment the Gatekeeper falls (fadePit), before the cinematic. */
+let pitG=null;
+function buildPit(){pitG=null;const k=keeper();if(!k||!k.alive)return;pitG=new THREE.Group();staticG.add(pitG);
  const pit=new THREE.MeshBasicMaterial({color:0x020106,transparent:true,opacity:.94,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
- for(let x=0;x<W;x++){const h=new THREE.Mesh(G('pitHex',()=>new THREE.CircleGeometry(.664,6).rotateX(-Math.PI/2).scale(1,1,.866)),pit);h.position.set(x+.5,.008,-hy(x,PIT_Y));railG.add(h)}
- batchWalls(railG)}
-/* the Gatekeeper's heading (v0.49.0): three gold chevrons running along the rail beside it, the way it will set off if you
-   stop on the hex you're planning. Its own group, so it follows the Gatekeeper; it goes with the rail. */
-let headG=null,heading=0;
-const railY=x=>{const a=Math.max(0,Math.min(W-1,Math.floor(x-.5))),b=Math.min(W-1,a+1),f=Math.max(0,Math.min(1,x-.5-a));return hy(a,KEEP_Y)+(hy(b,KEEP_Y)-hy(a,KEEP_Y))*f};
-function buildHeading(){headG=new THREE.Group();
- const geo=G('headChev',()=>{const h=new THREE.Shape();h.moveTo(.22,0);h.lineTo(-.02,.34);h.lineTo(-.22,.34);h.lineTo(.02,0);h.lineTo(-.22,-.34);h.lineTo(-.02,-.34);h.closePath();return new THREE.ShapeGeometry(h).rotateX(-Math.PI/2)});
- for(let i=0;i<3;i++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}));m.renderOrder=6;headG.add(m)}
- scene.add(headG)}
-function syncHeading(k,p,t){if(!headG)buildHeading();headG.visible=!!railG&&k.alive&&!!heading&&!busy&&!CINE.on;if(!headG.visible)return;
- const d=heading;headG.children.forEach((m,i)=>{const x=p.x+d*(.95+i*.42),on=x>.1&&x<W-.1;m.visible=on;if(!on)return;
-  m.position.set(x,.04,-railY(x));m.rotation.y=Math.atan2(railY(x+.05)-railY(x-.05),.1)+(d<0?Math.PI:0);
-  m.material.opacity=reduceMotion()?.9:.45+.55*Math.pow(.5+.5*Math.sin(t*4-i*1.1),2)})}
-function fadeRail(ms){const r=railG;if(!r)return Promise.resolve();railG=null;const ms_=[...new Set(r.children.map(c=>c.material))],op=ms_.map(m=>m.opacity),o={v:1};
+ for(let x=0;x<W;x++){const h=new THREE.Mesh(G('pitHex',()=>new THREE.CircleGeometry(.664,6).rotateX(-Math.PI/2).scale(1,1,.866)),pit);h.position.set(x+.5,.008,-hy(x,PIT_Y));pitG.add(h)}
+ batchWalls(pitG)}
+function fadePit(ms){const r=pitG;if(!r)return Promise.resolve();pitG=null;const ms_=[...new Set(r.children.map(c=>c.material))],op=ms_.map(m=>m.opacity),o={v:1};
  const f=()=>{ms_.forEach((m,i)=>m.opacity=op[i]*o.v);if(o.v>0&&r.parent)requestAnimationFrame(f)};f();
  return cMove(o,{v:0},ms).then(()=>{if(r.parent)r.parent.remove(r);for(const c of r.children)if(c.isInstancedMesh)c.dispose();ms_.forEach(m=>m.dispose())})}
 // Batch repeated solid pieces by geometry and material, keeping the sinking gate
@@ -2127,7 +2108,7 @@ function batchWalls(parent){
   batch.computeBoundingSphere();parent.add(batch)}}
 function buildStatic(){
  staticG.traverse(o=>{if(o.isInstancedMesh)o.dispose()});
- staticG.clear();gateG=new THREE.Group();staticG.add(gateG);if(S.mode!=='train')buildRail();
+ staticG.clear();gateG=new THREE.Group();staticG.add(gateG);if(S.mode!=='train')buildPit();
  for(let y=0;y<L;y++)for(let x=0;x<W;x++){const c=S.cells[y][x];const cx=x+.5,cz=-hy(x,y),pg=c.seal?gateG:staticG;
   if(c.w&&!c.pit){const m=c.seal?chrome('wallS',0x4a2f6e):y===(S.mode==='train'?TRAIN_WALL:OUTER_Y)?chrome('wallA',0x5a4f86):chrome('wallC',0x5b2f78);const neon=glow('wtA',WALL_RED,1,false);
    /* a hex column per wall hex, one block per altitude level, with a neon band round each block */
@@ -2379,9 +2360,11 @@ function buildSpire(sec,parent,streaks){const x=SPIRES[sec],[lx,lz]=omLocal(x+.5
    materials. A small hex hull hangs between the legs with nothing joining them but red light. The hull and the two front
    legs each carry a data crystal, one for each line it fires down (KEEP_GUNS). It stands square on its hex: the hull over the
    middle, the front legs reaching out along its two diagonal beams and the third straight back over the trench behind it, so
-   its stance shows which hexes it covers. x runs across the board, z toward the Skiff. */
-const KEEP_HULL=[0,.94,0],KEEP_LEGS=[{x:-.58,z:.29,gun:'SW'},{x:.58,z:.29,gun:'SE'},{x:0,z:-.65}];
-/* where each beam leaves the body: x, height and z from the middle of its hex */
+   its stance shows which hexes it covers. x runs across the board, z toward the Skiff.
+   Since v0.54.0 each leg stomps one of its three lines and can be cut from it: the front legs down the two diagonals, the
+   hind leg straight down the column (line). A cut leg breaks off at the knee and its line's crystal goes out (keeperWounds). */
+const KEEP_HULL=[0,.94,0],KEEP_LEGS=[{x:-.58,z:.29,gun:'SW',line:'SW'},{x:.58,z:.29,gun:'SE',line:'SE'},{x:0,z:-.65,line:'S'}];
+/* where each line's crystal sits: x, height and z from the middle of its hex */
 const KEEP_GUNS={S:[0,.9,.54],SW:[-.68,1,.34],SE:[.68,1,.34]};
 /* a blade from a to b: a flat diamond section, w wide and d deep at each end, its flat side facing along out */
 function bladeGeo(a,b,w0,w1,d0,d1,out){const v=(x,y,z)=>new THREE.Vector3(x,y,z),y=b.clone().sub(a),len=y.length();y.normalize();
@@ -2392,13 +2375,13 @@ function bladeGeo(a,b,w0,w1,d0,d1,out){const v=(x,y,z)=>new THREE.Vector3(x,y,z)
  quad([...ends[0]].reverse(),0);quad(ends[1],0);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
 const keepEdge=new THREE.LineBasicMaterial({color:0x6fe2ff,transparent:true,opacity:.95,toneMapped:false});
-function buildKeeper(){const g=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group(),streaks=[],gems=[],gemDir={},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function buildKeeper(){const g=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group(),streaks=[],gems=[],gemDir={},guns={},V=(x,y,z)=>new THREE.Vector3(x,y,z);
  g.add(body);hull.position.set(...KEEP_HULL);body.add(hull);
  const hot=glow('keepHot',0xff2445,.95,false);
  const shell=(key,make,seed,parent)=>{const geo=G(key,make),m=mesh(geo,voidMat(seed,1.2,.8,streaks,THREE.DoubleSide),0,0,0,parent);m.add(new THREE.LineSegments(G(key+'E',()=>new THREE.EdgesGeometry(geo,20)),keepEdge));return m};
  const gun=(parent,d,r)=>{const f=new THREE.Group(),[x,y,z]=KEEP_GUNS[d],[wx,wz]=hexDirW(0,0,d);f.position.set(x,y,z);if(parent===hull)f.position.sub(hull.position);f.rotation.y=Math.atan2(wx,wz);parent.add(f);
   const hal=new THREE.Mesh(G('spHal',()=>new THREE.CircleGeometry(.2,24)),glow('gemHal',0xff2e63,.14));hal.position.z=.01;f.add(hal);
-  const core=redGem(f,0,0,.03,r,1,1.6,.7,0);gems.push(core);gemDir[d]=chargeGem(f,core,hal,0)};
+  const core=redGem(f,0,0,.03,r,1,1.6,.7,0);gems.push(core);gemDir[d]=chargeGem(f,core,hal,0);guns[d]=f};
  shell('keepTop',()=>new THREE.CylinderGeometry(.22,.42,.2,6,1,false,Math.PI/2).translate(0,.115,0),11,hull);
  shell('keepKeel',()=>new THREE.CylinderGeometry(.42,.12,.34,6,1,false,Math.PI/2).translate(0,-.185,0),12,hull);
  hull.add(new THREE.Mesh(G('keepSeam',()=>new THREE.CylinderGeometry(.37,.37,.03,6,1,true,Math.PI/2)),hot));gun(hull,'S',.19);
@@ -2406,22 +2389,35 @@ function buildKeeper(){const g=new THREE.Group(),body=new THREE.Group(),hull=new
  const legs=KEEP_LEGS.map(({x,z,gun:d},i)=>{const L=new THREE.Group(),o=V(x-KEEP_HULL[0],0,z-KEEP_HULL[2]),r=o.length();o.normalize();body.add(L);
   const at=(k,y)=>V(KEEP_HULL[0],y,KEEP_HULL[2]).addScaledVector(o,k);
   shell('keepThigh'+i,()=>bladeGeo(at(r*.46,1),at(r*.86,1.46),.09,.2,.06,.11,o),20+i,L);
-  shell('keepShin'+i,()=>bladeGeo(at(r*.94,1.4),at(r,0),.22,.02,.14,.02,o),30+i,L);
+  const shin=shell('keepShin'+i,()=>bladeGeo(at(r*.94,1.4),at(r,0),.22,.02,.14,.02,o),30+i,L);
   const knee=at(r*.9,1.42),kh=halo(L,'keepKnee',0xff2145,knee.x,knee.y,knee.z,.5,.6);kh.rotation.y=Math.PI/4;
   const foot=new THREE.Mesh(G('keepFoot',()=>new THREE.RingGeometry(.07,.12,6).rotateX(-Math.PI/2)),glow('keepFoot',0xff2445,.7));foot.position.set(x,.02,z);L.add(foot);
-  if(d)gun(L,d,.13);return L});
+  if(d)gun(L,d,.13);L.userData.low=[shin,kh,foot];return L});
  /* light and gaps don't take a click (solidHit), so an unseen solid between the legs does: a tap on the middle of it scans it */
  const touch=new THREE.Mesh(hexPrism(.42,1.3),mat('keepTouch',0,{transparent:true,opacity:0,depthWrite:false,colorWrite:false}));touch.position.set(KEEP_HULL[0],.05,KEEP_HULL[2]);body.add(touch);
  setShadow(g);g.traverse(o=>{if(o.isMesh&&o.material.blending===THREE.AdditiveBlending)o.castShadow=o.receiveShadow=false});touch.castShadow=false;
- const pips=hpPips(TUNE.keeperHits,1.76);g.add(pips);
- g.userData={streaks,pips,gems,body,gemDir,hull,legs,under};return g}
+ const pips=hpPips(DiceFree.LEGS.length,1.76);g.add(pips);
+ g.userData={streaks,pips,gems,body,gemDir,guns,hull,legs,under};return g}
+/* what its cuts leave: no shin, foot or glow below the knee, and that line's crystal dark */
+function keeperWounds(u,up){KEEP_LEGS.forEach(({line},i)=>{const on=up.includes(line);for(const m of u.legs[i].userData.low)m.visible=on;u.guns[line].visible=on})}
 /* The walk. A step carries the body from one hex of its row to the next, k from 0 to 1 along (dx, dz). Each leg stays planted
    while the body moves on, then swings over in its turn, the leg on the far side of the step first; at k 0 and 1 all three stand in
-   place, so steps can follow one another for as many hexes as it moves (keeperPhase). */
+   place, so steps can follow one another for as many hexes as it moves (freeKeeper). */
 function keeperGait(u,k,dx,dz,t){const still=reduceMotion(),mid=Math.sin(k*Math.PI),first=dx>0?[2,1,0]:[0,1,2],[hx,hy_,hz]=KEEP_HULL;
- u.hull.position.set(hx,hy_+(still?0:.025*Math.sin(t*1.6))-.06*mid,hz);u.hull.rotation.z=-Math.sign(dx)*.12*mid;
+ u.hull.position.set(hx,hy_+(still?0:.025*Math.sin(t*1.6))-.06*mid,hz);u.hull.rotation.set(0,0,-Math.sign(dx)*.12*mid);
  u.legs.forEach((L,i)=>{const p0=Math.max(0,Math.min(1,(k-first[i]*.22)/.5)),p=p0*p0*(3-2*p0),up=Math.sin(p*Math.PI);
-  L.position.set((p-k)*dx,.26*up,(p-k)*dz)})}
+  L.rotation.set(0,0,0);L.position.set((p-k)*dx,.26*up,(p-k)*dz)});
+ if(STOMP.on)keeperRear(u,STOMP)}
+/* The stomp (the user's ask): it rears up on its other legs and slams one foot down. Leg i swings about the middle of the
+   hull by angle a, the hull leans back by lean and drops by dip. The deck's shake, the boom (SFX.keeperStomp) and the wave of
+   light posts all start as the foot lands (keeperStomps). */
+const STOMP={on:false,i:0,a:0,lean:0,dip:0},STOMP_MS={rear:460,hold:130,slam:90,settle:320};
+function keeperRear(u,s){const{x,z}=KEEP_LEGS[s.i],r=Math.hypot(x,z),ax=new THREE.Vector3(-z/r,0,x/r),L=u.legs[s.i],pv=new THREE.Vector3(...KEEP_HULL);
+ const swing=a=>{L.quaternion.setFromAxisAngle(ax,a);L.position.copy(pv).sub(pv.clone().applyQuaternion(L.quaternion))};
+ swing(-s.a);if(s.a>0&&new THREE.Vector3(x,0,z).applyQuaternion(L.quaternion).add(L.position).y<0)swing(s.a);
+ u.hull.position.y-=s.dip;u.hull.quaternion.setFromAxisAngle(ax,-s.lean)}
+/* the leg it stomps with: the foreleg on your side, the other one once that is cut, and its hind leg when both are */
+function stompLeg(k){const up=DiceFree.legsOf(k),near=S.ship.x<k.x||S.ship.x===k.x&&k.x>=W/2?'SW':'SE',line=up.includes(near)?near:up.find(d=>d!=='S')||'S';return KEEP_LEGS.findIndex(l=>l.line===line)}
 /* an armour tower: the hexes of one merged block, outlined as one shape and raised to height h */
 function hexUnionShape(cells){const key=([a,b])=>a.toFixed(3)+','+b.toFixed(3),edges=new Map();
  for(const[x,y]of cells){const cx=x+.5,cy=hy(x,y),vs=HEXV.map(([u,v])=>[cx+u,cy+v]);
@@ -2715,7 +2711,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(u.halo&&e.type==='gen')u.halo.scale.setScalar(1+.18*Math.sin(t*3+e.id));
   if(u.spires){g.visible=domain.active;syncOvermind(e,u,t)}
   if(e.type==='keeper'&&u.gemDir)for(const d in u.gemDir)gemGlow(u.gemDir[d],KCH[d]||0,t);
-  if(e.type==='keeper'){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y)};g.position.set(p.x,p.z||0,-p.y);syncHeading(e,p,t);for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1;
+  if(e.type==='keeper'){const p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y)};g.position.set(p.x,p.z||0,-p.y);keeperWounds(u,DiceFree.legsOf(e));for(const q of u.streaks)q.t.offset.y=(q.b-t*q.v)%1;
    /* its one shield is a spire's sleeve, a little taller */
    const up=SHB.gk?SHB.gk.b:e.sh?1:0;if(up>0&&!u.sleeve){u.sleeve=buildShield();u.sleeve.scale.set(1.04,1.16,1.04);g.add(u.sleeve)}
    if(u.sleeve){shieldLevel(u.sleeve,up);if(up>0)u.sleeve.children[0].material.map.offset.y=t*.04}
@@ -2840,7 +2836,7 @@ function forkHexes(a){const out=[];if(a>2)return out;
 /* the boss fights' marks: where the next Pylon rises, how the boss answers the hex you're planning (a ring where the
    Gatekeeper will stop, or round each spire the Overmind leaves open), and an arrow from each fork hex along each of its lines,
    gold to an open spire and cyan to a shielded one */
-function drawFree(){heading=0;if(!diceFree())return;const df=S.df;
+function drawFree(){if(!diceFree())return;const df=S.df;
  const boss=inZone(S.ship.y)?'om':'gk',p=DiceFree.clockOf(df,boss);
  if(p&&p.next){const[x,y]=pylonSpots(boss)[p.next-1];
   tile(x,y,SH_COL,.95,.018,frameGeo).scale.set(.74,1,.74);const m=tile(x,y,SH_COL,.95,.018,ringGeo);ovPulse.push({m,k:'ring'})}
@@ -2850,8 +2846,7 @@ function drawFree(){heading=0;if(!diceFree())return;const df=S.df;
  if(ans&&ans.aim){const{x,y}=ans.aim;tile(x,y,GHOST_COL,.3,.0175);tile(x,y,GHOST_COL,1,.0195,frameGeo).scale.set(.86,1,.86);const m=tile(x,y,GHOST_COL,1,.0215,ringGeo);ovPulse.push({m,k:'ring'})}
  /* the Gatekeeper: a thin frame on the hex it stops on either way, the ring on the one it picks */
  if(ans&&boss==='gk'){for(const w of ans.ways)if(w.x!==ans.x)tile(w.x,KEEP_Y,ANSWER_COL,.55,.019,frameGeo).scale.set(.8,1,.8);
-  heading=Math.sign(ans.path[0]-keeper().x);tile(ans.x,KEEP_Y,ANSWER_COL,1,.02,frameGeo);const m=tile(ans.x,KEEP_Y,ANSWER_COL,.95,.022,ringGeo);ovPulse.push({m,k:'ring'});
-  if(ans.relay!=null)tile(ans.relay,KEEP_Y,0xff8a4a,1,.021,frameGeo).scale.set(.62,1,.62)}
+  tile(ans.x,KEEP_Y,ANSWER_COL,1,.02,frameGeo);const m=tile(ans.x,KEEP_Y,ANSWER_COL,.95,.022,ringGeo);ovPulse.push({m,k:'ring'})}
  if(ans&&boss==='om')for(const sec of liveSecs(overmind()))if(!ans.secs.includes(sec)){
   const back=tile(SPIRES[sec],SPIRE_Y,0x14000a,.75,.028,frameGeo);back.scale.set(1.3,1,1.3);back.renderOrder=5;
   for(const q of[1.12,1.36]){const m=tile(SPIRES[sec],SPIRE_Y,ANSWER_COL,1,.03,frameGeo);m.scale.set(q,1,q);m.renderOrder=6}}
@@ -2863,7 +2858,7 @@ function drawFree(){heading=0;if(!diceFree())return;const df=S.df;
 function clearOv(){ovG.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose()}if(o.geometry===tileGeo&&o.material.opacity<1)o.material.dispose()});ovG.clear()}
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
- const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d+(l.direct||0)).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,S.df.marks,(keeper()||{}).x]):''].join('|');
+ const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d).join('.'),(S.posts||[]).map(p=>p.x+','+p.y).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,S.df.marks,(keeper()||{}).x]):''].join('|');
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];OUTL.want=null;
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
@@ -2882,6 +2877,8 @@ function updateOverlays(t){
     const f=tile(o.x,o.y,col,on?.5:.2);patTile(f,!warn&&o.status==='zap'?'stripe':'cross',on?.9:.6);
     tile(o.x,o.y,col,on?1:.8,.014,frameGeo)
    }else reachable(o.x,o.y,col,on);
+   /* red, and it costs a shield to get there: the light posts can leave both on one hex */
+   if(warn&&o.status==='zap')tile(o.x,o.y,SC.zap,.9,.0165,frameGeo).scale.set(.72,1,.72);
    if(o.th.length&&(S.mode==='train'||OPT.rings)){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
   // Keep the crystals and optional beam guides for the enemy's turn.
   const foeTurn=S.phase==='anim'&&(S.animOf||'enemy')==='enemy',warnOn=OPT.warn&&foeTurn;
@@ -2893,7 +2890,6 @@ function updateOverlays(t){
   }
   if(warnOn){
    for(const l of S.cf)fanSegments(l,spireGem(l.x,l.d),cfEnd(l),(a,b)=>ovG.add(beamMesh(wp(...a),wp(...b),.014,om(0xff3b5c,.45))));
-   for(const l of S.lance||[])fanSegments(l,lanceGem(l),lanceEnd(l),(a,b)=>ovG.add(beamMesh(wp(...a),wp(...b),.014,om(0xff3b5c,.45))))
   }
   const g=ghostOpt();
   if(g){const s=S.ship;const pts=[[s.x+.5,hy(s.x,s.y)],...g.path.filter(([x,y],i,p)=>i===0?x!==s.x||y!==s.y:x!==p[i-1][0]||y!==p[i-1][1]).map(([x,y])=>[x+.5,hy(x,y)])];
@@ -2926,17 +2922,17 @@ function updateOverlays(t){
    const r=new THREE.Mesh(G('selring',()=>new THREE.RingGeometry(.4,.47,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(sx,.025,-sy);if(se&&se.type==='overmind')r.scale.setScalar(5.6);ovG.add(r);ovPulse.push({m:r,k:'sel'})}
   {const gg=se&&(se.type==='turret'||se.type==='flak')?se:null;
    if(gg)for(let y=gg.y-3;y<=gg.y+3;y++)for(let x=gg.x-2;x<=gg.x+2;x++){if(!inBoard(x,y)||hexDist(gg.x,gg.y,x,y)>2)continue;tile(x,y,0xff4d5a,.18,.01)}}
-  if(S.df)drawFree();else heading=0;
+  if(S.df)drawFree();
   const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.4,.5,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'});
    if(S.tut&&S.phase==='move'&&!busy&&tutAllowedMove()){const d=new THREE.Mesh(G('cdisc',()=>new THREE.CircleGeometry(.4,48).rotateX(-Math.PI/2)),om(0x55d8ff,.22));d.position.set(cm[0],.028,-cm[1]);ovG.add(d)}}}
  syncOutline();
  for(const p of ovPulse){if(p.k==='chev'){if(p.i===0)chevPlace(p.path,ovPulse.filter(q=>q.path===p.path),t);continue}if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='cf')p.m.material.opacity=.12+.16*(.5+.5*Math.sin(t*5));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;}}
-/* a lance's red hexes: a soft fill and a bright frame on each hex. Used live (in ovG) and for the fade when it
+/* a warned line's red hexes: a soft fill and a bright frame on each hex. Used live (in ovG) and for the fade when it
    clears (fadeLance), so the two look the same. */
 function warningTile(x,y,parent,each){const m=tile(x,y,0xff3b5c,.2,.016);m.scale.set(.62,1,.62);if(OPT.cb){patTile(m,'cross',.75);m.scale.set(.8,1,.8)}
   const f=tile(x,y,0xff3b5c,.95,.017,frameGeo);f.scale.set(.7,1,.7);if(parent!==ovG){ovG.remove(m,f);parent.add(m,f)}each(m,f)}
-/* a spent lance (after it fires, or when the Gatekeeper falls) fades out over LANCE_FADE_MS instead of snapping off;
-   so does the Overmind's spent crossfire since v0.34.1. from(l) is where a line's warning beam starts (its crystal). */
+/* spent lines (once they fire or erupt, or their boss falls) fade out over LANCE_FADE_MS instead of snapping off. from(l) is
+   where a line's warning beam starts (its crystal); the Gatekeeper's lines have none. */
 const LANCE_FADE_MS=650;
 function fadeLines(ls,from,remaining=[]){if(!ls.length)return;const g=new THREE.Group(),mats=[],seen=new Set();
  for(const l of remaining)for(const [x,y] of l.hexes)seen.add(y*W+x);
@@ -2946,13 +2942,13 @@ function fadeLines(ls,from,remaining=[]){if(!ls.length)return;const g=new THREE.
    seen.add(y*W+x);
    warningTile(x,y,g,(m,f)=>{f.material=f.material.clone();for(const o of[m,f]){o.material.userData.op0=o.material.opacity;mats.push(o.material)}})
   }
-  const e=l.hexes.at(-1),o=from(l);
-  if(OPT.warn&&e)fanSegments(l,o,[e[0]+.5,hy(...e),o[2]],(a,b)=>{
+  const e=l.hexes.at(-1),o=from&&from(l);
+  if(OPT.warn&&e&&o)fanSegments(l,o,[e[0]+.5,hy(...e),o[2]],(a,b)=>{
    const bm=beamMesh(wp(...a),wp(...b),.014,om(0xff3b5c,.45).clone());
    bm.material.userData.op0=.45;mats.push(bm.material);g.add(bm)
   })}
  scene.add(g);FX.push({g,age:0,d:LANCE_FADE_MS,k:'fade',mats})}
-function fadeLance(){const ls=S.lance||[];foldMirrors(ls);S.lance=[];ovKey='';fadeLines(ls,lanceGem)}
+function fadeLance(){const ls=S.lance||[];S.lance=[];ovKey='';fadeLines(ls)}
 /* Perimeter reflectors. The saved warning owns the path, including the count
    of direct hexes. Render objects are transient, just like the charging gems. */
 const reflectors=[];let mirrorHaloMat,mirrorTrimMat;
@@ -3011,28 +3007,8 @@ function clearReflectors(list=reflectors.slice()){
 }
 function restoreReflectors(){
  clearReflectors();
- for(const l of(S.cf||[]).concat(S.lance||[]))if(l.direct)buildReflector(l,true);
- clearRelay();const l=(S.lance||[]).find(l=>l.relay);if(l)buildRelay(l.x,1)
+ for(const l of S.cf||[])if(l.direct)buildReflector(l,true)
 }
-/* the Gatekeeper's relay: a crystal on the rail that fires a second fan down the column you stopped
-   in. Like the mirrors it isn't a piece: nothing can hit it, and only the beams it warns of are saved. */
-let relay=null;
-function buildRelay(x,k){const g=new THREE.Group(),h=gemZ()*LV;scene.add(g);
- const pad=new THREE.Mesh(G('keepPad',()=>new THREE.CircleGeometry(SP_R*1.25,6).rotateX(-Math.PI/2).scale(1,1,.866)),glow('keepPad',0xffcf5a,.18));pad.position.y=.018;pad.scale.set(.7,1,.7);g.add(pad);
- const post=new THREE.Mesh(G('relayPost',()=>new THREE.CylinderGeometry(.035,.13,1,6)),chrome('keepGold',0xc99a3a));g.add(post);
- const gem=new THREE.Mesh(G('mirrorFacet',()=>new THREE.OctahedronGeometry(1)),new THREE.MeshStandardMaterial({color:0xd0001c,emissive:GEM_E0.clone(),emissiveIntensity:1.3,roughness:.2,flatShading:true}));gem.scale.set(.13,.24,.13);g.add(gem);
- const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot(),color:0xff214b,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(halo);
- return relay={g,post,gem,halo,h,x,k}}
-function clearRelay(){if(!relay)return;scene.remove(relay.g);relay.gem.material.dispose();relay.halo.material.dispose();relay=null}
-function updateRelay(t){const r=relay;if(!r)return;const c=KCH.relay||0,h=r.h*r.k,a=Math.floor(r.x),f=r.x-a;
- r.g.position.copy(wp(r.x+.5,hy(a,KEEP_Y)*(1-f)+hy(Math.min(W-1,a+1),KEEP_Y)*f,0));r.g.visible=r.k>.02;
- r.post.scale.y=Math.max(.001,h);r.post.position.y=h/2;r.gem.position.y=r.halo.position.y=.03+h;r.gem.rotation.y=reduceMotion()?0:t*.9;
- r.gem.material.emissive.copy(GEM_E0).lerp(GEM_HOT,c);r.halo.scale.setScalar(.7+.7*c);r.halo.material.opacity=.4+.5*c}
-/* it slides to column x, rises there if it was down, or sinks away (null: it has no fan to fire) */
-async function moveRelay(x){
- if(x==null){const r=relay;if(r){await tween(r,{k:0},260);if(relay===r)clearRelay()}return}
- if(relay)return tween(relay,{x,k:1},360);
- return tween(buildRelay(x,0),{k:1},360)}
 async function raiseMirrors(fan){
  const list=fan.filter(l=>l.direct).map(l=>buildReflector(l,false));
  const ms=S.seenMirror?430:750;S.seenMirror=true;
@@ -3059,6 +3035,47 @@ function dropCrossfire(sec){const ls=(S.cf||[]).filter(l=>l.sec===sec);if(!ls.le
  fadeLines(ls,l=>spireGem(l.x,l.d),S.cf);log(`Spire ${SECT_NAME[sec]}'s warned crossfire powers down: it won't fire`,'good')}
 function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;const al=S.tut?tutAllowedMove():null;if(al===false||(al&&(hover.x!==al.x||hover.y!==al.y)))return null;return optAt(hover.x,hover.y)}
 
+/* ---- the Gatekeeper's light posts (v0.54.0; the look and the motion are the user's pick, design/gatekeeper-fight/README.md) ----
+   S.posts says where they stand. They erupt in a wave that starts at the Gatekeeper and runs out along each line, shoot up to
+   twice their resting height, settle, and flicker softly until their time is up. Then they drop into the deck while the glow on
+   their hex closes. A post is three upright strips of light that turn to face the camera, over a glow on the deck. Each layer
+   is one instanced mesh, and how bright a post is goes into its colour, since they only add light.
+   Reduce motion: they simply stand, or don't. Times are in ms, heights in multiples of a post at rest (POST_H). */
+const POST_T={wave:60,step:85,rise:130,settle:460,peak:2,fall:170,collapse:260,flicker:.16},POST_H=1.5,POST_MAX=96;
+const POST_BEAMS=[[.15,0xff8c14,.3],[.066,0xffb432,.65],[.027,0xfff6d6,1]];   // width, colour, strength
+const LIT=[];let litClock=0,litG=null;
+const clamp01=u=>Math.max(0,Math.min(1,u)),smooth01=u=>u*u*(3-2*u);
+function postTex(){if(postTex.t)return postTex.t;const c=document.createElement('canvas');c.width=1;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,128,0,0);
+ for(const[at,v]of[[0,255],[.35,184],[.8,44],[1,0]])g.addColorStop(at,`rgb(${v},${v},${v})`);x.fillStyle=g;x.fillRect(0,0,1,128);return postTex.t=new THREE.CanvasTexture(c)}
+function buildLit(){litG=new THREE.Group();const layer=(geo,map,ord)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({map,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}),POST_MAX);
+  m.frustumCulled=false;m.renderOrder=ord;m.setColorAt(0,new THREE.Color());m.count=0;litG.add(m);return m};
+ const strip=new THREE.PlaneGeometry(1,1).translate(0,.5,0);
+ litG.userData={hot:layer(new THREE.CircleGeometry(.6,6).rotateX(-Math.PI/2).scale(1,1,.866),null,7),glow:layer(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),softDot(),7),beams:POST_BEAMS.map((_,i)=>layer(strip,postTex(),8+i))};
+ scene.add(litG)}
+/* one post at the moment: height, glow radius, brightness, and how hot its hex still is from the eruption. Null: not up yet */
+function postLook(p){const T=POST_T,still=reduceMotion();
+ if(p.end!=null){if(still)return null;const u=litClock-p.end,q=clamp01(u/T.collapse);return q>=1?null:{h:1-clamp01(u/T.fall)**2,r:1-smooth01(q),a:1-q*q,hot:0}}
+ if(still)return{h:1,r:1,a:1,hot:0};
+ const u=litClock-p.at,s=p.seed;if(u<0)return p.stood?{h:1,r:1,a:1,hot:0}:null;
+ const n=(Math.sin(litClock*.0061+s)+Math.sin(litClock*.0137+s*2.3)+Math.sin(litClock*.0233+s*4.1))/3*T.flicker*clamp01((u-T.rise-T.settle)/300);
+ const from=p.stood?1:0,up=1-(1-clamp01(u/T.rise))**3,set=smooth01(clamp01((u-T.rise)/T.settle));
+ return{h:(u<T.rise?from+(T.peak-from)*up:T.peak+(1-T.peak)*set)*(1+n*.5),r:(u<T.rise?from+(1.7-from)*up:1.7-.7*set)*(1+n*.5),a:1+n,hot:1-clamp01(u/(T.rise+T.settle))}}
+/* the wave: the posts a stomp puts up, each line's own from the Gatekeeper outwards. Returns when the last one peaks. */
+function litWave(lines){let last=0;lines.forEach((l,j)=>l.hexes.forEach(([x,y],i)=>{const at=litClock+POST_T.wave+i*POST_T.step,was=LIT.find(p=>p.end==null&&p.x===x&&p.y===y);
+  last=Math.max(last,at+POST_T.rise-litClock);
+  if(was){if(was.at<litClock||at<was.at)Object.assign(was,{stood:was.at<litClock,at})}else LIT.push({x,y,at,end:null,seed:j*2.1+i*1.7})}));return last}
+function updatePosts(dt){litClock+=dt;const up=S.posts||[];if(!up.length&&!LIT.length){if(litG)litG.visible=false;return}
+ for(const p of LIT)if(p.end==null&&!up.some(q=>q.x===p.x&&q.y===p.y))p.end=litClock;
+ for(const q of up)if(!LIT.some(p=>p.end==null&&p.x===q.x&&p.y===q.y))LIT.push({x:q.x,y:q.y,at:-1e6,end:null,seed:q.x*2.1+q.y*1.7});
+ if(!litG)buildLit();litG.visible=true;const{hot,glow:gl,beams}=litG.userData,M=new THREE.Matrix4(),C=new THREE.Color(),P=new THREE.Vector3(),Q=new THREE.Quaternion(),Q0=new THREE.Quaternion(),Z=new THREE.Vector3();
+ const cam=viewCam(),dir=cam.getWorldDirection(new THREE.Vector3()),yaw=Math.atan2(-dir.x,-dir.z);Q.setFromAxisAngle(new THREE.Vector3(0,1,0),yaw);let n=0,h=0;
+ for(let i=LIT.length-1;i>=0;i--){const p=LIT[i],s=postLook(p);if(!s){if(p.end!=null)LIT.splice(i,1);continue}if(n>=POST_MAX)continue;
+  P.set(p.x+.5,.03,-hy(p.x,p.y));const a=Math.min(1.25,s.a);
+  gl.setMatrixAt(n,M.compose(P,Q0,Z.set(.34*s.r,1,.34*s.r)));gl.setColorAt(n,C.setHex(0xffa83c).multiplyScalar(.8*a));
+  beams.forEach((m,j)=>{const[w,col,k]=POST_BEAMS[j];m.setMatrixAt(n,M.compose(P,Q,Z.set(w*(1+.7*s.hot),Math.max(.001,POST_H*s.h),1)));m.setColorAt(n,C.setHex(col).multiplyScalar(k*a))});n++;
+  if(s.hot>0){hot.setMatrixAt(h,M.compose(P.setY(.025),Q0,Z.set(1,1,1)));hot.setColorAt(h,C.setHex(0xffaa32).multiplyScalar(.5*s.hot));h++}}
+ for(const[m,c]of[[hot,h],[gl,n],...beams.map(b=>[b,n])]){m.count=c;m.visible=c>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
+
 /* ---- fx ---- */
 const FX=[];
 /* Adding or removing a light makes three.js recompile every lit material, which can freeze the
@@ -3077,7 +3094,7 @@ function boom(x,y,z,col=0xff8a2a){const g=new THREE.Group();g.position.copy(wp(x
 /* A shot: solid ray-coloured core, white-hot centre, soft glow, muzzle and impact flashes.
    Drawn on top of the scene so a hull or the target's own model can't hide it. */
 function beam(a,b,col,opt){if(!AU.quiet&&!(opt&&opt.quiet))sfx(col===RAY?(perkOn('overcharge')?'overchargeShot':'playerLaser'):'enemyFire');return beam0(a,b,col,opt)}
-/* opt.laser (the Gatekeeper's laser beams, v0.33.1): it strikes thicker, a red beam round a thin white-hot core, then at
+/* opt.laser (the Overmind's crossfire; v0.33.1): it strikes thicker, a red beam round a thin white-hot core, then at
    once thins out and fades (updateFx 'laser') */
 function beam0(a,b,col,opt){const A=wp(...a),Bv=wp(...b),g=new THREE.Group();
  if(opt&&opt.laser){const top=(c,add)=>new THREE.MeshBasicMaterial({color:c,transparent:true,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthTest:false,depthWrite:false,toneMapped:false});
@@ -3233,9 +3250,9 @@ const TACTICS={
  fighter:'Change altitude to slip it, or match its altitude and shoot first.',
  missile:'Follow the dots. Pink means it hits you on its next flight. It flies 2 hexes the first time, then 3, adjusting altitude one level per hex. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
- keeper:'All Range Mode is on in its arena: 3 thrust every turn, and your ray always hits, along any of the six hex lines from ALT 0–2. It walks its track after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. It picks the one that leaves you the worse shot. Its relay goes to the column you stop in and fires a second fan from there: where you stop decides where the red falls. Shoot first, then fly off the red hexes. Three hits bring it down, plus one for each shield, and its Pylon makes more shields. At 2 hits left, its beams also turn back off the arena\'s sides.',
+ keeper:'Cut its three legs, each along its own line from ALT 0–2: straight up its column for the hind leg, up-right for its left leg, up-left for its right leg. The red lines erupt when your turn ends, so a cut made from a red hex cancels that line, but with its shield up the hit only breaks the shield and the line still erupts. Light posts then stand where it stomped: crossing them costs one shield a turn, staying put is free, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
  overmind:'Every shot hits, yours and its own. Line up on a spire from ALT 0–2: straight up its column, or along a diagonal. One hit knocks out an open spire, and a shield takes one hit and breaks. On its turn it moves its shields to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires (the small arrows) are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
-function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Laser beams'}[e.type]||null}
+function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Its lines'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots). The bosses never miss: 'YES' */
 function hitRow(e){if(['missile','overmind','keeper'].includes(e.type))return Array(4).fill('YES');
  const r=(S.radar[e.zone]?1:0)+(perkOn('ghost')&&(e.type==='turret'||e.type==='flak')?SALVAGE.ghostPenalty:0),cap=n=>n&&n<=6?n+'+':null;
@@ -3255,7 +3272,7 @@ function isThreat(e){const s=S.ship;
  if(e.type==='missile')return rocketForecast(e,s,S.ents,S.cells).hit;
  return false}
 /* the scan card's tactics for a Pylon that rose in a boss fight */
-const bossPylonTactic=e=>`It adds a shield every ${DiceFree.EVERY} turns until you destroy it. One hit from ALT 0 does, and gives you ${DiceFree.FUEL} fuel. The next one rises 2 turns later, at ${pylonSpots(e.boss).map(q=>cn(...q)).join(' or ')}, whichever is farther from you.`;
+const bossPylonTactic=e=>`It adds a shield every ${DiceFree.shieldTurns(S.df,e.boss)} turns until you destroy it. One hit from ALT 0 does, and gives you ${DiceFree.FUEL} fuel.${e.boss==='gk'?' So does a stomp by the Gatekeeper, if it stands on a red line.':''} The next one rises 2 turns later, at ${pylonSpots(e.boss).map(q=>cn(...q)).join(' or ')}, whichever is farther from you.`;
 function unitData(){const s=S.ship;
  if(sel.ship){const notes=[];if(s.hull<2)notes.push(['amber','Warning: shields low']);if(s.fuel<5)notes.push(['amber','Warning: fuel low']);
   if(S.perk){const P=perkText(S.perk.k);notes.push(['mag',`Perk: ${P.n} · ${P.d} · ${perkLeft(S.perk)}`])}
@@ -3282,7 +3299,7 @@ function unitData(){const s=S.ship;
  if(e.boss)notes.push(['cyan',`Next shield in ${plural(pylonCount(e),'turn')}`]);
  else if(e.type==='gen'){const o=overmind();notes.push(['cyan',`Overmind's starting shields: ${o?o.shields.length:0}`])}
  if(e.type==='keeper'&&e.sh)notes.push(['cyan','Shielded: the next hit only breaks the shield']);
- if(e.type==='keeper'){notes.push(['gold',`Next: walks ${plural(e.step,'hex','hexes')}, to ${[...new Set(keeperWays(e.x,e.step,s).map(w=>cn(w.x,KEEP_Y)))].join(' or ')}`]);notes.push(['mag','Drops: a perk you bank and use when you choose']);notes.push(['fuel',`Wreck: +${TUNE.keeperFuel} fuel`]);notes.push(['','Holds the wall behind it sealed'])}
+ if(e.type==='keeper'){const legs=DiceFree.legsOf(e);notes.push(['red',`Standing: ${legs.map(d=>LEG_NAME[d]+' (fire '+Object.keys(DiceFree.LEG_AT).find(q=>DiceFree.LEG_AT[q]===d)+')').join(', ')}`]);notes.push(['gold',`Light posts stand for ${plural(DiceFree.burn(S.df,e),'turn')}`]);notes.push(['gold',`Next: walks ${plural(e.step,'hex','hexes')}, to ${[...new Set(keeperWays(e.x,e.step,s,DiceFree.legsOf(e)).map(w=>cn(w.x,KEEP_Y)))].join(' or ')}`]);notes.push(['mag','Drops: a perk you bank and use when you choose']);notes.push(['fuel',`Wreck: +${TUNE.keeperFuel} fuel`]);notes.push(['','Holds the wall behind it sealed'])}
  return{name:sp.name,sub,coord:e.type==='overmind'?`${cn(0,SPIRE_Y)}–${cn(W-1,WALL_Y+1)}`:cn(e.x,e.y),tag,hp:[e.hp,hpMax],meta,row:hitRow(e),notes,tactic:e.boss?bossPylonTactic(e):TACTICS[e.type]}}
 function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt()||selSalv())){card.hidden=true;return}
  const d=unitData();card.hidden=false;
@@ -3693,7 +3710,7 @@ let tweenLast=0;
 function stepTweens(now){const dt=tweenLast?now-tweenLast:0;tweenLast=now;if(PAUSE.on){for(const w of tweens)w.t0+=dt;return}for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];const k=Math.min(1,(now-w.t0)/w.ms);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const p in w.to)w.obj[p]=w.from[p]+(w.to[p]-w.from[p])*e;if(k>=1){tweens.splice(i,1);w.res()}}}
 let frameErr=0;
 let lastFrame=0;
-function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateRelay(t);updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);if(S){reflectArena(now);reflectStill(now)}renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
+function frame(now){try{const dt=lastFrame?Math.min(50,Math.max(0,now-lastFrame)):16;lastFrame=now;stepTweens(now);const t=now/1000;if(titleOn){requestAnimationFrame(frame);return}if(S){stepAtt(now);updateCamera();wallScan(t);syncScene(t);if(domain.active)domainFrame(t);else if(mist.group.visible)mist.update(t,viewCam(),reduceMotion());updateReflectors();updateOverlays(t);ovG.visible=!FL.on&&!domain.entry&&!(domain.active&&S.won);updateScan(t);updateFx(PAUSE.on?0:dt);updatePosts(PAUSE.on?0:dt/speedK());placeChoice();}if(S)updateThumb(t);reflectDeck(viewCam(),now);if(S){reflectArena(now);reflectStill(now)}renderer.render(scene,viewCam());if(S)drawOutline(viewCam(),t)}catch(err){if(frameErr++<3)console.error(err)}requestAnimationFrame(frame)}
 
 /* ================= input ================= */
 let hover=null,tapSel=null,drag=null;
@@ -4151,13 +4168,14 @@ function freeTip(k){const T=DiceFree.THRUST;
   cost:S.phase==='move'&&ghostOpt()?null:{t:'Ray gun',b:'In All Range Mode your ray hits anything it lines up with. A shield takes the hit and breaks.'},
   'step-fire':{t:'Step 2 · Attack',b:'One free shot every turn, before or after you move, along any of the six hex lines, up to '+rayRange()+' hexes. It always hits. A shield takes the hit and breaks.'},
   'step-enemy':{t:'Step 3 · The Overmind',b:'Everything warned happens: rockets that reach you hit, and red hexes are hit for certain. Then its Pylon counts down, it answers the hex you stopped on, and it warns of its next shots.'},
-  'lg-cf':{t:'Warned fire',b:`Red${OPT.cb?' cross-hatched':''} hexes are hit for certain when your turn ends, at the altitude you plan. At ALT 3, beams from the Gatekeeper's relay and beams that have turned back pass beneath you. All beams together cost one shield. A rocket costs its own.`}}[k]||null}
+  'lg-zap':{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path costs a shield: it flies into the Gatekeeper\'s light posts (one shield a turn, however many it crosses), or rams a rocket.'},
+  'lg-cf':{t:'Warned fire',b:`Red${OPT.cb?' cross-hatched':''} hexes are hit for certain when your turn ends, at the altitude you plan. At ALT 3, the Overmind's reflected beams pass beneath you. All the lines together cost one shield. A rocket costs its own.`}}[k]||null}
 function tipFor(k){const s=S.ship;
  if(k&&diceFree()){const f=freeTip(k);if(f)return f}
  if(k&&k.startsWith('lvl')){const a=+k.slice(3);const L_=LVLS[a];let x,cls='ok';
   const n=Math.abs(a-s.alt);if(a===s.alt)x='Your Skiff is flying here now.';else if(S.phase==='move'&&!planOK(a)){x=`Out of reach this turn: ${plural(n,'level')} away, and you have ${plural(S.thrust,'thrust')}.`;cls='bad'}else x=a>s.alt?`Click to plan a climb: ${plural(n,'thrust')}, and 1 extra fuel per level.`:`Click to plan a dive: ${plural(n,'thrust')}. Diving costs no fuel.`;
   if(S.phase!=='move'&&a!==s.alt){x='Altitude can be changed during the move step.';cls='warn'}
-  const b=a===3&&diceFree()?'Above both bosses: your ray can\'t reach them from here. Beams from the Gatekeeper\'s relay and beams that have turned back pass beneath you. The rest still hit.':L_.b;
+  const b=a===3&&diceFree()?'Above both bosses: your ray can\'t reach them from here. The Overmind\'s reflected beams pass beneath you. Everything else still hits, and the Gatekeeper\'s light posts reach up here too.':L_.b;
   return{t:`Altitude ${a} · ${L_.n}`,b:`<p>${b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
  switch(k){
  case'tab-hud':return{t:'Navicomputer',b:'What you can do right now, and tactics for whatever you scan. Your score, shields, fuel and controls stay put above it.'};
@@ -4220,6 +4238,7 @@ function rayNote(lz,s){return lz.k==='wall'?`The wall at ${cn(lz.x,lz.y)} blocks
   lz.k==='shield'?`A shield covers spire ${SECT_NAME[lz.sec]}: your beam would be absorbed. ${arm(s.y)?'Aim at an open spire, or wait for the shields to slide.':'Line up on an open spire.'}`:
   lz.k==='dead'?`Spire ${SECT_NAME[lz.sec]} at ${cn(lz.x,lz.y)} is already knocked out: its dead walls absorb your beam.`:
   lz.k==='armour'?`The Overmind's armour at ${cn(lz.x,lz.y)} absorbs your beam: only the crystal spires in row ${SPIRE_Y+1} can be hit.`:
+  lz.k==='noleg'?(lz.leg?`You have already cut the Gatekeeper's ${LEG_NAME[lz.leg]}: its others can only be hit along their own lines.`:'None of the Gatekeeper\'s legs can be hit from here.'):
   lz.k==='over'?'At ALT 3 your beam passes over the Overmind\'s spires. Drop to ALT 0–2 to hit them.':`Nothing at ALT ${s.alt} along that line for ${rayRange()} hexes.`}
 /* A wall straight ahead (within 2 hexes) that blocks the Skiff's altitude: say how high it has to climb to clear it */
 function wallNote(){const s=S.ship;if(arm(s.y))return'';
@@ -4230,13 +4249,13 @@ function wallNote(){const s=S.ship;if(arm(s.y))return'';
 /* the boss's shields and its Pylon, for the briefing panel in a boss fight */
 function freeNote(){if(!diceFree())return'';const out=[],zone=inZone(S.ship.y),boss=zone?'om':'gk',p=DiceFree.clockOf(S.df,boss),k=keeper();
  if(zone){const om=overmind();out.push(om.shields.length?`Shields on ${om.shields.map(i=>SECT_NAME[i]).sort().join(', ')}: one hit breaks each.`:'No shields up.')}
- else if(k.sh)out.push('The Gatekeeper is shielded: one hit breaks it.');
+ else{const up=DiceFree.legsOf(k);out.push((k.sh?'The Gatekeeper is shielded: one hit breaks it. ':'')+(up.length===3?'Cut its three legs, each along its own line.':`Still standing: its ${up.map(d=>LEG_NAME[d]).join(' and its ')}.`))}
  if(p){const at=cn(...pylonSpots(boss)[(p.at||p.next||1)-1]);
   out.push(p.at?`Pylon at ${at}: ${!zone&&k.sh?'it can shield the Gatekeeper again.':`next shield in ${plural(p.t,'turn')}.`}`:p.next?`The next Pylon rises at ${at} this turn.`:`The next Pylon rises in ${plural(p.t,'turn')}.`)}
  return`<p>${out.join(' ')}</p>`}
 /* how the boss answers if you stop on the hex you're planning (or stay), in words */
 function answerNote(){const a=answerNow();if(!a)return'';const g=a.aim?`Ghost signal: it aims at ${cn(a.aim.x,a.aim.y)}, where you started. `:'';
- if(a.x!=null)return g+`The Gatekeeper walks to ${cn(a.x,KEEP_Y)}${a.relay==null?a.aim?', so its relay stays down':'. That is your column, so its relay stays down':`, and its relay goes to ${cn(a.relay,KEEP_Y)}, ${a.aim?'the column you left':'your column'}`}.`;
+ if(a.x!=null)return g+`${a.broke?`The Gatekeeper's stomp destroys its own Pylon (fuel +${DiceFree.FUEL}), then it`:'The Gatekeeper'} walks to ${cn(a.x,KEEP_Y)}.`;
  const open=liveSecs(overmind()).filter(i=>!a.secs.includes(i)).map(i=>SECT_NAME[i]).join(', ');
  return g+(a.secs.length?`The Overmind shields ${a.secs.map(i=>SECT_NAME[i]).sort().join(', ')}${open?`, leaving ${open} open`:''}.`:'')}
 function defaultGuide(){const s=S.ship;
@@ -4244,18 +4263,19 @@ function defaultGuide(){const s=S.ship;
  if(S.phase==='move'&&!busy){const g=ghostOpt();
   if(g){const c=moveFuel(g),items=[`Thrust: <b>${g.cost}</b> of ${S.thrust}${g.cost<S.thrust?` (${S.thrust-g.cost} unspent is lost)`:''}`,`Fuel: <b>−${c}</b>${c>=s.fuel?' <span class="bad">(your last fuel)</span>':''}`];
    const pl=OPT.plotter,z=g.ev.filter(e=>e.k==='zap').length;if(z&&pl)items.push(`<span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`);
+   if(pl&&g.ev.some(e=>e.k==='burn'))items.push(perkOn('deflector')?'<span class="ok">Flies into the light: your Deflector absorbs it.</span>':'<span class="warn">Flies into the light: −1 shield.</span>');
    const rm=g.ev.find(e=>e.k==='ram');if(rm&&pl)items.push(`<span class="warn">Rams a ${esc(rm.what)}: −1 shield, and it's destroyed.</span>`);
    const course=pl&&rocketCourse(g);
    if(course&&course.hit)items.push(`<span class="bad">Homing rocket reaches you here · it hits.</span>`);
    if(S.pulse===g.a)items.push(`<span class="bad">Pulse at ALT ${g.a}. Change altitude to avoid losing a shield.</span>`);
-   if(g.a!==S.pulse&&!z&&!rm&&pl&&!course?.hit&&!onCrossfire(g.x,g.y,g.a).length&&!onLance(g.x,g.y,g.a).length)items.push('<span class="ok">Clear flight path.</span>');
+   if(g.a!==S.pulse&&!g.ev.length&&pl&&!course?.hit&&!onCrossfire(g.x,g.y,g.a).length&&!onLance(g.x,g.y).length)items.push('<span class="ok">Clear flight path.</span>');
    for(const c of S.salv)if(g.path.some(([x,y])=>x===c.x&&y===c.y))items.push(`<span class="ok">Picks up the salvage canister at ${cn(c.x,c.y)}.</span>`);
    const hits=onCrossfire(g.x,g.y,g.a);
    if(g.a!==S.pulse&&pl&&hits.length)items.push(`<span class="bad">Crossfire from ${firingSpires(hits).names}. It hits you.</span>`);
    {const sh=S.cf.filter(l=>l.stop&&(l.full||[]).some(([x,y])=>x===g.x&&y===g.y)&&!l.hexes.some(([x,y])=>x===g.x&&y===g.y));
     if(pl&&sh.length&&!onCrossfire(g.x,g.y,g.a).length)items.push(`<span class="ok">Sheltered from spire ${SECT_NAME[sh[0].sec]}'s crossfire by the ${esc(SPEC[sh[0].stop.type].name.toLowerCase())} in its way (while it stands).</span>`)}
-   if(pl&&onLance(g.x,g.y,g.a).length)items.push(`<span class="bad">On the Gatekeeper's warned laser beam: it hits you.</span>`);
-   if(pl&&g.a===DiceFree.CLEAR&&!hits.length&&!onLance(g.x,g.y,g.a).length&&(onCrossfire(g.x,g.y,0).length||onLance(g.x,g.y,0).length))items.push('<span class="ok">The beam here passes beneath you at ALT 3.</span>');
+   if(pl&&onLance(g.x,g.y).length)items.push(`<span class="bad">The Gatekeeper's stomp erupts here when your turn ends: it hits you.</span>`);
+   if(pl&&g.a===DiceFree.CLEAR&&!hits.length&&onCrossfire(g.x,g.y,0).length)items.push('<span class="ok">The beam here passes beneath you at ALT 3.</span>');
    if(!arm(s.y)&&inZone(g.y))items.push(`<span class="ok">Enters the approach zone: the fight starts on ${cn(FIGHT_START.x,FIGHT_START.y)}, in All Range Mode.</span>`);
    if(S.mode==='train'||OPT.rings)items.push(g.th.length?`<span class="bad">Under fire there: ${g.th.map(t=>esc(SPEC[t.e.type].name.toLowerCase())+' '+t.need+'+').join(', ')}.</span>`:'No turrets cover that hex at this altitude.');
    {const a=answerNote();if(a)items.push(`<b>If you stop here:</b> ${a}`)}
@@ -4271,7 +4291,7 @@ function defaultGuide(){const s=S.ship;
  if(S.phase==='fire'&&!busy){
   const lz=laser(),choices=arm(s.y)?aimDirs():[],target=lz.k==='ent';
   const t=target?`Target: ${SPEC[lz.e.type].name}`:choices.length?'Choose a target':'Nothing to shoot';
-  const b=target?`${lz.e.type==='overmind'?`The Overmind's ${lz.shielded?'shielded':'open'} spire ${SECT_NAME[lz.sec]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. ${lz.need===1?lz.pierce?'<b>Goes through its shield.</b>':lz.shielded?'<b>Breaks its shield.</b>':'<b>A sure hit.</b>':`Roll <b>${lz.need}+</b> to hit.`} Press Fire, or select the target and pick Fire at.${choices.length>1?' Tap another line or use Q / E to switch targets.':''}`
+  const b=target?`${lz.e.type==='overmind'?`The Overmind's ${lz.shielded?'shielded':'open'} spire ${SECT_NAME[lz.sec]}`:lz.leg?`Its ${LEG_NAME[lz.leg]}`:'In line'} at ${cn(lz.x,lz.y)}, range ${lz.r}, ALT ${s.alt}. ${lz.need===1?lz.pierce?'<b>Goes through its shield.</b>':lz.shielded?'<b>Breaks its shield.</b>':'<b>A sure hit.</b>':`Roll <b>${lz.need}+</b> to hit.`} Press Fire, or select the target and pick Fire at.${choices.length>1?' Tap another line or use Q / E to switch targets.':''}`
    :(choices.length?'Tap a line or target, or use Q / E to aim.':rayNote(lz,s)+' End the turn.')+(diceFree()?' '+answerNote():'');
   return{k:arm(s.y)?'All Range Mode':'Attack',t,b}}
  if(S.phase==='over')return{k:S.mode==='train'?'Cadet run':'Mission over',t:S.won?'The Overmind shut down':S.mode==='train'?'Cadet run complete':S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down',b:S.mode==='train'?'Start a new game from the header, or fly the same fortress again.':`<p>${S.won&&S.pilots===1?`Level ${S.level||1} cleared. The debrief has your stats and the jump to Level ${(S.level||1)+1}.`:'Your stats and next steps are in the debrief.'}</p><button class="primary" data-debrief>Open debrief</button>`};
@@ -4376,8 +4396,8 @@ function kill(e,award){e.alive=false;RP.delete(e.id);cutCrossfire();sfx(e.type==
  else log(`${sp.name} destroyed: +${sp.pts}`,'good');const sv=rollSalvage(e);refresh();return sv}
 /* ---- the boss fights (S.df, see dicefree.js) ---- */
 /* a Pylon that rose during a fight: 2 fuel and no points, since they keep coming */
-function bossPylonDown(e){const s=S.ship,df=S.df,b=s.fuel;s.fuel=Math.max(b,Math.min(TUNE.startFuel,b+DiceFree.FUEL));ST().gained+=s.fuel-b;sfx('fuelPickup',260);
- DiceFree.shot(df,e.boss);log(`Pylon destroyed: fuel +${s.fuel-b}. The next one rises 2 turns from now`,'good')}
+function bossPylonDown(e,trod){const s=S.ship,df=S.df,b=s.fuel;s.fuel=Math.max(b,Math.min(TUNE.startFuel,b+DiceFree.FUEL));ST().gained+=s.fuel-b;sfx('fuelPickup',260);
+ (trod?DiceFree.trodden:DiceFree.shot)(df,e.boss);log(trod?`The Gatekeeper's stomp destroys its own Pylon at ${cn(e.x,e.y)}: fuel +${s.fuel-b}`:`Pylon destroyed: fuel +${s.fuel-b}. The next one rises 2 turns from now`,'good')}
 /* a sector Pylon: the first takes one of the Overmind's starting shields, both delay its arena Pylon */
 function sectorPylonDown(sp){const df=S.df,om=overmind();df.gens++;const n=Math.max(0,df.shields-df.gens);
  if(!df.py){for(const i of om.shields.splice(n))shieldTo(i,0,SH_DOWN_MS);df.n=n}
@@ -4402,22 +4422,27 @@ function bossReply(boss){
  if(what==='rise')S.ents=ents.concat({type:'gen',boss,x:at[0],y:at[1],id:-1,hp:1,alive:true});
  const x=e.x;
  try{
-  if(boss==='gk'){out.ways=keeperWays(x,e.step,s);Object.assign(out,DiceFree.stride(g,out.ways,nx=>{e.x=nx;const v=sights(e,aim);return{now:v.now.length>0,costs:v.reach.map(o=>o.cost)}}))}
+  if(boss==='gk'){const legs=DiceFree.legsOf(e);out.ways=keeperWays(x,e.step,s,legs);
+   Object.assign(out,DiceFree.stride(g,out.ways,nx=>{e.x=nx;const v=sights(e,aim),trod=lanceLines(nx,S.ents).some(l=>legs.includes(l.d)&&l.stop?.type==='gen');return{now:v.now.length>0,costs:v.reach.map(o=>o.cost),trod}}))}
   else{const v=df.n?sights(e,aim):null;out.secs=v?DiceFree.guard(liveSecs(e),df.n,v.now,v.reach):[]}
  }finally{e.x=x;S.ents=ents}
  return out}
 /* The same, if the turn ends with the Skiff at o ({x,y,a}, and the move's events if it's a move): the Overmind's rockets
-   fly first, as they will. Null outside a boss fight. */
+   fly first, as they will, and the Gatekeeper's stomp puts up its light posts (broke: the Pylon of its own it destroys).
+   Null outside a boss fight. */
 function bossAnswer(o){if(!diceFree())return null;
- const s=S.ship,was={x:s.x,y:s.y,alt:s.alt},ents=S.ents,boss=inZone(s.y)?'om':'gk',e=boss==='gk'?keeper():overmind();
+ const s=S.ship,was={x:s.x,y:s.y,alt:s.alt},{ents,posts,df}=S,boss=inZone(s.y)?'om':'gk',e=boss==='gk'?keeper():overmind();
  if(!e||!e.alive||!DiceFree.clockOf(S.df,boss))return null;
  const to={x:o.x,y:o.y,alt:o.a},rammed=(o.ev||[]).filter(v=>v.k==='ram').map(v=>v.id);
  S.ents=ents.filter(q=>!rammed.includes(q.id));
  S.ents=S.ents.map(m=>{if(!m.alive||m.type!=='missile')return m;
   const f=rocketForecast(m,to,S.ents,S.cells),end=f.path.at(-1),c=S.cells[end.y][end.x],q={...m,...end};
   q.alive=!(f.hit||c.w>end.alt||c.f>>end.alt&1||passed(q,to));return q});
+ let broke=null;
+ if(boss==='gk'){const st=DiceFree.erupt(df,e,S.lance||[],posts||[]);S.posts=st.posts;broke=st.pylon;
+  if(broke){S.ents=S.ents.filter(q=>q.id!==broke.id);S.df={...df};DiceFree.trodden(S.df,'gk')}}
  Object.assign(s,to);
- try{const r=bossReply(boss);if(boss==='gk'){const x=(r.aim||o).x;r.relay=r.x===x?null:x}return r}finally{Object.assign(s,was);S.ents=ents}}
+ try{return Object.assign(bossReply(boss),{broke})}finally{Object.assign(s,was);Object.assign(S,{ents,posts,df})}}
 /* the answer to show: for the move being previewed, else for staying where you are */
 function answerNow(){if(!S||!S.df||busy||!(S.phase==='move'||S.phase==='fire'))return null;const s=S.ship;return bossAnswer(ghostOpt()||altOpt()||{x:s.x,y:s.y,a:s.alt})}
 /* the Pylon's half of a reply, for both bosses: the clock, a Pylon that rises, and the log. Returns what happened. */
@@ -4442,6 +4467,12 @@ function breakShield(e,sec){sfx('shieldBlock');
 function pierceShield(e,sec){sfx('shieldBlock');
  if(e.type==='keeper'){log("Targeting lock: your ray goes through the Gatekeeper's shield",'good');if(e.hp<=1){e.sh=0;shieldTo('gk',0,SH_DOWN_MS)}return}
  log(`Targeting lock: your ray goes through the shield over spire ${SECT_NAME[sec]}`,'good');e.shields=e.shields.filter(i=>i!==sec);shieldDown(sec)}
+/* your hit cuts the leg at the end of your line: it breaks off, and the line it warned of never erupts */
+function cutLeg(k,leg){k.legs=DiceFree.legsOf(k).filter(d=>d!==leg);k.hp=k.legs.length;const n=k.hp,ls=(S.lance||[]).filter(l=>l.d===leg),[x,y]=legAt(k.x,leg);
+ if(ls.length){S.lance=S.lance.filter(l=>l.d!==leg);ovKey='';fadeLines(ls,null,S.lance)}
+ keeperDebris(x,y,10,8,.6);shockRing(x,y,.04,0xff2e4d,1.8,600);
+ if(!n)return;sfx('explosion');log(`You cut the Gatekeeper's ${LEG_NAME[leg]}: ${n} to go.${ls.length?" That line won't erupt.":''}${n===DiceFree.LEGS.length-1&&!S.df.hard?' From now on its light posts stand for two turns.':''}`,'good');
+ toast(`${LEG_NAME[leg][0].toUpperCase()+LEG_NAME[leg].slice(1)} cut: ${n} to go`)}
 /* ---- salvage: see SALVAGE above and design/salvage/SALVAGE.md ---- */
 const isLow=()=>S.ship.hull<=SALVAGE.low.shields||S.ship.fuel<=SALVAGE.low.fuel;
 function dropChance(type){const b=SALVAGE.base[type];return b==null?0:Math.min(SALVAGE.cap,b+(isLow()?SALVAGE.lowBonus:0)+S.pity*SALVAGE.pityStep)}
@@ -4543,12 +4574,14 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
  const what=o.cost===0?'Hold position':o.path.every(([x,y])=>x===s.x&&y===s.y)?'Change altitude':'Fly';
  log(o.loop?`Somersault on ${cn(o.x,o.y)} at ALT ${o.a}, looping through ALT ${o.top}: ${o.cost} of ${plural(S.thrust,'thrust')} (fuel −${c})`:`${what} to ${cn(o.x,o.y)} at ALT ${o.a}: ${o.cost} of ${plural(S.thrust,'thrust')} (${c?`fuel −${c}`:'free on the cadet run'})`);
  if(o.loop){ST().loops=(ST().loops||0)+1;loopFx.dir=o.top>o.a?1:-1;loopFx.k=0;sfx('menuConfirm')}
- const plan=o.loop?null:attPlan(o.path,s.x,s.alt);
+ const plan=o.loop?null:attPlan(o.path,s.x,s.alt);let lit=false;
  for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y;if(plan)attTo(plan[i]);
   if(o.loop)await tween(loopFx,{k:(i+1)/o.path.length},330);else await tween(sp,{x:x+.5,y:hy(x,y),z:a+.45},moved?190:170);s.x=x;s.y=y;s.alt=a;
   const air=at(x,y).find(e=>isAir(e)&&e.alt===a);
   if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,type:air.type,at:cn(x,y)});await kill(air,true)}
   if(S.cells[y][x].f>>a&1){zap(x+.5,hy(x,y),a+.45);damage(1,`Force field at ${cn(x,y)}`,false,{name:'Force field',at:cn(x,y)})}
+  /* into the Gatekeeper's light: one shield a move, however many posts it crosses. A Deflector absorbs it */
+  if(moved&&!lit&&onPost(x,y)&&s.hull>0){lit=true;boom(x+.5,hy(x,y),a+.45,0xffb432);damage(1,`You fly into a light post at ${cn(x,y)}`,true,{name:'Light post',type:'keeper',at:cn(x,y)})}
   if(s.hull>0&&moved){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)await pickUp(sv)}
   if(s.hull<=0)break}
  loopFx.k=0;attTo(null);
@@ -4566,7 +4599,8 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
 const hexFace=(x,y,d,k)=>{const[nx,ny]=hexStep(x,y,d);return[x+.5+(nx-x)*.5*k,hy(x,y)+(hy(nx,ny)-hy(x,y))*.5*k]};
 /* a shot at the Overmind lands on the face of the spire (or armour) that faces the Skiff; a shield sleeve stands a little proud of it */
 const OMK=['ent','shield','dead','armour','over'];
-const shotAt=lz=>OMK.includes(lz.k)&&(lz.k!=='ent'||lz.e.type==='overmind')?hexFace(lz.x,lz.y,lz.d,lz.k==='shield'||lz.shielded?-1.05:-.86):[lz.x+.5,hy(lz.x,lz.y)];
+const legAt=(x,line)=>{const l=KEEP_LEGS.find(q=>q.line===line);return[x+.5+l.x*.9,hy(x,KEEP_Y)-l.z*.9]};
+const shotAt=lz=>lz.k==='ent'&&lz.leg?legAt(lz.x,lz.leg):OMK.includes(lz.k)&&(lz.k!=='ent'||lz.e.type==='overmind')?hexFace(lz.x,lz.y,lz.d,lz.k==='shield'||lz.shielded?-1.05:-.86):[lz.x+.5,hy(lz.x,lz.y)];
 async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
  if(S.tut&&tutStep()){const st=tutStep();if(st.kind!=='fire'||lz.e!==tutTarget(st)){toast('Cadet run: not yet, follow the coach card');return}}
  const me=S,after=S.phase==='fire';busy=true;S.phase='anim';S.animOf='fire';refresh();
@@ -4577,10 +4611,10 @@ async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
  S.shot=true;
  {const t=ST();t.shots++;if(v>=lz.need){t.hits++;t.run++;t.best=Math.max(t.best,t.run)}else t.run=0}
  if(v>=lz.need&&lz.shielded&&!lz.pierce){breakShield(e,lz.sec);markHit()}
- else if(v>=lz.need){if(lz.pierce)pierceShield(e,lz.sec);e.hp--;boom(tx,ty,s.alt+.3,0xff5a8a);
+ else if(v>=lz.need){if(lz.pierce)pierceShield(e,lz.sec);if(lz.leg)cutLeg(e,lz.leg);else e.hp--;boom(tx,ty,s.alt+.3,0xff5a8a);
   if(e.type==='overmind'){spireDown(e,lz.sec);if(e.hp<=0){dropCrossfire(lz.sec);boom(4.5,WALL_Y+1,1.5,0xff2e4d);kill(e,true)}
    else{sfx('explosion');S.score+=SPEC.overmind.pts;log(`Spire ${SECT_NAME[lz.sec]} knocked out: +${SPEC.overmind.pts}. ${plural(e.hp,'spire')} to go`,'good');dropCrossfire(lz.sec);refresh()}}
-  else if(e.hp<=0){if(e.type==='keeper'&&S.mode!=='train')await keeperFalls(e);else await kill(e,true)}else{sfx('armourHit');log(`${SPEC[e.type].name} hit, ${e.hp} left`,'good')}
+  else if(e.hp<=0){if(e.type==='keeper'&&S.mode!=='train')await keeperFalls(e);else await kill(e,true)}else if(!lz.leg){sfx('armourHit');log(`${SPEC[e.type].name} hit, ${e.hp} left`,'good')}
   markHit()}   // the thrust roll that may follow waits for this hit's explosion and sound (hitSettle)
  else{log('The ray misses');S.lastMiss={id:e.id,turn:S.turn}}
  spendPerk('overcharge');spendLock(lz);
@@ -4756,7 +4790,7 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
  {const me=S;await hitSettle();if(S!==me||S.phase==='over')return}
  ST().alt[s.alt]++;S.turn++;sfx('turnEnd');
  await startTurn()}
-/* Fires warned beams all at once: the Overmind's crossfire and the Gatekeeper's fans. hits: the lines the Skiff is on. from
+/* Fires the Overmind's warned crossfire all at once. hits: the lines the Skiff is on. from
    and endOf give a line's crystal and its far end, both at height z0. out(x,y,d): whether a beam leaving that hex runs out
    on the edge field. Returns the reflected halves, for fireReturns to play a beat later. */
 function fireLines(lines,hits,from,endOf,z0,out){const s=S.ship,returns=[],fire=(a,b)=>beam(a,b,0xff3b5c,{laser:true,quiet:true});
@@ -4782,39 +4816,49 @@ function fireLines(lines,hits,from,endOf,z0,out){const s=S.ship,returns=[],fire=
 /* the reflected halves. Resolves to how long they held the turn up, in ms. */
 async function fireReturns(returns){if(!returns.length)return 0;const delay=reduceMotion()?0:100;
  if(delay)await wait(delay);sfx('mirrorReflect');returns.forEach(f=>f());return delay}
-/* The Gatekeeper's turn, once you're 2 rows short of its arena: it fires the beams it warned of last turn, takes the walk
-   it showed (freeKeeper), warns of its next beams, then rolls its next walk out of sight (rollStride). */
-async function keeperPhase(){const s=S.ship,k=keeper();
- if(!keeperAwake(k)){S.lance=[];return}
- if(!S.keeperSeen){S.keeperSeen=true;log('The Gatekeeper wakes on its track. The wall behind it stays sealed until it falls.','bad');toast('The Gatekeeper: shoot it down to open the wall')}
+/* The Gatekeeper's turn, once you're 2 rows short of its arena: it stomps the lines it warned of (keeperStomps), takes the
+   walk it showed (freeKeeper), warns of the next ones, then rolls its next walk out of sight (rollStride). */
+async function keeperPhase(){const k=keeper();
+ if(!keeperAwake(k)){S.lance=[];S.posts=[];return}
+ if(!S.keeperSeen){S.keeperSeen=true;log('The Gatekeeper wakes. The wall behind it stays sealed until it falls.','bad');toast('The Gatekeeper: cut its three legs to open the wall')}
  const p=RP.get(k.id)||{x:k.x+.5,y:hy(k.x,KEEP_Y)};p.z=0;RP.set(k.id,p);
- if(S.lance.length){sfx('laserCharge',0,1/speedK());await lanceCharge(S.lance,1,1000)}
- /* every beam fires in one volley (user, v0.33.1): they all strike at once, for one shield if you're on any line */
- const hits=onLance(s.x,s.y),hitLine=hits[0],returns=fireLines(S.lance,hits,lanceGem,lanceEnd,gemZ(),(x,y,d)=>hexStep(x,y,d)[1]<ARENA_Y0);
- if(S.lance.length){sfx('laserFire');lanceCharge(S.lance,0,420);await fireReturns(returns)}
- if(hitLine){ST().inc++;boom(s.x+.5,hy(s.x,s.y),s.alt+.3);damage(1,"The Gatekeeper's laser beam hits you",true,{name:'Gatekeeper laser beam',type:'keeper',id:k.id,at:cn(s.x,s.y)})}
- else if(S.lance.length)await wait(450);
- fadeLance();keeperCharge(['S','SW','SE','relay'],0,300);if(s.hull<=0)return;
- await freeKeeper(k,p);await warnBeams(k);foolBoss();rollStride(k)}
+ const me=S;await keeperStomps(k);if(S!==me||S.ship.hull<=0)return;
+ await freeKeeper(k,p);warnStomp(k);foolBoss();rollStride(k)}
+/* The stomp. Posts whose time is up drop first. Then it rears up, its crystals charging, and slams a foot down: the deck
+   shakes, and posts erupt along every warned line, one hex after another from the Gatekeeper outwards. On one of those hexes
+   you lose a shield as yours goes up, however many lines cross it. A line that ends at its own Pylon destroys it. */
+async function keeperStomps(k){const s=S.ship,lines=S.lance||[],st=DiceFree.erupt(S.df,k,lines,S.posts||[]),hit=onLance(s.x,s.y),rm=reduceMotion(),me=S;
+ if(st.fell.length){S.posts=S.posts.filter(p=>!st.fell.includes(p));ovKey='';await wait(POST_T.collapse)}
+ if(!lines.length){S.posts=st.posts;ovKey='';return}
+ const T=STOMP_MS,dirs=lines.map(l=>l.d);
+ if(rm)await wait(T.rear);
+ else{Object.assign(STOMP,{on:true,i:stompLeg(k),a:0,lean:0,dip:0});keeperCharge(dirs,1,T.rear);await tween(STOMP,{a:.7,lean:.17,dip:-.05},T.rear);await wait(T.hold);await tween(STOMP,{a:0,lean:-.06,dip:.13},T.slam)}
+ if(S!==me)return;
+ sfx('keeperStomp');if(!rm)shake=Math.max(shake,11);
+ if(!rm)tween(STOMP,{lean:0,dip:0},T.settle).then(()=>{STOMP.on=false});keeperCharge(dirs,0,T.settle);
+ const peak=rm?0:litWave(lines),due=rm||!hit.length?0:POST_T.wave+POST_T.step*Math.min(...hit.map(l=>l.hexes.findIndex(([x,y])=>x===s.x&&y===s.y)));
+ S.posts=st.posts;fadeLance();
+ if(hit.length){await wait(due);if(S!==me)return;ST().inc++;boom(s.x+.5,hy(s.x,s.y),s.alt+.3,0xffb432);damage(1,"The Gatekeeper's stomp erupts under you",true,{name:'Gatekeeper stomp',type:'keeper',id:k.id,at:cn(s.x,s.y)})}
+ await wait(Math.max(rm?450:0,peak-due));if(S!==me)return;
+ const e=st.pylon&&S.ents.find(q=>q.alive&&q.id===st.pylon.id);if(e){boom(e.x+.5,hy(e.x,e.y),.5);kill(e,false);bossPylonDown(e,true);refresh()}
+ if(s.hull>0)await wait(200)}
 /* the die for its next walk: no card, no void, only the ring on the hex it will stop on (a playtest's seed sets it) */
 function rollStride(k){k.step=strideOf(1+Math.floor(combatRandom()*6));ovKey=''}
 /* the boss has warned of its next shots, aimed at the hex you left: one use of Ghost signal */
 function foolBoss(){const a=ghostAim();if(!a)return;log(`Ghost signal: it aimed at ${cn(a.x,a.y)}, where you started the turn`,'good');spendPerk('ghost')}
-/* its own fan, a second from the relay over your column, and mirrors once it's down to 2 hits (DiceFree.beams) */
-async function warnBeams(k){const s=S.ship,to=ghostAim()||s,ls=DiceFree.beams({W,ARENA_Y0,KEEP_Y,pickLance,hexLine,stepsFrom,cfLive},k.hp,k.x,s,S.ents,S.cells,to),n=ls.filter(l=>l.direct).length,relayed=ls.some(l=>l.relay);
- await moveRelay(relayed?to.x:null);S.lance=ls;ovKey='';
- log(`The Gatekeeper fans its laser beams from ${cn(k.x,KEEP_Y)}${relayed?`, and its relay fires down ${to===s?'your column':'the column you left'} from ${cn(to.x,KEEP_Y)}`:''}${n?`, with ${plural(n,'reflection')}`:''}. Leave the red hexes`,'bad');
- if(n)await raiseMirrors(ls)}
-/* its Pylon stands from the moment it wakes and shields it every 3 turns, and it walks the way it showed */
+/* the lines its legs will stomp at the end of your turn (DiceFree.stomps) */
+function warnStomp(k){const s=S.ship,ls=DiceFree.stomps({W,lanceLines,stepsFrom},DiceFree.legsOf(k),k.x,s,S.ents,S.cells,S.posts||[]);S.lance=ls;ovKey='';
+ log(ls.length?`The Gatekeeper marks ${plural(ls.length,'line')} from ${cn(k.x,KEEP_Y)}: it stomps when your turn ends. Leave the red hexes`:'The Gatekeeper holds its stomp back: every line would leave you nowhere to go','bad')}
+/* its Pylon stands from the moment it wakes and shields it every few turns, and it walks the way it showed */
 async function freeKeeper(k,p){
  if(!S.df.kp){openFree('gk');k.sh=1;log('The Gatekeeper raises a shield: one hit breaks it','bad');const e=S.ents.find(q=>q.alive&&q.boss==='gk');if(e)log(`The Gatekeeper's Pylon at ${cn(e.x,e.y)} is charging the next one. One hit from ALT 0 destroys it`,'bad');sfx('shieldBlock');await shieldTo('gk',1,SH_UP_MS)}
  const r=bossReply('gk');applyClock(r,'gk');
  if(r.what==='shield'){k.sh=1;sfx('shieldBlock');log('The Pylon shields the Gatekeeper: the next hit only breaks the shield','bad');await shieldTo('gk',1,SH_UP_MS)}
  const n=r.path.length,ms=n>1?320:560,from=k.x;
- /* hex by hex along the rail; over the Skiff if it is in the way (p.z lifts it clear) */
+ /* hex by hex along its row; over the Skiff if it is in the way (p.z lifts it clear) */
  for(const x of r.path){const s=S.ship,over=s.y===KEEP_Y&&s.x===x;sfx('shieldBlock');await tween(p,{x:x+.5,y:hy(x,KEEP_Y),z:over?(s.alt+1.2)*LV:0},over?ms*1.6:ms);k.x=x}
  if(p.z)await tween(p,{z:0},200);
- log(`The Gatekeeper walks ${plural(n,'hex','hexes')} to ${cn(k.x,k.y)}${Math.abs(k.x-from)===n?'':', turning back at the end of its track'}`,'sys')}
+ log(`The Gatekeeper walks ${plural(n,'hex','hexes')} to ${cn(k.x,k.y)}${Math.abs(k.x-from)===n?'':', turning back at the end of its row'}`,'sys')}
 const openNames=om=>SECT_NAME.filter((_,i)=>!closedSecs(om).includes(i)).join(', ')||'none';
 const downNames=om=>(om.down||[]).slice().sort().map(i=>SECT_NAME[i]).join(', ')||'none';
 /* the board x of a section's spire */
@@ -4838,20 +4882,21 @@ function cWait(ms){ms*=speedK();const t0=performance.now();return new Promise(re
 /* a skip key that lands just after the cinematic ends is swallowed too, so mashing Space to skip doesn't also end the turn */
 function cineSkip(e){if(e.type==='keydown'&&![' ','Enter','Escape'].includes(e.key))return;if(!CINE.on&&!(e.type==='keydown'&&performance.now()-(CINE.end||0)<500))return;CINE.skip=true;e.preventDefault();e.stopImmediatePropagation()}
 addEventListener('keydown',cineSkip,true);stage.addEventListener('pointerdown',cineSkip,true);
-function keeperDebris(x,y){const g=new THREE.Group();g.position.copy(wp(x,y,.6));
+/* n pieces of it and some embers, thrown k as far as when the whole thing bursts */
+function keeperDebris(x,y,n=30,embers=14,k=1){const g=new THREE.Group();g.position.copy(wp(x,y,.6));
  const mk=(c,e)=>new THREE.MeshStandardMaterial({color:c,roughness:.3,metalness:.5,emissive:e||0x000000,transparent:true}),mats=[mk(0x05050b),mk(0x5a0010,0xd0001c),mk(0x0a0a14,0x123a55),addMat(0xffb040)];
  const geos=[G('kdBlade',()=>bladeGeo(new THREE.Vector3(0,-.3,0),new THREE.Vector3(0,.3,0),.02,.13,.02,.07,new THREE.Vector3(0,0,1))),G('kdGem',()=>new THREE.OctahedronGeometry(.09)),G('kdPlate',()=>new THREE.CylinderGeometry(.17,.14,.05,6)),G('dbS',()=>new THREE.BoxGeometry(.06,.06,.06))];
- const parts=[];for(let i=0;i<44;i++){const ember=i>=30,m=new THREE.Mesh(ember?geos[3]:geos[i%3],mats[ember?3:i%3]);if(ember)m.scale.setScalar(.7);
-  m.position.y=Math.random()*1.2;const a=Math.random()*Math.PI*2,sp=1.4+Math.random()*2.6;g.add(m);
-  parts.push({m,v:new THREE.Vector3(Math.cos(a)*sp,1.8+Math.random()*3,Math.sin(a)*sp),w:new THREE.Vector3((Math.random()-.5)*12,0,(Math.random()-.5)*12),h:ember?.03:.02,rest:false})}
- const light=fxLights.find(l=>l.userData.free)||null;if(light){light.userData.free=false;light.color.set(0xff5a3a);light.position.copy(g.position);light.intensity=12}
+ const parts=[];for(let i=0;i<n+embers;i++){const ember=i>=n,m=new THREE.Mesh(ember?geos[3]:geos[i%3],mats[ember?3:i%3]);if(ember)m.scale.setScalar(.7);
+  m.position.y=Math.random()*1.2;const a=Math.random()*Math.PI*2,sp=(1.4+Math.random()*2.6)*k;g.add(m);
+  parts.push({m,v:new THREE.Vector3(Math.cos(a)*sp,(1.8+Math.random()*3)*k,Math.sin(a)*sp),w:new THREE.Vector3((Math.random()-.5)*12,0,(Math.random()-.5)*12),h:ember?.03:.02,rest:false})}
+ const light=fxLights.find(l=>l.userData.free)||null;if(light){light.userData.free=false;light.color.set(0xff5a3a);light.position.copy(g.position);light.intensity=12*k}
  scene.add(g);FX.push({g,age:0,d:3200,k:'debris',parts,light,mats})}
 async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{x:e.x+.5,y:hy(e.x,e.y)},kx=p.x,ky=p.y;
  closeChoice();setSel(null);hover=null;
  /* the music cuts, the lance fades, and the camera swings down to the deck in front of the Gatekeeper */
  if(AU.el){fadeOut(AU.el,250);AU.el=null}AU.mood='hush';
- /* the rail and the lance fade off the deck first, then the cinematic cuts in */
- fadeLance();moveRelay(null);await fadeRail(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;CINE.cam=true;document.body.classList.add('cine');
+ /* the warned lines, the light posts and the trench go first, then the cinematic cuts in */
+ fadeLance();S.posts=[];await fadePit(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;CINE.cam=true;document.body.classList.add('cine');
  const cv_=$('cine');cv_.hidden=false;void cv_.offsetWidth;cv_.classList.add('on');refresh();
  /* stand on the far side from the Skiff so it never fills the foreground */
  const side=s.x+.5<kx?1:s.x+.5>kx?-1:(kx<4.5?1:-1);
@@ -4934,7 +4979,7 @@ function takeCheckpoint(){if(!S||S.mode!=='voyage'||S.pilots!==1)return;const c=
 function cpKit(){const c=JSON.parse(S.cp),st=S.start||{};
  return{c,hull:Math.max(st.hull||4,c.ship.hull),fuel:Math.min(TUNE.startFuel,Math.max(TUNE.cpFuel,c.ship.fuel)),score:c.score,perk:!!(c.bank||(c.salv||[]).some(v=>v.bank))}}
 function continueFromCheckpoint(){if(!cpOn())return false;const k=cpKit(),c=k.c,st=S.start;st.conts=(st.conts||0)+1;
- S=Object.assign(c,{log:S.log,stats:S.stats,start:st,cp:S.cp,turn:S.turn+1,results:[],won:false,phase:'roll',lance:[],cf:[],aim:'N',thrust:0,roll:0,left:0,shot:false,plan:2});
+ S=Object.assign(c,{log:S.log,stats:S.stats,start:st,cp:S.cp,turn:S.turn+1,results:[],won:false,phase:'roll',lance:[],posts:[],cf:[],aim:'N',thrust:0,roll:0,left:0,shot:false,plan:2});
  Object.assign(S.ship,{x:4,y:ARENA_Y0,alt:2,hull:k.hull,fuel:k.fuel});lastEnd=null;
  /* the Gatekeeper's perk canister, if it was still on the deck, goes straight into the bank: from the back of the arena
     it could run out before you reach it */
@@ -5079,9 +5124,9 @@ const SC_SFX=[['Weapons',[['playerLaser','Skiff ray','You fire your ray'],['over
   ['mirrorDeploy','Mirror deploy','A crystal rises and its facets lock into place'],
   ['mirrorReflect','Mirror reflection','The beam strikes a mirror and turns back across the arena'],
   ['mirrorRetract','Mirror retract','The mirrors fold after firing or when the firing spire falls'],
-  ['laserCharge','Laser charge-up','Data crystals charge before laser beams fire: the Gatekeeper\'s, and the Overmind\'s spires before crossfire'],['laserFire','Laser beams','The Gatekeeper\'s fan or the Overmind\'s crossfire fires, all at once']]],
- ['Hits and explosions',[['hullHit','Hull hit','Your Skiff takes a hit'],['armourHit','Armour hit','Your ray damages an ion tower, Pylon or the Gatekeeper without destroying it'],['shieldBlock','Deflector','The Deflector absorbs a hit, or a spire\'s force field falls'],
-  ['explosion','Explosion','An enemy or a pickup blows up'],['skiffExplosion','Skiff destroyed','Your Skiff blows up with its shields gone'],['overmindExplosion','Boss destroyed','The Gatekeeper or the Overmind falls'],['wallRumble','Wall sinks','The sealed wall sinks into the deck after the Gatekeeper falls'],
+  ['laserCharge','Laser charge-up','Data crystals charge on the Overmind\'s spires before its crossfire'],['laserFire','Laser beams','The Overmind\'s crossfire fires, all at once']]],
+ ['Hits and explosions',[['hullHit','Hull hit','Your Skiff takes a hit'],['armourHit','Armour hit','Your ray damages an ion tower or Pylon without destroying it'],['shieldBlock','Deflector','The Deflector absorbs a hit, or a spire\'s force field falls'],
+  ['keeperStomp','Gatekeeper stomp','The Gatekeeper slams a foot down and its light posts erupt'],['explosion','Explosion','An enemy or a pickup blows up, or you cut one of the Gatekeeper\'s legs'],['skiffExplosion','Skiff destroyed','Your Skiff blows up with its shields gone'],['overmindExplosion','Boss destroyed','The Gatekeeper or the Overmind falls'],['wallRumble','Wall sinks','The sealed wall sinks into the deck after the Gatekeeper falls'],
   ['powerBoom','The Overmind draws power','A deep boom as its keep lights up, and higher ones as its towers do'],['spireBlast','Spires fire up','The Overmind\'s spires blast light into the air as it reveals itself'],
   ['overmindBrass','The Overmind\'s fanfare','One blast of low brass on each camera cut as it reveals itself'],
   ['pulseSweep','Altitude pulse','The Overmind\'s last spire sweeps one altitude'],
@@ -5156,7 +5201,7 @@ const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
  <div class="setrow"><div><b>Course plotter warnings</b><small>Hovering a hex lists the force fields, rams and warned fire on the way. The coloured hexes still show.</small></div><button class="tgl" role="switch" data-sw="plotter" aria-checked="true" aria-label="Course plotter warnings"><span>On</span></button></div>
  <div class="setrow"><div><b>Threat notes</b><small>A scanned piece that can hit you this turn says so, with a warning sound. Its hit table always shows.</small></div><button class="tgl" role="switch" data-sw="threat" aria-checked="true" aria-label="Threat notes"><span>On</span></button></div>
  <div class="setrow"><div><b>Threat rings</b><small>A red ring on each hex you can fly to where a turret or ion tower can shoot you at your planned altitude, and which guns, in the course plotter. Always on in the cadet run.</small></div><button class="tgl" role="switch" data-sw="rings" aria-checked="false" aria-label="Threat rings"><span>Off</span></button></div>
- <div class="setrow"><div><b>Fire warning lines</b><small>The thin red line drawn along each warned line of fire (the Overmind's crossfire, the Gatekeeper's laser beams) during the enemy's turn, as it charges and fires. The red hexes always show.</small></div><button class="tgl" role="switch" data-sw="warn" aria-checked="true" aria-label="Fire warning lines"><span>On</span></button></div></div>
+ <div class="setrow"><div><b>Fire warning lines</b><small>The thin red line drawn along each warned line of the Overmind's crossfire during the enemy's turn, as it charges and fires. The red hexes always show.</small></div><button class="tgl" role="switch" data-sw="warn" aria-checked="true" aria-label="Fire warning lines"><span>On</span></button></div></div>
  <div class="stab" id="stSnd" role="tabpanel" aria-labelledby="stSndT" hidden>
  <h3 class="seth">Volume</h3>
  <p class="schint">Switch sound effects and music on or off and set how loud each one plays. Changes apply at once and are saved on this device.</p>
@@ -5455,7 +5500,7 @@ function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;co
  openModal(`<h2>${won?(S.pilots>1?'Fortress cracked':`Level ${S.level||1} cleared`):S.ship.fuel<=0&&S.ship.hull>0?'Out of fuel':'Skiff down'}</h2><p>${esc(reason)} ${S.pilots>1?`Pilot ${S.pilot+1}, turn`:'Turn'} ${S.turn}.</p>${S.mode==='train'?'':debriefHtml()}<div class="big" data-count="${S.score}" data-suf="">${S.score.toLocaleString()}</div><details class="brk"><summary>Score breakdown</summary><table>${carried}${rows||'<tr><td>Nothing zapped</td><td class="n">0</td></tr>'}${bonusRow}</table></details>${tail}`);$('modal').classList.add('wide');tallyUp($('modal'))}
 
 /* ================= boot ================= */
-function resetView(){flOff();restoreReflectors();for(const k in SHB)delete SHB[k];for(const k in OCH)delete OCH[k];for(const k in KCH)KCH[k]=0;clearEdge();if(V.on)V.skip=2;pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck();if(S&&S.ship&&arm(S.ship.y)&&S.ship.hull>0){buildEdge(inArena(S.ship.y)?ARENA_Y0:ZONE_Y);setEdge(1)}domainView(domainWanted())}
+function resetView(){flOff();restoreReflectors();for(const k in SHB)delete SHB[k];for(const k in OCH)delete OCH[k];for(const k in KCH)KCH[k]=0;LIT.length=0;STOMP.on=false;clearEdge();if(V.on)V.skip=2;pendingRoll='';tutSnap=null;sel=null;clearScanFx();thumbKey='';busy=false;tweens.length=0;FX.forEach(f=>{scene.remove(f.g);if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0;pan.set(0,0,0);syncRP();const sp=RP.get('ship');camT.set(sp.x+.2,0,-(sp.y+3.6));buildBoard();buildStatic();initDynamic();ovKey='';hover=null;resetWreck();if(S&&S.ship&&arm(S.ship.y)&&S.ship.hull>0){buildEdge(inArena(S.ship.y)?ARENA_Y0:ZONE_Y);setEdge(1)}domainView(domainWanted())}
 function startVoyage(mode,seed,pilots,pilot,results,lv){S=fresh(mode,seed,pilots,pilot,results,lv);resetView();if(!titleOn)setMusic('level');const nd=['Four','Five','Six','Seven'][dartsFor(S.level)-4];
  log(mode==='train'?'Level 0: cadet run begins.':pilots>1?`Pilot ${pilot+1}: blast off! Four Darts lurk in deep space.`:S.level>1?`Level ${S.level}: blast off! ${nd} Darts lurk in deep space ahead.`:'Blast off! Four Darts lurk in deep space ahead.','sys');
  mark();refresh();if(mode!=='train'&&OPT.hints)toast(pilots>1?`Pilot ${pilot+1}: roll for thrust, then pick an altitude and a hex`:'Roll for thrust, then pick an altitude and a hex to fly to');startTurn()}
@@ -5479,24 +5524,26 @@ let labRun=0;
 const labReader=q=>(k,lo,hi,d)=>{const n=Number(q.get(k)??d);return Number.isInteger(n)?Math.min(hi,Math.max(lo,n)):d};
 // Straight into a boss fight. fight=gatekeeper starts in its arena, with the rest of the mission ahead; fight=overmind
 // starts at the Overmind. pylons: sector Pylons already destroyed (at the Gatekeeper only Sector A's can be). stride: the
-// most hexes the Gatekeeper walks; keeper: its starting column. near: start two hexes from the boss, lined up. perk: the perk you start with. The Overmind's shields and fuel: the median simulated arrival.
+// most hexes the Gatekeeper walks; keeper: its starting column; legs: the legs it still stands on (1 left, 2 hind, 3 right: legs=13);
+// hard: 1 for its harder setting, 0 for the gentle one (TUNE.keeperHard says which levels get it). near: start two hexes from the boss, lined up. perk: the perk you start with. The Overmind's shields and fuel: the median simulated arrival.
 async function startBossLab(q){
  const read=labReader(q),gk=q.get('fight')==='gatekeeper',seed=read('seed',0,2147483647,10101),hull=read('hull',1,4,gk?4:3);
  closeModal();menuOpen(false);
  TUNE.keeperStride=read('stride',1,6,6);
  S=fresh('voyage',seed,1,0,[],{hull});
  S.lab={run:++labRun,draw:0,mirrors:true,multi:true,q:String(q)};
- S.df=DiceFree.create({shields:read('shields',1,4,TUNE.wallShields),rockets:read('rockets',1,2,TUNE.liveRockets),gens:read('pylons',0,gk?1:2,0)});
+ S.df=DiceFree.create({shields:read('shields',1,4,TUNE.wallShields),rockets:read('rockets',1,2,TUNE.liveRockets),gens:read('pylons',0,gk?1:2,0),hard:!!read('hard',0,1,+(1>=TUNE.keeperHard))});
  S.df.marks=q.get('marks')!=='0';
  for(const e of S.ents)if(e.type!=='overmind'&&(!gk||e.y<ARENA_Y0))e.alive=false;
  const om=overmind(),hp=gk?5:read('spires',1,5,5),live=[2,0,4,1,3].slice(0,hp),col=COLS.indexOf((q.get('keeper')||'').toUpperCase()||'?');
  if(col>=0)keeper().x=col;
+ {const k=keeper(),legs=DiceFree.LEGS.filter((_,i)=>(q.get('legs')||'123').includes(i+1));if(legs.length)Object.assign(k,{legs,hp:legs.length})}
  om.hp=hp;om.down=SPIRES.map((_,i)=>i).filter(i=>!live.includes(i));om.shields=gk?shieldStart(S.df.n):[];
  Object.assign(S.ship,q.has('near')?{x:4,y:(gk?KEEP_Y:SPIRE_Y)-2,alt:1}:gk?{x:4,y:ARENA_Y0,alt:1}:{...FIGHT_START,alt:1},{fuel:read('fuel',1,TUNE.startFuel,gk?18:16)});
  if(PERKS[q.get('perk')])S.perk=newPerk(q.get('perk'));
  S.phase='anim';S.animOf='enemy';S.plan=1;
  resetView();busy=true;refresh();
- log(`Boss fight playtest · ${gk?'The Gatekeeper':'The Overmind, '+plural(hp,'spire')} · starting shields ${S.df.shields} · rockets ${S.df.rockets} · sector Pylons destroyed ${S.df.gens}${S.perk?` · ${PERKS[S.perk.k].n}`:''} · seed ${seed}`,'sys');
+ log(`Boss fight playtest · ${gk?'The Gatekeeper, '+(S.df.hard?'harder':'gentle')+' setting':'The Overmind, '+plural(hp,'spire')} · starting shields ${S.df.shields} · rockets ${S.df.rockets} · sector Pylons destroyed ${S.df.gens}${S.perk?` · ${PERKS[S.perk.k].n}`:''} · seed ${seed}`,'sys');
  if(gk)await keeperPhase();else{await freeShields(om);await warnVolley(om)}
  await startTurn()
 }
@@ -5529,7 +5576,7 @@ function labStats(){
   safe.add(o.y*W+o.x)
  }
  const src=S.stats?.src||{};
- return {turn:S.turn,exits:S.phase==='move'?safe.size:null,pulse:src['Altitude pulse']||0,rocket:src['Homing rocket']||0,fan:src['Overmind crossfire']||0,laser:src['Gatekeeper laser beam']||0}
+ return {turn:S.turn,exits:S.phase==='move'?safe.size:null,pulse:src['Altitude pulse']||0,rocket:src['Homing rocket']||0,fan:src['Overmind crossfire']||0,stomp:src['Gatekeeper stomp']||0,post:src['Light post']||0}
 }
 
 /* ?debug&fight=gatekeeper or &fight=overmind opens straight in that fight, past the title (startBossLab has the settings) */
@@ -5537,7 +5584,7 @@ const fightLink=()=>gfxURL.searchParams.has('debug')&&(gfxURL.searchParams.has('
 function openFight(){const q=new URLSearchParams(location.search);if(!q.has('fight'))q.set('fight','gatekeeper');if(titleOn){$('splash').click();hideTitle()}busy=false;return startBossLab(q)}
 /* ?debug&defeat=<what> opens on the DEFEAT banner of whatever brought you down, without playing: gatekeeper, turret, tower, dart, overmind,
    rocket, field or fuel. Add &cp for the Continue card. Its buttons work as after a real loss */
-const DEFEATS={gatekeeper:['keeper','Gatekeeper laser beam'],turret:['turret','Ray turret'],tower:['flak','Ion tower'],dart:['fighter','Dart'],overmind:['overmind','Overmind crossfire'],
+const DEFEATS={gatekeeper:['keeper','Gatekeeper stomp'],turret:['turret','Ray turret'],tower:['flak','Ion tower'],dart:['fighter','Dart'],overmind:['overmind','Overmind crossfire'],
  rocket:['missile','Homing rocket'],field:[undefined,'Force field'],fuel:[undefined,'']};
 const defeatLink=()=>gfxURL.searchParams.has('debug')&&Object.hasOwn(DEFEATS,gfxURL.searchParams.get('defeat')||'');
 async function openDefeat(){const k=gfxURL.searchParams.get('defeat'),[type,name]=DEFEATS[k],zone=k==='overmind'||k==='rocket';
@@ -5558,10 +5605,13 @@ function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0
  const sm=new THREE.Mesh(G('bsph',()=>new THREE.SphereGeometry(.2,20,14)),scanMat);scene.add(sm);const ca=buildCanister('perk'),cm=buildSalvMarker(SALV_COL.perk);ca.position.z=-5;scene.add(ca,cm);
  renderer.compile(scene,camera);outlineInit();renderer.compile(OUTL.sc,OUTL.cam);scene.remove(sm,ca,cm);if(ghostG){ghostG.visible=gv;ghostStand.g.visible=gv}
  FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}AU.quiet=false}
+/* a mission saved before v0.54.0 has no legs or posts, and may hold a relay's beams or reflected ones: keep its own three lines */
+function oldKeeper(){const k=keeper();if(k&&!k.legs)k.legs=DiceFree.LEGS.slice(0,k.hp);S.posts=S.posts||[];
+ S.lance=(S.lance||[]).filter(l=>!l.relay&&(!k||DiceFree.legsOf(k).includes(l.d))).map(({direct,...l})=>direct?{...l,hexes:l.hexes.slice(0,direct),full:l.hexes.slice(0,direct)}:l)}
 function start(data){const saved=data&&data.S;
  /* a mission saved before v0.28.0 has no Gatekeeper (and an inner wall with a gap): start a fresh one instead */
  const preKeeper=saved&&saved.mode!=='train'&&Array.isArray(saved.ents)&&!saved.ents.some(e=>e.type==='keeper');
- if(saved&&saved.cells&&saved.cells.length===L&&saved.hex===2&&!preKeeper&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;S.level=S.level||1;S.start=S.start||{level:S.level,hull:4,score:0};S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;S.bank=S.bank||null;S.lance=S.lance||[];S.cf=S.cf||[];
+ if(saved&&saved.cells&&saved.cells.length===L&&saved.hex===2&&!preKeeper&&!(saved.mode==='train'&&!(saved.tut&&saved.tut.v===2))){S=saved;S.level=S.level||1;S.start=S.start||{level:S.level,hull:4,score:0};S.salv=S.salv||[];S.pity=S.pity||0;S.perk=S.perk||null;S.bank=S.bank||null;S.cf=S.cf||[];oldKeeper();
   const reroll=S.phase==='roll'||(S.phase!=='over'&&!S.thrust);if(S.phase==='anim'||S.phase==='roll')S.phase='move';resetView();renderLog();mark();refresh();if(reroll)startTurn();if(S.phase==='over'&&S.mode==='train')finishTraining()}
  else{newTraining();showTitle(false);showSplash()}
  warmUp();requestAnimationFrame(frame);
@@ -5580,7 +5630,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
 window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,graphicsMode,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,aimPoint(d){const a=ovG.children.find(m=>m.userData.aim?.d===d)?.userData.aim;
- return a&&aimScreen(a.start.clone().lerp(a.end,.55),cv.getBoundingClientRect())},ovInfo:()=>{const n={aim:[],fill:0,red:0};ovG.children.forEach(m=>{if(m.userData.aim)n.aim.push(m.userData.aim.d);if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color.getHex()===0xff3b5c)n.red++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},outline:()=>({on:!!OUTL.g,id:OUTL.want&&OUTL.g?OUTL.want.e.id:null,sec:OUTL.want&&OUTL.g&&OUTL.want.e.type==='overmind'?OUTL.want.sec:null,meshes:OUTL.list.length,drawn:OUTL.drawn,colour:'#'+OUTL.col.getHexString(),stroke:TARGET_STROKE,red:RAY,pink:TARGET_PINK}),get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,cpOn,cpKit,takeCheckpoint,continueFromCheckpoint,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
+ return a&&aimScreen(a.start.clone().lerp(a.end,.55),cv.getBoundingClientRect())},ovInfo:()=>{const n={aim:[],fill:0,red:0};ovG.children.forEach(m=>{if(m.userData.aim)n.aim.push(m.userData.aim.d);if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color.getHex()===0xff3b5c)n.red++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},outline:()=>({on:!!OUTL.g,id:OUTL.want&&OUTL.g?OUTL.want.e.id:null,sec:OUTL.want&&OUTL.g&&OUTL.want.e.type==='overmind'?OUTL.want.sec:null,meshes:OUTL.list.length,drawn:OUTL.drawn,colour:'#'+OUTL.col.getHexString(),stroke:TARGET_STROKE,red:RAY,pink:TARGET_PINK}),get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,cpOn,cpKit,takeCheckpoint,continueFromCheckpoint,moveSearch,crossLines,pickCrossfire,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},get perkAsk(){return CH.hold&&CH.acts?CH.acts.map(a=>a.t):null},syncRP(){syncRP();if(domain.active!==domainWanted())domainView(domainWanted())},SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,gunCluster,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */
@@ -5594,7 +5644,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  const sp=RP.get('ship');
  if(domain.active&&zoomMul<=1)camT.set(W/2-.35+pan.x,0,-arenaRow()+pan.z);
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
- if(mirror)mirror.last=-Infinity;updateCamera()},setShields,bossAnswer,answerNote,forkHexes,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
+ if(mirror)mirror.last=-Infinity;updateCamera()},setShields,bossAnswer,answerNote,forkHexes,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,pit:pitG?(pitG.children[0]?.count||pitG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,dawn:{...domain.dawn},darkFloor:!!domain.art?.still.visible,pylon:!!EM.get(S.ents.find(e=>e.alive&&e.boss)?.id)?.g.visible,cam:CINE.cam?{...CINE.c}:null,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,heat:domain.art?.heat(),flash:domain.art?.flash(),hit:domain.art?.hit.toArray(),pictures:domain.art?.set.taken,floor:domain.art?[...domain.art.set.cells.values()]:null,
@@ -5614,12 +5664,12 @@ if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domain
    return g.userData.legs.map(L=>{let deep=0;L.traverse(o=>{if(!o.isMesh||o.material.blending===THREE.AdditiveBlending)return;const q=o.geometry.attributes.position;
     for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(o.matrixWorld);
      for(let c=Math.max(0,x-2);c<=Math.min(W-1,x+2);c++){const a=Math.abs(v.x-c-.5),b=Math.abs(-v.z-hy(c,INNER_Y)),r=.652;deep=Math.max(deep,Math.min(r*.75-b,(r-a-b*2/3)/1.202))}}});return+deep.toFixed(3)})},
-  startArenaLab,openModal,labStats,planVolley,relayAt:()=>relay?relay.x:null,mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
+  startArenaLab,openModal,labStats,planVolley,lightPosts:()=>LIT.map(p=>{const s=postLook(p);return{x:p.x,y:p.y,falling:p.end!=null,wait:+(p.at-litClock).toFixed(0),...(s||{h:0,r:0,a:0,hot:0})}}),stomp(v){if(v)Object.assign(STOMP,v);return{...STOMP}},mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
  window.__astroRush.DBG={FIGHT_START,SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W,PIT_Y,keeperWalk,keeperWays,strideOf};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv);
  /* the autopilot bot (autopilot.js): not in the game's UI yet, so it loads only here, for tools/tests/autopilot.js.
     AstroAutopilot.create(__astroRush.rules) builds it on the game's own rules. */
- window.__astroRush.rules={FIGHT_START,altitudeVolley,planVolley,rocketLimit,rocketForecast,W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,rocketStep,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,PIT_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,pickLance,hexLine,stepsFrom,DiceFree,keeperWalk,keeperWays,strideOf};
+ window.__astroRush.rules={FIGHT_START,altitudeVolley,planVolley,rocketLimit,rocketForecast,W,L,MAXROW,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,SECTIONS,SPEC,TUNE,SALVAGE,hexStep,hexDist,hy,gunNeed,dartStep,passed,dartFires,pickCrossfire,cfLive,rocketStep,LOOP_COST,WALLROWS,OM_Y:OM_WAKE_Y,ROCKET_Y,nextDart,dartPath,INNER_Y,PIT_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,lanceLines,hexLine,stepsFrom,DiceFree,keeperWalk,keeperWays,strideOf};
  const ap=document.createElement('script');ap.src='autopilot.js?v='+VERSION;document.head.appendChild(ap)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

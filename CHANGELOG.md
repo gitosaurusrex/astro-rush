@@ -4,6 +4,20 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.54.0] - 2027-01-01
+
+### Changed
+- **A new Gatekeeper fight.** You found the lone crystal on its rail out of place, and had the idea of a stomp that locks you in. The crystal, its copied beams and the mirrors are gone from this fight. The Gatekeeper now marks up to three lines, one from each of its three legs. When your turn ends it rears up and slams a foot down, and the marked lines erupt.
+- **Light posts.** Every hex on a stomped line sends up one slim amber post. They go up in a wave from the Gatekeeper outwards, peak high, settle back and flicker softly, then drop into the floor when their turn is over while the glow on their hex closes. Being on a marked hex when it erupts costs a shield. So does flying into the posts, once a move, at every altitude. Your shots pass through them.
+- **Three legs to cut.** Each leg can only be hit along its own line: straight up its column for the hind leg, from the lower left for the left leg and from the lower right for the right one. A hit cuts that leg, and the line it had marked never erupts. Cut all three and it falls. Once it has lost a leg its posts stand for two turns.
+- **Its stomp can backfire.** If a line runs into its own Pylon, the stomp destroys the Pylon and you get the 2 fuel. It avoids that when it can.
+- **A cleaner board.** The amber rail and the amber arrows are gone from its arena. The amber circle still marks the hex it will walk to.
+- **It gets harder later.** From level 2 on its posts always stand for two turns and its Pylon shields it every two turns instead of three.
+
+### Added
+- **A stomp you can hear.** A deep boom with a long tail. Hear it as **Gatekeeper stomp** in the Sound check.
+- **Boss fight playtest** has a Gatekeeper setting, gentle or harder (`&hard=1` in the link).
+
 ## [0.53.4] - 2027-01-01
 
 ### Changed
