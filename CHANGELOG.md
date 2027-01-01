@@ -4,6 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.2] - 2027-01-01
+
+### Changed
+- **The codex covers the new boss fights.** The Gatekeeper's chapter is rewritten for the walking gun, its track and trench, its shield and Pylon, its relay and its mirrors. The Overmind's covers the filmed entrance, the new arena, the shields it places each turn, the arena Pylons and the last spire's wedges. The Interface, Bastion, Flight, Combat, Units, Salvage, Hazards, Missions and Controls chapters follow the same rules: no dice against a boss, 3 thrust a turn, the marks that show how a boss will answer, what Targeting lock and Ghost signal do there, and a Skiff that turns to face its target. Every affected picture is re-taken.
+- **README.** How to play says that the dice stay away in the boss fights, and its Gatekeeper pictures show the walker. The credits name the recorded brass's maker.
+
+### Fixed
+- **Settings text.** Course plotter warnings no longer mentions a roll for warned fire, since warned fire always hits.
+
 ## [0.53.1] - 2027-01-01
 
 ### Changed

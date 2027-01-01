@@ -19,30 +19,31 @@ Press the backquote key `` ` `` or pick **Debug view** in the ☰ menu (it is on
 
 **The board** is the whole level, flattened and turned on its side:
 
-- Forward runs left to right: rows 1–65 along the top and bottom (1–63 before v0.45.0, 1–36 before v0.24.0), columns A–I down both sides. Every hex prints its own name (`E18`).
+- Forward runs left to right: rows 1–66 along the top and bottom (1–65 before v0.50.0, 1–63 before v0.45.0, 1–36 before v0.24.0), columns A–I down both sides. Every hex prints its own name (`E18`).
 - The board is wider than the window, so it is a strip that scrolls sideways on its own: use the mouse wheel, drag it, or use its scroll bar. The header, the history bar and the panels underneath stay where they are, and each panel scrolls up and down by itself. The column letters stay pinned to both edges, and a band above the row numbers names each stretch of the board and its rows.
 - The strip follows the Skiff: it scrolls to it when the view opens, at each new turn and when a replay step moves it off screen. **⌖ Skiff** in the bar scrolls back to it.
 - The **overview** between the bar and the board is the whole board in one thin strip, one cell per hex, with the Skiff in white and a white frame around the part the board shows. Click or drag it to scroll there.
 - Each piece is a chip with an ID: two letters for the type and its number. `TU28` is ray turret 28. Flying pieces add their altitude: `RK33@0` is a homing rocket at ALT 0, and `SK@1` is your Skiff at ALT 1.
 - `W3` is a wall 3 levels high. `F2–3` is a force field at ALT 2 and 3. A dashed cyan ring marks a force-field gate.
 - A red tint means a gun can hit the Skiff in that hex at its current altitude; darker means an easier hit. Green outlines are this turn's legal moves and the dashed yellow line is where the ray goes.
-- Red hatching marks the warned laser lines, each named at its far end with the roll it needs on the Skiff at its altitude: `XF E-SW 4+` is spire E's crossfire going SW, and `GL S 5+` is the Gatekeeper's laser beam going S. With five spires standing one of them warns of its fan of three (SW, S, SE), and with four or fewer every live spire does, shielded or not; all their beams share one roll. The Gatekeeper warns of its own fan. `↳ A61` after a line's name means it bounces off a mirror beside hex A61, and the hatching follows the whole path. Since v0.42.2 a line ends just before the first ground piece in its way, so its hatching stops there and Copy state adds `STOPS before` and the piece; no piece stands in either arena today, so you'll only see it in a staged test.
+- Red hatching marks the warned laser lines, each named at its far end: `XF E-SW always` is spire E's crossfire going SW, `GL S always` is the Gatekeeper's laser beam going S, and `GR` marks a beam from its relay. They always hit, and together they cost one shield; in a replay from before v0.51.0 the roll each needed stands there instead (`XF E-SW 4+`). With five spires standing one of them warns of its fan of three (SW, S, SE), and with four or fewer every live spire does, shielded or not. The Gatekeeper warns of its own fan and, unless it stopped in the Skiff's column, its relay's. `↳ A61` after a line's name means it bounces off a mirror beside hex A61, and the hatching follows the whole path. Since v0.42.2 a line ends just before the first ground piece in its way, so its hatching stops there and Copy state adds `STOPS before` and the piece. In the arenas only a Pylon can do that.
 - A purple floor is All Range Mode: the approach zone, and the Gatekeeper's arena (rows 31–35) only while the Gatekeeper stands. After it falls the arena is plain hexes again.
-- A glowing cyan bar along the back of a row is the **edge force field**: in All Range Mode no move takes the Skiff back past it. It stands behind row 31 in the Gatekeeper's arena and behind row 57 in the approach zone.
-- The Gatekeeper (`GK`) rides a rail on row 35, drawn as gold dashes. Behind it the inner wall on row 36 is sealed: each hex reads `SEAL W4` in violet until the Gatekeeper falls and the wall sinks.
-- The approach zone (rows 57–62) is the Overmind's arena: 54 open hexes, with no guns and no Pylon since v0.45.0.
-- The Overmind's five spires stand on row 63 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 64–65 in grey, with OVERMIND written down them in large red letters outlined in black.
+- A glowing cyan bar along the back of a row is the **edge force field**: in All Range Mode no move takes the Skiff back past it. It stands behind row 31 in the Gatekeeper's arena and behind row 58 in the approach zone.
+- The Gatekeeper (`GK`) walks a track on row 35, drawn as gold dashes. Behind it are a trench on row 36 (each hex reads `PIT W4`) and the sealed inner wall on row 37 (`SEAL W4` in violet). Both stay closed until the Gatekeeper falls and the wall sinks.
+- The approach zone (rows 58–63) is the Overmind's arena: 54 open hexes with no guns. A dashed gold ring marks E58, where the fight starts whatever column the Skiff crosses in, until it does.
+- A boss's Pylon stands on B60 or H60 in the Overmind's arena, and on B32 or H32 in the Gatekeeper's. The hex of the next one is marked a turn before it rises.
+- The Overmind's five spires stand on row 64 (A, C, E, G, I), each reading SHIELD, OPEN or DOWN. Its armour fills rows 65–66 in grey, with OVERMIND written down them in large red letters outlined in black.
 
-![The debug view in the Gatekeeper's arena: the sealed wall, the rail, the fan of laser beams and the edge field](../design/debug-view/arena.png)
+![The debug view in the Gatekeeper's arena: the sealed wall and trench, the Gatekeeper's track, its warned laser beams and the edge field](../design/debug-view/arena.png)
 
 **The header** has four lines:
 
-1. The version, seed, level, mode, turn, phase (the game's own ids: `roll`, `move`, `fire` (shown as `fire (Attack step)` since v0.41.1, when the step was renamed), `anim`, `over`), thrust die and thrust left, whether the shot is used, the aim, any perk with its uses left ("2 shots left", "until hit"), a banked perk and the **Die rolls** setting. While a die roll is on screen it also says `ROLLING NOW` with the roll's name, die and result.
-2. The Skiff's hex, altitude, shields, fuel, score and stretch of the board, whether All Range Mode is on, where the edge field stands, `ON WARNED LINE` with the line's name and roll when the Skiff sits on one, and `PULSE ALT 1 · one shield, no roll` while the last spire's altitude pulse is locked.
-3. The Gatekeeper (its hex and HP, awake or asleep until row 29, the wall sealed or open, or down; once it is down, `CHECKPOINT set: Continue flies on from row 31` with the continues used so far) and the Overmind (spires down, shielded and open, the row its crossfire and rockets start: 57, as you enter its arena).
-4. The number of legal moves, where the ray goes and the warned lines.
+1. The version, seed, level, mode, turn, phase (the game's own ids: `roll`, `move`, `fire` (shown as `fire (Attack step)` since v0.41.1, when the step was renamed), `anim`, `over`), thrust die (`NO DICE` in a boss fight) and thrust left, whether the shot is used, the aim, any perk with its uses left ("2 shots left", "until hit"), a banked perk and the **Die rolls** setting. While a die roll is on screen it also says `ROLLING NOW` with the roll's name, die and result.
+2. The Skiff's hex, altitude, shields, fuel, score and stretch of the board, whether All Range Mode is on, where the edge field stands, `ON WARNED LINE` with the line's name when the Skiff sits on one, and `PULSE ALT 1 · one shield, no roll` while the last spire's altitude pulse is locked.
+3. The Gatekeeper (its hex and HP, `SHIELDED` while its shield is up, awake or asleep until row 29, how far it walks next and the two hexes that can take it to, such as `walks 4 to A35 or I35`, the wall sealed or open, or down; once it is down, `CHECKPOINT set: Continue flies on from row 31` with the continues used so far) and the Overmind (spires down, shielded and open; the shields it holds, what it started with and the sector Pylons down; the turns until its Pylon's next shield, or until the next Pylon and where; the row its crossfire and rockets start: 58, as you enter its arena).
+4. The number of legal moves, where the ray goes and the warned lines, ending in `always hit, one shield` in a boss fight.
 
-**Every piece in play** is listed under the board, nearest the Skiff first, with its hex, altitude (`h1` is the height of a ground piece), hit points, distance and a note such as `HITS SKIFF 5+`, `in ray line 4+` or `+4 fuel`. A homing rocket's note says how far it flies next (`2 hexes next` on its first flight, then 3). Pieces that can drop salvage add the d20 a kill needs (`salvage 17+`; it gets easier when your shields or fuel are low). The Gatekeeper's note says whether it's awake, the beams it has warned of and whether the Skiff is on one (in red); the Overmind's names its open spires and every warned crossfire line. A salvage canister says what it holds, how many moves are left to collect it, and whether it goes to the bank (the Gatekeeper's perk). An ion tower or Pylon that took an armour hit shows it in HP (`1/2`). Destroyed pieces are listed underneath.
+**Every piece in play** is listed under the board, nearest the Skiff first, with its hex, altitude (`h1` is the height of a ground piece), hit points, distance and a note such as `HITS SKIFF 5+`, `in ray line 4+` or `+4 fuel`. A homing rocket's note says how far it flies next (`2 hexes next` on its first flight, then 3). Pieces that can drop salvage add the d20 a kill needs (`salvage 17+`; it gets easier when your shields or fuel are low). A boss's Pylon says when its next shield is due (`shield in 2`) and what it gives. The Gatekeeper's note says whether it's awake, how far it walks next, the beams it has warned of and whether the Skiff is on one (in red); the Overmind's names its open spires and every warned crossfire line. A salvage canister says what it holds, how many moves are left to collect it, and whether it goes to the bank (the Gatekeeper's perk). An ion tower or Pylon that took an armour hit shows it in HP (`1/2`). Destroyed pieces are listed underneath.
 
 | Chip | Piece | Chip | Piece |
 |---|---|---|---|
@@ -61,9 +62,9 @@ The view saves the state at the start of every turn of the level. The Skiff's pa
 
 ## Copy state
 
-**Copy state** copies everything as plain text: the header, the legal moves, the ray, the All Range Mode rows and the edge field, every warned line with its hexes and roll (`CROSSFIRE XF E-S …`, `LASER BEAM GL S …`, and `SKIFF ON IT`), the sealed wall, shields that are still building or dismantling (live only), walls and force fields, every piece, and the level's history turn by turn.
+**Copy state** copies everything as plain text: the header, the legal moves, the ray, the All Range Mode rows and the edge field, `OVERMIND FIGHT starts on E58` until the Skiff enters, every warned line with its hexes (`CROSSFIRE XF E-S …, always hits`, `LASER BEAM GL S …`, and `SKIFF ON IT`), the sealed wall, shields that are still building or dismantling (live only), walls and force fields, every piece, and the level's history turn by turn.
 
-![The Overmind's arena with four live spires: every warned line of their volley, the edge field and the shared roll](../design/debug-view/zone.png)
+![The Overmind's arena with four live spires: every warned line of their volley and the edge field](../design/debug-view/zone.png)
 
 Paste it into a bug report or a chat. In the browser console, `__astroRush.debugDump()` returns the same text.
 
@@ -71,19 +72,36 @@ Paste it into a bug report or a chat. In the browser console, `__astroRush.debug
 
 **Export replay** saves the level as a `.json` file (about 10 KB a turn), named after its seed, level and turn, such as `astro-rush-replay-seed944305183-L1-T7.json`. It holds every recorded turn, the events by turn and a copy of the rules the drawing needs, so it still opens after the game changes.
 
-The file's `formatVersion` is 3 since v0.45.0. Each turn records whether a rocket is still on its first flight (`fresh`), the altitude a pulse has locked (`pulse`), and on each warned line how many of its hexes come before the mirror (`direct`), and the rules add the first flight's length. Format 2 (v0.37.1) added the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's height, the warned lines' rolls, the approach zone's edge and which pieces drop salvage, and each turn adds its salvage needs (`sneed`) and the Die rolls setting (`dice`). Since v0.44.0 a turn may also carry the checkpoint, but only as a flag: `S.cp` is true once it is set (the game itself holds a whole copy of the state there), and `S.start.conts` counts the continues. The viewer still opens formats 1 and 2, on the shorter boards they were recorded on. Format 1 files draw everything they recorded, without the rolls on warned lines or the salvage needs, and with an edge field only in the arena.
+The file's `formatVersion` is 4 since v0.51.0. Each turn records the boss fights' own state (`S.df`: the settings, the shields held and the Pylon clocks), `boss` on the Pylons that rise in a fight, `sh` on a shielded Gatekeeper and `step`, the hexes it walks next, and `S.was`, the hex and altitude the turn started on, which a boss aims at while Ghost signal runs. A file without `S.df` is from before that and is drawn with the dice rules. Files from v0.48.0 on also carry `FIGHT_START` in their rules, the hex the Overmind fight starts on, and files from v0.49.0 and v0.50.0 the Gatekeeper's heading (`dir`) and the longest walk (`KEEP_STRIDE`).
+
+Format 3 (v0.45.0) records whether a rocket is still on its first flight (`fresh`), the altitude a pulse has locked (`pulse`), and on each warned line how many of its hexes come before the mirror (`direct`), and the rules add the first flight's length. Format 2 (v0.37.1) added the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's height, the warned lines' rolls, the approach zone's edge and which pieces drop salvage, and each turn adds its salvage needs (`sneed`) and the Die rolls setting (`dice`). Since v0.44.0 a turn may also carry the checkpoint, but only as a flag: `S.cp` is true once it is set (the game itself holds a whole copy of the state there), and `S.start.conts` counts the continues. The viewer still opens formats 1 to 3, on the shorter boards they were recorded on. Format 1 files draw everything they recorded, without the rolls on warned lines or the salvage needs, and with an edge field only in the arena.
 
 To open one later, use the replay viewer, [`tools/replay.html`](https://gitosaurusrex.github.io/astro-rush/tools/replay.html) (or `tools/replay.html` in your copy of the repo). Drop the file on the page or pick it. You get the same view and turn slider, starting on the last turn, without loading the game at all.
 
 ![The replay viewer](../design/debug-view/replay-viewer.png)
 
+## The boss fight playtest
+
+With `?debug`, **☰ → Boss fight playtest** starts either boss fight on the game's own rules, with settings that make it harder or easier. The form writes them to the address, so copying the address shares the setup, and Restart replays the same fight.
+
+- `?debug&fight=gatekeeper` opens the game in the Gatekeeper's arena, past the title, with the rest of the mission ahead (`?debug&keeper` does the same). `?debug&fight=overmind` starts at the Overmind.
+- For either fight: `hull=1`–`4`, `fuel=1`–`30`, `seed=`, `perk=lock`, `ghost`, `overcharge`, `deflector` or `coldburn` (the perk you start with), `pylons=0`–`2` (sector Pylons already destroyed; at the Gatekeeper `0` or `1`), and `near`, which starts two hexes from the boss, where the Skiff's turn to face its target shows best.
+- For the Overmind: `shields=1`–`4` (starting shields), `rockets=1` or `2` (in flight at once), `spires=1`–`5` and `marks=0` (hides the arrows on hexes that line up with two spires).
+- For the Gatekeeper: `stride=1`–`6` (the longest walk) and `keeper=A`–`I` (the column it starts on).
+
+The rules, the settings and the simulated numbers are in [`design/diceless-bosses/`](../design/diceless-bosses/README.md).
+
+## The DEFEAT screens
+
+`?debug&defeat=` opens the game on the DEFEAT banner of whatever brought you down, without playing: `gatekeeper`, `turret`, `tower`, `dart`, `overmind`, `rocket`, `field` (a force field) or `fuel`. Add `&cp` for the Continue card.
+
 ## The Overmind playtest
 
-With `?debug`, **☰ → Overmind playtest** jumps straight into the Overmind's arena at any phase, without flying there. Pick the spires left, shields, hull, fuel, whether mirrors and multi-spire fire are on, and what the last spire uses, then start. It replaces the current run. The address takes the same choices, so a setup can be shared as a link:
+The older playtest is for looking at one phase of the Overmind. With `?debug`, **☰ → Overmind playtest** jumps straight into its arena at any phase, without flying there. Pick the spires left, shields, hull, fuel, whether mirrors and multi-spire fire are on, and what the last spire uses, then start. It replaces the current run. The address takes the same choices, so a setup can be shared as a link:
 
 - `?debug&overmind=lab` then **Start 1 Player Game**: three spires, seed 10101, two shields, 4 hull, 14 fuel.
 - Add any of `spires=1`–`5`, `shields=0`–`2`, `hull=1`–`4`, `fuel=1`–`30`, `seed=`, `mirrors=0`, `multi=0` (one fan a turn at every phase), `final=rocket` (the last spire keeps launching rockets instead of pulsing) or `surge=1` (that last rocket flies 3 hexes at once).
-- `?debug&overmind=entry` starts one row short of the arena, to see the entrance.
+- `?debug&overmind=entry` starts one row short of the arena, to fly in and see the entrance. `?debug&overmind=reveal` plays the entrance straight away.
 
 The seed fixes the dice and launch altitudes, so the same actions from the same setup play out the same way. The seed alone doesn't record what you did: export a replay for that. The design notes and simulated win rates are in [`design/overmind-playtest/`](../design/overmind-playtest/README.md).
 
@@ -99,7 +117,7 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 
 | Helper | What it does |
 |---|---|
-| `forceRolls(...values)` | Queues d6 results for the next rolls, in order: thrust, shots, enemy fire, shields (rolled only while the Overmind has a shield, since v0.42.3), Gatekeeper slides |
+| `forceRolls(...values)` | Queues d6 results for the next rolls, in order: thrust, shots and enemy fire. Boss fights roll nothing (v0.51.0), so nothing in them uses the queue: not thrust, shots, shields or the Gatekeeper's walk |
 | `forceSalvage(...values)` | Queues d20 results for the next salvage rolls |
 | `clearRolls()` | Empties both queues |
 | `roll(tag, need, mine, opt)` | Plays one roll (the void unless Die rolls is Off) and resolves to its value |
@@ -108,7 +126,12 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `gl()` | Reports the active pixel ratio, shadows, deck pixels per unit, mirror dimensions (null on the lighter paths), texture and geometry counts and most recent render calls. |
 | `voidAt(ms)` | Holds the void at that moment of its timeline (for screenshots); `voidAt(null)` lets it run |
 | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
-| `slideShields(overmind, dir)` | Moves the Overmind's shields one live spire (`dir` −1 left, 1 right), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
+| `setShields(overmind, sections)` | Puts the Overmind's shields on those spires (0 to 4, for A, C, E, G and I), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
+| `bossAnswer(option)`, `answerNote()` | What the boss will do if the turn ends at that option (`{x, y, a}`), null outside a boss fight; and the course plotter's line about it for the previewed hex |
+| `forkHexes(alt)` | The hexes that line up with two live spires or more at that altitude, with their lines |
+| `relayAt()` | The column the Gatekeeper's relay stands over, or null |
+| `keeperPose(x, f)` | Puts the Gatekeeper on column `x`, a share `f` (−1 to 1) of the way into a step to the next one, for stills. Returns how far each leg reaches into the wall, 0 when it is clear |
+| `rules.DiceFree` | The boss fights' shared rules ([`dicefree.js`](../dicefree.js)) |
 | `raiseEdge(row)` | Raises the edge force field behind that row (internal row numbers, one less than the board's) |
 | `edge` | The 3D edge field: `{on, y0, k, fx}` |
 | `dropAt(x, y, kind, perk)` | Drops a salvage canister there (`kind` shield, fuel or perk) |
@@ -118,7 +141,7 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `rules.altitudeVolley(ship, ents, cells, fan)` | The last spire's choice: the altitude it would lock and the beams left with it, or `pulse: null` when a dodge isn't affordable |
 | `mirrors()` | The edge mirrors that are up, how far each has opened and where |
 | `rocketStep(rocket, ship, ents, prev)` | One hex of a homing rocket's flight, steering round ground pieces (v0.44.4); `rules.rocketForecast` gives the whole next flight and whether it hits, and `rules.rocketLimit` how many hexes it flies |
-| `domainInfo()` | The Overmind's arena scenery: whether it is showing, the gas in front of it, the entrance, the pulse emitters and the collapse |
+| `domainInfo()` | The Overmind's arena scenery: whether it is showing, the gas in front of it, the entrance (`entry`, `dawn`, `darkFloor`, and `cam` while the film's camera runs), the pulse wedges (`stand`, 0 to 1, how far the last spire's camera and wedges have come, and `pulseLit`), the view's `halfHeight` and the collapse |
 | `openModal(html)` | Opens any dialog, such as the Rules sheet's template |
 | `pipInfo(id)` | A piece's health pips: how many show, how many are in the target outline, whether they write depth, and where each pip and its deck mirror image land on screen (v0.42.1) |
 | `pipMeshes(id)` | The pip meshes themselves, for counting draws |

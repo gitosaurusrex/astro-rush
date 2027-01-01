@@ -38,16 +38,20 @@ For your own copy, any of these works:
 index.html          the whole game
 debug-view.js       the top-down debug view and replay viewer (loads only with ?debug)
 autopilot.js        the lookahead autopilot bot (not in the UI yet; loads only with ?debug)
+dicefree.js         the boss fights' shared rules, which have no dice: shields, arena Pylons, the Gatekeeper's walk and beams (used by the game, the simulator and the bot)
 overmind.js         the Overmind's crossfire planner: which spires fire, mirror bounces and the one-thrust way out (also used by the simulator and the bot)
-domain.js           the Overmind's arena scenery: the hex grid that spreads on entry, its machinery and the pulse emitters
+domain.js           the Overmind's arena: the hex grid that spreads on entry, the machinery, the pulse wedges, the damage glow and the shockwave
+overmind-arena.js   the set of the Overmind fight: the crescent's layout, the pit, the mirror shards and their live picture, and the glowing outlines
+defeat-units.js     the enemies and the powerless Skiff drawn on the DEFEAT banner
 sfx-fx.js           the sound effects' post effects (reverb, echo, pitch variety and so on; see docs/sound-effects.md)
 manual/             the codex, the player's manual (see docs/codex.md)
 CHANGELOG.md        what changed in each version
-CREDITS.md          music licenses and attributions
+CREDITS.md          music and sound effect licenses and attributions
 LICENSE             MIT License for Astro Rush's own code and art
-THIRD_PARTY_NOTICES.md  licenses of the music, libraries and fonts
-assets/             cover art, banner, box spine, DEFEAT portraits, perk badges and screenshots
+THIRD_PARTY_NOTICES.md  licenses of the music, the recorded sound effect, libraries and fonts
+assets/             cover art, banner, box spine, perk badges and screenshots
 assets/audio/music/ the six music tracks (see CREDITS.md)
+assets/audio/sfx/   the recorded sound effect, the brass in the Overmind's reveal (see CREDITS.md)
 docs/               these developer docs
 vercel.json         Vercel settings: static site, no build step
 .vercelignore       files and folders left out of the Vercel and GitHub Pages deployments
@@ -60,7 +64,12 @@ tools/sfx-*.js      the workbench's notes and scenes (sfx-notes.js), starters (s
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot; approach.js, refraction.js, tactics.js, progression.js and multifan.js for the Overmind studies
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
 design/art-direction/ the Gatekeeper Run cover, banner and start screen, and how to update them
-design/overmind-*/  the Overmind fight: the open arena (arena-c), mirrors (refraction), the planner (tactics), the phases (progression), the playtest lab and its measurements (playtest) and the arena reveal (domain)
+design/overmind-*/  the Overmind fight: the open arena (arena-c), mirrors (refraction), the planner (tactics), the phases (progression), the playtest lab and its measurements (playtest), the arena reveal (domain) and the arena's set (cave)
+design/gatekeeper-bodies/  the walking Gatekeeper: the four concepts, the one picked, and its row, trench and wall
+design/gatekeeper-walk/  how far the Gatekeeper walks, and the simulations behind it
+design/diceless-bosses/  the boss fights without dice: rules, settings, perks and simulated numbers
+design/skiff-facing/  how the Skiff turns to face its target
+design/defeat-units/  the drawn DEFEAT screens
 design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/stuck-skiff/  the stuck-Skiff report: before and after the climb-in-place fix
@@ -87,11 +96,11 @@ A coarse pointer defaults to Standard and a fine pointer defaults to Full. The s
 
 A solid (non-transparent) material that skips depth writes gets painted over by whatever draws after it, because three.js sorts solid meshes by material, not by distance. That is why the health pips came and went before v0.42.1: they now write depth and stay out of the reflection pass. Clicks follow the same idea: `pick()` takes a click only on a solid, visible mesh (`solidHit()`), never a line, additive glow or hidden part, because three.js counts a line as hit anywhere within about a hex of it.
 
-Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
+Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper's walk and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
 
 ## Checks
 
-The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the Overmind fight (`approach.js`, `domain.js`, `mirrors.js`, `pulse.js`, `multifan.js` and others), the sound workbench and the sounds' loudness (`sfxbench.js`, `sfxstudio.js`, `entrymix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
+The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the boss fights without dice (`dicefree.js`, `nodice.js`, `facing.js`), the Overmind fight (`approach.js`, `arenaset.js`, `reveal.js`, `domain.js`, `mirrors.js`, `pulse.js`, `multifan.js` and others), the sound workbench and the sounds' loudness (`sfxbench.js`, `sfxstudio.js`, `entrymix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
 
 ## Every change: the follow-on checklist
 

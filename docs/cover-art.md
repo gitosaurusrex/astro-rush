@@ -29,7 +29,7 @@ The opening and the title screen are the same box floating over a softly lit flo
 
 ## The DEFEAT portraits
 
-The portraits behind the DEFEAT banner (`assets/defeat-*.webp`: a Dart, an ion tower, a ray turret, the Gatekeeper and the powerless Skiff) are rendered from the game's own models. After a model changes, run `node tools/tests/defeat-art.js` to make them again. The Overmind's is drawn live, with its spires and shields as they stood.
+The enemies and the powerless Skiff behind the DEFEAT banner are SVG drawings in [`defeat-units.js`](../defeat-units.js) (v0.52.0), made to match the Overmind's fortress, which stays in `index.html` and shows its spires and shields as they stood. They follow the numbers of the game's own models but aren't rendered from them: after a model changes, change its drawing by hand. `?debug&defeat=gatekeeper` and [its other values](debugging.md#the-defeat-screens) show each one. Design notes: [`design/defeat-units/`](../design/defeat-units/).
 
 ## The earlier 3D scene
 
