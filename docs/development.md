@@ -46,11 +46,12 @@ defeat-units.js     the enemies and the powerless Skiff drawn on the DEFEAT bann
 sfx-fx.js           the sound effects' post effects (reverb, echo, pitch variety and so on; see docs/sound-effects.md)
 manual/             the codex, the player's manual (see docs/codex.md)
 CHANGELOG.md        what changed in each version
-CREDITS.md          music licenses and attributions
+CREDITS.md          music and sound effect licenses and attributions
 LICENSE             MIT License for Astro Rush's own code and art
-THIRD_PARTY_NOTICES.md  licenses of the music, libraries and fonts
+THIRD_PARTY_NOTICES.md  licenses of the music, the recorded sound effect, libraries and fonts
 assets/             cover art, banner, box spine, perk badges and screenshots
 assets/audio/music/ the six music tracks (see CREDITS.md)
+assets/audio/sfx/   the recorded sound effect, the brass in the Overmind's reveal (see CREDITS.md)
 docs/               these developer docs
 vercel.json         Vercel settings: static site, no build step
 .vercelignore       files and folders left out of the Vercel and GitHub Pages deployments

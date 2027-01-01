@@ -21,6 +21,10 @@ Sources: [Hella Bumps](https://opengameart.org/content/hella-bumps-menu-music), 
 
 The CC BY and CC BY-SA licenses require the credit above (title, author, source and license link) wherever the track is shared, and a note if the track is changed. "Dark Fallout" is CC BY-SA 3.0: the track itself, and any changed version of it, stays under that license. It is included here as a separate, unmodified file.
 
+## Sound effects
+
+One recorded sound, `assets/audio/sfx/overmind-braaam.mp3`, plays in the Overmind's reveal. It is "Deep Braaam" from Film Crux's [Free Braaams](https://www.filmcrux.com/free-braaams), offered there as "FREE for commercial or non-commercial use, and royalty-free". It remains the property of Film Crux and is not covered by the MIT License. Changes: the silent end trimmed, inaudible content below 18 Hz filtered out, converted from WAV to MP3. To use the sound in your own work, get it from Film Crux.
+
 ## Libraries
 
 The game loads these from the [jsDelivr](https://www.jsdelivr.com/) CDN at run time; the repository does not contain copies of them. The sound workbench (`tools/sfx.html`) loads jsfxr the same way.

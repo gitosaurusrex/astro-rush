@@ -33,6 +33,8 @@ The tracks are used unmodified.
 
 Synthesized live in the browser with [jsfxr](https://github.com/chr15m/jsfxr) 1.4.1 (public domain, Unlicense). The parameter sets were designed for Astro Rush.
 
+One sound is a recording. **The brass in the Overmind's reveal** (`assets/audio/sfx/overmind-braaam.mp3`): "Deep Braaam" by Film Crux (https://www.filmcrux.com/free-braaams), offered there as free for commercial or non-commercial use and royalty-free. Shortened slightly, filtered below 18 Hz and converted to MP3.
+
 ## Nods
 
 The Overmind is a nod to the Overmind of Blizzard Entertainment's StarCraft. The story, one pilot sent in alone to shut down the supercomputer coordinating an offensive against Earth, is a deliberate nod to id Software's Quake II. All Range Mode and the Somersault are nods to Nintendo's Star Fox 64. The environment and unit designs mix the classic Tron film aesthetic with the design of the Vex Network from Bungie's Destiny. The music direction for the Gatekeeper and Overmind fights takes its cue from Nintendo's NES classic Metroid. Astro Rush is not affiliated with or endorsed by any of them.

@@ -83,12 +83,12 @@ The **Play** link above always runs the latest release. Work in progress gets a 
 
 Astro Rush is not affiliated with or endorsed by any of them.
 
-Music by The Cynic Project, Cleyton Kauffman, remaxim, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain).
+Music by The Cynic Project, Cleyton Kauffman, remaxim, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain), except the brass in the Overmind's reveal: "Deep Braaam" by [Film Crux](https://www.filmcrux.com/free-braaams).
 
 Built with [three.js](https://threejs.org/). Fonts: [Zen Dots](https://fonts.google.com/specimen/Zen+Dots), [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) and [Barlow](https://fonts.google.com/specimen/Barlow) from Google Fonts.
 
 ## 📜 License
 
-Astro Rush is by [gitosaurusrex](https://github.com/gitosaurusrex), released under the [MIT License](LICENSE). The music, three.js, jsfxr and the fonts keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Astro Rush is by [gitosaurusrex](https://github.com/gitosaurusrex), released under the [MIT License](LICENSE). The music, the Film Crux recording, three.js, jsfxr and the fonts keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 <p align="center"><i>Game over? Never. Insert another coin.</i> 🪙</p>

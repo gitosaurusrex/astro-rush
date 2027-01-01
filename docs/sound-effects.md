@@ -2,6 +2,8 @@
 
 Astro Rush's sound effects are [jsfxr](https://github.com/chr15m/jsfxr) 1.4.1 parameter sets, synthesized in the browser. They live in the `SFX` object in `index.html`, one entry per sound. An entry is either one jsfxr parameter object or a list of layers, `[[delayMs, params], ...]`, played together (`sfxPlay` handles both). The game plays them with `sfx('name', delayMs)`.
 
+One sound is a recording. `SFX_FILES`, beside `auCtx` in `index.html`, maps a sound's name to a file in `assets/audio/sfx/`: `overmindBrass`, the low brass in the Overmind's reveal, plays `overmind-braaam.mp3` (v0.53.1). `sfxLoad` fetches the files when the game's audio starts, and a loaded file replaces the `SFX` entry of the same name. Keep that entry: it is the stand-in while the file loads, if it can't load, and when `index.html` is opened from disk, where browsers block the fetch. The workbench plays and edits only the stand-in, so a change made there isn't heard in the deployed game. Credit a new recording in the Credits panel, `CREDITS.md` and `THIRD_PARTY_NOTICES.md`.
+
 Since v0.34.0 any parameter object can also carry an `fx` object of post effects from [`sfx-fx.js`](../sfx-fx.js), for example `"fx":{"reverb":{"room":0.6,"damp":0.5,"mix":0.3}}`. The game renders the jsfxr sound, runs it through the effects once in `sfxBuf`, and caches the result, so effects cost nothing per play. They run in a fixed order: reverse, drive, bitcrush, tremolo, echo, reverb, fade. Two more, `vary` and `pan`, act as the sound plays (`SFXFX.route` in `sfxPlay`): the game rolls one random number per play, shared by every layer of the sound, so its layers stay in tune.
 
 | Effect | Params | What it does |
