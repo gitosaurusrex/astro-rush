@@ -89,7 +89,7 @@ function game() {
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(process.env.ASTRO_INDEX || path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const code = src.slice(src.indexOf('const VERSION='), src.indexOf('/* ================= three.js scene'));
-  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', 'DiceFree', code + ';return {altitudeVolley:typeof altitudeVolley==="function"?altitudeVolley:null,planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,FIGHT_START:typeof FIGHT_START==="undefined"?null:FIGHT_START,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,keeperWalk,keeperWays,strideOf,pickLance:typeof pickLance==="undefined"?null:pickLance,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'),DiceFree);
+  GAME = new Function('window', 'document', 'localStorage', 'matchMedia', 'addEventListener', 'THREE', 'Overmind', 'DiceFree', code + ';return {altitudeVolley:typeof altitudeVolley==="function"?altitudeVolley:null,planVolley:typeof planVolley==="function"?planVolley:null,rocketLimit:typeof rocketLimit==="undefined"?()=>3:rocketLimit,rocketForecast:typeof rocketForecast==="undefined"?null:rocketForecast,makeLayout,fwdTargets,fwdPath,dartStep,dartFires,nextDart,dartPath,hexToward,rocketStep:typeof rocketStep==="undefined"?null:rocketStep,hexStep,passed,genStats:()=>genStats,TUNE,crossLines,pickCrossfire,cfLive:typeof cfLive==="undefined"?null:cfLive,stepsFrom,hexLine,hexDist,gunNeed,secOf,SPEC,hy,ZONE_Y,WALL_Y,MAXROW,SECTIONS,SPIRES,SPIRE_Y,spireOf,closedSecs,liveSecs,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,FIGHT_START:typeof FIGHT_START==="undefined"?null:FIGHT_START,ARENA_Y0:typeof ARENA_Y0==="undefined"?null:ARENA_Y0,KEEP_Y:typeof KEEP_Y==="undefined"?null:KEEP_Y,KEEP_WAKE:typeof KEEP_WAKE==="undefined"?null:KEEP_WAKE,keeperWalk,keeperWays,strideOf,lanceLines,armClip:typeof armClip==="undefined"?null:armClip,W,L,SALVAGE,SEAL_W:typeof SEAL_W==="undefined"?null:SEAL_W};')({}, {}, {}, () => ({ matches: false }), () => {}, { Color: class {} },require('../../overmind.js'),DiceFree);
   GAME.DiceFree = DiceFree;  // THREE: the logic slice builds a few colours (v0.33.1)
   // the Somersault's thrust is defined further down the page, with the UI code
   const lc = /const LOOP_COST=(\d+)/.exec(src); if (lc) GAME.LOOP_COST = +lc[1];
@@ -404,6 +404,7 @@ const p2keeper = G => G.ents.find(e => e.type === 'keeper');
 // All Range Mode in the arena lasts while the Gatekeeper stands (v0.31.0); the fight's stats check p2keeper's alive flag
 const inArena = (G, y) => { const g = game(), k = p2keeper(G); return !!k && k.alive && g.ARENA_Y0 != null && y >= g.ARENA_Y0 && y <= g.KEEP_Y; };
 const armY = (G, y) => p2zone(y) || inArena(G, y);
+const postAt = (G, x, y) => (G.posts || []).some(p => p.x === x && p.y === y);
 const p2perk = (G, k) => !!(G.perk && G.perk.k === k);
 const rangeOf = G => p2perk(G, 'overcharge') ? 6 : 4;
 const needOf = (G, r) => { if (armY(G, G.ship.y)) return 1; let n = r <= (rangeOf(G) > 4 ? 3 : 2) ? 3 : 4; if (p2perk(G, 'lock')) n = Math.max(2, n - 1); return n; };
@@ -411,7 +412,7 @@ function p2Options(G, thrust) {
   const g = game(), s = G.ship, key = (x, y, a) => x + ',' + y + ',' + a;
   const blocked = (x, y, a) => G.cells[y][x].w > a || p2at(G, x, y).some(e => !isAir(e) && blocksAlt(e, a));
   const better = (p, q) => !q || p.haz < q.haz || (p.haz === q.haz && (p.climb < q.climb || (p.climb === q.climb && p.cost < q.cost)));
-  const st0 = { x: s.x, y: s.y, a: s.alt, cost: 0, haz: 0, zap: 0, ram: 0, climb: 0, path: [], rams: [] }, best = new Map([[key(s.x, s.y, s.alt), st0]]);
+  const st0 = { x: s.x, y: s.y, a: s.alt, cost: 0, haz: 0, zap: 0, ram: 0, burn: 0, climb: 0, path: [], rams: [] }, best = new Map([[key(s.x, s.y, s.alt), st0]]);
   let front = [st0];
   for (let k = 0; k < thrust && front.length; k++) {
     const next = new Map();
@@ -420,7 +421,8 @@ function p2Options(G, thrust) {
       let zap = st.zap, ram = st.ram; const rams = st.rams.slice();
       if (G.cells[y][x].f >> a & 1) zap++;
       const air = p2at(G, x, y).find(e => isAir(e) && e.alt === a && !rams.includes(e.id)); if (air) { ram++; rams.push(air.id); }
-      const ns = { x, y, a, cost: st.cost + 1, haz: zap + ram, zap, ram, rams, climb: st.climb + (a > st.a ? 1 : 0), path: st.path.concat([[x, y, a]]) }, kk = key(x, y, a);
+      const burn = st.burn + (DiceFree.sears({ x: st.x, y: st.y, alt: st.a }, { x, y, alt: a }, (px, py) => postAt(G, px, py)) ? 1 : 0);   // one shield for every plasma flare it flies into
+      const ns = { x, y, a, cost: st.cost + 1, haz: zap + ram + burn, zap, ram, burn, rams, climb: st.climb + (a > st.a ? 1 : 0), path: st.path.concat([[x, y, a]]) }, kk = key(x, y, a);
       if (better(ns, next.get(kk))) next.set(kk, ns); if (better(ns, best.get(kk))) best.set(kk, ns);
     }
     front = [...next.values()];
@@ -431,7 +433,7 @@ function p2Options(G, thrust) {
     const top = s.alt < 3 ? s.alt + 1 : s.alt - 1;
     if (!blocked(s.x, s.y, top)) {
       const zap = (G.cells[s.y][s.x].f >> top & 1) + (G.cells[s.y][s.x].f >> s.alt & 1), air = p2at(G, s.x, s.y).find(e => isAir(e) && e.alt === top), ram = air ? 1 : 0;
-      out.push({ x: s.x, y: s.y, a: s.alt, cost: 2, haz: zap + ram, zap, ram, rams: air ? [air.id] : [], climb: 0, path: [[s.x, s.y, top], [s.x, s.y, s.alt]], loop: true, fuel: G.loop.fuel });
+      out.push({ x: s.x, y: s.y, a: s.alt, cost: 2, haz: zap + ram, zap, ram, burn: 0, rams: air ? [air.id] : [], climb: 0, path: [[s.x, s.y, top], [s.x, s.y, s.alt]], loop: true, fuel: G.loop.fuel });
     }
   }
   return out;
@@ -448,7 +450,9 @@ function p2Ray(G, x, y, a, d) {
     const sec = g.spireOf(cx, cy);
     if (sec >= 0 || cy >= g.WALL_Y) { const om = p2om(G); if (!om || !om.alive || a >= 3 || sec < 0 || om.down.includes(sec)) return null; const sh = om.shields.includes(sec); if (sh && !armY(G, y)) return null; return { e: om, sec, r, need: needOf(G, r), ...p2Behind(G, sh) }; }
     if (c.w > a) return null;
-    const es = p2at(G, cx, cy).filter(e => blocksAlt(e, a)); if (es.length) return { e: es[0], r, need: needOf(G, r), ...p2Behind(G, !!es[0].sh) };
+    const es = p2at(G, cx, cy).filter(e => blocksAlt(e, a)), gem = es.length && es[0].type === 'keeper' ? DiceFree.GEM_AT[d] : undefined;
+    if (es.length && es[0].type === 'keeper' && (a < DiceFree.GEM_LOW || !es[0].gems.includes(gem))) return null;   // each crystal only along its own line, and not from ALT 0
+    if (es.length) return { e: es[0], gem, r, need: needOf(G, r), ...p2Behind(G, !!es[0].sh) };
     if (c.f >> a & 1) return null;
   }
   return null;
@@ -459,8 +463,9 @@ function p2Shot(G, x, y, a) {
   return best;
 }
 function p2Threats(G, x, y, a) { const g = game(), out = []; for (const e of G.ents) { if (!e.alive) continue; const n = g.gunNeed(e, x, y, a, (G.radar[e.zone] ? 1 : 0) + (p2perk(G, 'ghost') ? 1 : 0)); if (n) out.push({ e, need: n }); } return out; }
-// a warned line's hexes that hit at altitude a, cut at the pieces standing now
-const p2Hexes = (g, l, ents, a) => DiceFree.strikes({ ...l, hexes: g.cfLive ? g.cfLive(l, ents).hexes : l.hexes }, a);
+// a warned line cut at the pieces standing now, and its hexes that hit at altitude a
+const p2Live = (g, l, ents) => g.cfLive ? { ...l, ...g.cfLive(l, ents) } : l;
+const p2Hexes = (g, l, ents, a) => DiceFree.strikes(p2Live(g, l, ents), a);
 function p2Exp(G, x, y, a) {
   const g = game(); let d = 0;
   for (const t of p2Threats(G, x, y, a)) d += pHit(t.need);
@@ -470,7 +475,7 @@ function p2Exp(G, x, y, a) {
     d++;
     break; // one risk for the entire volley
   }
-  if ((G.lance || []).some(l => p2Hexes(g, l, G.ents, a).some(([hx, hy_]) => hx === x && hy_ === y))) d++;
+  if ((G.lance || []).some(l => p2Live(g, l, G.ents).hexes.some(([hx, hy_]) => hx === x && hy_ === y))) d++;
   return d;
 }
 function p2Score(G, o, shotNow) {
@@ -478,8 +483,8 @@ function p2Score(G, o, shotNow) {
   const hullW = s.hull <= 1 ? 4.5 : s.hull === 2 ? 3 : 2.2, fuelW = s.fuel <= 4 ? 1.5 : s.fuel <= 8 ? 0.8 : 0.35;
   const kp = p2keeper(G), fighting = kp && kp.alive && inArena(G, s.y);
   let v = p2zone(s.y) || fighting ? 0 : (g.hy(o.x, o.y) - g.hy(s.x, s.y)) * 0.75;
-  if (fighting) v -= Math.max(...g.keeperWays(kp.x, kp.step).map(w => Math.abs(w.x - o.x))) * 0.25 + Math.max(0, g.ARENA_Y0 + 1 - o.y) * 0.3 + (o.a >= 3 ? 0.4 : 0);
-  v -= p2Exp(G, o.x, o.y, o.a) * hullW + (o.zap + o.ram) * hullW + o.fuel * fuelW;
+  if (fighting) v -= Math.max(...g.keeperWays(kp.x, kp.step, null, kp.gems).map(w => Math.abs(w.x - o.x))) * 0.25 + Math.max(0, g.ARENA_Y0 + 1 - o.y) * 0.3 + (o.a >= 3 ? 0.4 : 0);
+  v -= p2Exp(G, o.x, o.y, o.a) * hullW + (o.zap + o.ram + o.burn) * hullW + o.fuel * fuelW;
   const sh = p2Shot(G, o.x, o.y, o.a); v += Math.max(sh ? sh.v : 0, shotNow ? shotNow.v : 0);
   if (s.fuel <= 12 || s.hull < 3) for (const e of G.ents) { if (!e.alive || (e.type !== 'fuel' && e.type !== 'repair')) continue; const dy = e.y - o.y; if (dy < 1 || dy > 6) continue; const want = e.type === 'fuel' ? (s.fuel <= 6 ? 2.2 : 1.2) : (s.hull <= 2 ? 1.8 : 0.8); v += want * Math.max(0, 1 - Math.abs(e.x - o.x) / 3) * (o.a === 0 ? 1 : o.a === 1 ? 0.6 : 0.3); }
   for (const m of G.ents) if (m.alive && m.type === 'missile' && g.hexDist(m.x, m.y, o.x, o.y) <= g.rocketLimit(m)) v -= 0.5 * hullW * (Math.abs(m.alt - o.a) <= 2 ? 1 : 0.5);
@@ -492,12 +497,12 @@ function p2Kill(G, e) {
   if (e.type === 'fuel') s.fuel = Math.min(g.TUNE.startFuel, s.fuel + 4);
   if (e.type === 'repair') s.hull = Math.min(4, s.hull + 1);
   if (e.type === 'radar') G.radar[e.zone] = true;
-  if (e.boss) { s.fuel = Math.max(s.fuel, Math.min(g.TUNE.startFuel, s.fuel + DiceFree.FUEL)); DiceFree.shot(G.df, e.boss); }
+  if (e.boss) { s.fuel = Math.max(s.fuel, Math.min(g.TUNE.startFuel, s.fuel + DiceFree.FUEL)); DiceFree.shot(G.df, e.boss); if (e.boss === 'gk') { const k = p2keeper(G); if (k) k.sh = 0; } }
   else if (e.type === 'gen') { G.gensDown++; const d = G.df, om = p2om(G); d.gens++; if (!d.py) { d.n = Math.max(0, d.shields - d.gens); om.shields = om.shields.slice(0, d.n); } }
   if (e.type === 'overmind') G.won = true;
   if (e.type === 'keeper') { for (const q of G.ents) if (q.boss === 'gk') q.alive = false; // the wall sinks, +TUNE.keeperFuel, and a perk is banked for later
     for (const r of G.cells) for (const c of r) if (c.seal) { c.w = 0; c.f = 0; c.seal = false; }
-    s.fuel = Math.min(g.TUNE.startFuel, s.fuel + (g.TUNE.keeperFuel || 0)); G.lance = [];
+    s.fuel = Math.min(g.TUNE.startFuel, s.fuel + (g.TUNE.keeperFuel || 0)); G.lance = []; G.posts = [];
     G.bank = ['overcharge', 'lock', 'deflector', 'coldburn', 'ghost'][Math.floor(G.R() * 5)];
     // as the game does (dropBanked): the perk drops in a canister on the Gatekeeper's hex, banked once you fly through it
     if (PK && G.keeperCan) { G.salv.push({ x: e.x, y: e.y, kind: 'perk', perk: G.bank, bank: true, born: G.turn, left: g.SALVAGE.lifetime }); G.bank = null; }
@@ -509,7 +514,9 @@ function p2Fire(G, st, sh) {
   if (G.planner && p2zone(G.ship.y)) G.planner.observeShot(sh.e.type);
   if (PK && (!armY(G, G.ship.y) || G.perk?.k !== 'lock')) PK.shot(G, sh); st.shots++; if (sh.need > 1 && d6(G) < sh.need) return; st.hits++;
   if (sh.sh) { if (sh.e.type === 'keeper') sh.e.sh = 0; else { sh.e.shields = sh.e.shields.filter(i => i !== sh.sec); G.df.n = Math.max(0, G.df.n - 1); } return; }
-  sh.e.hp--; if (sh.pierce) { if (PK) PK.end(G, 'pierced'); else G.perk = null; }
+  if (sh.gem) { sh.e.gems = sh.e.gems.filter(d => d !== sh.gem); sh.e.hp = sh.e.gems.length; G.lance = (G.lance || []).filter(l => l.d !== sh.gem); }   // its warned line goes with the crystal
+  else sh.e.hp--;
+  if (sh.pierce) { if (PK) PK.end(G, 'pierced'); else G.perk = null; }
   if (sh.e.type === 'overmind') {
     sh.e.down.push(sh.sec); if (sh.pierce) sh.e.shields = sh.e.shields.filter(i => i !== sh.sec); G.cf = (G.cf || []).filter(l => l.sec !== sh.sec);   // its warned fan never fires (v0.44.4)
   }
@@ -522,9 +529,10 @@ function p2Move(G, st, best) {
   const s = G.ship, land = p2Land(G, best);
   s.fuel -= best.fuel; st.fuelBurn += best.fuel;
   for (const [px, py, pa] of best.path) {
-    const moved = px !== s.x || py !== s.y; s.x = px; s.y = py; s.alt = pa;
+    const moved = px !== s.x || py !== s.y, was = { x: s.x, y: s.y, alt: s.alt }; s.x = px; s.y = py; s.alt = pa;
     const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { G.myRam = true; dmg(G, 1, 'ram'); G.myRam = false; air.alive = false; if (PK && s.hull > 0) PK.drop(G, air); }
     if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
+    if (DiceFree.sears(was, s, (a, b) => postAt(G, a, b))) { G.postHits = (G.postHits || 0) + 1; dmg(G, 1, 'plasma flare'); }
     if (s.hull <= 0) return false;
     if (PK && moved) PK.collectAt(G, px, py);
   }
@@ -540,7 +548,7 @@ function p2TurnBot(G, st, ap, opt) {
   const s = G.ship; G.turn++; G.was = { x: s.x, y: s.y, alt: s.alt };
   if (PK && p2perk(G, 'coldburn')) PK.use(G, 'roll');
   let roll = Math.min(7, (armY(G, s.y) ? DiceFree.THRUST : d6(G)) + (p2perk(G, 'coldburn') ? 1 : 0)), ms = 0, shot = false, k = 0;
-  const view = (phase) => ({ phase, shot, thrust: roll, left: phase === 'move' ? roll : 0, ship: s, cells: G.cells, ents: G.ents, radar: G.radar, pulse: G.pulse, cf: G.cf, lance: G.lance || [], turn: G.turn, df: G.df, was: G.was,
+  const view = (phase) => ({ phase, shot, thrust: roll, left: phase === 'move' ? roll : 0, ship: s, cells: G.cells, ents: G.ents, radar: G.radar, pulse: G.pulse, cf: G.cf, lance: G.lance || [], posts: G.posts || [], turn: G.turn, df: G.df, was: G.was,
     salv: G.salv || [], perk: G.perk ? { k: G.perk.k, left: G.perk.left } : null, bank: G.bank ? { k: G.bank.k || G.bank } : null });
   // the bot's own dice get a seed from the mission and turn, so a benchmark repeats exactly (it never sees G.R)
   const ask = (phase) => { const a = ap.decide(view(phase), opt.seed != null || G.idx == null ? opt : Object.assign({ seed: (G.idx * 100003 + G.turn * 101 + k++) >>> 0 }, opt)); ms += a.ms; return a; };
@@ -579,7 +587,7 @@ function p2Turn(G, st) {
   let best = null, bs = -1e9; for (const o of opts) { const v = p2Score(G, p2Land(G, o), now); if (v > bs) { bs = v; best = o; } }
   // a camping pilot: still lined up on something after this turn's shot, so loop in place to fire again next turn
   if (G.loop && G.loop.camp && now) { const lp = opts.find(o => o.loop && !o.haz); if (lp) best = lp; }
-  const land = p2Land(G, best), eD = p2Exp(G, land.x, land.y, best.a) + best.zap + best.ram;
+  const land = p2Land(G, best), eD = p2Exp(G, land.x, land.y, best.a) + best.zap + best.ram + best.burn;
   if (roll === 1) { st.ones++; if (eD >= 0.5) st.badOnes++; } if (eD >= 1) st.grimTurns++; st.turns++;
   if (best.loop) st.loops++;
   const after = p2Shot(G, land.x, land.y, best.a); let shot = false;
@@ -676,19 +684,23 @@ function p2Shields(G, om) {
   const hit = (x, y, a) => [...new Set(DIR6.map(d => p2Ray(G, x, y, a, d)).filter(h => h && h.e === om).map(h => h.sec))];
   om.shields = !G.df.n ? [] : p2Seen(G, () => DiceFree.guard(live, G.df.n, hit(s.x, s.y, s.alt), p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz).map(o => ({ cost: o.cost, secs: hit(o.x, o.y, o.a) })).filter(o => o.secs.length)));
 }
-// the Gatekeeper's turn (keeperPhase): the warned beams fire, its Pylon counts down, it walks the way that leaves you the worse shot, warns of
-// its next beams and rolls its next walk
+// the Gatekeeper's turn (keeperPhase): it stomps the lines it warned of (plasma flares burn there, and a line that ends at
+// its own Pylon destroys it), the Pylon counts down, it walks the way that leaves you the worse shot, marks its next lines
+// and rolls its next walk
 function p2KeeperPhase(G) {
   const g = game(), s = G.ship, k = p2keeper(G);
-  if (!k || !k.alive || s.y < g.KEEP_WAKE || s.y > g.KEEP_Y) { G.lance = []; return; }
+  if (!k || !k.alive || s.y < g.KEEP_WAKE || s.y > g.KEEP_Y) { G.lance = []; G.posts = []; return; }
   G.kTurns = (G.kTurns || 0) + 1;
-  if ((G.lance || []).some(l => p2Hexes(g, l, G.ents, s.alt).some(([hx, hy_]) => hx === s.x && hy_ === s.y))) { G.lanceHits = (G.lanceHits || 0) + 1; dmg(G, 1, 'lance'); if (s.hull <= 0) return; }
+  const lines = (G.lance || []).map(l => p2Live(g, l, G.ents)), lit = DiceFree.erupt(G.df, lines, G.posts || []); G.posts = lit.posts;
+  if (lines.some(l => l.hexes.some(([hx, hy_]) => hx === s.x && hy_ === s.y))) { G.lanceHits = (G.lanceHits || 0) + 1; dmg(G, 1, 'stomp'); if (s.hull <= 0) return; }
+  if (lit.pylon) { const e = G.ents.find(q => q.alive && q.id === lit.pylon.id); if (e) { p2Kill(G, e); DiceFree.trodden(G.df, 'gk'); G.trod = (G.trod || 0) + 1; } }
   if (!G.df.kp) { p2OpenBoss(G, 'gk'); k.sh = 1; }
   const what = DiceFree.clock(p2Spots(), G.df, 'gk', s, p2Taken(G), !k.sh);
-  if (what === 'rise') p2Raise(G, G.df.kp.at, 'gk'); if (what === 'shield') k.sh = 1;
-  const x0 = k.x, see = x => { k.x = x; const hit = o => DIR6.some(d => { const h = p2Ray(G, o.x, o.y, o.a, d); return h && h.e === k; }); return { now: hit({ x: s.x, y: s.y, a: s.alt }), costs: p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz && hit(o)).map(o => o.cost) }; };
-  const ways = g.keeperWays(x0, k.step, s); k.x = p2Seen(G, () => DiceFree.stride(g, ways, see)).x;
-  G.lance = DiceFree.beams(g, k.hp, k.x, s, G.ents, G.cells, p2Aim(G) || s); if (PK && p2Aim(G)) PK.use(G, 'fooled');
+  if (what === 'rise') p2Raise(G, G.df.kp.at, 'gk'); if (DiceFree.guarded(G.df)) k.sh = 1;
+  const x0 = k.x, hit = o => DIR6.some(d => { const h = p2Ray(G, o.x, o.y, o.a, d); return h && h.e === k; });
+  const see = x => { k.x = x; return { now: hit({ x: s.x, y: s.y, a: s.alt }), costs: p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz && hit(o)).map(o => o.cost), trod: g.lanceLines(x, G.ents).some(l => l.stop && l.stop.type === 'gen') }; };
+  const ways = g.keeperWays(x0, k.step, s, k.gems); k.x = p2Seen(G, () => DiceFree.stride(g, ways, see)).x;
+  G.lance = DiceFree.stomps({ W, ARENA_Y0: g.ARENA_Y0, KEEP_Y: g.KEEP_Y, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.x, s, G.ents, G.cells, G.posts, p2Aim(G), G.df.mark); if (PK && p2Aim(G)) PK.use(G, 'fooled');
   k.step = g.strideOf(d6(G));
 }
 function runP2Bot(n, ap, opt, tune, from, pk) {
@@ -739,9 +751,9 @@ if (require.main === module) {
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];
   const res = [];
   if (process.argv[3] === 'p2') { console.log(JSON.stringify([(st => ({ ...report('Overmind approach (greedy pilot, current game rules)', st), gatekeeperKills: (100 * st.keeperKills / st.runs).toFixed(1) + '%', bankedPerksUsed: (st.banksUsed / st.runs).toFixed(2) }))(runP2(n))], null, 1)); process.exit(0); }
-  if (process.argv[3] === 'keeper') { // the Gatekeeper's fight, and shorter walks
+  if (process.argv[3] === 'keeper') { // the Gatekeeper's fight and shorter walks
     const r = (name, tune) => { const st = runP2(n, tune), pct = x => (100 * x / st.runs).toFixed(1) + '%', rep = report(name, st), k = st.keeperKills || 1;
-      return { name, win: rep.win, gatekeeperKills: pct(st.keeperKills), shieldsToLance: rep.dmgPerGame.lance || '0.00', keeperTurnsToKill: (st.killTurns / k).toFixed(1), fuelAtKill: (st.fuelAtKill / k).toFixed(1), diedInArena: Object.fromEntries(Object.entries(st.arenaDeaths || {}).map(([c, v]) => [c, pct(v)])), losses: rep.losses, avgHullOnWin: rep.avgHullOnWin }; };
+      return { name, win: rep.win, gatekeeperKills: pct(st.keeperKills), shieldsToStomp: rep.dmgPerGame.stomp || '0.00', shieldsToFlares: rep.dmgPerGame['plasma flare'] || '0.00', keeperTurnsToKill: (st.killTurns / k).toFixed(1), fuelAtKill: (st.fuelAtKill / k).toFixed(1), diedInArena: Object.fromEntries(Object.entries(st.arenaDeaths || {}).map(([c, v]) => [c, pct(v)])), losses: rep.losses, avgHullOnWin: rep.avgHullOnWin }; };
     const sets = { now: ['The rules as they are', {}], stride3: ['Gatekeeper walks 1-3 hexes', { keeperStride: 3 }] };
     const pick = (process.argv[4] || Object.keys(sets).join(',')).split(',');
     console.log(JSON.stringify(pick.map(k => r(...sets[k])), null, 1)); process.exit(0); }

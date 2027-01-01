@@ -4,6 +4,21 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.54.0] - 2027-01-01
+
+### Changed
+- **A new Gatekeeper fight.** You found the lone crystal on its rail out of place, and had the idea of a stomp that locks you in. The crystal, its copied beams and the mirrors are gone from this fight. The Gatekeeper now marks three red lines across the arena. When your turn ends it lifts a foreleg while its crystals charge, their glow building the way the Overmind's spires do. The foot slams down as they peak, and the marked hexes erupt.
+- **Keep moving.** After the first playtest you found the fight was mostly waiting. So it stomps where you stand too: the hex you stopped on turns red, and standing still costs a shield.
+- **Plasma flares.** Every stomped hex sends up one slim amber flare. They go up in a wave from the Gatekeeper outwards, peak high, settle back and flicker softly, burn through your next two turns, then drop into the floor while the glow on their hex closes. The eruption reaches every altitude, and being on a marked hex then costs a shield. Once settled the flares stand just under ALT 3, so you can fly over them up there. Lower down every flare you fly into costs a shield: cross two and stop in a third and you lose three. So does dropping into one. Staying in one costs nothing unless the next stomp hits it. Your shots pass through them.
+- **Three crystals to destroy.** Each red crystal can only be hit from ALT 1 or 2, along its own line: straight up its column for the middle one, from the lower left for the left one and from the lower right for the right one. A hit shatters that crystal and cancels its line for the turn. Its legs stay whole, so it goes on stomping all three lines. Destroy all three crystals and it falls.
+- **Its shield is its Pylon.** While its Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, until the next one rises 2 turns later. If one of its own lines runs into the Pylon, the stomp destroys it for you. It avoids that when it can.
+- **Its feet light the deck.** The red ring under each foot shows only while that foot is on the deck, and goes as the leg lifts.
+- **A cleaner board.** The amber rail and the amber arrows are gone from its arena. The amber circle still marks the hex it will walk to.
+- **Hard from the start.** A gentler setting for level 1 fell in five turns in your playtest, so every level has the full fight.
+
+### Added
+- **A stomp you can hear.** A deep boom with a long tail. Hear it as **Gatekeeper stomp** in the Sound check.
+
 ## [0.53.11] - 2027-01-01
 
 ### Changed

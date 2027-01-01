@@ -2,8 +2,7 @@
 // Inside the Gatekeeper's arena or the approach zone, the ray only reaches hexes inside that zone: a fuel pod a few rows
 // behind the arena's first row, in the Skiff's column, can't be lined up, fired at or offered in the ACTION menu. On the
 // arena's first row, only valid targets get aim lines. Q and E skip empty directions.
-// Flying into the arena raises the edge field behind you, and the
-// Gatekeeper's straight lance ends on it in a ripple. Since v0.35.1 the approach zone gets the same field: no way back out,
+// Flying into the arena raises the edge field behind you. Since v0.35.1 the approach zone gets the same field: no way back out,
 // and the Overmind's crossfire beams out of its back edge ripple on it. SHOT=<prefix> saves the arena at the edge.
 const {open,start}=require('./lib');
 (async()=>{const {browser,page,errors}=await open(process.env.SHOT?{viewport:{width:1280,height:800},dpr:2,hideDebug:true}:{});
@@ -57,17 +56,13 @@ const {open,start}=require('./lib');
  await park(4,D.A0+2,0);
  out.deep=await page.evaluate(()=>__astroRush.laser('S').r);
  ok(out.deep===2,'two rows in, the ray back reaches the 2 arena hexes behind ('+out.deep+')');
- // v0.33.1: flying into the arena raises the edge field behind you; a lance that runs out of the arena ends on it
+ // v0.33.1: flying into the arena raises the edge field behind you
  await park(4,D.A0-2,1);
  out.edge0=await page.evaluate(()=>__astroRush.edge);ok(!out.edge0.on,'no edge field outside the arena');
  await page.evaluate(D=>{const A=__astroRush;A.S.thrust=A.S.left=2;A.doMove(A.options().find(o=>o.x===4&&o.y===D.A0&&o.a===1))},D);
  await page.waitForFunction(()=>__astroRush.edge.k===1,null,{timeout:15000}).catch(()=>{});
  out.edge1=await page.evaluate(()=>__astroRush.edge);ok(out.edge1.on&&out.edge1.k===1&&out.edge1.y0===D.A0,'the edge field rises along the arena\'s first row');
  await page.waitForFunction(()=>!__astroRush.busy,null,{timeout:15000});
- out.rip=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;s.x=1;s.y=A.DBG.ARENA_Y0+2;A.syncRP();S.lance=A.pickLance(A.keeper.x,s.x,s.y);
-  const S0=S.lance.find(l=>l.d==='S');A.clearRolls();A.forceRolls(1,1,1,3);let done=false,rips=0;const p=A.keeperPhase().then(()=>done=true);
-  while(!done){rips=Math.max(rips,A.edge.fx);await new Promise(r=>setTimeout(r,30))}return{rips,sEnd:S0&&S0.hexes[S0.hexes.length-1]}});
- ok(out.rip.rips>0,'the straight lance strikes the edge field ('+JSON.stringify(out.rip)+')');
  // v0.35.1 (the user's call, reversing v0.33.1's): the approach zone gets the same field as you fly in, no way back out
  // through it, and the Overmind's crossfire laser beams that run out of its back end on it in a ripple
  await park(4,D.Z-1,1);
