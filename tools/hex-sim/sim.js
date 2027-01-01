@@ -497,7 +497,7 @@ function p2Kill(G, e) {
   if (e.type === 'fuel') s.fuel = Math.min(g.TUNE.startFuel, s.fuel + 4);
   if (e.type === 'repair') s.hull = Math.min(4, s.hull + 1);
   if (e.type === 'radar') G.radar[e.zone] = true;
-  if (e.boss) { s.fuel = Math.max(s.fuel, Math.min(g.TUNE.startFuel, s.fuel + DiceFree.FUEL)); DiceFree.shot(G.df, e.boss); }
+  if (e.boss) { s.fuel = Math.max(s.fuel, Math.min(g.TUNE.startFuel, s.fuel + DiceFree.FUEL)); DiceFree.shot(G.df, e.boss); if (e.boss === 'gk') { const k = p2keeper(G); if (k) k.sh = 0; } }
   else if (e.type === 'gen') { G.gensDown++; const d = G.df, om = p2om(G); d.gens++; if (!d.py) { d.n = Math.max(0, d.shields - d.gens); om.shields = om.shields.slice(0, d.n); } }
   if (e.type === 'overmind') G.won = true;
   if (e.type === 'keeper') { for (const q of G.ents) if (q.boss === 'gk') q.alive = false; // the wall sinks, +TUNE.keeperFuel, and a perk is banked for later
@@ -691,16 +691,16 @@ function p2KeeperPhase(G) {
   const g = game(), s = G.ship, k = p2keeper(G);
   if (!k || !k.alive || s.y < g.KEEP_WAKE || s.y > g.KEEP_Y) { G.lance = []; G.posts = []; return; }
   G.kTurns = (G.kTurns || 0) + 1;
-  const lines = (G.lance || []).map(l => p2Live(g, l, G.ents)), lit = DiceFree.erupt(G.df, k, lines, G.posts || []); G.posts = lit.posts;
+  const lines = (G.lance || []).map(l => p2Live(g, l, G.ents)), lit = DiceFree.erupt(G.df, lines, G.posts || []); G.posts = lit.posts;
   if (lines.some(l => l.hexes.some(([hx, hy_]) => hx === s.x && hy_ === s.y))) { G.lanceHits = (G.lanceHits || 0) + 1; dmg(G, 1, 'stomp'); if (s.hull <= 0) return; }
   if (lit.pylon) { const e = G.ents.find(q => q.alive && q.id === lit.pylon.id); if (e) { p2Kill(G, e); DiceFree.trodden(G.df, 'gk'); G.trod = (G.trod || 0) + 1; } }
   if (!G.df.kp) { p2OpenBoss(G, 'gk'); k.sh = 1; }
   const what = DiceFree.clock(p2Spots(), G.df, 'gk', s, p2Taken(G), !k.sh);
-  if (what === 'rise') p2Raise(G, G.df.kp.at, 'gk'); if (what === 'shield') k.sh = 1;
+  if (what === 'rise') p2Raise(G, G.df.kp.at, 'gk'); if (DiceFree.guarded(G.df)) k.sh = 1;
   const x0 = k.x, hit = o => DIR6.some(d => { const h = p2Ray(G, o.x, o.y, o.a, d); return h && h.e === k; });
-  const see = x => { k.x = x; return { now: hit({ x: s.x, y: s.y, a: s.alt }), costs: p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz && hit(o)).map(o => o.cost), trod: g.lanceLines(x, G.ents).some(l => k.gems.includes(l.d) && l.stop && l.stop.type === 'gen') }; };
+  const see = x => { k.x = x; return { now: hit({ x: s.x, y: s.y, a: s.alt }), costs: p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz && hit(o)).map(o => o.cost), trod: g.lanceLines(x, G.ents).some(l => l.stop && l.stop.type === 'gen') }; };
   const ways = g.keeperWays(x0, k.step, s, k.gems); k.x = p2Seen(G, () => DiceFree.stride(g, ways, see)).x;
-  G.lance = DiceFree.stomps({ W, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.gems, k.x, s, G.ents, G.cells, G.posts); if (PK && p2Aim(G)) PK.use(G, 'fooled');
+  G.lance = DiceFree.stomps({ W, ARENA_Y0: g.ARENA_Y0, KEEP_Y: g.KEEP_Y, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.x, s, G.ents, G.cells, G.posts, p2Aim(G)); if (PK && p2Aim(G)) PK.use(G, 'fooled');
   k.step = g.strideOf(d6(G));
 }
 function runP2Bot(n, ap, opt, tune, from, pk) {

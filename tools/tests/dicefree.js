@@ -79,7 +79,7 @@ const rules=()=>session('?debug&overmind=free&shields=2&rockets=2',async page=>{
 const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=>{
  const r=await page.evaluate(async()=>{const A=__astroRush,r={};let S=A.S;const D=A.DBG,Y=D.ARENA_Y0;
   r.start={ship:[S.ship.x,S.ship.y],thrust:S.thrust,sh:A.keeper.sh,kt:S.df.kp.t,at:[pylon().x,pylon().y],x:A.keeper.x,lance:S.lance.length,ahead:S.ents.some(e=>e.alive&&e.y>D.INNER_Y&&e.type==='gen')};
-  const from=async(kx,n,x,y,alt=1)=>{S.ship.hull=4;S.lance=[];S.df.kp.t=3;A.keeper.x=kx;A.keeper.step=n;put(x,y,alt);const said=A.bossAnswer({x,y,a:alt});await respond();return[A.keeper.x,said.x,said.ways.map(w=>w.x).join()]};
+  const from=async(kx,n,x,y,alt=1)=>{S.ship.hull=4;S.lance=[];A.keeper.x=kx;A.keeper.step=n;put(x,y,alt);const said=A.bossAnswer({x,y,a:alt});await respond();return[A.keeper.x,said.x,said.ways.map(w=>w.x).join()]};
   /* it walks what it rolled, to the side that leaves you the worse shot, as previewed; it turns back at the ends and steps over a Skiff in its way */
   r.walk=[await from(4,1,5,Y),await from(4,1,3,Y),await from(1,4,8,Y),await from(4,2,2,D.KEEP_Y)];
   /* the length of the next walk: 1 to 6, ready before your turn, drawn with no die shown and no forced roll used up */
@@ -89,13 +89,15 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   r.loop=[];for(const d of[1,-1]){S=await lab('fight=gatekeeper');let t=0;for(;t<8&&A.keeper.alive&&S.ship.hull===4;t++){const see=['N','NE','NW'].find(q=>A.laser(q).k==='ent'&&A.laser(q).e===A.keeper);S.phase='move';if(see)await shoot(see);
     if(!A.keeper.alive)break;const o=A.options().find(o=>o.x===S.ship.x+d&&o.a===S.ship.alt&&o.cost===1&&o.y>=S.ship.y);if(o)put(o.x,o.y,o.a);await respond()}
    r.loop.push(A.keeper.alive)}
-  /* the stomp: every line it marked erupts into light posts, for one of your turns while it has three crystals */
+  /* the stomp: every line it marked erupts into light posts, for one of your turns */
   const at=l=>l.map(q=>q.x+','+q.y).sort(),hexes=ls=>[...new Set(ls.flatMap(l=>l.hexes.map(String)))].sort(),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-  const park=async(kx,x,y,alt,q='')=>{S=await lab('fight=gatekeeper'+q);S.ship.hull=4;S.posts=[];S.df.kp.t=3;Object.assign(A.keeper,{x:kx,sh:0,step:1});put(x,y,alt);S.lance=A.lanceLines(kx,S.ents).filter(l=>A.keeper.gems.includes(l.d));A.refresh()};
+  const park=async(kx,x,y,alt,q='')=>{S=await lab('fight=gatekeeper'+q);S.ship.hull=4;S.posts=[];Object.assign(A.keeper,{x:kx,sh:0,step:1});put(x,y,alt);S.lance=A.lanceLines(kx,S.ents);A.refresh()};
   await park(4,0,Y+3,1);{const red=hexes(S.lance);await respond();const up=at(S.posts),next=hexes(S.lance);r.stomp=[same(red,up),S.posts.every(p=>p.t===1),S.ship.hull];await respond();r.stomp.push(same(at(S.posts),next))}
-  /* two turns once it has lost a crystal, and from the start on the harder setting, whose Pylon is a turn faster too */
-  r.stay=[];for(const q of['&crystals=12','&hard=1']){await park(4,8,Y,1,q);const red=hexes(S.lance);S.lance=S.lance.slice();await respond();const t=S.posts.every(p=>p.t===2);S.lance=[];await respond();r.stay.push([t,same(at(S.posts),red)&&S.posts.every(p=>p.t===1)]);S.lance=[];await respond();r.stay.at(-1).push(S.posts.length)}
-  r.hard=[S.df.hard,A.rules.DiceFree.shieldTurns(S.df,'gk'),A.rules.DiceFree.shieldTurns(S.df,'om')];
+  /* two turns on the harder setting */
+  r.stay=[];for(const q of['&hard=1']){await park(4,8,Y,1,q);const red=hexes(S.lance);S.lance=S.lance.slice();await respond();const t=S.posts.every(p=>p.t===2);S.lance=[];await respond();r.stay.push([t,same(at(S.posts),red)&&S.posts.every(p=>p.t===1)]);S.lance=[];await respond();r.stay.at(-1).push(S.posts.length)}
+  /* with one crystal left it still marks its three lines, and the hex you stopped on with those round it */
+  await park(4,4,Y+2,1,'&crystals=1');S.lance=[];await respond();{const m=S.lance.find(l=>l.at);r.marks=[S.lance.filter(l=>!l.at).map(l=>l.d).join(),m&&m.hexes.length,m&&m.hexes.every(([x,y])=>A.rules.hexDist(x,y,4,Y+2)<2)]}
+  await park(4,8,Y,1,'&hard=1');r.hard=[S.df.hard,A.rules.DiceFree.shieldTurns(S.df,'gk'),A.rules.DiceFree.shieldTurns(S.df,'om')];
   /* a red hex costs one shield when it stomps, at every altitude, however many lines cross it; the posts under you cost nothing more to leave */
   r.under=[];for(const alt of[0,3]){await park(4,4,Y+2,alt);S.lance=S.lance.concat(S.lance);await respond();r.under.push(S.ship.hull)}
   /* flying into the light: one shield a move, however many posts and at ALT 3 too. The preview says so, and a Deflector absorbs it */
@@ -106,46 +108,46 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   await park(4,4,Y+1,1);r.cut=[(await shoot('N')).k,A.keeper.gems.join(),A.keeper.hp,S.lance.map(l=>l.d).join()];A.setAim('N');S.shot=false;S.phase='move';A.refresh();r.cut.push(A.laser('N').k==='ent');
   await park(4,4,Y+1,1);A.keeper.sh=1;await shoot('N');r.cut.push(A.keeper.gems.length,S.lance.length);
   /* its own Pylon in the way: the stomp destroys it, you get its fuel, and the next one is announced as after a shot of yours */
-  await park(1,8,Y,1);S.lance=A.lanceLines(1,S.ents).filter(l=>l.d==='S');{const f=S.ship.fuel,said=A.bossAnswer({x:8,y:Y,a:1});await respond();r.trod=[S.ship.fuel-f,!!said.broke,!!pylon(),[S.df.kp.at,S.df.kp.t],A.keeper.x===said.x]}
+  await park(1,8,Y,1);S.lance=A.lanceLines(1,S.ents).filter(l=>l.d==='S');{const f=S.ship.fuel,said=A.bossAnswer({x:8,y:Y,a:1});await respond();r.trod=[S.ship.fuel-f,A.keeper.sh,!!said.broke,!!pylon(),[S.df.kp.at,S.df.kp.t],A.keeper.x===said.x]}
   /* down to one side crystal, it stays clear of the side that one points at */
   r.edge=['1','3'].map(()=>null);for(const[i,l]of['1','3'].entries()){await park(4,4,Y,3,'&crystals='+l);const xs=[];for(let k=0;k<8;k++){S.ship.hull=4;S.ship.fuel=18;S.lance=[];S.posts=[];A.keeper.step=1+k%6;await respond();xs.push(A.keeper.x)}r.edge[i]=i?Math.max(...xs)<=5:Math.min(...xs)>=3}
-  /* never boxed in: from every hex and altitude, on any of its crystals, among light posts or not, with its Pylon down or on either spot, the game's own
-     one-thrust moves (Hold among them) include a hex that isn't red, and still do if the Pylon is shot before you move */
-  r.boxed=[];{const ents=S.ents,k=A.keeper,g={W:9,...A.rules},GM=A.rules.DiceFree.GEMS,rest=ents.filter(q=>q.boss!=='gk');S.phase='move';S.thrust=1;
+  /* never boxed in: from every hex and altitude, among light posts or not, with its Pylon down or on either spot, the game's own
+     two-thrust moves (Hold among them) include a hex that isn't red, and still do if the Pylon is shot before you move */
+  r.boxed=[];{const ents=S.ents,k=A.keeper,g={W:9,...A.rules},rest=ents.filter(q=>q.boss!=='gk');S.phase='move';S.thrust=2;
    for(const at of[0,1,7])for(let kx=0;kx<9;kx++){k.x=kx;S.ents=at?rest.concat({type:'gen',boss:'gk',x:at,y:Y+1,zone:'K',id:-9,hp:1,alive:true}):rest;
     for(let x=0;x<9;x++)for(let y=Y;y<=D.KEEP_Y;y++)for(const alt of[0,1,2,3]){if(x===kx&&y===D.KEEP_Y||x===at&&y===Y+1&&!alt)continue;Object.assign(S.ship,{x,y,alt});
      /* every other time, posts on a third of the hexes, a different third each time */
      {const lit=!!((x+y+alt+kx)%2);S.posts=lit?[...Array(45).keys()].filter(q=>(q*7+x+kx*3+alt)%3===0).map(q=>({x:q%9,y:Y+(q/9|0),t:1})):[];
       const go=A.options().filter(o=>!o.ev.length);
-      for(const gems of[GM,GM.slice(0,2),GM.slice(1),['S']]){const ls=A.rules.DiceFree.stomps(g,gems,kx,S.ship,S.ents,S.cells,S.posts);
-       for(const f of['hexes','full'])if(ls.length&&!go.some(o=>!ls.some(l=>(l[f]||l.hexes).some(([u,v])=>u===o.x&&v===o.y))))r.boxed.push([x,y,alt,kx,gems,at,lit,f].join())}}}}
+      {const ls=A.rules.DiceFree.stomps(g,kx,S.ship,S.ents,S.cells,S.posts);
+       for(const f of['hexes','full'])if(ls.length&&!go.some(o=>!ls.some(l=>(l[f]||l.hexes).some(([u,v])=>u===o.x&&v===o.y))))r.boxed.push([x,y,alt,kx,at,lit,f].join())}}}}
    S.ents=ents;S.posts=[];r.boxed=[r.boxed.length,r.boxed[0]]}
   /* the route that found a gap, in real turns: E31, F33, H35 at ALT 1 without firing. The sealed wall behind H35 is no way out */
   S=await lab('fight=gatekeeper');for(const[x,y]of[[5,Y+2],[7,D.KEEP_Y]]){const o=A.options().find(o=>o.x===x&&o.y===y&&o.a===1);if(!o)break;put(x,y,1);await respond()}
-  S.thrust=1;r.rail={at:[S.ship.x,S.ship.y,S.ship.alt],out:A.options().some(o=>!o.ev.length&&!S.lance.some(l=>l.hexes.some(([u,v])=>u===o.x&&v===o.y)))};
+  S.thrust=2;r.rail={at:[S.ship.x,S.ship.y,S.ship.alt],out:A.options().some(o=>!o.ev.length&&!S.lance.some(l=>l.hexes.some(([u,v])=>u===o.x&&v===o.y)))};
   S=await lab('fight=gatekeeper');
   /* its Pylon: a shield on the third turn, and no second one on top */
-  S=await lab('fight=gatekeeper');A.keeper.sh=0;r.clock=[];for(let i=0;i<3;i++){S.ship.hull=4;S.lance=[];put(8,Y,3);await respond();r.clock.push([S.df.kp.t,A.keeper.sh||0])}
+  S=await lab('fight=gatekeeper');A.keeper.sh=0;r.clock=[];for(let i=0;i<3;i++){S.ship.hull=4;A.keeper.sh=0;S.lance=[];put(8,Y,3);await respond();r.clock.push([S.df.kp.t,A.keeper.sh||0])}
   /* its shield takes one hit */
   put(8,Y+1,1);A.keeper.x=8;A.syncRP();r.brk={shot:await shoot('N'),sh:A.keeper.sh,hp:A.keeper.hp};r.hit={shot:await shoot('N'),hp:A.keeper.hp};
   /* its stomp never misses */
   put(8,Y+1,3);S.ship.hull=4;S.lance=A.lanceLines(8,S.ents);await respond();r.beam=S.ship.hull;
   /* its Pylon: 2 fuel, and the next rises on the far side */
-  put(1,Y,0);const f=S.ship.fuel;await shoot('N');r.py=[S.ship.fuel-f,!!pylon()];r.later=[];for(let i=0;i<3;i++){S.lance=[];S.ship.hull=4;put(0,Y,3);await respond();r.later.push([S.df.kp.next,pylon()?[pylon().x,pylon().y]:null])}
+  put(1,Y,0);const f=S.ship.fuel;A.keeper.sh=1;await shoot('N');r.py=[S.ship.fuel-f,!!pylon(),A.keeper.sh];r.later=[];for(let i=0;i<3;i++){S.lance=[];S.ship.hull=4;put(0,Y,3);await respond();r.later.push([S.df.kp.next,pylon()?[pylon().x,pylon().y]:null,A.keeper.sh||0])}
   /* a sector Pylon takes the Overmind's starting shield, the next one makes its first Pylon late */
   const g=S.ents.find(e=>e.alive&&e.type==='gen');r.gens=[[S.df.gens,A.overmind.shields.length]];await A.kill(g,true);r.gens.push([S.df.gens,A.overmind.shields.length]);
   /* once it falls the arena, and its dice-free rules, are over */
   A.keeper.alive=false;S.phase='roll';A.clearRolls();A.forceRolls(5);put(4,Y,1);await A.startTurn();r.after=S.thrust;return r});
- eq(r.start,{ship:[4,30],thrust:3,sh:1,kt:3,at:[1,31],x:2,lance:3,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
+ eq(r.start,{ship:[4,30],thrust:3,sh:1,kt:1,at:[1,31],x:2,lance:4,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
  ok(r.walk.every(([at,said])=>at===said),'it walks where the preview said: '+JSON.stringify(r.walk));eq(r.walk.map(w=>w[2]),['3,5','3,5','3,5','1,6'],'the two hexes it can reach');eq(r.walk.slice(0,2).map(w=>w[0]),[3,5],'it takes the side that leaves the worse shot');eq(r.rolled,[true,true,0,2],'the walk is rolled out of sight');
- eq(r.loop,[true,true],'fire, one column over, repeat: no longer beats it, either way');eq(r.clock,[[2,0],[1,0],[3,1]],'its Pylon shields it on the third turn');
- eq(r.stomp,[true,true,4,true],'every marked hex erupts for one turn, then the next ones');eq(r.stay,[[true,true,0],[true,true,0]],'two turns once it has lost a crystal, and on the harder setting');eq(r.hard,[true,2,3],'the harder setting: its Pylon shields it every two turns');
+ eq(r.loop,[true,true],'fire, one column over, repeat: no longer beats it, either way');eq(r.clock,[[1,1],[1,1],[1,1]],'its shield is back every turn while its Pylon stands');
+ eq(r.stomp,[true,true,4,true],'every marked hex erupts for one turn, then the next ones');eq(r.stay,[[true,true,0]],'two turns on the harder setting');eq(r.hard,[true,1,3],'the harder setting leaves the Pylons alone');eq(r.marks,['SW,S,SE',7,true],'with one crystal left it still stomps three lines, and the hexes round where you stopped');
  eq(r.under,[3,3],'the stomp costs one shield, at ALT 3 too');eq(r.fly,[['burn',3,false],['burn',3,false],['burn',4,false]],'flying into the light costs one shield a move, and a Deflector absorbs it');
  eq(r.cut,['ent','SW,SE',2,'SW,SE',false,3,3],'a hit destroys the crystal on that line and cancels it, and a missing crystal is no target; a shield saves both');
- eq(r.trod,[2,true,false,[0,3],true],'its stomp destroys its own Pylon, as previewed');eq(r.edge,[true,true],'on one side crystal it stays clear of that side');
- eq(r.boxed,[0,null],'one thrust always reaches a hex that is not red');eq(r.rail,{at:[7,34,1],out:true},'and it does at H35 after E31, F33');
+ eq(r.trod,[2,0,true,false,[0,3],true],'its stomp destroys its own Pylon, as previewed');eq(r.edge,[true,true],'on one side crystal it stays clear of that side');
+ eq(r.boxed,[0,null],'two thrust always reach a hex that is not red');eq(r.rail,{at:[7,34,1],out:true},'and it does at H35 after E31, F33');
  eq(r.brk,{shot:{k:'ent',need:1,sh:true},sh:0,hp:3},'its shield takes one hit');eq(r.hit,{shot:{k:'ent',need:1,sh:false},hp:2},'the next hit destroys a crystal');
- eq(r.beam,3,'its stomp never misses');eq(r.py,[2,false],'its Pylon gives 2 fuel');eq(r.later,[[0,null],[2,null],[0,[7,31]]],'its next Pylon: announced a turn ahead, on the far side');
+ eq(r.beam,3,'its stomp never misses');eq(r.py,[2,false,0],'its Pylon gives 2 fuel, and the shield drops with it');eq(r.later,[[0,null,0],[2,null,0],[0,[7,31],1]],'its next Pylon: announced a turn ahead, on the far side, and the shield is back as it rises');
  eq(r.gens,[[0,4],[1,3]],'a sector Pylon takes a starting shield');eq(r.after,5,'the thrust die is back once it falls')});
 
 /* the two perks with an effect of their own here, started from the links */

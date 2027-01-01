@@ -11,24 +11,25 @@
 //            standing). t: Overmind turns until its next shield, or until the next Pylon rises. next: the spot it will rise
 //            on, known one turn ahead
 //   kp       the Gatekeeper's Pylon, the same way (null until the Gatekeeper wakes, with its own shield up)
-//   hard     the Gatekeeper's harder setting, for later levels (TUNE.keeperHard): its light posts always stand for two
-//            turns, and its Pylon adds a shield every 2 turns
+//   hard     the Gatekeeper's harder setting, for later levels (TUNE.keeperHard): its light posts stand for two turns
 //
 // The Gatekeeper's fight (v0.54.0, design/gatekeeper-fight/README.md) also keeps, on the mission:
 //   gems     on the Gatekeeper itself: the red crystals it has left, out of GEMS. hp is always how many that is
-//   S.lance  the lines it will stomp at the end of your turn, one from each crystal, warned in red
+//   S.lance  what it will stomp at the end of your turn, warned in red: its three lines, and the mark where you stopped ({at:true})
 //   S.posts  the light posts standing now, [{x, y, t}]. t: how many more of your turns they stand
 (function(root) {
 'use strict';
 const THRUST = 3;        // every turn in a boss fight
 const EVERY = 3;         // turns a standing Pylon takes to add a shield
-const HARD_EVERY = 2;    // the same for the Gatekeeper's on its harder setting
+const GK_EVERY = 1;      // the same for the Gatekeeper's: its shield is back every turn
 const FUEL = 2;          // fuel back from an arena Pylon
 
 const create = ({shields=4, rockets=1, gens=0, hard=false}={}) =>
   ({shields, rockets, gens, n:Math.max(0,shields-gens), py:null, kp:null, hard});
 // turns a boss's standing Pylon takes to add a shield
-const shieldTurns = (df, boss) => boss === 'gk' && df.hard ? HARD_EVERY : EVERY;
+const shieldTurns = (df, boss) => boss === 'gk' ? GK_EVERY : EVERY;
+// The Gatekeeper's Pylon is its shield: up again every turn while one stands, gone the moment it falls.
+const guarded = df => !!(df.kp && df.kp.at);
 
 // The Overmind shields every live spire but one, so there is always a spire to hit and no way to stall.
 const cap = live => Math.max(0,live-1);
@@ -42,7 +43,7 @@ const setClock = (df, boss, p) => { if (boss === 'gk') df.kp = p; else df.py = p
 // first turn takes one off before you see a full round.
 function open(g, df, boss, blocked) {
   const at = boss !== 'gk' && df.gens > 1 ? 0 : blocked(...spots(g,boss)[0]) ? 2 : 1;
-  setClock(df,boss,{at,t:at ? EVERY+1 : EVERY,next:0});
+  setClock(df,boss,{at,t:!at ? EVERY : boss === 'gk' ? GK_EVERY : EVERY+1,next:0});
   return at
 }
 
@@ -84,17 +85,16 @@ const trodden = (df, boss) => setClock(df,boss,{at:0,t:EVERY+1,next:0});
 const threat = (now, costs) => costs.reduce((v,c) => v+6/c, now ? 360 : 0);
 
 // ---- the Gatekeeper ----
-// Its three red crystals. Each one marks a line for the stomp across the arena, and each can only be hit along its own line: fire N, straight up
-// the column, for the middle one; NE, up its down-left line, for the left; NW for the right. All three destroyed: it falls.
+// Its three red crystals, one at the head of each line it stomps. Each can only be hit along its own line: fire N, straight up the column, for the middle one; NE, up its down-left line, for the left; NW for the right. All three destroyed: it falls.
 const GEMS = ['SW','S','SE'], GEM_AT = {N:'S',NE:'SW',NW:'SE'};
 const gemsOf = k => k.gems || GEMS.slice(0,k.hp);
-// Your turns its posts stand for: one, or two once it has lost a crystal.
-const burn = (df, k) => df.hard || gemsOf(k).length < GEMS.length ? 2 : 1;
+// Your turns its posts stand for: one, or two on the harder setting.
+const burn = df => df.hard ? 2 : 1;
 
 // Its stomp: the warned lines erupt into light posts, and posts whose time is up fall (before the new ones erupt,
 // even on the same hex). Returns the posts that stand now, those that fell, and the Pylon a line ran into, if any: that stomp destroys it.
-function erupt(df, k, lines, posts) {
-  const turns = burn(df,k), now = new Map(), fell = [];
+function erupt(df, lines, posts) {
+  const turns = burn(df), now = new Map(), fell = [];
   for (const p of posts) if (p.t > 1) now.set(p.x+','+p.y,{...p,t:p.t-1}); else fell.push(p);
   for (const l of lines) for (const [x,y] of l.hexes) { const q = now.get(x+','+y); now.set(x+','+y,{x,y,t:Math.max(turns,q ? q.t : 0)}) }
   const hit = lines.find(l => l.stop && l.stop.type === 'gen');
@@ -132,22 +132,38 @@ function stride(g, ways, see) {
   return best
 }
 
-// The lines it will stomp next, one from each crystal it has left, once it stands on column x: each runs to the arena's edge, or to its own Pylon. A
-// line that would leave the Skiff no free hex is held back. A free hex is off every line, and reached by staying or with
-// one thrust, without flying into a post. Only a hex it can fly to counts: not one behind a wall (the sealed wall is right
-// behind the rail) or a force field, or with a piece on it.
-function stomps(g, gems, x, ship, ents, cells, posts) {
-  const open = ([a,b,alt]) => cells[b][a].w <= alt && !(cells[b][a].f >> alt & 1) && !ents.some(e => e.alive && e.x === a && e.y === b)
-    && !posts.some(p => p.x === a && p.y === b);
-  const exits = [[ship.x,ship.y],...g.stepsFrom(ship.x,ship.y,ship.alt,true).filter(open)];
+// What it will stomp next, once it stands on column x. Its three lines, whatever crystals it has left (its legs never fall, so
+// destroying a crystal only cancels that line for the turn), each running to the arena's edge or to its own Pylon. And a mark,
+// {at:true}: the hex you stopped on and the six round it, so standing still is never free. aim: where it thinks the Skiff
+// stopped, if that isn't where it is (Ghost signal).
+// There is always a way out: a hex off all of it that two thrust reach (or staying put), without flying into a post. If
+// there is none, the mark shrinks to your own hex, and then lines are held back (the mark first, if it alone shuts you in). Only a hex you can fly to counts: not one
+// behind a wall (the sealed wall is right behind the rail) or a force field, or with a piece on it.
+const AWAY = 2;
+function stomps(g, x, ship, ents, cells, posts, aim) {
+  const alt = ship.alt, inside = y => y >= g.ARENA_Y0 && y <= g.KEEP_Y, standing = (a,b) => ents.some(e => e.alive && e.x === a && e.y === b);
+  const open = ([a,b]) => cells[b][a].w <= alt && !(cells[b][a].f >> alt & 1) && !standing(a,b) && !posts.some(p => p.x === a && p.y === b);
+  const near = (a,b) => g.stepsFrom(a,b,alt,true), exits = [[ship.x,ship.y]], seen = new Set([ship.x+','+ship.y]);
+  for (let n = 0, from = 0; n < AWAY; n++) {
+    const to = exits.length;
+    for (; from < to; from++) for (const h of near(...exits[from])) if (!seen.has(h[0]+','+h[1]) && open(h)) { seen.add(h[0]+','+h[1]); exits.push(h) }
+  }
   // full: past a Pylon that stops the line today, since shooting it before you move lets the line run on
   const clear = ls => exits.some(([a,b]) => !ls.some(l => (l.full || l.hexes).some(([u,v]) => u === a && v === b)));
-  const all = g.lanceLines(x,ents).filter(l => gems.includes(l.d));
-  while (all.length && !clear(all)) {
-    const i = all.findIndex(l => clear(all.filter(q => q !== l)));
-    all.splice(i < 0 ? all.length-1 : i,1)
+  const on = aim || ship, mark = hs => {
+    const hexes = hs.filter(([a,b]) => inside(b) && !(a === x && b === g.KEEP_Y) && !ents.some(e => e.alive && e.type === 'gen' && e.x === a && e.y === b)).map(([a,b]) => [a,b]);
+    return hexes.length ? [{d:'at',at:true,x,hexes,full:hexes}] : []
+  };
+  const lines = g.lanceLines(x,ents);
+  let own = inside(on.y) ? mark([[on.x,on.y],...near(on.x,on.y).filter(([a,b]) => a !== on.x || b !== on.y)]) : [];
+  if (own.length && !clear(lines.concat(own))) own = mark([[on.x,on.y]]);
+  if (!clear(own)) own = [];
+  const all = () => lines.concat(own);
+  while (lines.length && !clear(all())) {
+    const i = lines.findIndex(l => clear(all().filter(q => q !== l)));
+    lines.splice(i < 0 ? lines.length-1 : i,1)
   }
-  return all
+  return all()
 }
 
 // The hexes of one of the Overmind's warned beams that hit a Skiff at this altitude: at ALT 3 the reflected part of a beam
@@ -175,7 +191,7 @@ function guard(live, n, now, reach) {
   return best
 }
 
-const api = {THRUST,EVERY,FUEL,create,cap,shieldTurns,spots,clockOf,open,clock,tick,shot,trodden,GEMS,GEM_AT,gemsOf,burn,erupt,EDGE,limits,walk,stride,stomps,CLEAR,strikes,fooled,guard};
+const api = {THRUST,EVERY,FUEL,create,cap,shieldTurns,guarded,spots,clockOf,open,clock,tick,shot,trodden,GEMS,GEM_AT,gemsOf,burn,erupt,EDGE,limits,walk,stride,stomps,CLEAR,strikes,fooled,guard};
 if (typeof module === 'object' && module.exports) module.exports = api;
 else root.DiceFree = api;
 })(globalThis);

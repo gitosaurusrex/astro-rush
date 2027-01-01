@@ -113,7 +113,7 @@ function create(R) {
     return {
       ship: { x: s.x, y: s.y, alt: s.alt, hull: s.hull, fuel: s.fuel },
       cells: S.cells, ents, radar: Object.assign({}, S.radar || {}),
-      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full, direct: l.direct })), lance: (S.lance || []).map(l => ({ d: l.d, hexes: l.hexes, full: l.full })), posts: S.posts || [],
+      cf: (S.cf || []).map(l => ({ sec: l.sec, hexes: l.hexes, full: l.full, direct: l.direct })), lance: (S.lance || []).map(l => ({ d: l.d, at: l.at, x: l.x, hexes: l.hexes, full: l.full })), posts: S.posts || [],
       perk: S.perk ? { k: S.perk.k, left: S.perk.left == null ? USES[S.perk.k] || 1 : S.perk.left, cb: S.perk.cb != null ? S.perk.cb : S.perk.k === 'coldburn' ? S.turn | 0 : null } : null,
       bank: S.bank ? { k: S.bank.k || S.bank } : null,
       salv: (S.salv || []).map(c => ({ x: c.x, y: c.y, kind: c.kind, perk: c.perk, bank: !!c.bank, born: c.born, left: c.left })),
@@ -305,7 +305,7 @@ function create(R) {
   function damage(st, hit) { if (hit && perkOn(st, 'deflector')) { st.perk = null; return; } st.ship.hull--; if (st.ship.hull <= 0) st.over = 'lost'; }
   function kill(st, e) {
     e.alive = false; const s = st.ship;
-    if (e.boss) { s.fuel = Math.max(s.fuel, Math.min(TANK(), s.fuel + DF_.FUEL)); DF_.shot(st.df, e.boss); return; }
+    if (e.boss) { s.fuel = Math.max(s.fuel, Math.min(TANK(), s.fuel + DF_.FUEL)); DF_.shot(st.df, e.boss); if (e.boss === 'gk') { const kp = keeperOf(st); if (kp) kp.sh = 0; } return; }
     if (e.type === 'gen') {
       const d = st.df, om = omOf(st); d.gens++;
       if (!d.py) { d.n = Math.max(0, d.shields - d.gens); om.shields = om.shields.slice(0, d.n); }
@@ -410,8 +410,8 @@ function create(R) {
     if (!d.kp) { openFree(st, 'gk'); kp.sh = 1; }
     const what = DF_.clock(R, d, 'gk', s, taken(st), !kp.sh);
     if (what === 'rise') raisePylon(st, DF_.spots(R, 'gk')[d.kp.at - 1], 'gk');
-    if (what === 'shield') kp.sh = 1;
-    const trod = nx => R.lanceLines(nx, st.ents).some(l => kp.gems.includes(l.d) && l.stop && l.stop.type === 'gen');
+    if (DF_.guarded(d)) kp.sh = 1;   // its Pylon is its shield
+    const trod = nx => R.lanceLines(nx, st.ents).some(l => l.stop && l.stop.type === 'gen');
     kp.x = DF_.stride(R, R.keeperWays(kp.x, kp.step, s, kp.gems), nx => { kp.x = nx; return sights(st, kp, (now, reach) => ({ now: now.length > 0, costs: reach.map(o => o.cost), trod: trod(nx) })); }).x;
   }
   /* the Overmind's response, in the game's order. rnd: the bot's own dice. */
@@ -458,10 +458,10 @@ function create(R) {
     if (kp && kp.alive && s.y >= KEEP_WAKE && s.y <= KEEP_Y) {
       const lines = st.lance.map(l => Object.assign({}, l, R.cfLive(l, st.ents)));
       if (lines.some(l => l.hexes.some(([hx, hy]) => hx === s.x && hy === s.y))) { damage(st, true); if (st.over) return; }
-      const lit = DF_.erupt(st.df, kp, lines, st.posts); st.posts = lit.posts;
+      const lit = DF_.erupt(st.df, lines, st.posts); st.posts = lit.posts;
       if (lit.pylon) { const e = st.ents.find(q => q.alive && q.id === lit.pylon.id); if (e) { kill(st, e); DF_.trodden(st.df, 'gk'); } }
       freeKeeper(st, kp);
-      st.lance = DF_.stomps(R, kp.gems, kp.x, s, st.ents, st.cells, st.posts);
+      st.lance = DF_.stomps(R, kp.x, s, st.ents, st.cells, st.posts, ghostAim(st));
       kp.step = R.strideOf(d6(rnd));
     } else { st.lance = []; st.posts = []; }
     const om = omOf(st);
@@ -664,17 +664,17 @@ function create(R) {
   function shotValue(q, h, c, base, hull, st, k) {
     const p = pOf(h.need); let hv;
     if (h.sh) {   // the hit only breaks a shield
-      save(q); if (h.sec >= 0) { q.sh--; q.open++; } hv = EV(q, c, -1, hull) + (h.sec < 0 ? 0.03 : 0); restore(q);
+      save(q); if (h.sec >= 0) { q.sh--; q.open++; } hv = EV(q, c, -1, hull) + (h.sec < 0 ? DF_ && DF_.guarded(st.df) ? 0 : 0.03 : 0); restore(q);   // the Gatekeeper's is back at once while its Pylon stands
     } else if (h.e.type === 'overmind' && h.e.hp <= 1) hv = 1;
     else {
-      // (a destroyed crystal's line never erupts: its hit goes if no other line covers the hex)
+      // (a destroyed crystal's line doesn't erupt this turn: its hit goes if no other line covers the hex)
       const safe = h.gem && !st.lance.some(l => l.d !== h.gem && cfHexes(st, l).some(([hx, hy]) => hy * W + hx === k));
       let kills = -1; if (h.e.hp <= 1 || safe) for (let t = 0; t < c; t++) if (TI[t] === h.i) { kills = h.i; break; }
       save(q); const changed = hitQ(q, h.e);
       hv = !changed && kills < 0 ? base : EV(q, c, kills, q.hull - SAVE.hull + hull);
       restore(q);
       if (h.e.type === 'radar' || (h.e.type === 'gen' && h.e.hp > 1)) hv += 0.004;
-      if (h.e.boss) hv += 0.03;   // the shields it would have made   // progress the features can't see
+      if (h.e.boss) hv += h.e.boss === 'gk' ? 0.05 : 0.03;   // the shields it would have made   // progress the features can't see
     }
     return p * hv + (1 - p) * base;
   }

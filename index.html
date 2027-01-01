@@ -937,11 +937,12 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
   <li><b>No dice.</b> In both boss fights you get 3 thrust every turn and nothing misses: not your ray, their beams or rockets.</li>
   <li><b>Red hexes</b> are hit when your turn ends: by the Gatekeeper's stomp or the Overmind's crossfire. End your turn on one and you lose one shield, however many lines cross it. At ALT 3 the Overmind's reflected beams pass beneath you, so those hexes aren't red when you plan ALT 3; everything else still hits you up there. There is nearly always a hex off the red within one thrust.</li>
   <li><b>Shields break.</b> A boss's shield takes one hit and is gone. A shielded spire can still fire.</li>
-  <li><b>Pylons</b> rise in both arenas. The number over one counts the turns to the next shield it makes. Destroy it with one hit from ALT 0 for 2 fuel. The Gatekeeper's own stomp destroys one that stands in its way, and you still get the fuel. Another rises 2 turns later on the far side; a cyan ring marks the hex a turn ahead.</li>
+  <li><b>Pylons</b> rise in both arenas and make the boss's shields. The number over one of the Overmind's counts the turns to its next shield. Destroy it with one hit from ALT 0 for 2 fuel. The Gatekeeper's own stomp destroys one that stands in its way, and you still get the fuel. Another rises 2 turns later on the far side; a cyan ring marks the hex a turn ahead.</li>
   <li><b>See the answer first.</b> Point at a hex, or tap it once, to see what the boss will do if you stop there: a gold ring where the Gatekeeper will stop, or gold frames round the spires the Overmind will leave open.</li>
   <li><b>Two perks change here.</b> <b>Targeting lock:</b> your next shot at a shielded boss goes through the shield and hits what is behind it, which uses up the lock. The shield stays up. <b>Ghost signal:</b> the boss aims at the hex you started the turn on, marked in violet, not the one you stop on. Up to 3 turns; rockets still find you.</li>
-  <li><b>The Gatekeeper</b> guards the sealed inner wall at the end of Sector A. It carries three red crystals. Destroy all three and the wall sinks away. Each crystal can only be hit along its own line, from ALT 0–2: fire straight up its column for the middle crystal, up and to the right for its left crystal, up and to the left for its right crystal. A hit on its shield only breaks the shield.</li>
-  <li><b>The stomp.</b> Each crystal marks a red line across the arena. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a light post erupts on every red hex. Destroy a crystal first and its line never erupts. The posts stand through your next turn, or your next two once it has lost a crystal, and two from the start on later levels. Flying onto a post's hex costs one shield at any altitude, but only one a turn however many you cross. Staying on one is free, and your ray passes through them.</li>
+  <li><b>The Gatekeeper</b> guards the sealed inner wall at the end of Sector A. It carries three red crystals. Destroy all three and the wall sinks away. Each crystal can only be hit along its own line, from ALT 0–2: fire straight up its column for the middle crystal, up and to the right for its left crystal, up and to the left for its right crystal.</li>
+  <li><b>Its shield is its Pylon.</b> While the Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, and stays down until the next one rises 2 turns later. That is your opening.</li>
+  <li><b>The stomp.</b> Three red lines cross the arena, and the hex you stopped on and the six around it turn red too, so keep moving. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a light post erupts on every red hex. Destroy a crystal from its line and that line doesn't erupt this turn. The posts stand through your next turn, or your next two on later levels. Flying onto a post's hex costs one shield at any altitude, but only one a turn however many you cross. Staying on one is free, and your ray passes through them.</li>
   <li><b>Its walk.</b> After the stomp it walks 1 to 6 hexes left or right, turning back at the ends. Gold frames mark the two hexes it can reach, and it picks the one that leaves you the worse shot. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. Wherever you cross, the fight starts with your Skiff in the middle of the back row, at the altitude you flew in on. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. It starts with 4 shields, one fewer for each sector Pylon you destroyed; with both destroyed, its first arena Pylon also comes 2 turns late. Before each of your turns it moves its shields to the spires you can hit most easily, but one spire always stays open. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one.</li>
@@ -1576,7 +1577,7 @@ const cfDirs=()=>TUNE.crossfireFan?['SW','S','SE']:['SW','SE'];
    altitude, and aren't red. Air pieces don't stop it. full keeps the whole line, so a line runs on to its end once the piece in the way is destroyed
    (cutCrossfire, after every kill). stop names the piece the line ends on, or is null. */
 const cfStops=e=>e.alive&&!SPEC[e.type].air&&e.type!=='overmind'&&e.type!=='keeper';
-function cfLive(l,ents){const full=l.full||l.hexes;let stop=null;
+function cfLive(l,ents){if(l.at)return{hexes:l.hexes,stop:null};const full=l.full||l.hexes;let stop=null;
  const i=full.findIndex(([x,y])=>(stop=ents.find(e=>cfStops(e)&&e.x===x&&e.y===y)||null));
  return{hexes:i<0?full:full.slice(0,i),stop:i<0?null:{type:stop.type,id:stop.id,x:full[i][0],y:full[i][1]}}}
 function cfCut(l,ents){const c=cfLive(l,ents);l.full=l.full||l.hexes;l.hexes=c.hexes;l.stop=c.stop;return l}
@@ -2706,7 +2707,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
   if(u.spin)u.spin.rotation.y=t*1.3+e.id;
   if(u.pips)u.pips.children.forEach((p,i)=>{p.visible=i<e.hp&&!e.boss;p.rotation.y=t*2});
   if(e.boss&&e.type==='gen')g.visible=!domain.entry||domain.opening>0;   // an arena Pylon arrives with the solid floor
-  if(e.boss){if(!u.count)g.add(u.count=buildCount());const m=u.count.material,tx=countTex(Math.max(1,pylonCount(e)));if(m.map!==tx)m.map=tx}
+  if(e.boss==='om'){if(!u.count)g.add(u.count=buildCount());const m=u.count.material,tx=countTex(Math.max(1,pylonCount(e)));if(m.map!==tx)m.map=tx}
   if(u.halo&&e.type==='gen')u.halo.scale.setScalar(1+.18*Math.sin(t*3+e.id));
   if(u.spires){g.visible=domain.active;syncOvermind(e,u,t)}
   if(e.type==='keeper'&&u.gemDir)for(const d in u.gemDir)gemGlow(u.gemDir[d],KCH[d]||0,t);
@@ -3059,8 +3060,10 @@ function postLook(p){const T=POST_T,still=reduceMotion();
  const n=(Math.sin(litClock*.0061+s)+Math.sin(litClock*.0137+s*2.3)+Math.sin(litClock*.0233+s*4.1))/3*T.flicker*clamp01((u-T.rise-T.settle)/300);
  const from=p.stood?1:0,up=1-(1-clamp01(u/T.rise))**3,set=smooth01(clamp01((u-T.rise)/T.settle));
  return{h:(u<T.rise?from+(T.peak-from)*up:T.peak+(1-T.peak)*set)*(1+n*.5),r:(u<T.rise?from+(1.7-from)*up:1.7-.7*set)*(1+n*.5),a:1+n,hot:1-clamp01(u/(T.rise+T.settle))}}
-/* the wave: the posts a stomp puts up, each line's own from the Gatekeeper outwards. Returns when the last one peaks. */
-function litWave(lines){let last=0;lines.forEach((l,j)=>l.hexes.forEach(([x,y],i)=>{const at=litClock+POST_T.wave+i*POST_T.step,was=LIT.find(p=>p.end==null&&p.x===x&&p.y===y);
+/* how far out from the Gatekeeper a hex it stomps is: the wave reaches it that many steps in */
+const waveStep=(l,x,y)=>Math.max(0,hexDist(l.x,KEEP_Y,x,y)-1);
+/* the wave: the posts a stomp puts up, from the Gatekeeper outwards. Returns when the last one peaks. */
+function litWave(lines){let last=0;lines.forEach((l,j)=>l.hexes.forEach(([x,y],i)=>{const at=litClock+POST_T.wave+waveStep(l,x,y)*POST_T.step,was=LIT.find(p=>p.end==null&&p.x===x&&p.y===y);
   last=Math.max(last,at+POST_T.rise-litClock);
   if(was){if(was.at<litClock||at<was.at)Object.assign(was,{stood:was.at<litClock,at})}else LIT.push({x,y,at,end:null,seed:j*2.1+i*1.7})}));return last}
 function updatePosts(dt){litClock+=dt;const up=S.posts||[];if(!up.length&&!LIT.length){if(litG)litG.visible=false;return}
@@ -3249,7 +3252,7 @@ const TACTICS={
  fighter:'Change altitude to slip it, or match its altitude and shoot first.',
  missile:'Follow the dots. Pink means it hits you on its next flight. It flies 2 hexes the first time, then 3, adjusting altitude one level per hex. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
- keeper:'Destroy its three red crystals, each along its own line from ALT 0–2: straight up its column for the middle one, up-right for its left one, up-left for its right one. The red lines erupt when your turn ends, so a crystal destroyed from a red hex cancels that line, but with its shield up the hit only breaks the shield and the line still erupts. Light posts then stand where it stomped: crossing them costs one shield a turn, staying put is free, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
+ keeper:'Destroy its three red crystals, each along its own line from ALT 0–2: straight up its column for the middle one, up-right for its left one, up-left for its right one. The red lines erupt when your turn ends, and so do the hexes round the one you stopped on, so move at least two hexes every turn. A crystal destroyed from its line cancels that line for the turn. Its shield comes back every turn while its Pylon stands: destroy the Pylon first, then you have 2 turns to hit crystals. Light posts stand where it stomped: flying into them costs one shield a turn, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
  overmind:'Every shot hits, yours and its own. Line up on a spire from ALT 0–2: straight up its column, or along a diagonal. One hit knocks out an open spire, and a shield takes one hit and breaks. On its turn it moves its shields to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires (the small arrows) are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Its lines'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots). The bosses never miss: 'YES' */
@@ -3271,7 +3274,7 @@ function isThreat(e){const s=S.ship;
  if(e.type==='missile')return rocketForecast(e,s,S.ents,S.cells).hit;
  return false}
 /* the scan card's tactics for a Pylon that rose in a boss fight */
-const bossPylonTactic=e=>`It adds a shield every ${DiceFree.shieldTurns(S.df,e.boss)} turns until you destroy it. One hit from ALT 0 does, and gives you ${DiceFree.FUEL} fuel.${e.boss==='gk'?' So does a stomp by the Gatekeeper, if it stands on a red line.':''} The next one rises 2 turns later, at ${pylonSpots(e.boss).map(q=>cn(...q)).join(' or ')}, whichever is farther from you.`;
+const bossPylonTactic=e=>`${e.boss==='gk'?'The Gatekeeper\'s shield comes back every turn while this stands, and drops the moment you destroy it.':`It adds a shield every ${DiceFree.shieldTurns(S.df,e.boss)} turns until you destroy it.`} One hit from ALT 0 does, and gives you ${DiceFree.FUEL} fuel.${e.boss==='gk'?' So does a stomp by the Gatekeeper, if it stands on a red line.':''} The next one rises 2 turns later, at ${pylonSpots(e.boss).map(q=>cn(...q)).join(' or ')}, whichever is farther from you.`;
 function unitData(){const s=S.ship;
  if(sel.ship){const notes=[];if(s.hull<2)notes.push(['amber','Warning: shields low']);if(s.fuel<5)notes.push(['amber','Warning: fuel low']);
   if(S.perk){const P=perkText(S.perk.k);notes.push(['mag',`Perk: ${P.n} · ${P.d} · ${perkLeft(S.perk)}`])}
@@ -3295,10 +3298,10 @@ function unitData(){const s=S.ship;
  if(supply)notes.push(['gold','Bonus: +100 pts']);
  if(e.type==='radar')notes.push(['cyan',`Effect: sharpens ${e.zone==='T'?'the cadet course\'s':ZONE(e.zone)+'\'s'} guns`]);
  if(e.type==='overmind'){notes.push(['cyan',`Shields: ${e.shields.map(i=>SECT_NAME[i]).join(', ')||'none'}`]);notes.push(['red',`Open: ${openNames(e)}`]);if(e.down.length)notes.push(['',`Knocked out: ${downNames(e)}`])}
- if(e.boss)notes.push(['cyan',`Next shield in ${plural(pylonCount(e),'turn')}`]);
+ if(e.boss)notes.push(['cyan',e.boss==='gk'?'The Gatekeeper is shielded while this stands':`Next shield in ${plural(pylonCount(e),'turn')}`]);
  else if(e.type==='gen'){const o=overmind();notes.push(['cyan',`Overmind's starting shields: ${o?o.shields.length:0}`])}
- if(e.type==='keeper'&&e.sh)notes.push(['cyan','Shielded: the next hit only breaks the shield']);
- if(e.type==='keeper'){const gems=DiceFree.gemsOf(e);notes.push(['red',`Crystals left: ${gems.map(d=>GEM_NAME[d]+' (fire '+Object.keys(DiceFree.GEM_AT).find(q=>DiceFree.GEM_AT[q]===d)+')').join(', ')}`]);notes.push(['gold',`Light posts stand for ${plural(DiceFree.burn(S.df,e),'turn')}`]);notes.push(['gold',`Next: walks ${plural(e.step,'hex','hexes')}, to ${[...new Set(keeperWays(e.x,e.step,s,DiceFree.gemsOf(e)).map(w=>cn(w.x,KEEP_Y)))].join(' or ')}`]);notes.push(['mag','Drops: a perk you bank and use when you choose']);notes.push(['fuel',`Wreck: +${TUNE.keeperFuel} fuel`]);notes.push(['','Holds the wall behind it sealed'])}
+ if(e.type==='keeper'&&e.sh)notes.push(['cyan',DiceFree.guarded(S.df)?'Shielded while its Pylon stands':'Shielded: the next hit only breaks the shield']);
+ if(e.type==='keeper'){const gems=DiceFree.gemsOf(e);notes.push(['red',`Crystals left: ${gems.map(d=>GEM_NAME[d]+' (fire '+Object.keys(DiceFree.GEM_AT).find(q=>DiceFree.GEM_AT[q]===d)+')').join(', ')}`]);notes.push(['gold',`Light posts stand for ${plural(DiceFree.burn(S.df),'turn')}`]);notes.push(['gold',`Next: walks ${plural(e.step,'hex','hexes')}, to ${[...new Set(keeperWays(e.x,e.step,s,DiceFree.gemsOf(e)).map(w=>cn(w.x,KEEP_Y)))].join(' or ')}`]);notes.push(['mag','Drops: a perk you bank and use when you choose']);notes.push(['fuel',`Wreck: +${TUNE.keeperFuel} fuel`]);notes.push(['','Holds the wall behind it sealed'])}
  return{name:sp.name,sub,coord:e.type==='overmind'?`${cn(0,SPIRE_Y)}–${cn(W-1,WALL_Y+1)}`:cn(e.x,e.y),tag,hp:[e.hp,hpMax],meta,row:hitRow(e),notes,tactic:e.boss?bossPylonTactic(e):TACTICS[e.type]}}
 function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt()||selSalv())){card.hidden=true;return}
  const d=unitData();card.hidden=false;
@@ -4248,9 +4251,9 @@ function wallNote(){const s=S.ship;if(arm(s.y))return'';
 /* the boss's shields and its Pylon, for the briefing panel in a boss fight */
 function freeNote(){if(!diceFree())return'';const out=[],zone=inZone(S.ship.y),boss=zone?'om':'gk',p=DiceFree.clockOf(S.df,boss),k=keeper();
  if(zone){const om=overmind();out.push(om.shields.length?`Shields on ${om.shields.map(i=>SECT_NAME[i]).sort().join(', ')}: one hit breaks each.`:'No shields up.')}
- else{const up=DiceFree.gemsOf(k);out.push((k.sh?'The Gatekeeper is shielded: one hit breaks it. ':'')+(up.length===3?'Destroy its three crystals, each along its own line.':`Still to destroy: its ${up.map(d=>GEM_NAME[d]).join(' and its ')}.`))}
+ else{const up=DiceFree.gemsOf(k);out.push((!k.sh?'':DiceFree.guarded(S.df)?'The Gatekeeper is shielded: destroy its Pylon to drop the shield. ':'The Gatekeeper is shielded: one hit breaks it. ')+(up.length===3?'Destroy its three crystals, each along its own line.':`Still to destroy: its ${up.map(d=>GEM_NAME[d]).join(' and its ')}.`))}
  if(p){const at=cn(...pylonSpots(boss)[(p.at||p.next||1)-1]);
-  out.push(p.at?`Pylon at ${at}: ${!zone&&k.sh?'it can shield the Gatekeeper again.':`next shield in ${plural(p.t,'turn')}.`}`:p.next?`The next Pylon rises at ${at} this turn.`:`The next Pylon rises in ${plural(p.t,'turn')}.`)}
+  out.push(p.at?zone?`Pylon at ${at}: next shield in ${plural(p.t,'turn')}.`:`Pylon at ${at}: one hit from ALT 0 destroys it.`:p.next?`The next Pylon rises at ${at} this turn.`:`The next Pylon rises in ${plural(p.t,'turn')}.`)}
  return`<p>${out.join(' ')}</p>`}
 /* how the boss answers if you stop on the hex you're planning (or stay), in words */
 function answerNote(){const a=answerNow();if(!a)return'';const g=a.aim?`Ghost signal: it aims at ${cn(a.aim.x,a.aim.y)}, where you started. `:'';
@@ -4395,8 +4398,9 @@ function kill(e,award){e.alive=false;RP.delete(e.id);cutCrossfire();sfx(e.type==
  else log(`${sp.name} destroyed: +${sp.pts}`,'good');const sv=rollSalvage(e);refresh();return sv}
 /* ---- the boss fights (S.df, see dicefree.js) ---- */
 /* a Pylon that rose during a fight: 2 fuel and no points, since they keep coming */
-function bossPylonDown(e,trod){const s=S.ship,df=S.df,b=s.fuel;s.fuel=Math.max(b,Math.min(TUNE.startFuel,b+DiceFree.FUEL));ST().gained+=s.fuel-b;sfx('fuelPickup',260);
- (trod?DiceFree.trodden:DiceFree.shot)(df,e.boss);log(trod?`The Gatekeeper's stomp destroys its own Pylon at ${cn(e.x,e.y)}: fuel +${s.fuel-b}`:`Pylon destroyed: fuel +${s.fuel-b}. The next one rises 2 turns from now`,'good')}
+function bossPylonDown(e,trod){const s=S.ship,df=S.df,b=s.fuel;s.fuel=Math.max(b,Math.min(TUNE.startFuel,b+DiceFree.FUEL));ST().gained+=s.fuel-b;sfx('fuelPickup',260);const gk=e.boss==='gk'&&keeper(),drop=gk&&gk.alive&&gk.sh;if(drop){gk.sh=0;shieldTo('gk',0,SH_DOWN_MS)}
+ (trod?DiceFree.trodden:DiceFree.shot)(df,e.boss);log(trod?`The Gatekeeper's stomp destroys its own Pylon at ${cn(e.x,e.y)}: fuel +${s.fuel-b}`:`Pylon destroyed: fuel +${s.fuel-b}. The next one rises 2 turns from now`,'good');
+ if(drop){log("The Gatekeeper's shield drops with its Pylon",'good');toast('Pylon down: the Gatekeeper has no shield')}}
 /* a sector Pylon: the first takes one of the Overmind's starting shields, both delay its arena Pylon */
 function sectorPylonDown(sp){const df=S.df,om=overmind();df.gens++;const n=Math.max(0,df.shields-df.gens);
  if(!df.py){for(const i of om.shields.splice(n))shieldTo(i,0,SH_DOWN_MS);df.n=n}
@@ -4422,7 +4426,7 @@ function bossReply(boss){
  const x=e.x;
  try{
   if(boss==='gk'){const gems=DiceFree.gemsOf(e);out.ways=keeperWays(x,e.step,s,gems);
-   Object.assign(out,DiceFree.stride(g,out.ways,nx=>{e.x=nx;const v=sights(e,aim),trod=lanceLines(nx,S.ents).some(l=>gems.includes(l.d)&&l.stop?.type==='gen');return{now:v.now.length>0,costs:v.reach.map(o=>o.cost),trod}}))}
+   Object.assign(out,DiceFree.stride(g,out.ways,nx=>{e.x=nx;const v=sights(e,aim),trod=lanceLines(nx,S.ents).some(l=>l.stop?.type==='gen');return{now:v.now.length>0,costs:v.reach.map(o=>o.cost),trod}}))}
   else{const v=df.n?sights(e,aim):null;out.secs=v?DiceFree.guard(liveSecs(e),df.n,v.now,v.reach):[]}
  }finally{e.x=x;S.ents=ents}
  return out}
@@ -4438,7 +4442,7 @@ function bossAnswer(o){if(!diceFree())return null;
   const f=rocketForecast(m,to,S.ents,S.cells),end=f.path.at(-1),c=S.cells[end.y][end.x],q={...m,...end};
   q.alive=!(f.hit||c.w>end.alt||c.f>>end.alt&1||passed(q,to));return q});
  let broke=null;
- if(boss==='gk'){const st=DiceFree.erupt(df,e,S.lance||[],posts||[]);S.posts=st.posts;broke=st.pylon;
+ if(boss==='gk'){const st=DiceFree.erupt(df,S.lance||[],posts||[]);S.posts=st.posts;broke=st.pylon;
   if(broke){S.ents=S.ents.filter(q=>q.id!==broke.id);S.df={...df};DiceFree.trodden(S.df,'gk')}}
  Object.assign(s,to);
  try{return Object.assign(bossReply(boss),{broke})}finally{Object.assign(s,was);Object.assign(S,{ents,posts,df})}}
@@ -4446,9 +4450,9 @@ function bossAnswer(o){if(!diceFree())return null;
 function answerNow(){if(!S||!S.df||busy||!(S.phase==='move'||S.phase==='fire'))return null;const s=S.ship;return bossAnswer(ghostOpt()||altOpt()||{x:s.x,y:s.y,a:s.alt})}
 /* the Pylon's half of a reply, for both bosses: the clock, a Pylon that rises, and the log. Returns what happened. */
 function applyClock(r,boss){Object.assign(S.df,{py:r.df.py,kp:r.df.kp,n:r.df.n});const name=r.at?cn(...r.at):'';
- if(r.what==='rise'){const e=raisePylon(...r.at,boss);sfx('shieldBlock');shockRing(e.x+.5,hy(e.x,e.y),.04,SH_COL,1.6,600);log(`A Pylon rises at ${name}: a shield every ${plural(r.t,'turn')} until you destroy it`,'bad')}
+ if(r.what==='rise'){const e=raisePylon(...r.at,boss);sfx('shieldBlock');shockRing(e.x+.5,hy(e.x,e.y),.04,SH_COL,1.6,600);log(`A Pylon rises at ${name}: ${boss==='gk'?'the Gatekeeper is shielded while it stands':`a shield every ${plural(r.t,'turn')} until you destroy it`}`,'bad')}
  else if(r.what==='next')log(`The next Pylon will rise at ${name}`,'bad');
- else if(r.what==='full')log(`The Pylon at ${name} finishes a shield, but the ${boss==='gk'?'Gatekeeper already has one':'Overmind has no room for it'}`,'sys');
+ else if(r.what==='full'&&boss!=='gk')log(`The Pylon at ${name} finishes a shield, but the Overmind has no room for it`,'sys');
  return name}
 /* the Overmind's turn, once its shots are spent: the Pylon counts down, then it places its shields */
 async function freeShields(om){
@@ -4466,11 +4470,11 @@ function breakShield(e,sec){sfx('shieldBlock');
 function pierceShield(e,sec){sfx('shieldBlock');
  if(e.type==='keeper'){log("Targeting lock: your ray goes through the Gatekeeper's shield",'good');if(e.hp<=1){e.sh=0;shieldTo('gk',0,SH_DOWN_MS)}return}
  log(`Targeting lock: your ray goes through the shield over spire ${SECT_NAME[sec]}`,'good');e.shields=e.shields.filter(i=>i!==sec);shieldDown(sec)}
-/* your hit destroys the crystal at the end of your line, and the line it warned of never erupts. The leg stays (the user's ask) */
+/* your hit destroys the crystal at the end of your line, and the line it warned of doesn't erupt this turn. The leg stays (the user's ask), and stomps that line again next turn */
 function breakGem(k,gem){k.gems=DiceFree.gemsOf(k).filter(d=>d!==gem);k.hp=k.gems.length;const n=k.hp,ls=(S.lance||[]).filter(l=>l.d===gem),[x,y]=gemAt(k.x,gem);
  if(ls.length){S.lance=S.lance.filter(l=>l.d!==gem);ovKey='';fadeLines(ls,null,S.lance)}
  gemBurst(x,y,KEEP_GUNS[gem][1]/LV);
- if(!n)return;sfx('explosion');log(`You destroyed the Gatekeeper's ${GEM_NAME[gem]}: ${n} to go.${ls.length?" That line won't erupt.":''}${n===DiceFree.GEMS.length-1&&!S.df.hard?' From now on its light posts stand for two turns.':''}`,'good');
+ if(!n)return;sfx('explosion');log(`You destroyed the Gatekeeper's ${GEM_NAME[gem]}: ${n} to go.${ls.length?" That line won't erupt this turn.":''}`,'good');
  toast(`${GEM_NAME[gem][0].toUpperCase()+GEM_NAME[gem].slice(1)} destroyed: ${n} to go`)}
 /* ---- salvage: see SALVAGE above and design/salvage/SALVAGE.md ---- */
 const isLow=()=>S.ship.hull<=SALVAGE.low.shields||S.ship.fuel<=SALVAGE.low.fuel;
@@ -4829,17 +4833,17 @@ async function keeperPhase(){const k=keeper();
    the foot down just as they peak (the user's ask): the charge lets go, the deck shakes, and posts erupt along every
    warned line, one hex after another from the Gatekeeper outwards. On one of those hexes
    you lose a shield as yours goes up, however many lines cross it. A line that ends at its own Pylon destroys it. */
-async function keeperStomps(k){const s=S.ship,lines=S.lance||[],st=DiceFree.erupt(S.df,k,lines,S.posts||[]),hit=onLance(s.x,s.y),rm=reduceMotion(),me=S;
+async function keeperStomps(k){const s=S.ship,lines=S.lance||[],st=DiceFree.erupt(S.df,lines,S.posts||[]),hit=onLance(s.x,s.y),rm=reduceMotion(),me=S;
  if(st.fell.length){S.posts=S.posts.filter(p=>!st.fell.includes(p));ovKey='';await wait(POST_T.collapse)}
  if(!lines.length){S.posts=st.posts;ovKey='';return}
- const T=STOMP_MS,dirs=lines.map(l=>l.d);
+ const T=STOMP_MS,dirs=DiceFree.gemsOf(k).slice();
  keeperCharge(dirs,1,T.rear+T.hold+T.slam);
  if(rm)await wait(T.rear+T.hold+T.slam);
  else{Object.assign(STOMP,{on:true,i:stompLeg(k),a:0,lean:0,dip:0});await tween(STOMP,{a:.7,lean:.17,dip:-.05},T.rear);await wait(T.hold);await tween(STOMP,{a:0,lean:-.06,dip:.13},T.slam)}
  if(S!==me)return;
  sfx('keeperStomp');if(!rm)shake=Math.max(shake,11);
  if(!rm)tween(STOMP,{lean:0,dip:0},T.settle).then(()=>{STOMP.on=false});keeperCharge(dirs,0,T.settle);
- const peak=rm?0:litWave(lines),due=rm||!hit.length?0:POST_T.wave+POST_T.step*Math.min(...hit.map(l=>l.hexes.findIndex(([x,y])=>x===s.x&&y===s.y)));
+ const peak=rm?0:litWave(lines),due=rm||!hit.length?0:POST_T.wave+POST_T.step*Math.min(...hit.map(l=>waveStep(l,s.x,s.y)));
  S.posts=st.posts;fadeLance();
  if(hit.length){await wait(due);if(S!==me)return;ST().inc++;boom(s.x+.5,hy(s.x,s.y),s.alt+.3,0xffb432);damage(1,"The Gatekeeper's stomp erupts under you",true,{name:'Gatekeeper stomp',type:'keeper',id:k.id,at:cn(s.x,s.y)})}
  await wait(Math.max(rm?450:0,peak-due));if(S!==me)return;
@@ -4850,13 +4854,13 @@ function rollStride(k){k.step=strideOf(1+Math.floor(combatRandom()*6));ovKey=''}
 /* the boss has warned of its next shots, aimed at the hex you left: one use of Ghost signal */
 function foolBoss(){const a=ghostAim();if(!a)return;log(`Ghost signal: it aimed at ${cn(a.x,a.y)}, where you started the turn`,'good');spendPerk('ghost')}
 /* the lines its stomp will light at the end of your turn (DiceFree.stomps) */
-function warnStomp(k){const s=S.ship,ls=DiceFree.stomps({W,lanceLines,stepsFrom},DiceFree.gemsOf(k),k.x,s,S.ents,S.cells,S.posts||[]);S.lance=ls;ovKey='';
- log(ls.length?`The Gatekeeper marks ${plural(ls.length,'line')} from ${cn(k.x,KEEP_Y)}: it stomps when your turn ends. Leave the red hexes`:'The Gatekeeper holds its stomp back: every line would leave you nowhere to go','bad')}
+function warnStomp(k){const s=S.ship,ls=DiceFree.stomps({W,ARENA_Y0,KEEP_Y,lanceLines,stepsFrom},k.x,s,S.ents,S.cells,S.posts||[],ghostAim()),n=ls.filter(l=>!l.at).length;S.lance=ls;ovKey='';
+ log(ls.length?`The Gatekeeper marks ${[n?`${plural(n,'line')} from ${cn(k.x,KEEP_Y)}`:'',ls.length>n?`the hexes around ${cn(...ls.at(-1).hexes[0])}`:''].filter(Boolean).join(' and ')}: it stomps when your turn ends. Leave the red hexes`:'The Gatekeeper holds its stomp back: it would leave you nowhere to go','bad')}
 /* its Pylon stands from the moment it wakes and shields it every few turns, and it walks the way it showed */
 async function freeKeeper(k,p){
- if(!S.df.kp){openFree('gk');k.sh=1;log('The Gatekeeper raises a shield: one hit breaks it','bad');const e=S.ents.find(q=>q.alive&&q.boss==='gk');if(e)log(`The Gatekeeper's Pylon at ${cn(e.x,e.y)} is charging the next one. One hit from ALT 0 destroys it`,'bad');sfx('shieldBlock');await shieldTo('gk',1,SH_UP_MS)}
+ if(!S.df.kp){openFree('gk');k.sh=1;const e=S.ents.find(q=>q.alive&&q.boss==='gk');log(`The Gatekeeper raises a shield${e?`, and it comes back every turn while its Pylon at ${cn(e.x,e.y)} stands. One hit from ALT 0 destroys the Pylon`:': one hit breaks it'}`,'bad');sfx('shieldBlock');await shieldTo('gk',1,SH_UP_MS)}
  const r=bossReply('gk');applyClock(r,'gk');
- if(r.what==='shield'){k.sh=1;sfx('shieldBlock');log('The Pylon shields the Gatekeeper: the next hit only breaks the shield','bad');await shieldTo('gk',1,SH_UP_MS)}
+ if(DiceFree.guarded(S.df)&&!k.sh){k.sh=1;sfx('shieldBlock');log('The Pylon shields the Gatekeeper again. Destroy the Pylon to drop the shield','bad');await shieldTo('gk',1,SH_UP_MS)}
  const n=r.path.length,ms=n>1?320:560,from=k.x;
  /* hex by hex along its row; over the Skiff if it is in the way (p.z lifts it clear) */
  for(const x of r.path){const s=S.ship,over=s.y===KEEP_Y&&s.x===x;sfx('shieldBlock');await tween(p,{x:x+.5,y:hy(x,KEEP_Y),z:over?(s.alt+1.2)*LV:0},over?ms*1.6:ms);k.x=x}
@@ -5615,7 +5619,7 @@ function warmUp(){AU.quiet=true;try{boom(0,0,-5);beam([0,0,0],[0,2,0],RAY);zap(0
  FX.forEach(f=>{scene.remove(f.g);f.mats.forEach(m=>m.dispose());if(f.light){f.light.intensity=0;f.light.userData.free=true}});FX.length=0}catch(e){}AU.quiet=false}
 /* a mission saved before v0.54.0 has no crystals of its own or posts, and may hold a relay's beams or reflected ones: keep its own three lines */
 function oldKeeper(){const k=keeper();if(k&&!k.gems)k.gems=DiceFree.GEMS.slice(0,k.hp);S.posts=S.posts||[];
- S.lance=(S.lance||[]).filter(l=>!l.relay&&(!k||DiceFree.gemsOf(k).includes(l.d))).map(({direct,...l})=>direct?{...l,hexes:l.hexes.slice(0,direct),full:l.hexes.slice(0,direct)}:l)}
+ S.lance=(S.lance||[]).filter(l=>!l.relay).map(({direct,...l})=>direct?{...l,hexes:l.hexes.slice(0,direct),full:l.hexes.slice(0,direct)}:l)}
 function start(data){const saved=data&&data.S;
  /* a mission saved before v0.28.0 has no Gatekeeper (and an inner wall with a gap): start a fresh one instead */
  const preKeeper=saved&&saved.mode!=='train'&&Array.isArray(saved.ents)&&!saved.ents.some(e=>e.type==='keeper');

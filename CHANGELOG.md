@@ -7,12 +7,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 ## [0.54.0] - 2027-01-01
 
 ### Changed
-- **A new Gatekeeper fight.** You found the lone crystal on its rail out of place, and had the idea of a stomp that locks you in. The crystal, its copied beams and the mirrors are gone from this fight. The Gatekeeper now marks up to three lines, one from each of its three red crystals. When your turn ends it lifts a foreleg while the crystals charge, their glow building the way the Overmind's spires do. The foot slams down as they peak, and the marked lines erupt.
-- **Light posts.** Every hex on a stomped line sends up one slim amber post. They go up in a wave from the Gatekeeper outwards, peak high, settle back and flicker softly, then drop into the floor when their turn is over while the glow on their hex closes. Being on a marked hex when it erupts costs a shield. So does flying into the posts, once a move, at every altitude. Your shots pass through them.
-- **Three crystals to destroy.** Each red crystal can only be hit along its own line: straight up its column for the middle one, from the lower left for the left one and from the lower right for the right one. A hit shatters that crystal, and the line it had marked never erupts. Its legs stay whole. Destroy all three and it falls. Once it has lost a crystal its posts stand for two turns.
-- **Its stomp can backfire.** If a line runs into its own Pylon, the stomp destroys the Pylon and you get the 2 fuel. It avoids that when it can.
+- **A new Gatekeeper fight.** You found the lone crystal on its rail out of place, and had the idea of a stomp that locks you in. The crystal, its copied beams and the mirrors are gone from this fight. The Gatekeeper now marks three red lines across the arena. When your turn ends it lifts a foreleg while its crystals charge, their glow building the way the Overmind's spires do. The foot slams down as they peak, and the marked hexes erupt.
+- **Keep moving.** After the first playtest you found the fight was mostly waiting. So it stomps where you stand too: the hex you stopped on and the six around it turn red, and standing still costs a shield.
+- **Light posts.** Every stomped hex sends up one slim amber post. They go up in a wave from the Gatekeeper outwards, peak high, settle back and flicker softly, then drop into the floor when their turn is over while the glow on their hex closes. Being on a marked hex when it erupts costs a shield. So does flying into the posts, once a move, at every altitude. Your shots pass through them.
+- **Three crystals to destroy.** Each red crystal can only be hit along its own line: straight up its column for the middle one, from the lower left for the left one and from the lower right for the right one. A hit shatters that crystal and cancels its line for the turn. Its legs stay whole, so it goes on stomping all three lines. Destroy all three crystals and it falls.
+- **Its shield is its Pylon.** While its Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, until the next one rises 2 turns later. If one of its own lines runs into the Pylon, the stomp destroys it for you. It avoids that when it can.
 - **A cleaner board.** The amber rail and the amber arrows are gone from its arena. The amber circle still marks the hex it will walk to.
-- **It gets harder later.** From level 2 on its posts always stand for two turns and its Pylon shields it every two turns instead of three.
+- **It gets harder later.** From level 2 on its posts stand for two turns instead of one.
 
 ### Added
 - **A stomp you can hear.** A deep boom with a long tail. Hear it as **Gatekeeper stomp** in the Sound check.

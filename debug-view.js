@@ -21,7 +21,7 @@ const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG)
 /* Format 5 carries the Gatekeeper's stomp (v0.54.0): gems on its piece (the crystals it has left: SW left, S middle, SE right),
    S.posts, the light posts standing now ({x,y,t}, t the player's turns they still stand for), S.df.hard, its harder setting,
    and KEEP_EDGE, the columns a wounded one keeps clear of the side its last side crystal points at. S.lance holds the lines it stomps
-   when the turn ends. A file without S.posts is from before that, and draws the laser beams and the rail. */
+   when the turn ends, and {at:true}, the mark round where the Skiff stopped. A file without S.posts is from before that, and draws the laser beams and the rail. */
 /* Format 4 carries the boss fights' own state: S.df (settings, the Pylon clock), boss on the Pylons that rise in a fight, sh
    on a shielded Gatekeeper and step, the hexes it walks next. Boss fights have no dice from v0.51.0 on. A file without
    S.df is from before that, and draws the dice rules. S.was is the hex and altitude the turn started on, which a boss aims
@@ -84,7 +84,7 @@ const onLine=(l,x,y)=>l.hexes.some(([a,b])=>a===x&&b===y);
 /* the same for the Skiff: in a boss fight, relay beams and the reflected part of a beam pass beneath ALT 3 (DiceFree.strikes) */
 const onSkiff=(l,S)=>{const{x,y,alt}=S.ship,i=l.hexes.findIndex(([a,b])=>a===x&&b===y);return i>=0&&!(freeOn(S)&&alt>2&&(l.relay||l.direct&&i>=l.direct))};
 function warned(S){return[...(S.cf||[]).map(l=>({l,k:'crossfire',nm:`XF ${SECT_NAME[l.sec]}-${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`spire ${SECT_NAME[l.sec]}`})),
- ...(S.lance||[]).map(l=>stomps(S)?{l,k:'stomp',nm:`ST ${l.d}`,from:`the Gatekeeper's ${GEM[l.d]} at ${cn(l.x,KEEP_Y)}`}:({l,k:'laser',nm:`${l.relay?'GR':'GL'} ${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`the Gatekeeper${l.relay?"'s relay":''} at ${cn(l.x,KEEP_Y)}`}))]}
+ ...(S.lance||[]).map(l=>stomps(S)?l.at?{l,k:'stomp',nm:'ST MARK',from:'the Gatekeeper, round where the Skiff stopped'}:{l,k:'stomp',nm:`ST ${l.d}`,from:`the Gatekeeper's ${GEM[l.d]} at ${cn(l.x,KEEP_Y)}`}:({l,k:'laser',nm:`${l.relay?'GR':'GL'} ${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`the Gatekeeper${l.relay?"'s relay":''} at ${cn(l.x,KEEP_Y)}`}))]}
 /* the board's stretches, first and last row of each (0-based), for the zone band and the overview strip */
 const ZONES=[['SPACE',0,OUTER_Y],...(ARENA_Y0!=null?[['SECTOR A',OUTER_Y+1,ARENA_Y0-1],['ARENA',ARENA_Y0,INNER_Y]]:[['SECTOR A',OUTER_Y+1,INNER_Y]]),['SECTOR B',INNER_Y+1,ZONE_Y-1],['APPROACH ZONE',ZONE_Y,SPIRE_Y-1],['OVERMIND',SPIRE_Y,L-1]];
 const HURT=/−\d+ shield|hits you|rams you|you lose|crash/i;
@@ -190,7 +190,7 @@ function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEn
  const runs=[];for(const r of armRows){const l=runs[runs.length-1];if(l&&l[1]===r-1)l[1]=r;else runs.push([r,r])}
  out.push(`ALL RANGE MODE rows ${runs.map(([a,b])=>a===b?a:a+'–'+b).join(', ')||'none'}${ARENA_Y0!=null&&!arenaLive(S)?' (the arena powered down when the Gatekeeper fell)':''} · EDGE FIELD ${D.edge!=null?`behind row ${D.edge+1}: no step back past it`:'none'}${FIGHT_START&&S.mode!=='train'&&S.ship.y<ZONE_Y?` · OVERMIND FIGHT starts on ${cn(FIGHT_START.x,FIGHT_START.y)}`:''}`);
  const pos=(GAME&&!V.replay&&A.edge)?A.edge:null;if(pos&&pos.on&&pos.y0!==D.edge)out.push(`  (the 3D field stands behind row ${pos.y0+1})`);
- for(const w of D.lines){const n=needOn(w.k,S);out.push(`${w.k==='stomp'?'STOMP LINE':w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from} going ${w.l.d}${n?n===1?', always hits':`, hits the Skiff on ${n}+`:''}${onSkiff(w.l,S)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}${w.l.stop?` · STOPS before the ${(SPEC[w.l.stop.type]||{name:w.l.stop.type}).name}${w.l.stop.x!=null?' on '+cn(w.l.stop.x,w.l.stop.y):''} (v0.42.2: a ground piece stops it; its hex and the hexes behind are safe)`:''}`)}
+ for(const w of D.lines){const n=needOn(w.k,S);out.push(`${w.k==='stomp'?'STOMP LINE':w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from}${w.l.at?'':` going ${w.l.d}`}${n?n===1?', always hits':`, hits the Skiff on ${n}+`:''}${onSkiff(w.l,S)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}${w.l.stop?` · STOPS before the ${(SPEC[w.l.stop.type]||{name:w.l.stop.type}).name}${w.l.stop.x!=null?' on '+cn(w.l.stop.x,w.l.stop.y):''} (v0.42.2: a ground piece stops it; its hex and the hexes behind are safe)`:''}`)}
  if((S.posts||[]).length)out.push(`LIGHT POSTS (one shield to fly into, once a move, at any ALT): ${S.posts.map(q=>`${cn(q.x,q.y)} ${q.t} turn${q.t===1?'':'s'}`).join(', ')}`);
  const sealed=S.cells[INNER_Y]?S.cells[INNER_Y].map((c,x)=>c.seal&&c.w?x:-1).filter(x=>x>=0):[];
  if(sealed.length)out.push(`SEALED WALL row ${INNER_Y+1} ${sealed.length===W?COLS[0]+'–'+COLS[W-1]:sealed.map(x=>COLS[x]).join(',')} W${S.cells[INNER_Y][sealed[0]].w}: nothing passes until the Gatekeeper falls, then it sinks${KEEP_Y!=null&&S.cells[INNER_Y-1][0].pit?` (row ${INNER_Y}, the trench behind its track, is closed with it)`:''}`);
@@ -462,7 +462,7 @@ function freeSetup(){
  A.openModal(`<h2>Boss fight playtest</h2>${labLine()}
  <form id="freeSetup">
  ${pick('fight','Fight',[['overmind','The Overmind'],['gatekeeper','The Gatekeeper, then fly on']],'overmind')}
- ${pick('hard','Gatekeeper setting',[[0,'Gentle (posts stand one turn until you destroy a crystal)'],[1,'Harder (posts stand two turns, shields every two)']],0)}
+ ${pick('hard','Gatekeeper setting',[[0,'Gentle (posts stand one turn)'],[1,'Harder (posts stand two turns)']],0)}
  ${pick('shields','Overmind starting shields',[[4,'4 (all spires but one)'],[3,'3'],[2,'2'],[1,'1 (easiest)']],4)}
  ${pick('rockets','Rockets in flight at once',[[1,'1'],[2,'2 (hardest)']],1)}
  ${pick('perk','Perk you start with',[['','None'],['lock','Targeting lock (goes through a shield)'],['ghost','Ghost signal (it aims at the hex you left)'],['overcharge','Overcharge'],['deflector','Deflector'],['coldburn','Cold burn']],'')}
