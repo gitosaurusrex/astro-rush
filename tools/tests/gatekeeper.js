@@ -64,7 +64,7 @@ const {open,start}=require('./lib');
  out.slide=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.lance=[];A.clearRolls();await A.keeperPhase();S.lance=[];S.ship.hull=4;A.keeper.x=4;A.keeper.step=1;const q=S.ship,said=A.bossAnswer({x:q.x,y:q.y,a:q.alt}).x;await A.keeperPhase();
   return{x:A.keeper.x,said,lance:S.lance.map(l=>({d:l.d,n:l.hexes.length,ys:l.hexes.map(h=>h[1])}))}});
  ok(out.slide.x===out.slide.said&&[3,5].includes(out.slide.x),'a step of 1 walks it 1 hex, the way the preview said');
- ok(out.slide.lance.map(l=>l.d).sort().join()==='S,SE,SW,at'&&out.slide.lance.every(l=>l.ys.every(y=>y>=D.A0&&y<=D.KY)),'three warned lines (down-left, straight down, down-right), inside the arena');
+ ok(out.slide.lance.map(l=>l.d).sort().join()==='S,SE,SW'&&out.slide.lance.every(l=>l.ys.every(y=>y>=D.A0&&y<=D.KY)),'three warned lines (down-left, straight down, down-right), inside the arena');
  ok((out.slide.lance.find(l=>l.d==='S')||{n:0}).n===D.KY-D.A0,'the middle crystal\'s line runs down its column to the arena floor');
  // v0.33.0: every hex you can hit it from is on a line
  out.fanCover=await page.evaluate(()=>{const A=__astroRush,S=A.S,k=A.keeper,D=A.DBG,on=new Set(S.lance.flatMap(l=>l.hexes.map(h=>h+'')));let lined=0,off=0;

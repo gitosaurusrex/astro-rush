@@ -95,10 +95,8 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   await park(4,0,Y+3,1);{const red=hexes(S.lance);await respond();const up=at(S.posts),next=hexes(S.lance);r.stomp=[same(red,up),S.posts.every(p=>p.t===2),S.ship.hull];await respond();r.stomp.push(same(at(S.posts.filter(p=>p.t===2)),next),same(at(S.posts),[...new Set([...red,...next])].sort()))}
   /* two turns, then they fall */
   r.stay=[];{await park(4,8,Y,1);const red=hexes(S.lance);S.lance=S.lance.slice();await respond();const t=S.posts.every(p=>p.t===2);S.lance=[];await respond();r.stay.push([t,same(at(S.posts),red)&&S.posts.every(p=>p.t===1)]);S.lance=[];await respond();r.stay.at(-1).push(S.posts.length)}
-  /* with one crystal left it still marks its three lines, and the hex you stopped on with those round it */
-  await park(4,4,Y+2,1,'&crystals=1');S.lance=[];await respond();{const m=S.lance.find(l=>l.at);r.marks=[S.lance.filter(l=>!l.at).map(l=>l.d).join(),m&&m.hexes.length,m&&String(m.hexes[0])===String([4,Y+2])]}
-  /* &mark=0 leaves only the lines */
-  await park(4,4,Y+2,1,'&mark=0');S.lance=[];await respond();r.marks.push(S.lance.map(l=>l.d).join())
+  /* with one crystal left it still marks its three lines, and nothing else */
+  await park(4,4,Y+2,1,'&crystals=1');S.lance=[];await respond();r.marks=S.lance.map(l=>l.d).join();
   r.pylon=[A.rules.DiceFree.shieldTurns(S.df,'gk'),A.rules.DiceFree.shieldTurns(S.df,'om')];
   /* a red hex costs one shield when it stomps, at every altitude, however many lines cross it; the posts under you cost nothing more to leave */
   r.under=[];for(const alt of[0,3]){await park(4,4,Y+2,alt);S.lance=S.lance.concat(S.lance);await respond();r.under.push(S.ship.hull)}
@@ -148,10 +146,10 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   const g=S.ents.find(e=>e.alive&&e.type==='gen');r.gens=[[S.df.gens,A.overmind.shields.length]];await A.kill(g,true);r.gens.push([S.df.gens,A.overmind.shields.length]);
   /* once it falls the arena, and its dice-free rules, are over */
   A.keeper.alive=false;S.phase='roll';A.clearRolls();A.forceRolls(5);put(4,Y,1);await A.startTurn();r.after=S.thrust;return r});
- eq(r.start,{ship:[4,30],thrust:3,sh:1,kt:1,at:[1,31],x:2,lance:4,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
+ eq(r.start,{ship:[4,30],thrust:3,sh:1,kt:1,at:[1,31],x:2,lance:3,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
  ok(r.walk.every(([at,said])=>at===said),'it walks where the preview said: '+JSON.stringify(r.walk));eq(r.walk.map(w=>w[2]),['3,5','3,5','3,5','1,6'],'the two hexes it can reach');eq(r.walk.slice(0,2).map(w=>w[0]),[3,5],'it takes the side that leaves the worse shot');eq(r.rolled,[true,true,0,2],'the walk is rolled out of sight');
  eq(r.loop,[true,true],'fire, one column over, repeat: no longer beats it, either way');eq(r.clock,[[1,1],[1,1],[1,1]],'its shield is back every turn while its Pylon stands');
- eq(r.stomp,[true,true,4,true,true],'every marked hex erupts for two turns, and the next ones join them');eq(r.stay,[[true,true,0]],'two turns, then they fall');eq(r.pylon,[1,3],'its Pylon shields it every turn, the Overmind\'s every three');eq(r.marks,['SW,S,SE',1,true,'SW,S,SE'],'with one crystal left it still stomps three lines, and the hex you stopped on');
+ eq(r.stomp,[true,true,4,true,true],'every marked hex erupts for two turns, and the next ones join them');eq(r.stay,[[true,true,0]],'two turns, then they fall');eq(r.pylon,[1,3],'its Pylon shields it every turn, the Overmind\'s every three');eq(r.marks,'SW,S,SE','with one crystal left it still stomps three lines, and only those');
  eq(r.under,[3,3],'the stomp costs one shield, at ALT 3 too');eq(r.fly,[['burn,burn',2,false],['',4,false],['burn,burn',3,false]],'each plasma flare you fly into costs a shield, ALT 3 clears them, and a Deflector absorbs the first');eq(r.dive,['',4,'burn',3],'crossing a flare at ALT 3 is free, and dropping into one costs a shield');eq(r.low,['under','ent','ent'],'the crystals are hit from ALT 1 and 2, not ALT 0');eq(r.fly3,['burn,burn,burn',1,1,0,3],'two flares and a stop on a third cost three, staying is free, and the next stomp through it costs one');
  eq(r.cut,['ent','SW,SE',2,'SW,SE',false,3,3],'a hit destroys the crystal on that line and cancels it, and a missing crystal is no target; a shield saves both');
  eq(r.trod,[2,0,true,false,[0,3],true],'its stomp destroys its own Pylon, as previewed');eq(r.edge,[true,true],'on one side crystal it stays clear of that side');

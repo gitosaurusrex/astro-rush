@@ -700,7 +700,7 @@ function p2KeeperPhase(G) {
   const x0 = k.x, hit = o => DIR6.some(d => { const h = p2Ray(G, o.x, o.y, o.a, d); return h && h.e === k; });
   const see = x => { k.x = x; return { now: hit({ x: s.x, y: s.y, a: s.alt }), costs: p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz && hit(o)).map(o => o.cost), trod: g.lanceLines(x, G.ents).some(l => l.stop && l.stop.type === 'gen') }; };
   const ways = g.keeperWays(x0, k.step, s, k.gems); k.x = p2Seen(G, () => DiceFree.stride(g, ways, see)).x;
-  G.lance = DiceFree.stomps({ W, ARENA_Y0: g.ARENA_Y0, KEEP_Y: g.KEEP_Y, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.x, s, G.ents, G.cells, G.posts, p2Aim(G), G.df.mark); if (PK && p2Aim(G)) PK.use(G, 'fooled');
+  G.lance = DiceFree.stomps({ W, ARENA_Y0: g.ARENA_Y0, KEEP_Y: g.KEEP_Y, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.x, s, G.ents, G.cells, G.posts); if (PK && p2Aim(G)) PK.use(G, 'fooled');
   k.step = g.strideOf(d6(G));
 }
 function runP2Bot(n, ap, opt, tune, from, pk) {

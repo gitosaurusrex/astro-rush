@@ -11,11 +11,10 @@
 //            standing). t: Overmind turns until its next shield, or until the next Pylon rises. next: the spot it will rise
 //            on, known one turn ahead
 //   kp       the Gatekeeper's Pylon, the same way (null until the Gatekeeper wakes, with its own shield up)
-//   mark     1: the Gatekeeper also stomps the hex you stopped on. 0: only its three lines (a playtest setting, &mark=0)
 //
 // The Gatekeeper's fight (v0.54.0, design/gatekeeper-fight/README.md) also keeps, on the mission:
 //   gems     on the Gatekeeper itself: the red crystals it has left, out of GEMS. hp is always how many that is
-//   S.lance  what it will stomp at the end of your turn, warned in red: its three lines, and the hex you stopped on ({at:true})
+//   S.lance  what it will stomp at the end of your turn, warned in red: its three lines
 //   S.posts  the plasma flares burning now, [{x, y, t}]. t: how many more of your turns they burn
 (function(root) {
 'use strict';
@@ -24,8 +23,8 @@ const EVERY = 3;         // turns a standing Pylon takes to add a shield
 const GK_EVERY = 1;      // the same for the Gatekeeper's: its shield is back every turn
 const FUEL = 2;          // fuel back from an arena Pylon
 
-const create = ({shields=4, rockets=1, gens=0, mark=1}={}) =>
-  ({shields, rockets, gens, n:Math.max(0,shields-gens), py:null, kp:null, mark});
+const create = ({shields=4, rockets=1, gens=0}={}) =>
+  ({shields, rockets, gens, n:Math.max(0,shields-gens), py:null, kp:null});
 // turns a boss's standing Pylon takes to add a shield
 const shieldTurns = (df, boss) => boss === 'gk' ? GK_EVERY : EVERY;
 // The Gatekeeper's Pylon is its shield: up again every turn while one stands, gone the moment it falls.
@@ -136,15 +135,13 @@ function stride(g, ways, see) {
 }
 
 // What it will stomp next, once it stands on column x. Its three lines, whatever crystals it has left (its legs never fall, so
-// destroying a crystal only cancels that line for the turn), each running to the arena's edge or to its own Pylon. And a mark,
-// {at:true}: the hex you stopped on, so standing still is never free. aim: where it thinks the Skiff
-// stopped, if that isn't where it is (Ghost signal).
+// destroying a crystal only cancels that line for the turn), each running to the arena's edge or to its own Pylon.
 // There is always a way out: a hex off all of it that two thrust reach (or staying put), without flying into a flare. If
-// there is none, lines are held back (the mark first, if it alone shuts you in). Only a hex you can fly to counts: not one
+// there is none, lines are held back. Only a hex you can fly to counts: not one
 // behind a wall (the sealed wall is right behind the rail) or a force field, or with a piece on it.
 const AWAY = 2;
-function stomps(g, x, ship, ents, cells, posts, aim, own1 = 1) {
-  const alt = ship.alt, inside = y => y >= g.ARENA_Y0 && y <= g.KEEP_Y, standing = (a,b) => ents.some(e => e.alive && e.x === a && e.y === b);
+function stomps(g, x, ship, ents, cells, posts) {
+  const alt = ship.alt, standing = (a,b) => ents.some(e => e.alive && e.x === a && e.y === b);
   const open = ([a,b]) => cells[b][a].w <= alt && !(cells[b][a].f >> alt & 1) && !standing(a,b) && (alt >= FLARE || !posts.some(p => p.x === a && p.y === b));
   const near = (a,b) => g.stepsFrom(a,b,alt,true), exits = [[ship.x,ship.y]], seen = new Set([ship.x+','+ship.y]);
   for (let n = 0, from = 0; n < AWAY; n++) {
@@ -153,19 +150,12 @@ function stomps(g, x, ship, ents, cells, posts, aim, own1 = 1) {
   }
   // full: past a Pylon that stops the line today, since shooting it before you move lets the line run on
   const clear = ls => exits.some(([a,b]) => !ls.some(l => (l.full || l.hexes).some(([u,v]) => u === a && v === b)));
-  const on = aim || ship, mark = hs => {
-    const hexes = hs.filter(([a,b]) => inside(b) && !(a === x && b === g.KEEP_Y) && !ents.some(e => e.alive && e.type === 'gen' && e.x === a && e.y === b)).map(([a,b]) => [a,b]);
-    return hexes.length ? [{d:'at',at:true,x,hexes,full:hexes}] : []
-  };
   const lines = g.lanceLines(x,ents);
-  let own = own1 && inside(on.y) ? mark([[on.x,on.y]]) : [];
-  if (!clear(own)) own = [];
-  const all = () => lines.concat(own);
-  while (lines.length && !clear(all())) {
-    const i = lines.findIndex(l => clear(all().filter(q => q !== l)));
+  while (lines.length && !clear(lines)) {
+    const i = lines.findIndex(l => clear(lines.filter(q => q !== l)));
     lines.splice(i < 0 ? lines.length-1 : i,1)
   }
-  return all()
+  return lines
 }
 
 // The hexes of one of the Overmind's warned beams that hit a Skiff at this altitude: at ALT 3 the reflected part of a beam
