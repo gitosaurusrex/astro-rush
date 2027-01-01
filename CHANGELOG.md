@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.10] - 2027-01-01
+
+### Fixed
+- **The debrief holds still while its numbers tally.** You noticed the stat boxes and their rows changing height as the numbers counted up. Each number being counted was picking up the padding and top border of the "Latest" line in the sidebar, which made its box 18 pixels taller until the count finished. The boxes, the rows, the score and the buttons now keep their size and place from the first frame to the last, after a win or a loss. The count itself is the same.
+
 ## [0.53.4] - 2027-01-01
 
 ### Changed
