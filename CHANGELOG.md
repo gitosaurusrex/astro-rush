@@ -4,6 +4,16 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.7] - 2027-01-01
+
+### Changed
+- **The music is equally loud from screen to screen.** You asked for even volume across all audio. The level music was the odd one out: about 10 dB quieter than the title, Gatekeeper and Overmind tracks, so it was easy to miss under the effects. It now matches them. The title music is about 1 dB quieter, Victory 3 dB and Defeat 1 dB. The Gatekeeper's and the Overmind's are as they were. Only playback levels changed, not the music files.
+- **Similar sound effects are equally loud.** Every pickup, perk and turn-end chime now sits at one level, where they used to differ by up to 5 dB. The sounds that stood out most come down: Scanner sweep (8 dB), Launch (7), Turn end (6), Shield repair (5), Homing rocket launch (5), Explosion (4) and Low fuel (3.5). The special shots, the Deflector, Fuel and the perk sounds come down 1 to 3 dB. Perk used up, by far the quietest, comes up 7 dB and loses a click at its start, and the mirror sounds and Arena powers down come up 2 to 4 dB. Blasts still build from the Explosion to Boss destroyed, and menu ticks stay the quietest. The three braaams in the Overmind's reveal are unchanged; its spire blast and last boom come down 1 to 2 dB to stay level with the other blasts.
+- **iPhones follow the music volume.** Safari on iPhone ignores the volume a page asks a track for, so the music volume slider did nothing there. Music now plays through the same audio path as the effects.
+
+### Fixed
+- **Shots and hits no longer clip.** With no die roll between them, in the boss fights and with die rolls Off, a shot and the hit it made started at the same instant and went as much as 4 dB over full scale, which crackles. The hit now sounds 60 ms after the shot. Breaking one of the Overmind's shields played the same sound twice at once; it plays once. Two guns firing at the same moment are heard one after the other.
+
 ## [0.53.6] - 2027-01-01
 
 ### Fixed

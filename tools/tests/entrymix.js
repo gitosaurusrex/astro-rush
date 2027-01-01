@@ -7,7 +7,7 @@
 // volume. Checks both sounds play, the field's comes 220 ms after the banner's (a little more the first time, while the game renders
 // the sound), after the chime has ended, and the summed peak stays under 0 dBFS and no higher than the louder sound alone.
 const {open,start}=require('./lib');
-(async()=>{const {browser,page,errors}=await open();await start(page,'solo');
+(async()=>{const {browser,page,errors}=await open({q:'?debug&lite'});await start(page,'solo');
  await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move');
  const out={},fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
  out.on=await page.evaluate(()=>{const A=__astroRush,X=A.audio.SFX,heard=window.__heard=[];let last=null;
