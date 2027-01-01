@@ -977,7 +977,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.53.8',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.53.9',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2754,9 +2754,7 @@ function syncScene(t){const sp=RP.get('ship');let wl=0;
  const lth=loopFx.k*Math.PI*2,lr=.5,ly=sp.y+lr*Math.sin(lth),lz=sp.z+loopFx.dir*lr*(1-Math.cos(lth));
  shipG.position.copy(wp(sp.x,ly,lz-.2));placeStand(shipStand,sp.x,ly,lz-.2);shipG.visible=!fl&&!wreck.gone&&domain.dawn.room>0;shipStand.g.visible=!wreck.gone&&!wreck.down&&domain.dawn.room>0;
  shipG.rotation.order='YXZ';
- /* a bank leans the Skiff the way it flies, so turned to face a target it is part roll and part pitch */
- const fc=Math.cos(att.face),fs=Math.sin(att.face);
- shipG.rotation.set(wreck.pitch+loopFx.dir*lth+att.pitch-att.bank*fs,att.face+att.yaw*fc,wreck.roll+att.bank*fc+faceLean());
+ shipG.rotation.set(wreck.pitch+loopFx.dir*lth+att.pitch,att.face+att.yaw,wreck.roll+att.bank+faceLean());
  if(wake&&!PAUSE.on)wake(t,!reduceMotion()&&shipG.visible&&S.phase==='anim'&&S.animOf==='move');
  const burn=reduceMotion()?1:((S.animOf==='move'&&S.phase==='anim')||loopFx.k?1.85:1)+.14*Math.sin(t*41);
  for(const f of shipG.userData.eng){
@@ -3321,7 +3319,7 @@ const loopFx={k:0,dir:1};
    nose-down to dive, steeper for a bigger climb or dive; it levels out when the move ends. Darts hover, so they turn to
    face instead (dartTurn). bank/pitch/yaw (radians) chase their targets tb/tp/ty in game time: they hold still while
    paused (free look), settle twice as fast on Fast, and stay level with Reduce motion. The Somersault keeps its own loop. */
-const att={bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0,face:0,spin:0};
+const att={bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0,face:0,spin:0,go:null};
 const ATT_MS=70,bankFor=n=>Math.min(1.1,.25+.22*n),pitchFor=n=>Math.min(.6,.2+.14*n);
 /* targets for each step of a path from (x0,a0): a run of same-way column changes (or climbs, or dives) holds one bank (or
    pitch) sized by how many it holds, across at most one other step in between; a step outside any run flies level */
@@ -3341,17 +3339,33 @@ let attLast=0;
    target mid-turn carries on from the angle and speed it has. It leans into the turn. S.aim is N outside All Range Mode, so
    the Skiff flies forward there as ever. Reduce motion turns it at once, with no sweep. */
 const FACE_MS=75,FACE_NEAR=.2;
-const faceWant=()=>{const[dx,dz]=hexDirW(S.ship.x,S.ship.y,S.aim||'N');return Math.atan2(-dx,-dz)};
+const faceWant=()=>{if(att.go!=null)return att.go;const[dx,dz]=hexDirW(S.ship.x,S.ship.y,S.aim||'N');return Math.atan2(-dx,-dz)};
 const faceLeft=()=>{const d=faceWant()-att.face;return Math.atan2(Math.sin(d),Math.cos(d))};
 const faceLean=()=>Math.max(-.35,Math.min(.35,att.spin*speedK()*.05));
 function stepFace(dt){const left=faceLeft();if(reduceMotion()||Math.abs(left)<1e-4&&Math.abs(att.spin)<1e-3){att.face=faceWant();att.spin=0;return}
  const w=1000/(FACE_MS*speedK()),t=dt/1000,e=Math.exp(-w*t),c=att.spin-w*left,want=att.face+left;
  att.face=want+(c*t-left)*e;att.spin=(att.spin-w*c*t)*e}
 /* a shot fired straight after choosing waits, a fraction of a second at most, for the nose to come round */
-async function faceTarget(){for(let i=0;i<30&&!reduceMotion()&&Math.abs(faceLeft())>FACE_NEAR;i++)await wait(16)}
+async function faceTarget(near=FACE_NEAR){for(let i=0;i<30&&!reduceMotion()&&Math.abs(faceLeft())>near;i++)await wait(16)}
+/* In All Range Mode the Skiff also turns its nose the way it is about to fly (the user's, 2027-01-01). att.go is that
+   heading, and while it is set faceWant follows it instead of the aim. The Skiff lifts off once its nose is within FACE_GO,
+   so the end of the turn runs into the start of the move. After the move faceAim hands the nose back to the aim, but only
+   if the ray has a target there and a shot left: otherwise it stays the way it flew, so it never swings back to nothing.
+   flyPlan gives each step of a path from (x0,y0) its heading, blended with the steps either side: a bend is flown as a
+   curve, and a sideways move, which zigzags from hex to hex, as one straight line. Altitude steps keep the heading beside
+   them, and a move that stays on its hex has none (null). It also turns attPlan's targets tg into the Skiff's own terms:
+   it banks toward the side it turned to from its old heading, and needs no yaw on top. */
+const FACE_GO=.35;
+function flyPlan(path,x0,y0,from,tg){let px=x0,py=hy(x0,y0);
+ const v=path.map(([x,y])=>{const q=hy(x,y),d=x===px&&q===py?null:[x-px,q-py];px=x;py=q;return d}),m=v.filter(Boolean);if(!m.length)return null;
+ const at=(i,k)=>m[i]?m[i][k]:0,head=m.map((d,i)=>Math.atan2(-(at(i-1,0)+2*d[0]+at(i+1,0)),at(i-1,1)+2*d[1]+at(i+1,1)));
+ let i=-1,was=from,side=0;
+ return v.map((d,k)=>{if(d)i++;const h=head[Math.max(0,i)],t=Math.atan2(Math.sin(h-was),Math.cos(h-was));if(Math.abs(t)>.05)side=Math.sign(t);was=h;
+  tg[k].b=side*Math.abs(tg[k].b);tg[k].y=0;return h})}
+function faceAim(){if(!arm(S.ship.y)||!S.shot&&laser().k==='ent')att.go=null}
 function stepAtt(now){const dt=attLast?Math.min(500,Math.max(0,now-attLast)):0;attLast=now;if(PAUSE.on)return;stepFace(dt);const k=1-Math.exp(-dt/(ATT_MS*speedK())),still=reduceMotion();
  att.bank+=((still?0:att.tb)-att.bank)*k;att.pitch+=((still?0:att.tp)-att.pitch)*k;att.yaw+=((still?0:att.ty)-att.yaw)*k}
-function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0,face:S?faceWant():0,spin:0});const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
+function resetWreck(){Object.assign(att,{bank:0,pitch:0,yaw:0,tb:0,tp:0,ty:0,go:null,spin:0});att.face=S?faceWant():0;const lost=S&&S.phase==='over'&&!S.won&&S.mode!=='train';const fuel=lost&&S.ship.fuel<=0&&S.ship.hull>0;
  Object.assign(wreck,{gone:lost&&!fuel,down:fuel,sputter:false,dead:fuel,roll:fuel?.35:0,pitch:fuel?.18:0});const sp=fuel&&RP.get('ship');if(sp)sp.z=.2}
 // A change of set, independent of the mission state. Direct lab starts,
 // restored runs and restarts use the same switch without replaying the cut.
@@ -3894,7 +3908,7 @@ $('zH').onclick=()=>flHelp();
 $('fire').onclick=()=>doFire();$('hold').onclick=()=>doHold();
 $('altim').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(!b)return;if(phoneMQ.matches){if(!$('altim').classList.contains('one')){sfx('menuMove');altFly($('afly').hidden)}return}setPlanTo(+b.dataset.l)});
 $('afly').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(!b||b.disabled)return;altFly(false);setPlanTo(+b.dataset.l)});
-function setAim(d){if(!S||PAUSE.on||busy||S.shot||!arm(S.ship.y)||!aimDirs().includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;refresh()}
+function setAim(d){if(!S||PAUSE.on||busy||S.shot||!arm(S.ship.y)||!aimDirs().includes(d))return;if(S.aim!==d)sfx('menuMove');S.aim=d;faceAim();refresh()}
 document.addEventListener('keydown',e=>{if(titleOn){if(e.key==='Escape'&&!$('titleBack').hidden)hideTitle();return}if(!$('ovl').hidden){if(e.key==='Escape'&&S.phase!=='over')closeModal();return}
  if(FL.on){if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
   if(k==='r'||k==='escape'){e.preventDefault();exitFreeLook()}
@@ -4541,7 +4555,7 @@ async function startTurn(){if(!S||S.phase==='over')return;const me=S;S.was={x:S.
  else if(diceFree())v=DiceFree.THRUST;
  else{v=await roll('Thrust',0,true,{kind:'thrust',word:n=>`THRUST ${n+cb}`});pendingRoll=''}
  if(S!==me)return;
- S.roll=v;S.thrust=S.left=v+cb;if(cb&&S.mode!=='train')S.perk.cb=S.turn;S.phase='move';busy=false;autoAim();
+ S.roll=v;S.thrust=S.left=v+cb;if(cb&&S.mode!=='train')S.perk.cb=S.turn;S.phase='move';busy=false;autoAim();faceAim();
  /* last turn's shot missed and the target is still lined up: say the shot can come before the move */
  {const lm=S.lastMiss,lz=laser();if(lm&&lm.turn===S.turn-1&&lz.k==='ent'&&lz.e.id===lm.id&&!S.tut&&OPT.hints)setTimeout(()=>{if(S===me&&S.phase==='move'&&!S.shot)toast(`Still lined up on the ${lz.e.type==='overmind'?'Overmind':SPEC[lz.e.type].name.toLowerCase()}: fire again before you move.`)},250)}
  log(S.mode==='train'?'Cadet course: full thrust (6)':diceFree()?`All Range Mode: ${plural(S.thrust,'thrust')}${cb?' with Cold burn':''}`:`Thrust die gave you ${plural(v,'thrust')}${cb?`, +1 Cold burn: ${plural(S.thrust,'thrust')}`:''}`,'sys');
@@ -4556,8 +4570,9 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
  const what=o.cost===0?'Hold position':o.path.every(([x,y])=>x===s.x&&y===s.y)?'Change altitude':'Fly';
  log(o.loop?`Somersault on ${cn(o.x,o.y)} at ALT ${o.a}, looping through ALT ${o.top}: ${o.cost} of ${plural(S.thrust,'thrust')} (fuel −${c})`:`${what} to ${cn(o.x,o.y)} at ALT ${o.a}: ${o.cost} of ${plural(S.thrust,'thrust')} (${c?`fuel −${c}`:'free on the cadet run'})`);
  if(o.loop){ST().loops=(ST().loops||0)+1;loopFx.dir=o.top>o.a?1:-1;loopFx.k=0;sfx('menuConfirm')}
- const plan=o.loop?null:attPlan(o.path,s.x,s.alt);
- for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y;if(plan)attTo(plan[i]);
+ const me=S,plan=o.loop?null:attPlan(o.path,s.x,s.alt),fly=plan&&was?flyPlan(o.path,s.x,s.y,att.face,plan):null;
+ if(fly){att.go=fly[0];await faceTarget(FACE_GO);if(S!==me)return}
+ for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y;if(plan)attTo(plan[i]);if(fly)att.go=fly[i];
   if(o.loop)await tween(loopFx,{k:(i+1)/o.path.length},330);else await tween(sp,{x:x+.5,y:hy(x,y),z:a+.45},moved?190:170);s.x=x;s.y=y;s.alt=a;
   const air=at(x,y).find(e=>isAir(e)&&e.alt===a);
   if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,type:air.type,at:cn(x,y)});await kill(air,true)}
@@ -4573,7 +4588,7 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
  if(arm(s.y)!==was&&s.hull>0){armBanner(arm(s.y));if(arm(s.y)){raiseEdge(inArena(s.y)?ARENA_Y0:ZONE_Y);if(domain.active)EDGE.g.visible=false}}
  refresh();if(checkEnd())return;
  if(S.shot){await enemyPhase();return}
- autoAim();S.phase='fire';busy=false;mark();refresh()}
+ autoAim();faceAim();S.phase='fire';busy=false;mark();refresh()}
 /* where a shot at a lined-up target lands, in board space */
 /* a point on hex (x,y) toward its neighbour in direction d: k=1 is the middle of that face, negative k the opposite face */
 const hexFace=(x,y,d,k)=>{const[nx,ny]=hexStep(x,y,d);return[x+.5+(nx-x)*.5*k,hy(x,y)+(hy(nx,ny)-hy(x,y))*.5*k]};
@@ -4583,7 +4598,7 @@ const shotAt=lz=>OMK.includes(lz.k)&&(lz.k!=='ent'||lz.e.type==='overmind')?hexF
 async function doFire(){if(PAUSE.on||!canFire())return;const lz=laser();
  if(S.tut&&tutStep()){const st=tutStep();if(st.kind!=='fire'||lz.e!==tutTarget(st)){toast('Cadet run: not yet, follow the coach card');return}}
  const me=S,after=S.phase==='fire';busy=true;S.phase='anim';S.animOf='fire';refresh();
- if(Math.abs(faceLeft())>FACE_NEAR){await faceTarget();if(S!==me)return}
+ att.go=null;if(Math.abs(faceLeft())>FACE_NEAR){await faceTarget();if(S!==me)return}
  const s=S.ship,e=lz.e,[tx,ty]=shotAt(lz),sy=hy(s.x,s.y),dx=tx-(s.x+.5),dy=ty-sy,dl=Math.hypot(dx,dy)||1;
  beam([s.x+.5+dx/dl*.4,sy+dy/dl*.4,s.alt+.27],[tx,ty,s.alt+.27],RAY);
  const v=await roll(`Your ray · ${SPEC[e.type].name}`,lz.need,true);
@@ -4893,7 +4908,7 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  /* in the normal game view, before you get control back, the arena powers down: its tinted rows flicker out row
     by row, and from here on it is plain hexes (arm() already reads it so: you fly forward and fire straight ahead, as
     anywhere outside a zone) */
- await dissolveArena(rm);await lowerEdge();S.aim='N';log('The arena powers down: All Range Mode is off','sys');if(inArena(s.y))armBanner(false);
+ await dissolveArena(rm);await lowerEdge();S.aim='N';faceAim();log('The arena powers down: All Range Mode is off','sys');if(inArena(s.y))armBanner(false);
  CINE.on=false;CINE.skip=false;CINE.end=performance.now();cv_.hidden=true;document.body.classList.remove('cine');
  {const b=s.fuel;s.fuel=Math.min(TUNE.startFuel,b+TUNE.keeperFuel);ST().gained+=s.fuel-b;if(s.fuel>b){log(`Fuel +${s.fuel-b} from the Gatekeeper's wreck`,'good');sfx('fuelPickup',150)}}
  dropBanked(e.x,e.y);toast('The way on is open');ovKey='';refresh();takeCheckpoint()}
@@ -5591,7 +5606,7 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  const t=fwdTargets(4,10,3);ok(t.length===15,'15 forward targets');ok(t.every(q=>hexDist(4,10,q.x,q.y)===q.f&&fwdPath(4,10,q.x,q.y).length===q.f),'forward paths');
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
-window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,graphicsMode,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,aimPoint(d){const a=ovG.children.find(m=>m.userData.aim?.d===d)?.userData.aim;
+window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,flyPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,graphicsMode,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,aimPoint(d){const a=ovG.children.find(m=>m.userData.aim?.d===d)?.userData.aim;
  return a&&aimScreen(a.start.clone().lerp(a.end,.55),cv.getBoundingClientRect())},ovInfo:()=>{const n={aim:[],fill:0,red:0};ovG.children.forEach(m=>{if(m.userData.aim)n.aim.push(m.userData.aim.d);if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color.getHex()===0xff3b5c)n.red++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},outline:()=>({on:!!OUTL.g,id:OUTL.want&&OUTL.g?OUTL.want.e.id:null,sec:OUTL.want&&OUTL.g&&OUTL.want.e.type==='overmind'?OUTL.want.sec:null,meshes:OUTL.list.length,drawn:OUTL.drawn,colour:'#'+OUTL.col.getHexString(),stroke:TARGET_STROKE,red:RAY,pink:TARGET_PINK}),get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,cpOn,cpKit,takeCheckpoint,continueFromCheckpoint,moveSearch,crossLines,pickCrossfire,pickLance,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},get perkAsk(){return CH.hold&&CH.acts?CH.acts.map(a=>a.t):null},syncRP(){syncRP();if(domain.active!==domainWanted())domainView(domainWanted())},SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,gunCluster,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};

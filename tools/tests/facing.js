@@ -1,11 +1,58 @@
-// The Skiff turns to face the target you choose in both boss fights (v0.53.0): node facing.js [overmind gatekeeper]
+// The Skiff turns to face the target you choose in both boss fights (v0.53.0), and the way it is about to fly before a
+// move there (v0.53.9): node facing.js [overmind gatekeeper flight]
 // It lands straight in each fight with ?debug&near&fight=, on a paused page clock, and samples the heading every 20 ms.
 // Set SHOT=<prefix> to save a still of each fight before, during and after a turn.
 const {open}=require('./lib');
 (async()=>{const out={},fails=[],ok=(c,m)=>{if(!c)fails.push(m)},errs=[];
  const deg=v=>Math.round(v*180/Math.PI),near=(a,b,t=2)=>Math.abs(((a-b)%360+540)%360-180)<=t;
- const pick=process.argv.slice(2),all=['overmind','gatekeeper'];
- await Promise.all((pick.length?pick:all).map(async boss=>{
+ const pick=process.argv.slice(2),all=['overmind','gatekeeper','flight'],want=pick.length?pick:all;
+ const flight=async()=>{
+  const {browser,page,errors}=await open({clock:true,q:'?debug&near&fuel=30&fight=overmind',viewport:{width:640,height:420}});errs.push(errors);
+  const o=out.flight={},run=ms=>page.clock.runFor(ms);
+  await page.waitForFunction(()=>__astroRush.S.ship.fuel===30&&!__astroRush.busy&&__astroRush.S.phase==='move');
+  await page.clock.pauseAt(await page.evaluate(()=>Date.now())+3000);await run(600);
+  /* the plan, without the board: headings and banks in degrees, left positive, from a nose facing up the board */
+  o.plan=await page.evaluate(()=>{const F=(path,x,y,a,from=0)=>{const t=__astroRush.attPlan(path,x,a),h=__astroRush.flyPlan(path,x,y,from,t);
+    return h&&{h:h.map(v=>Math.round(v*180/Math.PI)),b:t.map(q=>Math.round(q.b*180/Math.PI)),y:t.map(q=>q.y)}};
+   return{back:F([[4,59,1],[4,58,1]],4,60,1),side:F([[5,60,1],[6,60,1],[7,60,1],[8,60,1]],4,60,1),bend:F([[4,61,1],[4,62,1],[5,62,1]],4,60,1),
+    climbFirst:F([[4,60,2],[3,59,2]],4,60,1),climb:F([[4,60,2],[4,60,3]],4,60,1),hold:F([],4,60,1),fromBehind:F([[3,59,1]],4,60,1,Math.PI)}});
+  const P=o.plan,turn=h=>h.slice(1).map((v,i)=>Math.abs(((v-h[i])%360+540)%360-180));
+  ok(P.back.h.every(v=>Math.abs(v)===180)&&P.back.b.every(v=>v===0),'a move straight back faces back, with no bank');
+  ok(P.side.h.every(v=>near(v,-90,12))&&Math.max(...turn(P.side.h))<=12,'a sideways zigzag is flown as one line');ok(P.side.b.every(v=>v<-20),'and banks right, the side it turned to');
+  ok(P.bend.h[0]===0&&P.bend.h[2]<P.bend.h[1]&&P.bend.h[1]<0&&Math.max(...turn(P.bend.h))<40,'a bend is flown as a curve');
+  ok(P.climbFirst.h[0]===P.climbFirst.h[1]&&P.climbFirst.h[0]>90,'a climb before the move already faces the way it goes');
+  ok(P.climb===null&&P.hold===null,'a climb in place or a hold has no heading');ok(P.fromBehind.b[0]<0,'facing back, a move to board left is a turn to its right');
+  ok(Object.values(P).every(q=>!q||q.y.every(v=>v===0)),'no extra yaw on top of the heading');
+  /* in the fight: each move starts from the same hex, two below the middle spire */
+  const look=()=>page.evaluate(()=>{const A=__astroRush,a=A.att,S=A.S,p=A.screenOf('ship'),c=A.cellScreen(S.ship.x,S.ship.y);return{f:a.face*180/Math.PI,go:a.go,phase:S.phase,x:p.x,y:p.y,sx:S.ship.x,sy:S.ship.y,busy:A.busy}});
+  const from=await page.evaluate(()=>({x:__astroRush.S.ship.x,y:__astroRush.S.ship.y}));
+  const reset=async(shot=false)=>{await page.evaluate(([f,shot])=>{const A=__astroRush,S=A.S,s=S.ship;s.x=f.x;s.y=f.y;s.alt=S.plan=1;s.fuel=30;s.hull=4;S.cf=[];S.shot=shot;S.phase='move';S.thrust=S.left=3;S.aim='N';Object.assign(A.att,{go:null,face:0,spin:0,bank:0,pitch:0});
+    for(const e of S.ents)if(e.type!=='overmind')e.alive=false;A.syncRP();A.refresh()},[from,shot]);await run(300)};
+  const go=(dx,dy,a=1)=>page.evaluate(([x,y,a])=>{const A=__astroRush;A.S.plan=a;const o=A.options().find(o=>o.x===x&&o.y===y&&o.a===a);if(o)A.doMove(o);return!!o},[from.x+dx,from.y+dy,a]);
+  const fly=async(n,max=90)=>{const a=[await look()];for(let i=0;i<max;i++){await run(20);a.push(await look());if(!a.at(-1).busy&&a.at(-1).phase==='fire')break}o[n]={ms:(a.length-1)*20};return a};
+  /* straight back: the nose comes round first, then it lifts off, then it turns to the target */
+  await reset();ok(await go(0,-2),'the move back is in reach');let a=await fly('back');
+  let t=a.findIndex(v=>Math.hypot(v.x-a[0].x,v.y-a[0].y)>3);Object.assign(o.back,{liftMs:t*20,atLift:Math.round(a[t].f),end:Math.round(a.at(-1).f)});
+  ok(near(a[t].f,180,22),'the nose is round before it lifts off');ok(t*20>=200&&t*20<=440,`and the wait is short (${t*20} ms)`);ok(near(a.at(-1).f,180,3),'it flies nose first');
+  await run(700);ok(near((await look()).f,0),'then it faces the target auto-aim took');
+  /* sideways: no swing from hex to hex */
+  await reset();await go(2,0);a=await fly('side');t=a.findIndex(v=>v.sx!==from.x);const w=a.slice(t).map(v=>v.f);o.side.swing=Math.round(Math.max(...w)-Math.min(...w));
+  ok(near(a.at(-1).f,-90,14)&&o.side.swing<=35,'it flies sideways nose first, without swinging');
+  /* a climb in place keeps the nose on the target */
+  await reset();await go(0,0,2);a=await fly('climb');ok(a.every(v=>near(v.f,0,1)),'a climb in place keeps its heading');
+  /* no target where it lands: it stays the way it flew */
+  await reset();await page.evaluate(()=>{const o=__astroRush.S.ents.find(e=>e.type==='overmind');o.was=o.down.slice();o.down=[0,1,2,3,4]});await go(-2,-1);await fly('noTarget');await run(400);a=await look();o.noTarget.f=Math.round(a.f);
+  ok(near(a.f,90,45)&&a.go!=null,'with no target in line it keeps the heading it flew');await page.evaluate(()=>{const o=__astroRush.S.ents.find(e=>e.type==='overmind');o.down=o.was;delete o.was});
+  /* Reduce motion: round at once, and no wait */
+  await page.evaluate(()=>__astroRush.setOpt('motion',true));await reset();await go(0,-2);a=await fly('reduced');ok(near(a[2].f,180,1),'Reduce motion turns at once');ok(a.length*20<=o.back.ms-150,'and lifts off without a wait');
+  await page.evaluate(()=>__astroRush.setOpt('motion',false));
+  /* the shot already spent: the nose stays the way it flew through the Overmind's turn, then finds its target */
+  await reset(true);await go(0,-2);const held=[];let n=0;
+  while(n++<400){await run(40);const v=await look();if(v.phase==='move'&&!v.busy)break;if(v.sy===from.y-2)held.push(v.f)}
+  o.spent={samples:held.length,turn:n};ok(held.length>3&&held.every(v=>near(v,180,22)),'with the shot spent it holds its heading through the enemy turn');
+  await run(100);a=await look();ok(a.go===null,'and faces its target when the next turn starts');
+  await browser.close()};
+ await Promise.all(want.map(async boss=>{if(boss==='flight')return flight();
   const {browser,page,errors}=await open({clock:true,q:'?debug&near&fuel=30&fight='+boss});errs.push(errors);
   const o=out[boss]={},run=ms=>page.clock.runFor(ms);
   await page.waitForFunction(()=>__astroRush.S.ship.fuel===30&&!__astroRush.busy&&__astroRush.S.phase==='move');
