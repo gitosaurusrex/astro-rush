@@ -976,7 +976,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.53.0',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.53.2',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -5144,7 +5144,7 @@ const settingsHtml=()=>`<h2 id="pTitle">Settings</h2>
  <p class="schint">Help for new pilots. Switch off what you no longer need; the rules stay the same either way.</p>
  <div class="setrow"><div><b>Hints</b><small>How-to steps in the Navicomputer, coaching pop-ups, the pulsing Fire ray and the free-look help card</small></div><button class="tgl" role="switch" data-sw="hints" aria-checked="true" aria-label="Hints"><span>On</span></button></div>
  <div class="setrow"><div><b>Auto-aim</b><small>Entering All Range Mode, or after you move, turns your ray onto a lined-up target (the Overmind or the Gatekeeper first). Off, the ray stays where you left it.</small></div><button class="tgl" role="switch" data-sw="autoAim" aria-checked="true" aria-label="Auto-aim"><span>On</span></button></div>
- <div class="setrow"><div><b>Course plotter warnings</b><small>Hovering a hex lists the force fields and rams on the way and the roll any warned fire there needs. The coloured hexes still show.</small></div><button class="tgl" role="switch" data-sw="plotter" aria-checked="true" aria-label="Course plotter warnings"><span>On</span></button></div>
+ <div class="setrow"><div><b>Course plotter warnings</b><small>Hovering a hex lists the force fields, rams and warned fire on the way. The coloured hexes still show.</small></div><button class="tgl" role="switch" data-sw="plotter" aria-checked="true" aria-label="Course plotter warnings"><span>On</span></button></div>
  <div class="setrow"><div><b>Threat notes</b><small>A scanned piece that can hit you this turn says so, with a warning sound. Its hit table always shows.</small></div><button class="tgl" role="switch" data-sw="threat" aria-checked="true" aria-label="Threat notes"><span>On</span></button></div>
  <div class="setrow"><div><b>Threat rings</b><small>A red ring on each hex you can fly to where a turret or ion tower can shoot you at your planned altitude, and which guns, in the course plotter. Always on in the cadet run.</small></div><button class="tgl" role="switch" data-sw="rings" aria-checked="false" aria-label="Threat rings"><span>Off</span></button></div>
  <div class="setrow"><div><b>Fire warning lines</b><small>The thin red line drawn along each warned line of fire (the Overmind's crossfire, the Gatekeeper's laser beams) during the enemy's turn, as it charges and fires. The red hexes always show.</small></div><button class="tgl" role="switch" data-sw="warn" aria-checked="true" aria-label="Fire warning lines"><span>On</span></button></div></div>

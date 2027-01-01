@@ -7,7 +7,7 @@ The [main README](../README.md) is for players. These pages are for working on t
 | [Governance](governance.md) | Who decides what, how decisions are made and recorded, the standing rules, and who updates which files |
 | [The pipeline](pipeline.md) | How a change goes from an ask to the live game: threads, branches, pull requests, previews, the docs sweep and releases |
 | [Recommendations](recommendations.md) | Proposed improvements to the process, with sources (not adopted) |
-| [Debugging and bug reports](debugging.md) | The top-down debug view, replay files and the replay viewer, the Overmind playtest, the `?debug` test helpers, and how to report a bug |
+| [Debugging and bug reports](debugging.md) | The top-down debug view, replay files and the replay viewer, the boss fight and Overmind playtests, the `?debug` test helpers, and how to report a bug |
 | [Previews and releases](releasing.md) | Where the game is hosted, Vercel previews for playtesting, how to release a version to the live site, rolling back, and the one-time setup |
 | [Development](development.md) | Running the game locally, deploying it, how the repo is laid out, the headless checks, [the follow-on checklist every change goes through](development.md#every-change-the-follow-on-checklist), versions and the changelog |
 | [The codex](codex.md) | The player's manual in `manual/`: how its pages, pictures and rule numbers are kept in step with the game, and how to add a chapter |

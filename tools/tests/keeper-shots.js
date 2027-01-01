@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
   await page.evaluate(async()=>{
    const a=__astroRush,s=a.S;
    Object.assign(s.ship,{x:4,y:a.DBG.KEEP_Y-3,alt:1,fuel:18});
-   Object.assign(s,{phase:'move',turn:12,thrust:4,roll:4,left:4,plan:1,shot:false,cf:[],lance:[]});
+   Object.assign(s,{phase:'move',turn:12,thrust:3,roll:3,left:3,plan:1,shot:false,cf:[],lance:[]});
    for(const e of s.ents)if(e.type==='fighter')e.alive=false;
    a.syncRP();a.snapCamera();a.raiseEdge(a.DBG.ARENA_Y0);
    Object.assign(a.keeper,{x:4,step:6});a.S.shot=true;await a.keeperPhase();

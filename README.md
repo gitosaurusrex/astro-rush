@@ -18,7 +18,7 @@
 
 Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housing **the Overmind**, the supercomputer coordinating a massive offensive against Earth. Its ray turrets hum. Its force fields crackle. Its Darts circle in the dark. One pilot goes in to shut it down. Good luck, cadet.
 
-**Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust. The twist is **altitude**: the height you fly at decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
+**Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust, until you reach a boss, where nothing misses. The twist is **altitude**: the height you fly at decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
 <p align="center">
   <img src="assets/cover.png" alt="Worn Astro Rush box with the red and white Skiff banking away from the Gatekeeper’s laser fire" width="420">
@@ -26,7 +26,7 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housi
 
 ## 🚀 How to play
 
-Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
+Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Against the two bosses the dice stay away: you get a steady 3 thrust a turn, every shot hits, and the board shows how the boss will answer each hex you could stop on. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
 
 The Overmind saves its worst for last. Every spire you knock out makes the rest fight harder: more of them fire, their beams start to bounce off mirrors, and the last one hunts you by altitude. How it all works is in [its codex chapter](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html).
 
@@ -49,8 +49,8 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 | [Units](https://gitosaurusrex.github.io/astro-rush/manual/units.html) | Every piece on the board and its hit table |
 | [Salvage and perks](https://gitosaurusrex.github.io/astro-rush/manual/salvage.html) | What wrecks drop, and the five perks |
 | [Hazards](https://gitosaurusrex.github.io/astro-rush/manual/hazards.html) | Walls, force fields, rams, crossfire, the altitude pulse and running dry |
-| [The Gatekeeper](https://gitosaurusrex.github.io/astro-rush/manual/gatekeeper.html) | The miniboss, its arena and its laser beams |
-| [The Overmind](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html) | Its arena, spires, crossfire, mirrors, rockets and the last spire's pulse |
+| [The Gatekeeper](https://gitosaurusrex.github.io/astro-rush/manual/gatekeeper.html) | The miniboss, its arena, how it walks, its laser beams and its relay |
+| [The Overmind](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html) | Its arena, spires, shields, crossfire, mirrors, rockets and the last spire's pulse |
 | [Missions and scoring](https://gitosaurusrex.github.io/astro-rush/manual/missions.html) | Winning and losing, the debrief, points, levels and two-pilot games |
 | [Controls and settings](https://gitosaurusrex.github.io/astro-rush/manual/controls.html) | Every mouse, touch and keyboard control, and every setting |
 
@@ -62,7 +62,7 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 
 | The Gatekeeper’s laser warnings | The Gatekeeper in Free Look |
 |---|---|
-| ![Three red paths mark the Gatekeeper’s next attack across the Skiff’s movement options](assets/screenshot-gatekeeper-arena.png) | ![The Skiff faces the Gatekeeper and its glowing red diamonds at the wall](assets/screenshot-gatekeeper-rail.png) |
+| ![Red hexes mark the Gatekeeper’s next laser beams across the Skiff’s movement options, and a gold ring shows where it will walk](assets/screenshot-gatekeeper-arena.png) | ![The Skiff faces the Gatekeeper, a three-legged walking gun with glowing red crystals, in front of the wall](assets/screenshot-gatekeeper-rail.png) |
 
 ## 🛠️ For developers
 

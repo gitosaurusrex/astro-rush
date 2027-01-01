@@ -29,9 +29,10 @@ async function facts(page){return page.evaluate(()=>{const A=__astroRush,D=A.DBG
  /* the board's regions, as board rows (internal row + 1) */
  f.rows={space:span(1,D.OUTER_Y),outer:r(D.OUTER_Y),inner:r(D.INNER_Y),sectorB:span(r(D.INNER_Y+1),r(D.ZONE_Y-1)),zone:span(r(D.ZONE_Y),r(D.MAXROW)),
   maxRow:r(D.MAXROW),spire:r(D.SPIRE_Y),armour:span(r(D.WALL_Y),D.L),overmind:span(r(D.SPIRE_Y),D.L),wake:r(D.OM_WAKE_Y),rocket:r(D.ROCKET_Y)};
- /* the Gatekeeper's arena (v0.28.0): the last rows of Sector A, with its rail on the row before the inner wall */
+ /* the Gatekeeper's arena (v0.28.0): the last rows of Sector A, with its track on the last of them, then the trench (v0.50.0)
+    and the inner wall. omPylon and gkPylon: the row each boss's Pylons rise on */
  if(D.KEEP_Y!=null){f.rows.sectorA=span(r(D.OUTER_Y+1),r(D.ARENA_Y0-1));f.rows.arena=span(r(D.ARENA_Y0),r(D.KEEP_Y));f.rows.arenaFirst=r(D.ARENA_Y0);
-  f.rows.rail=r(D.KEEP_Y);f.rows.keeperWake=r(D.KEEP_WAKE);f.keeper={fuel:T.keeperFuel,alt:'0–2'}}
+  f.rows.rail=r(D.KEEP_Y);f.rows.trench=r(D.PIT_Y);f.rows.gkPylon=r(D.ARENA_Y0+1);f.rows.omPylon=r(D.ZONE_Y+2);f.rows.keeperWake=r(D.KEEP_WAKE);f.keeper={fuel:T.keeperFuel,alt:'0–2'}}
  else f.rows.sectorA=span(r(D.OUTER_Y+1),r(D.INNER_Y-1));
  return f})}
 const pick=(o,k)=>k.split('.').reduce((v,p)=>v==null?v:v[p],o);
@@ -145,6 +146,14 @@ const SHOTS={
   await shot(page,'om-volley.jpg',wide(await lab('spires=4&shields=2&seed=10101')));
   await shot(page,'om-mirrors.jpg',wide(await lab('spires=2&shields=1&seed=10101')));
   await lab('spires=1&shields=0&seed=10101');await shot(page,'om-pulse.jpg',{x:0,y:0,width:1400,height:900});await browser.close()},
+ /* the Overmind's answer (v0.51.0), from the boss fight playtest: a move previewed, gold frames round the spires it would
+    leave open, its Pylon counting down and the hexes that line up with two spires. No turn is played */
+ async answer(){const {browser,page}=await game();
+  await page.evaluate(()=>__astroRush.startArenaLab(new URLSearchParams('fight=overmind&pylons=1&hull=4&seed=10101')));
+  await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move',null,{timeout:60000});let p=await settle(page);
+  const o=await page.evaluate(()=>{const A=__astroRush;A.S.plan=1;A.refresh();const f=A.forkHexes(1).map(h=>h.x+','+h.y),red=new Set(A.S.cf.flatMap(l=>l.hexes.map(h=>h+''))),o=A.options().filter(q=>q.a===1&&q.cost>1&&!q.ev.length&&!red.has(q.x+','+q.y));return(o.find(q=>f.includes(q.x+','+q.y))||o[0])});
+  const h=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),[o.x,o.y]);await page.mouse.move(h.x,h.y);await sleep(2500);
+  await shot(page,'om-answer.jpg',around({x:520,y:p.y-190},1040,660));await browser.close()},
  /* a die roll in the void (v0.36.0): the Skiff's shot at a turret, held just after HIT flashes */
  async roll(){const {browser,page}=await game({dice:'normal'});
   /* a turret with a clear line from 2 hexes below it, so the ray lands on the turret itself */
@@ -252,6 +261,10 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
  const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
  await shot(page,'gk-arena.jpg',around({x:(p.x+k.x)/2,y:(p.y+k.y)/2+20},1040,585),{css:true});
+ /* down to 2 hits: its diagonals turn back off the arena's sides (v0.51.0) */
+ await page.evaluate(async()=>{const A=__astroRush;A.S.lance=[];Object.assign(A.keeper,{x:3,step:3,hp:2,sh:0});await A.keeperPhase();A.S.ship.hull=4;A.setAim('N');A.refresh()});
+ await settle(page);await sleep(1500);await page.evaluate(()=>{document.getElementById('zV').style.visibility='hidden'});{const c=await page.evaluate(()=>__astroRush.cellScreen(4,__astroRush.DBG.KEEP_Y-2));await shot(page,'gk-mirrors.jpg',around(c,1040,585),{css:true})}await page.evaluate(()=>{document.getElementById('zV').style.visibility=''});
+ await page.evaluate(()=>{__astroRush.keeper.hp=3;__astroRush.S.lance=[];__astroRush.refresh()});await sleep(900);
  /* its card (the close-up is the portraits shot) */
  await page.evaluate(()=>{const A=__astroRush;A.S.shot=true;A.S.phase='fire';A.refresh();A.setSel({id:A.keeper.id})});await sleep(400);
  await page.evaluate(()=>document.getElementById('uport').click());await settle(page,await page.evaluate(()=>__astroRush.keeper.id));await sleep(1400);
