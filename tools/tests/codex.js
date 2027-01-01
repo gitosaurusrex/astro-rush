@@ -261,17 +261,17 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
  const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
  await shot(page,'gk-arena.jpg',around({x:(p.x+k.x)/2,y:(p.y+k.y)/2+20},1040,585),{css:true});
- /* its right leg cut: two lines left, and posts that stand two turns (v0.54.0) */
- await page.evaluate(async()=>{const A=__astroRush;A.S.posts=[];A.S.lance=A.lanceLines(3).filter(l=>l.d!=='SE');Object.assign(A.keeper,{x:3,step:3,legs:['SW','S'],hp:2,sh:0});await A.keeperPhase();A.S.ship.hull=4;A.setAim('N');A.refresh()});
+ /* its right crystal destroyed: two lines left, and posts that stand two turns (v0.54.0) */
+ await page.evaluate(async()=>{const A=__astroRush;A.S.posts=[];A.S.lance=A.lanceLines(3).filter(l=>l.d!=='SE');Object.assign(A.keeper,{x:3,step:3,gems:['SW','S'],hp:2,sh:0});await A.keeperPhase();A.S.ship.hull=4;A.setAim('N');A.refresh()});
  await settle(page);await sleep(1500);await page.evaluate(()=>{document.getElementById('zV').style.visibility='hidden'});{const c=await page.evaluate(()=>__astroRush.cellScreen(4,__astroRush.DBG.KEEP_Y-2));await shot(page,'gk-wounded.jpg',around(c,1040,585),{css:true})}await page.evaluate(()=>{document.getElementById('zV').style.visibility=''});
- await page.evaluate(()=>{Object.assign(__astroRush.keeper,{legs:['SW','S','SE'],hp:3});__astroRush.S.lance=[];__astroRush.S.posts=[];__astroRush.refresh()});await sleep(900);
+ await page.evaluate(()=>{Object.assign(__astroRush.keeper,{gems:['SW','S','SE'],hp:3});__astroRush.S.lance=[];__astroRush.S.posts=[];__astroRush.refresh()});await sleep(900);
  /* its card (the close-up is the portraits shot) */
  await page.evaluate(()=>{const A=__astroRush;A.S.shot=true;A.S.phase='fire';A.refresh();A.setSel({id:A.keeper.id})});await sleep(400);
  await page.evaluate(()=>document.getElementById('uport').click());await settle(page,await page.evaluate(()=>__astroRush.keeper.id));await sleep(1400);
  await cardShot(page,'card-keeper.png');
  await page.evaluate(()=>__astroRush.setSel(null));
- /* one leg left, shot from straight below it: the fall; catch the wall sinking */
- await park(await page.evaluate(()=>__astroRush.keeper.x),D.A0+1,1);await page.evaluate(()=>{__astroRush.S.lance=[];Object.assign(__astroRush.keeper,{legs:['S'],hp:1,sh:0})});await settle(page);
+ /* one crystal left, shot from straight below it: the fall; catch the wall sinking */
+ await park(await page.evaluate(()=>__astroRush.keeper.x),D.A0+1,1);await page.evaluate(()=>{__astroRush.S.lance=[];Object.assign(__astroRush.keeper,{gems:['S'],hp:1,sh:0})});await settle(page);
  {await page.evaluate(()=>{const A=__astroRush;A.S.shot=false;A.S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh()});
   const f=page.evaluate(()=>__astroRush.doFire());
   await page.waitForFunction(()=>__astroRush.cine.on,null,{timeout:15000});await sleep(Number(process.env.SINK_MS||4400));
@@ -282,14 +282,14 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  await page.evaluate(()=>{const A=__astroRush;A.S.bank={k:'deflector'};A.S.perk=null;A.S.phase='move';A.refresh()});await sleep(500);
  const r=await rect(page,'#panel .status');await shot(page,'gk-banked.png',{x:r.x-2,y:r.y-12,width:r.width+4,height:r.height+14});
  await browser.close()};
-/* the checkpoint after the Gatekeeper (v0.44.0): a forced hit on a Gatekeeper with one leg left, then the Skiff downed in Sector B,
+/* the checkpoint after the Gatekeeper (v0.44.0): a forced hit on a Gatekeeper with one crystal left, then the Skiff downed in Sector B,
    so the DEFEAT banner leads with Continue (as tools/tests/checkpoint.js stages it; no gameplay) */
 SHOTS.checkpoint=async()=>{const {browser,page}=await game();
  await page.evaluate(()=>__astroRush.setOpt('motion',true));
  await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;
   for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type)&&q.y<D.INNER_Y)q.alive=false;
   s.x=4;s.y=D.ARENA_Y0+1;s.alt=1;s.fuel=9;s.hull=2;S.shot=false;S.phase='move';S.thrust=3;S.plan=1;S.cf=[];S.lance=[];A.syncRP();
-  Object.assign(A.keeper,{legs:['S'],hp:1});A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();await A.doFire()});
+  Object.assign(A.keeper,{gems:['S'],hp:1});A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();await A.doFire()});
  await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:20000});
  await page.evaluate(()=>__astroRush.setOpt('motion',false));
  await page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;s.x=4;s.y=D.INNER_Y+6;s.alt=1;A.syncRP();s.hull=0;A.refresh();

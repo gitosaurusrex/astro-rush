@@ -450,9 +450,9 @@ function p2Ray(G, x, y, a, d) {
     const sec = g.spireOf(cx, cy);
     if (sec >= 0 || cy >= g.WALL_Y) { const om = p2om(G); if (!om || !om.alive || a >= 3 || sec < 0 || om.down.includes(sec)) return null; const sh = om.shields.includes(sec); if (sh && !armY(G, y)) return null; return { e: om, sec, r, need: needOf(G, r), ...p2Behind(G, sh) }; }
     if (c.w > a) return null;
-    const es = p2at(G, cx, cy).filter(e => blocksAlt(e, a)), leg = es.length && es[0].type === 'keeper' ? DiceFree.LEG_AT[d] : undefined;
-    if (es.length && es[0].type === 'keeper' && !es[0].legs.includes(leg)) return null;   // each leg only along its own line
-    if (es.length) return { e: es[0], leg, r, need: needOf(G, r), ...p2Behind(G, !!es[0].sh) };
+    const es = p2at(G, cx, cy).filter(e => blocksAlt(e, a)), gem = es.length && es[0].type === 'keeper' ? DiceFree.GEM_AT[d] : undefined;
+    if (es.length && es[0].type === 'keeper' && !es[0].gems.includes(gem)) return null;   // each crystal only along its own line
+    if (es.length) return { e: es[0], gem, r, need: needOf(G, r), ...p2Behind(G, !!es[0].sh) };
     if (c.f >> a & 1) return null;
   }
   return null;
@@ -483,7 +483,7 @@ function p2Score(G, o, shotNow) {
   const hullW = s.hull <= 1 ? 4.5 : s.hull === 2 ? 3 : 2.2, fuelW = s.fuel <= 4 ? 1.5 : s.fuel <= 8 ? 0.8 : 0.35;
   const kp = p2keeper(G), fighting = kp && kp.alive && inArena(G, s.y);
   let v = p2zone(s.y) || fighting ? 0 : (g.hy(o.x, o.y) - g.hy(s.x, s.y)) * 0.75;
-  if (fighting) v -= Math.max(...g.keeperWays(kp.x, kp.step, null, kp.legs).map(w => Math.abs(w.x - o.x))) * 0.25 + Math.max(0, g.ARENA_Y0 + 1 - o.y) * 0.3 + (o.a >= 3 ? 0.4 : 0);
+  if (fighting) v -= Math.max(...g.keeperWays(kp.x, kp.step, null, kp.gems).map(w => Math.abs(w.x - o.x))) * 0.25 + Math.max(0, g.ARENA_Y0 + 1 - o.y) * 0.3 + (o.a >= 3 ? 0.4 : 0);
   v -= p2Exp(G, o.x, o.y, o.a) * hullW + (o.zap + o.ram + o.burn) * hullW + o.fuel * fuelW;
   const sh = p2Shot(G, o.x, o.y, o.a); v += Math.max(sh ? sh.v : 0, shotNow ? shotNow.v : 0);
   if (s.fuel <= 12 || s.hull < 3) for (const e of G.ents) { if (!e.alive || (e.type !== 'fuel' && e.type !== 'repair')) continue; const dy = e.y - o.y; if (dy < 1 || dy > 6) continue; const want = e.type === 'fuel' ? (s.fuel <= 6 ? 2.2 : 1.2) : (s.hull <= 2 ? 1.8 : 0.8); v += want * Math.max(0, 1 - Math.abs(e.x - o.x) / 3) * (o.a === 0 ? 1 : o.a === 1 ? 0.6 : 0.3); }
@@ -514,7 +514,7 @@ function p2Fire(G, st, sh) {
   if (G.planner && p2zone(G.ship.y)) G.planner.observeShot(sh.e.type);
   if (PK && (!armY(G, G.ship.y) || G.perk?.k !== 'lock')) PK.shot(G, sh); st.shots++; if (sh.need > 1 && d6(G) < sh.need) return; st.hits++;
   if (sh.sh) { if (sh.e.type === 'keeper') sh.e.sh = 0; else { sh.e.shields = sh.e.shields.filter(i => i !== sh.sec); G.df.n = Math.max(0, G.df.n - 1); } return; }
-  if (sh.leg) { sh.e.legs = sh.e.legs.filter(d => d !== sh.leg); sh.e.hp = sh.e.legs.length; G.lance = (G.lance || []).filter(l => l.d !== sh.leg); }   // its warned line goes with the leg
+  if (sh.gem) { sh.e.gems = sh.e.gems.filter(d => d !== sh.gem); sh.e.hp = sh.e.gems.length; G.lance = (G.lance || []).filter(l => l.d !== sh.gem); }   // its warned line goes with the crystal
   else sh.e.hp--;
   if (sh.pierce) { if (PK) PK.end(G, 'pierced'); else G.perk = null; }
   if (sh.e.type === 'overmind') {
@@ -698,9 +698,9 @@ function p2KeeperPhase(G) {
   const what = DiceFree.clock(p2Spots(), G.df, 'gk', s, p2Taken(G), !k.sh);
   if (what === 'rise') p2Raise(G, G.df.kp.at, 'gk'); if (what === 'shield') k.sh = 1;
   const x0 = k.x, hit = o => DIR6.some(d => { const h = p2Ray(G, o.x, o.y, o.a, d); return h && h.e === k; });
-  const see = x => { k.x = x; return { now: hit({ x: s.x, y: s.y, a: s.alt }), costs: p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz && hit(o)).map(o => o.cost), trod: g.lanceLines(x, G.ents).some(l => k.legs.includes(l.d) && l.stop && l.stop.type === 'gen') }; };
-  const ways = g.keeperWays(x0, k.step, s, k.legs); k.x = p2Seen(G, () => DiceFree.stride(g, ways, see)).x;
-  G.lance = DiceFree.stomps({ W, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.legs, k.x, s, G.ents, G.cells, G.posts); if (PK && p2Aim(G)) PK.use(G, 'fooled');
+  const see = x => { k.x = x; return { now: hit({ x: s.x, y: s.y, a: s.alt }), costs: p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz && hit(o)).map(o => o.cost), trod: g.lanceLines(x, G.ents).some(l => k.gems.includes(l.d) && l.stop && l.stop.type === 'gen') }; };
+  const ways = g.keeperWays(x0, k.step, s, k.gems); k.x = p2Seen(G, () => DiceFree.stride(g, ways, see)).x;
+  G.lance = DiceFree.stomps({ W, lanceLines: g.lanceLines, stepsFrom: g.stepsFrom }, k.gems, k.x, s, G.ents, G.cells, G.posts); if (PK && p2Aim(G)) PK.use(G, 'fooled');
   k.step = g.strideOf(d6(G));
 }
 function runP2Bot(n, ap, opt, tune, from, pk) {

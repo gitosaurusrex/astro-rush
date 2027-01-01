@@ -15,8 +15,8 @@
 //            turns, and its Pylon adds a shield every 2 turns
 //
 // The Gatekeeper's fight (v0.54.0, design/gatekeeper-fight/README.md) also keeps, on the mission:
-//   legs     on the Gatekeeper itself: the legs it still stands on, out of LEGS. hp is always how many that is
-//   S.lance  the lines it will stomp at the end of your turn, one from each leg, warned in red
+//   gems     on the Gatekeeper itself: the red crystals it has left, out of GEMS. hp is always how many that is
+//   S.lance  the lines it will stomp at the end of your turn, one from each crystal, warned in red
 //   S.posts  the light posts standing now, [{x, y, t}]. t: how many more of your turns they stand
 (function(root) {
 'use strict';
@@ -84,12 +84,12 @@ const trodden = (df, boss) => setClock(df,boss,{at:0,t:EVERY+1,next:0});
 const threat = (now, costs) => costs.reduce((v,c) => v+6/c, now ? 360 : 0);
 
 // ---- the Gatekeeper ----
-// Its three legs. Each one stomps a line across the arena, and each can only be hit along its own line: fire N, straight up
-// the column, for the middle leg; NE, up its down-left line, for the left leg; NW for the right leg. All three cut: it falls.
-const LEGS = ['SW','S','SE'], LEG_AT = {N:'S',NE:'SW',NW:'SE'};
-const legsOf = k => k.legs || LEGS.slice(0,k.hp);
-// Your turns its posts stand for: one, or two once it has lost a leg.
-const burn = (df, k) => df.hard || legsOf(k).length < LEGS.length ? 2 : 1;
+// Its three red crystals. Each one marks a line for the stomp across the arena, and each can only be hit along its own line: fire N, straight up
+// the column, for the middle one; NE, up its down-left line, for the left; NW for the right. All three destroyed: it falls.
+const GEMS = ['SW','S','SE'], GEM_AT = {N:'S',NE:'SW',NW:'SE'};
+const gemsOf = k => k.gems || GEMS.slice(0,k.hp);
+// Your turns its posts stand for: one, or two once it has lost a crystal.
+const burn = (df, k) => df.hard || gemsOf(k).length < GEMS.length ? 2 : 1;
 
 // Its stomp: the warned lines erupt into light posts, and posts whose time is up fall (before the new ones erupt,
 // even on the same hex). Returns the posts that stand now, those that fell, and the Pylon a line ran into, if any: that stomp destroys it.
@@ -101,11 +101,11 @@ function erupt(df, k, lines, posts) {
   return {posts:[...now.values()], fell, pylon:hit ? hit.stop : null}
 }
 
-// The columns it may stop on. Once a wound leaves it only one of its side legs, it stays EDGE columns clear of the arena's
-// side that leg points at, so the leg's line is always long enough to use. Returns [lowest, highest].
+// The columns it may stop on. Once a wound leaves it only one of its side crystals, it stays EDGE columns clear of the arena's
+// side that crystal points at, so its line is always long enough to use. Returns [lowest, highest].
 const EDGE = 3;
-function limits(g, legs) {
-  const l = legs.includes('SW'), r = legs.includes('SE');
+function limits(g, gems) {
+  const l = gems.includes('SW'), r = gems.includes('SE');
   return [l && !r ? EDGE : 0, r && !l ? g.W-1-EDGE : g.W-1]
 }
 // Its walk: n hexes along the rail from column x, setting off dir (-1 left, 1 right) and turning back at the limits. It
@@ -132,17 +132,17 @@ function stride(g, ways, see) {
   return best
 }
 
-// The lines its legs will stomp next, once it stands on column x: each runs to the arena's edge, or to its own Pylon. A
+// The lines it will stomp next, one from each crystal it has left, once it stands on column x: each runs to the arena's edge, or to its own Pylon. A
 // line that would leave the Skiff no free hex is held back. A free hex is off every line, and reached by staying or with
 // one thrust, without flying into a post. Only a hex it can fly to counts: not one behind a wall (the sealed wall is right
 // behind the rail) or a force field, or with a piece on it.
-function stomps(g, legs, x, ship, ents, cells, posts) {
+function stomps(g, gems, x, ship, ents, cells, posts) {
   const open = ([a,b,alt]) => cells[b][a].w <= alt && !(cells[b][a].f >> alt & 1) && !ents.some(e => e.alive && e.x === a && e.y === b)
     && !posts.some(p => p.x === a && p.y === b);
   const exits = [[ship.x,ship.y],...g.stepsFrom(ship.x,ship.y,ship.alt,true).filter(open)];
   // full: past a Pylon that stops the line today, since shooting it before you move lets the line run on
   const clear = ls => exits.some(([a,b]) => !ls.some(l => (l.full || l.hexes).some(([u,v]) => u === a && v === b)));
-  const all = g.lanceLines(x,ents).filter(l => legs.includes(l.d));
+  const all = g.lanceLines(x,ents).filter(l => gems.includes(l.d));
   while (all.length && !clear(all)) {
     const i = all.findIndex(l => clear(all.filter(q => q !== l)));
     all.splice(i < 0 ? all.length-1 : i,1)
@@ -175,7 +175,7 @@ function guard(live, n, now, reach) {
   return best
 }
 
-const api = {THRUST,EVERY,FUEL,create,cap,shieldTurns,spots,clockOf,open,clock,tick,shot,trodden,LEGS,LEG_AT,legsOf,burn,erupt,EDGE,limits,walk,stride,stomps,CLEAR,strikes,fooled,guard};
+const api = {THRUST,EVERY,FUEL,create,cap,shieldTurns,spots,clockOf,open,clock,tick,shot,trodden,GEMS,GEM_AT,gemsOf,burn,erupt,EDGE,limits,walk,stride,stomps,CLEAR,strikes,fooled,guard};
 if (typeof module === 'object' && module.exports) module.exports = api;
 else root.DiceFree = api;
 })(globalThis);

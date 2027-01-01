@@ -106,7 +106,7 @@ function create(R) {
     const ents = S.ents.map(e => {
       const c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt | 0, hp: e.hp, alive: !!e.alive, zone: e.zone, wait: !!e.wait, hunt: e.hunt | 0, step: e.step, boss: e.boss, sh: e.sh };
       if (e.type === 'overmind') { c.shields = (e.shields || []).slice(); c.down = (e.down || []).slice(); }
-      if (e.type === 'keeper') c.legs = DF_ ? DF_.legsOf(e).slice() : [];
+      if (e.type === 'keeper') c.gems = DF_ ? DF_.gemsOf(e).slice() : [];
       return c;
     });
     const s = S.ship;
@@ -125,7 +125,7 @@ function create(R) {
     for (let i = 0; i < ents.length; i++) {
       const e = st.ents[i], c = { fresh: e.fresh, id: e.id, type: e.type, x: e.x, y: e.y, alt: e.alt, hp: e.hp, alive: e.alive, zone: e.zone, wait: e.wait, hunt: e.hunt, step: e.step, boss: e.boss, sh: e.sh };
       if (e.type === 'overmind') { c.shields = e.shields.slice(); c.down = e.down.slice(); }
-      if (e.type === 'keeper') c.legs = e.legs;
+      if (e.type === 'keeper') c.gems = e.gems;
       ents[i] = c;
     }
     return {
@@ -286,8 +286,8 @@ function create(R) {
       if (ix.g[k] >= 0 && a < SPEC[st.ents[ix.g[k]].type].h) hit = ix.g[k];
       for (const ai of ix.air) { const e = st.ents[ai]; if (e.alt === a && e.y * W + e.x === k && (hit < 0 || ai < hit)) hit = ai; }
       if (hit >= 0) { const e = st.ents[hit], sh = !!e.sh, pierce = sh && free && lock;
-        let leg; if (e.type === 'keeper') { leg = DF_.LEG_AT[D[d]]; if (!e.legs.includes(leg)) return null; }   // each leg only along its own line
-        return { e, i: hit, sec: -1, r, need, d, leg, sh: sh && !pierce, pierce, free }; }
+        let gem; if (e.type === 'keeper') { gem = DF_.GEM_AT[D[d]]; if (!e.gems.includes(gem)) return null; }   // each crystal only along its own line
+        return { e, i: hit, sec: -1, r, need, d, gem, sh: sh && !pierce, pierce, free }; }
       if (ix.f[k] >> a & 1) return null;
     }
     return null;
@@ -331,8 +331,8 @@ function create(R) {
     if (v < h.need) return false;
     const e = st.ents[h.i];
     if (h.sh) { if (e.type === 'keeper') e.sh = 0; else { e.shields = e.shields.filter(i => i !== h.sec); st.df.n = Math.max(0, st.df.n - 1); } return true; }
-    // a cut leg takes its warned line with it
-    if (h.leg) { e.legs = e.legs.filter(d => d !== h.leg); e.hp = e.legs.length; st.lance = st.lance.filter(l => l.d !== h.leg); } else e.hp--;
+    // a destroyed crystal takes its warned line with it
+    if (h.gem) { e.gems = e.gems.filter(d => d !== h.gem); e.hp = e.gems.length; st.lance = st.lance.filter(l => l.d !== h.gem); } else e.hp--;
     // a knocked-out spire's warned fan never fires (v0.44.4)
     if (e.type === 'overmind') { e.down.push(h.sec); if (h.pierce) e.shields = e.shields.filter(i => i !== h.sec); st.cf = st.cf.filter(l => l.sec !== h.sec); if (e.hp <= 0) kill(st, e); }
     else if (e.hp <= 0) kill(st, e);
@@ -411,8 +411,8 @@ function create(R) {
     const what = DF_.clock(R, d, 'gk', s, taken(st), !kp.sh);
     if (what === 'rise') raisePylon(st, DF_.spots(R, 'gk')[d.kp.at - 1], 'gk');
     if (what === 'shield') kp.sh = 1;
-    const trod = nx => R.lanceLines(nx, st.ents).some(l => kp.legs.includes(l.d) && l.stop && l.stop.type === 'gen');
-    kp.x = DF_.stride(R, R.keeperWays(kp.x, kp.step, s, kp.legs), nx => { kp.x = nx; return sights(st, kp, (now, reach) => ({ now: now.length > 0, costs: reach.map(o => o.cost), trod: trod(nx) })); }).x;
+    const trod = nx => R.lanceLines(nx, st.ents).some(l => kp.gems.includes(l.d) && l.stop && l.stop.type === 'gen');
+    kp.x = DF_.stride(R, R.keeperWays(kp.x, kp.step, s, kp.gems), nx => { kp.x = nx; return sights(st, kp, (now, reach) => ({ now: now.length > 0, costs: reach.map(o => o.cost), trod: trod(nx) })); }).x;
   }
   /* the Overmind's response, in the game's order. rnd: the bot's own dice. */
   function enemy(st, rnd) {
@@ -461,7 +461,7 @@ function create(R) {
       const lit = DF_.erupt(st.df, kp, lines, st.posts); st.posts = lit.posts;
       if (lit.pylon) { const e = st.ents.find(q => q.alive && q.id === lit.pylon.id); if (e) { kill(st, e); DF_.trodden(st.df, 'gk'); } }
       freeKeeper(st, kp);
-      st.lance = DF_.stomps(R, kp.legs, kp.x, s, st.ents, st.cells, st.posts);
+      st.lance = DF_.stomps(R, kp.gems, kp.x, s, st.ents, st.cells, st.posts);
       kp.step = R.strideOf(d6(rnd));
     } else { st.lance = []; st.posts = []; }
     const om = omOf(st);
@@ -584,10 +584,10 @@ function create(R) {
   /* fuel pods on the board: TUNE.fuelPods in each of Sectors A and B (3 each before v0.24.0) */
   const PODS = 2 * (R.TUNE.fuelPods || 3);
   const fuelNeed = (y, hp, khp) => Math.max(0, ZONE_Y - y) / 2.6 + 2 + hp * 1.6 + khp * 1.5;
-  /* KD[leg][kx*N+k]: hexes from k to the nearest arena hex with a line (4 hexes) to that leg of a Gatekeeper at column kx */
+  /* KD[gem][kx*N+k]: hexes from k to the nearest arena hex with a line (4 hexes) to that crystal of a Gatekeeper at column kx */
   const KD = {};
   if (ARENA) for (const d of [0, 1, 5]) {
-    const at = KD[DF_.LEG_AT[D[d]]] = new Int8Array(W * N);
+    const at = KD[DF_.GEM_AT[D[d]]] = new Int8Array(W * N);
     for (let kx = 0; kx < W; kx++) {
       const kk = KEEP_Y * W + kx, on = [];
       for (let y = ARENA_Y0; y <= KEEP_Y; y++) for (let x = 0; x < W; x++) {
@@ -629,7 +629,7 @@ function create(R) {
     // the sealed wall has no gate while the Gatekeeper stands: the keeper features weigh the fight instead
     if (y < ZONE_Y) for (const wr of WALLS) { if (y >= wr || wr - y > 5) continue; if (!(ix.sealed && wr === R.INNER_Y)) gate = ix.gate[wr][x * 4 + a] * (6 - (wr - y)) / 5; break; }
     const kp = ix.kp, kAlive = !!(kp && kp.alive);
-    const kline = kAlive && y >= KEEP_WAKE - 2 && y <= KEEP_Y ? Math.min(3, Math.max(...R.keeperWays(kp.x, kp.step, null, kp.legs).map(w => Math.min(...kp.legs.map(d => KD[d][w.x * N + k]))))) : 0;   // it picks the worse of the two hexes it can reach
+    const kline = kAlive && y >= KEEP_WAKE - 2 && y <= KEEP_Y ? Math.min(3, Math.max(...R.keeperWays(kp.x, kp.step, null, kp.gems).map(w => Math.min(...kp.gems.map(d => KD[d][w.x * N + k]))))) : 0;   // it picks the worse of the two hexes it can reach
     let spire = 0;
     if (y >= ZONE_Y - 8 && om && om.alive) { let bd = 9; for (let i = 0; i < SPIRES.length; i++) if (!ix.shut.includes(i)) bd = Math.min(bd, DIST[(SPIRE_Y * W + SPIRES[i]) * N + k]); spire = Math.min(8, Math.max(0, bd - 2)); }
     return { x, y, a, fuel, hull, hp: om && om.alive ? om.hp : 0, sh: ix.nSh, open: ix.nOpen, gens: ix.nGens, pods, reps, rocket, gate, spire, podLine,
@@ -667,8 +667,8 @@ function create(R) {
       save(q); if (h.sec >= 0) { q.sh--; q.open++; } hv = EV(q, c, -1, hull) + (h.sec < 0 ? 0.03 : 0); restore(q);
     } else if (h.e.type === 'overmind' && h.e.hp <= 1) hv = 1;
     else {
-      // (a cut leg's line never erupts: its hit goes if no other line covers the hex)
-      const safe = h.leg && !st.lance.some(l => l.d !== h.leg && cfHexes(st, l).some(([hx, hy]) => hy * W + hx === k));
+      // (a destroyed crystal's line never erupts: its hit goes if no other line covers the hex)
+      const safe = h.gem && !st.lance.some(l => l.d !== h.gem && cfHexes(st, l).some(([hx, hy]) => hy * W + hx === k));
       let kills = -1; if (h.e.hp <= 1 || safe) for (let t = 0; t < c; t++) if (TI[t] === h.i) { kills = h.i; break; }
       save(q); const changed = hitQ(q, h.e);
       hv = !changed && kills < 0 ? base : EV(q, c, kills, q.hull - SAVE.hull + hull);

@@ -15,7 +15,7 @@ const assert=require('node:assert/strict');
    for(const e of s.ents)if(e.type==='fighter')e.alive=false;
    a.syncRP();a.snapCamera();a.raiseEdge(a.DBG.ARENA_Y0);
    Object.assign(a.keeper,{x:4,step:6});a.S.shot=true;await a.keeperPhase();
-   Object.assign(a.keeper,{x:4,step:3,sh:0});s.lance=a.rules.DiceFree.stomps({W:9,...a.rules},a.rules.DiceFree.LEGS,4,s.ship,s.ents,s.cells,s.posts);s.shot=false;a.syncRP();   // its lines from the middle, shield down
+   Object.assign(a.keeper,{x:4,step:3,sh:0});s.lance=a.rules.DiceFree.stomps({W:9,...a.rules},a.rules.DiceFree.GEMS,4,s.ship,s.ents,s.cells,s.posts);s.shot=false;a.syncRP();   // its lines from the middle, shield down
    a.setAim('N');a.refresh()
   });
   await page.waitForFunction(()=>document.getElementById('toast').hasAttribute('data-off'));

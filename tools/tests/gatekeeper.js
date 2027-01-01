@@ -1,10 +1,10 @@
 // The Gatekeeper, its arena and the sealed wall (v0.28.0): node gatekeeper.js
 // The inner wall and the dark trench in front of it (v0.50.0) are sealed (every hex SEAL_W tall) and the Gatekeeper waits on its row in front of it at full HP. Inside
 // the arena (ARENA_Y0..KEEP_Y) the Skiff flies six ways but never back below the arena's first row, and nothing reaches
-// past the sealed wall. The Gatekeeper's turn (v0.54.0): it stomps the lines it warned of, one for each leg it still has (a hit
+// past the sealed wall. The Gatekeeper's turn (v0.54.0): it stomps the lines it warned of, one for each crystal it has left (a hit
 // costs a shield), their red hexes fade out instead of snapping off and light posts stand there, it walks its roll along its
 // row (v0.49.0: 1 hex a pip, turning back at the ends, over the Skiff rather than onto it), and it warns of its next lines.
-// Each leg is cut from its own line. The third plays the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
+// Each crystal is destroyed from its own line. The third plays the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
 // and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on with its full uses (v0.37.0: 3 shots, rolls or volleys; a Deflector until it absorbs a hit).
 // Since v0.31.0 the arena then powers down before control returns: its tinted rows flicker out row by row, from
 // its row back, and the arena is plain hexes (forward moves only, no Hold position, the ray straight ahead).
@@ -19,7 +19,7 @@ const {open,start}=require('./lib');
  out.start=await page.evaluate(()=>{const A=__astroRush,S=A.S,D=A.DBG,k=A.keeper;
   return{k:k&&{x:k.x,y:k.y,hp:k.hp,alive:k.alive},wall:S.cells[D.INNER_Y].map(c=>c.w+(c.seal?'s':'')),pit:A.cine.pit,arena:A.cine.arena,D:{A0:D.ARENA_Y0,KY:D.KEEP_Y,IY:D.INNER_Y,SW:D.SEAL_W}}});
  const D=out.start.D;
- ok(out.start.k&&out.start.k.x===4&&out.start.k.y===D.KY&&out.start.k.hp===3&&out.start.k.alive,'Gatekeeper on its row with three legs');
+ ok(out.start.k&&out.start.k.x===4&&out.start.k.y===D.KY&&out.start.k.hp===3&&out.start.k.alive,'Gatekeeper on its row with three crystals');
  /* v0.50.0: the walker's three legs. The wall closes in on three sides on every other column, so check them all: no leg may
     be inside the wall where it stands, nor halfway through a step either way */
  out.legs=await page.evaluate(()=>{const A=__astroRush,x0=A.keeper.x,bad=[];let n=0;
@@ -65,24 +65,27 @@ const {open,start}=require('./lib');
   return{x:A.keeper.x,said,lance:S.lance.map(l=>({d:l.d,n:l.hexes.length,ys:l.hexes.map(h=>h[1])}))}});
  ok(out.slide.x===out.slide.said&&[3,5].includes(out.slide.x),'a step of 1 walks it 1 hex, the way the preview said');
  ok(out.slide.lance.map(l=>l.d).sort().join()==='S,SE,SW'&&out.slide.lance.every(l=>l.ys.every(y=>y>=D.A0&&y<=D.KY)),'three warned lines (down-left, straight down, down-right), inside the arena');
- ok((out.slide.lance.find(l=>l.d==='S')||{n:0}).n===D.KY-D.A0,'the hind leg\'s line runs down its column to the arena floor');
+ ok((out.slide.lance.find(l=>l.d==='S')||{n:0}).n===D.KY-D.A0,'the middle crystal\'s line runs down its column to the arena floor');
  // v0.33.0: every hex you can hit it from is on a line
  out.fanCover=await page.evaluate(()=>{const A=__astroRush,S=A.S,k=A.keeper,D=A.DBG,on=new Set(S.lance.flatMap(l=>l.hexes.map(h=>h+'')));let lined=0,off=0;
   for(const d of['S','SW','SE'])for(const[x,y]of A.hex.hexLine(k.x,D.KEEP_Y,d,4))if(y>=D.ARENA_Y0){lined++;if(!on.has(x+','+y))off++}return{lined,off}});
  ok(out.fanCover.lined>0&&out.fanCover.off===0,'no hex in ray range of the Gatekeeper is left off its lines');
  if(process.env.SHOT){await page.waitForTimeout(400);await page.screenshot({path:process.env.SHOT+'-lance.png'})}
  // stand on a line: it hits for certain, the Gatekeeper walks 6 hexes (from F, left to A and back to B, or right to I and back to F), and the old hexes fade
+ const size=page.viewportSize();await page.setViewportSize({width:500,height:400});   // small, so software rendering draws enough frames to see the charge grow
  out.hit=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,[x,y]=S.lance[0].hexes[0];s.x=x;s.y=y;s.alt=1;A.syncRP();
-  const h0=s.hull;A.keeper.x=5;A.keeper.step=6;let done=false;const fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);await new Promise(r=>setTimeout(r,40))}
-  for(const f of A.fxInfo())fx.add(f.split(':')[0]);return{lost:h0-s.hull,x:A.keeper.x,fx:[...fx]}});   // the fade can outlast the phase when die rolls are Off
+  const h0=s.hull;A.keeper.x=5;A.keeper.step=6;let done=false;const ch=[],fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);{const c=A.charge(),st=A.stomp();ch.push([Math.min(c.S,c.SW,c.SE),st.on?st.a:0,S.posts.length,st.i])}await new Promise(r=>setTimeout(r,25))}
+  for(const f of A.fxInfo())fx.add(f.split(':')[0]);const up=ch.findIndex(c=>c[2]),rise=ch.slice(0,up);return{lost:h0-s.hull,x:A.keeper.x,fx:[...fx],charge:{grows:rise.every((c,i)=>!i||c[0]>=rise[i-1][0])&&rise.some(c=>c[0]>.05&&c[0]<.95&&c[1]>0),land:rise.at(-1)[0],end:ch.at(-1)[0],leg:rise.at(-1)[3],rise:rise.map(c=>c[0].toFixed(2)+'@'+c[1].toFixed(2)).filter((v,i,a)=>v!==a[i-1])}}});   // the fade can outlast the phase when die rolls are Off
+ await page.setViewportSize(size);
  ok(out.hit.lost===1,'the stomp costs a shield');ok([1,5].includes(out.hit.x),'6 hexes take it to its row\'s end and back: '+out.hit.x);
  ok(out.hit.fx.includes('fade'),'spent lines fade out');
+ ok(out.hit.charge.grows&&out.hit.charge.land>.9&&out.hit.charge.end===0,'its crystals charge as the foreleg lifts, peak as the foot lands, then let go: '+JSON.stringify(out.hit.charge));ok(out.hit.charge.leg<2,'it stomps with a foreleg');
  // it never lands on the Skiff: it goes one hex further, over it
  out.block=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship;A.keeper.x=0;s.x=1;s.y=A.DBG.KEEP_Y;s.alt=1;A.syncRP();S.lance=[];A.keeper.step=1;await A.keeperPhase();const x=A.keeper.x;Object.assign(A.keeper,{x:5,sh:0});return x});
  ok(out.block===2,'it steps over the Skiff rather than land on it');
- // three legs cut: the cinematic
+ // three crystals destroyed: the cinematic
  await park(5,D.A0+1,1,3);
- const hit=async(leg,dir,last)=>{await page.evaluate(([leg,dir])=>{const A=__astroRush,[x,y]=A.lanceLines(A.keeper.x).find(l=>l.d===leg).hexes[2];Object.assign(A.S.ship,{x,y});A.syncRP();A.S.shot=false;A.S.phase='move';A.setAim(dir);A.clearRolls();A.forceRolls(6);A.refresh()},[leg,dir]);
+ const hit=async(gem,dir,last)=>{await page.evaluate(([gem,dir])=>{const A=__astroRush,[x,y]=A.lanceLines(A.keeper.x).find(l=>l.d===gem).hexes[2];Object.assign(A.S.ship,{x,y});A.syncRP();A.S.shot=false;A.S.phase='move';A.setAim(dir);A.clearRolls();A.forceRolls(6);A.refresh()},[gem,dir]);
   const lz=await page.evaluate(()=>{const l=__astroRush.laser();return l.k==='ent'?l.e.type:l.k});ok(lz==='keeper','ray lines up on the Gatekeeper');
   if(!last){await page.evaluate(()=>__astroRush.doFire());await idle();return}
   const p=page.evaluate(()=>__astroRush.doFire());
@@ -94,8 +97,9 @@ const {open,start}=require('./lib');
   if(await page.evaluate(()=>__astroRush.cine.on))await page.keyboard.press('Space');out.skipped=Date.now();await p;out.skipMs=Date.now()-out.skipped};
  out.fuel0=await page.evaluate(()=>{__astroRush.S.ship.fuel=20;return 20});
  out.edgeUp=await page.evaluate(async D=>{await __astroRush.raiseEdge(D.A0);return __astroRush.edge},D);ok(out.edgeUp.on&&out.edgeUp.k===1,'the arena\'s edge field is up');
- await page.evaluate(()=>{__astroRush.S.posts=[{x:0,y:__astroRush.DBG.ARENA_Y0,t:2}]});await hit('SW','NE');await hit('SE','NW');
- out.hp=await page.evaluate(()=>__astroRush.keeper.hp);ok(out.hp===1,'two legs cut, one to go');
+ await page.evaluate(()=>{__astroRush.S.posts=[{x:0,y:__astroRush.DBG.ARENA_Y0,t:2}]});await hit('SW','NE');out.parts=await page.evaluate(()=>__astroRush.keeperParts());await hit('SE','NW');
+ out.hp=await page.evaluate(()=>__astroRush.keeper.hp);ok(out.hp===1,'two crystals destroyed, one to go');
+ ok(out.parts.gems.join()==='S,SE'&&out.parts.legs.length===3&&out.parts.legs.every(Boolean),'a hit takes only that line\'s crystal, and all three legs stay whole: '+JSON.stringify(out.parts));
  await hit('S','N',true);await idle();
  ok(out.cine&&out.cine.bars&&out.cine.body,'letterbox bars during the cinematic');
  ok(out.cine&&out.cine.mood==='hush','music cut');ok(out.cine&&out.cine.posts===0,'light posts down before the cinematic');ok(out.cine&&out.cine.lance===0,'warned lance cleared (fading)');
@@ -126,14 +130,14 @@ const {open,start}=require('./lib');
  // Reduce motion: a fresh mission, the cinematic still plays (cuts), and ends cleanly
  await page.evaluate(()=>{__astroRush.setOpt('motion',true);__astroRush.newGame(1)});await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});
  await park(4,D.A0+1,1,3);
- out.rm=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;Object.assign(k,{legs:['S'],hp:1});S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
+ out.rm=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;Object.assign(k,{gems:['S'],hp:1});S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
   const t0=performance.now();await A.doFire();return{ms:performance.now()-t0,alive:k.alive,wall:S.cells[A.DBG.INNER_Y].every(c=>!c.w),reduce:A.reduceMotion()}});
  ok(out.rm.reduce&&!out.rm.alive&&out.rm.wall,'reduce motion: still destroyed and the wall clears');
  out.rmArena=await page.evaluate(()=>__astroRush.cine.arena);ok(out.rmArena===0,'reduce motion: the arena marks just switch off');
  // the dissolve itself, unskipped: each row strobes and goes out, the Gatekeeper's row first
  await page.evaluate(()=>{__astroRush.setOpt('motion',false);__astroRush.newGame(1)});await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:15000});
  await park(4,D.A0+1,1,3);
- out.dis=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;Object.assign(k,{legs:['S'],hp:1});S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
+ out.dis=await page.evaluate(async()=>{const A=__astroRush,S=A.S,k=A.keeper;Object.assign(k,{gems:['S'],hp:1});S.lance=[];S.shot=false;S.phase='move';A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();
   const trace=[];let done=false;const p=A.doFire().then(()=>done=true);
   const camAt=[];while(!done){const c=A.cine;if(c.on&&c.arenaOp.length){trace.push(c.arenaOp);if(c.arenaOp.some(v=>v<1))camAt.push(c.cam)}await new Promise(r=>requestAnimationFrame(r))}
   const n=trace.length?trace[0].length:0,outAt=i=>{const j=trace.findIndex(t=>t[i]===0);return j<0?trace.length:j};
