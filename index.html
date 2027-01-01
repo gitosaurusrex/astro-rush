@@ -942,7 +942,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
   <li><b>Two perks change here.</b> <b>Targeting lock:</b> your next shot at a shielded boss goes through the shield and hits what is behind it, which uses up the lock. The shield stays up. <b>Ghost signal:</b> the boss aims at the hex you started the turn on, marked in violet, not the one you stop on. Up to 3 turns; rockets still find you.</li>
   <li><b>The Gatekeeper</b> guards the sealed inner wall at the end of Sector A. It carries three red crystals. Destroy all three and the wall sinks away. Each crystal can only be hit along its own line, from ALT 0–2: fire straight up its column for the middle crystal, up and to the right for its left crystal, up and to the left for its right crystal.</li>
   <li><b>Its shield is its Pylon.</b> While the Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, and stays down until the next one rises 2 turns later. That is your opening.</li>
-  <li><b>The stomp.</b> Three red lines cross the arena, and the hex you stopped on and the six around it turn red too, so keep moving. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a plasma flare erupts on every red hex. Destroy a crystal from its line and that line doesn't erupt this turn. The flares burn through your next two turns. Flying onto a flare's hex costs one shield at any altitude, but only one a turn however many you cross. Staying on one is free, and your ray passes through them.</li>
+  <li><b>The stomp.</b> Three red lines cross the arena, and the hex you stopped on and the six around it turn red too, so keep moving. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a plasma flare erupts on every red hex. Destroy a crystal from its line and that line doesn't erupt this turn. The flares burn through your next two turns. Every flare you fly into costs one shield, at any altitude: cross two and stop on a third, and you lose three. Staying on one is free until the next stomp hits it, and your ray passes through them.</li>
   <li><b>Its walk.</b> After the stomp it walks 1 to 6 hexes left or right, turning back at the ends. Gold frames mark the two hexes it can reach, and it picks the one that leaves you the worse shot. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. Wherever you cross, the fight starts with your Skiff in the middle of the back row, at the altitude you flew in on. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. It starts with 4 shields, one fewer for each sector Pylon you destroyed; with both destroyed, its first arena Pylon also comes 2 turns late. Before each of your turns it moves its shields to the spires you can hit most easily, but one spire always stays open. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one.</li>
@@ -1493,8 +1493,8 @@ function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue
  return out}
 /* Every (hex, altitude) this turn's thrust reaches. 1 thrust per hex step, 1 per altitude level, level changes in any
    number and any order. Walls and ground pieces block; force fields and air units can be flown through (each costs a
-   shield). Flying onto a hex with one of the Gatekeeper's plasma flares costs one too, at any altitude, but only once a move
-   however many it crosses; staying on one, or climbing there, is free. For each destination the search keeps the path with the fewest hazards, then the fewest climbs (fuel), then
+   shield). Flying onto a hex with one of the Gatekeeper's plasma flares costs one too, at any altitude, every time; staying
+   on one, or climbing there, is free. For each destination the search keeps the path with the fewest hazards, then the fewest climbs (fuel), then
    the least thrust. */
 function moveSearch(thrust){const s=S.ship,key=(x,y,a)=>x+','+y+','+a;
  const blocked=(x,y,a)=>S.cells[y][x].w>a||at(x,y).some(e=>!isAir(e)&&blocksAlt(e,a));
@@ -1503,7 +1503,7 @@ function moveSearch(thrust){const s=S.ship,key=(x,y,a)=>x+','+y+','+a;
  for(let k=0;k<thrust&&front.length;k++){const next=new Map();
   for(const st of front)for(const[x,y,a]of stepsFrom(st.x,st.y,st.a,arm(st.y))){if(blocked(x,y,a))continue;
    const ev=st.ev.slice();if(S.cells[y][x].f>>a&1)ev.push({k:'zap',x,y,a});
-   if((x!==st.x||y!==st.y)&&onPost(x,y)&&!ev.some(v=>v.k==='burn'))ev.push({k:'burn',x,y,a});
+   if((x!==st.x||y!==st.y)&&onPost(x,y))ev.push({k:'burn',x,y,a});
    const air=at(x,y).find(e=>isAir(e)&&e.alt===a&&!st.ev.some(v=>v.id===e.id));if(air)ev.push({k:'ram',x,y,a,what:SPEC[air.type].name,id:air.id});
    const ns={x,y,a,cost:st.cost+1,haz:ev.length,climb:st.climb+(a>st.a?1:0),path:st.path.concat([[x,y,a]]),ev},kk=key(x,y,a);
    if(better(ns,next.get(kk)))next.set(kk,ns);if(better(ns,best.get(kk)))best.set(kk,ns)}
@@ -2374,7 +2374,7 @@ function bladeGeo(a,b,w0,w1,d0,d1,out){const v=(x,y,z)=>new THREE.Vector3(x,y,z)
  quad([...ends[0]].reverse(),0);quad(ends[1],0);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
 const keepEdge=new THREE.LineBasicMaterial({color:0x6fe2ff,transparent:true,opacity:.95,toneMapped:false});
-function buildKeeper(){const g=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group(),streaks=[],gems=[],gemDir={},guns={},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function buildKeeper(){const g=new THREE.Group(),body=new THREE.Group(),hull=new THREE.Group(),feet=[],footMat=glow('keepFoot',0xff2445,.7).clone(),streaks=[],gems=[],gemDir={},guns={},V=(x,y,z)=>new THREE.Vector3(x,y,z);
  g.add(body);hull.position.set(...KEEP_HULL);body.add(hull);
  const hot=glow('keepHot',0xff2445,.95,false);
  const shell=(key,make,seed,parent)=>{const geo=G(key,make),m=mesh(geo,voidMat(seed,1.2,.8,streaks,THREE.DoubleSide),0,0,0,parent);m.add(new THREE.LineSegments(G(key+'E',()=>new THREE.EdgesGeometry(geo,20)),keepEdge));return m};
@@ -2390,13 +2390,13 @@ function buildKeeper(){const g=new THREE.Group(),body=new THREE.Group(),hull=new
   shell('keepThigh'+i,()=>bladeGeo(at(r*.46,1),at(r*.86,1.46),.09,.2,.06,.11,o),20+i,L);
   shell('keepShin'+i,()=>bladeGeo(at(r*.94,1.4),at(r,0),.22,.02,.14,.02,o),30+i,L);
   const knee=at(r*.9,1.42),kh=halo(L,'keepKnee',0xff2145,knee.x,knee.y,knee.z,.5,.6);kh.rotation.y=Math.PI/4;
-  const foot=new THREE.Mesh(G('keepFoot',()=>new THREE.RingGeometry(.07,.12,6).rotateX(-Math.PI/2)),glow('keepFoot',0xff2445,.7));foot.position.set(x,.02,z);L.add(foot);
+  const foot=new THREE.Mesh(G('keepFoot',()=>new THREE.RingGeometry(.07,.12,6).rotateX(-Math.PI/2)),footMat);foot.position.set(x,FOOT_Y,z);L.add(foot);feet.push(foot);
   if(d)gun(L,d,.13);return L});
  /* light and gaps don't take a click (solidHit), so an unseen solid between the legs does: a tap on the middle of it scans it */
  const touch=new THREE.Mesh(hexPrism(.42,1.3),mat('keepTouch',0,{transparent:true,opacity:0,depthWrite:false,colorWrite:false}));touch.position.set(KEEP_HULL[0],.05,KEEP_HULL[2]);body.add(touch);
  setShadow(g);g.traverse(o=>{if(o.isMesh&&o.material.blending===THREE.AdditiveBlending)o.castShadow=o.receiveShadow=false});touch.castShadow=false;
  const pips=hpPips(DiceFree.GEMS.length,1.76);g.add(pips);
- g.userData={streaks,pips,gems,body,gemDir,guns,hull,legs,under};return g}
+ g.userData={streaks,pips,gems,body,gemDir,guns,hull,legs,feet,footMat,rings:{v:1},under};return g}
 /* a destroyed crystal is gone, glow and all; the leg or hull that held it is unharmed */
 function keeperWounds(u,up){for(const d in u.guns)u.guns[d].visible=up.includes(d)}
 /* The walk. A step carries the body from one hex of its row to the next, k from 0 to 1 along (dx, dz). Each leg stays planted
@@ -2406,7 +2406,12 @@ function keeperGait(u,k,dx,dz,t){const still=reduceMotion(),mid=Math.sin(k*Math.
  u.hull.position.set(hx,hy_+(still?0:.025*Math.sin(t*1.6))-.06*mid,hz);u.hull.rotation.set(0,0,-Math.sign(dx)*.12*mid);
  u.legs.forEach((L,i)=>{const p0=Math.max(0,Math.min(1,(k-first[i]*.22)/.5)),p=p0*p0*(3-2*p0),up=Math.sin(p*Math.PI);
   L.rotation.set(0,0,0);L.position.set((p-k)*dx,.26*up,(p-k)*dz)});
- if(STOMP.on)keeperRear(u,STOMP)}
+ if(STOMP.on)keeperRear(u,STOMP);
+ keeperFeet(u)}
+/* The red ring under a foot is light on the deck, so it shows only while that foot stands there (the user's ask): it goes as the
+   leg lifts, in a step or the stomp, and comes back as the foot lands. */
+const FOOT_Y=.02,footAt=new THREE.Vector3();
+function keeperFeet(u){u.footMat.opacity=.7*u.rings.v;u.feet.forEach((f,i)=>{const L=u.legs[i];f.visible=u.rings.v>0&&footAt.copy(f.position).applyQuaternion(L.quaternion).add(L.position).y<FOOT_Y+.012})}
 /* The stomp (the user's ask): it rears up on its other legs and slams one foot down. Leg i swings about the middle of the
    hull by angle a, the hull leans back by lean and drops by dip. The deck's shake, the boom (SFX.keeperStomp) and the wave of
    plasma flares all start as the foot lands (keeperStomps). */
@@ -3251,7 +3256,7 @@ const TACTICS={
  fighter:'Change altitude to slip it, or match its altitude and shoot first.',
  missile:'Follow the dots. Pink means it hits you on its next flight. It flies 2 hexes the first time, then 3, adjusting altitude one level per hex. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
- keeper:'Destroy its three red crystals, each along its own line from ALT 0–2: straight up its column for the middle one, up-right for its left one, up-left for its right one. The red lines erupt when your turn ends, and so do the hexes round the one you stopped on, so move at least two hexes every turn. A crystal destroyed from its line cancels that line for the turn. Its shield comes back every turn while its Pylon stands: destroy the Pylon first, then you have 2 turns to hit crystals. Plasma flares burn for two turns where it stomped: flying into them costs one shield a turn, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
+ keeper:'Destroy its three red crystals, each along its own line from ALT 0–2: straight up its column for the middle one, up-right for its left one, up-left for its right one. The red lines erupt when your turn ends, and so do the hexes round the one you stopped on, so move at least two hexes every turn. A crystal destroyed from its line cancels that line for the turn. Its shield comes back every turn while its Pylon stands: destroy the Pylon first, then you have 2 turns to hit crystals. Plasma flares burn for two turns where it stomped: each one you fly into costs a shield, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
  overmind:'Every shot hits, yours and its own. Line up on a spire from ALT 0–2: straight up its column, or along a diagonal. One hit knocks out an open spire, and a shield takes one hit and breaks. On its turn it moves its shields to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires (the small arrows) are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Its lines'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots). The bosses never miss: 'YES' */
@@ -4169,7 +4174,7 @@ function freeTip(k){const T=DiceFree.THRUST;
   cost:S.phase==='move'&&ghostOpt()?null:{t:'Ray gun',b:'In All Range Mode your ray hits anything it lines up with. A shield takes the hit and breaks.'},
   'step-fire':{t:'Step 2 · Attack',b:'One free shot every turn, before or after you move, along any of the six hex lines, up to '+rayRange()+' hexes. It always hits. A shield takes the hit and breaks.'},
   'step-enemy':{t:'Step 3 · The Overmind',b:'Everything warned happens: rockets that reach you hit, and red hexes are hit for certain. Then its Pylon counts down, it answers the hex you stopped on, and it warns of its next shots.'},
-  'lg-zap':{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path costs a shield: it flies into the Gatekeeper\'s plasma flares (one shield a turn, however many it crosses), or rams a rocket.'},
+  'lg-zap':{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path costs a shield: it flies into the Gatekeeper\'s plasma flares (one shield for each), or rams a rocket.'},
   'lg-cf':{t:'Warned fire',b:`Red${OPT.cb?' cross-hatched':''} hexes are hit for certain when your turn ends, at the altitude you plan. At ALT 3, the Overmind's reflected beams pass beneath you. All the lines together cost one shield. A rocket costs its own.`}}[k]||null}
 function tipFor(k){const s=S.ship;
  if(k&&diceFree()){const f=freeTip(k);if(f)return f}
@@ -4264,8 +4269,10 @@ function defaultGuide(){const s=S.ship;
  if(S.phase==='move'&&!busy){const g=ghostOpt();
   if(g){const c=moveFuel(g),items=[`Thrust: <b>${g.cost}</b> of ${S.thrust}${g.cost<S.thrust?` (${S.thrust-g.cost} unspent is lost)`:''}`,`Fuel: <b>−${c}</b>${c>=s.fuel?' <span class="bad">(your last fuel)</span>':''}`];
    const pl=OPT.plotter,z=g.ev.filter(e=>e.k==='zap').length;if(z&&pl)items.push(`<span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`);
-   if(pl&&g.ev.some(e=>e.k==='burn'))items.push(perkOn('deflector')?'<span class="ok">Flies into a plasma flare: your Deflector absorbs it.</span>':'<span class="warn">Flies into a plasma flare: −1 shield.</span>');
+   const fl=g.ev.filter(e=>e.k==='burn').length,soak=fl&&perkOn('deflector')?1:0,hurt=g.ev.length-soak;
+   if(pl&&fl){const on=fl>1?`${fl} plasma flares`:'a plasma flare',n=fl-soak;items.push(n?`<span class="warn">Flies into ${on}: ${soak?'your Deflector absorbs the first, then ':''}−${plural(n,'shield')}.</span>`:`<span class="ok">Flies into ${on}: your Deflector absorbs it.</span>`)}
    const rm=g.ev.find(e=>e.k==='ram');if(rm&&pl)items.push(`<span class="warn">Rams a ${esc(rm.what)}: −1 shield, and it's destroyed.</span>`);
+   if(pl&&hurt>=s.hull&&S.mode!=='train')items.push('<span class="bad">This path destroys your Skiff.</span>');
    const course=pl&&rocketCourse(g);
    if(course&&course.hit)items.push(`<span class="bad">Homing rocket reaches you here · it hits.</span>`);
    if(S.pulse===g.a)items.push(`<span class="bad">Pulse at ALT ${g.a}. Change altitude to avoid losing a shield.</span>`);
@@ -4576,14 +4583,14 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
  const what=o.cost===0?'Hold position':o.path.every(([x,y])=>x===s.x&&y===s.y)?'Change altitude':'Fly';
  log(o.loop?`Somersault on ${cn(o.x,o.y)} at ALT ${o.a}, looping through ALT ${o.top}: ${o.cost} of ${plural(S.thrust,'thrust')} (fuel −${c})`:`${what} to ${cn(o.x,o.y)} at ALT ${o.a}: ${o.cost} of ${plural(S.thrust,'thrust')} (${c?`fuel −${c}`:'free on the cadet run'})`);
  if(o.loop){ST().loops=(ST().loops||0)+1;loopFx.dir=o.top>o.a?1:-1;loopFx.k=0;sfx('menuConfirm')}
- const plan=o.loop?null:attPlan(o.path,s.x,s.alt);let lit=false;
+ const plan=o.loop?null:attPlan(o.path,s.x,s.alt);
  for(const[i,[x,y,a]]of o.path.entries()){const moved=x!==s.x||y!==s.y;if(plan)attTo(plan[i]);
   if(o.loop)await tween(loopFx,{k:(i+1)/o.path.length},330);else await tween(sp,{x:x+.5,y:hy(x,y),z:a+.45},moved?190:170);s.x=x;s.y=y;s.alt=a;
   const air=at(x,y).find(e=>isAir(e)&&e.alt===a);
   if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,type:air.type,at:cn(x,y)});await kill(air,true)}
   if(S.cells[y][x].f>>a&1){zap(x+.5,hy(x,y),a+.45);damage(1,`Force field at ${cn(x,y)}`,false,{name:'Force field',at:cn(x,y)})}
-  /* into the Gatekeeper's plasma flares: one shield a move, however many it crosses. A Deflector absorbs it */
-  if(moved&&!lit&&onPost(x,y)&&s.hull>0){lit=true;boom(x+.5,hy(x,y),a+.45,0xffb432);damage(1,`You fly into a plasma flare at ${cn(x,y)}`,true,{name:'Plasma flare',type:'keeper',at:cn(x,y)})}
+  /* into the Gatekeeper's plasma flares: one shield for each it lands on. A Deflector absorbs the first */
+  if(moved&&onPost(x,y)&&s.hull>0){boom(x+.5,hy(x,y),a+.45,0xffb432);damage(1,`You fly into a plasma flare at ${cn(x,y)}`,true,{name:'Plasma flare',type:'keeper',at:cn(x,y)})}
   if(s.hull>0&&moved){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)await pickUp(sv)}
   if(s.hull<=0)break}
  loopFx.k=0;attTo(null);
@@ -4906,8 +4913,8 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  closeChoice();setSel(null);hover=null;
  /* the music cuts, the lance fades, and the camera swings down to the deck in front of the Gatekeeper */
  if(AU.el){fadeOut(AU.el,250);AU.el=null}AU.mood='hush';
- /* the warned lines, the plasma flares and the trench go first, then the cinematic cuts in */
- fadeLance();S.posts=[];await fadePit(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;CINE.cam=true;document.body.classList.add('cine');
+ /* the warned lines, the plasma flares, the rings under its feet and the trench go first, then the cinematic cuts in */
+ fadeLance();S.posts=[];{const u=EM.get(e.id)?.g.userData;if(u?.rings)tween(u.rings,{v:0},rm?1:320)}await fadePit(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;CINE.cam=true;document.body.classList.add('cine');
  const cv_=$('cine');cv_.hidden=false;void cv_.offsetWidth;cv_.classList.add('on');refresh();
  /* stand on the far side from the Skiff so it never fills the foreground */
  const side=s.x+.5<kx?1:s.x+.5>kx?-1:(kx<4.5?1:-1);
@@ -5675,7 +5682,7 @@ if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domain
    return g.userData.legs.map(L=>{let deep=0;L.traverse(o=>{if(!o.isMesh||o.material.blending===THREE.AdditiveBlending)return;const q=o.geometry.attributes.position;
     for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(o.matrixWorld);
      for(let c=Math.max(0,x-2);c<=Math.min(W-1,x+2);c++){const a=Math.abs(v.x-c-.5),b=Math.abs(-v.z-hy(c,INNER_Y)),r=.652;deep=Math.max(deep,Math.min(r*.75-b,(r-a-b*2/3)/1.202))}}});return+deep.toFixed(3)})},
-  startArenaLab,openModal,labStats,planVolley,lightPosts:()=>LIT.map(p=>{const s=postLook(p);return{x:p.x,y:p.y,falling:p.end!=null,wait:+(p.at-litClock).toFixed(0),...(s||{h:0,r:0,a:0,hot:0})}}),stomp(v){if(v)Object.assign(STOMP,v);return{...STOMP}},charge(v){if(v)Object.assign(KCH,v);return{...KCH}},keeperParts(){const u=EM.get(keeper().id).g.userData;return{legs:u.legs.map(L=>L.visible&&L.children.every(m=>m.visible||Object.values(u.guns).includes(m))),gems:Object.keys(u.guns).filter(d=>u.guns[d].visible).sort()}},mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
+  startArenaLab,openModal,labStats,planVolley,lightPosts:()=>LIT.map(p=>{const s=postLook(p);return{x:p.x,y:p.y,falling:p.end!=null,wait:+(p.at-litClock).toFixed(0),...(s||{h:0,r:0,a:0,hot:0})}}),stomp(v){if(v)Object.assign(STOMP,v);return{...STOMP}},charge(v){if(v)Object.assign(KCH,v);return{...KCH}},keeperParts(){const u=EM.get(keeper().id).g.userData;return{legs:u.legs.map(L=>L.visible&&L.children.every(m=>m.visible||u.feet.includes(m)||Object.values(u.guns).includes(m))),feet:u.feet.map(f=>f.visible),lift:u.feet.map((f,i)=>+(footAt.copy(f.position).applyQuaternion(u.legs[i].quaternion).add(u.legs[i].position).y-FOOT_Y).toFixed(3)),gems:Object.keys(u.guns).filter(d=>u.guns[d].visible).sort()}},mirrors:()=>reflectors.map(r=>({k:r.k,visible:r.body.visible,point:mirrorPoint(r.l)}))});
  window.__astroRush.DBG={FIGHT_START,SPEC,VERSION,gunNeed,SALVAGE,PERKS,dartsFor,SECT_NAME,ZONE_Y,WALL_Y,SPIRE_Y,SPIRES,MAXROW,W,L,COLS,OUTER_Y,INNER_Y,OM_WAKE_Y,ROCKET_Y,ARENA_Y0,KEEP_Y,KEEP_WAKE,SEAL_W,PIT_Y,keeperWalk,keeperWays,strideOf};
  const dv=document.createElement('script');dv.src='debug-view.js?v='+VERSION;document.head.appendChild(dv);
  /* the autopilot bot (autopilot.js): not in the game's UI yet, so it loads only here, for tools/tests/autopilot.js.

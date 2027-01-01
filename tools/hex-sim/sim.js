@@ -421,7 +421,7 @@ function p2Options(G, thrust) {
       let zap = st.zap, ram = st.ram; const rams = st.rams.slice();
       if (G.cells[y][x].f >> a & 1) zap++;
       const air = p2at(G, x, y).find(e => isAir(e) && e.alt === a && !rams.includes(e.id)); if (air) { ram++; rams.push(air.id); }
-      const burn = st.burn || ((x !== st.x || y !== st.y) && postAt(G, x, y) ? 1 : 0);   // one shield a move, however many plasma flares
+      const burn = st.burn + ((x !== st.x || y !== st.y) && postAt(G, x, y) ? 1 : 0);   // one shield for every plasma flare it lands on
       const ns = { x, y, a, cost: st.cost + 1, haz: zap + ram + burn, zap, ram, burn, rams, climb: st.climb + (a > st.a ? 1 : 0), path: st.path.concat([[x, y, a]]) }, kk = key(x, y, a);
       if (better(ns, next.get(kk))) next.set(kk, ns); if (better(ns, best.get(kk))) best.set(kk, ns);
     }
@@ -527,12 +527,12 @@ function p2Land(G, o) { const at = game().FIGHT_START; return at && !p2zone(G.sh
 // fly a move option; false if the mission ended on the way (shields or fuel)
 function p2Move(G, st, best) {
   const s = G.ship, land = p2Land(G, best);
-  s.fuel -= best.fuel; st.fuelBurn += best.fuel; let lit = false;
+  s.fuel -= best.fuel; st.fuelBurn += best.fuel;
   for (const [px, py, pa] of best.path) {
     const moved = px !== s.x || py !== s.y; s.x = px; s.y = py; s.alt = pa;
     const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { G.myRam = true; dmg(G, 1, 'ram'); G.myRam = false; air.alive = false; if (PK && s.hull > 0) PK.drop(G, air); }
     if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
-    if (moved && !lit && postAt(G, px, py)) { lit = true; G.postHits = (G.postHits || 0) + 1; dmg(G, 1, 'plasma flare'); }
+    if (moved && postAt(G, px, py)) { G.postHits = (G.postHits || 0) + 1; dmg(G, 1, 'plasma flare'); }
     if (s.hull <= 0) return false;
     if (PK && moved) PK.collectAt(G, px, py);
   }

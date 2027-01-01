@@ -74,10 +74,11 @@ const {open,start}=require('./lib');
  // stand on a line: it hits for certain, the Gatekeeper walks 6 hexes (from F, left to A and back to B, or right to I and back to F), and the old hexes fade
  const size=page.viewportSize();await page.setViewportSize({width:500,height:400});   // small, so software rendering draws enough frames to see the charge grow
  out.hit=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,[x,y]=S.lance[0].hexes[0];s.x=x;s.y=y;s.alt=1;A.syncRP();
-  const h0=s.hull;A.keeper.x=5;A.keeper.step=6;let done=false;const ch=[],fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);{const c=A.charge(),st=A.stomp();ch.push([Math.min(c.S,c.SW,c.SE),st.on?st.a:0,S.posts.length,st.i])}await new Promise(r=>setTimeout(r,25))}
-  for(const f of A.fxInfo())fx.add(f.split(':')[0]);const up=ch.findIndex(c=>c[2]),rise=ch.slice(0,up);return{lost:h0-s.hull,x:A.keeper.x,fx:[...fx],charge:{grows:rise.every((c,i)=>!i||c[0]>=rise[i-1][0])&&rise.some(c=>c[0]>.05&&c[0]<.95&&c[1]>0),land:rise.at(-1)[0],end:ch.at(-1)[0],leg:rise.at(-1)[3],rise:rise.map(c=>c[0].toFixed(2)+'@'+c[1].toFixed(2)).filter((v,i,a)=>v!==a[i-1])}}});   // the fade can outlast the phase when die rolls are Off
+  const h0=s.hull;A.keeper.x=5;A.keeper.step=6;let done=false;const ch=[],feet=[],fx=new Set(),p=A.keeperPhase().then(()=>done=true);while(!done){for(const f of A.fxInfo())fx.add(f.split(':')[0]);{const c=A.charge(),st=A.stomp();ch.push([Math.min(c.S,c.SW,c.SE),st.on?st.a:0,S.posts.length,st.i]);const f=A.keeperParts();f.feet.forEach((on,i)=>feet.push([on,f.lift[i],st.on?'stomp':'walk']))}await new Promise(r=>setTimeout(r,25))}
+  for(const f of A.fxInfo())fx.add(f.split(':')[0]);const up=ch.findIndex(c=>c[2]),rise=ch.slice(0,up);return{lost:h0-s.hull,x:A.keeper.x,fx:[...fx],feet:{bad:feet.filter(([on,y])=>on?y>.02:y<=.005).slice(0,4),up:['stomp','walk'].map(w=>feet.some(q=>!q[0]&&q[2]===w)),end:A.keeperParts().feet},charge:{grows:rise.every((c,i)=>!i||c[0]>=rise[i-1][0])&&rise.some(c=>c[0]>.05&&c[0]<.95&&c[1]>0),land:rise.at(-1)[0],end:ch.at(-1)[0],leg:rise.at(-1)[3],rise:rise.map(c=>c[0].toFixed(2)+'@'+c[1].toFixed(2)).filter((v,i,a)=>v!==a[i-1])}}});   // the fade can outlast the phase when die rolls are Off
  await page.setViewportSize(size);
  ok(out.hit.lost===1,'the stomp costs a shield');ok([1,5].includes(out.hit.x),'6 hexes take it to its row\'s end and back: '+out.hit.x);
+ ok(!out.hit.feet.bad.length&&out.hit.feet.up.every(Boolean)&&out.hit.feet.end.every(Boolean),'the red ring under a foot shows only while that foot is on the deck, in the stomp and the walk: '+JSON.stringify(out.hit.feet));
  ok(out.hit.fx.includes('fade'),'spent lines fade out');
  ok(out.hit.charge.grows&&out.hit.charge.land>.9&&out.hit.charge.end===0,'its crystals charge as the foreleg lifts, peak as the foot lands, then let go: '+JSON.stringify(out.hit.charge));ok(out.hit.charge.leg<2,'it stomps with a foreleg');
  // it never lands on the Skiff: it goes one hex further, over it
@@ -90,7 +91,7 @@ const {open,start}=require('./lib');
   if(!last){await page.evaluate(()=>__astroRush.doFire());await idle();return}
   const p=page.evaluate(()=>__astroRush.doFire());
   await page.waitForFunction(()=>__astroRush.cine.on,null,{timeout:15000});
-  out.cine=await page.evaluate(()=>({posts:__astroRush.S.posts.length,bars:!document.getElementById('cine').hidden,body:document.body.classList.contains('cine'),mood:__astroRush.audio.mood,lance:__astroRush.S.lance.length}));
+  out.cine=await page.evaluate(()=>({posts:__astroRush.S.posts.length,feet:__astroRush.keeperParts().feet,bars:!document.getElementById('cine').hidden,body:document.body.classList.contains('cine'),mood:__astroRush.audio.mood,lance:__astroRush.S.lance.length}));
   out.lockedFL=await page.evaluate(()=>{document.getElementById('zF').click();return __astroRush.freeLook().on});ok(!out.lockedFL,'free look locked during the cinematic');
   if(process.env.SHOT){await page.waitForTimeout(1800);await page.screenshot({path:process.env.SHOT+'-cine.png'});await page.waitForTimeout(2600);await page.screenshot({path:process.env.SHOT+'-sink.png'})}
   else await page.waitForTimeout(1200);
@@ -102,7 +103,7 @@ const {open,start}=require('./lib');
  ok(out.parts.gems.join()==='S,SE'&&out.parts.legs.length===3&&out.parts.legs.every(Boolean),'a hit takes only that line\'s crystal, and all three legs stay whole: '+JSON.stringify(out.parts));
  await hit('S','N',true);await idle();
  ok(out.cine&&out.cine.bars&&out.cine.body,'letterbox bars during the cinematic');
- ok(out.cine&&out.cine.mood==='hush','music cut');ok(out.cine&&out.cine.posts===0,'plasma flares down before the cinematic');ok(out.cine&&out.cine.lance===0,'warned lance cleared (fading)');
+ ok(out.cine&&out.cine.mood==='hush','music cut');ok(out.cine&&out.cine.posts===0,'plasma flares down before the cinematic');ok(out.cine&&!out.cine.feet.some(Boolean),'no rings under its feet in the cinematic');ok(out.cine&&out.cine.lance===0,'warned lance cleared (fading)');
  ok(out.skipMs<4000,'Space skips the rest');
  out.after=await page.evaluate(()=>{const A=__astroRush,S=A.S;return{alive:A.keeper.alive,wall:S.cells[A.DBG.INNER_Y].map(c=>c.w),fuel:S.ship.fuel,salv:(S.salv||[]).filter(q=>q.bank).map(q=>({x:q.x,y:q.y,k:q.perk})),cine:A.cine,score:S.score,phase:S.phase}});
  out.edgeAfter=await page.evaluate(()=>__astroRush.edge);ok(!out.edgeAfter.on,'the edge field sinks with the arena');

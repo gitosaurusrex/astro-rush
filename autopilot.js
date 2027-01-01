@@ -222,7 +222,7 @@ function create(R) {
           if (ix.w[k] > a || a < ix.gh[k]) continue;
           let zap = n.zap, ram = n.ram, rams = n.rams;
           if (ix.f[k] >> a & 1) zap++;
-          const burn = n.burn || (k !== n.k ? ix.pst[k] : 0);   // one shield a move, however many flares it crosses
+          const burn = n.burn + (k !== n.k ? ix.pst[k] : 0);   // one shield for every flare it lands on
           for (const ai of ix.air) {
             const e = st.ents[ai];
             if (e.alt === a && e.y * W + e.x === k && !(rams && rams.includes(e.id))) { ram++; rams = rams ? rams.concat([e.id]) : [e.id]; break; }
@@ -340,12 +340,12 @@ function create(R) {
   }
   function fly(st, n) {
     const s = st.ship, ci = cellInfo(st.cells), outside = !inZone(s.y);
-    s.fuel = Math.max(0, s.fuel - n.fuel); let lit = false;
+    s.fuel = Math.max(0, s.fuel - n.fuel);
     for (const [x, y, a] of pathOf(n)) {
       const moved = x !== s.x || y !== s.y; s.x = x; s.y = y; s.alt = a;
       for (const e of st.ents) if (e.alive && isAir(e) && e.x === x && e.y === y && e.alt === a) { e.alive = false; s.hull--; if (s.hull <= 0) st.over = 'lost'; break; }
       if (ci.f[y * W + x] >> a & 1) { s.hull--; if (s.hull <= 0) st.over = 'lost'; }
-      if (moved && !lit && s.hull > 0 && st.posts.some(p => p.x === x && p.y === y)) { lit = true; damage(st, true); }
+      if (moved && s.hull > 0 && st.posts.some(p => p.x === x && p.y === y)) damage(st, true);
       if (s.hull > 0 && moved) { const c = st.salv.findIndex(q => q.x === x && q.y === y); if (c >= 0 && (st.salv[c].kind !== 'perk' || st.salv[c].bank || activate(st, st.salv[c].perk))) collect(st, c); }
       if (s.hull <= 0) break;
     }
@@ -684,7 +684,7 @@ function create(R) {
      could be taken before it instead, and pv[i] is the move's value with pres[i] taken first. */
   function score(st, ix, n, canShoot, pres) {
     const s = st.ship, x = n.k % W, y = (n.k / W) | 0, a = n.a;
-    // the Deflector absorbs flying into the light, and that uses it up
+    // the Deflector absorbs the first flare it flies into, and that uses it up
     const soak = n.burn && perkOn(st, 'deflector') ? 1 : 0;
     let hull = s.hull - n.haz + soak; const fuel = s.fuel - n.fuel, dead = -1 + y * 1e-3;
     const pv = pres.length ? new Array(pres.length) : null;

@@ -100,10 +100,14 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   r.pylon=[A.rules.DiceFree.shieldTurns(S.df,'gk'),A.rules.DiceFree.shieldTurns(S.df,'om')];
   /* a red hex costs one shield when it stomps, at every altitude, however many lines cross it; the posts under you cost nothing more to leave */
   r.under=[];for(const alt of[0,3]){await park(4,4,Y+2,alt);S.lance=S.lance.concat(S.lance);await respond();r.under.push(S.ship.hull)}
-  /* flying into plasma flares: one shield a move, however many and at ALT 3 too. The preview says so, and a Deflector absorbs it */
+  /* flying into plasma flares: one shield for each, at ALT 3 too, and none for staying on one. The preview says so, and a Deflector absorbs the first */
   const fly=async(x,y,a)=>{const o=A.options().find(o=>o.x===x&&o.y===y&&o.a===a);if(!o)return null;const ev=(o.ev||[]).map(v=>v.k).join();await A.doMove(o);return ev};
   r.fly=[];for(const[alt,perk]of[[1,''],[3,''],[1,'&perk=deflector']]){await park(8,0,Y+1,alt,perk);for(const e of S.ents)if(e.boss)e.alive=false;S.lance=[];S.posts=[0,1,2,3,4].flatMap(q=>[1,2].map(x=>({x,y:Y+q,t:2})));S.phase='move';S.thrust=S.left=3;S.shot=true;A.refresh();
    const o=A.options().find(o=>o.x===3&&o.a===alt);r.fly.push([await fly(3,o.y,alt),S.ship.hull,!!S.perk]);await idle()}
+  /* through two and onto a third: three shields. Staying there costs nothing more, until a stomp comes through it */
+  await park(8,0,Y+1,1);for(const e of S.ents)if(e.boss)e.alive=false;S.lance=[];S.posts=[0,1,2,3,4].flatMap(q=>[1,2,3].map(x=>({x,y:Y+q,t:3})));S.phase='move';S.thrust=S.left=3;S.shot=true;A.refresh();
+  {const o=A.options().find(o=>o.x===3&&o.a===1);A.setHover&&A.setHover(o);r.fly3=[await fly(3,o.y,1),S.ship.hull];await idle();r.fly3.push(S.ship.hull);const h=A.options().find(q=>q.cost===0);r.fly3.push(h?h.ev.length:null)}
+  await park(8,4,Y,1);{const red=[[4,Y]];S.posts=[{x:4,y:Y,t:2}];S.lance=[{d:'S',x:4,hexes:red,full:red}];await respond();r.fly3.push(S.ship.hull)}
   /* each crystal only from its own line: with the left one gone its line is no shot. Cutting one cancels its line, and a shield in the way doesn't */
   await park(4,4,Y+1,1);r.cut=[(await shoot('N')).k,A.keeper.gems.join(),A.keeper.hp,S.lance.map(l=>l.d).join()];A.setAim('N');S.shot=false;S.phase='move';A.refresh();r.cut.push(A.laser('N').k==='ent');
   await park(4,4,Y+1,1);A.keeper.sh=1;await shoot('N');r.cut.push(A.keeper.gems.length,S.lance.length);
@@ -142,7 +146,7 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
  ok(r.walk.every(([at,said])=>at===said),'it walks where the preview said: '+JSON.stringify(r.walk));eq(r.walk.map(w=>w[2]),['3,5','3,5','3,5','1,6'],'the two hexes it can reach');eq(r.walk.slice(0,2).map(w=>w[0]),[3,5],'it takes the side that leaves the worse shot');eq(r.rolled,[true,true,0,2],'the walk is rolled out of sight');
  eq(r.loop,[true,true],'fire, one column over, repeat: no longer beats it, either way');eq(r.clock,[[1,1],[1,1],[1,1]],'its shield is back every turn while its Pylon stands');
  eq(r.stomp,[true,true,4,true,true],'every marked hex erupts for two turns, and the next ones join them');eq(r.stay,[[true,true,0]],'two turns, then they fall');eq(r.pylon,[1,3],'its Pylon shields it every turn, the Overmind\'s every three');eq(r.marks,['SW,S,SE',7,true],'with one crystal left it still stomps three lines, and the hexes round where you stopped');
- eq(r.under,[3,3],'the stomp costs one shield, at ALT 3 too');eq(r.fly,[['burn',3,false],['burn',3,false],['burn',4,false]],'flying into plasma flares costs one shield a move, and a Deflector absorbs it');
+ eq(r.under,[3,3],'the stomp costs one shield, at ALT 3 too');eq(r.fly,[['burn,burn',2,false],['burn,burn',2,false],['burn,burn',3,false]],'each plasma flare you fly into costs a shield, and a Deflector absorbs the first');eq(r.fly3,['burn,burn,burn',1,1,0,3],'two flares and a stop on a third cost three, staying is free, and the next stomp through it costs one');
  eq(r.cut,['ent','SW,SE',2,'SW,SE',false,3,3],'a hit destroys the crystal on that line and cancels it, and a missing crystal is no target; a shield saves both');
  eq(r.trod,[2,0,true,false,[0,3],true],'its stomp destroys its own Pylon, as previewed');eq(r.edge,[true,true],'on one side crystal it stays clear of that side');
  eq(r.boxed,[0,null],'two thrust always reach a hex that is not red');eq(r.rail,{at:[7,34,1],out:true},'and it does at H35 after E31, F33');
