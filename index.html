@@ -441,7 +441,7 @@ body.fl .flLbl{display:block}
 .debrief .dt{background:rgba(12,4,30,.55);border:1px solid #2e1a57;border-radius:8px;padding:6px 9px;display:grid;gap:2px;align-content:start}
 .debrief .dt span{font:600 12px Barlow,sans-serif;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
 .debrief .dt b{font:700 22px/1.1 "Chakra Petch",sans-serif;color:#fff;font-variant-numeric:tabular-nums;transition:color .3s,opacity .3s}
-.debrief .dt b.tz{opacity:.35}.debrief .dt b.tick,.big.tick{color:var(--yellow);text-shadow:0 0 10px rgba(255,210,58,.6)}
+.debrief .dt b.tz{opacity:.35}.debrief .dt b.counting,.big.counting{color:var(--yellow);text-shadow:0 0 10px rgba(255,210,58,.6)}
 .debrief .dt small{font-size:11.5px;color:var(--dim);line-height:1.25}
 /* debrief buttons (end of mission): on phones, one full-width button per line, the main choice on top (v0.26.6) */
 @media (max-width:520px){.modal .btns.endb{flex-direction:column;gap:10px;margin-top:20px}.modal .btns.endb button{width:100%;min-height:48px;font-size:16px}}
@@ -977,7 +977,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.53.9',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.53.10',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -5426,7 +5426,8 @@ function paintBox(out,WD,HT,k){const asp=WD/HT,wide=asp>=1;
   const bh=HT*.075;c.fillStyle='rgba(8,4,22,.94)';c.fillRect(0,HT-bh,WD,bh);c.fillStyle='#ff7a1a';c.fillRect(0,HT-bh,WD,6);c.fillStyle='#ff3a7a';c.fillRect(0,HT-bh+9,WD,3);
   spaced('1–2 PILOTS',60,HT-bh/2+5,28,'#ffd36e',5,'left');spaced('PLAYS IN YOUR BROWSER',WD-60,HT-bh/2+5,28,'#9ff4ff',5,'right');
 }
-/* Post-mission debrief: stat tiles whose numbers count up one after another (see tallyUp). */
+/* Post-mission debrief: stat tiles whose numbers count up one after another (see tallyUp). The number being counted has the
+   class "counting", which may only change its colour and glow: anything that takes up space makes the tiles jump. */
 const ALTN=['the deck (ALT 0)','ALT 1','ALT 2','top cover (ALT 3)'];
 /* Death recap (after a loss): what hit you, the final blow and how far you got. */
 function altTip(l){if(!l||!l.id||l.need===1)return'';const e=S.ents.find(q=>q.id===l.id);if(!e)return'';const row=hitRow(e);if(!row)return'';
@@ -5465,8 +5466,8 @@ function debriefHtml(){const t=ST(),k=S.kills,n=(v,suf='')=>`<b data-count="${v}
  <h3>Score</h3></div>`}
 function tallyUp(root){const els=[...root.querySelectorAll('[data-count]')],rm=reduceMotion();
  if(rm)return;els.forEach(e=>{e.textContent='0'+e.dataset.suf;e.classList.add('tz')});
- els.forEach((e,i)=>setTimeout(()=>{const to=+e.dataset.count,suf=e.dataset.suf,t0=performance.now(),d=Math.min(900,300+to*25);e.classList.remove('tz');e.classList.add('tick');
-  const f=now=>{const p=Math.max(0,Math.min(1,(now-t0)/d)),v=Math.round(to*(1-Math.pow(1-p,3)));e.textContent=v.toLocaleString()+suf;if(p<1&&e.isConnected)requestAnimationFrame(f);else e.classList.remove('tick')};requestAnimationFrame(f)},150+i*110))}
+ els.forEach((e,i)=>setTimeout(()=>{const to=+e.dataset.count,suf=e.dataset.suf,t0=performance.now(),d=Math.min(900,300+to*25);e.classList.remove('tz');e.classList.add('counting');
+  const f=now=>{const p=Math.max(0,Math.min(1,(now-t0)/d)),v=Math.round(to*(1-Math.pow(1-p,3)));e.textContent=v.toLocaleString()+suf;if(p<1&&e.isConnected)requestAnimationFrame(f);else e.classList.remove('counting')};requestAnimationFrame(f)},150+i*110))}
 let lastEnd=null;
 document.addEventListener('click',e=>{if(!e.target.closest('[data-debrief]')||!S||S.phase!=='over')return;const r=S.results[S.pilot]||{};lastEnd?showEnd(...lastEnd):showEnd(S.won,r.reason||'',S.won?S.ship.fuel*25+S.ship.hull*150:0)});
 function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;const rows=Object.keys(SPEC).filter(t=>k[t]).map(t=>`<tr><td>${SPEC[t].name} × ${k[t]}</td><td class="n">${(k[t]*SPEC[t].pts).toLocaleString()}</td></tr>`).join('');
@@ -5574,6 +5575,16 @@ async function openDefeat(){const k=gfxURL.searchParams.get('defeat'),[type,name
  const run=S;await wait(900);if(S!==run)return;   // the approach zone's scene comes up on the next frames
  if(k!=='fuel'){S.ship.hull=1;damage(1,name,true,{name,type,at:cn(S.ship.x,S.ship.y)})}
  busy=false;S.phase='over';const why=k==='fuel'?'Your Skiff ran out of fuel.':'Your Skiff was blasted out of the sky.';refresh();showDefeat(()=>showEnd(false,why,0))}
+/* ?debug&debrief=victory or =defeat opens on that debrief as its numbers start to tally, with set stats, without playing */
+const debriefLink=()=>gfxURL.searchParams.has('debug')&&['victory','defeat'].includes(gfxURL.searchParams.get('debrief'));
+async function openDebrief(){const won=gfxURL.searchParams.get('debrief')==='victory';
+ if(titleOn){$('splash').click();hideTitle()}
+ S=fresh('voyage',10101,1,0,[],{hull:4});Object.assign(S.ship,{x:4,y:won?ZONE_Y+2:INNER_Y+4,alt:1,hull:won?3:0,fuel:9});S.phase='over';S.won=won;S.turn=26;S.score=won?12450:2550;
+ S.kills=won?{fighter:4,turret:3,flak:2,keeper:1,overmind:1}:{fighter:3,turret:2};
+ Object.assign(ST(),{shots:24,hits:17,best:9,lost:4,inc:13,dodged:9,low:won?1:0,burned:26,gained:12,salv:3,perks:2,alt:[12,9,4,1],rsum:78,rn:20,src:{'Homing rocket':2,Dart:1,'Ray turret · Sector B':1},last:won?null:{name:'Homing rocket',at:cn(S.ship.x,S.ship.y),alt:1}});
+ resetView();refresh();
+ const run=S;await wait(900);if(S!==run)return;   // let the first frames settle, so the whole tally is seen
+ showEnd(won,won?'The Overmind shut down.':'Your Skiff was blasted out of the sky.',won?S.ship.fuel*25+S.ship.hull*150:0)}
 function newGame(p){
  if(p===1&&gfxURL.searchParams.has('debug')&&['lab','free'].includes(gfxURL.searchParams.get('overmind')))return startArenaLab(new URLSearchParams(location.search));
  if(p===1&&gfxURL.searchParams.has('debug')&&gfxURL.searchParams.get('overmind')==='entry')return approachDemo();
@@ -5592,7 +5603,7 @@ function start(data){const saved=data&&data.S;
   const reroll=S.phase==='roll'||(S.phase!=='over'&&!S.thrust);if(S.phase==='anim'||S.phase==='roll')S.phase='move';resetView();renderLog();mark();refresh();if(reroll)startTurn();if(S.phase==='over'&&S.mode==='train')finishTraining()}
  else{newTraining();showTitle(false);showSplash()}
  warmUp();requestAnimationFrame(frame);
- if(defeatLink())openDefeat();else if(fightLink())openFight()}
+ if(debriefLink())openDebrief();else if(defeatLink())openDefeat();else if(fightLink())openFight()}
 try{window.claude?.hot?.snapshot?.(()=>STABLE?{S:JSON.parse(STABLE)}:{})}catch(e){}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S)buildBoard()});
 /* hex helper self-test for the debug hook: neighbours on both column parities, distance symmetry, lines in all 6 directions */
