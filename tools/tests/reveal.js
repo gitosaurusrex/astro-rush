@@ -42,7 +42,7 @@ const assert=require('node:assert/strict');
   await fly();
   let closed=false,t=0,shown=[];const first={},done={},seen={},track=[];
   const parts={eye:[0,1],outline:[0,1],tracers:[0,1],outlineRun:[1.3,16.5],tracerRun:[1.3,16.5],fire:[0,1],room:[0,1],opening:[0,1]};
-  for(;t<30000;t+=STEP){
+  for(;t<36000;t+=STEP){
    await page.clock.runFor(STEP);const d=await look();
    if(d.shade===1)closed=true;
    if(!closed)continue;
@@ -107,7 +107,7 @@ const assert=require('node:assert/strict');
   assert(day.eye===1&&day.room===1&&day.fire===1&&day.tracerRun>1e3&&day.outlineRun>1e3);
 
   // Skipping lands on the finished arena from any point in it.
-  for(const wait of [300,2200,3500,6000,10000,13200,15400,18600,20600]){
+  for(const wait of [300,2200,3500,6000,10000,14000,17200,19400,22600,24600]){
    await fly();await page.clock.runFor(wait);
    assert((await look()).entry,'still running at '+wait);
    await page.keyboard.press('Space');await page.clock.runFor(1000);

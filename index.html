@@ -3502,12 +3502,15 @@ async function enterDomain(){
  const bars=$('cine'),curtain=$('domainCut'),title=curtain.firstElementChild,dawn=domain.dawn,BEAT=2*HALF_BEAT,
   see=o=>({get v(){return Number(o.style.opacity)},set v(v){o.style.opacity=v}}),shade=see(curtain),word=see(title),
   heard=[],hz=1/speedK(),line=k=>k,   // hz: sounds keep up with Fast
-  brass=v=>{if(CINE.skip)return;sfxFade(horn,.25/hz);heard.push(horn=sfx('overmindBrass',0,hz,v))},   // it rings for 6 s, so each cut fades the last one out
+  brass=v=>{if(!CINE.skip)heard.push(sfx('overmindBrass',0,hz,v))},
+  /* the brass rings for 6 s: let what is left of a shot's sound die away, then hold at least half a second of silence before
+     the next blast (the user's ask) */
+  hush=async()=>{heard.forEach(g=>sfxFade(g,.1/hz));await cWait(2*BEAT)},
   KEEP_Z=-(WALL_Y+2.6),view=(d,ty)=>({x:4.5,z:KEEP_Z,ty,az:0,el:0,d,f:35}),   // KEEP_Z: the front of the keep, where the eye is
   /* a wide lens standing at height y and row z, turned up to a point at height ty on the keep; wide: degrees from side to side */
   stand=(y,z,ty,wide)=>{const dz=z-KEEP_Z,f=2*Math.atan(Math.max(Math.tan(wide*Math.PI/360)/(cw/ch),.6));
    return{x:4.5,z:KEEP_Z,ty,az:0,el:Math.atan2(y-ty,dz),d:Math.hypot(dz,y-ty)*Math.tan(f/2)/FL_TAN,f:f*180/Math.PI}};
- let horn;CINE.skip=false;CINE.on=true;domain.entry=true;
+ CINE.skip=false;CINE.on=true;domain.entry=true;
  document.body.classList.add('cine');bars.hidden=false;void bars.offsetWidth;bars.classList.add('on');
  title.style.opacity=1;refresh();heard.push(sfx('wallRumble',0,hz));
  try{
@@ -3519,19 +3522,19 @@ async function enterDomain(){
   await cMove(word,{v:0},550);
   /* 1: the eye */
   brass(.64);
-  CINE.cam=true;shot(()=>view(Math.min(fitW(.8),fitH(.5)),2.65),()=>view(fitW(1.7),2.65),3600);
+  CINE.cam=true;shot(()=>view(Math.min(fitW(.8),fitH(.5)),2.65),()=>view(fitW(1.7),2.65),5300);
   await cMove(shade,{v:0},200);
   await cMove(dawn,{eye:1},800);
-  await cWait(2300);
+  await cWait(3000);await hush();
   /* 2: the keep */
   brass(.75);
-  shot(()=>view(Math.max(fitW(2.9),fitH(3.2)),2.1),()=>view(Math.max(fitW(4.6),fitH(4.6)),1.55),3300);
+  shot(()=>view(Math.max(fitW(2.9),fitH(3.2)),2.1),()=>view(Math.max(fitW(4.6),fitH(4.6)),1.55),5600);
   await cWait(BEAT/2);
   if(!CINE.skip){heard.push(sfx('powerBoom',0,hz,.65),sfx('armFlicker',0,hz,.5));shake=5}
   for(const[outline,ms]of[[.9,60],[.15,90],[.15,70],[1,60],[.35,100],[1,180]])await cMove(dawn,{outline},ms);
   await cWait(150);
   await cMove(dawn,{tracers:1},700);
-  await cWait(2*BEAT);
+  await cWait(2340);await hush();
   /* 3: from over the spires, back and down to floor level in the middle of the battlefield */
   brass(.93);
   shot(()=>stand(2.6,-(SPIRE_Y-2),2.5,104),()=>stand(.5,-(ZONE_Y+2.4),2.2,100),4000,k=>1-(1-k)**3);
