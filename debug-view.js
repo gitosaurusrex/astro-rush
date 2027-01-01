@@ -459,7 +459,6 @@ function freeSetup(){
  ${num('hull','Skiff shields',1,4,gate?4:3)}
  ${num('fuel','Fuel',1,30,gate?18:16)}
  ${num('seed','Seed',0,2147483647,10101)}
- <p><label><input name="marks" type="checkbox" ${get('marks',1)==='0'?'':'checked'}> Mark hexes that line up with two spires</label></p>
  <p>These start on the game's own settings. Starting a fight replaces this run.</p>
  <div class="btns"><button class="primary" type="submit">Start fight</button><button type="button" data-close>Cancel</button></div></form>`);
  const form=document.getElementById('freeSetup'),two=form.pylons.querySelector('[value="2"]');
@@ -468,9 +467,9 @@ function freeSetup(){
  /* each fight starts with its own usual shields and fuel */
  form.fight.onchange=()=>{const gk=form.fight.value==='gatekeeper';form.hull.value=gk?4:3;form.fuel.value=gk?18:16;sync()};sync();
  form.onsubmit=e=>{e.preventDefault();const data=new FormData(form);
-  for(const k of['mirrors','multi','final','surge','targeting'])q.delete(k);
+  for(const k of['mirrors','multi','final','surge','targeting','marks'])q.delete(k);
   q.delete('overmind');for(const k of['fight','shields','rockets','perk','pylons','spires','hull','fuel','seed'])if(data.has(k))q.set(k,data.get(k));else q.delete(k);
-  q.set('marks',data.has('marks')?'1':'0');startLab(q)}
+  startLab(q)}
 }
 // The setup is debug-only. The fixture uses the normal enemy turn and controls.
 function arenaSetup(){

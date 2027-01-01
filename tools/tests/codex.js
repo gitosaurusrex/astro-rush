@@ -147,11 +147,11 @@ const SHOTS={
   await shot(page,'om-mirrors.jpg',wide(await lab('spires=2&shields=1&seed=10101')));
   await lab('spires=1&shields=0&seed=10101');await shot(page,'om-pulse.jpg',{x:0,y:0,width:1400,height:900});await browser.close()},
  /* the Overmind's answer (v0.51.0), from the boss fight playtest: a move previewed, gold frames round the spires it would
-    leave open, its Pylon counting down and the hexes that line up with two spires. No turn is played */
+    leave open and its Pylon counting down. No turn is played */
  async answer(){const {browser,page}=await game();
   await page.evaluate(()=>__astroRush.startArenaLab(new URLSearchParams('fight=overmind&pylons=1&hull=4&seed=10101')));
   await page.waitForFunction(()=>!__astroRush.busy&&__astroRush.S.phase==='move',null,{timeout:60000});let p=await settle(page);
-  const o=await page.evaluate(()=>{const A=__astroRush;A.S.plan=1;A.refresh();const f=A.forkHexes(1).map(h=>h.x+','+h.y),red=new Set(A.S.cf.flatMap(l=>l.hexes.map(h=>h+''))),o=A.options().filter(q=>q.a===1&&q.cost>1&&!q.ev.length&&!red.has(q.x+','+q.y));return(o.find(q=>f.includes(q.x+','+q.y))||o[0])});
+  const o=await page.evaluate(()=>{const A=__astroRush;A.S.plan=1;A.refresh();const red=new Set(A.S.cf.flatMap(l=>l.hexes.map(h=>h+''))),o=A.options().filter(q=>q.a===1&&q.cost>1&&!q.ev.length&&!red.has(q.x+','+q.y));return o[0]});
   const h=await page.evaluate(([x,y])=>__astroRush.cellScreen(x,y),[o.x,o.y]);await page.mouse.move(h.x,h.y);await sleep(2500);
   await shot(page,'om-answer.jpg',around({x:520,y:p.y-190},1040,660));await browser.close()},
  /* a die roll in the void (v0.36.0): the Skiff's shot at a turret, held just after HIT flashes */

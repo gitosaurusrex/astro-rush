@@ -86,7 +86,7 @@ With `?debug`, **☰ → Boss fight playtest** starts either boss fight on the g
 
 - `?debug&fight=gatekeeper` opens the game in the Gatekeeper's arena, past the title, with the rest of the mission ahead (`?debug&keeper` does the same). `?debug&fight=overmind` starts at the Overmind.
 - For either fight: `hull=1`–`4`, `fuel=1`–`30`, `seed=`, `perk=lock`, `ghost`, `overcharge`, `deflector` or `coldburn` (the perk you start with), `pylons=0`–`2` (sector Pylons already destroyed; at the Gatekeeper `0` or `1`), and `near`, which starts two hexes from the boss, where the Skiff's turn to face its target shows best.
-- For the Overmind: `shields=1`–`4` (starting shields), `rockets=1` or `2` (in flight at once), `spires=1`–`5` and `marks=0` (hides the arrows on hexes that line up with two spires).
+- For the Overmind: `shields=1`–`4` (starting shields), `rockets=1` or `2` (in flight at once) and `spires=1`–`5`.
 - For the Gatekeeper: `stride=1`–`6` (the longest walk) and `keeper=A`–`I` (the column it starts on).
 
 The rules, the settings and the simulated numbers are in [`design/diceless-bosses/`](../design/diceless-bosses/README.md).
@@ -128,7 +128,6 @@ With `?debug`, `window.__astroRush` also has helpers for testing in the browser 
 | `kill(piece, award)` | Destroys a piece (pass the piece object from `S.ents`; `award` true also scores it and gives its pickup) |
 | `setShields(overmind, sections)` | Puts the Overmind's shields on those spires (0 to 4, for A, C, E, G and I), as its turn does: the old sleeves dismantle, then the new ones build (at once under Reduce motion) |
 | `bossAnswer(option)`, `answerNote()` | What the boss will do if the turn ends at that option (`{x, y, a}`), null outside a boss fight; and the course plotter's line about it for the previewed hex |
-| `forkHexes(alt)` | The hexes that line up with two live spires or more at that altitude, with their lines |
 | `relayAt()` | The column the Gatekeeper's relay stands over, or null |
 | `keeperPose(x, f)` | Puts the Gatekeeper on column `x`, a share `f` (−1 to 1) of the way into a step to the next one, for stills. Returns how far each leg reaches into the wall, 0 when it is clear |
 | `rules.DiceFree` | The boss fights' shared rules ([`dicefree.js`](../dicefree.js)) |

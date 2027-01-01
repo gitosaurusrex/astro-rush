@@ -164,7 +164,6 @@ const words=()=>session('?debug&overmind=free',async page=>{
   r.guide=$('#gb').textContent;A.setSel({id:pylon().id});r.card=$('#ucard').textContent;A.setSel({id:rockets()[0].id});r.rocket=$('#ucard').textContent;A.setSel(null);
   r.plan=A.answerNote();A.S.phase='fire';A.refresh();r.stay=$('#gb').textContent;A.S.phase='move';
   A.overmind.shields=[2];put(4,Z+4,1);A.setAim('N');A.refresh();r.fire=[$('#roL').textContent,$('#roV').textContent];r.choice=A.choicesFor({id:A.overmind.id,sec:2}).map(c=>c.t);
-  r.forks=A.forkHexes(1).filter(f=>f.x===4&&f.y===Z+4).map(f=>f.lines.map(l=>l.d));
   $('#rulesBtn').click();r.rules=$('#modal').textContent;document.querySelector('#modal [data-close]').click();
   /* the setup form: from the menu, prefilled, and it starts the fight it says */
   [...document.querySelectorAll('.dv-mitem')].find(b=>b.textContent==='Boss fight playtest').click();const f=$('#freeSetup');r.form=[f.fight.value,f.shields.value,f.rockets.value,f.pylons.value];
@@ -175,7 +174,7 @@ const words=()=>session('?debug&overmind=free',async page=>{
  ok(/Next shield in 3 turns/.test(r.card)&&/\+2 fuel/.test(r.card)&&/1\/1/.test(r.card),'the Pylon card: '+r.card);
  ok(/HITS YOU/.test(r.rocket)&&/YES/.test(r.rocket)&&!/\d\+/.test(r.rocket),'the rocket card says it hits: '+r.rocket);
  eq(r.fire,['Ray breaks','shield'],'the ray readout on a shielded spire');ok(r.choice[0]==='Fire at the Overmind · sure hit','the choice pop-up: '+r.choice);
- ok(/^The Overmind shields [A-I, ]+, leaving [A-I] open\.$/.test(r.plan)&&r.stay.includes(r.plan),'the panel says how the Overmind will answer: '+r.plan+' / '+r.stay);ok(r.forks.length===1&&r.forks[0].length===3,'E62 lines up with three spires');ok(/^\s*Flight manual/.test(r.rules)&&/No dice\./.test(r.rules),'the Rules sheet covers the fights');
+ ok(/^The Overmind shields [A-I, ]+, leaving [A-I] open\.$/.test(r.plan)&&r.stay.includes(r.plan),'the panel says how the Overmind will answer: '+r.plan+' / '+r.stay);ok(/^\s*Flight manual/.test(r.rules)&&/No dice\./.test(r.rules),'the Rules sheet covers the fights');
  ok(/walks \d hex/.test(r.cardK)&&!/\d\+/.test(r.cardK),'the Gatekeeper card: '+r.cardK);ok(/walks to/.test(r.planK),'the panel says where it will walk: '+r.planK);
  eq(r.form,['overmind','4','1','0'],'the form opens on the defaults');eq(r.off,[true,true],'choices that do nothing at the Gatekeeper are off');
  eq(r.began.slice(0,3),[30,2,2],'the form starts the fight it says');eq(r.again,[30,2,0],'Restart plays the same fight again')});
