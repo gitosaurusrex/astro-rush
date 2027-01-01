@@ -12,12 +12,12 @@ The box cover and the banner are illustrations, called **Gatekeeper Run**: the S
 
 ## Updating it
 
-1. Replace `assets/cover.png` or `assets/banner.png` at the same size. Keep the picture descriptions in the README, `manual/index.html` and `index.html`'s social tags in step.
+1. Replace `assets/cover.png` or `assets/banner.png` at the same size. Keep the picture descriptions in the README, `manual/index.html` and `index.html`'s social tags in step. To change the Gatekeeper in both pictures, start from [`design/art-direction/repaint/`](../design/art-direction/README.md#the-walker-v0534): it holds both paintings without the Gatekeeper, and the script that paints it in. The painted Skiff follows the game's model.
 2. Make the WebP copy again with ImageMagick:
 
    ```sh
-   magick assets/cover.png -quality 91 -define webp:method=6 assets/cover.webp
-   magick assets/banner.png -quality 91 -define webp:method=6 assets/banner.webp
+   magick assets/cover.png -quality 95 -define webp:method=6 assets/cover.webp
+   magick assets/banner.png -quality 95 -define webp:method=6 assets/banner.webp
    ```
 
 3. Run `node tools/tests/cover.js`. It checks the art's sizes, that the box keeps turning from the start prompt into the menu, and that a mission starts on desktop and phone layouts. `SHOT=/path/prefix` saves pictures.
