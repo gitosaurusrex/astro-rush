@@ -34,6 +34,8 @@ Open **View → Free look** (on a phone, **View** is in the **☰** menu) to pau
 
 Choose **Lite**, **Standard** or **Full** under **Settings → General → Graphics**. Phones start on Standard. Full adds reflections, shadows and finer detail on any device. Lite saves memory. The game asks before it switches, because **Apply and reload** ends your current run; **Cancel** keeps you flying.
 
+On a phone, you can install the game from the browser's menu: **Install app** or **Add to Home screen**. It gets its own icon and opens without the address bar. It still needs an internet connection.
+
 The game teaches as you go: hover anything and the navicomputer explains it, and the must-know rules are under **?** in the top bar. Everything else is in the codex.
 
 ## 📖 The codex
