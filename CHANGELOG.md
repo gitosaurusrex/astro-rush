@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.6] - 2027-01-01
+
+### Fixed
+- **Music that gets stuck loading comes back.** If a track's download stalled before any of it arrived, the game waited for it until the track changed or you switched the music off and on. Now your next tap or key press asks for it again once 8 seconds have passed, and a track that breaks while it plays restarts the same way.
+
 ## [0.53.5] - 2027-01-01
 
 ### Removed
