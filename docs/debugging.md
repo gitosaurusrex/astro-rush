@@ -6,7 +6,7 @@ The 3D view is great to play in but hard to read off a screenshot: which hex is 
 
 Add `?debug` to the address:
 
-- Online: <https://gitosaurusrex.github.io/astro-rush/?debug>
+- Online: <https://astro-rush.vercel.app/?debug>
 - Locally: `index.html?debug` (see [Development](development.md#run-it-locally))
 
 Nothing changes for players without `?debug`: the debug view lives in its own file, [`debug-view.js`](../debug-view.js), and the game only loads it when `?debug` is in the address.
@@ -76,7 +76,7 @@ The file's `formatVersion` is 4 since v0.51.0. Each turn records the boss fights
 
 Format 3 (v0.45.0) records whether a rocket is still on its first flight (`fresh`), the altitude a pulse has locked (`pulse`), and on each warned line how many of its hexes come before the mirror (`direct`), and the rules add the first flight's length. Format 2 (v0.37.1) added the Gatekeeper's wake row, the Overmind's crossfire and rocket rows, the sealed wall's height, the warned lines' rolls, the approach zone's edge and which pieces drop salvage, and each turn adds its salvage needs (`sneed`) and the Die rolls setting (`dice`). Since v0.44.0 a turn may also carry the checkpoint, but only as a flag: `S.cp` is true once it is set (the game itself holds a whole copy of the state there), and `S.start.conts` counts the continues. The viewer still opens formats 1 to 3, on the shorter boards they were recorded on. Format 1 files draw everything they recorded, without the rolls on warned lines or the salvage needs, and with an edge field only in the arena.
 
-To open one later, use the replay viewer, [`tools/replay.html`](https://gitosaurusrex.github.io/astro-rush/tools/replay.html) (or `tools/replay.html` in your copy of the repo). Drop the file on the page or pick it. You get the same view and turn slider, starting on the last turn, without loading the game at all.
+To open one later, use the replay viewer, [`tools/replay.html`](https://astro-rush.vercel.app/tools/replay.html) (or `tools/replay.html` in your copy of the repo). Drop the file on the page or pick it. You get the same view and turn slider, starting on the last turn, without loading the game at all.
 
 ![The replay viewer](../design/debug-view/replay-viewer.png)
 
@@ -91,9 +91,11 @@ With `?debug`, **☰ → Boss fight playtest** starts either boss fight on the g
 
 The rules, the settings and the simulated numbers are in [`design/diceless-bosses/`](../design/diceless-bosses/README.md).
 
-## The DEFEAT screens
+## The DEFEAT and debrief screens
 
 `?debug&defeat=` opens the game on the DEFEAT banner of whatever brought you down, without playing: `gatekeeper`, `turret`, `tower`, `dart`, `overmind`, `rocket`, `field` (a force field) or `fuel`. Add `&cp` for the Continue card.
+
+`?debug&debrief=victory` or `?debug&debrief=defeat` opens the game on that debrief as its numbers start to tally, with set stats, without playing.
 
 ## The Overmind playtest
 
