@@ -73,6 +73,7 @@ design/diceless-bosses/  the boss fights without dice: rules, settings, perks an
 design/audio-levels/  every sound's and track's loudness before and after v0.53.7
 design/skiff-facing/  how the Skiff turns to face its target
 design/defeat-units/  the drawn DEFEAT screens
+design/developer-bible/  campaign design and lore, illustrated PDF, editable source and workshop notes (spoilers)
 design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/stuck-skiff/  the stuck-Skiff report: before and after the climb-in-place fix
