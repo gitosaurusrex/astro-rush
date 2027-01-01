@@ -19,8 +19,9 @@ const SOUNDS={
  /* hits, then the blasts from small to large */
  hullHit:-17,armourHit:-17.5,shieldBlock:-16,armFlicker:-20.5,pulseSweep:-14.5,wallRumble:-13.5,
  explosion:-14,spireBlast:-12.5,skiffExplosion:-12.5,overmindExplosion:-12,powerBoom:-12,overmindBrass:-14};
-/* loops by their whole length; the two end screens by their first 30 s, and a little louder, as little else plays there */
-const TRACKS={title:-22,level:-22,boss:-22,keeper:-22,victory:-20,defeat:-21};
+/* loops by their whole length. The end screens by the part people hear, in OPENING's seconds: Defeat opens quietly and builds,
+   Victory is 8 s of brass and then a quiet tail, which would hide how loud the brass is */
+const TRACKS={title:-22,level:-22,boss:-22,keeper:-22,victory:-22,defeat:-21},OPENING={victory:8,defeat:30};
 const SCENE_MUSIC=[[/Gatekeeper's volley/,'keeper'],[/Gatekeeper falls/,null],[/Overmind|pulse|mirror|reflected|homing|destroyed/i,'boss'],[/Title/,'title'],[/./,'level']];
 const report=!!process.env.REPORT,fails=[],ok=(c,m)=>{if(report)return;if(!c){fails.push(m);console.log('  FAIL '+m)}};
 (async()=>{const {browser,page,errors}=await open({q:'?debug&lite',http:true});
@@ -53,8 +54,8 @@ const report=!!process.env.REPORT,fails=[],ok=(c,m)=>{if(report)return;if(!c){fa
  for(const[k,[m,p]]of Object.entries(snd).sort((a,b)=>a[1][0]-b[1][0]))console.log('  '+k.padEnd(18),m.toFixed(1).padStart(6),p.toFixed(1).padStart(6));
  for(const k in snd){const t=SOUNDS[k];ok(t!=null,k+' has no level in SOUNDS');ok(Math.abs(snd[k][0]-t)<=1.5,`${k} is ${snd[k][0].toFixed(1)} LUFS, should be about ${t}`);ok(snd[k][1]<-1,`${k} peaks at ${snd[k][1].toFixed(1)} dBFS, should stay under -1`)}
  console.log('music: average in LUFS, and peak in dBFS');
- const mus=await page.evaluate(async()=>{const L=__loud,M=__astroRush.audio.MUSIC,out={};
-  for(const k in M){const b=await L.decode(M[k].src),g=20*Math.log10(M[k].volume);L.tracks[k]=b;out[k]=[L.integrated(b,M[k].loop?0:30)+g,L.peak(b)+g]}return out});
+ const mus=await page.evaluate(async opening=>{const L=__loud,M=__astroRush.audio.MUSIC,out={};
+  for(const k in M){const b=await L.decode(M[k].src),g=20*Math.log10(M[k].volume);L.tracks[k]=b;out[k]=[L.integrated(b,opening[k])+g,L.peak(b)+g]}return out},OPENING);
  for(const k in mus){console.log('  '+k.padEnd(18),mus[k][0].toFixed(1).padStart(6),mus[k][1].toFixed(1).padStart(6));ok(Math.abs(mus[k][0]-TRACKS[k])<=.7,`${k} music is ${mus[k][0].toFixed(1)} LUFS, should be about ${TRACKS[k]}`)}
  console.log('scenes, die rolls Off: peak in dBFS of the effects alone, then over the music (the middle and the worst of 30 moments)');
  const scenes=await page.evaluate(async music=>{const L=__loud,M=__astroRush.audio.MUSIC,out=[],FAST=['laserCharge','mirrorSignal','mirrorDeploy','mirrorRetract','pulseSweep','wallRumble'];

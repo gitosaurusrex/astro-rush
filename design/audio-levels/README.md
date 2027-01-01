@@ -4,7 +4,7 @@ The owner asked for even volume across all audio. Every track and sound was meas
 
 ## Music
 
-The average of each track; Defeat and Victory by their first 30 seconds.
+The average of each track; Defeat by its first 30 seconds, and Victory by its first 8. Victory is 8 seconds of brass and then a quiet tail. Matched by a 30-second average at first, it still sounded very loud to the owner: the tail hid that the brass was 5 dB over the other tracks.
 
 | Track | Before | After | Change |
 |---|---:|---:|---:|
@@ -12,7 +12,7 @@ The average of each track; Defeat and Victory by their first 30 seconds.
 | level | -32.0 | -22.1 | +9.9 |
 | keeper | -22.2 | -22.2 | +0.0 |
 | boss | -22.5 | -22.5 | +0.0 |
-| victory | -16.5 | -19.9 | -3.4 |
+| victory | -13.6 | -22.2 | -8.6 |
 | defeat | -19.6 | -20.9 | -1.3 |
 
 ## Sound effects
