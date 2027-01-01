@@ -4,6 +4,14 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.11] - 2027-01-01
+
+### Changed
+- **Astro Rush has a new home: [astro-rush.vercel.app](https://astro-rush.vercel.app/).** You asked for the game to live on Vercel instead of GitHub Pages. Old github.io links, to the game, a codex chapter or a tool, forward to the same page at the new address, and links you share now preview with it. Your settings (sound, speed, graphics, hints and the rest) are saved per web address, so they start from their defaults once at the new one.
+
+### Fixed
+- **The codex's short address.** On Vercel, `/manual` without the final slash opened the codex without its styling or pictures. It now goes to `/manual/`.
+
 ## [0.53.10] - 2027-01-01
 
 ### Fixed
