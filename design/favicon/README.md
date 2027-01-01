@@ -1,6 +1,10 @@
-# Favicon (v0.30.1)
+# Favicon (v0.53.3)
 
-The Chrome A: the title's Zen Dots "A" with the logo's chrome-over-sunset fill and magenta rim, leaning like the logo, on a dark violet tile. It was picked from six options (`options.png`).
+The Skiff from above, nose up, jets lit, over a nebula. Its outline, wing tips, fins, body, canopy and nozzles use the coordinates of `buildShip()` and `skiffTrim()` in `index.html`, and the nebula uses the colours of the die faces and deep space. `skiff-options.png` shows the three nebulae drawn for it (`neon`, `deep`, `sunset`); `tabs.png` compares it with the icon it replaced.
+
+There are two drawings. The tab icon keeps to the big shapes, with the body and canopy exactly two pixels wide at 16 px. The home screen icon adds the trim, the nozzles and more stars.
+
+Two things differ from the model on purpose: the flames narrow away from the nozzles, and a dark edge separates the wing from the bright clouds.
 
 Shipped files, in the repo root:
 
@@ -12,4 +16,8 @@ Shipped files, in the repo root:
 
 The game and every codex page link all three with relative paths, so they also work under the GitHub Pages `/astro-rush/` path.
 
-To rebuild: `python3 make-svg.py ZenDots-Regular.ttf`, `node render.js`, `convert f16.png f32.png favicon.ico`, then copy `icon.svg`, `favicon.ico` and `apple-touch-icon.png` to the repo root.
+To rebuild: `python3 make-svg.py . neon`, `node render.js`, `convert f16.png f32.png favicon.ico`, then copy `icon.svg`, `favicon.ico` and `apple-touch-icon.png` to the repo root. If the Skiff's model changes, change the matching numbers in `make-svg.py`.
+
+## The earlier icon (v0.30.1 to v0.53.2)
+
+The Chrome A: the title's Zen Dots "A" on a dark violet tile, picked from six options (`options.png`). Its generator is in this folder's git history.

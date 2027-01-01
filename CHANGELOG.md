@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.3] - 2027-01-01
+
+### Changed
+- **A new favicon: the Skiff.** You asked for an overhead shot of the Skiff, facing up, against a nebula. Browser tabs, bookmarks and phone home screens now show it in the game's own shape and colours, jets lit, over a violet, cyan and magenta nebula. It replaces the Chrome A. The tab version keeps to the big shapes so it stays clear at 16 pixels on light and dark tabs, and the home screen version adds the trim, the engine nozzles and more stars.
+
 ## [0.53.2] - 2027-01-01
 
 ### Changed
