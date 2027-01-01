@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Astro Rush">
 <meta property="og:description" content="An outrun space game in neon 3D that plays in your browser.">
-<meta property="og:url" content="https://gitosaurusrex.github.io/astro-rush/">
-<meta property="og:image" content="https://gitosaurusrex.github.io/astro-rush/assets/banner.png">
+<meta property="og:url" content="https://astro-rush.vercel.app/">
+<meta property="og:image" content="https://astro-rush.vercel.app/assets/banner.png">
 <meta property="og:image:alt" content="Astro Rush in chrome lettering above a shower of sparks as the Skiff dodges the lasers of the three-legged Gatekeeper over a blue hex grid">
 <meta name="twitter:card" content="summary_large_image">
 <title>Astro Rush</title>
@@ -976,7 +976,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.53.4',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.53.11',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)

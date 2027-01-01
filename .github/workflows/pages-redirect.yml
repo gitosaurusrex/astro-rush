@@ -1,0 +1,52 @@
+# The game's home is Vercel (https://astro-rush.vercel.app/), which deploys the
+# production branch itself. GitHub Pages no longer serves the game: this publishes
+# a small forwarding site there, so old https://gitosaurusrex.github.io/astro-rush/
+# links open the same page at the new address. See .github/pages-redirect/build.sh.
+#
+# It runs when a release brings a change to the forwarding site into production,
+# or by hand from the production branch. Other releases don't touch Pages.
+name: Forward GitHub Pages to Vercel
+
+on:
+  push:
+    branches: [production]
+    paths:
+      - .github/pages-redirect/**
+      - .github/workflows/pages-redirect.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the forwarding site
+        run: bash .github/pages-redirect/build.sh _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
