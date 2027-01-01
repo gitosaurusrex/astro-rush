@@ -6,7 +6,7 @@
 // strip follows the Skiff when the view opens and when a replay step moves it off screen.
 // Since v0.37.1 it also sets the arena and the approach zone directly (no flying there) and checks the pieces added since
 // v0.28.0: the sealed wall, the Gatekeeper's rail and fan of laser beams, All Range Mode rows, the edge force fields,
-// the spires' crossfire fan, salvage needs, the banked perk, and replay format 3 (formats 1 and 2 still open).
+// the spires' crossfire fan, salvage needs, the banked perk, and replay formats 1 to 4 (4, v0.49.0: the fights).
 //   node debugview.js [turns]      SHOT=<path prefix> also saves <prefix>-live.png and <prefix>-replay.png (1440x900 @2x)
 const {open,start,ROOT}=require('./lib');
 const path=require('path'),os=require('os');
@@ -60,7 +60,7 @@ const turns=+(process.argv[2]||6);
  ok(live.hist.turns.length>=Math.min(turns,live.turn),`history ${live.hist.turns.join(',')}`);
  ok(live.text.includes('seed '+(await page.evaluate(()=>__astroRush.S.seed)))&&live.text.includes('SKIFF '+live.ship),'dump has the seed and the Skiff');
  ok(/\nT1 [A-I]\d+@\d/.test(live.text),'dump history starts at turn 1');
- ok(live.text.includes('OVERMIND FIGHT starts on E57')&&await page.evaluate(()=>document.querySelectorAll('#dv polygon.dv-start').length)===1,'the hex the Overmind fight starts on is ringed and named');
+ ok(live.text.includes('OVERMIND FIGHT starts on E58')&&await page.evaluate(()=>document.querySelectorAll('#dv polygon.dv-start').length)===1,'the hex the Overmind fight starts on is ringed and named');
  if(SHOT)await page.screenshot({path:SHOT+'-live.png'});
  // the strip scrolls on its own; the window and the panels stay where they are
  const R=await page.evaluate(()=>{const D=__astroRush.DBG;return{L:D.L,W:D.W,WALL_Y:D.WALL_Y,ZONE_Y:D.ZONE_Y,OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y,ARENA_Y0:D.ARENA_Y0}});
@@ -135,16 +135,16 @@ const turns=+(process.argv[2]||6);
  const AD=arena.D;
  ok(arena.seal===AD.W,`sealed wall drawn as SEAL W4 on every column (${arena.seal})`);
  ok(arena.rail,'the Gatekeeper\'s rail is drawn');ok(arena.edge===1,'the arena\'s edge field is drawn');
- ok(arena.labels.join()==='GL SW 5+,GL S 5+,GL SE 5+','the fan of three laser beams is named with its roll: '+arena.labels.join());
- ok(/GATEKEEPER E\d+ · 2\/3 HP · awake/.test(arena.top)&&/ON WARNED LINE GL S \(hits 5\+\)/.test(arena.top),'header: the Gatekeeper awake, the Skiff on the straight beam');
- ok(/awake · beams SW S SE 5\+ · SKIFF ON S/.test(arena.gk||'')&&arena.hot,'the Gatekeeper\'s row: beams, the Skiff on one, in red: '+arena.gk);
- ok(arena.dump.includes(`ALL RANGE MODE rows ${AD.A0+1}–${AD.IY}, ${AD.ZY+1}–`)&&arena.dump.includes(`EDGE FIELD behind row ${AD.A0+1}`),'dump: All Range Mode rows and the edge field');
- ok(arena.dump.includes(`SEALED WALL row ${AD.IY+1} A–I W4`)&&/LASER BEAM GL S from the Gatekeeper at E\d+ going S, hits the Skiff on 5\+ · SKIFF ON IT/.test(arena.dump),'dump: the sealed wall and the beams');
+ ok(arena.labels.join()==='GL SW always,GL S always,GL SE always','the fan of three laser beams is named with its roll: '+arena.labels.join());
+ ok(/GATEKEEPER E\d+ · 2\/3 HP · awake/.test(arena.top)&&/ON WARNED LINE GL S \(hits always\)/.test(arena.top),'header: the Gatekeeper awake, the Skiff on the straight beam');
+ ok(/awake · beams SW S SE · SKIFF ON S · walks \d to/.test(arena.gk||'')&&arena.hot,'the Gatekeeper\'s row: beams, the Skiff on one, in red: '+arena.gk);
+ ok(arena.dump.includes(`ALL RANGE MODE rows ${AD.A0+1}–${AD.IY-1}, ${AD.ZY+1}–`)&&arena.dump.includes(`EDGE FIELD behind row ${AD.A0+1}`),'dump: All Range Mode rows and the edge field');
+ ok(arena.dump.includes(`SEALED WALL row ${AD.IY+1} A–I W4`)&&/LASER BEAM GL S from the Gatekeeper at E\d+ going S, always hits · SKIFF ON IT/.test(arena.dump),'dump: the sealed wall and the beams');
  ok(/banked deflector/.test(arena.dump)&&/· die rolls \w+/.test(arena.dump),'dump: the banked perk and the Die rolls setting');
  ok(/salvage 1[4-7]\+/.test(arena.dump),'dump: salvage d20 needs on guns');
  if(SHOT)await page.screenshot({path:SHOT+'-arena.png'});
  // after the fall: the wall is gone, the arena is plain hexes, no edge field there; the approach zone with four firing spires
- const zone=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;A.kill(A.keeper);for(const c of S.cells[D.INNER_Y]){c.w=0;c.seal=false}
+ const zone=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;A.kill(A.keeper);for(const r of S.cells)for(const c of r)if(c.seal){c.w=0;c.seal=c.pit=false}
   const om=A.overmind;om.down=[0];om.hp=4;om.shields=[1,3];S.lance=[];
   s.x=3;s.y=D.ZONE_Y+1;s.alt=1;S.cf=A.rules.planVolley(s,om,S.ents,S.turn);
   S.salv=[];A.dropAt(s.x+1,s.y+1,'perk','lock');A.syncRP();A.refresh();await new Promise(r=>setTimeout(r,400));
@@ -155,17 +155,19 @@ const turns=+(process.argv[2]||6);
  ok(zone.seal===0&&/GATEKEEPER down · wall open · arena powered down/.test(zone.top),'after the fall: wall gone, arena powered down');
  ok(zone.dump.includes(`ALL RANGE MODE rows ${AD.ZY+1}–`)&&!zone.dump.includes(`rows ${AD.A0+1}–`)&&zone.dump.includes(`EDGE FIELD behind row ${AD.ZY+1}`),'dump: only the approach zone is All Range Mode, its edge field up');
  ok(zone.edge===AD.W,'the approach zone\'s edge field runs across every column');
- ok(['C','E','G','I'].every(name=>zone.labels.some(l=>l.includes(name)&&l.endsWith('4+'))&&zone.dump.includes('XF '+name+'-')),
+ ok(['C','E','G','I'].every(name=>zone.labels.some(l=>l.includes(name)&&l.endsWith('always'))&&zone.dump.includes('XF '+name+'-')),
    'all four sources including shielded spires appear on the map and in the dump');
  ok(zone.spires==='DOWN,SHIELD,OPEN,SHIELD,OPEN','spires read down, shielded and open: '+zone.spires);
  ok(!zone.dump.includes('OVERMIND FIGHT starts'),'dump: the starting hex goes once the fight is on');
- ok(/CROSSFIRE XF E-S from spire E going S, hits the Skiff on 4\+/.test(zone.dump),'dump: the crossfire fan');
+ ok(/CROSSFIRE XF E-S from spire E going S, always hits/.test(zone.dump),'dump: the crossfire fan');
  ok(/perk lock · 2 moves left/.test(zone.sv||''),'salvage canister row: '+zone.sv);
  if(SHOT)await page.screenshot({path:SHOT+'-zone.png'});
  // Export the two-step rocket and also open both earlier replay formats.
  await page.evaluate(()=>{const A=__astroRush;const S=A.S;S.ents.push({type:'missile',id:S.nextId++,alive:true,x:5,y:A.DBG.SPIRE_Y,alt:1,hp:1,fresh:true})});
- const r3=await page.evaluate(()=>__astroRush.debugReplay()),f3=path.join(os.tmpdir(),'dv-format3.json');
- ok(r3.formatVersion===3&&r3.snaps.at(-1).S.ents.some(e=>e.fresh),'format 3 records the rocket speed');
+ const r4=await page.evaluate(()=>__astroRush.debugReplay()),f3=path.join(os.tmpdir(),'dv-format3.json');
+ ok(r4.formatVersion===4&&r4.snaps.every(q=>q.S.df)&&!r4.rules.NEED,'format 4: a mission carries the boss fights\' state');
+ const r3=JSON.parse(JSON.stringify(r4));r3.formatVersion=3;r3.rules.NEED={crossfire:4,laser:5};for(const q of r3.snaps)delete q.S.df;   // as files from before v0.51.0 were
+ ok(r3.snaps.at(-1).S.ents.some(e=>e.fresh),'format 3 records the rocket speed');
  const r2=JSON.parse(JSON.stringify(r3));r2.formatVersion=2;delete r2.rules.FIGHT_START;for(const q of r2.snaps)for(const e of q.S.ents)delete e.fresh;
  ok(r2.formatVersion===2&&r2.rules.NEED&&r2.rules.NEED.laser===5&&r2.rules.KEEP_WAKE!=null&&r2.snaps.every(q=>q.sneed&&q.dice),'replay format 2: rules and per-turn salvage needs');
  const fs=require('fs'),f2=path.join(os.tmpdir(),'dv-format2.json'),f1=path.join(os.tmpdir(),'dv-format1.json');fs.writeFileSync(f2,JSON.stringify(r2));fs.writeFileSync(f3,JSON.stringify(r3));
@@ -178,5 +180,20 @@ const turns=+(process.argv[2]||6);
   ok(t.includes('homing · '+(want===3?2:3)+' hexes next'),'rocket speed in format '+want);
   ok(want>=2?/hits the Skiff on 4\+/.test(t)&&/salvage 1[4-7]\+/.test(t):!/hits the Skiff on/.test(t),`format ${want}: to-hit rolls ${want>=2?'shown':'left out'}`);
   if(SHOT&&want===3)await pg.screenshot({path:SHOT+'-viewer-zone.png'});await pg.close()}
+ // Format 4: a boss fight without dice (v0.51.0). Live and in the viewer: its settings, the Pylon clock, the next Pylon's hex, certain hits.
+ {const free=await page.evaluate(async()=>{const A=__astroRush,wait=async()=>{for(let i=0;i<1500&&(A.busy||A.S.phase!=='move');i++)await new Promise(r=>setTimeout(r,20))};
+   document.getElementById('dv').hidden||A.debugView(false);A.S.phase='move';await A.startArenaLab(new URLSearchParams('overmind=free&fight=gatekeeper'));await wait();
+   const keep=A.debugDump();A.S.df.kp={at:0,t:1,next:2};const gate=A.debugDump();await A.startArenaLab(new URLSearchParams('overmind=free&shields=2'));await wait();const up=A.debugDump();
+   A.S.ents.find(e=>e.boss&&e.alive).alive=false;A.S.df.py={at:0,t:1,next:2};A.debugView(true);await new Promise(r=>setTimeout(r,300));
+   return{keep,gate,up,next:document.querySelectorAll('#dv polygon.dv-next').length,down:A.debugDump(),file:A.debugReplay()}});
+  ok(/NO DICE · thrust 3/.test(free.keep)&&/SHIELDED \(breaks on a hit\)/.test(free.keep)&&/shield in 3 · kill: \+2 fuel, back 2 turns later/.test(free.keep)&&/walks \d to [A-I]35/.test(free.keep)&&/LASER BEAM GL S .*always hits/.test(free.keep),'dump: the Gatekeeper');ok(/next Pylon in 1 at H32/.test(free.gate),'dump: the Gatekeeper\'s next Pylon');
+  ok(/holds 2 shields \(starts with 2, 0 sector Pylons down\), 1 rocket at once, Pylon shield in 3/.test(free.up)&&/B60 .*shield in 3 · kill: \+2 fuel, back 2 turns later/.test(free.up)&&/CROSSFIRE .*always hits/.test(free.up)&&!/hits the Skiff on/.test(free.up),'dump: the Overmind');
+  ok(free.next===1&&/next Pylon in 1 at H60/.test(free.down),'the next Pylon is marked on its hex and named');
+  ok(free.file.formatVersion===4&&free.file.snaps.at(-1).S.df.py.next===2,'the replay carries the fight');
+  const f4=path.join(os.tmpdir(),'dv-format4.json');fs.writeFileSync(f4,JSON.stringify(free.file));const pg=await browser.newPage({viewport:{width:1440,height:900}}),pe=[];pg.on('pageerror',e=>pe.push(e.message));
+  await pg.goto('file://'+path.join(ROOT,'tools','replay.html'));await pg.setInputFiles('#pick',f4);await pg.waitForFunction(()=>window.__dvViewer,null,{timeout:10000});
+  const t=await pg.evaluate(()=>__dvViewer.dump()),marks=await pg.evaluate(()=>document.querySelectorAll('polygon.dv-next').length);
+  ok(!pe.length&&/next Pylon in 1 at H60/.test(t)&&/always hits/.test(t)&&marks===1,'viewer opens a format 4 file: '+pe.join('; '));
+  if(SHOT)await pg.screenshot({path:SHOT+'-viewer-free.png'});await pg.close()}
  console.log(JSON.stringify({passed:!fail.length,fail,turn:live.turn,history:live.hist.turns,replayTop:rep.top},null,1));
  console.log('errors',errors);await browser.close();process.exit(fail.length?1:0)})();

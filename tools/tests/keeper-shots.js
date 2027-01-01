@@ -14,7 +14,8 @@ const assert=require('node:assert/strict');
    Object.assign(s,{phase:'move',turn:12,thrust:4,roll:4,left:4,plan:1,shot:false,cf:[],lance:[]});
    for(const e of s.ents)if(e.type==='fighter')e.alive=false;
    a.syncRP();a.snapCamera();a.raiseEdge(a.DBG.ARENA_Y0);
-   a.clearRolls();a.forceRolls(3);await a.keeperPhase();
+   Object.assign(a.keeper,{x:4,step:6});a.S.shot=true;await a.keeperPhase();
+   Object.assign(a.keeper,{x:4,step:3,sh:0});s.lance=a.rules.DiceFree.beams({W:9,ARENA_Y0:a.DBG.ARENA_Y0,KEEP_Y:a.DBG.KEEP_Y,pickLance:a.pickLance,...a.rules},3,4,s.ship,s.ents,s.cells);s.shot=false;a.syncRP();   // its beams from the middle, shield down
    a.setAim('N');a.refresh()
   });
   await page.waitForFunction(()=>document.getElementById('toast').hasAttribute('data-off'));

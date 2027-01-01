@@ -5,6 +5,9 @@ const sim = require('./sim.js');
 const { study } = require('./refraction.js');
 const { choose, fans, gaps, rate } = require('../../overmind.js');
 
+// The study is about the fight before v0.51.0: a shield stopped the ray, and a shot needed 3+ to range 2, 4+ beyond.
+const diceShot = (...a) => { const h = sim.p2Shot(...a); return !h || h.sh ? null : {...h, need:h.r <= 2 ? 3 : 4}; };
+
 function planner(memory, report = () => {}, startAt = 3) {
   const g = sim.rules(), history = [];
   function bias({x,a},shot,ship) {
@@ -29,7 +32,7 @@ function planner(memory, report = () => {}, startAt = 3) {
       if (memory) { last = {x:ship.x}; shot = undefined; }
       // Simplified pilot automatically activates its bank on entry.
       const perk = view.bank ? { k:view.bank } : view.perk?.until > turn ? view.perk : null;
-      return choose(g,{...view,perk},{options:sim.p2Options,shotAt:sim.p2Shot,
+      return choose(g,{...view,perk},{options:sim.p2Options,shotAt:diceShot,
         bias:memory ? bias : null,report,startAt});
     }
   };

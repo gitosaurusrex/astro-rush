@@ -1,4 +1,4 @@
-# The Skiff turns to face its target (v0.49.0)
+# The Skiff turns to face its target (v0.53.0)
 
 In both boss fights the Skiff swings its nose round to the target you choose, or the one auto-aim takes. Before, it faced up the board whatever its ray pointed at.
 
@@ -9,4 +9,4 @@ In both boss fights the Skiff swings its nose round to the target you choose, or
 - A shot fired straight after choosing waits until the nose is within about 11 degrees, roughly a quarter of a second.
 - It leans slightly into the turn, and a bank in flight still leans toward the direction of travel, whichever way the Skiff faces.
 - Reduce motion turns it at once.
-- See it directly: `?debug&facing=overmind` and `?debug&facing=gatekeeper`.
+- See it directly: `?debug&near&fight=overmind` and `?debug&near&fight=gatekeeper`.

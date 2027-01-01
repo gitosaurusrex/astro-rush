@@ -1,14 +1,14 @@
-// The Skiff turns to face the target you choose in both boss fights (v0.49.0): node facing.js [overmind gatekeeper]
-// It lands straight in each fight with ?debug&facing=, on a paused page clock, and samples the heading every 20 ms.
+// The Skiff turns to face the target you choose in both boss fights (v0.53.0): node facing.js [overmind gatekeeper]
+// It lands straight in each fight with ?debug&near&fight=, on a paused page clock, and samples the heading every 20 ms.
 // Set SHOT=<prefix> to save a still of each fight before, during and after a turn.
 const {open}=require('./lib');
 (async()=>{const out={},fails=[],ok=(c,m)=>{if(!c)fails.push(m)},errs=[];
  const deg=v=>Math.round(v*180/Math.PI),near=(a,b,t=2)=>Math.abs(((a-b)%360+540)%360-180)<=t;
  const pick=process.argv.slice(2),all=['overmind','gatekeeper'];
  await Promise.all((pick.length?pick:all).map(async boss=>{
-  const {browser,page,errors}=await open({clock:true,q:'?debug&facing='+boss});errs.push(errors);
+  const {browser,page,errors}=await open({clock:true,q:'?debug&near&fuel=30&fight='+boss});errs.push(errors);
   const o=out[boss]={},run=ms=>page.clock.runFor(ms);
-  await page.waitForFunction(()=>__astroRush.S.ship.fuel===30&&!__astroRush.busy);
+  await page.waitForFunction(()=>__astroRush.S.ship.fuel===30&&!__astroRush.busy&&__astroRush.S.phase==='move');
   await page.clock.pauseAt(await page.evaluate(()=>Date.now())+3000);
   const face=()=>page.evaluate(()=>__astroRush.att.face*180/Math.PI);
   // the heading the drawn model has, and the bearing of the aim line: both measured from up the board, left positive
@@ -17,8 +17,11 @@ const {open}=require('./lib');
   const sweep=async(n,ms=20)=>{const a=[await face()];for(let i=0;i<n;i++){await run(ms);a.push(await face())}return a};
   const shot=n=>process.env.SHOT?page.screenshot({path:`${process.env.SHOT}${boss}-${n}.png`}):0;
   const place=(x,y)=>page.evaluate(([x,y])=>{const A=__astroRush,s=A.S.ship;s.x=x;s.y=y;A.S.shot=false;A.syncRP();A.refresh()},[x,y]);
-  await run(400);await shot('before');
-  ok(near(await face(),0),boss+': starts facing up the board, at the target ahead');
+  /* the Gatekeeper walked before this turn: face where its line is now, then bring it back to the Skiff's column */
+  await run(600);ok(near(await face(),await aimAt()),boss+': starts the turn facing its aim');
+  if(boss==='gatekeeper')await page.evaluate(()=>{const A=__astroRush,k=A.keeper;k.x=4;A.S.lance=[];A.S.aim='N';A.syncRP();A.refresh()});
+  await run(800);await shot('before');
+  ok(near(await face(),0),boss+': faces up the board, at the target ahead');
   /* a turn is a short, smooth sweep */
   const smooth=(a,to,what,ms=20)=>{const step=a.slice(1).map((v,i)=>v-a[i]),big=Math.max(...step.map(Math.abs)),tot=Math.abs(a.at(-1)-a[0]);
    const done=a.findIndex(v=>near(v,to,3))*ms;o[what]={from:deg(a[0]*Math.PI/180),to:Math.round(a.at(-1)),biggestStep:+big.toFixed(1),doneMs:done};
