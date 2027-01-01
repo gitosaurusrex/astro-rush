@@ -46,6 +46,8 @@ defeat-units.js     the enemies and the powerless Skiff drawn on the DEFEAT bann
 sfx-fx.js           the sound effects' post effects (reverb, echo, pitch variety and so on; see docs/sound-effects.md)
 manual/             the codex, the player's manual (see docs/codex.md)
 CHANGELOG.md        what changed in each version
+manifest.webmanifest  makes the game installable as an app: its name, colours and icons
+icon*.png, icon.svg, favicon.ico, apple-touch-icon.png  the favicon, home screen and app icons (see design/favicon/)
 CREDITS.md          music and sound effect licenses and attributions
 LICENSE             MIT License for Astro Rush's own code and art
 THIRD_PARTY_NOTICES.md  licenses of the music, the recorded sound effect, libraries and fonts
@@ -80,6 +82,17 @@ design/debug-view/  screenshots of the debug view and replay viewer
 design/free-look-photo-mode/  the approved sketches for v0.22.0: free look as a photo mode, the spire orb, the sidebar toggle
 design/hud-redesign/  the approved sketches for v0.26.0 (fixed-zone HUD, aim ring, phone dock) and the built phone layout
 ```
+
+## The installed app
+
+[`manifest.webmanifest`](../manifest.webmanifest) lets phones and desktop Chromium install the game. `index.html` and every codex page link it.
+
+- **Paths are relative** (`./`), because GitHub Pages serves the game under `/astro-rush/` and Vercel at the root. There is no `id`, so the app is identified by `start_url`. Changing `start_url` later would make a second app on players' phones.
+- **The link has `crossorigin="use-credentials"`.** Browsers fetch a manifest without cookies by default, and Vercel previews answer that with a login page.
+- **There is no service worker,** so there is no offline play, and no old copy of the game can get stuck on a phone. Chrome's menu [doesn't need one](https://developer.chrome.com/blog/update-install-criteria) to install.
+- **Android uses the `maskable` icons** and cuts them to the phone's own shape. Without them it puts the icon on a white circle.
+
+Check: `node tools/tests/install.js`. It can't install the app on a phone or show the phone's icon shape.
 
 ## Rendering budgets
 

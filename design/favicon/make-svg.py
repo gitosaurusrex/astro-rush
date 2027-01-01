@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Writes the favicon's SVGs: the Skiff from above, nose up, on a nebula.
+"""Writes the favicon's and app icons' SVGs: the Skiff from above, nose up, on a nebula.
 
 The Skiff's outline, tips, fins, body, canopy and nozzles use the coordinates of buildShip() and skiffTrim() in
 index.html (x right, z down, in board hexes), so it is the game's ship and not a lookalike. Two levels of detail:
   icon.svg   browser tabs: big shapes only, body and canopy exactly two pixels wide at 16 px
-  touch.svg  home screens (rendered to apple-touch-icon.png): square tile, all the trim, more stars
+  touch.svg  iPhone home screens (rendered to apple-touch-icon.png): square tile, all the trim, more stars
+  app.svg    the installed app where nothing masks it (icon-192.png, icon-512.png): touch.svg with round corners
+  mask.svg   the installed app on Android (icon-maskable-*.png): touch.svg with the ship smaller and centred, because
+             Android cuts the tile to its own shape and only a circle 40% of the width in radius is always kept
 Usage: python3 make-svg.py [out folder] [nebula]   (then node render.js; see README.md)
 """
 import sys, os
@@ -29,9 +32,9 @@ STARS = [(8, 12, .8), (55, 13, 1), (9, 31, .6), (54, 30, .6), (20, 5, .5), (44, 
 f = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
 
 
-def tile(fine, rx):
-    k = 47 if fine else 56.5                  # tile units per board hex
-    ox, oy = 32, 32 - (.02 if fine else .0) * k
+def tile(fine, rx, k=None, up=None):
+    k = k or (47 if fine else 56.5)           # tile units per board hex
+    ox, oy = 32, 32 - ((.02 if fine else .0) if up is None else up) * k
     X = lambda x: ox + x * k
     Y = lambda z: oy + z * k
     P = lambda pts: 'M' + 'L'.join(f'{f(X(x))} {f(Y(z))}' for x, z in pts) + 'Z'
@@ -89,3 +92,5 @@ def tile(fine, rx):
 
 open(os.path.join(OUT, 'icon.svg'), 'w').write(tile(False, 14))
 open(os.path.join(OUT, 'touch.svg'), 'w').write(tile(True, 0))
+open(os.path.join(OUT, 'app.svg'), 'w').write(tile(True, 14))
+open(os.path.join(OUT, 'mask.svg'), 'w').write(tile(True, 0, 44, .05))

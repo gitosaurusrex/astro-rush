@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.8] - 2027-01-01
+
+### Added
+- **Astro Rush installs as an app.** You added it to your Pixel's home screen and got the favicon inside a white circle, and asked whether it was a PWA. It wasn't; now it is. Android's **Install app** gives it an icon whose nebula fills the whole circle, and it opens in its own window without the address bar. The icon is the home screen Skiff drawn a little smaller, so no phone's icon shape cuts off its wing tips. It still needs an internet connection. If you added the old shortcut, remove it and install again.
+
 ## [0.53.7] - 2027-01-01
 
 ### Changed
