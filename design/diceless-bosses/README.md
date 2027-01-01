@@ -18,7 +18,6 @@ Straight into a fight, from `?debug`:
 | Live spires, Skiff shields, fuel, seed | `spires=`, `hull=`, `fuel=`, `seed=` | |
 | Gatekeeper's column | `keeper=A` to `I` | |
 | Perk you start with | `perk=lock`, `ghost`, `overcharge`, `deflector` or `coldburn` | what you carry in |
-| Mark hexes that line up with two spires | `marks=0` hides them | on |
 
 ## Rules
 
@@ -50,6 +49,10 @@ Straight into a fight, from `?debug`:
 ![The Overmind](overmind.jpg)
 
 *Four of five spires shielded, a Pylon counting down to the next shield, and the open spire framed in gold.*
+
+![The arena with and without the small arrows](no-arrows-before-after.jpg)
+
+*Until v0.53.5, small arrows marked each hex that lined up with two spires, gold to an open spire and cyan to a shielded one. The owner asked for them to go.*
 
 ![Ghost signal](ghost-signal.jpg)
 

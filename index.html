@@ -942,7 +942,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
   <li><b>Two perks change here.</b> <b>Targeting lock:</b> your next shot at a shielded boss goes through the shield and hits what is behind it, which uses up the lock. The shield stays up. <b>Ghost signal:</b> the boss aims at the hex you started the turn on, marked in violet, not the one you stop on. Up to 3 turns; rockets still find you.</li>
   <li><b>The Gatekeeper</b> walks a gold track in front of the sealed inner wall, at the end of Sector A. After you move it walks 1 to 6 hexes left or right, turning back at the ends. Gold frames mark the two hexes it can reach, and it picks the one that leaves you the worse shot. Its relay follows you to the column you stop in and fires a second fan from there. Hit it 3 times from ALT 0–2, plus once for each shield, and the wall sinks away. At 2 hits left, its beams also turn back off the arena's sides. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. Wherever you cross, the fight starts with your Skiff in the middle of the back row, at the altitude you flew in on. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
-  <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. It starts with 4 shields, one fewer for each sector Pylon you destroyed; with both destroyed, its first arena Pylon also comes 2 turns late. Before each of your turns it moves its shields to the spires you can hit most easily, but one spire always stays open. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one.</li>
+  <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. It starts with 4 shields, one fewer for each sector Pylon you destroyed; with both destroyed, its first arena Pylon also comes 2 turns late. Before each of your turns it moves its shields to the spires you can hit most easily, but one spire always stays open.</li>
   <li><b>Crossfire.</b> With five spires, the one with the nearest beam fires. At four or fewer, every surviving spire can fire. Destroy a spire to cancel just its fan. At three spires, one diagonal per fan can bounce off the rim. At two or fewer, both can bounce.</li>
   <li><b>Homing rocket.</b> Preview a move to see its course. Pink dots mean it hits you. It leaves at your altitude, ALT 2 at most, flies 2 hexes on its first flight and 3 after that, changing altitude one level per step. Shoot it at its altitude or slip past it.</li>
   <li><b>Last spire.</b> Rocket launches stop, and four wedges rise at the arena's corners. Once the last rocket clears, they light up at your current altitude. The pulse hits that level across the entire arena. Change altitude or destroy the spire before it fires. Staying at that level costs one shield, even if a beam also crosses your hex. A Deflector can absorb it. If a one-thrust altitude change in place would leave no safe route with fuel left, only the beams fire.</li>
@@ -976,7 +976,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.53.4',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.53.5',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -2829,17 +2829,8 @@ function plotRocket({m,path,hit}){
   dots.renderOrder=back?8:9;ovG.add(dots)
  }
 }
-/* The hexes from which your ray lines up with two or more live spires at altitude a, with those lines. Two
-   lines beat one shield, so these are the hexes to plan for. Your own hex counts. */
-function forkHexes(a){const out=[];if(a>2)return out;
- for(let y=ZONE_Y;y<=MAXROW;y++)for(let x=0;x<W;x++){
-  if(at(x,y).some(e=>!isAir(e)&&blocksAlt(e,a)))continue;
-  const ls=DIR6.map(d=>rayAt(d,{x,y,alt:a},S.ents)).filter(l=>l.k==='ent'&&l.e.type==='overmind');
-  if(new Set(ls.map(l=>l.sec)).size>1)out.push({x,y,lines:ls})}
- return out}
 /* the boss fights' marks: where the next Pylon rises, how the boss answers the hex you're planning (a ring where the
-   Gatekeeper will stop, or round each spire the Overmind leaves open), and an arrow from each fork hex along each of its lines,
-   gold to an open spire and cyan to a shielded one */
+   Gatekeeper will stop, or a gold frame round each spire the Overmind leaves open) */
 function drawFree(){heading=0;if(!diceFree())return;const df=S.df;
  const boss=inZone(S.ship.y)?'om':'gk',p=DiceFree.clockOf(df,boss);
  if(p&&p.next){const[x,y]=pylonSpots(boss)[p.next-1];
@@ -2854,16 +2845,11 @@ function drawFree(){heading=0;if(!diceFree())return;const df=S.df;
   if(ans.relay!=null)tile(ans.relay,KEEP_Y,0xff8a4a,1,.021,frameGeo).scale.set(.62,1,.62)}
  if(ans&&boss==='om')for(const sec of liveSecs(overmind()))if(!ans.secs.includes(sec)){
   const back=tile(SPIRES[sec],SPIRE_Y,0x14000a,.75,.028,frameGeo);back.scale.set(1.3,1,1.3);back.renderOrder=5;
-  for(const q of[1.12,1.36]){const m=tile(SPIRES[sec],SPIRE_Y,ANSWER_COL,1,.03,frameGeo);m.scale.set(q,1,q);m.renderOrder=6}}
- if(boss!=='om'||df.marks===false)return;
- for(const f of forkHexes(S.phase==='move'?S.plan:S.ship.alt))for(const l of f.lines){
-  const[hx,hy_]=hexFace(f.x,f.y,l.d,.66),dx=hx-(f.x+.5),dy=hy_-hy(f.x,f.y);
-  for(const back of[true,false]){const m=new THREE.Mesh(chevGeo,om(back?0x14000a:l.shielded?0x8ff0ff:0xffd36e,back?.75:1));
-   m.position.set(hx,back?.02:.022,-hy_);m.rotation.y=Math.atan2(-dx,dy);m.scale.setScalar(back?1.4:1);m.renderOrder=back?3:4;ovG.add(m)}}}
+  for(const q of[1.12,1.36]){const m=tile(SPIRES[sec],SPIRE_Y,ANSWER_COL,1,.03,frameGeo);m.scale.set(q,1,q);m.renderOrder=6}}}
 function clearOv(){ovG.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose()}if(o.geometry===tileGeo&&o.material.opacity<1)o.material.dispose()});ovG.clear()}
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
- const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d+(l.direct||0)).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,S.df.marks,(keeper()||{}).x]):''].join('|');
+ const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d+(l.direct||0)).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,(keeper()||{}).x]):''].join('|');
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];OUTL.want=null;
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
@@ -3234,7 +3220,7 @@ const TACTICS={
  missile:'Follow the dots. Pink means it hits you on its next flight. It flies 2 hexes the first time, then 3, adjusting altitude one level per hex. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
  keeper:'All Range Mode is on in its arena: 3 thrust every turn, and your ray always hits, along any of the six hex lines from ALT 0–2. It walks its track after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. It picks the one that leaves you the worse shot. Its relay goes to the column you stop in and fires a second fan from there: where you stop decides where the red falls. Shoot first, then fly off the red hexes. Three hits bring it down, plus one for each shield, and its Pylon makes more shields. At 2 hits left, its beams also turn back off the arena\'s sides.',
- overmind:'Every shot hits, yours and its own. Line up on a spire from ALT 0–2: straight up its column, or along a diagonal. One hit knocks out an open spire, and a shield takes one hit and breaks. On its turn it moves its shields to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires (the small arrows) are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
+ overmind:'Every shot hits, yours and its own. Line up on a spire from ALT 0–2: straight up its column, or along a diagonal. One hit knocks out an open spire, and a shield takes one hit and breaks. On its turn it moves its shields to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Laser beams'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots). The bosses never miss: 'YES' */
 function hitRow(e){if(['missile','overmind','keeper'].includes(e.type))return Array(4).fill('YES');
@@ -5487,7 +5473,6 @@ async function startBossLab(q){
  S=fresh('voyage',seed,1,0,[],{hull});
  S.lab={run:++labRun,draw:0,mirrors:true,multi:true,q:String(q)};
  S.df=DiceFree.create({shields:read('shields',1,4,TUNE.wallShields),rockets:read('rockets',1,2,TUNE.liveRockets),gens:read('pylons',0,gk?1:2,0)});
- S.df.marks=q.get('marks')!=='0';
  for(const e of S.ents)if(e.type!=='overmind'&&(!gk||e.y<ARENA_Y0))e.alive=false;
  const om=overmind(),hp=gk?5:read('spires',1,5,5),live=[2,0,4,1,3].slice(0,hp),col=COLS.indexOf((q.get('keeper')||'').toUpperCase()||'?');
  if(col>=0)keeper().x=col;
@@ -5594,7 +5579,7 @@ if(/[?&]debug\b/.test(location.search))Object.defineProperties(window.__astroRus
  const sp=RP.get('ship');
  if(domain.active&&zoomMul<=1)camT.set(W/2-.35+pan.x,0,-arenaRow()+pan.z);
  else camT.set(sp.x+.2+pan.x,0,-(sp.y+3.6)+pan.z);
- if(mirror)mirror.last=-Infinity;updateCamera()},setShields,bossAnswer,answerNote,forkHexes,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
+ if(mirror)mirror.last=-Infinity;updateCamera()},setShields,bossAnswer,answerNote,kill,useBank,answerPerk(go){if(!CH.hold)return false;const h=CH.hold;CH.hold=null;closeChoice();h(!!go);return true},raiseEdge,get kch(){return{...KCH}},get och(){return{...OCH}},get shb(){const o={};for(const k in SHB)o[k]=+SHB[k].b.toFixed(2);return o},shieldSleeves(){const r=EM.get((overmind()||{}).id);if(!r)return null;return r.g.userData.shields.map((g,i)=>g?{sec:i,vis:g.visible,b:+g.userData.b.toFixed(2)}:null).filter(Boolean)},get edge(){return{on:!!EDGE.g,y0:EDGE.y0,k:+EDGE.k.toFixed(2),fx:FX.filter(f=>f.k==='rip').length}},get cine(){return{on:CINE.on,cam:CINE.cam,fov:fcam.fov,skip:CINE.skip,gate:gateG?+gateG.position.y.toFixed(2):null,rail:railG?(railG.children[0]?.count||railG.children.length):0,arena:arenaG?arenaG.children.length:0,arenaOp:arenaG?arenaG.children.map(m=>+m.material.opacity.toFixed(2)):[]}},clearRolls(){FORCE.length=0;SFORCE.length=0},hitSettle,get hit(){return{t:HIT.t,end:HIT.end,fx:HIT.fx.filter(f=>FX.includes(f)).length,kinds:HIT.fx.map(f=>f.k),sndLeft:AU.ctx&&HIT.snd?Math.max(0,Math.round((HIT.snd-AU.ctx.currentTime)*1000)):0,halfBeat:HALF_BEAT}},forceRolls(...v){FORCE.push(...v);return FORCE.length},forceSalvage(...v){SFORCE.push(...v);return SFORCE.length},roll,voidAt(t){V.fix=t==null?null:t},get void(){return{on:V.on,t:Math.round(V.t),word:V.D&&V.D.o.word,tag:V.D&&V.D.o.tag,v:V.D&&V.D.o.v,die:V.D&&(V.D.o.d20?'d20':'d6'),gl:!!V.r,at:V.D&&{x:Math.round(V.D.at.x),y:Math.round(V.D.at.y),R:Math.round(V.D.at.R),corner:V.D.at.corner}}},salvNeed}));
 /* ?debug also loads the top-down debug view (debug-view.js, toggled with the ` key): it reads the game through these */
 if(/[?&]debug\b/.test(location.search)){Object.assign(window.__astroRush,{domainInfo:()=>({active:domain.active,projectors:!!domain.projectors?.group.visible,pulseLit:domain.projectors?.lit||0,stand:domain.stand.k,halfHeight:camera.top,wave:domain.wave,shroud:mist.group.visible,drift:mist.time(),keep:!!EM.get(overmind()?.id)?.g.visible,light:overmindLight.intensity,entry:domain.entry,opening:domain.opening,dawn:{...domain.dawn},darkFloor:!!domain.art?.still.visible,pylon:!!EM.get(S.ents.find(e=>e.alive&&e.boss)?.id)?.g.visible,cam:CINE.cam?{...CINE.c}:null,fall:domain.fall,deck:boardMesh?.visible,ruin:!!domain.ruin,
   meshes:domain.art?.group.children.length,heat:domain.art?.heat(),flash:domain.art?.flash(),hit:domain.art?.hit.toArray(),pictures:domain.art?.set.taken,floor:domain.art?[...domain.art.set.cells.values()]:null,

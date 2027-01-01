@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.5] - 2027-01-01
+
+### Removed
+- **The small arrows on the Overmind's hexes.** You asked to get rid of the cyan and amber chevrons that pointed to shielded and open spires, so the arena's hexes now show only where you can fly and what will be hit. Pointing at a hex still puts gold frames round the spires the Overmind would leave open. The Rules sheet, the Overmind's scan card, the codex and the Boss fight playtest no longer mention the arrows.
+
 ## [0.53.4] - 2027-01-01
 
 ### Changed
