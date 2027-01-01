@@ -19,9 +19,9 @@ const SOUNDS={
  /* hits, then the blasts from small to large */
  hullHit:-17,armourHit:-17.5,shieldBlock:-16,armFlicker:-20.5,pulseSweep:-14.5,wallRumble:-13.5,
  explosion:-14,spireBlast:-12.5,skiffExplosion:-12.5,overmindExplosion:-12,powerBoom:-12,overmindBrass:-14};
-/* loops by their whole length. The end screens by the part people hear, in OPENING's seconds: Defeat opens quietly and builds,
-   Victory is 8 s of brass and then a quiet tail, which would hide how loud the brass is */
-const TRACKS={title:-22,level:-22,boss:-22,keeper:-22,victory:-22,defeat:-21},OPENING={victory:8,defeat:30};
+/* by their whole length, except Victory: it is 8 s of brass and then a quiet tail, which would hide how loud the brass is.
+   Never go by a quiet opening alone either: Defeat is loud from about 20 s on */
+const TRACKS={title:-22,level:-22,boss:-22,keeper:-22,victory:-22,defeat:-22},OPENING={victory:8};
 const SCENE_MUSIC=[[/Gatekeeper's volley/,'keeper'],[/Gatekeeper falls/,null],[/Overmind|pulse|mirror|reflected|homing|destroyed/i,'boss'],[/Title/,'title'],[/./,'level']];
 const report=!!process.env.REPORT,fails=[],ok=(c,m)=>{if(report)return;if(!c){fails.push(m);console.log('  FAIL '+m)}};
 (async()=>{const {browser,page,errors}=await open({q:'?debug&lite',http:true});
