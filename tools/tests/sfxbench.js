@@ -90,7 +90,8 @@ const TYPES={'.css':'text/css','.html':'text/html','.js':'text/javascript','.jso
   out.roll=await page.evaluate(()=>SFX_NOTES.roll);ok(Math.abs(out.roll-end)<1,'SFX_NOTES.roll matches the game\'s die roll: '+out.roll+' vs '+end)}
  out.dice=await page.evaluate(()=>{const B=__sfxBench,sc=SFX_NOTES.scenes.find(s=>s.name==='Wing an ion tower'),t=()=>B.sceneTimes(sc).find(x=>x.k==='armourHit').t;const r={};
   for(const d of['off','fast','normal','slow']){document.querySelector(`[data-cd=${d}]`).click();r[d]=t()}document.querySelector('[data-cd=normal]').click();document.querySelector('[data-cs="0.5"]').click();r.speedFast=t();document.querySelector('[data-cs="1"]').click();return r});
- ok(out.dice.off===0&&out.dice.fast===out.roll/2&&out.dice.normal===out.roll&&out.dice.slow===out.roll*1.5&&out.dice.speedFast===out.roll,'Die rolls scales scene rolls; Speed leaves them alone: '+JSON.stringify(out.dice));
+ const lag=60;   // HIT_SFX_LAG in index.html: a hit sounds just after its roll, at every speed (v0.53.7)
+ ok(out.dice.off===lag&&out.dice.fast===out.roll/2+lag&&out.dice.normal===out.roll+lag&&out.dice.slow===out.roll*1.5+lag&&out.dice.speedFast===out.roll+lag,'Die rolls scales scene rolls; Speed leaves them alone: '+JSON.stringify(out.dice));
  if(shot)await page.screenshot({path:shot+'-context.png'});
  await page.click('[data-tab=loud]');out.loud=await page.evaluate(()=>document.querySelectorAll('#pane-loud tr[data-sel]').length);ok(out.loud===out.cov.keys,'Loudness lists every sound');
  if(shot)await page.screenshot({path:shot+'-loudness.png'});

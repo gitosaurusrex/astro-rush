@@ -68,6 +68,7 @@ design/overmind-*/  the Overmind fight: the open arena (arena-c), mirrors (refra
 design/gatekeeper-bodies/  the walking Gatekeeper: the four concepts, the one picked, and its row, trench and wall
 design/gatekeeper-walk/  how far the Gatekeeper walks, and the simulations behind it
 design/diceless-bosses/  the boss fights without dice: rules, settings, perks and simulated numbers
+design/audio-levels/  every sound's and track's loudness before and after v0.53.7
 design/skiff-facing/  how the Skiff turns to face its target
 design/defeat-units/  the drawn DEFEAT screens
 design/choice-popup/ the ACTION menu: how it looks in each step
@@ -100,7 +101,7 @@ Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/
 
 ## Checks
 
-The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the boss fights without dice (`dicefree.js`, `nodice.js`, `facing.js`), the Overmind fight (`approach.js`, `arenaset.js`, `reveal.js`, `domain.js`, `mirrors.js`, `pulse.js`, `multifan.js` and others), the sound workbench and the sounds' loudness (`sfxbench.js`, `sfxstudio.js`, `entrymix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
+The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the boss fights without dice (`dicefree.js`, `nodice.js`, `facing.js`), the Overmind fight (`approach.js`, `arenaset.js`, `reveal.js`, `domain.js`, `mirrors.js`, `pulse.js`, `multifan.js` and others), the sound workbench and the sounds' loudness (`loudness.js`, `sfxbench.js`, `sfxstudio.js`, `entrymix.js`, `pulsemix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
 
 ## Every change: the follow-on checklist
 
