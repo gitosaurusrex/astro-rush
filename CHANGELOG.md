@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.9] - 2027-01-01
+
+### Changed
+- **The Skiff turns before it flies.** You noticed that in the boss fights its nose stayed frozen where it last fired while it flew sideways. In the Gatekeeper and Overmind fights it now swings its nose toward the way it is about to go, lifts off as the turn finishes, and flies nose first. It curves through bends, and banks toward the side it turned to. When it lands it turns to your next target, or keeps its heading if there is none, or if you have already fired. The turn adds about a quarter of a second to a sideways move and up to 0.4 seconds to one straight back. Fast game speed halves that, and Reduce motion turns at once with no wait. Climbs in place keep the nose on the target, and flight in the sectors is unchanged.
+
 ## [0.53.4] - 2027-01-01
 
 ### Changed
