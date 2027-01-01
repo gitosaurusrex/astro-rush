@@ -9,7 +9,7 @@ Usage: python3 make-svg.py [out folder] [nebula]   (then node render.js; see REA
 """
 import sys, os
 OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
-SKY = sys.argv[2] if len(sys.argv) > 2 else 'neon'
+SKY = sys.argv[2] if len(sys.argv) > 2 else 'deep'
 # The game's own colours: the die faces' and deep space's nebula, and the title's sunset.
 PINK, MAG, VIO, CYAN, BLUE, ORANGE = '#ff3ea5', '#ff4fd8', '#8a5cff', '#3ad8ff', '#507bff', '#ff8a3d'
 # base gradient (top left to bottom right), then clouds: colour, opacity, x, y, rx, ry, turn
