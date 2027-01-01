@@ -4,6 +4,11 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.53.4] - 2027-01-01
+
+### Changed
+- **The box art shows the walking Gatekeeper.** The front of the box on the start and title screens, and the banner, still showed the old spire. The Skiff now races out from between the legs of the three-legged walker, which fires one beam from each of its three crystals. The Skiff, the lettering, the walls and the worn edges are as they were.
+
 ## [0.53.2] - 2027-01-01
 
 ### Changed
