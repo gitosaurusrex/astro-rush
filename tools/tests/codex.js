@@ -248,7 +248,7 @@ const SHOTS={
   await look('board-overview.jpg',[4.5,Z.L/2],1.2,.5,46,wide);
   await browser.close()},
 };
-/* the Gatekeeper: its arena with light posts up and its next lines marked, a close-up and card, its fall, and the banked perk */
+/* the Gatekeeper: its arena with plasma flares up and its next lines marked, a close-up and card, its fall, and the banked perk */
 SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  const D=await page.evaluate(()=>{const D=__astroRush.DBG;return{A0:D.ARENA_Y0,KY:D.KEEP_Y}});
  const park=(x,y,alt)=>page.evaluate(([x,y,alt])=>{const A=__astroRush,S=A.S,s=S.ship;for(const q of S.ents)if(['missile','fighter'].includes(q.type))q.alive=false;
@@ -261,7 +261,7 @@ SHOTS.gatekeeper=async()=>{const {browser,page}=await game({dpr:2});
  let p=await settle(page);await page.mouse.move(5,300);await sleep(1500);
  const k=await page.evaluate(()=>__astroRush.screenOf(__astroRush.keeper.id));
  await shot(page,'gk-arena.jpg',around({x:(p.x+k.x)/2,y:(p.y+k.y)/2+20},1040,585),{css:true});
- /* its right crystal destroyed: two lines left, and posts that stand two turns (v0.54.0) */
+ /* its right crystal destroyed: two lines left, and flares that burn two turns (v0.54.0) */
  await page.evaluate(async()=>{const A=__astroRush;A.S.posts=[];A.S.lance=A.lanceLines(3).filter(l=>l.d!=='SE');Object.assign(A.keeper,{x:3,step:3,gems:['SW','S'],hp:2,sh:0});await A.keeperPhase();A.S.ship.hull=4;A.setAim('N');A.refresh()});
  await settle(page);await sleep(1500);await page.evaluate(()=>{document.getElementById('zV').style.visibility='hidden'});{const c=await page.evaluate(()=>__astroRush.cellScreen(4,__astroRush.DBG.KEEP_Y-2));await shot(page,'gk-wounded.jpg',around(c,1040,585),{css:true})}await page.evaluate(()=>{document.getElementById('zV').style.visibility=''});
  await page.evaluate(()=>{Object.assign(__astroRush.keeper,{gems:['SW','S','SE'],hp:3});__astroRush.S.lance=[];__astroRush.S.posts=[];__astroRush.refresh()});await sleep(900);

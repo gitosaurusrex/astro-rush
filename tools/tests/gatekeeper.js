@@ -2,7 +2,7 @@
 // The inner wall and the dark trench in front of it (v0.50.0) are sealed (every hex SEAL_W tall) and the Gatekeeper waits on its row in front of it at full HP. Inside
 // the arena (ARENA_Y0..KEEP_Y) the Skiff flies six ways but never back below the arena's first row, and nothing reaches
 // past the sealed wall. The Gatekeeper's turn (v0.54.0): it stomps the lines it warned of, one for each crystal it has left (a hit
-// costs a shield), their red hexes fade out instead of snapping off and light posts stand there, it walks its roll along its
+// costs a shield), their red hexes fade out instead of snapping off and plasma flares burn there, it walks its roll along its
 // row (v0.49.0: 1 hex a pip, turning back at the ends, over the Skiff rather than onto it), and it warns of its next lines.
 // Each crystal is destroyed from its own line. The third plays the kill cinematic (letterbox on, input locked, Space skips), the wall sinks and is gone, +3 fuel,
 // and a banked perk canister drops; collected, the Perk row shows it, and P (or a tap) turns it on with its full uses (v0.37.0: 3 shots, rolls or volleys; a Deflector until it absorbs a hit).
@@ -102,7 +102,7 @@ const {open,start}=require('./lib');
  ok(out.parts.gems.join()==='S,SE'&&out.parts.legs.length===3&&out.parts.legs.every(Boolean),'a hit takes only that line\'s crystal, and all three legs stay whole: '+JSON.stringify(out.parts));
  await hit('S','N',true);await idle();
  ok(out.cine&&out.cine.bars&&out.cine.body,'letterbox bars during the cinematic');
- ok(out.cine&&out.cine.mood==='hush','music cut');ok(out.cine&&out.cine.posts===0,'light posts down before the cinematic');ok(out.cine&&out.cine.lance===0,'warned lance cleared (fading)');
+ ok(out.cine&&out.cine.mood==='hush','music cut');ok(out.cine&&out.cine.posts===0,'plasma flares down before the cinematic');ok(out.cine&&out.cine.lance===0,'warned lance cleared (fading)');
  ok(out.skipMs<4000,'Space skips the rest');
  out.after=await page.evaluate(()=>{const A=__astroRush,S=A.S;return{alive:A.keeper.alive,wall:S.cells[A.DBG.INNER_Y].map(c=>c.w),fuel:S.ship.fuel,salv:(S.salv||[]).filter(q=>q.bank).map(q=>({x:q.x,y:q.y,k:q.perk})),cine:A.cine,score:S.score,phase:S.phase}});
  out.edgeAfter=await page.evaluate(()=>__astroRush.edge);ok(!out.edgeAfter.on,'the edge field sinks with the arena');

@@ -942,7 +942,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
   <li><b>Two perks change here.</b> <b>Targeting lock:</b> your next shot at a shielded boss goes through the shield and hits what is behind it, which uses up the lock. The shield stays up. <b>Ghost signal:</b> the boss aims at the hex you started the turn on, marked in violet, not the one you stop on. Up to 3 turns; rockets still find you.</li>
   <li><b>The Gatekeeper</b> guards the sealed inner wall at the end of Sector A. It carries three red crystals. Destroy all three and the wall sinks away. Each crystal can only be hit along its own line, from ALT 0–2: fire straight up its column for the middle crystal, up and to the right for its left crystal, up and to the left for its right crystal.</li>
   <li><b>Its shield is its Pylon.</b> While the Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, and stays down until the next one rises 2 turns later. That is your opening.</li>
-  <li><b>The stomp.</b> Three red lines cross the arena, and the hex you stopped on and the six around it turn red too, so keep moving. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a light post erupts on every red hex. Destroy a crystal from its line and that line doesn't erupt this turn. The posts stand through your next turn, or your next two on later levels. Flying onto a post's hex costs one shield at any altitude, but only one a turn however many you cross. Staying on one is free, and your ray passes through them.</li>
+  <li><b>The stomp.</b> Three red lines cross the arena, and the hex you stopped on and the six around it turn red too, so keep moving. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a plasma flare erupts on every red hex. Destroy a crystal from its line and that line doesn't erupt this turn. The flares burn through your next two turns. Flying onto a flare's hex costs one shield at any altitude, but only one a turn however many you cross. Staying on one is free, and your ray passes through them.</li>
   <li><b>Its walk.</b> After the stomp it walks 1 to 6 hexes left or right, turning back at the ends. Gold frames mark the two hexes it can reach, and it picks the one that leaves you the worse shot. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. Wherever you cross, the fight starts with your Skiff in the middle of the back row, at the altitude you flew in on. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. It starts with 4 shields, one fewer for each sector Pylon you destroyed; with both destroyed, its first arena Pylon also comes 2 turns late. Before each of your turns it moves its shields to the spires you can hit most easily, but one spire always stays open. Small arrows mark hexes that line up with two spires or more: gold to an open spire, cyan to a shielded one.</li>
@@ -996,7 +996,6 @@ const TUNE={
  genBonus:500,       // points for each Pylon
  wallShields:4,      // shields the Overmind starts its fight with; each sector Pylon destroyed takes one (2 until v0.51.0, when shields started to break)
  spirePts:400,       // points for each of the Overmind's five spires knocked out
- keeperHard:2,       // the first level whose Gatekeeper fights on its harder setting: posts always stand two turns, its Pylon shields every 2 (v0.54.0; 1: every level, 99: none)
  keeperStride:6,     // the most hexes the Gatekeeper walks along its rail in a turn: 1 to this many, rolled out of sight and shown before you move (v0.51.0)
  keeperPts:800,      // points for the Gatekeeper
  keeperFuel:3,       // fuel the Gatekeeper's wreck gives back (the fight costs about 3)
@@ -1219,7 +1218,7 @@ const SFX={
  titleStart:{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3609,"p_env_punch":0,"p_env_decay":0.3248,"p_base_freq":0.3078,"p_freq_limit":0,"p_freq_ramp":0.2239,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0.6642,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8},
  overmindExplosion:[[0,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.35,"p_env_punch":0.7,"p_env_decay":0.6,"p_base_freq":0.1,"p_freq_limit":0,"p_freq_ramp":-0.04,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.25,"p_pha_ramp":-0.1,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1389,"sample_rate":44100,"sample_size":8}],[0,{"wave_type":1,"p_env_attack":0,"p_env_sustain":0.3,"p_env_punch":0,"p_env_decay":0.5,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":-0.25,"p_freq_dramp":0,"p_vib_strength":0.3,"p_vib_speed":0.5,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.6,"p_lpf_ramp":-0.05,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1389,"sample_rate":44100,"sample_size":8}],[180,{"wave_type":3,"p_env_attack":0.05,"p_env_sustain":0.5,"p_env_punch":0,"p_env_decay":0.7,"p_base_freq":0.04,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.4,"p_lpf_ramp":-0.04,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1389,"sample_rate":44100,"sample_size":8}],[520,{"wave_type":3,"p_env_attack":0,"p_env_sustain":0.2,"p_env_punch":0.5,"p_env_decay":0.45,"p_base_freq":0.16,"p_freq_limit":0,"p_freq_ramp":-0.08,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0.2,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.1389,"sample_rate":44100,"sample_size":8}]],
  /* the Gatekeeper's stomp (v0.54.0): a sine thump falling from about 200 Hz to 40, the crack of the foot on the deck, a low body
-    whose overtones carry it on a phone's speaker, and the deck rumbling on while the light posts run out */
+    whose overtones carry it on a phone's speaker, and the deck rumbling on while the plasma flares run out */
  keeperStomp:[[0,{"wave_type":2,"p_env_attack":0.03,"p_env_sustain":0.2,"p_env_punch":0.8,"p_env_decay":0.55,"p_base_freq":0.25,"p_freq_limit":0,"p_freq_ramp":-0.215,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.0837,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.2},"reverb":{"room":0.8,"damp":0.7,"mix":0.2}}}],
   [0,{"wave_type":3,"p_env_attack":0.04,"p_env_sustain":0.06,"p_env_punch":0.8,"p_env_decay":0.3,"p_base_freq":0.15,"p_freq_limit":0,"p_freq_ramp":-0.12,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.32,"p_lpf_ramp":-0.1,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.062,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.25}}}],
   [0,{"wave_type":0,"p_env_attack":0.05,"p_env_sustain":0.14,"p_env_punch":0.6,"p_env_decay":0.4,"p_base_freq":0.2,"p_freq_limit":0,"p_freq_ramp":-0.17,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.2,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.2,"p_lpf_ramp":-0.02,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.031,"sample_rate":44100,"sample_size":8,"fx":{"drive":{"amount":0.25}}}],
@@ -1463,7 +1462,7 @@ function makeTraining(){
 let S=null,STABLE=null,busy=false;
 function fresh(mode,seed,pilots,pilot,results,lv){lv=lv||{};const level=lv.level||1,hull=lv.hull||4,carry=lv.score||0,best=lv.best||0,tries=(lv.tries||0)+1;
  const lay=mode==='train'?makeTraining():makeLayout(seed,level);
- return{mode,seed,level,start:{level,hull,score:carry,best,tries},cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull,fuel:mode==='train'?9:TUNE.startFuel},score:carry,turn:1,phase:'roll',plan:2,thrust:0,roll:0,shot:false,aim:'N',cf:[],radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,bank:null,lance:[],posts:[],hex:2,df:mode==='train'?null:DiceFree.create({shields:TUNE.wallShields,rockets:TUNE.liveRockets,hard:level>=TUNE.keeperHard}),tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
+ return{mode,seed,level,start:{level,hull,score:carry,best,tries},cells:lay.cells,ents:lay.ents,nextId:lay.nextId,ship:{x:4,y:0,alt:2,hull,fuel:mode==='train'?9:TUNE.startFuel},score:carry,turn:1,phase:'roll',plan:2,thrust:0,roll:0,shot:false,aim:'N',cf:[],radar:{},log:[],kills:{},pilots,pilot,results,won:false,salv:[],pity:0,perk:null,bank:null,lance:[],posts:[],hex:2,df:mode==='train'?null:DiceFree.create({shields:TUNE.wallShields,rockets:TUNE.liveRockets}),tut:mode==='train'?{v:2,i:0,entered:-1,turn:1}:null};
 }
 const mark=()=>{try{STABLE=JSON.stringify(S)}catch(e){}};
 const covers=(e,x,y)=>e.type==='overmind'?(y>=e.y&&y<e.y+2)||spireOf(x,y)>=0:(e.x===x&&e.y===y);
@@ -1494,7 +1493,7 @@ function threats(x,y,a){const out=[];for(const e of S.ents){if(!e.alive)continue
  return out}
 /* Every (hex, altitude) this turn's thrust reaches. 1 thrust per hex step, 1 per altitude level, level changes in any
    number and any order. Walls and ground pieces block; force fields and air units can be flown through (each costs a
-   shield). Flying onto a hex with one of the Gatekeeper's light posts costs one too, at any altitude, but only once a move
+   shield). Flying onto a hex with one of the Gatekeeper's plasma flares costs one too, at any altitude, but only once a move
    however many it crosses; staying on one, or climbing there, is free. For each destination the search keeps the path with the fewest hazards, then the fewest climbs (fuel), then
    the least thrust. */
 function moveSearch(thrust){const s=S.ship,key=(x,y,a)=>x+','+y+','+a;
@@ -1628,8 +1627,8 @@ function firingSpires(lines){
 const onCrossfire=(x,y,a=S.ship.alt)=>S.cf.filter(l=>DiceFree.strikes(l,a).some(([hx,hy_])=>hx===x&&hy_===y));
 /* The Gatekeeper's stomp (v0.54.0; laser beams before). Each crystal it has left sends one line back across the arena from its
    rail: down-left, straight down its column and down-right, which are also the lines you hit those crystals from. It warns of
-   them (red hexes, S.lance) before your turn. When the turn ends it stomps, and a light post erupts on every hex of them
-   (S.posts) and stands through your next turn or two. It wakes once the Skiff is 2 rows short of the arena. */
+   them (red hexes, S.lance) before your turn. When the turn ends it stomps, and a plasma flare erupts on every hex of them
+   (S.posts) and burns through your next two turns. It wakes once the Skiff is 2 rows short of the arena. */
 const KEEP_WAKE=ARENA_Y0-2;
 /* the Gatekeeper's data crystals charge before they fire (v0.33.1, the user's ask): the crystal facing each warned beam
    glows up toward an intense red, the beam fires from it, and the crystal settles back. KCH holds each face's charge, 0 to 1.
@@ -2410,7 +2409,7 @@ function keeperGait(u,k,dx,dz,t){const still=reduceMotion(),mid=Math.sin(k*Math.
  if(STOMP.on)keeperRear(u,STOMP)}
 /* The stomp (the user's ask): it rears up on its other legs and slams one foot down. Leg i swings about the middle of the
    hull by angle a, the hull leans back by lean and drops by dip. The deck's shake, the boom (SFX.keeperStomp) and the wave of
-   light posts all start as the foot lands (keeperStomps). */
+   plasma flares all start as the foot lands (keeperStomps). */
 const STOMP={on:false,i:0,a:0,lean:0,dip:0},STOMP_MS={rear:720,hold:140,slam:90,settle:320};
 function keeperRear(u,s){const{x,z}=KEEP_LEGS[s.i],r=Math.hypot(x,z),ax=new THREE.Vector3(-z/r,0,x/r),L=u.legs[s.i],pv=new THREE.Vector3(...KEEP_HULL);
  const swing=a=>{L.quaternion.setFromAxisAngle(ax,a);L.position.copy(pv).sub(pv.clone().applyQuaternion(L.quaternion))};
@@ -2877,7 +2876,7 @@ function updateOverlays(t){
     const f=tile(o.x,o.y,col,on?.5:.2);patTile(f,!warn&&o.status==='zap'?'stripe':'cross',on?.9:.6);
     tile(o.x,o.y,col,on?1:.8,.014,frameGeo)
    }else reachable(o.x,o.y,col,on);
-   /* red, and it costs a shield to get there: the light posts can leave both on one hex */
+   /* red, and it costs a shield to get there: the plasma flares can leave both on one hex */
    if(warn&&o.status==='zap')tile(o.x,o.y,SC.zap,.9,.0165,frameGeo).scale.set(.72,1,.72);
    if(o.th.length&&(S.mode==='train'||OPT.rings)){const r=tile(o.x,o.y,0xff4d5a,.95,.016,ringGeo);r.scale.setScalar(1.4)}}
   // Keep the crystals and optional beam guides for the enemy's turn.
@@ -3035,12 +3034,12 @@ function dropCrossfire(sec){const ls=(S.cf||[]).filter(l=>l.sec===sec);if(!ls.le
  fadeLines(ls,l=>spireGem(l.x,l.d),S.cf);log(`Spire ${SECT_NAME[sec]}'s warned crossfire powers down: it won't fire`,'good')}
 function ghostOpt(){if(S.phase!=='move'||busy||!hover)return null;const al=S.tut?tutAllowedMove():null;if(al===false||(al&&(hover.x!==al.x||hover.y!==al.y)))return null;return optAt(hover.x,hover.y)}
 
-/* ---- the Gatekeeper's light posts (v0.54.0; the look and the motion are the user's pick, design/gatekeeper-fight/README.md) ----
+/* ---- the Gatekeeper's plasma flares (v0.54.0; the look and the motion are the user's pick, design/gatekeeper-fight/README.md) ----
    S.posts says where they stand. They erupt in a wave that starts at the Gatekeeper and runs out along each line, shoot up to
    twice their resting height, settle, and flicker softly until their time is up. Then they drop into the deck while the glow on
-   their hex closes. A post is three upright strips of light that turn to face the camera, over a glow on the deck. Each layer
-   is one instanced mesh, and how bright a post is goes into its colour, since they only add light.
-   Reduce motion: they simply stand, or don't. Times are in ms, heights in multiples of a post at rest (POST_H). */
+   their hex closes. A flare is three upright strips of light that turn to face the camera, over a glow on the deck. Each layer
+   is one instanced mesh, and how bright a flare is goes into its colour, since they only add light.
+   Reduce motion: they simply stand, or don't. Times are in ms, heights in multiples of a flare at rest (POST_H). */
 const POST_T={wave:60,step:85,rise:130,settle:460,peak:2,fall:170,collapse:260,flicker:.16},POST_H=1.5,POST_MAX=96;
 const POST_BEAMS=[[.15,0xff8c14,.3],[.066,0xffb432,.65],[.027,0xfff6d6,1]];   // width, colour, strength
 const LIT=[];let litClock=0,litG=null;
@@ -3052,7 +3051,7 @@ function buildLit(){litG=new THREE.Group();const layer=(geo,map,ord)=>{const m=n
  const strip=new THREE.PlaneGeometry(1,1).translate(0,.5,0);
  litG.userData={hot:layer(new THREE.CircleGeometry(.6,6).rotateX(-Math.PI/2).scale(1,1,.866),null,7),glow:layer(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),softDot(),7),beams:POST_BEAMS.map((_,i)=>layer(strip,postTex(),8+i))};
  scene.add(litG)}
-/* one post at the moment: height, glow radius, brightness, and how hot its hex still is from the eruption. Null: not up yet */
+/* one flare at the moment: height, glow radius, brightness, and how hot its hex still is from the eruption. Null: not up yet */
 function postLook(p){const T=POST_T,still=reduceMotion();
  if(p.end!=null){if(still)return null;const u=litClock-p.end,q=clamp01(u/T.collapse);return q>=1?null:{h:1-clamp01(u/T.fall)**2,r:1-smooth01(q),a:1-q*q,hot:0}}
  if(still)return{h:1,r:1,a:1,hot:0};
@@ -3062,7 +3061,7 @@ function postLook(p){const T=POST_T,still=reduceMotion();
  return{h:(u<T.rise?from+(T.peak-from)*up:T.peak+(1-T.peak)*set)*(1+n*.5),r:(u<T.rise?from+(1.7-from)*up:1.7-.7*set)*(1+n*.5),a:1+n,hot:1-clamp01(u/(T.rise+T.settle))}}
 /* how far out from the Gatekeeper a hex it stomps is: the wave reaches it that many steps in */
 const waveStep=(l,x,y)=>Math.max(0,hexDist(l.x,KEEP_Y,x,y)-1);
-/* the wave: the posts a stomp puts up, from the Gatekeeper outwards. Returns when the last one peaks. */
+/* the wave: the flares a stomp sets off, from the Gatekeeper outwards. Returns when the last one peaks. */
 function litWave(lines){let last=0;lines.forEach((l,j)=>l.hexes.forEach(([x,y],i)=>{const at=litClock+POST_T.wave+waveStep(l,x,y)*POST_T.step,was=LIT.find(p=>p.end==null&&p.x===x&&p.y===y);
   last=Math.max(last,at+POST_T.rise-litClock);
   if(was){if(was.at<litClock||at<was.at)Object.assign(was,{stood:was.at<litClock,at})}else LIT.push({x,y,at,end:null,seed:j*2.1+i*1.7})}));return last}
@@ -3252,7 +3251,7 @@ const TACTICS={
  fighter:'Change altitude to slip it, or match its altitude and shoot first.',
  missile:'Follow the dots. Pink means it hits you on its next flight. It flies 2 hexes the first time, then 3, adjusting altitude one level per hex. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots. Ramming it always costs a shield.',
  gen:'Hit it twice from ALT 0. The first sector Pylon you destroy takes a starting shield from the Overmind. With both down, the first Pylon in its arena also comes 2 turns late.',
- keeper:'Destroy its three red crystals, each along its own line from ALT 0–2: straight up its column for the middle one, up-right for its left one, up-left for its right one. The red lines erupt when your turn ends, and so do the hexes round the one you stopped on, so move at least two hexes every turn. A crystal destroyed from its line cancels that line for the turn. Its shield comes back every turn while its Pylon stands: destroy the Pylon first, then you have 2 turns to hit crystals. Light posts stand where it stomped: flying into them costs one shield a turn, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
+ keeper:'Destroy its three red crystals, each along its own line from ALT 0–2: straight up its column for the middle one, up-right for its left one, up-left for its right one. The red lines erupt when your turn ends, and so do the hexes round the one you stopped on, so move at least two hexes every turn. A crystal destroyed from its line cancels that line for the turn. Its shield comes back every turn while its Pylon stands: destroy the Pylon first, then you have 2 turns to hit crystals. Plasma flares burn for two turns where it stomped: flying into them costs one shield a turn, and you can shoot through them. It walks after you move: two gold frames show where it can stop, and a ring marks the one it picks if you stop on the hex you point at. Its stomp destroys its own Pylon if that stands on a red line, which it avoids when it can.',
  overmind:'Every shot hits, yours and its own. Line up on a spire from ALT 0–2: straight up its column, or along a diagonal. One hit knocks out an open spire, and a shield takes one hit and breaks. On its turn it moves its shields to the spires you can hit most easily, so point at a hex to see what it would leave open. Hexes that line up with two spires (the small arrows) are the hardest for it to cover. At the last spire, change altitude to dodge the pulse.'};
 function rangeOf(e){return{turret:'2 hexes',flak:'2 hexes',fighter:e.script?null:'3 ahead',missile:rocketLimit(e)+' next',overmind:'Crossfire',keeper:'Its lines'}[e.type]||null}
 /* the roll it needs to hit you at each altitude, ALT 3 down to 0 (null: it never shoots). The bosses never miss: 'YES' */
@@ -3301,7 +3300,7 @@ function unitData(){const s=S.ship;
  if(e.boss)notes.push(['cyan',e.boss==='gk'?'The Gatekeeper is shielded while this stands':`Next shield in ${plural(pylonCount(e),'turn')}`]);
  else if(e.type==='gen'){const o=overmind();notes.push(['cyan',`Overmind's starting shields: ${o?o.shields.length:0}`])}
  if(e.type==='keeper'&&e.sh)notes.push(['cyan',DiceFree.guarded(S.df)?'Shielded while its Pylon stands':'Shielded: the next hit only breaks the shield']);
- if(e.type==='keeper'){const gems=DiceFree.gemsOf(e);notes.push(['red',`Crystals left: ${gems.map(d=>GEM_NAME[d]+' (fire '+Object.keys(DiceFree.GEM_AT).find(q=>DiceFree.GEM_AT[q]===d)+')').join(', ')}`]);notes.push(['gold',`Light posts stand for ${plural(DiceFree.burn(S.df),'turn')}`]);notes.push(['gold',`Next: walks ${plural(e.step,'hex','hexes')}, to ${[...new Set(keeperWays(e.x,e.step,s,DiceFree.gemsOf(e)).map(w=>cn(w.x,KEEP_Y)))].join(' or ')}`]);notes.push(['mag','Drops: a perk you bank and use when you choose']);notes.push(['fuel',`Wreck: +${TUNE.keeperFuel} fuel`]);notes.push(['','Holds the wall behind it sealed'])}
+ if(e.type==='keeper'){const gems=DiceFree.gemsOf(e);notes.push(['red',`Crystals left: ${gems.map(d=>GEM_NAME[d]+' (fire '+Object.keys(DiceFree.GEM_AT).find(q=>DiceFree.GEM_AT[q]===d)+')').join(', ')}`]);notes.push(['gold',`Plasma flares burn for ${plural(DiceFree.BURN,'turn')}`]);notes.push(['gold',`Next: walks ${plural(e.step,'hex','hexes')}, to ${[...new Set(keeperWays(e.x,e.step,s,DiceFree.gemsOf(e)).map(w=>cn(w.x,KEEP_Y)))].join(' or ')}`]);notes.push(['mag','Drops: a perk you bank and use when you choose']);notes.push(['fuel',`Wreck: +${TUNE.keeperFuel} fuel`]);notes.push(['','Holds the wall behind it sealed'])}
  return{name:sp.name,sub,coord:e.type==='overmind'?`${cn(0,SPIRE_Y)}–${cn(W-1,WALL_Y+1)}`:cn(e.x,e.y),tag,hp:[e.hp,hpMax],meta,row:hitRow(e),notes,tactic:e.boss?bossPylonTactic(e):TACTICS[e.type]}}
 function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt()||selSalv())){card.hidden=true;return}
  const d=unitData();card.hidden=false;
@@ -4170,14 +4169,14 @@ function freeTip(k){const T=DiceFree.THRUST;
   cost:S.phase==='move'&&ghostOpt()?null:{t:'Ray gun',b:'In All Range Mode your ray hits anything it lines up with. A shield takes the hit and breaks.'},
   'step-fire':{t:'Step 2 · Attack',b:'One free shot every turn, before or after you move, along any of the six hex lines, up to '+rayRange()+' hexes. It always hits. A shield takes the hit and breaks.'},
   'step-enemy':{t:'Step 3 · The Overmind',b:'Everything warned happens: rockets that reach you hit, and red hexes are hit for certain. Then its Pylon counts down, it answers the hex you stopped on, and it warns of its next shots.'},
-  'lg-zap':{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path costs a shield: it flies into the Gatekeeper\'s light posts (one shield a turn, however many it crosses), or rams a rocket.'},
+  'lg-zap':{t:OPT.cb?'Amber striped hex':'Amber hex',b:'You can get there, but every path costs a shield: it flies into the Gatekeeper\'s plasma flares (one shield a turn, however many it crosses), or rams a rocket.'},
   'lg-cf':{t:'Warned fire',b:`Red${OPT.cb?' cross-hatched':''} hexes are hit for certain when your turn ends, at the altitude you plan. At ALT 3, the Overmind's reflected beams pass beneath you. All the lines together cost one shield. A rocket costs its own.`}}[k]||null}
 function tipFor(k){const s=S.ship;
  if(k&&diceFree()){const f=freeTip(k);if(f)return f}
  if(k&&k.startsWith('lvl')){const a=+k.slice(3);const L_=LVLS[a];let x,cls='ok';
   const n=Math.abs(a-s.alt);if(a===s.alt)x='Your Skiff is flying here now.';else if(S.phase==='move'&&!planOK(a)){x=`Out of reach this turn: ${plural(n,'level')} away, and you have ${plural(S.thrust,'thrust')}.`;cls='bad'}else x=a>s.alt?`Click to plan a climb: ${plural(n,'thrust')}, and 1 extra fuel per level.`:`Click to plan a dive: ${plural(n,'thrust')}. Diving costs no fuel.`;
   if(S.phase!=='move'&&a!==s.alt){x='Altitude can be changed during the move step.';cls='warn'}
-  const b=a===3&&diceFree()?'Above both bosses: your ray can\'t reach them from here. The Overmind\'s reflected beams pass beneath you. Everything else still hits, and the Gatekeeper\'s light posts reach up here too.':L_.b;
+  const b=a===3&&diceFree()?'Above both bosses: your ray can\'t reach them from here. The Overmind\'s reflected beams pass beneath you. Everything else still hits, and the Gatekeeper\'s plasma flares reach up here too.':L_.b;
   return{t:`Altitude ${a} · ${L_.n}`,b:`<p>${b}</p><p class="${cls}">${x} Shortcut: ${a} or ↑/↓.</p>`}}
  switch(k){
  case'tab-hud':return{t:'Navicomputer',b:'What you can do right now, and tactics for whatever you scan. Your score, shields, fuel and controls stay put above it.'};
@@ -4265,7 +4264,7 @@ function defaultGuide(){const s=S.ship;
  if(S.phase==='move'&&!busy){const g=ghostOpt();
   if(g){const c=moveFuel(g),items=[`Thrust: <b>${g.cost}</b> of ${S.thrust}${g.cost<S.thrust?` (${S.thrust-g.cost} unspent is lost)`:''}`,`Fuel: <b>−${c}</b>${c>=s.fuel?' <span class="bad">(your last fuel)</span>':''}`];
    const pl=OPT.plotter,z=g.ev.filter(e=>e.k==='zap').length;if(z&&pl)items.push(`<span class="warn">Crosses ${z} force field${z>1?'s':''}: −${z} shield${z>1?'s':''}.</span>`);
-   if(pl&&g.ev.some(e=>e.k==='burn'))items.push(perkOn('deflector')?'<span class="ok">Flies into the light: your Deflector absorbs it.</span>':'<span class="warn">Flies into the light: −1 shield.</span>');
+   if(pl&&g.ev.some(e=>e.k==='burn'))items.push(perkOn('deflector')?'<span class="ok">Flies into a plasma flare: your Deflector absorbs it.</span>':'<span class="warn">Flies into a plasma flare: −1 shield.</span>');
    const rm=g.ev.find(e=>e.k==='ram');if(rm&&pl)items.push(`<span class="warn">Rams a ${esc(rm.what)}: −1 shield, and it's destroyed.</span>`);
    const course=pl&&rocketCourse(g);
    if(course&&course.hit)items.push(`<span class="bad">Homing rocket reaches you here · it hits.</span>`);
@@ -4431,7 +4430,7 @@ function bossReply(boss){
  }finally{e.x=x;S.ents=ents}
  return out}
 /* The same, if the turn ends with the Skiff at o ({x,y,a}, and the move's events if it's a move): the Overmind's rockets
-   fly first, as they will, and the Gatekeeper's stomp puts up its light posts (broke: the Pylon of its own it destroys).
+   fly first, as they will, and the Gatekeeper's stomp sets off its plasma flares (broke: the Pylon of its own it destroys).
    Null outside a boss fight. */
 function bossAnswer(o){if(!diceFree())return null;
  const s=S.ship,was={x:s.x,y:s.y,alt:s.alt},{ents,posts,df}=S,boss=inZone(s.y)?'om':'gk',e=boss==='gk'?keeper():overmind();
@@ -4583,8 +4582,8 @@ async function doMove(o){if(PAUSE.on||busy||S.phase!=='move')return;busy=true;S.
   const air=at(x,y).find(e=>isAir(e)&&e.alt===a);
   if(air){boom(x+.5,hy(x,y),a+.45);damage(1,`Rammed a ${SPEC[air.type].name}`,false,{name:`Ram: ${SPEC[air.type].name}`,type:air.type,at:cn(x,y)});await kill(air,true)}
   if(S.cells[y][x].f>>a&1){zap(x+.5,hy(x,y),a+.45);damage(1,`Force field at ${cn(x,y)}`,false,{name:'Force field',at:cn(x,y)})}
-  /* into the Gatekeeper's light: one shield a move, however many posts it crosses. A Deflector absorbs it */
-  if(moved&&!lit&&onPost(x,y)&&s.hull>0){lit=true;boom(x+.5,hy(x,y),a+.45,0xffb432);damage(1,`You fly into a light post at ${cn(x,y)}`,true,{name:'Light post',type:'keeper',at:cn(x,y)})}
+  /* into the Gatekeeper's plasma flares: one shield a move, however many it crosses. A Deflector absorbs it */
+  if(moved&&!lit&&onPost(x,y)&&s.hull>0){lit=true;boom(x+.5,hy(x,y),a+.45,0xffb432);damage(1,`You fly into a plasma flare at ${cn(x,y)}`,true,{name:'Plasma flare',type:'keeper',at:cn(x,y)})}
   if(s.hull>0&&moved){const sv=S.salv.find(q=>q.x===x&&q.y===y);if(sv)await pickUp(sv)}
   if(s.hull<=0)break}
  loopFx.k=0;attTo(null);
@@ -4829,8 +4828,8 @@ async function keeperPhase(){const k=keeper();
  const p=RP.get(k.id)||{x:k.x+.5,y:hy(k.x,KEEP_Y)};p.z=0;RP.set(k.id,p);
  const me=S;await keeperStomps(k);if(S!==me||S.ship.hull<=0)return;
  await freeKeeper(k,p);warnStomp(k);foolBoss();rollStride(k)}
-/* The stomp. Posts whose time is up drop first. Then it lifts a foreleg while its crystals charge up like the Overmind's, and slams
-   the foot down just as they peak (the user's ask): the charge lets go, the deck shakes, and posts erupt along every
+/* The stomp. Flares whose time is up drop first. Then it lifts a foreleg while its crystals charge up like the Overmind's, and slams
+   the foot down just as they peak (the user's ask): the charge lets go, the deck shakes, and flares erupt along every
    warned line, one hex after another from the Gatekeeper outwards. On one of those hexes
    you lose a shield as yours goes up, however many lines cross it. A line that ends at its own Pylon destroys it. */
 async function keeperStomps(k){const s=S.ship,lines=S.lance||[],st=DiceFree.erupt(S.df,lines,S.posts||[]),hit=onLance(s.x,s.y),rm=reduceMotion(),me=S;
@@ -4907,7 +4906,7 @@ async function keeperFalls(e){const s=S.ship,rm=reduceMotion(),p=RP.get(e.id)||{
  closeChoice();setSel(null);hover=null;
  /* the music cuts, the lance fades, and the camera swings down to the deck in front of the Gatekeeper */
  if(AU.el){fadeOut(AU.el,250);AU.el=null}AU.mood='hush';
- /* the warned lines, the light posts and the trench go first, then the cinematic cuts in */
+ /* the warned lines, the plasma flares and the trench go first, then the cinematic cuts in */
  fadeLance();S.posts=[];await fadePit(380);CINE.skip=false;Object.assign(CINE.c,cineIso());CINE.on=true;CINE.cam=true;document.body.classList.add('cine');
  const cv_=$('cine');cv_.hidden=false;void cv_.offsetWidth;cv_.classList.add('on');refresh();
  /* stand on the far side from the Skiff so it never fills the foreground */
@@ -5138,7 +5137,7 @@ const SC_SFX=[['Weapons',[['playerLaser','Skiff ray','You fire your ray'],['over
   ['mirrorRetract','Mirror retract','The mirrors fold after firing or when the firing spire falls'],
   ['laserCharge','Laser charge-up','Data crystals charge on the Overmind\'s spires before its crossfire'],['laserFire','Laser beams','The Overmind\'s crossfire fires, all at once']]],
  ['Hits and explosions',[['hullHit','Hull hit','Your Skiff takes a hit'],['armourHit','Armour hit','Your ray damages an ion tower or Pylon without destroying it'],['shieldBlock','Deflector','The Deflector absorbs a hit, or a spire\'s force field falls'],
-  ['keeperStomp','Gatekeeper stomp','The Gatekeeper slams a foot down and its light posts erupt'],['explosion','Explosion','An enemy or a pickup blows up, or you destroy one of the Gatekeeper\'s crystals'],['skiffExplosion','Skiff destroyed','Your Skiff blows up with its shields gone'],['overmindExplosion','Boss destroyed','The Gatekeeper or the Overmind falls'],['wallRumble','Wall sinks','The sealed wall sinks into the deck after the Gatekeeper falls'],
+  ['keeperStomp','Gatekeeper stomp','The Gatekeeper slams a foot down and its plasma flares erupt'],['explosion','Explosion','An enemy or a pickup blows up, or you destroy one of the Gatekeeper\'s crystals'],['skiffExplosion','Skiff destroyed','Your Skiff blows up with its shields gone'],['overmindExplosion','Boss destroyed','The Gatekeeper or the Overmind falls'],['wallRumble','Wall sinks','The sealed wall sinks into the deck after the Gatekeeper falls'],
   ['powerBoom','The Overmind draws power','A deep boom as its keep lights up, and higher ones as its towers do'],['spireBlast','Spires fire up','The Overmind\'s spires blast light into the air as it reveals itself'],
   ['overmindBrass','The Overmind\'s fanfare','One blast of low brass on each camera cut as it reveals itself'],
   ['pulseSweep','Altitude pulse','The Overmind\'s last spire sweeps one altitude'],
@@ -5537,14 +5536,14 @@ const labReader=q=>(k,lo,hi,d)=>{const n=Number(q.get(k)??d);return Number.isInt
 // Straight into a boss fight. fight=gatekeeper starts in its arena, with the rest of the mission ahead; fight=overmind
 // starts at the Overmind. pylons: sector Pylons already destroyed (at the Gatekeeper only Sector A's can be). stride: the
 // most hexes the Gatekeeper walks; keeper: its starting column; crystals: those it has left (1 left, 2 middle, 3 right: crystals=13);
-// hard: 1 for its harder setting, 0 for the gentle one (TUNE.keeperHard says which levels get it). near: start two hexes from the boss, lined up. perk: the perk you start with. The Overmind's shields and fuel: the median simulated arrival.
+// near: start two hexes from the boss, lined up. perk: the perk you start with. The Overmind's shields and fuel: the median simulated arrival.
 async function startBossLab(q){
  const read=labReader(q),gk=q.get('fight')==='gatekeeper',seed=read('seed',0,2147483647,10101),hull=read('hull',1,4,gk?4:3);
  closeModal();menuOpen(false);
  TUNE.keeperStride=read('stride',1,6,6);
  S=fresh('voyage',seed,1,0,[],{hull});
  S.lab={run:++labRun,draw:0,mirrors:true,multi:true,q:String(q)};
- S.df=DiceFree.create({shields:read('shields',1,4,TUNE.wallShields),rockets:read('rockets',1,2,TUNE.liveRockets),gens:read('pylons',0,gk?1:2,0),hard:!!read('hard',0,1,+(1>=TUNE.keeperHard))});
+ S.df=DiceFree.create({shields:read('shields',1,4,TUNE.wallShields),rockets:read('rockets',1,2,TUNE.liveRockets),gens:read('pylons',0,gk?1:2,0)});
  S.df.marks=q.get('marks')!=='0';
  for(const e of S.ents)if(e.type!=='overmind'&&(!gk||e.y<ARENA_Y0))e.alive=false;
  const om=overmind(),hp=gk?5:read('spires',1,5,5),live=[2,0,4,1,3].slice(0,hp),col=COLS.indexOf((q.get('keeper')||'').toUpperCase()||'?');
@@ -5555,7 +5554,7 @@ async function startBossLab(q){
  if(PERKS[q.get('perk')])S.perk=newPerk(q.get('perk'));
  S.phase='anim';S.animOf='enemy';S.plan=1;
  resetView();busy=true;refresh();
- log(`Boss fight playtest · ${gk?'The Gatekeeper, '+(S.df.hard?'harder':'gentle')+' setting':'The Overmind, '+plural(hp,'spire')} · starting shields ${S.df.shields} · rockets ${S.df.rockets} · sector Pylons destroyed ${S.df.gens}${S.perk?` · ${PERKS[S.perk.k].n}`:''} · seed ${seed}`,'sys');
+ log(`Boss fight playtest · ${gk?'The Gatekeeper':'The Overmind, '+plural(hp,'spire')} · starting shields ${S.df.shields} · rockets ${S.df.rockets} · sector Pylons destroyed ${S.df.gens}${S.perk?` · ${PERKS[S.perk.k].n}`:''} · seed ${seed}`,'sys');
  if(gk)await keeperPhase();else{await freeShields(om);await warnVolley(om)}
  await startTurn()
 }
@@ -5588,7 +5587,7 @@ function labStats(){
   safe.add(o.y*W+o.x)
  }
  const src=S.stats?.src||{};
- return {turn:S.turn,exits:S.phase==='move'?safe.size:null,pulse:src['Altitude pulse']||0,rocket:src['Homing rocket']||0,fan:src['Overmind crossfire']||0,stomp:src['Gatekeeper stomp']||0,post:src['Light post']||0}
+ return {turn:S.turn,exits:S.phase==='move'?safe.size:null,pulse:src['Altitude pulse']||0,rocket:src['Homing rocket']||0,fan:src['Overmind crossfire']||0,stomp:src['Gatekeeper stomp']||0,post:src['Plasma flare']||0}
 }
 
 /* ?debug&fight=gatekeeper or &fight=overmind opens straight in that fight, past the title (startBossLab has the settings) */

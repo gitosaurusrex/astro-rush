@@ -5,7 +5,7 @@
 // column letters stay in sight, every hex name is at least 9 px, the zone band reads its rows from the game, and the
 // strip follows the Skiff when the view opens and when a replay step moves it off screen.
 // Since v0.37.1 it also sets the arena and the approach zone directly (no flying there) and checks the pieces added since
-// v0.28.0: the sealed wall, the Gatekeeper's gems, stomp lines and light posts, All Range Mode rows, the edge force fields,
+// v0.28.0: the sealed wall, the Gatekeeper's gems, stomp lines and plasma flares, All Range Mode rows, the edge force fields,
 // the spires' crossfire fan, salvage needs, the banked perk, and replay formats 1 to 5 (4, v0.51.0: the fights; 5, v0.54.0: the stomp).
 //   node debugview.js [turns]      SHOT=<path prefix> also saves <prefix>-live.png and <prefix>-replay.png (1440x900 @2x)
 const {open,start,ROOT}=require('./lib');
@@ -121,7 +121,7 @@ const turns=+(process.argv[2]||6);
  ok(!verr.length,'viewer errors: '+verr.join('; '));
  await v.close();
  // ---- the pieces added since v0.28.0 (v0.37.1): each state is set directly, nothing is flown there ----
- // the arena: the Gatekeeper awake with two crystals left, both lines warned, a light post up, the Skiff on the middle crystal's line, the edge field up
+ // the arena: the Gatekeeper awake with two crystals left, both lines warned, a plasma flare up, the Skiff on the middle crystal's line, the edge field up
  const arena=await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG,k=A.keeper;
   for(const q of S.ents)if(['missile','fighter'].includes(q.type))q.alive=false;
   S.pity=0; // Use the base salvage odds regardless of missed drops during the history check.
@@ -129,17 +129,17 @@ const turns=+(process.argv[2]||6);
   s.x=4;s.y=D.ARENA_Y0+2;s.alt=1;s.hull=4;s.fuel=20;S.phase='move';S.thrust=2;S.left=2;S.plan=1;S.shot=false;S.cf=[];S.lance=A.lanceLines(k.x).filter(l=>l.d!=='SE');S.bank={k:'deflector'};
   const om=A.overmind;om.shields=[1,3];om.down=[];om.hp=5;om.alive=true;A.syncRP();await A.raiseEdge(D.ARENA_Y0);A.refresh();A.debugView(true);await new Promise(r=>setTimeout(r,400));
   const dv=document.getElementById('dv'),tx=[...dv.querySelectorAll('.dv-board text')].map(t=>t.textContent);
-  return{dump:A.debugDump(),top:dv.querySelector('.dv-top').textContent,seal:tx.filter(t=>/^SEAL W4$/.test(t)).length,labels:tx.filter(t=>/^ST /.test(t)),lit:tx.filter(t=>/^LP /.test(t)),posts:dv.querySelectorAll('.dv-board .dv-post').length,
+  return{dump:A.debugDump(),top:dv.querySelector('.dv-top').textContent,seal:tx.filter(t=>/^SEAL W4$/.test(t)).length,labels:tx.filter(t=>/^ST /.test(t)),lit:tx.filter(t=>/^PF /.test(t)),posts:dv.querySelectorAll('.dv-board .dv-post').length,
    rail:[...dv.querySelectorAll('.dv-board polyline')].some(l=>l.getAttribute('stroke')==='#ffc94a'),edge:dv.querySelectorAll('.dv-board path[stroke="#bff6ff"]').length,
    gk:[...dv.querySelectorAll('.dv-p1 tr')].map(r=>r.textContent).find(t=>t.startsWith('GK')),hot:!!dv.querySelector('.dv-p1 tr td.dv-hot'),D:{A0:D.ARENA_Y0,IY:D.INNER_Y,ZY:D.ZONE_Y,W:D.W}}});
  const AD=arena.D;
  ok(arena.seal===AD.W,`sealed wall drawn as SEAL W4 on every column (${arena.seal})`);
- ok(!arena.rail&&arena.posts===1&&arena.lit.join()==='LP 2','a light post with its turns left, and no rail');ok(arena.edge===1,'the arena\'s edge field is drawn');
+ ok(!arena.rail&&arena.posts===1&&arena.lit.join()==='PF 2','a plasma flare with its turns left, and no rail');ok(arena.edge===1,'the arena\'s edge field is drawn');
  ok(arena.labels.join()==='ST SW always,ST S always','the lines of the crystals it has left are named: '+arena.labels.join());
  ok(/GATEKEEPER E\d+ · 2\/3 crystals \(SW S\) · awake/.test(arena.top)&&/ON WARNED LINE ST S \(hits always\)/.test(arena.top),'header: the Gatekeeper awake, the Skiff on a warned line');
  ok(/awake · crystals SW S · stomps SW S · SKIFF ON S · walks \d to/.test(arena.gk||'')&&arena.hot,'the Gatekeeper\'s row: crystals and lines, the Skiff on one, in red: '+arena.gk);
  ok(arena.dump.includes(`ALL RANGE MODE rows ${AD.A0+1}–${AD.IY-1}, ${AD.ZY+1}–`)&&arena.dump.includes(`EDGE FIELD behind row ${AD.A0+1}`),'dump: All Range Mode rows and the edge field');
- ok(arena.dump.includes(`SEALED WALL row ${AD.IY+1} A–I W4`)&&/STOMP LINE ST S from the Gatekeeper's middle crystal at E\d+ going S, always hits · SKIFF ON IT/.test(arena.dump)&&/LIGHT POSTS .*: C31 2 turns/.test(arena.dump),'dump: the sealed wall, the stomp lines and the light posts');
+ ok(arena.dump.includes(`SEALED WALL row ${AD.IY+1} A–I W4`)&&/STOMP LINE ST S from the Gatekeeper's middle crystal at E\d+ going S, always hits · SKIFF ON IT/.test(arena.dump)&&/PLASMA FLARES .*: C31 2 turns/.test(arena.dump),'dump: the sealed wall, the stomp lines and the plasma flares');
  ok(/banked deflector/.test(arena.dump)&&/· die rolls \w+/.test(arena.dump),'dump: the banked perk and the Die rolls setting');
  ok(/salvage 1[4-7]\+/.test(arena.dump),'dump: salvage d20 needs on guns');
  if(SHOT)await page.screenshot({path:SHOT+'-arena.png'});
@@ -196,7 +196,7 @@ const turns=+(process.argv[2]||6);
   ok(!pe.length&&/next Pylon in 1 at H60/.test(t)&&/always hits/.test(t)&&marks===1,'viewer opens a format 5 file: '+pe.join('; '));
   if(SHOT)await pg.screenshot({path:SHOT+'-viewer-free.png'});await pg.close()
   /* a format 4 file, from before the stomp: laser beams, the relay's too, and the rail */
-  const old=free.gk,q=old.snaps.at(-1).S,o4=path.join(os.tmpdir(),'dv-format4.json');old.formatVersion=4;delete old.rules.KEEP_EDGE;for(const n of old.snaps){delete n.S.posts;delete n.S.df.hard;for(const e of n.S.ents)delete e.gems}
+  const old=free.gk,q=old.snaps.at(-1).S,o4=path.join(os.tmpdir(),'dv-format4.json');old.formatVersion=4;delete old.rules.KEEP_EDGE;for(const n of old.snaps){delete n.S.posts;for(const e of n.S.ents)delete e.gems}
   q.ents.find(e=>e.type==='keeper').hp=2;q.lance=[{d:'S',x:4,hexes:[[4,33],[4,32]]},{d:'S',x:6,relay:true,hexes:[[6,34],[6,33]]}];fs.writeFileSync(o4,JSON.stringify(old));
   const p4=await browser.newPage({viewport:{width:1440,height:900}}),e4=[];p4.on('pageerror',e=>e4.push(e.message));await p4.goto('file://'+path.join(ROOT,'tools','replay.html'));await p4.setInputFiles('#pick',o4);await p4.waitForFunction(()=>window.__dvViewer,null,{timeout:10000});
   const d4=await p4.evaluate(()=>({t:__dvViewer.dump(),rail:!!document.querySelector('.dv-board polyline[stroke="#ffc94a"]')}));

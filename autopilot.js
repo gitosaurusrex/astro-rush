@@ -190,7 +190,7 @@ function create(R) {
     // a warned crossfire line ends on the first ground piece in its path (v0.42.2), so a piece shot down lets it run on
     for (const l of st.cf) for (const [hx, hy] of cfHexes(st, l)) cfN[hy * W + hx] = 1;
     for (const l of st.cf) for (const [hx, hy] of hitsAt(st, l, 3)) cfN[hy * W + hx] = 2;   // 2: at ALT 3 too
-    // the lines the Gatekeeper stomps when the turn ends (lnN), at every altitude, and the light posts standing now (pst)
+    // the lines the Gatekeeper stomps when the turn ends (lnN), at every altitude, and the plasma flares burning now (pst)
     const lnN = new Uint8Array(N); for (const l of st.lance || []) for (const [hx, hy] of cfHexes(st, l)) lnN[hy * W + hx] = 1;
     const pst = new Uint8Array(N); for (const p of st.posts || []) pst[p.y * W + p.x] = 1;
     const shut = om ? closedSecs(om) : [];
@@ -222,7 +222,7 @@ function create(R) {
           if (ix.w[k] > a || a < ix.gh[k]) continue;
           let zap = n.zap, ram = n.ram, rams = n.rams;
           if (ix.f[k] >> a & 1) zap++;
-          const burn = n.burn || (k !== n.k ? ix.pst[k] : 0);   // one shield a move, however many posts it crosses
+          const burn = n.burn || (k !== n.k ? ix.pst[k] : 0);   // one shield a move, however many flares it crosses
           for (const ai of ix.air) {
             const e = st.ents[ai];
             if (e.alt === a && e.y * W + e.x === k && !(rams && rams.includes(e.id))) { ram++; rams = rams ? rams.concat([e.id]) : [e.id]; break; }

@@ -11,12 +11,11 @@
 //            standing). t: Overmind turns until its next shield, or until the next Pylon rises. next: the spot it will rise
 //            on, known one turn ahead
 //   kp       the Gatekeeper's Pylon, the same way (null until the Gatekeeper wakes, with its own shield up)
-//   hard     the Gatekeeper's harder setting, for later levels (TUNE.keeperHard): its light posts stand for two turns
 //
 // The Gatekeeper's fight (v0.54.0, design/gatekeeper-fight/README.md) also keeps, on the mission:
 //   gems     on the Gatekeeper itself: the red crystals it has left, out of GEMS. hp is always how many that is
 //   S.lance  what it will stomp at the end of your turn, warned in red: its three lines, and the mark where you stopped ({at:true})
-//   S.posts  the light posts standing now, [{x, y, t}]. t: how many more of your turns they stand
+//   S.posts  the plasma flares burning now, [{x, y, t}]. t: how many more of your turns they burn
 (function(root) {
 'use strict';
 const THRUST = 3;        // every turn in a boss fight
@@ -24,8 +23,8 @@ const EVERY = 3;         // turns a standing Pylon takes to add a shield
 const GK_EVERY = 1;      // the same for the Gatekeeper's: its shield is back every turn
 const FUEL = 2;          // fuel back from an arena Pylon
 
-const create = ({shields=4, rockets=1, gens=0, hard=false}={}) =>
-  ({shields, rockets, gens, n:Math.max(0,shields-gens), py:null, kp:null, hard});
+const create = ({shields=4, rockets=1, gens=0}={}) =>
+  ({shields, rockets, gens, n:Math.max(0,shields-gens), py:null, kp:null});
 // turns a boss's standing Pylon takes to add a shield
 const shieldTurns = (df, boss) => boss === 'gk' ? GK_EVERY : EVERY;
 // The Gatekeeper's Pylon is its shield: up again every turn while one stands, gone the moment it falls.
@@ -88,15 +87,14 @@ const threat = (now, costs) => costs.reduce((v,c) => v+6/c, now ? 360 : 0);
 // Its three red crystals, one at the head of each line it stomps. Each can only be hit along its own line: fire N, straight up the column, for the middle one; NE, up its down-left line, for the left; NW for the right. All three destroyed: it falls.
 const GEMS = ['SW','S','SE'], GEM_AT = {N:'S',NE:'SW',NW:'SE'};
 const gemsOf = k => k.gems || GEMS.slice(0,k.hp);
-// Your turns its posts stand for: one, or two on the harder setting.
-const burn = df => df.hard ? 2 : 1;
+const BURN = 2;          // your turns its plasma flares burn for
 
-// Its stomp: the warned lines erupt into light posts, and posts whose time is up fall (before the new ones erupt,
-// even on the same hex). Returns the posts that stand now, those that fell, and the Pylon a line ran into, if any: that stomp destroys it.
+// Its stomp: the warned lines erupt into plasma flares, and flares whose time is up fall (before the new ones erupt,
+// even on the same hex). Returns the flares that burn now, those that fell, and the Pylon a line ran into, if any: that stomp destroys it.
 function erupt(df, lines, posts) {
-  const turns = burn(df), now = new Map(), fell = [];
+  const now = new Map(), fell = [];
   for (const p of posts) if (p.t > 1) now.set(p.x+','+p.y,{...p,t:p.t-1}); else fell.push(p);
-  for (const l of lines) for (const [x,y] of l.hexes) { const q = now.get(x+','+y); now.set(x+','+y,{x,y,t:Math.max(turns,q ? q.t : 0)}) }
+  for (const l of lines) for (const [x,y] of l.hexes) { const q = now.get(x+','+y); now.set(x+','+y,{x,y,t:Math.max(BURN,q ? q.t : 0)}) }
   const hit = lines.find(l => l.stop && l.stop.type === 'gen');
   return {posts:[...now.values()], fell, pylon:hit ? hit.stop : null}
 }
@@ -191,7 +189,7 @@ function guard(live, n, now, reach) {
   return best
 }
 
-const api = {THRUST,EVERY,FUEL,create,cap,shieldTurns,guarded,spots,clockOf,open,clock,tick,shot,trodden,GEMS,GEM_AT,gemsOf,burn,erupt,EDGE,limits,walk,stride,stomps,CLEAR,strikes,fooled,guard};
+const api = {THRUST,EVERY,FUEL,create,cap,shieldTurns,guarded,spots,clockOf,open,clock,tick,shot,trodden,GEMS,GEM_AT,gemsOf,BURN,erupt,EDGE,limits,walk,stride,stomps,CLEAR,strikes,fooled,guard};
 if (typeof module === 'object' && module.exports) module.exports = api;
 else root.DiceFree = api;
 })(globalThis);

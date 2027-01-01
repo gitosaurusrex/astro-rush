@@ -1,6 +1,6 @@
 // The boss fights without dice (v0.51.0). Every state is set directly; nothing is played to reach one. Checks the playtest
 // links and settings, the rules (3 thrust and certain hits with no die rolled, shields that break, the Pylon clock, where
-// rockets start, the Gatekeeper's silently rolled walk, its stomp, light posts, crystals and Pylon, its harder setting, the sector Pylons), what the panel, the scan card, the
+// rockets start, the Gatekeeper's silently rolled walk, its stomp, plasma flares, crystals and Pylon, the sector Pylons), what the panel, the scan card, the
 // Rules sheet and the playtest form say, what Targeting lock and Ghost signal do in a fight, that restarting plays the same fight again, and that the bot's model
 // (autopilot.js) predicts the game's response from random positions. Last, a real mission: dice in the sectors, none in
 // either fight.
@@ -89,18 +89,18 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   r.loop=[];for(const d of[1,-1]){S=await lab('fight=gatekeeper');let t=0;for(;t<8&&A.keeper.alive&&S.ship.hull===4;t++){const see=['N','NE','NW'].find(q=>A.laser(q).k==='ent'&&A.laser(q).e===A.keeper);S.phase='move';if(see)await shoot(see);
     if(!A.keeper.alive)break;const o=A.options().find(o=>o.x===S.ship.x+d&&o.a===S.ship.alt&&o.cost===1&&o.y>=S.ship.y);if(o)put(o.x,o.y,o.a);await respond()}
    r.loop.push(A.keeper.alive)}
-  /* the stomp: every line it marked erupts into light posts, for one of your turns */
+  /* the stomp: every line it marked erupts into plasma flares, for two of your turns */
   const at=l=>l.map(q=>q.x+','+q.y).sort(),hexes=ls=>[...new Set(ls.flatMap(l=>l.hexes.map(String)))].sort(),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const park=async(kx,x,y,alt,q='')=>{S=await lab('fight=gatekeeper'+q);S.ship.hull=4;S.posts=[];Object.assign(A.keeper,{x:kx,sh:0,step:1});put(x,y,alt);S.lance=A.lanceLines(kx,S.ents);A.refresh()};
-  await park(4,0,Y+3,1);{const red=hexes(S.lance);await respond();const up=at(S.posts),next=hexes(S.lance);r.stomp=[same(red,up),S.posts.every(p=>p.t===1),S.ship.hull];await respond();r.stomp.push(same(at(S.posts),next))}
-  /* two turns on the harder setting */
-  r.stay=[];for(const q of['&hard=1']){await park(4,8,Y,1,q);const red=hexes(S.lance);S.lance=S.lance.slice();await respond();const t=S.posts.every(p=>p.t===2);S.lance=[];await respond();r.stay.push([t,same(at(S.posts),red)&&S.posts.every(p=>p.t===1)]);S.lance=[];await respond();r.stay.at(-1).push(S.posts.length)}
+  await park(4,0,Y+3,1);{const red=hexes(S.lance);await respond();const up=at(S.posts),next=hexes(S.lance);r.stomp=[same(red,up),S.posts.every(p=>p.t===2),S.ship.hull];await respond();r.stomp.push(same(at(S.posts.filter(p=>p.t===2)),next),same(at(S.posts),[...new Set([...red,...next])].sort()))}
+  /* two turns, then they fall */
+  r.stay=[];{await park(4,8,Y,1);const red=hexes(S.lance);S.lance=S.lance.slice();await respond();const t=S.posts.every(p=>p.t===2);S.lance=[];await respond();r.stay.push([t,same(at(S.posts),red)&&S.posts.every(p=>p.t===1)]);S.lance=[];await respond();r.stay.at(-1).push(S.posts.length)}
   /* with one crystal left it still marks its three lines, and the hex you stopped on with those round it */
   await park(4,4,Y+2,1,'&crystals=1');S.lance=[];await respond();{const m=S.lance.find(l=>l.at);r.marks=[S.lance.filter(l=>!l.at).map(l=>l.d).join(),m&&m.hexes.length,m&&m.hexes.every(([x,y])=>A.rules.hexDist(x,y,4,Y+2)<2)]}
-  await park(4,8,Y,1,'&hard=1');r.hard=[S.df.hard,A.rules.DiceFree.shieldTurns(S.df,'gk'),A.rules.DiceFree.shieldTurns(S.df,'om')];
+  r.pylon=[A.rules.DiceFree.shieldTurns(S.df,'gk'),A.rules.DiceFree.shieldTurns(S.df,'om')];
   /* a red hex costs one shield when it stomps, at every altitude, however many lines cross it; the posts under you cost nothing more to leave */
   r.under=[];for(const alt of[0,3]){await park(4,4,Y+2,alt);S.lance=S.lance.concat(S.lance);await respond();r.under.push(S.ship.hull)}
-  /* flying into the light: one shield a move, however many posts and at ALT 3 too. The preview says so, and a Deflector absorbs it */
+  /* flying into plasma flares: one shield a move, however many and at ALT 3 too. The preview says so, and a Deflector absorbs it */
   const fly=async(x,y,a)=>{const o=A.options().find(o=>o.x===x&&o.y===y&&o.a===a);if(!o)return null;const ev=(o.ev||[]).map(v=>v.k).join();await A.doMove(o);return ev};
   r.fly=[];for(const[alt,perk]of[[1,''],[3,''],[1,'&perk=deflector']]){await park(8,0,Y+1,alt,perk);for(const e of S.ents)if(e.boss)e.alive=false;S.lance=[];S.posts=[0,1,2,3,4].flatMap(q=>[1,2].map(x=>({x,y:Y+q,t:2})));S.phase='move';S.thrust=S.left=3;S.shot=true;A.refresh();
    const o=A.options().find(o=>o.x===3&&o.a===alt);r.fly.push([await fly(3,o.y,alt),S.ship.hull,!!S.perk]);await idle()}
@@ -111,7 +111,7 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
   await park(1,8,Y,1);S.lance=A.lanceLines(1,S.ents).filter(l=>l.d==='S');{const f=S.ship.fuel,said=A.bossAnswer({x:8,y:Y,a:1});await respond();r.trod=[S.ship.fuel-f,A.keeper.sh,!!said.broke,!!pylon(),[S.df.kp.at,S.df.kp.t],A.keeper.x===said.x]}
   /* down to one side crystal, it stays clear of the side that one points at */
   r.edge=['1','3'].map(()=>null);for(const[i,l]of['1','3'].entries()){await park(4,4,Y,3,'&crystals='+l);const xs=[];for(let k=0;k<8;k++){S.ship.hull=4;S.ship.fuel=18;S.lance=[];S.posts=[];A.keeper.step=1+k%6;await respond();xs.push(A.keeper.x)}r.edge[i]=i?Math.max(...xs)<=5:Math.min(...xs)>=3}
-  /* never boxed in: from every hex and altitude, among light posts or not, with its Pylon down or on either spot, the game's own
+  /* never boxed in: from every hex and altitude, among plasma flares or not, with its Pylon down or on either spot, the game's own
      two-thrust moves (Hold among them) include a hex that isn't red, and still do if the Pylon is shot before you move */
   r.boxed=[];{const ents=S.ents,k=A.keeper,g={W:9,...A.rules},rest=ents.filter(q=>q.boss!=='gk');S.phase='move';S.thrust=2;
    for(const at of[0,1,7])for(let kx=0;kx<9;kx++){k.x=kx;S.ents=at?rest.concat({type:'gen',boss:'gk',x:at,y:Y+1,zone:'K',id:-9,hp:1,alive:true}):rest;
@@ -141,8 +141,8 @@ const gatekeeper=()=>session('?debug&overmind=free&fight=gatekeeper',async page=
  eq(r.start,{ship:[4,30],thrust:3,sh:1,kt:1,at:[1,31],x:2,lance:4,ahead:true},'the Gatekeeper fight starts in its arena, with the mission ahead');
  ok(r.walk.every(([at,said])=>at===said),'it walks where the preview said: '+JSON.stringify(r.walk));eq(r.walk.map(w=>w[2]),['3,5','3,5','3,5','1,6'],'the two hexes it can reach');eq(r.walk.slice(0,2).map(w=>w[0]),[3,5],'it takes the side that leaves the worse shot');eq(r.rolled,[true,true,0,2],'the walk is rolled out of sight');
  eq(r.loop,[true,true],'fire, one column over, repeat: no longer beats it, either way');eq(r.clock,[[1,1],[1,1],[1,1]],'its shield is back every turn while its Pylon stands');
- eq(r.stomp,[true,true,4,true],'every marked hex erupts for one turn, then the next ones');eq(r.stay,[[true,true,0]],'two turns on the harder setting');eq(r.hard,[true,1,3],'the harder setting leaves the Pylons alone');eq(r.marks,['SW,S,SE',7,true],'with one crystal left it still stomps three lines, and the hexes round where you stopped');
- eq(r.under,[3,3],'the stomp costs one shield, at ALT 3 too');eq(r.fly,[['burn',3,false],['burn',3,false],['burn',4,false]],'flying into the light costs one shield a move, and a Deflector absorbs it');
+ eq(r.stomp,[true,true,4,true,true],'every marked hex erupts for two turns, and the next ones join them');eq(r.stay,[[true,true,0]],'two turns, then they fall');eq(r.pylon,[1,3],'its Pylon shields it every turn, the Overmind\'s every three');eq(r.marks,['SW,S,SE',7,true],'with one crystal left it still stomps three lines, and the hexes round where you stopped');
+ eq(r.under,[3,3],'the stomp costs one shield, at ALT 3 too');eq(r.fly,[['burn',3,false],['burn',3,false],['burn',4,false]],'flying into plasma flares costs one shield a move, and a Deflector absorbs it');
  eq(r.cut,['ent','SW,SE',2,'SW,SE',false,3,3],'a hit destroys the crystal on that line and cancels it, and a missing crystal is no target; a shield saves both');
  eq(r.trod,[2,0,true,false,[0,3],true],'its stomp destroys its own Pylon, as previewed');eq(r.edge,[true,true],'on one side crystal it stays clear of that side');
  eq(r.boxed,[0,null],'two thrust always reach a hex that is not red');eq(r.rail,{at:[7,34,1],out:true},'and it does at H35 after E31, F33');
@@ -201,7 +201,7 @@ const bot=()=>session('?debug&overmind=free',async page=>{
   const see=S=>{const om=S.ents.find(e=>e.type==='overmind'),k=S.ents.find(e=>e.type==='keeper');return JSON.stringify({hull:S.ship.hull,perk:S.perk?S.perk.left:0,sh:om.shields.slice().sort(),df:[S.df.n,S.df.gens,...['py','kp'].map(k=>S.df[k]&&[S.df[k].at,S.df[k].t,S.df[k].next])],k:k.alive&&[k.x,k.sh||0],pulse:S.pulse??null,
     cf:(S.cf||[]).map(l=>l.sec+l.hexes.map(h=>h.join()).join('/')).sort(),lance:(S.lance||[]).map(l=>l.d+l.hexes.join('/')),gems:k.gems,posts:(S.posts||[]).map(p=>[p.x,p.y,p.t].join()).sort(),air:S.ents.filter(e=>e.alive&&e.type==='missile').map(e=>[e.x,e.y,e.alt]).sort().join('|'),py:S.ents.filter(e=>e.alive&&e.boss).map(e=>[e.x,e.y])})};
   for(let i=0;i<n;i++){const gk=i%4===3,S=await lab(`seed=${100+i}&shields=2&rockets=${1+i%2}&spires=${1+pick(5)}&fight=${gk?'gatekeeper':'overmind'}`);
-   if(!gk){S.df.n=pick(4);const at=pick(3),old=pylon();S.df.py={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7}else{const at=pick(3),old=pylon();S.df.kp={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7;A.keeper.sh=pick(2);{const g=A.rules.DiceFree.GEMS.filter(()=>pick(3));A.keeper.gems=g.length?g:['S'];A.keeper.hp=A.keeper.gems.length}S.df.hard=!!pick(2);S.posts=[...Array(45).keys()].filter(()=>!pick(6)).map(q=>({x:q%9,y:D.ARENA_Y0+(q/9|0),t:1+pick(2)}));S.lance=S.lance.filter(l=>A.keeper.gems.includes(l.d));A.keeper.x=pick(9);A.keeper.step=1+pick(6)}
+   if(!gk){S.df.n=pick(4);const at=pick(3),old=pylon();S.df.py={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7}else{const at=pick(3),old=pylon();S.df.kp={at,t:1+pick(3),next:0};if(!at)old.alive=false;else old.x=at===1?1:7;A.keeper.sh=pick(2);{const g=A.rules.DiceFree.GEMS.filter(()=>pick(3));A.keeper.gems=g.length?g:['S'];A.keeper.hp=A.keeper.gems.length}S.posts=[...Array(45).keys()].filter(()=>!pick(6)).map(q=>({x:q%9,y:D.ARENA_Y0+(q/9|0),t:1+pick(2)}));S.lance=S.lance.filter(l=>A.keeper.gems.includes(l.d));A.keeper.x=pick(9);A.keeper.step=1+pick(6)}
    for(let k=0;k<50;k++){put(pick(9),gk?D.ARENA_Y0+pick(5):D.ZONE_Y+pick(6),pick(4));if(!S.ents.some(e=>e.alive&&e.x===S.ship.x&&e.y===S.ship.y))break}
    S.ship.fuel=20;
    /* one in two with Ghost signal: the boss answers the hex the turn started on */

@@ -1,43 +1,39 @@
 # The Gatekeeper's stomp
 
-Since v0.54.0 the Gatekeeper fights with its feet. It marks three lines and the hexes round where you stopped, a stomp turns them into light posts, and you win by dropping its shield and destroying its three red crystals one at a time. Its legs are never harmed. This replaces the laser beams, the relay and the mirrors of v0.51.0 ([diceless boss fights](../diceless-bosses/README.md), rules 8 to 10 and the Gatekeeper's part of 12 to 14).
+Since v0.54.0 the Gatekeeper fights with its feet. It marks three lines and the hexes round where you stopped, a stomp turns them into plasma flares, and you win by dropping its shield and destroying its three red crystals one at a time. Its legs are never harmed. This replaces the laser beams, the relay and the mirrors of v0.51.0 ([diceless boss fights](../diceless-bosses/README.md), rules 8 to 10 and the Gatekeeper's part of 12 to 14).
 
 Straight into the fight, from `?debug`:
 
-- [Gentle](../../index.html?debug&fight=gatekeeper), the setting for level 1
-- [Harder](../../index.html?debug&fight=gatekeeper&hard=1), the setting from level 2 on
+- [The fight](../../index.html?debug&fight=gatekeeper), the same on every level
+- [On its last crystal](../../index.html?debug&fight=gatekeeper&crystals=2)
 
-`&crystals=` sets the crystals it has left (1 left, 2 middle, 3 right, so `crystals=13` has lost the middle one). The other settings are the ones every Gatekeeper link takes. **Menu → Boss fight playtest** has the gentle or harder choice too.
+`&crystals=` sets the crystals it has left (1 left, 2 middle, 3 right, so `crystals=13` has lost the middle one). The other settings are the ones every Gatekeeper link takes. **Menu → Boss fight playtest** has them too.
 
-![A turn into the fight: posts stand on the last stomp's lines, red hexes mark the next ones, and the amber circle shows where it will walk.](posts.jpg)
+![A turn into the fight: plasma flares burn on the last stomp's lines, red hexes mark the next ones, and the amber circle shows where it will walk.](posts.jpg)
 
 ## A turn
 
 `dicefree.js` holds the rules that the game, the simulator and the autopilot share.
 
 1. **You move and fire**, 3 thrust, nothing misses. The red hexes are what it will stomp.
-2. **Posts whose time is up fall.**
+2. **Flares whose time is up fall.**
 3. **It stomps.** Its crystals charge as it lifts a foreleg, the foot comes down as they peak, and every red hex erupts. On one you lose one shield, however many marks cross it.
 4. **Its Pylon** raises the shield again if it stands, or counts down to the next one.
 5. **It walks** the 1 to 6 hexes it rolled before your turn, to the side that leaves you the worse shot, and marks its next hexes.
 
 ## Rules
 
-| | Gentle | Harder |
-| --- | --- | --- |
-| Posts stand for | your next turn | your next two turns |
-
 - **Three lines, always.** Its legs are never harmed, so it stomps all three lines whatever crystals it has left. Destroying a crystal cancels that line for the turn only.
 - **Where you stand.** It also marks the hex you stopped on and the six around it, so waiting costs a shield and you move at least two hexes a turn.
 - **Its shield is its Pylon.** While the Pylon stands the shield is back at the end of every turn. Destroy the Pylon (one hit from ALT 0, 2 fuel) and the shield drops at once. The next Pylon rises at the end of your second turn after that, and the shield with it.
-- **Light posts** cost one shield to fly into, once a move, at every altitude. Staying on one is free, and so is leaving it. They never stop your ray: when they did, a careful pilot's wins fell from 100% to 67%.
+- **Plasma flares** burn through your next two turns (`BURN`). They cost one shield to fly into, once a move, at every altitude. Staying on one is free, and so is leaving it. They never stop your ray: when they did, a careful pilot's wins fell from 100% to 67%.
 - **Each crystal has its own line.** Fire N, straight up its column, for the middle crystal; NE for the left one; NW for the right one.
 - **Its own Pylon.** A line that runs into it stops there, and the stomp destroys the Pylon: you get the 2 fuel, and the next one rises 3 turns later. It picks the other way to walk when that avoids it.
-- **There is always a way out.** Two thrust always reach a hex off the red, without flying into a post. When they wouldn't, the mark shrinks to your own hex, and then lines are held back.
+- **There is always a way out.** Two thrust always reach a hex off the red, without flying into a flare. When they wouldn't, the mark shrinks to your own hex, and then lines are held back.
 - **On one side crystal** it stays at least 3 columns clear of the side that crystal points at. Without that, the last crystal was often out of reach.
 - **Targeting lock** goes through the shield and destroys the crystal behind it. **Ghost signal** makes it choose its walk, and mark its hexes, as if you were still where you started.
 
-`TUNE.keeperHard` is the first level on the harder setting (2). Set it to 1 for every level, or 99 for none.
+**Hard from the start.** Level 1 first had a gentler setting whose flares burned for one turn. The playtest beat it in five turns and asked for a fight that starts and stays difficult, so the setting is gone.
 
 ## Look
 
@@ -46,9 +42,9 @@ Straight into the fight, from `?debug`:
 - **The charge.** The crystals with a line marked glow up as the leg lifts, peak as the foot lands 0.95 s later and let go with the boom, the same way the Overmind's spires charge (`gemGlow`, `STOMP_MS`).
 - **A destroyed crystal** bursts into red shards and is gone. The ray runs up to the crystal it hits. The first build broke the leg off at the knee; the playtest asked for the legs to stay.
 - One slim amber beam a hex with a soft glow at its foot. Full walls of light were too much clutter.
-- The wave leaves the Gatekeeper at 85 ms a hex. Each post peaks at twice its resting height, settles and flickers, then drops fast while its glow closes (`POST_T`).
+- The wave leaves the Gatekeeper at 85 ms a hex. Each flare peaks at twice its resting height, settles and flickers, then drops fast while its glow closes (`POST_T`).
 - The rail, the relay and the amber arrows are gone from this arena. The amber circle on the hex it will walk to stays, and faint amber frames mark the two it can reach.
-- A hex that is both red and behind a post has an amber frame inside the red one.
+- A hex that is both red and behind a flare has an amber frame inside the red one.
 - Reduce motion skips the rear-up, the shake, the wave and the flicker. The crystals still charge, as the spires do.
 
 ## Sound
@@ -59,7 +55,7 @@ Straight into the fight, from `?debug`:
 
 The first build took a line away with every crystal, let you stand still for free and shielded the Gatekeeper every 3 turns. The playtest called it trivial and mostly waiting. The fight alone, in a fast model of it, with three pilots: one that takes the first good shot (150 fights), one that looks a turn ahead (80) and one that looks three ahead (14):
 
-| | First build, gentle | First build, harder | Gentle | Harder |
+| | First build, one turn | First build, two turns | Now, one turn | **Now, two turns (the game)** |
 | --- | --- | --- | --- | --- |
 | Turns the strongest pilot sits still | 23% | 36% | 9% | 9% |
 | Careless pilot wins | 80% | 59% | 83% | 44% |
@@ -67,7 +63,7 @@ The first build took a line away with every crystal, let you stand still for fre
 | Shields a careless pilot loses | 1.9 | 2.6 | 2.1 | 3.2 |
 | Shields a careful pilot loses | 0.5 | 0.9 | 0.9 | 1.5 |
 
-Also tried: marking only your own hex until the last crystal (careless 93%), a Pylon that rises a turn sooner (73%, but one shot between Pylons), and marking nothing (waiting stays). Longer posts on their own only add waiting.
+Also tried: marking only your own hex until the last crystal (careless 93%), a Pylon that rises a turn sooner (73%, but one shot between Pylons), and marking nothing (waiting stays). Longer flares on their own only add waiting.
 
 The model marks the same hexes as the game in 99% of 2,896 random positions. The rest differ in which line is held back.
 

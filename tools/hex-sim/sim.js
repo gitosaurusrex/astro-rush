@@ -394,7 +394,7 @@ function report(name, st) {
 function p2New(seed, st) {
   const g = game(), b = g.genStats().rerolls, b0 = b.space + b.A + b.B;
   const lay = g.makeLayout(seed, 1), r = g.genStats().rerolls; st.rerolls += r.space + r.A + r.B - b0;
-  return { p2: true, hex: true, opt: {}, R: rng(seed ^ 0x9e3779b9), cells: lay.cells, ents: lay.ents, nextId: lay.nextId, ship: { x: 4, y: 0, alt: 2, hull: 4, fuel: g.TUNE.startFuel }, radar: {}, cf: [], turn: 0, log: {}, gensDown: 0, df: DiceFree.create({ shields: g.TUNE.wallShields, rockets: g.TUNE.liveRockets, hard: 1 >= g.TUNE.keeperHard }), salv: [], pity: 0 };
+  return { p2: true, hex: true, opt: {}, R: rng(seed ^ 0x9e3779b9), cells: lay.cells, ents: lay.ents, nextId: lay.nextId, ship: { x: 4, y: 0, alt: 2, hull: 4, fuel: g.TUNE.startFuel }, radar: {}, cf: [], turn: 0, log: {}, gensDown: 0, df: DiceFree.create({ shields: g.TUNE.wallShields, rockets: g.TUNE.liveRockets }), salv: [], pity: 0 };
 }
 const p2om = G => G.ents.find(e => e.type === 'overmind');
 const p2at = (G, x, y) => G.ents.filter(e => e.alive && (e.type === 'overmind' ? (y >= e.y && y < e.y + 2) || game().spireOf(x, y) >= 0 : e.x === x && e.y === y));
@@ -421,7 +421,7 @@ function p2Options(G, thrust) {
       let zap = st.zap, ram = st.ram; const rams = st.rams.slice();
       if (G.cells[y][x].f >> a & 1) zap++;
       const air = p2at(G, x, y).find(e => isAir(e) && e.alt === a && !rams.includes(e.id)); if (air) { ram++; rams.push(air.id); }
-      const burn = st.burn || ((x !== st.x || y !== st.y) && postAt(G, x, y) ? 1 : 0);   // one shield a move, however many light posts
+      const burn = st.burn || ((x !== st.x || y !== st.y) && postAt(G, x, y) ? 1 : 0);   // one shield a move, however many plasma flares
       const ns = { x, y, a, cost: st.cost + 1, haz: zap + ram + burn, zap, ram, burn, rams, climb: st.climb + (a > st.a ? 1 : 0), path: st.path.concat([[x, y, a]]) }, kk = key(x, y, a);
       if (better(ns, next.get(kk))) next.set(kk, ns); if (better(ns, best.get(kk))) best.set(kk, ns);
     }
@@ -532,7 +532,7 @@ function p2Move(G, st, best) {
     const moved = px !== s.x || py !== s.y; s.x = px; s.y = py; s.alt = pa;
     const air = p2at(G, px, py).find(e => isAir(e) && e.alt === pa); if (air) { G.myRam = true; dmg(G, 1, 'ram'); G.myRam = false; air.alive = false; if (PK && s.hull > 0) PK.drop(G, air); }
     if (G.cells[py][px].f >> pa & 1) dmg(G, 1, 'forcefield');
-    if (moved && !lit && postAt(G, px, py)) { lit = true; G.postHits = (G.postHits || 0) + 1; dmg(G, 1, 'light post'); }
+    if (moved && !lit && postAt(G, px, py)) { lit = true; G.postHits = (G.postHits || 0) + 1; dmg(G, 1, 'plasma flare'); }
     if (s.hull <= 0) return false;
     if (PK && moved) PK.collectAt(G, px, py);
   }
@@ -684,7 +684,7 @@ function p2Shields(G, om) {
   const hit = (x, y, a) => [...new Set(DIR6.map(d => p2Ray(G, x, y, a, d)).filter(h => h && h.e === om).map(h => h.sec))];
   om.shields = !G.df.n ? [] : p2Seen(G, () => DiceFree.guard(live, G.df.n, hit(s.x, s.y, s.alt), p2Options(G, DiceFree.THRUST).filter(o => o.cost && !o.haz).map(o => ({ cost: o.cost, secs: hit(o.x, o.y, o.a) })).filter(o => o.secs.length)));
 }
-// the Gatekeeper's turn (keeperPhase): it stomps the lines it warned of (light posts stand there, and a line that ends at
+// the Gatekeeper's turn (keeperPhase): it stomps the lines it warned of (plasma flares burn there, and a line that ends at
 // its own Pylon destroys it), the Pylon counts down, it walks the way that leaves you the worse shot, marks its next lines
 // and rolls its next walk
 function p2KeeperPhase(G) {
@@ -751,10 +751,10 @@ if (require.main === module) {
   const d6die = G => d6(G), smooth = G => [2, 3, 3, 4, 4, 5][Math.floor(G.R() * 6)];
   const res = [];
   if (process.argv[3] === 'p2') { console.log(JSON.stringify([(st => ({ ...report('Overmind approach (greedy pilot, current game rules)', st), gatekeeperKills: (100 * st.keeperKills / st.runs).toFixed(1) + '%', bankedPerksUsed: (st.banksUsed / st.runs).toFixed(2) }))(runP2(n))], null, 1)); process.exit(0); }
-  if (process.argv[3] === 'keeper') { // the Gatekeeper's fight, its harder setting, and shorter walks
+  if (process.argv[3] === 'keeper') { // the Gatekeeper's fight and shorter walks
     const r = (name, tune) => { const st = runP2(n, tune), pct = x => (100 * x / st.runs).toFixed(1) + '%', rep = report(name, st), k = st.keeperKills || 1;
-      return { name, win: rep.win, gatekeeperKills: pct(st.keeperKills), shieldsToStomp: rep.dmgPerGame.stomp || '0.00', shieldsToLightPosts: rep.dmgPerGame['light post'] || '0.00', keeperTurnsToKill: (st.killTurns / k).toFixed(1), fuelAtKill: (st.fuelAtKill / k).toFixed(1), diedInArena: Object.fromEntries(Object.entries(st.arenaDeaths || {}).map(([c, v]) => [c, pct(v)])), losses: rep.losses, avgHullOnWin: rep.avgHullOnWin }; };
-    const sets = { now: ['The rules as they are', {}], hard: ['Harder Gatekeeper (levels 2 and up)', { keeperHard: 1 }], stride3: ['Gatekeeper walks 1-3 hexes', { keeperStride: 3 }] };
+      return { name, win: rep.win, gatekeeperKills: pct(st.keeperKills), shieldsToStomp: rep.dmgPerGame.stomp || '0.00', shieldsToFlares: rep.dmgPerGame['plasma flare'] || '0.00', keeperTurnsToKill: (st.killTurns / k).toFixed(1), fuelAtKill: (st.fuelAtKill / k).toFixed(1), diedInArena: Object.fromEntries(Object.entries(st.arenaDeaths || {}).map(([c, v]) => [c, pct(v)])), losses: rep.losses, avgHullOnWin: rep.avgHullOnWin }; };
+    const sets = { now: ['The rules as they are', {}], stride3: ['Gatekeeper walks 1-3 hexes', { keeperStride: 3 }] };
     const pick = (process.argv[4] || Object.keys(sets).join(',')).split(',');
     console.log(JSON.stringify(pick.map(k => r(...sets[k])), null, 1)); process.exit(0); }
   if (process.argv[3] === 'loop') { const r = (name, loop) => { const st = runP2(n, null, loop); return { ...report(name, st), somersaultsPerGame: (st.loops / st.runs).toFixed(2), shotsPerGame: (st.shots / st.runs).toFixed(1) }; };

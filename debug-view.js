@@ -19,7 +19,7 @@
 const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG);if(!GAME&&!FILE)return;
 /* the rules the drawing needs: from the game, or from the replay file, which carries its own copy */
 /* Format 5 carries the Gatekeeper's stomp (v0.54.0): gems on its piece (the crystals it has left: SW left, S middle, SE right),
-   S.posts, the light posts standing now ({x,y,t}, t the player's turns they still stand for), S.df.hard, its harder setting,
+   S.posts, the plasma flares burning now ({x,y,t}, t the player's turns they still burn for),
    and KEEP_EDGE, the columns a wounded one keeps clear of the side its last side crystal points at. S.lance holds the lines it stomps
    when the turn ends, and {at:true}, the mark round where the Skiff stopped. A file without S.posts is from before that, and draws the laser beams and the rail. */
 /* Format 4 carries the boss fights' own state: S.df (settings, the Pylon clock), boss on the Pylons that rise in a fight, sh
@@ -147,7 +147,7 @@ function headLines(V,D){const{S,s,om,shOpen}=D;
   (S.pulse!=null?` · PULSE ALT ${S.pulse} · one shield, no roll`:'')+
   (D.on.length?` · ON WARNED LINE ${D.on.map(w=>w.nm+(needOn(w.k,S)?` (hits ${odds(needOn(w.k,S))})`:'')).join(', ')}`:'')+
   (radar.length?` · scanner dish down in ${radar.join(', ')}`:''),
-  [k?`GATEKEEPER ${k.alive?`${cn(k.x,k.y)} · ${k.hp}/${SPEC.keeper.hp} ${stomps(S)?`crystals (${(k.gems||[]).join(' ')})${S.df&&S.df.hard?' · HARDER setting':''}`:'HP'} · ${k.sh?'SHIELDED (breaks on a hit) · ':''}${keeperAwake(S,k)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'}${walks(S,k)?' · '+walks(S,k):''} · wall ${S.cells[INNER_Y].some(c=>c.seal)?`row ${INNER_Y+1} sealed`:'open'}`:`down · wall open · arena powered down${S.cp?` · CHECKPOINT set: Continue flies on from row ${ARENA_Y0+1}${S.start&&S.start.conts?` (continues so far: ${S.start.conts})`:''}`:''}`}`:'',
+  [k?`GATEKEEPER ${k.alive?`${cn(k.x,k.y)} · ${k.hp}/${SPEC.keeper.hp} ${stomps(S)?`crystals (${(k.gems||[]).join(' ')})`:'HP'} · ${k.sh?'SHIELDED (breaks on a hit) · ':''}${keeperAwake(S,k)?'awake':KEEP_WAKE!=null?`asleep until row ${KEEP_WAKE+1}`:'on its rail'}${walks(S,k)?' · '+walks(S,k):''} · wall ${S.cells[INNER_Y].some(c=>c.seal)?`row ${INNER_Y+1} sealed`:'open'}`:`down · wall open · arena powered down${S.cp?` · CHECKPOINT set: Continue flies on from row ${ARENA_Y0+1}${S.start&&S.start.conts?` (continues so far: ${S.start.conts})`:''}`:''}`}`:'',
    om?`OVERMIND spires down ${SPEC.overmind.hp-om.hp}/${SPEC.overmind.hp}${(om.down||[]).length?' ('+om.down.map(i=>SECT_NAME[i]).join(' ')+')':''} · shielded ${om.shields.map(i=>SECT_NAME[i]).join(' ')||'none'} · open ${shOpen.join(' ')||'none'}${S.df?freeText(S):''}${OM_WAKE_Y!=null?` · crossfire from row ${OM_WAKE_Y+1}, rockets from row ${ROCKET_Y+1}`:''}`:''].filter(Boolean).join(' · ')]}
 /* the warned lines on one line of text: names, then each kind's to-hit roll */
 function linesText(D){if(!D.lines.length)return'';const ks=[...new Set(D.lines.map(w=>w.k))];
@@ -191,7 +191,7 @@ function dump(){const V=current(),D=derive(V),{S,s}=D,pad=(v,n)=>String(v).padEn
  out.push(`ALL RANGE MODE rows ${runs.map(([a,b])=>a===b?a:a+'–'+b).join(', ')||'none'}${ARENA_Y0!=null&&!arenaLive(S)?' (the arena powered down when the Gatekeeper fell)':''} · EDGE FIELD ${D.edge!=null?`behind row ${D.edge+1}: no step back past it`:'none'}${FIGHT_START&&S.mode!=='train'&&S.ship.y<ZONE_Y?` · OVERMIND FIGHT starts on ${cn(FIGHT_START.x,FIGHT_START.y)}`:''}`);
  const pos=(GAME&&!V.replay&&A.edge)?A.edge:null;if(pos&&pos.on&&pos.y0!==D.edge)out.push(`  (the 3D field stands behind row ${pos.y0+1})`);
  for(const w of D.lines){const n=needOn(w.k,S);out.push(`${w.k==='stomp'?'STOMP LINE':w.k==='laser'?'LASER BEAM':'CROSSFIRE'} ${w.nm} from ${w.from}${w.l.at?'':` going ${w.l.d}`}${n?n===1?', always hits':`, hits the Skiff on ${n}+`:''}${onSkiff(w.l,S)?' · SKIFF ON IT':''}: ${w.l.hexes.map(([x,y])=>cn(x,y)).join(' ')}${w.l.stop?` · STOPS before the ${(SPEC[w.l.stop.type]||{name:w.l.stop.type}).name}${w.l.stop.x!=null?' on '+cn(w.l.stop.x,w.l.stop.y):''} (v0.42.2: a ground piece stops it; its hex and the hexes behind are safe)`:''}`)}
- if((S.posts||[]).length)out.push(`LIGHT POSTS (one shield to fly into, once a move, at any ALT): ${S.posts.map(q=>`${cn(q.x,q.y)} ${q.t} turn${q.t===1?'':'s'}`).join(', ')}`);
+ if((S.posts||[]).length)out.push(`PLASMA FLARES (one shield to fly into, once a move, at any ALT): ${S.posts.map(q=>`${cn(q.x,q.y)} ${q.t} turn${q.t===1?'':'s'}`).join(', ')}`);
  const sealed=S.cells[INNER_Y]?S.cells[INNER_Y].map((c,x)=>c.seal&&c.w?x:-1).filter(x=>x>=0):[];
  if(sealed.length)out.push(`SEALED WALL row ${INNER_Y+1} ${sealed.length===W?COLS[0]+'–'+COLS[W-1]:sealed.map(x=>COLS[x]).join(',')} W${S.cells[INNER_Y][sealed[0]].w}: nothing passes until the Gatekeeper falls, then it sinks${KEEP_Y!=null&&S.cells[INNER_Y-1][0].pit?` (row ${INNER_Y}, the trench behind its track, is closed with it)`:''}`);
  if(GAME&&!V.replay){const sb=A.shb||{},ks=Object.keys(sb).filter(k=>sb[k]>0&&sb[k]<1);if(ks.length)out.push(`SHIELDS BUILDING ${ks.map(k=>SECT_NAME[k]+' '+sb[k]).join(', ')} (0 = gone, 1 = whole)`)}
@@ -225,9 +225,9 @@ function board(V,D,dim){const{S,s}=D,{w,h,fs}=dim,BW=(L+.5)*h,BH=7*w;
   /* purple floor: All Range Mode (the approach zone; the arena while the Gatekeeper stands); violet: the sealed wall */
   let fill=D.arm(y)?'#241d48':'#191c28';const th=D.threatAt(x,y);if(th.n)fill=th.best<=4?'#4d1c24':th.best===5?'#3b1b24':'#2e1b24';if(c.w)fill=c.seal?'#3d2a66':'#4b4f5e';
   g+=`<polygon points="${poly(cx,cy)}" fill="${fill}" stroke="${c.w&&c.seal?'#9a6bff':'#383d52'}" stroke-width="${c.w&&c.seal?1.5:1}"/>`;
-  /* a light post, and the turns it still stands for */
+  /* a plasma flare, and the turns it still burns for */
   const lit=(S.posts||[]).find(q=>q.x===x&&q.y===y);
-  if(lit){g+=`<polygon class="dv-post" points="${poly(cx,cy,.9)}" fill="#ffb02e44" stroke="#ffb02e" stroke-width="1.5"/>`;t+=`<text x="${cx.toFixed(1)}" y="${(cy-w*.3).toFixed(1)}" font-size="${(fs*.78).toFixed(1)}" font-weight="700" fill="#ffd27a" text-anchor="middle">LP ${lit.t}</text>`}
+  if(lit){g+=`<polygon class="dv-post" points="${poly(cx,cy,.9)}" fill="#ffb02e44" stroke="#ffb02e" stroke-width="1.5"/>`;t+=`<text x="${cx.toFixed(1)}" y="${(cy-w*.3).toFixed(1)}" font-size="${(fs*.78).toFixed(1)}" font-weight="700" fill="#ffd27a" text-anchor="middle">PF ${lit.t}</text>`}
   if(D.cf.has(k))g+=`<polygon points="${poly(cx,cy,.9)}" fill="url(#dvxf)" stroke="#ff3355" stroke-width="1.5"/>`;
   /* where the Overmind fight starts, wherever the Skiff crosses into the approach zone: marked until it does */
   if(FIGHT_START&&S.mode!=='train'&&s.y<ZONE_Y&&x===FIGHT_START.x&&y===FIGHT_START.y)g+=`<polygon class="dv-start" points="${poly(cx,cy,.8)}" fill="none" stroke="#ffc94a" stroke-width="2" stroke-dasharray="4 3"/>`;
@@ -318,7 +318,7 @@ function events(V){const upto=V.turn,ts=[...H.events.keys()].filter(t=>t<=upto).
  return ts.map(t=>{const h=H.snaps.find(q=>q.turn===t),ev=H.events.get(t)||[];
   return`<div class="dv-ev${t===upto?' dv-now':''}"><b>T${t}</b> ${h?`<i>${cn(h.S.ship.x,h.S.ship.y)}@${h.S.ship.alt}</i> `:''}${ev.map(e=>`<span class="${e.c==='bad'?'dv-bad':e.c==='sys'?'dv-sys':''}">${esc(e.m)}</span>`).join(' · ')}</div>`}).join('')||'<div class="dv-ev">No events yet.</div>'}
 const KEY=`<div class="dv-key"><span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px #3d7bff"></i>SK Skiff @ALT</span>${['turret','flak','radar','fuel','repair','gen','fighter','missile','keeper'].map(k=>`<span><i class="sw" style="background:${COL[k]}"></i>${CODE[k]} ${k==='flak'?'ion tower':k==='gen'?'Pylon':k==='fighter'?'Dart':k==='missile'?'rocket':k==='turret'?'turret':k==='radar'?'scanner':k==='keeper'?'Gatekeeper':k==='fuel'?'fuel pod':'repair'}</span>`).join('')}<span><i class="sw" style="background:${COL.salv}"></i>SV salvage</span>
-<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span style="white-space:normal"><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>warned laser line and its roll on the Skiff: XF E-SW = spire E's crossfire going SW, ST S = the line the Gatekeeper's middle crystal stomps going S, ST MARK = the hexes round where the Skiff stopped (GL and GR: its beams and relay in older replays)</span><span><i class="sw" style="background:#241d48;box-shadow:inset 0 0 0 1px #4a3f78"></i>All Range Mode floor (the arena only while the Gatekeeper stands)</span><span><i class="sw" style="border:1px dashed #ffc94a"></i>the Overmind fight starts here</span><span><i class="sw" style="border:1px dashed #f5e04a"></i>dice-free: the next Pylon rises here (PY in 3 = its next shield in 3 turns)</span><span><i class="sw" style="background:#bff6ff;height:4px;vertical-align:2px"></i>EDGE force field: no step back past it</span><span><i class="sw" style="background:#ffb02e44;box-shadow:inset 0 0 0 1px #ffb02e"></i>LP 2 light post: one shield to fly into, stands for 2 more turns</span><span><i class="sw" style="background:#3d2a66;box-shadow:inset 0 0 0 1px #9a6bff"></i>SEAL W4 sealed wall: sinks when the Gatekeeper falls</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn; C1 ringed = the first continue from the checkpoint)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height · salvage 17+ = the d20 a kill needs to drop a canister</span></div>`;
+<span><i class="sw" style="box-shadow:inset 0 0 0 2px #3dffa8"></i>legal move this turn</span><span><i class="sw" style="background:#4d1c24"></i>a gun reaches the Skiff's ALT there (darker = easier hit)</span><span style="white-space:normal"><i class="sw" style="background:repeating-linear-gradient(45deg,#ff335588 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #ff3355"></i>warned laser line and its roll on the Skiff: XF E-SW = spire E's crossfire going SW, ST S = the line the Gatekeeper's middle crystal stomps going S, ST MARK = the hexes round where the Skiff stopped (GL and GR: its beams and relay in older replays)</span><span><i class="sw" style="background:#241d48;box-shadow:inset 0 0 0 1px #4a3f78"></i>All Range Mode floor (the arena only while the Gatekeeper stands)</span><span><i class="sw" style="border:1px dashed #ffc94a"></i>the Overmind fight starts here</span><span><i class="sw" style="border:1px dashed #f5e04a"></i>dice-free: the next Pylon rises here (PY in 3 = its next shield in 3 turns)</span><span><i class="sw" style="background:#bff6ff;height:4px;vertical-align:2px"></i>EDGE force field: no step back past it</span><span><i class="sw" style="background:#ffb02e44;box-shadow:inset 0 0 0 1px #ffb02e"></i>PF 2 plasma flare: one shield to fly into, burns for 2 more turns</span><span><i class="sw" style="background:#3d2a66;box-shadow:inset 0 0 0 1px #9a6bff"></i>SEAL W4 sealed wall: sinks when the Gatekeeper falls</span><span><i class="sw" style="background:#fff36b;border-radius:50%"></i>Skiff path: T7 = where turn 7 started (red = hit during that turn; C1 ringed = the first continue from the checkpoint)</span><span>dashed yellow = ray · W3 wall height · F2–3 force field at ALT 2–3 · @2 flying at ALT 2 · h1 ground piece height · salvage 17+ = the d20 a kill needs to drop a canister</span></div>`;
 
 /* ---------------- the overlay ---------------- */
 /* The view fills the window and never scrolls as a whole: the header, the bar, the overview and the board strip keep
@@ -447,7 +447,7 @@ const ml=document.getElementById('menuList');if(ml){const b=document.createEleme
  b.addEventListener('click',()=>{document.getElementById('menuBtn')?.click();toggle(true)});const hr=ml.querySelector('hr');ml.insertBefore(b,hr||null)}
 const css='style="width:8em;font:inherit;background:#19122f;color:white;border:1px solid #926cd7;padding:5px"',row='style="display:flex;align-items:center;justify-content:space-between;margin:.55em 0"';
 /* the numbers so far, at the top of a playtest's setup form */
-const labLine=()=>{const t=A.S.lab?A.labStats():null;return t?`<p>Turn ${t.turn}${t.exits==null?'':' · '+t.exits+' safe hexes before shooting'}</p><p>Damage taken · ${t.stomp||t.post?`Stomp ${t.stomp} · Light posts ${t.post} · `:''}Crossfire ${t.fan} · Rocket ${t.rocket} · Pulse ${t.pulse}</p>`:''};
+const labLine=()=>{const t=A.S.lab?A.labStats():null;return t?`<p>Turn ${t.turn}${t.exits==null?'':' · '+t.exits+' safe hexes before shooting'}</p><p>Damage taken · ${t.stomp||t.post?`Stomp ${t.stomp} · Plasma flares ${t.post} · `:''}Crossfire ${t.fan} · Rocket ${t.rocket} · Pulse ${t.pulse}</p>`:''};
 /* put the choices in the address, so the link reopens the same fight, and start it */
 function startLab(q){
  // Some browsers restrict query changes on a locally opened playtest.
@@ -462,7 +462,6 @@ function freeSetup(){
  A.openModal(`<h2>Boss fight playtest</h2>${labLine()}
  <form id="freeSetup">
  ${pick('fight','Fight',[['overmind','The Overmind'],['gatekeeper','The Gatekeeper, then fly on']],'overmind')}
- ${pick('hard','Gatekeeper setting',[[0,'Gentle (posts stand one turn)'],[1,'Harder (posts stand two turns)']],0)}
  ${pick('shields','Overmind starting shields',[[4,'4 (all spires but one)'],[3,'3'],[2,'2'],[1,'1 (easiest)']],4)}
  ${pick('rockets','Rockets in flight at once',[[1,'1'],[2,'2 (hardest)']],1)}
  ${pick('perk','Perk you start with',[['','None'],['lock','Targeting lock (goes through a shield)'],['ghost','Ghost signal (it aims at the hex you left)'],['overcharge','Overcharge'],['deflector','Deflector'],['coldburn','Cold burn']],'')}
@@ -476,12 +475,12 @@ function freeSetup(){
  <div class="btns"><button class="primary" type="submit">Start fight</button><button type="button" data-close>Cancel</button></div></form>`);
  const form=document.getElementById('freeSetup'),two=form.pylons.querySelector('[value="2"]');
  /* at the Gatekeeper all five spires still stand, and only Sector A's Pylon can be behind you */
- const sync=()=>{const gk=form.fight.value==='gatekeeper';form.spires.disabled=two.disabled=gk;form.hard.disabled=!gk;if(gk&&form.pylons.value==='2')form.pylons.value='1'};
+ const sync=()=>{const gk=form.fight.value==='gatekeeper';form.spires.disabled=two.disabled=gk;if(gk&&form.pylons.value==='2')form.pylons.value='1'};
  /* each fight starts with its own usual shields and fuel */
  form.fight.onchange=()=>{const gk=form.fight.value==='gatekeeper';form.hull.value=gk?4:3;form.fuel.value=gk?18:16;sync()};sync();
  form.onsubmit=e=>{e.preventDefault();const data=new FormData(form);
   for(const k of['mirrors','multi','final','surge','targeting'])q.delete(k);
-  q.delete('overmind');for(const k of['fight','hard','shields','rockets','perk','pylons','spires','hull','fuel','seed'])if(data.has(k))q.set(k,data.get(k));else q.delete(k);
+  q.delete('overmind');for(const k of['fight','shields','rockets','perk','pylons','spires','hull','fuel','seed'])if(data.has(k))q.set(k,data.get(k));else q.delete(k);
   q.set('marks',data.has('marks')?'1':'0');startLab(q)}
 }
 // The setup is debug-only. The fixture uses the normal enemy turn and controls.
