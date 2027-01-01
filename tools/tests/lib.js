@@ -13,9 +13,9 @@ async function open(opts={}){
   const errors=[];
   page.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED/.test(m.text()))errors.push(m.text())});
   page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));
-  // http:true serves the repo at http://astro.test/ through Playwright instead of opening file://. Headless Chromium can
+  // http:true serves the repo at https://astro.test/ through Playwright instead of opening file://. Headless Chromium can
   // lose a file:// page's whole localStorage on a reload, so a check that reloads to test a saved setting needs it.
-  if(opts.http)await page.route('http://astro.test/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));
+  if(opts.http)await page.route('https://astro.test/**',r=>{const f=path.join(ROOT,decodeURIComponent(new URL(r.request().url()).pathname));
     if(f.startsWith(ROOT)&&fs.existsSync(f)&&fs.statSync(f).isFile())r.fulfill({path:f});else r.fulfill({status:404,body:''})});
   const V=process.env.ASTRO_VENDOR;
   if(V){
@@ -29,7 +29,7 @@ async function open(opts={}){
   // other checks run at their old pace (ASTRO_DICE=normal runs them with the void). A value already saved is kept.
   await page.addInitScript(d=>{try{if(localStorage.getItem('astro.dice')==null)localStorage.setItem('astro.dice',d)}catch(e){}},opts.dice||process.env.ASTRO_DICE||'off');
   if(opts.clock)await page.clock.install();
-  await page.goto((opts.http?'http://astro.test/index.html':IDX)+(opts.q||'?debug'));
+  await page.goto((opts.http?'https://astro.test/index.html':IDX)+(opts.q||'?debug'));
   await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
   // screenshots for players: keep the ?debug-only menu item out of the picture
   if(opts.hideDebug)await page.addStyleTag({content:'.dv-mitem{display:none!important}'});

@@ -31,11 +31,11 @@ One beat is 500 ms, twice the game's `HALF_BEAT`. Times are at Normal speed, fro
 | Starts at | Picture | Camera | Sound |
 | --- | --- | --- | --- |
 | 0 s | Fade to black under the title, then the title fades. Only darkness behind it | | A rumble (Wall sinks) |
-| 1.9 s | The eye fades in alone (0.8 s) | **Shot 1:** fills the screen, slowly pulls out | Low brass |
-| 5.0 s | The eye, further off | **Shot 2:** cut back, still pulling away | Low brass |
+| 1.9 s | The eye fades in alone (0.8 s) | **Shot 1:** fills the screen, slowly pulls out | The braaam |
+| 5.0 s | The eye, further off | **Shot 2:** cut back, still pulling away | The braaam |
 | 5.3 s | The central keep's outline flickers on (0.5 s) | | Low boom, with a crackle under it |
 | 5.9 s | The keep's tracers fade up (0.7 s), then two beats | | |
-| 7.6 s | The keep, smaller | **Shot 3:** cut to a wide lens over the spires. It backs away and sinks, slowing to a stop at 11.6 s at floor level in the middle of the battlefield | Low brass |
+| 7.6 s | The keep, smaller | **Shot 3:** cut to a wide lens over the spires. It backs away and sinks, slowing to a stop at 11.6 s at floor level in the middle of the battlefield | The braaam |
 | 7.9 s | The other towers' outlines flicker on, from the keep out to both tips (2.1 s) | | Six booms, each higher than the last |
 | 10.0 s | Their tracers, the same way (1.7 s) | | |
 | 11.9 s | The spires fire, the middle one first, then sink to their usual height (2 s) | At rest, with a shake | Three blasts, 200 ms apart |
@@ -49,6 +49,8 @@ Flicker keeps to WCAG 2.3.1: no part of the picture dips more than twice.
 ### Settled on the way
 
 The user picked the camera's flight back over a fade through black, and a blast of low brass on each cut. Then they asked for a floor: without one the Overmind floated in space, and you could see through the feet of its towers.
+
+In v0.53.1 the user replaced the synthesized brass with a recording, "Deep Braaam" by Film Crux. It starts on the cut, swells to its loudest about 1.5 s later and rings for 6 s, so each cut fades the last one out. The original WAV carried a constant offset that used up 3 dB of headroom without being heard. Filtering below 18 Hz removed it, and the mix stays under full scale with no limiter. `SFX_FILES` in `index.html` holds recorded sounds, and the old jsfxr entry is the stand-in when the file can't load.
 
 ### How it works
 
