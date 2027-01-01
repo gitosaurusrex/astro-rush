@@ -4,7 +4,7 @@ The Skiff from above, nose up, jets lit, over a nebula. Its outline, wing tips, 
 
 There are two drawings. The tab icon keeps to the big shapes, with the body and canopy exactly two pixels wide at 16 px. The home screen icon adds the trim, the nozzles and more stars.
 
-Three things differ from the model on purpose: the flames narrow away from the nozzles, a dark edge separates the wing from the bright clouds, and on the home screen icon the tail fins hug the body with the black vents outside them, to match the box art (`vents.png`; `skiff-options.png` was drawn before this). The tab icon leaves out the fins and vents.
+Two things differ from the model on purpose: the flames narrow away from the nozzles, and a dark edge separates the wing from the bright clouds.
 
 Shipped files, in the repo root:
 
