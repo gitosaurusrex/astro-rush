@@ -18,20 +18,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<script>/* TEMPORARY, not for merging: ?musiclog shows what the music player is doing, to find why a phone is silent */
-if(/[?&]musiclog/.test(location.search)){const A=window.Audio,L=[],C=window.AudioContext;let n=0,cx=null;
- window.AudioContext=function(){return cx=new C()};
- window.Audio=function(src){const a=new A(src),o={n:++n,a,f:String(src).split('/').pop(),r:'waiting'};L.push(o);if(L.length>4)L.shift();
-  for(const e of['pause','stalled','error','ended'])a.addEventListener(e,()=>{o.e=(o.e||'')+' '+e});
-  const p=a.play.bind(a);a.play=()=>{const q=p();q.then(()=>o.r='ok',e=>o.r=e.name);return q};return a};
- addEventListener('DOMContentLoaded',()=>{const d=document.createElement('button');d.type='button';d.id='musiclog';
-  d.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:9999;background:#000d;color:#5ef1ff;border:1px solid #5ef1ff;border-radius:8px;font:12px/1.4 monospace;text-align:left;padding:8px;white-space:pre-wrap';
-  for(const e of['click','pointerdown'])d.addEventListener(e,x=>x.stopPropagation());
-  d.addEventListener('click',()=>navigator.clipboard.writeText(d.textContent).catch(()=>{}));document.body.append(d);
-  setInterval(()=>{const g=window.__astroRush&&window.__astroRush.audio;let mv=null;try{mv=localStorage.getItem('astro.musVol')}catch(e){}
-   d.textContent='MUSIC LOG (tap to copy)'+(g?'\nscreen '+g.mood+' · music '+(g.on.music?'on':'off')+' at '+(mv==null?'1 (not changed)':mv)+' · effects '+(g.on.sfx?'on':'off')+' · context '+(cx?cx.state:'none'):'')+
-    L.map(o=>'\n#'+o.n+' '+o.f+' · '+o.r+' · '+(o.a.paused?'paused':'playing')+' '+o.a.currentTime.toFixed(1)+'s · volume '+o.a.volume.toFixed(2)+(o.a.muted?' MUTED':'')+(o.a.error?' · error '+o.a.error.code:'')+(o.e||'')).join('')},400)})}
-</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/riffwave.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/sfxr.js"></script>
