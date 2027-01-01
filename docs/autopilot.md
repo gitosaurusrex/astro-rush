@@ -39,7 +39,7 @@ Both arenas follow [`dicefree.js`](../dicefree.js) (v0.51.0), the rules the game
 
 ### The value estimate
 
-A position's chance to win is a logistic model over a few of its features: rows to the approach zone, fuel against what the rest of the mission is likely to need, shields, spires left, shields on the Overmind and open spires, Pylons and fuel pods and repair cells still ahead, a rocket close by, lining up with a wall's gap or an open spire, the Gatekeeper's hit points, how far the Skiff is from a hex with a clear line to it, a banked perk, and a few of those weighted more as the Skiff nears the Overmind. The weights (`WV` in `autopilot.js`) were fitted by [`tools/hex-sim/fit.js`](../tools/hex-sim/fit.js) from missions the bot flew in its own model, labelled won or lost. If the rules or `TUNE` change a lot, re-run it and paste its weights in, but only if they fly better: its first round flies the current weights, and it prints which round won most. On the v0.42.0 rules (the Gatekeeper, the crossfire fan, perks counting uses) the refits flew worse than the old weights again (41% against 46% at level 0 in the model), so the old weights stayed, and the three Gatekeeper weights were set by hand and checked in the simulator (each within a point of the others over 800 missions). They haven't been refitted for the open approach zone, the volleys and the altitude pulse (v0.45.0 to v0.47.0), nor for the boss fights without dice (v0.51.0): they were fitted when bosses rolled to hit.
+A position's chance to win is a logistic model over a few of its features: rows to the approach zone, fuel against what the rest of the mission is likely to need, shields, spires left, shields on the Overmind and open spires, Pylons and fuel pods and repair cells still ahead, a rocket close by, lining up with a wall's gap or an open spire, the Gatekeeper's hit points, how far the Skiff is from a hex with a clear line to it, a banked perk, and a few of those weighted more as the Skiff nears the Overmind. The weights (`WV` in `autopilot.js`) were fitted by [`tools/hex-sim/fit.js`](../tools/hex-sim/fit.js) from missions the bot flew in its own model, labelled won or lost. If the rules or `TUNE` change a lot, re-run it and paste its weights in, but only if they fly better: its first round flies the current weights, and it prints which round won most. On the v0.42.0 rules (the Gatekeeper, the crossfire fan, perks counting uses) the refits flew worse than the old weights again (41% against 46% at level 0 in the model), so the old weights stayed, and the three Gatekeeper weights were set by hand and checked in the simulator (each within a point of the others over 800 missions). They haven't been refitted for the open approach zone, the volleys and the altitude pulse (v0.45.0 to v0.47.0), nor for the boss fights without dice (v0.51.0) or the stomp (v0.54.0): they were fitted when bosses rolled to hit.
 
 ```
 node tools/hex-sim/fit.js 3000 6
@@ -60,20 +60,22 @@ The quick score also docks a Somersault a little (`LOOP_TAX`, 0.03, `model.setLo
 
 The time cap only stops a search early on a slow device; the benchmark runs without it.
 
-On the v0.53 rules (both boss fights without dice, the walking Gatekeeper with its shield, Pylon, relay and mirrors, and an Overmind that places its shields after you stop), with `MS=0` and perks on:
+On the v0.54 rules (both boss fights without dice, the Gatekeeper that stomps three lines into plasma flares, and an Overmind that places its shields after you stop), with `MS=0` and perks on:
 
 | Bot | Missions | Wins | Main causes of defeat | Gatekeeper killed | Think time a turn (median / p90 / max) |
 |---|---|---|---|---|---|
-| Simulator's greedy bot | 2,000 | 5.8% | crossfire 41.3%, the Gatekeeper's beams 24.4%, rocket 20.9% | 70.8% | 1.1 / 4.4 / 57 ms |
-| 0 reflex | 2,000 | 45.0% | crossfire 23.9%, fuel 17.9%, the Gatekeeper's beams 6.6% | 92.6% | 0.3 / 0.5 / 35 ms |
-| 1 steady | 500 | 95.6% | fuel 3.8%, turret 0.4%, the Gatekeeper's beams 0.2% | 99.6% | 122 / 321 / 977 ms |
-| 2 sharp | 200 | 97.5% | fuel 1.5%, ram 0.5%, crossfire 0.5% | 100% | 329 / 997 / 2,501 ms |
+| Simulator's greedy bot | 2,000 | 5.2% | crossfire 31.8%, plasma flares 29.6%, rocket 17.1%, the stomp 8.3% | 55.9% | 1.5 / 7.3 / 46 ms |
+| 0 reflex | 2,000 | 28.9% | fuel 24.8%, crossfire 18.9%, ram 11.7%, the stomp 10.9% | 84.0% | 0.3 / 1.0 / 52 ms |
+| 1 steady | 500 | 93.4% | fuel 5.6%, turret 0.6%, ram 0.2%, plasma flares 0.2% | 99.4% | 119 / 331 / 1,032 ms |
+| 2 sharp | 200 | 94.0% | fuel 5.0%, ram 0.5%, turret 0.5% | 100% | 267 / 808 / 2,313 ms |
 
 Every mission is seeded from 0 up, and no action was refused (`mismatch` 0). At these sample sizes a win rate is good to about 2 points either way, 1 for the greedy bot. Level 3 hasn't been re-flown on these rules.
 
-Without dice, looking ahead is worth far more. On the v0.47.7 rules the four rows won 42.8%, 63.8%, 78.6% and 79.5%. The two that don't look ahead have dropped: a red hex now always hits. The two that do have risen, most likely because they find the way off the red hexes that the bosses leave, and what beats them now is mostly an empty tank. Levels 1 and 2 are too close to tell apart at these sample sizes, so the levels no longer make an even ladder for a difficulty setting.
+The new Gatekeeper is hard on the bots that don't look ahead. On the v0.53 rules the four rows won 5.8%, 45.0%, 95.6% and 97.5%, and the first two killed the Gatekeeper in 70.8% and 92.6% of missions. The bots that play their plans out lose little: they see the flares two turns ahead, and what beats them is still mostly an empty tank. Levels 1 and 2 are too close to tell apart at these sample sizes, so the levels don't make an even ladder for a difficulty setting.
 
-Think times are one core of a cloud machine, busy with other work for the level 2 run, so read its longest turns as upper limits. In Chromium at 4x CPU throttling (about a mid-range phone, measured on v0.42.0), a level 1 mission took a median 212 ms a turn (max 805 ms) and a level 2 mission 721 ms (max 2.0 s); the time caps (400 ms and 1 s) keep the slowest turns in check on a real phone. Level 3's 2.5 s cap makes it a desktop level.
+The value estimate's Gatekeeper weights stayed as they were. Six other settings of the two that matter (its crystals left, and the distance to a line on one) won 17% to 27% at level 0 over 800 missions, against 29%. A version that went for the Gatekeeper's Pylon first while the shield was up, tried at four weights, won 25% to 26%: the detour crosses more flares than the open crystals repay.
+
+Think times are one core of a cloud machine with all four cores busy, so read the longest turns as upper limits. In Chromium at 4x CPU throttling (about a mid-range phone, measured on v0.42.0), a level 1 mission took a median 212 ms a turn (max 805 ms) and a level 2 mission 721 ms (max 2.0 s); the time caps (400 ms and 1 s) keep the slowest turns in check on a real phone. Level 3's 2.5 s cap makes it a desktop level.
 
 ## Use it
 
