@@ -23,7 +23,7 @@ Astro Rush loads three.js (r158) and jsfxr (1.4.1, for the sound effects) from j
 It's static files with no build step, so any static host works. The official copies are set up like this (details, one-time setup and the release steps are in [Previews and releases](releasing.md)):
 
 - **Vercel** serves the live game at <https://astro-rush.vercel.app/>, from the `production` branch, so merging into `main` doesn't change what players see. It also builds a preview of every pull request, every pushed branch and `main`, for playtesting before a release. [`vercel.json`](../vercel.json) sets the preset to **Other** with no build step, and `trailingSlash`, without which `/manual` opens the codex unstyled.
-- **GitHub Pages** only forwards. Until v0.54.0 the game lived at `gitosaurusrex.github.io/astro-rush/`, and [`pages-redirect.yml`](../.github/workflows/pages-redirect.yml) publishes a small site there that opens the same page at the new address.
+- **GitHub Pages** only forwards. Until v0.54.1 the game lived at `gitosaurusrex.github.io/astro-rush/`, and [`pages-redirect.yml`](../.github/workflows/pages-redirect.yml) publishes a small site there that opens the same page at the new address.
 - Files that aren't part of the game (`design/`, the test scripts, the simulator) are listed in [`.vercelignore`](../.vercelignore) and left out of every deployment.
 
 For your own copy, any of these works:
@@ -38,7 +38,7 @@ For your own copy, any of these works:
 index.html          the whole game
 debug-view.js       the top-down debug view and replay viewer (loads only with ?debug)
 autopilot.js        the lookahead autopilot bot (not in the UI yet; loads only with ?debug)
-dicefree.js         the boss fights' shared rules, which have no dice: shields, arena Pylons, the Gatekeeper's walk and beams (used by the game, the simulator and the bot)
+dicefree.js         the boss fights' shared rules, which have no dice: shields, arena Pylons, the Gatekeeper's walk, crystals, stomp and plasma flares (used by the game, the simulator and the bot)
 overmind.js         the Overmind's crossfire planner: which spires fire, mirror bounces and the one-thrust way out (also used by the simulator and the bot)
 domain.js           the Overmind's arena: the hex grid that spreads on entry, the machinery, the pulse wedges, the damage glow and the shockwave
 overmind-arena.js   the set of the Overmind fight: the crescent's layout, the pit, the mirror shards and their live picture, and the glowing outlines
@@ -69,6 +69,7 @@ design/art-direction/ the Gatekeeper Run cover, banner and start screen, and how
 design/overmind-*/  the Overmind fight: the open arena (arena-c), mirrors (refraction), the planner (tactics), the phases (progression), the playtest lab and its measurements (playtest), the arena reveal (domain) and the arena's set (cave)
 design/gatekeeper-bodies/  the walking Gatekeeper: the four concepts, the one picked, and its row, trench and wall
 design/gatekeeper-walk/  how far the Gatekeeper walks, and the simulations behind it
+design/gatekeeper-fight/  the Gatekeeper's stomp: rules, look, sound and simulated numbers
 design/diceless-bosses/  the boss fights without dice: rules, settings, perks and simulated numbers
 design/audio-levels/  every sound's and track's loudness before and after v0.53.7
 design/skiff-facing/  how the Skiff turns to face its target

@@ -21,7 +21,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 
 /* ---- the numbers the pages quote, read from the running game (?debug exposes DBG) ---- */
 async function facts(page){return page.evaluate(()=>{const A=__astroRush,D=A.DBG,T=A.TUNE,r=y=>y+1,span=(a,b)=>a===b?String(a):a+'–'+b;
- const f={version:D.VERSION,TUNE:T,SPEC:D.SPEC,SALVAGE:D.SALVAGE,PERKS:D.PERKS,ship:{shields:4},boss:{thrust:A.rules.DiceFree.THRUST,every:A.rules.DiceFree.EVERY,fuel:A.rules.DiceFree.FUEL,stride:T.keeperStride},
+ const f={version:D.VERSION,TUNE:T,SPEC:D.SPEC,SALVAGE:D.SALVAGE,PERKS:D.PERKS,ship:{shields:4},boss:{thrust:A.rules.DiceFree.THRUST,every:A.rules.DiceFree.EVERY,fuel:A.rules.DiceFree.FUEL,stride:T.keeperStride,burn:A.rules.DiceFree.BURN,edge:A.rules.DiceFree.EDGE},
   board:{cols:D.W,rows:D.L,zoneRows:D.MAXROW-D.ZONE_Y+1},darts:{l1:D.dartsFor(1),max:D.dartsFor(99)},
   sectorA:{turrets:3,flak:1},sectorB:{turrets:4,flak:2}};
  /* salvage's d20 (v0.36.0): the roll a kill needs at its base chance, and what a dry kill or running low takes off */
@@ -32,7 +32,7 @@ async function facts(page){return page.evaluate(()=>{const A=__astroRush,D=A.DBG
  /* the Gatekeeper's arena (v0.28.0): the last rows of Sector A, with its track on the last of them, then the trench (v0.50.0)
     and the inner wall. omPylon and gkPylon: the row each boss's Pylons rise on */
  if(D.KEEP_Y!=null){f.rows.sectorA=span(r(D.OUTER_Y+1),r(D.ARENA_Y0-1));f.rows.arena=span(r(D.ARENA_Y0),r(D.KEEP_Y));f.rows.arenaFirst=r(D.ARENA_Y0);
-  f.rows.rail=r(D.KEEP_Y);f.rows.trench=r(D.PIT_Y);f.rows.gkPylon=r(D.ARENA_Y0+1);f.rows.omPylon=r(D.ZONE_Y+2);f.rows.keeperWake=r(D.KEEP_WAKE);f.keeper={fuel:T.keeperFuel,alt:'0–2'}}
+  f.rows.rail=r(D.KEEP_Y);f.rows.trench=r(D.PIT_Y);f.rows.gkPylon=r(D.ARENA_Y0+1);f.rows.omPylon=r(D.ZONE_Y+2);f.rows.keeperWake=r(D.KEEP_WAKE);f.keeper={fuel:T.keeperFuel,alt:A.rules.DiceFree.GEM_LOW+'–2'}}
  else f.rows.sectorA=span(r(D.OUTER_Y+1),r(D.INNER_Y-1));
  return f})}
 const pick=(o,k)=>k.split('.').reduce((v,p)=>v==null?v:v[p],o);

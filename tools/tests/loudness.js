@@ -22,7 +22,7 @@ const SOUNDS={
 /* by their whole length, except Victory: it is 8 s of brass and then a quiet tail, which would hide how loud the brass is.
    Never go by a quiet opening alone either: Defeat is loud from about 20 s on */
 const TRACKS={title:-22,level:-22,boss:-22,keeper:-22,victory:-22,defeat:-22},OPENING={victory:8};
-const SCENE_MUSIC=[[/Gatekeeper's volley/,'keeper'],[/Gatekeeper falls/,null],[/Overmind|pulse|mirror|reflected|homing|destroyed/i,'boss'],[/Title/,'title'],[/./,'level']];
+const SCENE_MUSIC=[[/Gatekeeper's stomp|crystal/,'keeper'],[/Gatekeeper falls/,null],[/Overmind|pulse|mirror|reflected|homing|destroyed/i,'boss'],[/Title/,'title'],[/./,'level']];
 const report=!!process.env.REPORT,fails=[],ok=(c,m)=>{if(report)return;if(!c){fails.push(m);console.log('  FAIL '+m)}};
 (async()=>{const {browser,page,errors}=await open({q:'?debug&lite',http:true});
  await page.keyboard.press('Enter');await page.addScriptTag({path:path.join(ROOT,'tools/sfx-notes.js')});

@@ -4,6 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.54.1] - 2027-01-01
+
+### Changed
+- **The codex covers the new Gatekeeper fight.** Its chapter is rewritten for the stomp, the plasma flares, the three crystals and the Pylon that keeps its shield up, with a table of what each altitude is for. The Interface, Bastion, Flight, Combat, Units, Hazards, Overmind and Controls chapters follow the same rules, and every affected picture is re-taken.
+- **README.** How to play says what to expect from the Gatekeeper, the screenshots are new, and its links open the game and the codex at [astro-rush.vercel.app](https://astro-rush.vercel.app/).
+- **Sound workbench.** Full notes for **Gatekeeper stomp**, two new scenes (the stomp with its walk, and a crystal destroyed) in place of the old volley, and the laser and mirror notes now speak of the Overmind alone.
+
 ## [0.54.0] - 2027-01-01
 
 ### Changed

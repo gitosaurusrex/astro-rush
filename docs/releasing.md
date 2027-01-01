@@ -7,7 +7,7 @@ Astro Rush lives on Vercel, in two forms:
 | **Vercel production**, <https://astro-rush.vercel.app/> | The latest **release**. This is the Play link in the README and the address to share. | Only when a release PR is merged into the `production` branch |
 | **Vercel previews** | Work that isn't released yet: every pull request, every pushed branch, and `main` | On every push |
 
-The game's first home, `gitosaurusrex.github.io/astro-rush/` on GitHub Pages, only forwards since v0.54.0: every old link opens the same page at the new address, `?debug` and `#section` included.
+The game's first home, `gitosaurusrex.github.io/astro-rush/` on GitHub Pages, only forwards since v0.54.1: every old link opens the same page at the new address, `?debug` and `#section` included.
 
 ## How it fits together
 
