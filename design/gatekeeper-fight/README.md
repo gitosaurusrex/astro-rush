@@ -70,3 +70,5 @@ The first build took a line away with every crystal, let you stand still for fre
 Also tried: marking only your own hex until the last crystal (careless 93%), a Pylon that rises a turn sooner (73%, but one shot between Pylons), and marking nothing (waiting stays). Longer posts on their own only add waiting.
 
 The model marks the same hexes as the game in 99% of 2,896 random positions. The rest differ in which line is held back.
+
+Whole missions with the greedy pilot, 400 each (`node tools/hex-sim/sim.js 400 keeper`): it beats the Gatekeeper in 66% on v0.53.4, 74% in the first build's gentle setting, and now 62% on gentle and 49% on harder.
