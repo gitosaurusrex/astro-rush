@@ -23,7 +23,7 @@ Astro Rush loads three.js (r158) and jsfxr (1.4.1, for the sound effects) from j
 It's static files with no build step, so any static host works. The official copies are set up like this (details, one-time setup and the release steps are in [Previews and releases](releasing.md)):
 
 - **Vercel** serves the live game at <https://astro-rush.vercel.app/>, from the `production` branch, so merging into `main` doesn't change what players see. It also builds a preview of every pull request, every pushed branch and `main`, for playtesting before a release. [`vercel.json`](../vercel.json) sets the preset to **Other** with no build step, and `trailingSlash`, without which `/manual` opens the codex unstyled.
-- **GitHub Pages** only forwards. Until v0.54.1 the game lived at `gitosaurusrex.github.io/astro-rush/`, and [`pages-redirect.yml`](../.github/workflows/pages-redirect.yml) publishes a small site there that opens the same page at the new address.
+- **GitHub Pages** only forwards. Until v0.54.2 the game lived at `gitosaurusrex.github.io/astro-rush/`, and [`pages-redirect.yml`](../.github/workflows/pages-redirect.yml) publishes a small site there that opens the same page at the new address.
 - Files that aren't part of the game (`design/`, the test scripts, the simulator) are listed in [`.vercelignore`](../.vercelignore) and left out of every deployment.
 
 For your own copy, any of these works:
@@ -62,7 +62,7 @@ CLAUDE.md           notes for Claude: points to these docs, governance, the pipe
 tools/cover.html    renders the earlier 3D box art studies from the game (the shipped cover is an illustration; see docs/cover-art.md)
 tools/replay.html   opens replay files exported from the debug view
 tools/sfx.html      Audio Workbench 2.0: audit, edit, mix and export every sound effect (see docs/sound-effects.md)
-tools/sfx-*.js      the workbench's notes and scenes (sfx-notes.js), starters (sfx-library.js), rendering and WAV export (sfx-audio.js), scene mixer (sfx-mixer.js) and editor (sfx-studio.js, sfx-studio.css)
+tools/sfx-*.js      the workbench's notes and scenes (sfx-notes.js), starters (sfx-library.js), rendering and WAV export (sfx-audio.js), scene mixer (sfx-mixer.js) editor (sfx-studio.js, sfx-studio.css) and full backups (sfx-backup.js)
 tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot; approach.js, refraction.js, tactics.js, progression.js and multifan.js for the Overmind studies
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
 design/art-direction/ the Gatekeeper Run cover, banner and start screen, and how to update them

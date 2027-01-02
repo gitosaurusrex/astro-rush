@@ -92,8 +92,8 @@ assert.deepEqual(lanes,[144,198]);
 const base=run('guarded',24), moving=run('adaptive',24);
 assert.deepEqual(base.phases[0],moving.phases[0]);
 assert.deepEqual(moving,run('adaptive',24));
-/* recorded at v0.54.0: the archive's missions predate the longer arena, the boss fights without dice and the Gatekeeper's stomp, which change every seed's flight */
-assert.equal(base.winBySeed,'010011110001111111110010');
+/* recorded at v0.54.2: the archive's missions predate the longer arena, the boss fights without dice and the Gatekeeper's stomp and walk, which change every seed's flight */
+assert.equal(base.winBySeed,'010011110001111111000010');
 timers.sort((a,b)=>a-b);
 console.log({lanes,positions,changed,habits,rejected,escapes,smokeMissions:72,
   medianMs:timers[Math.floor(.5*timers.length)],p95Ms:timers[Math.floor(.95*timers.length)]});
