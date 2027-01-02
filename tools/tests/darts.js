@@ -13,7 +13,7 @@
 //    its fire; a Dart at another altitude doesn't block. Over 3000 random set-ups a Dart never flies through or ends
 //    in a hex another Dart or rocket holds, and dartBlock stops a shot at a Dart, rocket, wall or force field.
 const {open,start}=require('./lib');
-(async()=>{const {browser,page,errors}=await open();
+(async()=>{const {browser,page,errors}=await open({q:'?debug&lite'});  // Lite graphics: the leaving-Dart checks sample frames, and software rendering draws too few at full
  await page.evaluate(()=>{window.__fast=true});
  await start(page,'solo');
  const out={};

@@ -30,9 +30,12 @@ const {open,start}=require('./lib');
  await page.evaluate(()=>document.querySelector('#stSnd [data-sw=sfx]').click());
  /* music: the preview replaces the game's music, then hands back when stopped */
  out.mood=await page.evaluate(()=>__astroRush.audio.mood);
+ await page.selectOption('#scMus','keeper');
+ ok(await page.textContent('#scMusNote .w')==='During the Gatekeeper fight','Gatekeeper music describes the encounter');
  await page.selectOption('#scMus','boss');await page.click('[data-scplay=music]');await page.waitForTimeout(1200);
  out.playing=await page.evaluate(()=>({k:__astroRush.audio.preview,btn:document.querySelector('[data-scplay=music]').textContent,pressed:document.querySelector('[data-scplay=music]').getAttribute('aria-pressed'),
   note:document.querySelector('#scMusNote').textContent,game:__astroRush.audio.playing||''}));
+ ok(await page.textContent('#scMusNote .w')==='During the Overmind fight','Overmind music describes the encounter during playback');
  ok(out.playing.k==='boss'&&out.playing.btn==='Stop'&&out.playing.pressed==='true','music preview plays, button reads Stop');
  ok(!/level\.mp3/.test(out.playing.game),'the game music is not playing during the preview');
  if(shot)await page.screenshot({path:shot+'-sound-check.png'});

@@ -21,6 +21,10 @@ Sources: [Hella Bumps](https://opengameart.org/content/hella-bumps-menu-music), 
 
 The CC BY and CC BY-SA licenses require the credit above (title, author, source and license link) wherever the track is shared, and a note if the track is changed. "Dark Fallout" is CC BY-SA 3.0: the track itself, and any changed version of it, stays under that license. It is included here as a separate, unmodified file.
 
+## Sound effects
+
+One recorded sound, `assets/audio/sfx/overmind-braaam.mp3`, plays in the Overmind's reveal. It is "Deep Braaam" from Film Crux's [Free Braaams](https://www.filmcrux.com/free-braaams), offered there as "FREE for commercial or non-commercial use, and royalty-free". It remains the property of Film Crux and is not covered by the MIT License. Changes: the silent end trimmed, inaudible content below 18 Hz filtered out, converted from WAV to MP3. To use the sound in your own work, get it from Film Crux.
+
 ## Libraries
 
 The game loads these from the [jsDelivr](https://www.jsdelivr.com/) CDN at run time; the repository does not contain copies of them. The sound workbench (`tools/sfx.html`) loads jsfxr the same way.
@@ -89,7 +93,7 @@ For more information, please refer to <http://unlicense.org/>
 
 ## Fonts
 
-Zen Dots, Chakra Petch and Barlow, served by the [Google Fonts](https://fonts.google.com/) API; the repository does not contain the font files. All three are licensed under the SIL Open Font License, Version 1.1:
+The game loads Zen Dots, Chakra Petch and Barlow from [Google Fonts](https://fonts.google.com/). The [developer bible](design/developer-bible/fonts/) bundles the font files and their licenses for offline builds. All three families use the SIL Open Font License, Version 1.1.
 
 - **Zen Dots** by Yoshimichi Ohira. Copyright 2021 The Dots Project Authors (https://github.com/googlefonts/zen-dots).
 - **Chakra Petch** by Cadson Demak. Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git).

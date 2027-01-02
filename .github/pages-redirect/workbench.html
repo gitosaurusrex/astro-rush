@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move your Audio Workbench · Astro Rush</title>
+<style>
+body{margin:10vh auto;padding:0 1.5rem;max-width:34rem;background:#0b0418;color:#fff;font:18px/1.5 system-ui,sans-serif}
+a{color:#3ad8ff}button{font:inherit;font-weight:bold;padding:.6em 1em;background:#3ad8ff;color:#0b0418;border:0;border-radius:.5em;cursor:pointer}
+</style>
+<main>
+<h1>Move your Audio Workbench</h1>
+<p id="message">Download your edits, projects, takes, stars and custom scenes from this browser. In the new Workbench, choose <b>Import</b> and select the downloaded file. Your original data stays here.</p>
+<button id="save" hidden>Download backup</button>
+<p><a id="next" href="https://astro-rush.vercel.app/tools/sfx.html">Open the new Workbench →</a></p>
+<noscript>Enable JavaScript to download your saved work.</noscript>
+</main>
+<script>
+const next=document.getElementById('next'),save=document.getElementById('save');
+next.href+=location.search+location.hash;
+try{
+ const editor=localStorage.getItem('astroRush.sfxbench.v1'),studio=localStorage.getItem('astroRush.studio.v2');
+ if(editor===null&&studio===null)location.replace(next.href);
+ else{
+  const data=JSON.stringify({format:'astro-rush-workbench',version:1,editor:JSON.parse(editor),studio:JSON.parse(studio)});
+  save.hidden=false;
+  save.onclick=()=>{
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+   a.download='astro-rush-workbench.json';a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+ }
+}catch{
+ document.getElementById('message').textContent='Could not read this browser’s saved work. Check site storage permissions and reload before continuing.';
+}
+</script>
+</html>

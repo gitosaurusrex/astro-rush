@@ -51,8 +51,8 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  out.panel=await page.evaluate(()=>({turn:!!document.querySelector('#panel #turn'),thrust:!!document.getElementById('tDie'),om:!!document.getElementById('omRow'),steps:!!document.querySelector('#panel .step'),title:!!document.querySelector('.top h1:not(.sr)')}));
  ok(!Object.values(out.panel).some(Boolean),'old HUD pieces removed');
  /* the menu: opens, Escape closes it, Restart level asks first and then restarts the same fortress */
- await page.click('#menuBtn');out.menu=await page.evaluate(()=>[...document.querySelectorAll('#menuList button')].map(b=>b.textContent.trim()));
- ok(out.menu.join('|')==='Settings|Rules|About|Debug view`|Restart level|New game','menu items (Debug view only with ?debug)');
+ await page.click('#menuBtn');out.menu=await page.evaluate(()=>[...document.querySelectorAll('#menuList button:not([hidden])')].map(b=>b.textContent.trim()));
+ ok(out.menu.join('|')==='Settings|Rules|About|Debug view`|Overmind playtest|Boss fight playtest|Restart level|New game','menu items (Debug view only with ?debug)');
  /* About: the story, the inspirations (Metroid included), and the version with its release date in the bottom-right corner */
  await page.click('#aboutItem');out.about=await page.evaluate(()=>{const m=document.getElementById('modal'),c=m.querySelector('p.credit.about'),v=c&&c.lastElementChild,r=v&&v.getBoundingClientRect(),mr=m.getBoundingClientRect();
   return{open:!document.getElementById('ovl').hidden,menuShut:document.getElementById('menuList').hidden,h:[...m.querySelectorAll('h2,h3')].map(h=>h.textContent),
@@ -90,4 +90,4 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  /* the level readout stays just LEVEL for two pilots and the cadet run; the Score label still names the pilot */
  await page.evaluate(()=>__astroRush.newGame(2));await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});const d=await bar();out.duo=d.label+' / '+d.score;ok(out.duo==='Level / Pilot 1 score','duo label');
  await page.evaluate(()=>__astroRush.newTraining());await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});const t=await bar();out.train=t.lvl+' '+t.label;ok(out.train==='00 Level','cadet label');
- out.pass=!fail.length;out.fail=fail;console.log(JSON.stringify(out,null,1));console.log('errors',errors);await browser.close()})();
+ out.pass=!fail.length;out.fail=fail;console.log(JSON.stringify(out,null,1));console.log('errors',errors);await browser.close();if(fail.length||errors.length)process.exitCode=1})();

@@ -43,11 +43,20 @@ const {open,start}=require('./lib');
   return{rm:__astroRush.reduceMotion(),rules:rs.length,die:getComputedStyle(Object.assign(document.createElement('div'),{className:'die spin'})).animationName}});
  ok(out.motion.rm&&out.motion.rules>=8,'reduce motion switches the CSS blocks on');
  out.shake=await page.evaluate(async()=>{__astroRush.shake=12;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return __astroRush.shake});ok(out.shake===0,'no screen shake');
- /* Graphics: Lite is saved and offers a reload */
- await page.click('[data-seg=gfx][data-val=lite]');out.gfx=await page.evaluate(()=>({ls:localStorage.getItem('astroRush.graphics'),note:!document.getElementById('gfxNote').hidden,btn:document.querySelector('#gfxNote button').textContent}));
- ok(out.gfx.ls==='lite'&&out.gfx.note&&/restarts the mission/.test(out.gfx.btn),'Lite saved, reload offered');
- /* everything is remembered after a reload */
- await page.click('#gfxNote [data-reload]');await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
+ /* Hover must not dim a freshly enabled switch. */
+ const pink=()=>page.evaluate(()=>getComputedStyle(document.querySelector('[data-sw=motion]')).backgroundColor);
+ ok(await pink()==='rgb(255, 62, 165)','enabled switch stays pink under the pointer');
+ /* Graphics stay on Full until the second dialog confirms the reload. */
+ const lite='[data-seg=gfx][data-val=lite]';
+ await page.click(lite);
+ out.gfx=await page.evaluate(()=>({ls:localStorage.getItem('astroRush.graphics'),note:document.querySelector('#gfxNote').open,
+  warning:document.querySelector('#gfxWarning').textContent}));
+ ok(!out.gfx.ls&&out.gfx.note&&/mission/.test(out.gfx.warning),'warn about progress before saving');
+ await page.click('#gfxCancel');
+ ok(await page.isVisible('#stGen')&&await page.getAttribute(lite,'aria-checked')==='false','cancel returns to the original setting');
+ await page.click(lite);
+ await Promise.all([page.waitForEvent('load'),page.click('#gfxNote [data-reload]')]);
+ await page.waitForFunction(()=>window.__astroRush&&window.__astroRush.S);
  out.after=await page.evaluate(()=>({opt:{...__astroRush.opt},lite:__astroRush.lite,cb:document.body.classList.contains('cb'),rm:__astroRush.reduceMotion()}));
  ok(out.after.opt.speed==='fast'&&!out.after.opt.hints&&!out.after.opt.warn&&out.after.opt.cb&&out.after.cb&&out.after.rm&&out.after.lite,'options remembered after a reload, lite graphics on');
  await page.evaluate(()=>localStorage.clear());

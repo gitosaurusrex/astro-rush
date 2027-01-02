@@ -67,6 +67,7 @@ These are settled. Changing one is the owner's call.
 - The game (`index.html`) owns every rule and number. The codex quotes numbers through `data-n` spans filled from the running game, never typed.
 - The codex ([`manual/`](../manual/)) is the full player manual. The README is the front door: what the game is, a short how-to-play, screenshots, the chapter table, credits. The in-game Rules sheet is the one deliberate duplicate: must-know rules only.
 - The README is for players; developer material lives in `docs/`.
+- The README's pictures (banner, cover and screenshots) never show the Overmind, so a new player meets it in the game; its text may mention the fight. The codex is the complete manual and shows the Overmind in full.
 - Inspirations are listed in five places that must match: the About sheet, the Credits panel, `CREDITS.md`, the README and the codex.
 
 **Evidence and testing**

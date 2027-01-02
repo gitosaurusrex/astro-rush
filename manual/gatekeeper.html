@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Gatekeeper · Astro Rush codex</title>
-<meta name="description" content="The Gatekeeper, Astro Rush's miniboss: its arena at the end of Sector A, its rail and warned laser beams, how to hit it, and the fuel and banked perk it leaves behind.">
+<meta name="description" content="The Gatekeeper, Astro Rush's miniboss: its arena at the end of Sector A, how it walks, its stomp and plasma flares, how to destroy its three crystals, and the fuel and banked perk it leaves behind.">
 <meta name="theme-color" content="#0b0418">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest" crossorigin="use-credentials">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -17,19 +18,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the chapter</a>
-<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.44.3</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
+<!-- codex:top --><header class="top"><button class="navbtn" type="button" aria-expanded="false" aria-controls="toc">Chapters</button><a class="brand" href="./"><b>ASTRO RUSH</b><span>Codex</span></a><span class="grow"></span><span class="ver">v0.54.2</span><a class="play" href="../">Play the game ▸</a></header><!-- /codex:top -->
 <div class="wrap">
 <!-- codex:nav --><nav class="toc" id="toc" aria-label="Chapters"><h2>Chapters</h2><ol>
  <li class="home"><a class="chap" href="./">Contents</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-index">Contents</button><ul class="sub" id="sub-index"><li class="start"><a href="./">Top of Contents</a></li><li><a href="./#mission">A mission in one minute</a></li><li><a href="./#chapters">Chapters</a></li><li><a href="./#about">About this codex</a></li><li><a href="./#inspirations">Inspirations</a></li></ul></li>
- <li><a class="chap" href="interface.html">Interface</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-interface">Interface</button><ul class="sub" id="sub-interface"><li class="start"><a href="interface.html">Start of chapter</a></li><li><a href="interface.html#overview">The screen at a glance</a></li><li><a href="interface.html#topbar">The top bar</a></li><li><a href="interface.html#board">The board</a></li><li><a href="interface.html#panel">The side panel</a></li><li><a href="interface.html#scanner">The scanner and unit cards</a></li><li><a href="interface.html#action">The ACTION menu</a></li><li><a href="interface.html#aim">The target outline and the aim ring</a></li><li><a href="interface.html#dice">Die rolls</a></li><li><a href="interface.html#view">Camera and free look</a></li><li><a href="interface.html#screens">Title screen and end screens</a></li></ul></li>
+ <li><a class="chap" href="interface.html">Interface</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-interface">Interface</button><ul class="sub" id="sub-interface"><li class="start"><a href="interface.html">Start of chapter</a></li><li><a href="interface.html#overview">The screen at a glance</a></li><li><a href="interface.html#topbar">The top bar</a></li><li><a href="interface.html#board">The board</a></li><li><a href="interface.html#panel">The side panel</a></li><li><a href="interface.html#scanner">The scanner and unit cards</a></li><li><a href="interface.html#action">The ACTION menu</a></li><li><a href="interface.html#aim">Aiming and the target outline</a></li><li><a href="interface.html#dice">Die rolls</a></li><li><a href="interface.html#view">Camera and free look</a></li><li><a href="interface.html#screens">Title screen and end screens</a></li></ul></li>
  <li><a class="chap" href="board.html">The Bastion</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-board">The Bastion</button><ul class="sub" id="sub-board"><li class="start"><a href="board.html">Start of chapter</a></li><li><a href="board.html#hexes">Hexes, columns and rows</a></li><li><a href="board.html#regions">The regions, in flight order</a></li><li><a href="board.html#space">Deep space</a></li><li><a href="board.html#outer">The outer wall</a></li><li><a href="board.html#sector-a">Sector A</a></li><li><a href="board.html#arena">The Gatekeeper's arena</a></li><li><a href="board.html#inner">The inner wall</a></li><li><a href="board.html#sector-b">Sector B</a></li><li><a href="board.html#zone">The approach zone</a></li><li><a href="board.html#overmind">The Overmind</a></li><li><a href="board.html#fair">A fresh fortress, never a dead end</a></li></ul></li>
  <li><a class="chap" href="flight.html">Flight and altitude</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-flight">Flight and altitude</button><ul class="sub" id="sub-flight"><li class="start"><a href="flight.html">Start of chapter</a></li><li><a href="flight.html#altitude">The four altitudes</a></li><li><a href="flight.html#turn">The turn</a></li><li><a href="flight.html#thrust">The thrust die</a></li><li><a href="flight.html#moving">Moving</a></li><li><a href="flight.html#somersault">The Somersault</a></li><li><a href="flight.html#arm">All Range Mode</a></li><li><a href="flight.html#fuel">Fuel</a></li><li><a href="flight.html#shields">Shields</a></li></ul></li>
  <li><a class="chap" href="combat.html">Combat</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-combat">Combat</button><ul class="sub" id="sub-combat"><li class="start"><a href="combat.html">Start of chapter</a></li><li><a href="combat.html#ray">Your ray gun</a></li><li><a href="combat.html#firing">Taking your shot</a></li><li><a href="combat.html#respond">The Overmind responds</a></li><li><a href="combat.html#enemy-fire">Who hits you, and where</a></li></ul></li>
  <li><a class="chap" href="units.html">Units</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-units">Units</button><ul class="sub" id="sub-units"><li class="start"><a href="units.html">Start of chapter</a></li><li><a href="units.html#skiff">Your Skiff</a></li><li><a href="units.html#dart">Dart</a></li><li><a href="units.html#turret">Ray turret</a></li><li><a href="units.html#ion-tower">Ion tower</a></li><li><a href="units.html#dish">Scanner dish</a></li><li><a href="units.html#fuel-pod">Fuel pod</a></li><li><a href="units.html#repair">Repair cell</a></li><li><a href="units.html#pylon">Pylon</a></li><li><a href="units.html#rocket">Homing rocket</a></li><li><a href="units.html#bosses">The bosses</a></li></ul></li>
  <li><a class="chap" href="salvage.html">Salvage and perks</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-salvage">Salvage and perks</button><ul class="sub" id="sub-salvage"><li class="start"><a href="salvage.html">Start of chapter</a></li><li><a href="salvage.html#canisters">Salvage canisters</a></li><li><a href="salvage.html#odds">What drops salvage, and how often</a></li><li><a href="salvage.html#perks">Perks</a></li></ul></li>
- <li><a class="chap" href="hazards.html">Hazards</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-hazards">Hazards</button><ul class="sub" id="sub-hazards"><li class="start"><a href="hazards.html">Start of chapter</a></li><li><a href="hazards.html#summary">At a glance</a></li><li><a href="hazards.html#walls">Walls and ground pieces</a></li><li><a href="hazards.html#fields">Force fields</a></li><li><a href="hazards.html#rams">Rams</a></li><li><a href="hazards.html#reach">Gun reach</a></li><li><a href="hazards.html#warned">Warned fire: laser beams and crossfire</a></li><li><a href="hazards.html#rocket">Homing rockets</a></li><li><a href="hazards.html#dry">Running out of fuel</a></li></ul></li>
- <li class="cur open"><a class="chap" href="gatekeeper.html" aria-current="page">The Gatekeeper</a><button class="exp" type="button" aria-expanded="true" aria-controls="sub-gatekeeper">The Gatekeeper</button><ul class="sub" id="sub-gatekeeper"><li class="start"><a href="#main">Start of chapter</a></li><li><a href="#arena">The arena</a></li><li><a href="#gk">The Gatekeeper</a></li><li><a href="#laser">Laser beams</a></li><li><a href="#fall">When it falls</a></li><li><a href="#rewards">Rewards</a></li></ul></li>
- <li><a class="chap" href="overmind.html">The Overmind</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-overmind">The Overmind</button><ul class="sub" id="sub-overmind"><li class="start"><a href="overmind.html">Start of chapter</a></li><li><a href="overmind.html#wake">When it wakes</a></li><li><a href="overmind.html#spires">The spires</a></li><li><a href="overmind.html#shields">Shields and Pylons</a></li><li><a href="overmind.html#crossfire">Crossfire</a></li><li><a href="overmind.html#rocket">The homing rocket</a></li><li><a href="overmind.html#guards">The approach zone's guards</a></li><li><a href="overmind.html#win">Shutting it down</a></li></ul></li>
+ <li><a class="chap" href="hazards.html">Hazards</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-hazards">Hazards</button><ul class="sub" id="sub-hazards"><li class="start"><a href="hazards.html">Start of chapter</a></li><li><a href="hazards.html#summary">At a glance</a></li><li><a href="hazards.html#walls">Walls and ground pieces</a></li><li><a href="hazards.html#fields">Force fields</a></li><li><a href="hazards.html#rams">Rams</a></li><li><a href="hazards.html#reach">Gun reach</a></li><li><a href="hazards.html#warned">Warned fire: the stomp and crossfire</a></li><li><a href="hazards.html#rocket">Homing rockets</a></li><li><a href="hazards.html#pulse">The altitude pulse</a></li><li><a href="hazards.html#dry">Running out of fuel</a></li></ul></li>
+ <li class="cur open"><a class="chap" href="gatekeeper.html" aria-current="page">The Gatekeeper</a><button class="exp" type="button" aria-expanded="true" aria-controls="sub-gatekeeper">The Gatekeeper</button><ul class="sub" id="sub-gatekeeper"><li class="start"><a href="#main">Start of chapter</a></li><li><a href="#arena">The arena</a></li><li><a href="#gk">The Gatekeeper</a></li><li><a href="#pylon">Its shield and its Pylons</a></li><li><a href="#stomp">The stomp</a></li><li><a href="#fall">When it falls</a></li><li><a href="#rewards">Rewards</a></li></ul></li>
+ <li><a class="chap" href="overmind.html">The Overmind</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-overmind">The Overmind</button><ul class="sub" id="sub-overmind"><li class="start"><a href="overmind.html">Start of chapter</a></li><li><a href="overmind.html#wake">Entering its arena</a></li><li><a href="overmind.html#spires">The spires</a></li><li><a href="overmind.html#shields">Shields and Pylons</a></li><li><a href="overmind.html#crossfire">Crossfire</a></li><li><a href="overmind.html#mirrors">Mirrors</a></li><li><a href="overmind.html#rocket">The homing rocket</a></li><li><a href="overmind.html#pulse">The last spire: altitude pulse</a></li><li><a href="overmind.html#win">Shutting it down</a></li></ul></li>
  <li><a class="chap" href="missions.html">Missions and scoring</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-missions">Missions and scoring</button><ul class="sub" id="sub-missions"><li class="start"><a href="missions.html">Start of chapter</a></li><li><a href="missions.html#win-lose">Winning and losing</a></li><li><a href="missions.html#victory">Victory</a></li><li><a href="missions.html#defeat">Defeat</a></li><li><a href="missions.html#scoring">Scoring</a></li><li><a href="missions.html#levels">Levels</a></li><li><a href="missions.html#two">Two pilots, one console</a></li></ul></li>
  <li><a class="chap" href="controls.html">Controls and settings</a><button class="exp" type="button" aria-expanded="false" aria-controls="sub-controls">Controls and settings</button><ul class="sub" id="sub-controls"><li class="start"><a href="controls.html">Start of chapter</a></li><li><a href="controls.html#play">Flying and fighting</a></li><li><a href="controls.html#camera">Camera and screens</a></li><li><a href="controls.html#freelook">Free look</a></li><li><a href="controls.html#settings">Settings</a></li></ul></li>
 </ol></nav><!-- /codex:nav -->
@@ -37,60 +38,109 @@
 <header>
  <p class="kicker">Chapter 8</p>
  <h1>The Gatekeeper</h1>
- <p class="lede">Halfway through the Bastion, the inner wall is sealed and the Gatekeeper guards it. You can't go round it or over it: destroy it and the wall sinks into the deck. Its arena is also the place to learn All Range Mode before you face the Overmind.</p>
+ <p class="lede">Halfway through the Bastion, the inner wall is sealed and the Gatekeeper guards it. You can't go round it or over it: destroy it and the wall sinks into the deck. It stomps the deck into lines of plasma, and you win by destroying its three red crystals. Its arena is also the place to learn All Range Mode before you face the Overmind.</p>
 </header>
 
 <figure>
- <img src="img/gk-arena.jpg" width="1040" height="585" alt="The Gatekeeper's arena: the Gatekeeper, a black spire with red gems and a red light shaft, on its gold dashed rail in front of the sealed inner wall; its warned fan of three laser beams runs out in lines of red hexes, down-left, straight down and down-right; the hexes the Skiff can reach glow with lit six-way marks, red on the fan, the aim arrows on the Skiff's hex point at the Gatekeeper, and the arena's banded force field stands behind the Skiff">
+ <img src="img/gk-arena.jpg" width="1040" height="585" alt="The Gatekeeper's arena: the Gatekeeper, a three-legged walking gun inside a honeycomb shield, stands at the left end of its row in front of the sealed red-banded wall. Slim amber plasma flares burn along the lines it stomped last turn, red hexes mark its next three lines around the Skiff, a few safe hexes are lit green, a gold ring shows where it will walk to, and its Pylon stands nearby">
 </figure>
 
 <section aria-labelledby="arena">
  <h2 id="arena">The arena</h2>
- <p>The arena is the last rows of Sector A, rows <span data-n="rows.arena">31–35</span>, in front of the inner wall. Sector A's guns stop a few rows short of it, so no turret or ion tower reaches in. Crossing into it flashes <b>ALL RANGE MODE</b>, which lasts as long as the Gatekeeper stands: you can fly in any of the six directions, hold position, and fire along any hex line.</p>
+ <p>The arena is the last rows of Sector A, rows <span data-n="rows.arena">31–35</span>, in front of the inner wall. Sector A's guns stop a few rows short of it, so no turret or ion tower reaches in. Crossing into it flashes <b>ALL RANGE MODE</b>, which lasts as long as the Gatekeeper stands: you can fly in any of the six directions, hold position, and fire along any hex line. There are <a href="flight.html#arm">no dice</a> here either: you get <span data-n="boss.thrust">3</span> thrust every turn, and nothing misses. Its rows are tinted, but otherwise they are ordinary hexes.</p>
  <ul>
-  <li><b>The wall is sealed.</b> The inner wall behind the arena, row <span data-n="rows.inner">36</span>, is closed at every altitude while the Gatekeeper stands. There is no gap and no flying over it: the fight is the only way on.</li>
-  <li><b>No way back.</b> As you fly in, a <b>force field</b> rises behind you along the arena's first row, banded like the fields on top of the walls. You can't fly back out through it, your ray stops at it, and a laser beam that runs out of the arena ends on it in a ripple. It sinks when the arena powers down.</li>
-  <li><b>It wakes early.</b> The Gatekeeper starts its turns once you reach row <span data-n="rows.keeperWake">29</span>, two rows short of the arena, so its first laser beams can be waiting for you as you cross in. Its own theme starts playing then.</li>
+  <li><b>The wall is sealed.</b> The inner wall, row <span data-n="rows.inner">37</span>, is closed at every altitude while the Gatekeeper stands. So is the dark <b>trench</b> in front of it, row <span data-n="rows.trench">36</span>. There is no gap, no flying over and no slipping in behind the Gatekeeper: the fight is the only way on.</li>
+  <li><b>No way back.</b> As you fly in, a <b>force field</b> rises behind you along the arena's first row, banded like the fields on top of the walls. You can't fly back out through it, and your ray stops at it. It sinks when the Gatekeeper falls.</li>
+  <li><b>It wakes early.</b> The Gatekeeper starts its turns once you reach row <span data-n="rows.keeperWake">29</span>, two rows short of the arena, so its first red hexes and plasma flares can be waiting for you as you cross in. Its own theme starts playing then.</li>
  </ul>
 </section>
 
 <section aria-labelledby="gk">
  <h2 id="gk">The Gatekeeper</h2>
  <div class="unit">
-  <figure><img src="img/gk-unit.jpg" width="800" height="600" alt="The Gatekeeper alone on a neon hex deck under a starry dusk sky: a void-black spire streaked with cyan light, red crystals on its faces and a red light shaft rising from its top, on a gold collar"></figure>
+  <figure><img src="img/gk-unit.jpg" width="800" height="600" alt="The Gatekeeper alone on a neon hex deck under a starry dusk sky: a small void-black hull between three tall blade legs, each ending in a red ring of light on the deck, with a red crystal on its hull and on each of its two front legs"></figure>
   <div>
-   <ul class="stats"><li><span>HP</span><b><span data-n="SPEC.keeper.hp">3</span></b></li><li><span>ALT</span><b><span data-n="keeper.alt">0–2</span></b></li><li><span>Range</span><b>Laser beams</b></li><li class="bounty"><span>Bounty</span><b><span data-n="SPEC.keeper.pts">800</span></b></li></ul>
-   <p class="hit-cap">Hits you on (its laser beams)</p>
-   <div class="hit"><div><span>ALT 3</span><b><span data-n="keeper.lance3">6</span>+</b></div><div><span>ALT 2</span><b><span data-n="keeper.lance">5</span>+</b></div><div><span>ALT 1</span><b><span data-n="keeper.lance">5</span>+</b></div><div><span>ALT 0</span><b><span data-n="keeper.lance">5</span>+</b></div></div>
-   <p>A lone spire of the Overmind's own kind, void-black with red gems and a little taller than the Overmind's, riding a <b>gold rail</b> along row <span data-n="rows.rail">35</span>, right in front of the sealed wall, across all nine columns.</p>
+   <ul class="stats"><li><span>HP</span><b><span data-n="SPEC.keeper.hp">3</span></b></li><li><span>ALT</span><b><span data-n="keeper.alt">1–2</span></b></li><li><span>Range</span><b>Its lines</b></li><li class="bounty"><span>Bounty</span><b><span data-n="SPEC.keeper.pts">800</span></b></li></ul>
+   <p class="hit-cap">Hits you (its stomp, on a red hex)</p>
+   <div class="hit"><div><span>ALT 3</span><b>YES</b></div><div><span>ALT 2</span><b>YES</b></div><div><span>ALT 1</span><b>YES</b></div><div><span>ALT 0</span><b>YES</b></div></div>
+   <p>A three-legged walking gun: a small void-black hull slung between three blade legs, joined by red light, with <b>three red crystals</b>, one on its hull and one on each front leg. It paces up and down row <span data-n="rows.rail">35</span>, the arena's last row, across all nine columns, and it fights with its feet.</p>
    <ul>
-    <li>Hit it from <b>ALT 0, 1 or 2</b>, along any of the six hex lines. At ALT 3 your ray passes over it.</li>
-    <li>It takes <b><span data-n="SPEC.keeper.hp">3</span> hits</b>. No shield protects it.</li>
+    <li><b>Destroy its <span data-n="SPEC.keeper.hp">3</span> crystals</b> and it falls. Each takes one hit, along <a href="#crystals">its own line</a>, from <b>ALT 1 or 2</b>.</li>
+    <li>Its legs can't be harmed.</li>
+    <li>It <b>starts the fight with a shield</b> up, and <a href="#pylon">its Pylon</a> keeps bringing it back.</li>
    </ul>
   </div>
  </div>
- <figure><img src="img/card-keeper.png" width="888" height="524" alt="The Gatekeeper's unit card: bounty 800, HP 3, ALT 0 to 2, range Laser beams, its hit table, and notes that it drops a perk you bank, its wreck gives 3 fuel, and it holds the wall behind it sealed"></figure>
+ <figure><img src="img/card-keeper.png" width="888" height="780" alt="The Gatekeeper's unit card: bounty 800, HP 3 of 3, ALT 1 to 2, range Its lines, Hits you YES at every altitude, and notes: shielded while its Pylon stands, the crystals left and which way to fire at each, plasma flares burn for 2 turns, it walks 2 hexes next, to E35 or I35, it drops a perk you bank, its wreck gives 3 fuel, and it holds the wall behind it sealed"></figure>
+ <h3 id="crystals">Three crystals</h3>
+ <p>Each crystal can only be hit from one direction, so where you stand decides which one you can shoot:</p>
+ <div class="tbl"><table>
+  <thead><tr><th>Crystal</th><th>Fire</th><th>From</th></tr></thead>
+  <tbody>
+   <tr><td class="k">Middle</td><td>Straight up your column</td><td>Right in front of it</td></tr>
+   <tr><td class="k">Left</td><td>Up and to the right</td><td>Down the diagonal on its left</td></tr>
+   <tr><td class="k">Right</td><td>Up and to the left</td><td>Down the diagonal on its right</td></tr>
+  </tbody>
+ </table></div>
+ <p>Those are the lines it stomps, too. Destroy a crystal and <b>its line won't erupt this turn</b>, which can make a red hex safe to stop on. It still has all three legs, so it marks all three lines again next turn.</p>
+ <figure><img src="img/gk-wounded.jpg" width="1040" height="585" alt="The Gatekeeper with its right crystal destroyed: two red crystals left on its front, and still three lines of red hexes running out from under it. Older plasma flares burn across the arena, and the Skiff sits on one among the green hexes"></figure>
  <h3 id="turn">Its turn</h3>
- <p>Each turn, after your move and shot, the Gatekeeper:</p>
+ <p>Each turn, after your move and shot:</p>
  <ol>
-  <li><b>Fires the laser beams</b> it warned of last turn.</li>
-  <li><b>Slides along its rail</b> on a die roll: <b>1–2</b> one hex left, <b>3–4</b> holds, <b>5–6</b> one hex right. It holds instead if the slide would run it off the board or into your Skiff.</li>
-  <li><b>Warns of its next laser beams</b> with red striped hexes.</li>
+  <li><b>Old plasma flares</b> whose time is up drop into the deck.</li>
+  <li><b>It stomps</b> the red hexes it marked last turn.</li>
+  <li><b>Its Pylon</b> raises its shield again, or the next Pylon comes a turn closer.</li>
+  <li><b>It walks</b> 1 to <span data-n="boss.stride">6</span> hexes left or right. It turns back at the ends, and steps over your Skiff if you're in the way.</li>
+  <li><b>It marks its next lines</b> with red hexes.</li>
  </ol>
- <p>Because it slides, a line you set up this turn may be gone next turn. Line up again after it moves, on a diagonal if need be.</p>
+ <p>How far it walks next is settled before you move. Which way is not: <b>it answers your move</b>, and goes the way that leaves you the worse shot. You can see all of that coming:</p>
+ <ul>
+  <li><b>Two gold frames</b> on its row mark the two hexes where it can stop.</li>
+  <li><b>Point at a hex</b>, or tap it once, and a <b>gold ring</b> shows where it will stop if you end your turn there.</li>
+ </ul>
+ <p>Two things hold it back. It avoids stomping its own Pylon when it can, and when a side crystal is the only one left it stays at least <span data-n="boss.edge">3</span> columns from the side of the arena that crystal points at, so you always have room to line up on it. If a hit leaves it too close to that side, it takes the extra steps on its next walk.</p>
 </section>
 
-<section aria-labelledby="laser">
- <h2 id="laser">Laser beams</h2>
- <p>The Gatekeeper has no guns. Its one weapon is its <b>laser beams</b>, which work like the Overmind's crossfire: it fires a <b>fan of three</b> lines back across the arena: down-left, straight down its column, and down-right. Each turn it warns of the next fan with red striped hexes, and fires all three at once in its next turn. Anything on those hexes when it fires, at any altitude, is hit on <b><span data-n="keeper.lance">5</span>+</b>, or <b><span data-n="keeper.lance3">6</span>+</b> at ALT 3. Step off the lines and it misses you completely. Like the crossfire, a beam would stop just before a ground piece in its way, but no ground piece stands in the arena.</p>
- <p>Those three lines are the only ones you can hit it along from inside the arena, so wherever you line up, you're on a red hex. The way through is to <b>shoot first, then move</b> off the fan before your turn ends.</p>
- <div class="note"><b>Tactics</b><p>The fan is always warned, so the arena is a fair place to practise: start your turn lined up on it, fire, then spend your thrust getting off the red hexes. If you have to fly onto a line to shoot, you'll take the roll. Since it slides after it fires, the hex you dodged to may be on its next fan. Learn to aim with the ring and <kbd>Q</kbd> / <kbd>E</kbd> here; you'll need it against the Overmind. The fight takes a few turns of fuel, and the Gatekeeper gives it back.</p></div>
+<section aria-labelledby="pylon">
+ <h2 id="pylon">Its shield and its Pylons</h2>
+ <p>A <a href="units.html#pylon">Pylon</a> stands in the arena when the fight starts, on B<span data-n="rows.gkPylon">32</span> or H<span data-n="rows.gkPylon">32</span>. The Gatekeeper's shield takes one hit and breaks, but <b>while the Pylon stands, the shield is back at the end of every turn</b>.</p>
+ <p>So go for the Pylon. One hit from <b>ALT 0</b> destroys it, gives you <b>+<span data-n="boss.fuel">2</span> fuel</b> (but no points), and <b>drops the Gatekeeper's shield at once</b>. Two turns later another Pylon rises, on whichever side is farther from you, and the shield with it. A cyan ring marks the hex a turn ahead. Until then, its crystals are open.</p>
+ <p>Its own stomp can do the job for you: a red line that runs into the Pylon stops there, and the stomp destroys it. You still get the fuel, and the next one takes a turn longer to rise.</p>
+</section>
+
+<section aria-labelledby="stomp">
+ <a id="laser" aria-hidden="true"></a>
+ <h2 id="stomp">The stomp</h2>
+ <p>Each turn <b>three red lines</b> run back across the arena from the Gatekeeper: down-left, straight down its column, and down-right. When your turn ends it lifts a foreleg while its crystals charge up, and when the foot slams down <b>every red hex erupts</b>, in a wave that runs from the Gatekeeper outwards.</p>
+ <ul>
+  <li>Be on a red hex when it erupts and you lose <b>one shield</b>, with no roll, however many lines cross it.</li>
+  <li>The eruption reaches <b>every altitude</b>, ALT 3 included.</li>
+  <li>Any hex off the red is safe from it, and there is <b>always a way out</b>: a hex off the red within two thrust, without flying into a flare. The Gatekeeper holds a line back if it would leave you without one.</li>
+ </ul>
+ <h3 id="flares">Plasma flares</h3>
+ <p>Every hex that erupts is left with a <b>plasma flare</b>, a slim amber beam that burns through your next <b><span data-n="boss.burn">2</span> turns</b>. Settled flares stand just below ALT 3.</p>
+ <ul>
+  <li><b>Every flare you fly into costs a shield.</b> Cross two and stop on a third, and you lose three. A Deflector absorbs the first.</li>
+  <li><b>At ALT 3 you fly over them.</b> Dive onto one from up there and it costs you a shield.</li>
+  <li><b>Staying in one is free</b>, and so is leaving it, until the next stomp comes through its hex. A hex that is red with an amber frame inside is both: a flare now, and about to erupt.</li>
+  <li><b>Your ray passes through them.</b></li>
+ </ul>
+ <h3 id="altitudes">Three altitudes, three jobs</h3>
+ <div class="tbl"><table>
+  <thead><tr><th class="n">ALT</th><th>Use it to</th></tr></thead>
+  <tbody>
+   <tr><td class="n">3</td><td>Cross the plasma flares. Your ray can't reach the Gatekeeper from here.</td></tr>
+   <tr><td class="n">2, 1</td><td>Hit its crystals.</td></tr>
+   <tr><td class="n">0</td><td>Destroy its Pylon. Your ray passes between its legs down here.</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note"><b>Tactics</b><p>You shoot its crystals along the same lines it stomps, so <b>shoot first, then move</b>: start your turn lined up, fire, and spend your thrust getting off the red hexes. Take the Pylon first, since a shot at a shielded Gatekeeper is wasted while it stands, then make the turns before the next one count. Before you commit, point at the hexes you could stop on and watch the gold ring: look for one that still leaves you a shot after the Gatekeeper's walk. Keep some thrust for a climb to ALT 3 when flares close in. Learn to pick a target with a click or <kbd>Q</kbd> / <kbd>E</kbd> here; you'll need it against the Overmind.</p></div>
 </section>
 
 <section aria-labelledby="fall">
  <h2 id="fall">When it falls</h2>
- <p>On the final hit its gold rail fades off the deck, the camera swings down to the deck to face the Gatekeeper, its music cuts, and it bursts apart in a fireball. Its warned laser beams fade away. Then, with a low rumble, the <b>sealed wall sinks</b> into the deck until it is level and gone, and the camera swings back to your Skiff and settles into the normal game view. Before you get control back, the <b>arena powers down</b>: its six-way marks flicker out row by row, from the rail back toward you, and <b>ALL RANGE MODE OFF</b> flashes. Click, or press <kbd>Space</kbd>, <kbd>Enter</kbd> or <kbd>Esc</kbd>, to skip ahead. <b>Fast</b> game speed halves the scene, and with <b>Reduce motion</b> on the camera cuts instead of swinging and the marks simply switch off.</p>
- <figure><img src="img/gk-fall.jpg" width="1040" height="585" alt="The kill scene from deck level: the Gatekeeper bursting apart in a fireball and a shower of red and black shards in front of the red-banded sealed wall, with the Skiff watching from the right"></figure>
+ <p>On the final hit the plasma flares and the rings of light under its feet go out, the camera swings down to the deck to face the Gatekeeper, its music cuts, and it bursts apart in a fireball of leg blades, hull plates and red crystals. Then, with a low rumble, the <b>sealed wall sinks</b> into the deck until it is level and gone, the trench in front of it opens, and the camera swings back to your Skiff and settles into the normal game view. Before you get control back, the <b>arena powers down</b>: its tinted rows flicker out one by one, from the Gatekeeper's row back toward you, and <b>ALL RANGE MODE OFF</b> flashes. Click, or press <kbd>Space</kbd>, <kbd>Enter</kbd> or <kbd>Esc</kbd>, to skip ahead. <b>Fast</b> game speed halves the scene, and with <b>Reduce motion</b> on the camera cuts instead of swinging and the rows simply switch off.</p>
+ <figure><img src="img/gk-fall.jpg" width="1040" height="585" alt="The kill scene from deck level: the Gatekeeper bursting apart in a fireball, its blade legs, hull plates and red crystals flying up in front of the red-banded sealed wall, with the Skiff watching from the right"></figure>
  <p>With the wall gone, the way into Sector B is open at every altitude. The force field behind you sinks too, and the arena is plain hexes from then on, like the rest of Sector A: you fly forward and fire straight up your column, so you can't hover in it and pick off the guns beyond the wall.</p>
  <p>From here on its arena is a <b>checkpoint</b>: if you go down later, you can continue from it (see <a href="missions.html#checkpoint">Missions and scoring</a>).</p>
 </section>
@@ -99,7 +149,7 @@
  <h2 id="rewards">Rewards</h2>
  <ul>
   <li><b><span data-n="SPEC.keeper.pts">800</span> points.</b></li>
-  <li><b>+<span data-n="keeper.fuel">3</span> fuel</b> from its wreck, straight into your tank: about what the fight costs.</li>
+  <li><b>+<span data-n="keeper.fuel">3</span> fuel</b> from its wreck, straight into your tank.</li>
   <li><b>A perk canister, every time.</b> It drops where the Gatekeeper stood. Fly through it within <span data-n="SALVAGE.lifetime">2</span> turns, like any salvage, and its perk is <b>banked</b>.</li>
  </ul>
  <h3 id="banked">The banked perk</h3>
@@ -107,7 +157,7 @@
  <figure class="mid"><img src="img/gk-banked.png" width="666" height="328" alt="The Skiff zone of the side panel with a banked perk in the Perk row: a dashed button with the perk's name and a Use tag"></figure>
 </section>
 
-<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="hazards.html"><span>◂ Previous</span>Hazards</a><a class="next" href="overmind.html"><span>Next ▸</span>The Overmind</a></nav><p class="page-foot">Astro Rush codex · version 0.44.3 · Every picture here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
+<!-- codex:pager --><nav class="pager" aria-label="Previous and next chapter"><a class="prev" href="hazards.html"><span>◂ Previous</span>Hazards</a><a class="next" href="overmind.html"><span>Next ▸</span>The Overmind</a></nav><p class="page-foot">Astro Rush codex · version 0.54.2 · Every screenshot here is rendered by the game itself. <a href="https://github.com/gitosaurusrex/astro-rush">Source on GitHub</a></p><!-- /codex:pager -->
 </main>
 </div>
 </body>

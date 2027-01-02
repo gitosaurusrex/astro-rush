@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Astro Rush: a chrome title over a striped synthwave sun, the Skiff blasting a Dart over a neon hex deck, the Bastion's hex-column wall with red scanning bands and a force-field gate, and the Overmind's crystal spires and the red eye of its keep behind it" width="100%">
+  <img src="assets/banner.png" alt="Astro Rush in chrome lettering above a shower of sparks as the Skiff dodges the lasers of the three-legged Gatekeeper over a blue hex grid" width="100%">
 </p>
 
 <p align="center">
@@ -7,10 +7,10 @@
 </p>
 
 <h3 align="center">
-  🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
+  🚀 <a href="https://astro-rush.vercel.app/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Best on a laptop or desktop; phones work too. · <a href="https://gitosaurusrex.github.io/astro-rush/manual/">Codex</a> · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Best on a laptop or desktop; phones work too. · <a href="https://astro-rush.vercel.app/manual/">Codex</a> · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -18,49 +18,55 @@
 
 Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housing **the Overmind**, the supercomputer coordinating a massive offensive against Earth. Its ray turrets hum. Its force fields crackle. Its Darts circle in the dark. One pilot goes in to shut it down. Good luck, cadet.
 
-**Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust. The twist is **altitude**: the height you fly at decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
+**Astro Rush** plays like a board game beamed into a synthwave night: a neon glass deck floating in the void, chrome pieces hovering on holo tethers, and a six-sided die deciding every shot and every turn's thrust, until you reach a boss, where nothing misses. The twist is **altitude**: the height you fly at decides what you can fly over, what your ray gun can reach, and how easy you are to hit.
 
 <p align="center">
-  <img src="assets/cover.png" alt="Astro Rush box cover: the Skiff banking toward the Bastion's hex-column wall as a Dart explodes against the sunset, a Pylon on the hex deck below and the Overmind's crystal spires and red-eyed keep behind the force-field gate" width="420">
+  <img src="assets/cover.png" alt="Worn Astro Rush box with the red and white Skiff banking away from the three-legged Gatekeeper’s laser fire" width="420">
 </p>
 
 ## 🚀 How to play
 
-Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
+Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Against the two bosses the dice stay away: you get a steady 3 thrust a turn, every shot hits, and the board shows how the boss will answer each hex you could stop on. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
 
-Open **View → Free look** to pause and orbit the glass deck. Zoom in on the Skiff and tap the camera to save a photo.
+The Gatekeeper fights with its feet. Red hexes mark where it will stomp next, and every one erupts into plasma flares that burn across your way for two turns. Get off the red, fly over the flares, knock out the Pylon that shields it and shoot its three red crystals, each from its own side.
 
-Choose **Lite**, **Standard** or **Full** under **Settings → General → Graphics**. Phones start on Standard. Full adds reflections, shadows and finer detail on any device. Lite saves memory. Reload to apply a change, preferably between missions.
+The Overmind saves its worst for last. Every spire you knock out makes the rest fight harder: more of them fire, their beams start to bounce off mirrors, and the last one hunts you by altitude. How it all works is in [its codex chapter](https://astro-rush.vercel.app/manual/overmind.html).
+
+Open **View → Free look** (on a phone, **View** is in the **☰** menu) to pause and orbit the glass deck. Zoom in on the Skiff and tap the camera to save a photo.
+
+Choose **Lite**, **Standard** or **Full** under **Settings → General → Graphics**. Phones start on Standard. Full adds reflections, shadows and finer detail on any device. Lite saves memory. The game asks before it switches, because **Apply and reload** ends your current run; **Cancel** keeps you flying.
+
+On a phone, you can install the game from the browser's menu: **Install app** or **Add to Home screen**. It gets its own icon and opens without the address bar. It still needs an internet connection.
 
 The game teaches as you go: hover anything and the navicomputer explains it, and the must-know rules are under **?** in the top bar. Everything else is in the codex.
 
 ## 📖 The codex
 
-**[The Astro Rush codex](https://gitosaurusrex.github.io/astro-rush/manual/)** is the pilot's manual, and the one place the rules are written down in full. Its pictures are rendered by the game itself and its numbers are read from it, so it always matches the version you play. It opens from the title screen's footer and from the in-game Rules.
+**[The Astro Rush codex](https://astro-rush.vercel.app/manual/)** is the pilot's manual, and the one place the rules are written down in full. Its screenshots are rendered by the game itself and its numbers are read from it, and it is brought up to date with every release. It opens from the title screen's footer and from the in-game Rules.
 
 | Chapter | What's in it |
 |---|---|
-| [Interface](https://gitosaurusrex.github.io/astro-rush/manual/interface.html) | The top bar, the board, the side panel, the scanner, free look and the end screens |
-| [The Bastion](https://gitosaurusrex.github.io/astro-rush/manual/board.html) | The hex board and every region, from deep space to the Overmind's armour |
-| [Flight and altitude](https://gitosaurusrex.github.io/astro-rush/manual/flight.html) | Altitudes, the thrust die, moving, the Somersault, All Range Mode, fuel and shields |
-| [Combat](https://gitosaurusrex.github.io/astro-rush/manual/combat.html) | Your ray gun, the dice, and how the Overmind's forces shoot back |
-| [Units](https://gitosaurusrex.github.io/astro-rush/manual/units.html) | Every piece on the board and its hit table |
-| [Salvage and perks](https://gitosaurusrex.github.io/astro-rush/manual/salvage.html) | What wrecks drop, and the five perks |
-| [Hazards](https://gitosaurusrex.github.io/astro-rush/manual/hazards.html) | Walls, force fields, rams, crossfire and running dry |
-| [The Gatekeeper](https://gitosaurusrex.github.io/astro-rush/manual/gatekeeper.html) | The miniboss, its arena and its laser beams |
-| [The Overmind](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html) | Its spires, shields, crossfire and homing rockets |
-| [Missions and scoring](https://gitosaurusrex.github.io/astro-rush/manual/missions.html) | Winning and losing, the debrief, points, levels and two-pilot games |
-| [Controls and settings](https://gitosaurusrex.github.io/astro-rush/manual/controls.html) | Every mouse, touch and keyboard control, and every setting |
+| [Interface](https://astro-rush.vercel.app/manual/interface.html) | The top bar, the board, the side panel, the scanner, free look and the end screens |
+| [The Bastion](https://astro-rush.vercel.app/manual/board.html) | The hex board and every region, from deep space to the Overmind's armour |
+| [Flight and altitude](https://astro-rush.vercel.app/manual/flight.html) | Altitudes, the thrust die, moving, the Somersault, All Range Mode, fuel and shields |
+| [Combat](https://astro-rush.vercel.app/manual/combat.html) | Your ray gun, the dice, and how the Overmind's forces shoot back |
+| [Units](https://astro-rush.vercel.app/manual/units.html) | Every piece on the board and its hit table |
+| [Salvage and perks](https://astro-rush.vercel.app/manual/salvage.html) | What wrecks drop, and the five perks |
+| [Hazards](https://astro-rush.vercel.app/manual/hazards.html) | Walls, force fields, rams, crossfire, plasma flares, the altitude pulse and running dry |
+| [The Gatekeeper](https://astro-rush.vercel.app/manual/gatekeeper.html) | The miniboss, its arena, how it walks, its stomp and its three crystals |
+| [The Overmind](https://astro-rush.vercel.app/manual/overmind.html) | Its arena, spires, shields, crossfire, mirrors, rockets and the last spire's pulse |
+| [Missions and scoring](https://astro-rush.vercel.app/manual/missions.html) | Winning and losing, the debrief, points, levels and two-pilot games |
+| [Controls and settings](https://astro-rush.vercel.app/manual/controls.html) | Every mouse, touch and keyboard control, and every setting |
 
 ## 📸 Screenshots
 
-| Locked on to an open spire | All Range Mode in the approach zone |
+| Choosing a target | Navigating Sector A |
 |---|---|
-| ![The Skiff in All Range Mode, lined up on the Overmind's open centre spire: the spire it would hit is outlined in red and pink, and a red light shaft rises from its top, while honeycomb shields sleeve two other spires](assets/screenshot-outline.png) | ![The Skiff in the approach zone: lit six-way marks on the hexes it can reach, the red hexes of one open spire's warned fan of crossfire, the aim arrows on the edges of the Skiff's hex, and the zone's banded force field standing behind it](assets/screenshot-approach.png) |
+| ![The Skiff lined up with a ray turret](assets/screenshot-action.png) | ![The Skiff navigating between fuel drums and turrets](assets/screenshot-sector.png) |
 
-| Victory | Defeat |
+| The Gatekeeper’s stomp | The Gatekeeper in Free Look |
 |---|---|
-| ![The gold VICTORY banner with the Skiff climbing nose-up behind it and light rays fanning out, reading Level 1 cleared, the Overmind is offline, with a Continue button over the hex board](assets/screenshot-victory.png) | ![The DEFEAT banner with the Overmind rising behind it: its keep and red eye over the armour, five crystal spires in front with red light shafts strobing out of the live ones, one spire knocked out and dark and two under honeycomb shields, reading The Overmind holds, out of fuel in the approach zone, with Retry Level 1 and Debrief buttons](assets/screenshot-defeat.png) |
+| ![Amber plasma flares burn where the Gatekeeper has stomped, red hexes mark its next lines around the Skiff, and a gold ring shows where it will walk](assets/screenshot-gatekeeper-arena.png) | ![The Skiff faces the Gatekeeper, a three-legged walking gun with glowing red crystals, in front of the wall](assets/screenshot-gatekeeper-rail.png) |
 
 ## 🛠️ For developers
 
@@ -81,12 +87,12 @@ The **Play** link above always runs the latest release. Work in progress gets a 
 
 Astro Rush is not affiliated with or endorsed by any of them.
 
-Music by The Cynic Project, Cleyton Kauffman, remaxim, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain).
+Music by The Cynic Project, Cleyton Kauffman, remaxim, Marcelo Fernández, Oblidivm and Alexandr Zhelanov, from [OpenGameArt.org](https://opengameart.org/). Full attributions and licenses are in [CREDITS.md](CREDITS.md) and on the title screen's Credits panel. Sound effects are synthesized with [jsfxr](https://github.com/chr15m/jsfxr) (public domain), except the brass in the Overmind's reveal: "Deep Braaam" by [Film Crux](https://www.filmcrux.com/free-braaams).
 
 Built with [three.js](https://threejs.org/). Fonts: [Zen Dots](https://fonts.google.com/specimen/Zen+Dots), [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) and [Barlow](https://fonts.google.com/specimen/Barlow) from Google Fonts.
 
 ## 📜 License
 
-Astro Rush is by [gitosaurusrex](https://github.com/gitosaurusrex), released under the [MIT License](LICENSE). The music, three.js, jsfxr and the fonts keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Astro Rush is by [gitosaurusrex](https://github.com/gitosaurusrex), released under the [MIT License](LICENSE). The music, the Film Crux recording, three.js, jsfxr and the fonts keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 <p align="center"><i>Game over? Never. Insert another coin.</i> 🪙</p>

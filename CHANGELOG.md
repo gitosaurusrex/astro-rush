@@ -4,6 +4,273 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.54.2] - 2027-01-02
+
+### Fixed
+- Turning music off while a track loads now stops it. Switching tracks also stops the previous one.
+- The Gatekeeper finishes its walk clear of the edge even when you just broke a side crystal.
+- Older links to the Gatekeeper's attack and the Overmind's shields open the right sections again.
+- The Audio Workbench spaces out simultaneous shots and the turn chime as the game does. Manually timed cues keep their start times.
+- Moving from GitHub Pages? Open the [old Workbench](https://gitosaurusrex.github.io/astro-rush/tools/sfx.html) in the browser you used there. Download your backup and use Import in the [new Workbench](https://astro-rush.vercel.app/tools/sfx.html). Full backups include edits, projects, takes, stars and custom scenes. Back up existing work before replacing it.
+
+## [0.54.1] - 2027-01-01
+
+### Changed
+- **The codex covers the new Gatekeeper fight.** Its chapter is rewritten for the stomp, the plasma flares, the three crystals and the Pylon that keeps its shield up, with a table of what each altitude is for. The Interface, Bastion, Flight, Combat, Units, Hazards, Overmind and Controls chapters follow the same rules, and every affected picture is re-taken.
+- **README.** How to play says what to expect from the Gatekeeper, the screenshots are new, and its links open the game and the codex at [astro-rush.vercel.app](https://astro-rush.vercel.app/).
+- **Sound workbench.** Full notes for **Gatekeeper stomp**, two new scenes (the stomp with its walk, and a crystal destroyed) in place of the old volley, and the laser and mirror notes now speak of the Overmind alone.
+
+## [0.54.0] - 2027-01-01
+
+### Changed
+- **A new Gatekeeper fight.** You found the lone crystal on its rail out of place, and had the idea of a stomp that locks you in. The crystal, its copied beams and the mirrors are gone from this fight. The Gatekeeper now marks three red lines across the arena. When your turn ends it lifts a foreleg while its crystals charge, their glow building the way the Overmind's spires do. The foot slams down as they peak, and the marked hexes erupt.
+- **Every altitude has a job.** ALT 3 flies over the flares, ALT 1 and 2 reach the crystals, and ALT 0 is for the Pylon.
+- **Plasma flares.** Every stomped hex sends up one slim amber flare. They go up in a wave from the Gatekeeper outwards, peak high, settle back and flicker softly, burn through your next two turns, then drop into the floor while the glow on their hex closes. The eruption reaches every altitude, and being on a marked hex then costs a shield. Once settled the flares stand just under ALT 3, so you can fly over them up there. Lower down every flare you fly into costs a shield: cross two and stop in a third and you lose three. So does dropping into one. Staying in one costs nothing unless the next stomp hits it. Your shots pass through them.
+- **Three crystals to destroy.** Each red crystal can only be hit from ALT 1 or 2, along its own line: straight up its column for the middle one, from the lower left for the left one and from the lower right for the right one. A hit shatters that crystal and cancels its line for the turn. Its legs stay whole, so it goes on stomping all three lines. Destroy all three crystals and it falls.
+- **Its shield is its Pylon.** While its Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, until the next one rises 2 turns later. If one of its own lines runs into the Pylon, the stomp destroys it for you. It avoids that when it can.
+- **Its feet light the deck.** The red ring under each foot shows only while that foot is on the deck, and goes as the leg lifts.
+- **A cleaner board.** The amber rail and the amber arrows are gone from its arena. The amber circle still marks the hex it will walk to.
+- **Hard from the start.** A gentler setting for level 1 fell in five turns in your playtest, so every level has the full fight.
+
+### Added
+- **A stomp you can hear.** A deep boom with a long tail. Hear it as **Gatekeeper stomp** in the Sound check.
+
+## [0.53.11] - 2027-01-01
+
+### Changed
+- **Astro Rush has a new home: [astro-rush.vercel.app](https://astro-rush.vercel.app/).** You asked for the game to live on Vercel instead of GitHub Pages. Old github.io links, to the game, a codex chapter or a tool, forward to the same page at the new address, and links you share now preview with it. Your settings (sound, speed, graphics, hints and the rest) are saved per web address, so they start from their defaults once at the new one.
+
+### Fixed
+- **The codex's short address.** On Vercel, `/manual` without the final slash opened the codex without its styling or pictures. It now goes to `/manual/`.
+
+## [0.53.10] - 2027-01-01
+
+### Fixed
+- **The debrief holds still while its numbers tally.** You noticed the stat boxes and their rows changing height as the numbers counted up. Each number being counted was picking up the padding and top border of the "Latest" line in the sidebar, which made its box 18 pixels taller until the count finished. The boxes, the rows, the score and the buttons now keep their size and place from the first frame to the last, after a win or a loss. The count itself is the same.
+
+## [0.53.9] - 2027-01-01
+
+### Changed
+- **The Skiff turns before it flies.** You noticed that in the boss fights its nose stayed frozen where it last fired while it flew sideways. In the Gatekeeper and Overmind fights it now swings its nose toward the way it is about to go, lifts off as the turn finishes, and flies nose first. It curves through bends, and banks toward the side it turned to. When it lands it turns to your next target, or keeps its heading if there is none, or if you have already fired. The turn adds about a quarter of a second to a sideways move and up to 0.4 seconds to one straight back. Fast game speed halves that, and Reduce motion turns at once with no wait. Climbs in place keep the nose on the target, and flight in the sectors is unchanged.
+
+## [0.53.8] - 2027-01-01
+
+### Added
+- **Astro Rush installs as an app.** You added it to your Pixel's home screen and got the favicon inside a white circle, and asked whether it was a PWA. It wasn't; now it is. Android's **Install app** gives it an icon whose nebula fills the whole circle, and it opens in its own window without the address bar. The icon is the home screen Skiff drawn a little smaller, so no phone's icon shape cuts off its wing tips. It still needs an internet connection. If you added the old shortcut, remove it and install again.
+
+## [0.53.7] - 2027-01-01
+
+### Changed
+- **The music is equally loud from screen to screen.** You asked for even volume across all audio. The level music was the odd one out: about 10 dB quieter than the title, Gatekeeper and Overmind tracks, so it was easy to miss under the effects. It now matches them. The title music is about 1 dB quieter, Defeat almost 5 dB, and Victory, whose opening brass was the loudest music in the game, almost 9 dB. The Gatekeeper's and the Overmind's are as they were. Only playback levels changed, not the music files.
+- **Similar sound effects are equally loud.** Every pickup, perk and turn-end chime now sits at one level, where they used to differ by up to 5 dB. The sounds that stood out most come down: Scanner sweep (8 dB), Launch (7), Turn end (6), Shield repair (5), Homing rocket launch (5), Explosion (4) and Low fuel (3.5). The special shots, the Deflector, Fuel and the perk sounds come down 1 to 3 dB. Perk used up, by far the quietest, comes up 7 dB and loses a click at its start, and the mirror sounds and Arena powers down come up 2 to 4 dB. Blasts still build from the Explosion to Boss destroyed, and menu ticks stay the quietest. The three braaams in the Overmind's reveal are unchanged; its spire blast and last boom come down 1 to 2 dB to stay level with the other blasts.
+- **iPhones follow the music volume.** Safari on iPhone ignores the volume a page asks a track for, so the music volume slider did nothing there. Music now plays through the same audio path as the effects.
+
+### Fixed
+- **Shots and hits no longer clip.** With no die roll between them, in the boss fights and with die rolls Off, a shot and the hit it made started at the same instant and went as much as 4 dB over full scale, which crackles. The hit now sounds 60 ms after the shot. Breaking one of the Overmind's shields played the same sound twice at once; it plays once. Two guns firing at the same moment are heard one after the other.
+
+## [0.53.6] - 2027-01-01
+
+### Fixed
+- **Music that gets stuck loading comes back.** If a track's download stalled before any of it arrived, the game waited for it until the track changed or you switched the music off and on. Now your next tap or key press asks for it again once 8 seconds have passed, and a track that breaks while it plays restarts the same way.
+
+## [0.53.5] - 2027-01-01
+
+### Removed
+- **The small arrows on the Overmind's hexes.** You asked to get rid of the cyan and amber chevrons that pointed to shielded and open spires, so the arena's hexes now show only where you can fly and what will be hit. Pointing at a hex still puts gold frames round the spires the Overmind would leave open. The Rules sheet, the Overmind's scan card, the codex and the Boss fight playtest no longer mention the arrows.
+
+## [0.53.4] - 2027-01-01
+
+### Changed
+- **The box art shows the walking Gatekeeper.** The front of the box on the start and title screens, and the banner, still showed the old spire. The Skiff now races out from between the legs of the three-legged walker, which fires one beam from each of its three crystals. The lettering, the walls and the worn edges are as they were.
+- **The Skiff on the box matches the one you fly.** You noticed that one tail fin hugged the fuselage while the other stood clear of it. In the game both stand clear, with a black vent between each fin and the fuselage, so the painted Skiff now follows the model: matching fins that are red all over, a vent beside each, two engines side by side at the tail instead of four, and the silver strips on the wings.
+
+## [0.53.3] - 2027-01-01
+
+### Changed
+- **A new favicon: the Skiff.** You asked for an overhead shot of the Skiff, facing up, against a nebula. Browser tabs, bookmarks and phone home screens now show it in the game's own shape and colours, jets lit, over a deep blue, teal and violet nebula. It replaces the Chrome A. The tab version keeps to the big shapes so it stays clear at 16 pixels on light and dark tabs, and the home screen version adds the trim, the engine nozzles and more stars.
+
+## [0.53.2] - 2027-01-01
+
+### Changed
+- **The codex covers the new boss fights.** The Gatekeeper's chapter is rewritten for the walking gun, its track and trench, its shield and Pylon, its relay and its mirrors. The Overmind's covers the filmed entrance, the new arena, the shields it places each turn, the arena Pylons and the last spire's wedges. The Interface, Bastion, Flight, Combat, Units, Salvage, Hazards, Missions and Controls chapters follow the same rules: no dice against a boss, 3 thrust a turn, the marks that show how a boss will answer, what Targeting lock and Ghost signal do there, and a Skiff that turns to face its target. Every affected picture is re-taken.
+- **README.** How to play says that the dice stay away in the boss fights, and its Gatekeeper pictures show the walker. The credits name the recorded brass's maker.
+
+### Fixed
+- **Settings text.** Course plotter warnings no longer mentions a roll for warned fire, since warned fire always hits.
+
+## [0.53.1] - 2027-01-01
+
+### Changed
+- **A new braaam for the Overmind's reveal.** You picked a recorded one, "Deep Braaam" by Film Crux, to replace the synthesized low brass on the three camera cuts. It swells for about a second and a half after each cut. The first two shots are longer, about 5 seconds each, so each braaam dies away into at least half a second of silence before the next. The reveal now runs about 27 seconds. On Fast it plays at double speed, as the old one did, and skipping the scene fades it out. **The Overmind's fanfare** in the Sound check plays it too. The Credits name its maker. If the file can't load, the old brass plays instead.
+
+## [0.53.0] - 2027-01-01
+
+### Added
+- **The Skiff turns to face its target.** In the Gatekeeper and Overmind fights it now swings its nose round to the target you choose, or the one auto-aim takes, in a quick, smooth turn with a slight lean. Change your mind mid-turn and it carries on from where it is, the shorter way round. A shot fired straight after choosing waits a fraction of a second for the nose to come round. Fast game speed halves the turn, and Reduce motion makes it at once. Your shots, odds and moves are unchanged.
+
+## [0.52.0] - 2026-12-31
+
+### Changed
+- **Every enemy gets a drawn DEFEAT screen.** You asked for the units to match the Overmind's illustration instead of showing their rendered models, and to be larger. The Gatekeeper, the ray turret, the ion tower and the Dart are now drawn like the Overmind's fortress: glowing outlines over black, red crystals, slow red light. Each stands as tall as the fortress, with its foot a little below the word DEFEAT. The powerless Skiff, shown after a force field or an empty tank, is drawn to match.
+
+### Fixed
+- **The buttons stay on screen when you hold a phone sideways.** On a short screen the Overmind's DEFEAT drawing pushed Retry and Debrief off the bottom. The drawing and the word now shrink to fit.
+
+### Added
+- **Straight to any DEFEAT screen.** `?debug&defeat=gatekeeper` opens the game on that banner. It also takes `turret`, `tower`, `dart`, `overmind`, `rocket`, `field` and `fuel`; add `&cp` for the Continue card.
+
+## [0.51.0] - 2026-12-31
+
+### Changed
+- **No dice in the boss fights.** You asked for both bosses to go diceless. In the Gatekeeper's arena and the Overmind's you now get 3 thrust every turn, and nothing misses: not your ray, their beams or their rockets. The sectors keep their dice.
+- **Shields break.** Your ray breaks a shield instead of being absorbed. The Overmind starts with four of its five spires shielded and moves the shields it has left to the spires you could hit most easily, always leaving one open. Each Pylon you destroy on the way there takes one away. The Gatekeeper starts with a shield of its own.
+- **Pylons in both arenas.** A Pylon counts down over its hex and gives the boss a new shield every 3 turns. One hit destroys it and gives you 2 fuel, and another rises two turns later on a hex marked in advance.
+- **The Gatekeeper walks without a die.** Its roll, 1 to 6 hexes, now happens out of sight before your turn. Gold frames show the two hexes it can reach, and it picks the one that leaves you the worse shot. A crystal on its track, the relay, goes to the column you stop in and fires a second fan of beams from there. Once it is down to 2 hits, its beams turn back off the arena's sides.
+- **You can see the reply coming.** Point at a hex, or stay put, and the board shows what the boss will do if you stop there: where the Gatekeeper and its relay will go, or which spires the Overmind will leave open. Arrows mark hexes that line up with two spires.
+- **Two perks work differently against a boss.** You asked what Targeting lock and Ghost signal are for once nothing misses. With Targeting lock, your next shot at a shielded boss goes through the shield and hits what is behind it. The shield stays up, and the lock is used up. With Ghost signal, the boss aims at the hex you started the turn on instead of the one you stop on, for up to three turns; a violet mark shows where. Homing rockets still find you. In the sectors both work as before.
+- **ALT 3 is worth the climb.** It used to make the enemy's rolls miss more, which means nothing without dice, and you picked a new job for it. At ALT 3 the beams from the Gatekeeper's relay, and any beam that has turned back, pass beneath you. Plan ALT 3 and those hexes stop being red, with a faint outline left where the beam runs. Direct beams still hit you up there, and your ray can't reach either boss.
+
+### Added
+- **Straight into either fight.** `?debug&fight=gatekeeper` and `?debug&fight=overmind` open the game in the fight. Add `&perk=lock` or `&perk=ghost` to start with a perk. **Boss fight playtest** in the debug menu has the settings.
+
+## [0.50.0] - 2026-12-31
+
+### Changed
+- **The Gatekeeper is a walking gun.** You asked for a Gatekeeper that isn't a spire, something mobile built by whoever built the Overmind, and picked the walker. A small black hull hangs between three blade legs, with nothing but red light joining them. The hull and the two front legs each carry a red crystal, one for each of its three laser beams. It takes a step for every hex it walks. When it falls, it breaks into blades, hull plates and crystals, and the DEFEAT banner shows the new body too.
+- **It stands square on its hex.** You found it hard to tell which hexes it covers and asked for its track to move a row forward. It now stands upright in the middle of its hex, with its front legs along its two diagonal beams and the third straight behind it. A dark trench, closed like the wall, separates its track from the wall. Sector A is one row longer to make room, so the arena you fly in is as deep as before, and every row past the Gatekeeper is numbered one higher: the Overmind's spires now stand on row 64. Three hits still open the wall, and the trench with it.
+
+## [0.49.0] - 2026-12-31
+
+### Changed
+- **The Gatekeeper covers ground.** You asked whether it could roll to move more than one hex, like your thrust. It now rolls a die each turn and walks that many hexes along its rail, turning back when it reaches an end, instead of sliding one hex or holding. Three gold arrows on the rail show which way it is heading before you move, so you can wait for it ahead of the arrows: only the distance is up to the die. If its walk would end on your Skiff, it steps over you to the next hex. The die roll says how far it moves, the scan card says which way it is heading, and the rules sheet explains it.
+
+### Added
+- **Straight to the Gatekeeper.** With `?debug&fight=gatekeeper` in the address, the game opens in the Gatekeeper's arena. Add `stride=3` to try a shorter walk (1 to 3 hexes).
+
+## [0.48.1] - 2026-12-31
+
+### Added
+- **Three sounds**, all in the Sound check: **The Overmind draws power**, a deep boom also played higher and lighter, **Spires fire up**, and **The Overmind's fanfare**, a blast of low brass.
+
+### Changed
+- **The Overmind reveals itself like a film scene.** You asked not to see the whole complex in a black void for a split second at the start, and then for the reveal to be shot with the camera. The title fades back to black, and the scene opens on the Overmind's red eye, head-on and filling the screen, as the camera slowly pulls out. Cut to its tower, alone in the dark: a low boom, and its edges flicker on, then light starts to fall down its walls. Cut to a wide view that sinks to a stop at floor level, in the middle of the battlefield, looking up: the outlines of the other towers flicker on from the centre outwards, each ring with a smaller, higher boom, and falling light follows the same way. The five spires fire tall blasts of red light that sink to their usual height, and the cavern walls fade in on one last deep boom. A blast of low brass marks each cut. All the while the Overmind stands on a dark, polished floor of hexes that reflects it, a little roughly. Then the camera rises over your Skiff to the game's view, and there the solid hexes blip in from under you as the dark floor round them drops away into the pit. The scene takes about 22 seconds at Normal speed. A click, a tap or Space still skips it, Fast halves it, and Reduce Motion still goes straight to the fight.
+
+### Fixed
+- **The Overmind's eye.** A corner of its tower no longer cuts a notch out of the glow round the eye. In Free Look the glow stays centred on the eye from every angle, and zoomed far out, the arena's outlines no longer show through what is in front of them.
+
+## [0.48.0] - 2026-12-22
+
+### Added
+- **The Overmind's crescent.** Staggered hex towers carry the Overmind's front round both sides of the arena, six columns further out each way. They rise straight out of the abyss, and light falls down their whole height until the dark takes it. They are scenery: no ray, rocket or beam reaches them.
+- **The pit.** The arena stands alone on tall hex columns that fall away into an abyss. Broken columns sink into the dark around it.
+- **The shattered mirror.** Large glass shards crack outwards behind the Overmind and show the arena live, turned, flipped and split into colours. With Lite graphics the picture refreshes once a turn. With Standard it refreshes while something moves.
+- **Damage you can see.** The outlines of the Overmind, its machinery and the pit start the fight pale blue. With every spire that falls they turn a step redder and burn brighter, to full red on the last one. Each hit also sends a shockwave of light through the arena, starting at the spire you destroyed. Reduce Motion skips the shockwave.
+
+### Changed
+- **The fight starts in one place.** Wherever you cross into the approach zone, the Skiff starts the Overmind fight in the middle of the back row, the row furthest from the Overmind. It keeps its altitude, fuel and shields. The course plotter says so before you fly in.
+- **A wider view of the arena.** On landscape screens the camera stands further back during the Overmind fight, so the whole crescent fits. Portrait screens keep the closer view.
+
+### Fixed
+- **The last spire's camera and wedges.** With one spire left, the view on portrait screens now eases back instead of jumping. The four wedges that send the altitude pulse rise out of the abyss and unfold as it does, with outlines that glow like the rest of the arena. They used to appear only on turns with a pulse locked and vanish in between. Now they stay up for the rest of the fight and light up when a pulse locks. Reduce Motion still cuts straight to both.
+- **Tower tops.** The Overmind's black tower tops no longer turn pink from some Free Look angles.
+
+## [0.47.7] - 2026-12-21
+
+### Changed
+- **The codex covers the new Overmind fight.** The Overmind chapter is rewritten around its open arena: the entrance, the crossfire that grows as spires fall, the edge mirrors, the rocket's slow first flight and the last spire's altitude pulse, with new pictures of each. The Bastion, Flight, Combat, Units, Hazards, Gatekeeper, Interface, Missions and Controls chapters follow the rules and screens as they are now: two Pylons, aim lines, the full and small red borders, the phone View menu, the graphics prompt and the new defeat screens. Every affected picture is re-taken.
+- **README.** How to play mentions how the Overmind fights back, where View is on a phone and what the graphics prompt does.
+
+### Fixed
+- **The altitude pulse no longer clips.** The last spire's pulse borrowed the long rumble of the sinking wall, which ran on under the crossfire's beams and the next lock and pushed the sound up to 2 dB over full scale (4 with Reduce motion). It now has its own short sweep, **Altitude pulse** in the Sound check, that ends before the beams fire, and the lock sounds a tenth of a second later, clear of them. With Reduce motion, rising mirrors now hold the same beat as with motion, so their sounds don't land on your turn's chime.
+- **Nor does the Overmind's entrance.** On Fast, its rumble now speeds up with the scene, and skipping the scene fades the rumble out. The Gatekeeper's kill scene does the same. The rumble itself, **Wall sinks** in the Sound check, is also a little quieter (2 dB).
+- **The Overmind's coordinates.** Hovering or tapping the Overmind gave its place as A34–I36, where it stood before the fortress was lengthened. It now reads A63–I65.
+- **The codex on a phone.** The bar at the top was a few pixels too wide, which cut off **Play the game** and let the page slide sideways. It now fits screens down to 320 px.
+
+## [0.47.6] - 2026-12-21
+
+### Fixed
+- **Choosing a spire.** Clicking any part of a spire now turns your ray onto that spire. Before, a click on a spire's side could offer Fire at the Overmind along whichever line you already faced, and in the new arena view it could hide a click on a short aim line.
+
+## [0.47.5] - 2026-12-21
+
+### Changed
+- **Opening screen.** The box keeps turning above a softly lit floor as the start prompt gives way to the title menu. Reduce Motion skips the transition.
+
+## [0.47.4] - 2026-12-21
+
+### Changed
+- **Title screen.** The illustrated box front fills the portrait menu and the wide scene appears in landscape. The floating box has a matching spine. The Gatekeeper’s three visible crystal faces fire separate straight beams.
+
+## [0.47.3] - 2026-12-21
+
+### Changed
+- **Gatekeeper Run.** The start screen opens on a worn arcade box. The new cover and wide banner show the Skiff dodging the Gatekeeper’s lasers. The live title scene still uses the game’s 3D models.
+
+## [0.47.2] - 2026-12-21
+
+### Fixed
+- **Sound check.** The Overmind theme now says “During the Overmind fight,” matching the Gatekeeper theme.
+
+### Changed
+- **README.** The gallery shows the Gatekeeper’s laser warnings and a close-up from Free Look.
+
+## [0.47.1] - 2026-12-21
+
+### Fixed
+- **Phone view controls.** Open View from the menu. The controls slide out on the board, and hints sit below them until you close the tray.
+- **Settings.** Enabled switches stay pink after a tap. Changing graphics now asks before saving and reloading. Cancel or press Escape to keep the active quality and return to Settings.
+
+## [0.47.0] - 2026-12-21
+
+### Changed
+- **Last spire.** After the last rocket clears, the Overmind targets your current altitude. Watch the four lights and the striped altimeter level. Change altitude or destroy the last spire to dodge the pulse. Staying on that level costs one shield without a die roll, even where a beam crosses it. The Deflector can absorb the hit.
+- **Artwork.** The title, cover, banner and README gallery keep the Overmind out of sight. The drifting gas and distant glint remain on the playable board until the entry cinematic.
+- **Defeat.** See the unit that delivered the final blow. The Overmind takes credit for its rockets. Running dry or hitting a force field shows the powerless Skiff.
+
+### Playtest
+- Compare the altitude pulse with either rocket speed in the Overmind playtest menu. Debug snapshots now show the locked altitude.
+
+## [0.46.1] - 2026-12-20
+
+### Changed
+- **The Approach.** Drifting gas hides the last six rows and the Overmind until the opening cinematic. Look for the red glint, even in Free Look and on the title screen. Your movement highlights remain visible. Reduce motion stills the clouds.
+
+### Playtest
+- The Overmind lab can try a three-hex first flight on the last spire. It only accelerates a new rocket if the pilot has an affordable one-thrust escape from both the fan and rocket. This option defaults to off.
+
+## [0.46.0] - 2026-12-20
+
+### Added
+- **The Overmind’s domain.** The board fades to black on entry. A hex grid spreads out beneath your Skiff, and the brighter six rows mark the arena. Tap the board or press Space to skip the transition. Reduce motion takes you straight to the fight.
+- Machinery beyond the arena lights up as each spire falls. Destroying the last spire sends a wave of darkness across the grid.
+
+### Changed
+- The camera turns toward the Overmind to keep the Skiff, spires and mirrors in view. On narrow screens it faces the spires more directly. Movement, warnings, dice and attacks follow the same rules as 0.45.0.
+
+## [0.45.0] - 2026-12-20
+
+### Added
+- **The Overmind fires as a group.** One open spire fires at first. Once you destroy a spire, every surviving spire can fire, even through its own shield. Knock one out to cancel its beams. Other warnings stay active, including shared hexes.
+- **One crossfire roll per turn.** However many beams cross your hex, the whole volley rolls once and costs at most one shield. A homing rocket can still hit separately.
+- **Edge mirrors** rise from the rim. At three spires, one diagonal per fan can bounce back. At two or fewer, both can reflect. Red hexes show every threatened destination. The Overmind holds back reflections or entire fans to leave a way out of crossfire with one thrust. Check the rocket and your fuel before committing.
+- Four new effects in Settings → Audio → Sound check announce the signal, deployment, reflection and retraction. Reduce motion skips the crystal travel.
+- The [Overmind playtest](design/overmind-playtest/README.md) in debug mode lets you repeat a seeded encounter with a choice of phase, resources, mirrors and number of firing spires. Debug view and its replay viewer mark the turn at the rim.
+
+### Changed
+- **All Range Mode uses the usual movement colors.** The Gatekeeper and Overmind arenas have plain hexes. A full red border means you can fly there, but the hex is under fire. A smaller red border marks danger beyond your move.
+- **Aim lines lead to valid targets.** The selected line shines brighter. Tap a target, tap a line during Attack, or use Q / E to switch targets. Fire still requires confirmation.
+- **The Overmind has a six-row approach.** All 54 hexes are open. The two approach turrets and the third Pylon are gone. Destroying a Pylon in Sector A or B still removes a shield. The rear field blocks guns from shooting into the arena.
+- **The first warning comes on entry.** The eye tracks the approaching Skiff. Once you enter, the music changes and All Range Mode begins. The Overmind marks its fan and launches a stationary rocket on its first response. You have a turn to react before the fan fires and the rocket moves. The beams reach the edge. Your ray still reaches four hexes, or six with Overcharge.
+- **You can preview a rocket’s course.** The dots follow the move you preview and turn pink if the rocket can roll to hit you. It moves up to two hexes on its first flight and three on later flights. The scanner, autopilot, simulator and replay viewer use the same timing. Replay format 3 records the first flight and the viewer still opens formats 1 and 2.
+- The camera eases out to show the arena on entry. The [configuration C report](design/overmind-arena-c/README.md) includes phone and desktop captures and results from 2,000 seeded missions.
+
+## [0.44.4] - 2026-12-17
+
+### Fixed
+- **A spire you knock out no longer fires the fan it warned of.** At the end of each Overmind turn one open spire warns of its fan of three crossfire lines. If you knocked that spire out on your next turn, its warning stayed and the dead spire fired the whole fan anyway. Now its red hexes fade out as soon as it falls, the log says "Spire E's warned crossfire powers down: it won't fire", and the Overmind fires no crossfire that turn. It warns of a new spire's fan at the end of its turn as usual. The Rules sheet, the Crossfire board key and the Overmind's tip say so. This makes the fight easier: the spire whose fan is warned is the one nearest you, which is often the one you're lined up on. The simulator's greedy bot wins 33.0% of 2,000 missions, up from 21.9%.
+- **Homing rockets steer around ground pieces.** A rocket used to fly straight through a ray turret, ion tower, scanner dish, pickup or Pylon, and could end its move inside one. It clipped into the model, and your ray hit the piece instead of the rocket, so you couldn't shoot it down there. Now a rocket never enters a hex a ground piece holds. It takes the free hex that brings it closest to you; if none is closer, it sidesteps to a free hex no further away, or holds. It still reaches a Skiff flying over a ground piece, staying above the piece. The homing rocket's scan card says so. In the simulator this changes almost nothing: the greedy bot wins 33.1% of 2,000 missions with both fixes, and rockets still cause about a third of its losses.
+- The autopilot bot and the simulator (`tools/hex-sim/sim.js`) drop a knocked-out spire's warned lines too, so they no longer plan around a fan that can't fire, and fly rockets around ground pieces the same way the game does (the rules hook `rocketStep`). `tools/tests/spirefan.js` jumps straight to your attack step under a warned spire and checks both a hit (the fan never fires) and a miss (it still does). `tools/tests/rocketsteer.js` jumps straight to a rocket with a turret, Pylon or ion tower in its way, a rocket walled in by turrets and one diving at a Skiff over an ion tower.
+
 ## [0.44.3] - 2026-12-16
 
 ### Fixed

@@ -42,7 +42,8 @@ const {open,start}=require('./lib');
  // 3. shot used and ALT 0 planned: the pod can only be scanned, so a click scans it at once
  await setup('move');await page.evaluate(()=>{const A=__astroRush;A.setSel(null);A.S.shot=true;A.S.plan=0;A.refresh()});await clickPiece(pod.pod);
  out.plainScan=await page.evaluate(id=>({menu:!document.getElementById('choice').hidden,sel:!!(__astroRush.sel&&__astroRush.sel.id===id)}),pod.pod);
- out.pass=!!pod&&!!out.fireStep&&out.fireStep.join('|').startsWith('Fire at Fuel pod')&&out.fireStep.length===2&&!out.afterScan.shot&&out.afterScan.scanned&&!out.afterScan.menu&&
+ out.clean=await page.evaluate(()=>!Object.hasOwn(window,'r'));
+ out.pass=out.clean&&!!pod&&!!out.fireStep&&out.fireStep.join('|').startsWith('Fire at Fuel pod')&&out.fireStep.length===2&&!out.afterScan.shot&&out.afterScan.scanned&&!out.afterScan.menu&&
   out.again.includes('Close scan')&&!out.afterEsc.menu&&!out.afterEsc.shot&&out.afterFire.shot&&
   out.moveStep.length===3&&out.moveStep[1]===`Fly to ${'ABCDEFGHI'[pod.at[0]]}${pod.at[1]+1} · ALT 1`&&out.moveStep[2]==='Scan Fuel pod'&&out.header==='ACTION'&&out.afterFly.join()===[...pod.at,1].join()&&!out.plainScan.menu&&out.plainScan.sel;
  console.log(JSON.stringify(out,null,1));console.log('errors',errors);

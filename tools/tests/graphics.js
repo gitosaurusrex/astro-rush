@@ -34,7 +34,10 @@ async function check(name,touch,lite){
    assert(!(await frame()).lost);await capture(zone)}
 
   if(touch){
-   await page.tap('#zV');await page.tap('#zF');
+   assert(await page.isHidden('#zV'));
+   await page.tap('#menuBtn');await page.tap('#viewItem');
+   assert(await page.isHidden('#menuList'));
+   await page.tap('#zF');
   }else{await page.click('#zV');await page.click('#zF')}
   await page.click('#ovl [data-close]');await frame();
   assert(await page.evaluate(()=>__astroRush.freeLook().paused));

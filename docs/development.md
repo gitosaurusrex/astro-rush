@@ -22,15 +22,15 @@ Astro Rush loads three.js (r158) and jsfxr (1.4.1, for the sound effects) from j
 
 It's static files with no build step, so any static host works. The official copies are set up like this (details, one-time setup and the release steps are in [Previews and releases](releasing.md)):
 
-- **GitHub Pages** serves the live game at <https://gitosaurusrex.github.io/astro-rush/>. The [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml) workflow publishes it only when the `production` branch moves, so merging into `main` doesn't change what players see.
-- **Vercel** builds a preview of every pull request, every pushed branch and `main`, for playtesting before a release, plus a production copy from the `production` branch. [`vercel.json`](../vercel.json) sets the preset to **Other** with no build step.
-- Files that aren't part of the game (`design/`, the test scripts, the simulator) are listed in [`.vercelignore`](../.vercelignore) and left out of both.
+- **Vercel** serves the live game at <https://astro-rush.vercel.app/>, from the `production` branch, so merging into `main` doesn't change what players see. It also builds a preview of every pull request, every pushed branch and `main`, for playtesting before a release. [`vercel.json`](../vercel.json) sets the preset to **Other** with no build step, and `trailingSlash`, without which `/manual` opens the codex unstyled.
+- **GitHub Pages** only forwards. Until v0.54.2 the game lived at `gitosaurusrex.github.io/astro-rush/`, and [`pages-redirect.yml`](../.github/workflows/pages-redirect.yml) publishes a small site there that opens the same page at the new address.
+- Files that aren't part of the game (`design/`, the test scripts, the simulator) are listed in [`.vercelignore`](../.vercelignore) and left out of every deployment.
 
 For your own copy, any of these works:
 
 - **Vercel:** import the repo and deploy; `vercel.json` covers the settings.
 - **Render:** create a **Static Site** from the repo, leave the build command empty, and set the publish directory to `.`.
-- **GitHub Pages:** the simplest is **Settings → Pages → Deploy from a branch**, `main`, root folder. That publishes every merge straight away; to publish only on release, follow [Previews and releases](releasing.md#one-time-setup).
+- **GitHub Pages:** the simplest is **Settings → Pages → Deploy from a branch**, `main`, root folder. That publishes every merge straight away.
 
 ## What's inside
 
@@ -38,23 +38,44 @@ For your own copy, any of these works:
 index.html          the whole game
 debug-view.js       the top-down debug view and replay viewer (loads only with ?debug)
 autopilot.js        the lookahead autopilot bot (not in the UI yet; loads only with ?debug)
+dicefree.js         the boss fights' shared rules, which have no dice: shields, arena Pylons, the Gatekeeper's walk, crystals, stomp and plasma flares (used by the game, the simulator and the bot)
+overmind.js         the Overmind's crossfire planner: which spires fire, mirror bounces and the one-thrust way out (also used by the simulator and the bot)
+domain.js           the Overmind's arena: the hex grid that spreads on entry, the machinery, the pulse wedges, the damage glow and the shockwave
+overmind-arena.js   the set of the Overmind fight: the crescent's layout, the pit, the mirror shards and their live picture, and the glowing outlines
+defeat-units.js     the enemies and the powerless Skiff drawn on the DEFEAT banner
+sfx-fx.js           the sound effects' post effects (reverb, echo, pitch variety and so on; see docs/sound-effects.md)
+manual/             the codex, the player's manual (see docs/codex.md)
 CHANGELOG.md        what changed in each version
-CREDITS.md          music licenses and attributions
+manifest.webmanifest  makes the game installable as an app: its name, colours and icons
+icon*.png, icon.svg, favicon.ico, apple-touch-icon.png  the favicon, home screen and app icons (see design/favicon/)
+CREDITS.md          music and sound effect licenses and attributions
 LICENSE             MIT License for Astro Rush's own code and art
-THIRD_PARTY_NOTICES.md  licenses of the music, libraries and fonts
-assets/             cover art, banner and screenshots
+THIRD_PARTY_NOTICES.md  licenses of the music, the recorded sound effect, libraries and fonts
+assets/             cover art, banner, box spine, perk badges and screenshots
 assets/audio/music/ the six music tracks (see CREDITS.md)
+assets/audio/sfx/   the recorded sound effect, the brass in the Overmind's reveal (see CREDITS.md)
 docs/               these developer docs
 vercel.json         Vercel settings: static site, no build step
-.vercelignore       files and folders left out of the Vercel and GitHub Pages deployments
-.github/            workflows: deploy-pages.yml (publish on release) and release-check.yml (checks release PRs); pull_request_template.md (the follow-on checklist and Follow-on changes section)
+.vercelignore       files and folders left out of the Vercel deployments
+.github/            workflows: pages-redirect.yml (forwards the old GitHub Pages address, built by pages-redirect/build.sh) and release-check.yml (checks release PRs); pull_request_template.md (the follow-on checklist and Follow-on changes section)
 CLAUDE.md           notes for Claude: points to these docs, governance, the pipeline and the follow-on checklist
-tools/cover.html    renders the box art from the game in a browser
+tools/cover.html    renders the earlier 3D box art studies from the game (the shipped cover is an illustration; see docs/cover-art.md)
 tools/replay.html   opens replay files exported from the debug view
 tools/sfx.html      Audio Workbench 2.0: audit, edit, mix and export every sound effect (see docs/sound-effects.md)
-tools/sfx-*.js      the workbench's notes and scenes (sfx-notes.js), starters (sfx-library.js), rendering and WAV export (sfx-audio.js), scene mixer (sfx-mixer.js) and editor (sfx-studio.js, sfx-studio.css)
-tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot
+tools/sfx-*.js      the workbench's notes and scenes (sfx-notes.js), starters (sfx-library.js), rendering and WAV export (sfx-audio.js), scene mixer (sfx-mixer.js) editor (sfx-studio.js, sfx-studio.css) and full backups (sfx-backup.js)
+tools/hex-sim/      playability simulator (node tools/hex-sim/sim.js) and its Phase 1 and 2 results; bench.js and fit.js for the autopilot; approach.js, refraction.js, tactics.js, progression.js and multifan.js for the Overmind studies
 tools/tests/        headless checks: acceptance, play-through bots, level validator, debug view, screenshots
+design/art-direction/ the Gatekeeper Run cover, banner and start screen, and how to update them
+design/overmind-*/  the Overmind fight: the open arena (arena-c), mirrors (refraction), the planner (tactics), the phases (progression), the playtest lab and its measurements (playtest), the arena reveal (domain) and the arena's set (cave)
+design/gatekeeper-bodies/  the walking Gatekeeper: the four concepts, the one picked, and its row, trench and wall
+design/gatekeeper-walk/  how far the Gatekeeper walks, and the simulations behind it
+design/gatekeeper-fight/  the Gatekeeper's stomp: rules, look, sound and simulated numbers
+design/diceless-bosses/  the boss fights without dice: rules, settings, perks and simulated numbers
+design/audio-levels/  every sound's and track's loudness before and after v0.53.7
+design/skiff-facing/  how the Skiff turns to face its target
+design/defeat-units/  the drawn DEFEAT screens
+design/debrief-tally/  the debrief holding still while its numbers tally
+design/developer-bible/  campaign design and lore, illustrated PDF, editable source and workshop notes (spoilers)
 design/choice-popup/ the ACTION menu: how it looks in each step
 design/salvage/     salvage design: the sketch and the drop odds (SALVAGE.md)
 design/stuck-skiff/  the stuck-Skiff report: before and after the climb-in-place fix
@@ -64,6 +85,17 @@ design/debug-view/  screenshots of the debug view and replay viewer
 design/free-look-photo-mode/  the approved sketches for v0.22.0: free look as a photo mode, the spire orb, the sidebar toggle
 design/hud-redesign/  the approved sketches for v0.26.0 (fixed-zone HUD, aim ring, phone dock) and the built phone layout
 ```
+
+## The installed app
+
+[`manifest.webmanifest`](../manifest.webmanifest) lets phones and desktop Chromium install the game. `index.html` and every codex page link it.
+
+- **Paths are relative** (`./`), so the game can be installed from any address: Vercel serves it at the root, and a copy on GitHub Pages would sit under `/astro-rush/`. There is no `id`, so the app is identified by `start_url`. Changing `start_url` later would make a second app on players' phones.
+- **The link has `crossorigin="use-credentials"`.** Browsers fetch a manifest without cookies by default, and Vercel previews answer that with a login page.
+- **There is no service worker,** so there is no offline play, and no old copy of the game can get stuck on a phone. Chrome's menu [doesn't need one](https://developer.chrome.com/blog/update-install-criteria) to install.
+- **Android uses the `maskable` icons** and cuts them to the phone's own shape. Without them it puts the icon on a white circle.
+
+Check: `node tools/tests/install.js`. It can't install the app on a phone or show the phone's icon shape.
 
 ## Rendering budgets
 
@@ -81,11 +113,11 @@ A coarse pointer defaults to Standard and a fine pointer defaults to Full. The s
 
 A solid (non-transparent) material that skips depth writes gets painted over by whatever draws after it, because three.js sorts solid meshes by material, not by distance. That is why the health pips came and went before v0.42.1: they now write depth and stay out of the reflection pass. Clicks follow the same idea: `pick()` takes a click only on a solid, visible mesh (`solidHit()`), never a line, additive glow or hidden part, because three.js counts a line as hit anywhere within about a hex of it.
 
-Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper rail and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
+Use `node tools/tests/graphics.js` to check the rendering paths and `node tools/tests/profiles.js` to check Settings, the active renderer and reloads. For hardware measurements compare frame times during camera motion, the Gatekeeper's walk and the shielded approach. Touch emulation checks the code path and controls but cannot measure a phone GPU.
 
 ## Checks
 
-The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the sound workbench and the sounds' loudness (`sfxbench.js`, `sfxstudio.js`, `entrymix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
+The headless checks in [`tools/tests/`](../tools/tests/README.md) drive the real game in Chromium with [Playwright](https://playwright.dev/): the acceptance checks, play-through bots, the level validator, the ACTION menu, the stuck-Skiff fix, the top bar, the debug view, the boss fights without dice (`dicefree.js`, `nodice.js`, `facing.js`), the Overmind fight (`approach.js`, `arenaset.js`, `reveal.js`, `domain.js`, `mirrors.js`, `pulse.js`, `multifan.js` and others), the sound workbench and the sounds' loudness (`loudness.js`, `sfxbench.js`, `sfxstudio.js`, `entrymix.js`, `pulsemix.js`) and the screenshot and cover renders. Its README lists each script and how to run them where jsDelivr is blocked.
 
 ## Every change: the follow-on checklist
 
@@ -108,7 +140,7 @@ The [pull request template](../.github/pull_request_template.md) carries both li
 
 For each of the four, say exactly what should change, or "none" and why. Name the pictures that no longer match by the names `shots.js` and `codex.js` take. [What the follow-on report says](pipeline.md#what-the-follow-on-report-says) has an example.
 
-1. **The README.** It is for players: what the game is, a short how-to-play, four screenshots, the codex chapter table and the credits, with no rule numbers. Report a change to any of those: a headline feature, a screenshot that no longer matches (`node tools/tests/shots.js <names>` re-takes it), a codex chapter added or renamed, music or credits. Inspirations are listed in five places that must match: the About sheet, the Credits panel, `CREDITS.md`, the README and the codex.
+1. **The README.** It is for players: what the game is, a short how-to-play, four screenshots, the codex chapter table and the credits, with no rule numbers. Its pictures never show the Overmind ([standing rule](governance.md#standing-rules)). Report a change to any of those: a headline feature, a screenshot that no longer matches (`node tools/tests/shots.js <names>` re-takes it), a codex chapter added or renamed, music or credits. Inspirations are listed in five places that must match: the About sheet, the Credits panel, `CREDITS.md`, the README and the codex.
 2. **The codex.** Anything a player would notice belongs in [`manual/`](../manual/): rules, units, hazards, the interface, controls and settings. Report the page and section, what it should say, any number the game now owns that a page should quote through `data-n`, and the picture groups to re-render (`node tools/tests/codex.js <names>`). Don't run `codex.js pages` in a feature pull request: it rewrites every page's version stamp. `node tools/tests/codex.js check` fails on `main` between sweeps for that reason, and passes again after each sweep. See [The codex](codex.md).
 3. **The audio workbench.** [`tools/sfx.html`](../tools/sfx.html) reads the sounds from `index.html`; its notes and scenes live in [`tools/sfx-notes.js`](../tools/sfx-notes.js). Report a new sound's real notes (when it plays, each trigger, what it's heard with) and the scenes it belongs in, and any change to when sounds play or to game timing (waits, Speed, the die-roll void's `VT`) that the notes, the scenes or `SFX_NOTES.roll` describe. See [Sound effects](sound-effects.md). Check: `node tools/tests/sfxbench.js` and `node tools/tests/sfxstudio.js`.
 4. **The developer docs.** The page in [`docs/`](README.md) that describes what changed (for example the debug view in [Debugging](debugging.md)), and the list under [What's inside](#whats-inside) for a new file or folder.

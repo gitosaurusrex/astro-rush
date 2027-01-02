@@ -1,0 +1,52 @@
+{
+  "width": 9,
+  "rows": 6,
+  "runs": 2000,
+  "wins": 1048,
+  "causes": {
+    "rocket": 362,
+    "dart": 56,
+    "turret": 64,
+    "crossfire": 261,
+    "fuel": 98,
+    "lance": 92,
+    "ram": 19
+  },
+  "approach": {
+    "count": 1769,
+    "medianTurns": 6,
+    "p90Turns": 9,
+    "meanFuelOnEntry": 13.99,
+    "meanFuelSpent": 6.31
+  },
+  "winningApproach": {
+    "count": 1048,
+    "medianTurns": 7,
+    "p90Turns": 9,
+    "meanFuelOnEntry": 14.02,
+    "meanFuelSpent": 6.56
+  },
+  "outcomes": {
+    "rocket": 362,
+    "won": 1048,
+    "crossfire": 261,
+    "fuel": 98
+  },
+  "turns": 11311,
+  "noAffordableMove": 109,
+  "noFanExit": 0,
+  "noExit": 1525,
+  "oneExit": 296,
+  "meanClearHexesWhenFueled": 14.45,
+  "doubleHits": 194,
+  "doubleHitMissions": 192,
+  "noExitButCanAvoidEither": 70,
+  "launches": 5461,
+  "arrivalsByFlight": {
+    "1": 409,
+    "2": 2010,
+    "3": 524,
+    "4": 102,
+    "5": 5
+  }
+}

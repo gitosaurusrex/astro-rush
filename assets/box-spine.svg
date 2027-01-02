@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 1000" preserveAspectRatio="none">
+ <title>Astro Rush</title>
+ <defs>
+  <linearGradient id="sky" x2="1" y2="0">
+   <stop stop-color="#341852"/><stop offset=".18" stop-color="#080527"/><stop offset=".65" stop-color="#02041a"/><stop offset=".94" stop-color="#0e1a3e"/><stop offset="1" stop-color="#6a3945"/>
+  </linearGradient>
+  <linearGradient id="chrome" gradientUnits="userSpaceOnUse" x2="0" y2="80">
+   <stop stop-color="#fff"/><stop offset=".24" stop-color="#5195e2"/><stop offset=".46" stop-color="#fff"/><stop offset=".5" stop-color="#bedfff"/><stop offset=".53" stop-color="#211648"/><stop offset=".71" stop-color="#ee143a"/><stop offset=".93" stop-color="#ff9829"/><stop offset="1" stop-color="#fff0bc"/>
+  </linearGradient>
+  <pattern id="tiles" width="54" height="94" patternUnits="userSpaceOnUse">
+   <path d="M0 16 27 0 54 16V47L27 63 0 47V16M27 63V94" fill="none" stroke="#2fe9ff" stroke-width="3"/>
+  </pattern>
+  <path id="S" d="M70 0H20Q0 0 0 20V29Q0 48 20 48H48V60H0V80H50Q70 80 70 60V49Q70 30 50 30H22V20H70Z"/>
+  <path id="R" fill-rule="evenodd" d="M0 80V0H52Q72 0 72 20V32Q72 49 53 50L78 80H50L21 44V80ZM21 18V34H50V18Z"/>
+ </defs>
+ <rect width="130" height="1000" fill="url(#sky)"/>
+ <path d="M0 0H130V94L0 47ZM0 924 130 873V1000H0Z" fill="url(#tiles)"/>
+ <path d="M0 48 130 95M0 926 130 875" stroke="#ff2575" stroke-width="9"/>
+ <path d="M0 55 130 102M0 933 130 882" stroke="#ffd687" stroke-width="3"/>
+ <path d="M65 82 103 138 65 193 27 138Z" fill="#f40041" stroke="#ffa2bc" stroke-width="3"/>
+ <path d="M65 82V138H27L49 127ZM65 193V138H103L82 148Z" fill="#ff7a84"/>
+ <path d="M65 107 71 132 95 138 71 144 65 169 59 144 35 138 59 132Z" fill="#fff"/>
+ <g transform="translate(106 210) rotate(90) skewX(-13) scale(.86 1)" fill="url(#chrome)" stroke="#fff9ea" stroke-width="2" stroke-linejoin="round">
+  <path fill-rule="evenodd" d="M0 80 27 0H57L84 80H60L56 66H27L22 80ZM32 48H51L42 18Z"/>
+  <use href="#S" x="90"/>
+  <path d="M166 0H240V21H214V80H192V21H166Z"/>
+  <use href="#R" x="246"/>
+  <path transform="translate(328)" fill-rule="evenodd" d="M22 0H52Q74 0 74 22V58Q74 80 52 80H22Q0 80 0 58V22Q0 0 22 0ZM22 20V60H52V20Z"/>
+  <use href="#R" x="437"/>
+  <path transform="translate(521)" d="M0 0H22V59H50V0H72V60Q72 80 52 80H20Q0 80 0 60Z"/>
+  <use href="#S" x="603"/>
+  <path transform="translate(683)" d="M0 0H22V30H51V0H73V80H51V50H22V80H0Z"/>
+ </g>
+ <path d="M0 0H130V16L121 10 119 4 22 3 7 11 3 36 0 64ZM0 985 8 994 87 998 120 992 130 960V1000H0ZM130 425 125 442 130 467ZM3 753 0 840V677Z" fill="#e6c194"/>
+ <path d="M1 0V1000M129 0V1000" stroke="#e8c095" stroke-width="3" stroke-dasharray="37 7 11 5 3 4 90 3"/>
+</svg>

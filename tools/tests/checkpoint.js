@@ -1,6 +1,6 @@
 // The checkpoint (v0.44.0): once the Gatekeeper falls, a later game over offers Continue, which flies on from the back of
 // its old arena. Jumps straight to each state (no gameplay): the Skiff parked in the arena and one forced hit on a
-// 1-HP Gatekeeper (Reduce motion, so the kill cinematic cuts), then a Skiff downed in Sector B by setting its shields
+// Gatekeeper with one crystal left (Reduce motion, so the kill cinematic cuts), then a Skiff downed in Sector B by setting its shields
 // to 0. Checks:
 //  - before the kill, the DEFEAT banner and the debrief are as before (Retry Level 1 / Debrief; no Continue)
 //  - the kill sets the checkpoint; the banner then leads with Continue (focused first), lists what it starts with, and
@@ -18,11 +18,11 @@ const {open,start}=require('./lib');
  const {browser,page,errors}=await open({viewport:{width:1280,height:800},hideDebug:true});await start(page,'solo');
  const idle=()=>page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:20000});
  const D=await page.evaluate(()=>{const D=__astroRush.DBG;__astroRush.setOpt('motion',true);return{A0:D.ARENA_Y0,IY:D.INNER_Y}});
- // park the Skiff in the arena with nothing else around it, then one forced hit on a 1-HP Gatekeeper
+ // park the Skiff in the arena with nothing else around it, then one forced hit on a Gatekeeper with one crystal left
  const killKeeper=(fuel,hull)=>page.evaluate(async([fuel,hull])=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;
   for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type)&&q.y<D.INNER_Y)q.alive=false;
   s.x=4;s.y=D.ARENA_Y0+1;s.alt=1;s.fuel=fuel;s.hull=hull;S.shot=false;S.phase='move';S.thrust=3;S.plan=1;S.cf=[];S.lance=[];A.syncRP();
-  const k=A.keeper;k.hp=1;A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();await A.doFire();
+  const k=A.keeper;Object.assign(k,{gems:['S'],hp:1});A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();await A.doFire();
   return{cp:A.cpOn(),fuel:s.fuel,score:S.score,log:S.log.some(l=>/^Checkpoint/.test(l.m))}},[fuel,hull]);
  // down in Sector B: fly on, knock out a Sector B turret, then lose the last shield
  const downInB=()=>page.evaluate(()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;s.x=4;s.y=D.INNER_Y+6;s.alt=1;A.syncRP();
@@ -94,7 +94,7 @@ const {open,start}=require('./lib');
  {const {browser,page,errors}=await open({viewport:{width:390,height:844},touch:true,dpr:SHOT?2:1,hideDebug:true});await start(page,'solo');
   await page.evaluate(()=>__astroRush.setOpt('motion',true));
   await page.evaluate(async()=>{const A=__astroRush,S=A.S,s=S.ship,D=A.DBG;for(const q of S.ents)if(['missile','fighter','turret','flak'].includes(q.type)&&q.y<D.INNER_Y)q.alive=false;
-   s.x=4;s.y=D.ARENA_Y0+1;s.alt=1;s.fuel=20;s.hull=3;S.shot=false;S.phase='move';S.thrust=3;S.plan=1;S.cf=[];S.lance=[];A.syncRP();A.keeper.hp=1;A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();await A.doFire()});
+   s.x=4;s.y=D.ARENA_Y0+1;s.alt=1;s.fuel=20;s.hull=3;S.shot=false;S.phase='move';S.thrust=3;S.plan=1;S.cf=[];S.lance=[];A.syncRP();Object.assign(A.keeper,{gems:['S'],hp:1});A.setAim('N');A.clearRolls();A.forceRolls(6);A.refresh();await A.doFire()});
   await page.waitForFunction(()=>__astroRush.S.phase==='move'&&!__astroRush.busy,null,{timeout:20000});
   await page.evaluate(()=>{const A=__astroRush,S=A.S,D=A.DBG;S.ship.y=D.INNER_Y+6;S.ship.hull=0;A.syncRP();endVoyage(false,'Your Skiff was blasted out of the sky.')});
   await page.waitForFunction(()=>!document.querySelector('#defeat').hidden,null,{timeout:15000});await page.evaluate(()=>defeatAct(null));await page.waitForTimeout(400);

@@ -18,7 +18,7 @@ const {open,start}=require('./lib');
   const flak=S.ents.find(e=>e.type==='flak'&&e.alive&&e.y>=3);r.flak1=await shoot(flak,1);r.flak2=await shoot(flak,1);
   const gen=S.ents.find(e=>e.type==='gen'&&e.alive&&e.y>=3);r.gen1=await shoot(gen,0);
   /* the Overmind: one spire, with its shield moved off */
-  await idle();const om=A.overmind;om.shields=[4];s.x=A.SPIRES[0];s.y=A.DBG.ZONE_Y+1;s.alt=1;s.hull=4;S.shot=false;S.phase='fire';S.cf=[];
+  await idle();const om=A.overmind;om.shields=[4];s.x=A.SPIRES[0];s.y=A.DBG.SPIRE_Y-3;s.alt=1;s.hull=4;S.shot=false;S.phase='fire';S.cf=[];
   S.ents.forEach(e=>{if(e.type==='missile')e.alive=false});A.refresh();A.setAim('N');A.clearRolls();A.forceRolls(6);heard.length=0;
   const hp=om.hp;await A.doFire();r.spire={hp0:hp,hp:om.hp,heard:heard.slice()};
   return{...r,on}});
