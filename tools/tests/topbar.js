@@ -90,4 +90,4 @@ const {open,start,ROOT}=require('./lib');const fs=require('fs'),path=require('pa
  /* the level readout stays just LEVEL for two pilots and the cadet run; the Score label still names the pilot */
  await page.evaluate(()=>__astroRush.newGame(2));await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});const d=await bar();out.duo=d.label+' / '+d.score;ok(out.duo==='Level / Pilot 1 score','duo label');
  await page.evaluate(()=>__astroRush.newTraining());await page.waitForFunction(()=>__astroRush.S.phase==='move',null,{timeout:20000});const t=await bar();out.train=t.lvl+' '+t.label;ok(out.train==='00 Level','cadet label');
- out.pass=!fail.length;out.fail=fail;console.log(JSON.stringify(out,null,1));console.log('errors',errors);await browser.close()})();
+ out.pass=!fail.length;out.fail=fail;console.log(JSON.stringify(out,null,1));console.log('errors',errors);await browser.close();if(fail.length||errors.length)process.exitCode=1})();

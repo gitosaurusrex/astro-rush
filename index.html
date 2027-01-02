@@ -944,7 +944,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
   <li><b>The Gatekeeper</b> guards the sealed inner wall at the end of Sector A. It carries three red crystals. Destroy all three and the wall sinks away. Each crystal can only be hit along its own line, from ALT 1 or 2: fire straight up its column for the middle crystal, up and to the right for its left crystal, up and to the left for its right crystal.</li>
   <li><b>Its shield is its Pylon.</b> While the Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, and stays down until the next one rises 2 turns later. That is your opening.</li>
   <li><b>The stomp.</b> Three red lines cross the arena. When your turn ends it lifts a leg as the crystals charge, and when the foot lands a plasma flare erupts on every red hex. The eruption reaches every altitude. Destroy a crystal from its line and that line doesn't erupt this turn. The flares then settle below ALT 3 and burn through your next two turns, so you can fly over them at ALT 3. Lower down, every flare you fly into costs one shield: cross two and stop in a third, and you lose three. Dropping into one from ALT 3 costs one as well. Staying in one is free until the next stomp hits it, and your ray passes through them.</li>
-  <li><b>Its walk.</b> After the stomp it walks 1 to 6 hexes left or right, turning back at the ends. Gold frames mark the two hexes it can reach, and it picks the one that leaves you the worse shot. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
+  <li><b>Its walk.</b> After the stomp it walks 1 to 6 hexes left or right, turning back at the ends. If a crystal breaks, it keeps walking until its remaining side crystal has three columns of room. Gold frames mark where it can stop, and it picks the one that leaves you the worse shot. It leaves 3 fuel and a perk you bank: tap the Perk row (or press P) when you want it. Once it falls, its arena is a checkpoint: if you go down later, Continue flies on from there.</li>
   <li><b>The approach.</b> The red glint in the haze marks the Overmind. Fly to a highlighted hex in the clouds to enter its domain. Wherever you cross, the fight starts with your Skiff in the middle of the back row, at the altitude you flew in on. The brighter 9 × 6 grid marks the playable area. The rear field seals out Sector B gunfire. On its first response the Overmind warns of a fan and launches a rocket. You get a turn to react before either fires or flies.</li>
   <li><b>The Overmind.</b> One hit on an open spire from ALT 0–2 knocks it out. Your ray reaches 4 hexes, or 6 with Overcharge. It starts with 4 shields, one fewer for each sector Pylon you destroyed; with both destroyed, its first arena Pylon also comes 2 turns late. Before each of your turns it moves its shields to the spires you can hit most easily, but one spire always stays open.</li>
   <li><b>Crossfire.</b> With five spires, the one with the nearest beam fires. At four or fewer, every surviving spire can fire. Destroy a spire to cancel just its fan. At three spires, one diagonal per fan can bounce off the rim. At two or fewer, both can bounce.</li>
@@ -980,7 +980,7 @@ body.fl #pulseAlert,body.cine #pulseAlert{display:none}
 {
 if(!window.THREE){document.getElementById('stage').insertAdjacentHTML('beforeend','<div class="err">The 3D engine could not load. Check your connection and reload the page.</div>');}
 else{
-const VERSION='0.54.1',RELEASED='2027-01-01';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
+const VERSION='0.54.2',RELEASED='2027-01-02';  // RELEASED matches this version's date in CHANGELOG.md; About shows both
 /* ---- playtest tuning: the numbers to change after a playtest, all in one place ---- */
 const TUNE={
  crossfireLines:1,   // the Overmind's crossfire lines each turn when crossfireFan is 0 (the cap is 3; 2 until v0.21.0)
@@ -1306,13 +1306,10 @@ function sfxFade(g,t=.03){if(g)g.gain.setTargetAtTime(0,AU.ctx.currentTime,t)}
    Returns the play's own gain, for sfxFade */
 /* render a sound ahead of its first play, so a heavy one doesn't stall the picture */
 function sfxWarm(name){if(!AU.ctx||!window.jsfxr||AU.buf[name])return;const p=SFX[name];AU.buf[name]=(Array.isArray(p)?p:[[0,p]]).map(([t,q])=>[t,sfxBuf(q)])}
-/* the same sound asked for twice at one moment would double in level and clip (two guns firing with die rolls Off): the second
-   plays 130 ms after the first, and the third after that (v0.53.7) */
-function sfxAt(name,t){const l=AU.last[name],same=l&&Math.abs(t-l.t)<.03;if(same&&l.n<3)l.n++;else if(!same)AU.last[name]={t,n:0};return t+AU.last[name].n*.13}
 function sfxPlay(name,delay=0,rate=1,vol=1){if(!AU.ctx||!window.jsfxr)return;const p=SFX[name];if(!p)return;const L=Array.isArray(p)?p:[[0,p]];
  sfxWarm(name);
  const g=AU.ctx.createGain();g.gain.value=vol;g.connect(AU.bus);
- const now=sfxAt(name,AU.ctx.currentTime+delay/1000),u=Math.random()*2-1;  // one pitch-variety roll per play, shared by the layers
+ const at=AU.ctx.currentTime*1000+delay,now=(window.SFXFX?SFXFX.cueTime(AU.last,name,at):at)/1000,u=Math.random()*2-1;  // one pitch-variety roll per play, shared by the layers
  AU.buf[name].forEach(([t,b],i)=>{if(!b)return;const s=AU.ctx.createBufferSource();s.buffer=b;if(rate!==1)s.playbackRate.value=rate;const fx=L[i][1].fx;
   (fx&&window.SFXFX?SFXFX.route(AU.ctx,s,fx,u):s).connect(g);s.start(now+t/1000/rate);AU.tail=Math.max(AU.tail,now+(t/1000+b.duration)/rate)});
  return g}
@@ -1333,7 +1330,11 @@ function setMusic(mood){if(SCK.el){AU.mood=mood;return}  // a sound check previe
  if(mood===AU.mood&&(AU.el||!AU.musOn))return;AU.mood=mood;
  if(AU.el){fadeOut(AU.el);AU.el=null}
  const m=MUSIC[mood];if(!AU.musOn||!m||!m.src)return;
- try{const a=musicNode(m);a.loop=m.loop;AU.el=a;AU.elAt=performance.now();const p=a.play();if(p&&p.then)p.then(()=>fadeIn(a,m.volume*AU.musVol)).catch(()=>{if(AU.el===a)AU.el=null});else fadeIn(a,m.volume*AU.musVol)}catch(e){AU.el=null}}
+ try{const a=musicNode(m);a.loop=m.loop;AU.el=a;AU.elAt=performance.now();const p=a.play();
+  // A mute or track switch may already be fading this player out. A late fade-in would cancel its cleanup.
+  const started=()=>{if(AU.el!==a||!AU.musOn)musicStop(a);else fadeIn(a,m.volume*AU.musVol)};
+  if(p&&p.then)p.then(started).catch(()=>{musicStop(a);if(AU.el===a)AU.el=null});else started()
+ }catch(e){if(AU.el)musicStop(AU.el);AU.el=null}}
 /* a track that broke, or that has sent nothing at all after 8 s, never starts by itself: drop it so it can be asked for again
    (v0.53.6). One paused from outside is left alone: the player may have put their own music on */
 function musDropStuck(){const a=AU.el;if(!a||!a.error&&(a.readyState||performance.now()-AU.elAt<8000))return;
@@ -1746,7 +1747,6 @@ const metal=(k,c,r=.45)=>{let m=MC.get(k);if(!m){m=new THREE.MeshStandardMateria
    solid meshes in material order, not back to front, so one that skips depth gets painted over by the deck or a piece
    behind it whenever their material happens to come later. That is how the health pips came and went (v0.42.1). */
 const glow=(k,c,op=1,add=true)=>{let m=MC.get(k);if(!m){const solid=op>=1&&!add;m=new THREE.MeshBasicMaterial({color:c,transparent:!solid,opacity:op,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:solid,toneMapped:false});MC.set(k,m)}return m};
-const clear=new THREE.MeshPhysicalMaterial({color:0xdff3ff,roughness:.05,metalness:0,transparent:true,opacity:.32,clearcoat:1,depthWrite:false});
 function rrShape(w,d,r){const s=new THREE.Shape(),x=w/2,y=d/2;r=Math.min(r,x,y);s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);return s}
 function rbox(w,h,d,b=.03,cr=.05){return G(`rb${w}|${h}|${d}|${b}|${cr}`,()=>{const g=new THREE.ExtrudeGeometry(rrShape(w-2*b,d-2*b,cr),{depth:Math.max(.002,h-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5});g.rotateX(-Math.PI/2);g.translate(0,b,0);return g})}
 function mesh(geo,m,x=0,y=0,z=0,parent){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;if(parent)parent.add(o);return o}
@@ -2088,7 +2088,6 @@ function dissolveArena(rm){const g=arenaG;if(!g)return Promise.resolve();
    parks the lines at mid-block, with no trail, as they stood before. */
 const WALL_RED=0xff2a48;   // every wall's bands (the outer wall's were cyan until v0.17.2, the inner walls' magenta and orange until v0.20.0)
 const wallScanU={uTime:{value:0},uTrail:{value:1}},WALL_SCAN_SPEED=.42;
-const rmMQ=matchMedia('(prefers-reduced-motion:reduce)');
 function wallScanMat(c,k=1){const key='scan'+c+(k===1?'':'|'+k);return MC.get(key)||(MC.set(key,new THREE.ShaderMaterial({
  uniforms:{uTime:wallScanU.uTime,uTrail:wallScanU.uTrail,uCol:{value:new THREE.Color(c)}},
  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,extensions:{derivatives:true},
@@ -2499,8 +2498,8 @@ function buildCrescent(parent,streaks,deepEdge){const parts=[[],[],[],[]],at=['p
    if(top<.03-deep)continue;
    if(Math.min(y,Y)>=0){piece(x,y,z,X,Y,Z);continue}
    const stops=[top,0,-1.5,-3.5,-6.5,-deep];for(let j=0;j<5;j++)piece(x,stops[j],z,x,stops[j+1],z)}}));
- const all=new THREE.BufferGeometry(),n=[0,0,0];
- at.forEach((name,k)=>{const list=parts.flat().map(p=>p[k]),out=new Float32Array(list.reduce((s,a)=>s+a.length,0));let o=0;for(const a of list){out.set(a,o);o+=a.length}
+ const all=new THREE.BufferGeometry(),pieces=parts.flat();
+ at.forEach((name,k)=>{const list=pieces.map(p=>p[k]),out=new Float32Array(list.reduce((s,a)=>s+a.length,0));let o=0;for(const a of list){out.set(a,o);o+=a.length}
   all.setAttribute(name,new THREE.BufferAttribute(out,k===2?2:3))});
  let start=0;parts.forEach((p,i)=>{const count=p.reduce((s,q)=>s+q[0].length/3,0);all.addGroup(start,count,i);start+=count});
  const m=mesh(all,[voidTop,...[0,1,2].map(i=>abyssMat(voidMat(402+i,1,1,streaks)))],0,0,0,parent);
@@ -2799,11 +2798,11 @@ const ringGeo=new THREE.RingGeometry(.17,.23,32).rotateX(-Math.PI/2);
 const chevGeo=(()=>{const sh=new THREE.Shape();sh.moveTo(-.13,-.01);sh.lineTo(0,.09);sh.lineTo(.13,-.01);sh.lineTo(.13,-.07);sh.lineTo(0,.03);sh.lineTo(-.13,-.07);sh.closePath();return new THREE.ShapeGeometry(sh).translate(0,-.01,0).rotateX(-Math.PI/2)})();
 const CHEV_GAP=.3,CHEV_SPEED=.22;   // spacing along the path and creep speed, in hexes and hexes per second
 function movePath(pts){const segs=[];let tot=0;for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len>1e-6){segs.push({a,b,len,s0:tot});tot+=len}}
- if(!tot)return;const n=Math.max(2,Math.round(tot/CHEV_GAP)),path={segs,tot,n};
+ if(!tot)return;const n=Math.max(2,Math.round(tot/CHEV_GAP)),path={segs,tot,n,items:[]};
  for(let i=0;i<n;i++){const g=new THREE.Group(),edge=new THREE.Mesh(chevGeo,om(0x14000a,.7)),fg=new THREE.Mesh(chevGeo,om(0xffffff,.95));
-  edge.scale.setScalar(1.4);edge.renderOrder=3;fg.renderOrder=4;fg.position.y=.002;g.add(edge,fg);g.position.y=.022;ovG.add(g);ovPulse.push({m:g,k:'chev',path,i})}
- chevPlace(path,ovPulse.filter(p=>p.path===path),0)}
-function chevPlace(path,items,t){const{segs,tot,n}=path,go=reduceMotion()?0:t*CHEV_SPEED;
+  edge.scale.setScalar(1.4);edge.renderOrder=3;fg.renderOrder=4;fg.position.y=.002;g.add(edge,fg);g.position.y=.022;ovG.add(g);path.items.push({m:g,i})}
+ ovPulse.push({k:'chev',path});chevPlace(path,0)}
+function chevPlace(path,t){const{segs,tot,n,items}=path,go=reduceMotion()?0:t*CHEV_SPEED;
  for(const p of items){const d=((p.i+.5)/n*tot+go)%tot;const sg=segs.find(q=>d<=q.s0+q.len)||segs[segs.length-1],k=(d-sg.s0)/sg.len;
   const x=sg.a[0]+(sg.b[0]-sg.a[0])*k,y=sg.a[1]+(sg.b[1]-sg.a[1])*k;p.m.position.x=x;p.m.position.z=-y;
   p.m.rotation.y=Math.atan2(-(sg.b[0]-sg.a[0]),sg.b[1]-sg.a[1]);
@@ -2873,7 +2872,7 @@ function drawFree(){if(!diceFree())return;const df=S.df;
 function clearOv(){ovG.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose()}if(o.geometry===tileGeo&&o.material.opacity<1)o.material.dispose()});ovG.clear()}
 const optAt=(x,y)=>hoverOpts.find(o=>o.x===x&&o.y===y&&o.a===S.plan)||null;
 function updateOverlays(t){
- const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.filter(e=>e.alive).length,S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d).join('.'),(S.posts||[]).map(p=>p.x+','+p.y).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,(keeper()||{}).x]):''].join('|');
+ const key=[S.phase,S.animOf,S.plan,S.thrust,S.shot,S.aim,S.ship.x,S.ship.y,S.ship.alt,hover?hover.x+','+hover.y:'',busy,sel?(sel.ship?'ship':sel.id):'',S.ents.reduce((n,e)=>e.alive?n+1:n,0),S.salv.map(c=>c.id).join('.'),S.perk?S.perk.k:'',S.tut?S.tut.i:'',S.cf.map(l=>l.sec+l.d+(l.direct||0)).join('.'),(S.lance||[]).map(l=>l.x+l.d).join('.'),(S.posts||[]).map(p=>p.x+','+p.y).join('.'),(overmind()||{shields:[]}).shields.join(''),S.bank?S.bank.k:'',S.df?JSON.stringify([S.df.py,S.df.kp,(keeper()||{}).x]):''].join('|');
  if(key!==ovKey){ovKey=key;clearOv();ovPulse=[];OUTL.want=null;
   hoverOpts=S.phase==='move'&&!busy?options():[];
   const tal=S.tut?tutAllowedMove():null;
@@ -2941,7 +2940,7 @@ function updateOverlays(t){
   const cm=coachMark();if(cm){const r=new THREE.Mesh(G('cring',()=>new THREE.RingGeometry(.4,.5,48).rotateX(-Math.PI/2)),om(0x55d8ff,1));r.position.set(cm[0],.03,-cm[1]);ovG.add(r);ovPulse.push({m:r,k:'ring'});
    if(S.tut&&S.phase==='move'&&!busy&&tutAllowedMove()){const d=new THREE.Mesh(G('cdisc',()=>new THREE.CircleGeometry(.4,48).rotateX(-Math.PI/2)),om(0x55d8ff,.22));d.position.set(cm[0],.028,-cm[1]);ovG.add(d)}}}
  syncOutline();
- for(const p of ovPulse){if(p.k==='chev'){if(p.i===0)chevPlace(p.path,ovPulse.filter(q=>q.path===p.path),t);continue}if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='cf')p.m.material.opacity=.12+.16*(.5+.5*Math.sin(t*5));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;}}
+ for(const p of ovPulse){if(p.k==='chev'){chevPlace(p.path,t);continue}if(p.k==='op')p.m.material.opacity=.25+.3*(.5+.5*Math.sin(t*8));if(p.k==='cf')p.m.material.opacity=.12+.16*(.5+.5*Math.sin(t*5));if(p.k==='spin')p.m.rotation.y=t*3;if(p.k==='ring'){const s=1+.18*Math.sin(t*4);p.m.scale.set(s,1,s)}if(p.k==='sel')p.m.rotation.y=t*.8;}}
 /* a warned line's red hexes: a soft fill and a bright frame on each hex. Used live (in ovG) and for the fade when it
    clears (fadeLance), so the two look the same. */
 function warningTile(x,y,parent,each){const m=tile(x,y,0xff3b5c,.2,.016);m.scale.set(.62,1,.62);if(OPT.cb){patTile(m,'cross',.75);m.scale.set(.8,1,.8)}
@@ -3317,7 +3316,7 @@ function unitData(){const s=S.ship;
  if(e.boss)notes.push(['cyan',e.boss==='gk'?'The Gatekeeper is shielded while this stands':`Next shield in ${plural(pylonCount(e),'turn')}`]);
  else if(e.type==='gen'){const o=overmind();notes.push(['cyan',`Overmind's starting shields: ${o?o.shields.length:0}`])}
  if(e.type==='keeper'&&e.sh)notes.push(['cyan',DiceFree.guarded(S.df)?'Shielded while its Pylon stands':'Shielded: the next hit only breaks the shield']);
- if(e.type==='keeper'){const gems=DiceFree.gemsOf(e);notes.push(['red',`Crystals left: ${gems.map(d=>GEM_NAME[d]+' (fire '+Object.keys(DiceFree.GEM_AT).find(q=>DiceFree.GEM_AT[q]===d)+')').join(', ')}`]);notes.push(['gold',`Plasma flares burn for ${plural(DiceFree.BURN,'turn')}`]);notes.push(['gold',`Next: walks ${plural(e.step,'hex','hexes')}, to ${[...new Set(keeperWays(e.x,e.step,s,DiceFree.gemsOf(e)).map(w=>cn(w.x,KEEP_Y)))].join(' or ')}`]);notes.push(['mag','Drops: a perk you bank and use when you choose']);notes.push(['fuel',`Wreck: +${TUNE.keeperFuel} fuel`]);notes.push(['','Holds the wall behind it sealed'])}
+ if(e.type==='keeper'){const gems=DiceFree.gemsOf(e);notes.push(['red',`Crystals left: ${gems.map(d=>GEM_NAME[d]+' (fire '+Object.keys(DiceFree.GEM_AT).find(q=>DiceFree.GEM_AT[q]===d)+')').join(', ')}`]);notes.push(['gold',`Plasma flares burn for ${plural(DiceFree.BURN,'turn')}`]);notes.push(['gold',`Next: walks ${[...new Set(keeperWays(e.x,e.step,s,gems).map(w=>plural(w.path.length,'hex','hexes')+', to '+cn(w.x,KEEP_Y)))].join(' or ')}`]);notes.push(['mag','Drops: a perk you bank and use when you choose']);notes.push(['fuel',`Wreck: +${TUNE.keeperFuel} fuel`]);notes.push(['','Holds the wall behind it sealed'])}
  return{name:sp.name,sub,coord:e.type==='overmind'?`${cn(0,SPIRE_Y)}–${cn(W-1,WALL_Y+1)}`:cn(e.x,e.y),tag,hp:[e.hp,hpMax],meta,row:hitRow(e),notes,tactic:e.boss?bossPylonTactic(e):TACTICS[e.type]}}
 function renderUnitCard(){const card=$('ucard');if(!S||!sel||!(sel.ship||selEnt()||selSalv())){card.hidden=true;return}
  const d=unitData();card.hidden=false;
@@ -3776,7 +3775,9 @@ cv.addEventListener('pointermove',e=>{
    drag.moved=true;const wpp=(camera.top-camera.bottom)/ch;const sinE=CAMDIR.y;
    const sa=Math.sin(isoAz()),ca=Math.cos(isoAz());
    const mvx=-dx*wpp*ca-dy*wpp/sinE*sa,mvz=dx*wpp*sa-dy*wpp/sinE*ca;pan.x+=mvx;pan.z+=mvz;camT.x+=mvx;camT.z+=mvz;drag.x=e.clientX;drag.y=e.clientY;return}}
- if(e.pointerType==='mouse'&&!FL.on){hover=cellAt(e);renderGuide()}});
+ if(e.pointerType==='mouse'&&!FL.on){
+  const next=cellAt(e);
+  if(next?.x!==hover?.x||next?.y!==hover?.y){hover=next;renderGuide()}}});
 cv.addEventListener('pointermove',e=>{const p=FL.ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>FL.ptrs.delete(e.pointerId));
 cv.addEventListener('pointercancel',e=>{if(drag&&drag.id===e.pointerId){drag=null;updateCursor()}});
@@ -4085,7 +4086,7 @@ function vSetup(o){const el=vEls(),r=stage.getBoundingClientRect(),w=r.width,h=r
   V.cam.fov=2*Math.atan(Math.tan(15*Math.PI/180)*side/H)*180/Math.PI;V.cam.updateProjectionMatrix();D.cam=V.cam}
   D.m=vDie(o.d20?'d20':'d6');V.sc.add(D.m);D.rest=dieRest(D.m,o.v);D.ax=VAX[o.v%3]}
  D.end=D.rm?VRM.hold+VRM.fade:VX.end;return D}
-function vAt(D,t){const {o,hole,wd,tag,stk,m}=D,X=VX,sk=D.at.corner?Math.min(D.RAD/334,(D.at.x-D.at.R*.24)/560):D.RAD/334;let k,ds=0,dq=null,hop=0,wo=0,wt='translate(-50%,-50%)',u=0,f=1,tagO;
+function vAt(D,t){const {o,hole,wd,tag,stk,m}=D,X=VX,sk=D.at.corner?Math.min(D.RAD/334,(D.at.x-D.at.R*.24)/560):D.RAD/334;let k,ds,dq=null,hop=0,wo,wt='translate(-50%,-50%)',u=0,f,tagO;
  if(D.rm){const a=vcl(t/VRM.in)*(1-vcl((t-VRM.hold)/VRM.fade));k=1;hole.style.opacity=a;ds=a>0?1:0;wo=vcl((t-VRM.word)/200)*(1-vcl((t-VRM.hold)/VRM.fade));tagO=a;if(V.r)D.cv.style.opacity=a;stk.forEach(e=>e.style.opacity=0)}
  else{k=veo(vcl(t/VT.open))*(1-vei(vcl((t-X.closeAt)/VT.close)));hole.style.opacity=t>=X.end?0:1;if(V.r)D.cv.style.opacity=1;
   const p=vcl((t-VT.dieIn)/VT.tumble),e=1-Math.pow(1-p,3),sw=vcl((t-X.out)/VT.out);
@@ -4259,15 +4260,6 @@ function tipFor(k){const s=S.ship;
  case'rules':return{t:'Rules',b:'The must-know rules on one sheet, with a link to the full codex: every unit, perk and hazard.'};
  case'new':return{t:'New game',b:'Back to the title screen, to start a 1 player game or a 2 player game on a freshly laid-out fortress.'};
  }return null}
-function pieceInfo(e){const r=S.radar[e.zone]?1:0;const n=SPEC[e.type].name;
- const d={turret:`Reaches 2 hexes in every direction. Hits ALT 0 on ${4+r}+, ALT 1 on ${5+r}+, ALT 2 ${r?'never':'on 6+'}, ALT 3 never. Destroy it from ALT 0.`,
-  flak:`${e.hp} hit${e.hp>1?'s':''} left. Reaches 2 hexes. Can't hit ALT 0; ALT 1 on ${5+r}+, ALT 2–3 on ${4+r}+. Your ray gun hits it from ALT 0 or 1.`,
-  fuel:'Shoot it from ALT 0 for +4 fuel and 100 points.',repair:'Shoot it from ALT 0 to restore 1 shield (up to 4), plus 100 points.',radar:`Spots for ${e.zone==='T'?'the cadet course':'Sector '+e.zone}. Destroy it from ALT 0 and those turrets need 1 more to hit.`,
-  overmind:`${plural(e.hp,'spire')} left. Shields cover spires ${e.shields.map(i=>SECT_NAME[i]).join(', ')||'none'}; open: ${openNames(e)}${e.down.length?`; knocked out: ${downNames(e)}`:''}. One hit on a crystal of an open spire knocks it out, from ALT 0–2, needing 3+ or 4+ by range.`,
-  gen:`${plural(e.hp,'hit')} left. Powers one of the Overmind's shields: destroy it from ALT 0 and that shield goes dark for good.`,
-  fighter:e.script?`A practice Dart at ALT ${e.alt}. On this course it holds still until you hit it. Line up in its column at its altitude and shoot.`:e.wait?`Waiting to launch at ALT ${e.alt}. Darts launch one a turn, nearest first. Until it launches it holds this hex and doesn't fire.`:e.hunt>0?`Hunting you at ALT ${e.alt}, for ${plural(e.hunt,'more turn')}. Each turn it flies up to ${TUNE.dartSpeed} hexes to get ${TUNE.dartLead} hexes ahead of you in your column (if it is already lined up closer, it holds there), climbing or diving up to 2 steps toward your altitude. It fires straight down its column: in your column, at your altitude and within 3 hexes ahead, it hits on 4+, unless another Dart (or anything else) at that altitude is in between. Your ray outranges it by one hex.`:`Breaking off at ALT ${e.alt}: it streaks away when the Overmind next responds.`,
-  missile:`Flying at ALT ${e.alt}. It flies up to ${rocketLimit(e)} hexes next, climbing or diving one level per hex. Pink dots mean it reaches you and hits on 3+. Shoot it down at its altitude, or slip past it: if it ends a move behind you, it overshoots.`}[e.type];
- return{t:`${n} · ${e.type==='overmind'?`A${SPIRE_Y+1}–I${L}`:cn(e.x,e.y)}`,b:esc(d)}}
 function rayNote(lz,s){return lz.k==='wall'?`The wall at ${cn(lz.x,lz.y)} blocks your beam at ALT ${s.alt}.`:lz.k==='fence'?`The force field at ${cn(lz.x,lz.y)} absorbs your beam at ALT ${s.alt}.`:
   lz.k==='shield'?`A shield covers spire ${SECT_NAME[lz.sec]}: your beam would be absorbed. ${arm(s.y)?'Aim at an open spire, or wait for the shields to slide.':'Line up on an open spire.'}`:
   lz.k==='dead'?`Spire ${SECT_NAME[lz.sec]} at ${cn(lz.x,lz.y)} is already knocked out: its dead walls absorb your beam.`:
@@ -4335,11 +4327,11 @@ function defaultGuide(){const s=S.ship;
  if(domain.entry)return{k:'The approach',t:'The Overmind awakens',b:'The bright hexes mark the arena. Tap the board or press Space to skip.'};
  if(CINE.on)return{k:'The arena',t:'The Gatekeeper falls',b:'The sealed wall sinks into the deck and the way on opens, then the arena powers down to plain hexes. Click or press Space to skip ahead.'};
  return{k:'The Overmind responds',t:'The Overmind\'s turn',b:diceFree()?'What it warned of happens, then it answers the hex you stopped on and warns again.':'Each enemy shot rolls one die, shown in a void that opens over the board.'}}
-function renderGuide(){drawThrust();if(!S)return;let g=null,k='Navicomputer',scan=false;
+function renderGuide(){drawThrust();if(!S)return;let g=null,k='Navicomputer';
  if(tipKey)g=tipFor(tipKey);
  const se=selEnt(),ss=selSalv(),onSel=hover&&(se&&covers(se,hover.x,hover.y)||ss&&ss.x===hover.x&&ss.y===hover.y);
  const prev=S.phase==='move'&&ghostOpt()&&!onSel;
- if(!g&&!prev&&sel&&(sel.ship||se||ss)){g=scanInfo();k='Tactics';scan=true}
+ if(!g&&!prev&&sel&&(sel.ship||se||ss)){g=scanInfo();k='Tactics'}
  if(!g){const d=defaultGuide();g=d;k=d.k}
 
  renderUnitCard();$('gk').textContent=k;$('gt').textContent=g.t;$('gb').innerHTML=g.b.startsWith('<')?g.b:`<p>${g.b}</p>`;
@@ -4696,7 +4688,6 @@ function spireDown(om,sec){om.down.push(sec);const x=secX(sec),y=hy(SPIRES[sec],
  // the shockwave through the arena starts at this spire
  if(domain.active&&!reduceMotion())domain.art.strike(x-W/2,.9,ZONE_Y+.5-y,performance.now()/1000);
  boom(x,y,2.2,0xff2e4d);shockRing(x,y,.04,0xff2e4d,2,700)}
-const step=(a,b)=>a+Math.sign(b-a);
 function combatRandom(){
  if(!S.lab)return Math.random();
  return rng(S.seed+Math.imul(S.lab.draw++,0x6D2B79F5))()
@@ -4829,7 +4820,7 @@ async function enemyPhase(){const s=S.ship;S.animOf='enemy';refresh();
  salvageTick();
  /* a hit this turn (yours or on the Skiff) plays out before your turn begins: explosion, sound, half a beat (hitSettle) */
  {const me=S;await hitSettle();if(S!==me||S.phase==='over')return}
- ST().alt[s.alt]++;S.turn++;sfx('turnEnd',OPT.dice==='off'?200:0);   // with no roll to wait for, it would start on top of the last shot
+ ST().alt[s.alt]++;S.turn++;sfx('turnEnd',window.SFXFX?SFXFX.turnDelay(OPT.dice==='off'):0);   // with no roll to wait for, it would start on top of the last shot
  await startTurn()}
 /* Fires the Overmind's warned crossfire all at once. hits: the lines the Skiff is on. from
    and endOf give a line's crystal and its far end, both at height z0. out(x,y,d): whether a beam leaving that hex runs out
@@ -4988,7 +4979,7 @@ function skiffDebris(x,y,z){const g=new THREE.Group();g.position.copy(wp(x,y,z))
   parts.push({m,v:new THREE.Vector3(Math.cos(a)*sp,1.4+Math.random()*2.4,Math.sin(a)*sp),w:new THREE.Vector3((Math.random()-.5)*14,0,(Math.random()-.5)*14),h:ember?.03:.02,rest:false})}
  const light=fxLights.find(l=>l.userData.free)||null;if(light){light.userData.free=false;light.color.set(0xffa050);light.position.copy(g.position);light.intensity=10}
  scene.add(g);FX.push({g,age:0,d:2600,k:'debris',parts,light,mats})}
-async function skiffExplode(){const s=S.ship,sp=RP.get('ship'),x=sp.x,y=sp.y,z=sp.z;
+async function skiffExplode(){const sp=RP.get('ship'),x=sp.x,y=sp.y,z=sp.z;
  for(const[i,dx,dy]of[[0,.12,-.08],[1,-.14,.06],[2,.05,.14]]){boom(x+dx,y+dy,z+(i%2?.08:-.02),i===2?0xffd34a:0xff8a2a);sfx('hullHit');shake=8+i*3;await wait(190)}
  wreck.gone=true;shake=26;flashT=0;
  boom(x,y,z,0xff4d5a);boom(x,y,z+.05,0xfff2c8);shockRing(x,y,z,0xffb070,4.5,700);shockRing(x,y,.03,0xff4fd8,6,900);skiffDebris(x,y,z);
@@ -5537,7 +5528,7 @@ let lastEnd=null;
 document.addEventListener('click',e=>{if(!e.target.closest('[data-debrief]')||!S||S.phase!=='over')return;const r=S.results[S.pilot]||{};lastEnd?showEnd(...lastEnd):showEnd(S.won,r.reason||'',S.won?S.ship.fuel*25+S.ship.hull*150:0)});
 function showEnd(won,reason,bonus){lastEnd=[won,reason,bonus];const k=S.kills;const rows=Object.keys(SPEC).filter(t=>k[t]).map(t=>`<tr><td>${SPEC[t].name} × ${k[t]}</td><td class="n">${(k[t]*SPEC[t].pts).toLocaleString()}</td></tr>`).join('');
  const bonusRow=won?`<tr><td>Bonus: ${S.ship.fuel} fuel, ${S.ship.hull} shields left</td><td class="n">${bonus.toLocaleString()}</td></tr>`:'';
- let tail='';
+ let tail;
  if(S.pilots>1&&S.pilot===0)tail=`<p>Pilot 2 flies the same fortress next and has to beat <b>${S.score.toLocaleString()}</b>.</p><div class="btns endb"><button class="primary" data-next>Pilot 2, take the controls</button><button data-solo>Quit to solo</button></div>`;
  else if(S.pilots>1){const[a,b]=S.results;const w=a.score===b.score?'Dead heat.':a.score>b.score?'Pilot 1 wins.':'Pilot 2 wins.';
   tail=`<h3>${w}</h3><table><tr><td>Pilot 1 ${a.won?'(Overmind down)':''}</td><td class="n">${a.score.toLocaleString()}</td></tr><tr><td>Pilot 2 ${b.won?'(Overmind down)':''}</td><td class="n">${b.score.toLocaleString()}</td></tr></table><div class="btns endb"><button class="primary" data-duo>New fortress</button><button data-again>Rematch, same fortress</button></div>`}
@@ -5688,7 +5679,9 @@ function hexTests(){const fail=[],ok=(c,m)=>{if(!c)fail.push(m)};
  return{passed:!fail.length,fail}}
 applyMotion();applyCb();
 window.__astroRush={opt:OPT,setOpt,reduceMotion,speedK,wait,get shake(){return shake},set shake(v){shake=v},att,attPlan,flyPlan,boxArt,unitArt,audio:{MUSIC,SFX,setMusic,sfx,get mood(){return AU.mood},get preview(){return SCK.k},get playing(){return AU.el&&AU.el.src},get on(){return{sfx:AU.sfxOn,music:AU.musOn}}},programs:()=>renderer.info.programs.length,graphicsMode,lite:LITE,low:lowPower,pan:()=>pan.toArray().map(v=>+v.toFixed(2)),freeLook:set=>{if(set&&FL.on){if(set.t)FL.t.set(set.t[0],0,set.t[2]);for(const k of['az','el','d'])if(set[k]!=null)FL[k]=set[k]}return{on:FL.on,paused:PAUSE.on,az:+FL.az.toFixed(3),el:+FL.el.toFixed(3),d:+FL.d.toFixed(2),cam:fcam.position.toArray().map(v=>+v.toFixed(2))}},gl:()=>({deckPPC,mirror:mirror?[mirror.target.width,mirror.target.height]:null,shadows:renderer.shadowMap.enabled,dpr:renderer.getPixelRatio(),tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,calls:renderer.info.render.calls,lost:renderer.getContext().isContextLost(),thumb:!!thumbR}),fxCount:()=>FX.length,aimPoint(d){const a=ovG.children.find(m=>m.userData.aim?.d===d)?.userData.aim;
- return a&&aimScreen(a.start.clone().lerp(a.end,.55),cv.getBoundingClientRect())},ovInfo:()=>{const n={aim:[],fill:0,red:0};ovG.children.forEach(m=>{if(m.userData.aim)n.aim.push(m.userData.aim.d);if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color.getHex()===0xff3b5c)n.red++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},outline:()=>({on:!!OUTL.g,id:OUTL.want&&OUTL.g?OUTL.want.e.id:null,sec:OUTL.want&&OUTL.g&&OUTL.want.e.type==='overmind'?OUTL.want.sec:null,meshes:OUTL.list.length,drawn:OUTL.drawn,colour:'#'+OUTL.col.getHexString(),stroke:TARGET_STROKE,red:RAY,pink:TARGET_PINK}),get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3());v.y+=id==='ship'?.05:(S.ents.find(q=>q.id===id)||{}).type==='overmind'?.6:isAir(S.ents.find(q=>q.id===id)||{type:'turret'})?.07:.25;v.project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,cpOn,cpKit,takeCheckpoint,continueFromCheckpoint,moveSearch,crossLines,pickCrossfire,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
+ return a&&aimScreen(a.start.clone().lerp(a.end,.55),cv.getBoundingClientRect())},ovInfo:()=>{const n={aim:[],fill:0,red:0};ovG.children.forEach(m=>{if(m.userData.aim)n.aim.push(m.userData.aim.d);if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color.getHex()===0xff3b5c)n.red++;else if((m.geometry===tileGeo||m.geometry===reachGeo)&&m.material.color&&m.material.color.getHex()===SC.ok)n.fill++;else if(m.geometry!==tileGeo&&m.geometry!==frameGeo&&m.material&&m.material.color&&m.material.color.getHex()===0xff3b5c&&m.material.opacity===.45)n.beams=(n.beams||0)+1;if(m.geometry===ringGeo)n.rings=(n.rings||0)+1});return n},fxInfo:()=>FX.map(f=>f.k+':'+Math.round(f.age)),frameErrors:()=>frameErr,get S(){return S},get sel(){return sel},outline:()=>({on:!!OUTL.g,id:OUTL.want&&OUTL.g?OUTL.want.e.id:null,sec:OUTL.want&&OUTL.g&&OUTL.want.e.type==='overmind'?OUTL.want.sec:null,meshes:OUTL.list.length,drawn:OUTL.drawn,colour:'#'+OUTL.col.getHexString(),stroke:TARGET_STROKE,red:RAY,pink:TARGET_PINK}),get busy(){return busy},tutStep:()=>tutStep(),cellScreen(x,y){const v=wp(x+.5,hy(x,y),0).project(camera),r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},screenOf(id){const g=id==='ship'?shipG:(EM.get(id)||{}).g;if(!g)return null;const v=g.getWorldPosition(new THREE.Vector3()),e=id==='ship'?null:S.ents.find(q=>q.id===id);
+ v.y+=id==='ship'?.05:e?.type==='overmind'?.6:e&&isAir(e)?.07:.25;
+ v.project(camera);const r=cv.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},pose(id){const r=EM.get(id);if(!r)return null;const o=r.g.rotation;return{yaw:+o.y.toFixed(2),pitch:+o.x.toFixed(2),bank:+o.z.toFixed(2)}},options,loopOpt,choicesFor,get loopFx(){return{...loopFx}},doMove,doFire,doHold,panelView,laser,setPlanTo,setAim,refresh,newGame,newTraining,startTurn,cpOn,cpKit,takeCheckpoint,continueFromCheckpoint,moveSearch,crossLines,pickCrossfire,lanceLines,keeperPhase,closedSecs,canFire,TUNE,get keeper(){return keeper()},SECTIONS,SPIRES,SPIRE_Y,
  arm,get overmind(){return S&&overmind()},get perkAsk(){return CH.hold&&CH.acts?CH.acts.map(a=>a.t):null},syncRP(){syncRP();if(domain.active!==domainWanted())domainView(domainWanted())},SALVAGE,dropChance,rollSalvage,setSel,cmCount:()=>CM.size,
  hexTests,hex:{hexStep,hexDist,hexLine,hexNeighbors,hy},makeLayout,trapHexes,gunCluster,get genStats(){return genStats},dropAt(x,y,kind,perk){const c={id:S.nextId++,x,y,kind,perk:perk||null,src:'flak',born:S.turn,left:SALVAGE.lifetime};S.salv.push(c);ovKey='';refresh();return c.id}};
 /* state-changing test helpers only load with ?debug in the address */

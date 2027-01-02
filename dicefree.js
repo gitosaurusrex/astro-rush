@@ -115,7 +115,8 @@ function limits(g, gems) {
 // order, and the one it stops on.
 function walk(g, x, dir, n, ship, [lo,hi] = [0,g.W-1]) {
   const path = [], step = () => { if (x+dir < lo || x+dir > hi) dir = x < lo ? 1 : x > hi ? -1 : -dir; x += dir; path.push(x) };
-  for (; n > 0; n--) step();
+  // A crystal can break while the boss is outside the new limits. Finish the walk inside them.
+  for (n = Math.max(n, lo-x, x-hi); n > 0; n--) step();
   if (ship && ship.y === g.KEEP_Y && ship.x === x) step();
   return {path,x}
 }

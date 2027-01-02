@@ -97,5 +97,23 @@ function route(ctx,src,fx,u){if(!fx)return src;
 /* the game's side: an AudioBuffer in, an AudioBuffer out */
 function applyBuffer(buf,fx,ctx){if(!buf||!has(fx))return buf;const y=apply(buf.getChannelData(0),fx,buf.sampleRate);
  const b=ctx.createBuffer(1,y.length,buf.sampleRate);b.copyToChannel(y instanceof Float32Array?y:Float32Array.from(y),0);return b}
-root.SFXFX={DEFS,ORDER,PLAY,ALL,apply,applyBuffer,route,has,val};
+// Game and Workbench use milliseconds. Space near-simultaneous copies of a sound,
+// and leave room for the last shot when there is no roll to wait for.
+function cueTime(last,key,ms){
+ const prev=last[key];
+ if(!prev||Math.abs(ms-prev.at)>=30){last[key]={at:ms,count:0};return ms}
+ prev.count=Math.min(3,prev.count+1);
+ return ms+130*prev.count
+}
+const turnDelay=diceOff=>diceOff?200:0;
+const fastRate=['wallRumble','pulseSweep','laserCharge','mirrorSignal','mirrorDeploy','mirrorRetract'];
+function sceneTimes(steps,speed,rollMs,gameTiming){
+ const last=Object.create(null);
+ return steps.map(([k,wait,delay=0,rolls=0,pinned=false])=>{
+  let t=wait*speed+rolls*rollMs+delay;
+  if(gameTiming&&!pinned)t=cueTime(last,k,t+(k==='turnEnd'?turnDelay(rollMs===0):0));
+  return {k,t,rate:fastRate.includes(k)?1/speed:1}
+ })
+}
+root.SFXFX={cueTime,turnDelay,sceneTimes,DEFS,ORDER,PLAY,ALL,apply,applyBuffer,route,has,val};
 })(typeof window!=='undefined'?window:globalThis);

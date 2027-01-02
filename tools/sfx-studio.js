@@ -1,11 +1,11 @@
 /* Workbench-only editor state. Keep the v1 edit store separate for compatibility. */
 'use strict';
 const Studio=(()=>{
- const store='astroRush.studio.v2',mobile=matchMedia('(max-width: 1020px)');
+ const mobile=matchMedia('(max-width: 1020px)');
  const saved={stars:[],takes:[],projects:[],scenes:[]};
- try{Object.assign(saved,JSON.parse(localStorage.getItem(store)))}catch{}
+ try{Object.assign(saved,JSON.parse(localStorage.getItem(STUDIO_STORE)))}catch{}
  function persist(){
-  try{localStorage.setItem(store,JSON.stringify(saved));return true}
+  try{localStorage.setItem(STUDIO_STORE,JSON.stringify(saved));return true}
   catch{toast('Storage unavailable. Export your edits before leaving.');return false}
  }
  const favorite=k=>saved.stars.includes(k);

@@ -512,12 +512,6 @@ function create(R) {
   }
 
   /* ---------------- the one-turn heuristic ---------------- */
-  /* chance of losing at least k shields to independent hits with chances ps */
-  function tail(ps, k) {
-    if (k <= 0) return 1; const P = new Float64Array(k + 1); P[0] = 1;   // P[j] = chance of exactly j (P[k] = k or more)
-    for (const p of ps) { for (let j = k; j >= 1; j--) P[j] = j === k ? P[j] + P[j - 1] * p : P[j] * (1 - p) + P[j - 1] * p; P[0] *= 1 - p; }
-    return P[k];
-  }
   /* what the Overmind's response would do to a Skiff that ends its move at (x,y,a): a list of {p, i} hit chances
      (i: the piece's index, so a shot that kills it removes its threat). Dart and rocket flight is deterministic. */
   const TP = new Float64Array(64), TI = new Int16Array(64), DF = { x: 0, y: 0, alt: 0 }, DS = { x: 0, y: 0, alt: 0 };

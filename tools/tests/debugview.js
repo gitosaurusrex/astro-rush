@@ -195,11 +195,23 @@ const turns=+(process.argv[2]||6);
   const t=await pg.evaluate(()=>__dvViewer.dump()),marks=await pg.evaluate(()=>document.querySelectorAll('polygon.dv-next').length);
   ok(!pe.length&&/next Pylon in 1 at H60/.test(t)&&/always hits/.test(t)&&marks===1,'viewer opens a format 5 file: '+pe.join('; '));
   if(SHOT)await pg.screenshot({path:SHOT+'-viewer-free.png'});await pg.close()
+  // A newly narrowed rail in format 5. Files before v0.54.2 show the original short walk.
+  for(const updated of [true,false]){
+   const file=structuredClone(free.gk),state=file.snaps.at(-1).S;
+   if(!updated)delete file.rules.KEEP_RETURN;
+   Object.assign(state.ents.find(e=>e.type==='keeper'),{x:0,gems:['SW'],step:1,hp:1});
+   const viewer=await browser.newPage();await viewer.goto('file://'+path.join(ROOT,'tools','replay.html'));
+   await viewer.setInputFiles('#pick',{name:'edge.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
+   await viewer.waitForFunction(()=>window.__dvViewer,null,{timeout:10000});
+   const dump=await viewer.evaluate(()=>__dvViewer.dump());
+   ok(dump.includes(updated?'walks 3 to D35':'walks 1 to B35'),'edge walk follows the version recorded in the replay');
+   await viewer.close()
+  }
   /* a format 4 file, from before the stomp: laser beams, the relay's too, and the rail */
-  const old=free.gk,q=old.snaps.at(-1).S,o4=path.join(os.tmpdir(),'dv-format4.json');old.formatVersion=4;delete old.rules.KEEP_EDGE;for(const n of old.snaps){delete n.S.posts;for(const e of n.S.ents)delete e.gems}
+  const old=free.gk,q=old.snaps.at(-1).S,o4=path.join(os.tmpdir(),'dv-format4.json');old.formatVersion=4;delete old.rules.KEEP_EDGE;delete old.rules.KEEP_RETURN;for(const n of old.snaps){delete n.S.posts;for(const e of n.S.ents)delete e.gems}
   q.ents.find(e=>e.type==='keeper').hp=2;q.lance=[{d:'S',x:4,hexes:[[4,33],[4,32]]},{d:'S',x:6,relay:true,hexes:[[6,34],[6,33]]}];fs.writeFileSync(o4,JSON.stringify(old));
   const p4=await browser.newPage({viewport:{width:1440,height:900}}),e4=[];p4.on('pageerror',e=>e4.push(e.message));await p4.goto('file://'+path.join(ROOT,'tools','replay.html'));await p4.setInputFiles('#pick',o4);await p4.waitForFunction(()=>window.__dvViewer,null,{timeout:10000});
   const d4=await p4.evaluate(()=>({t:__dvViewer.dump(),rail:!!document.querySelector('.dv-board polyline[stroke="#ffc94a"]')}));
   ok(!e4.length&&/2\/3 HP/.test(d4.t)&&/LASER BEAM GL S from the Gatekeeper at/.test(d4.t)&&/LASER BEAM GR S from the Gatekeeper's relay/.test(d4.t)&&d4.rail,'viewer opens a format 4 file with the old beams: '+e4.join('; '));await p4.close()}
  console.log(JSON.stringify({passed:!fail.length,fail,turn:live.turn,history:live.hist.turns,replayTop:rep.top},null,1));
- console.log('errors',errors);await browser.close();process.exit(fail.length?1:0)})();
+ console.log('errors',errors);await browser.close();process.exit(fail.length||errors.length?1:0)})();

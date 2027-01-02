@@ -353,7 +353,7 @@ function playTurn(G, st) {
     }
     const live = G.ents.filter(e => e.alive && e.type === 'missile').length;
     if (G.wall) {
-      const v = d6(G); const n = G.shields.length; if (v <= 2) G.shields = G.shields.map(i => (i + 4) % 5); else if (v >= 5) G.shields = G.shields.map(i => (i + 1) % 5);
+      const v = d6(G); if (v <= 2) G.shields = G.shields.map(i => (i + 4) % 5); else if (v >= 5) G.shields = G.shields.map(i => (i + 1) % 5);
       if (s.y >= 29) { const cf = crossfire(G, s.x); if (cf.has(s.x + ',' + s.y)) { if (d6(G) >= (s.alt === 3 ? 5 : 4)) dmg(G, 1, 'overmind'); if (s.hull <= 0) return; } }
       if (s.y >= 27 && live < (G.opt.rockets || 2)) { const sc = shieldCols(G); const open = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(c => !sc.has(c)).sort((a, b) => Math.abs(a - s.x) - Math.abs(b - s.x)); G.ents.push({ type: 'missile', x: open[0], y: 33, alt: Math.floor(G.R() * 3), id: G.nextId++, hp: 1, alive: true }); }
     } else {
@@ -572,7 +572,7 @@ function p2TurnBot(G, st, ap, opt) {
   p2Enemy(G);
 }
 function p2Turn(G, st) {
-  const g = game(), T = g.TUNE, s = G.ship; G.turn++; G.was = { x: s.x, y: s.y, alt: s.alt };
+  const s = G.ship; G.turn++; G.was = { x: s.x, y: s.y, alt: s.alt };
   if (PK) PK.turnStart(G);
   else {
     if (G.perk && G.turn > G.perk.until) G.perk = null;

@@ -4,6 +4,15 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.54.2] - 2027-01-02
+
+### Fixed
+- Turning music off while a track loads now stops it. Switching tracks also stops the previous one.
+- The Gatekeeper finishes its walk clear of the edge even when you just broke a side crystal.
+- Older links to the Gatekeeper's attack and the Overmind's shields open the right sections again.
+- The Audio Workbench spaces out simultaneous shots and the turn chime as the game does. Manually timed cues keep their start times.
+- Moving from GitHub Pages? Open the [old Workbench](https://gitosaurusrex.github.io/astro-rush/tools/sfx.html) in the browser you used there. Download your backup and use Import in the [new Workbench](https://astro-rush.vercel.app/tools/sfx.html). Full backups include edits, projects, takes, stars and custom scenes. Back up existing work before replacing it.
+
 ## [0.54.1] - 2027-01-01
 
 ### Changed

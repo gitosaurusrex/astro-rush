@@ -58,13 +58,13 @@ const report=!!process.env.REPORT,fails=[],ok=(c,m)=>{if(report)return;if(!c){fa
   for(const k in M){const b=await L.decode(M[k].src),g=20*Math.log10(M[k].volume);L.tracks[k]=b;out[k]=[L.integrated(b,opening[k])+g,L.peak(b)+g]}return out},OPENING);
  for(const k in mus){console.log('  '+k.padEnd(18),mus[k][0].toFixed(1).padStart(6),mus[k][1].toFixed(1).padStart(6));ok(Math.abs(mus[k][0]-TRACKS[k])<=.7,`${k} music is ${mus[k][0].toFixed(1)} LUFS, should be about ${TRACKS[k]}`)}
  console.log('scenes, die rolls Off: peak in dBFS of the effects alone, then over the music (the middle and the worst of 30 moments)');
- const scenes=await page.evaluate(async music=>{const L=__loud,M=__astroRush.audio.MUSIC,out=[],FAST=['laserCharge','mirrorSignal','mirrorDeploy','mirrorRetract','pulseSweep','wallRumble'];
+ const scenes=await page.evaluate(async music=>{const L=__loud,M=__astroRush.audio.MUSIC,out=[];
   for(const sc of SFX_NOTES.scenes){if(/reveals itself/.test(sc.name))continue;   // pulsemix.js meters the real one, with its own volumes
    const track=music.find(([re])=>new RegExp(re,'i').test(sc.name))[1];
    for(const speed of[1,.5]){let alone=-99,over=-99;const all=[];
-    /* as the game does: the same sound asked for twice at once plays 130 ms apart (sfxAt), and with die rolls Off the turn's end waits 200 ms */
+    const times=SFXFX.sceneTimes(sc.steps,speed,0,true);  // Die rolls Off
     for(let n=0;n<3;n++){const bufs={};for(const[k]of sc.steps)bufs[k]=bufs[k]||await L.layers(k);
-     const seen={},b=await L.mix(sc.steps.map(([k,w,d=0])=>{const at=w*speed+d+(k==='turnEnd'?200:0),n=seen[k+at]=(seen[k+at]??-1)+1;return[bufs[k],at+130*n,FAST.includes(k)?1/speed:1]}));alone=Math.max(alone,L.peak(b));
+     const b=await L.mix(times.map(({k,t,rate})=>[bufs[k],t,rate]));alone=Math.max(alone,L.peak(b));
      if(!track)continue;const t=L.tracks[track],g=M[track].volume,x=[0,1].map(c=>b.getChannelData(c)),y=[0,1].map(c=>t.getChannelData(Math.min(c,t.numberOfChannels-1)));
      for(let i=0;i<10;i++){const at=Math.floor(Math.random()*Math.max(1,t.length-b.length));let p=0;for(const c of[0,1])for(let j=0;j<b.length;j++)p=Math.max(p,Math.abs(x[c][j]+g*(y[c][at+j]||0)));over=Math.max(over,20*Math.log10(p));all.push(20*Math.log10(p))}}
     all.sort((a,b)=>a-b);

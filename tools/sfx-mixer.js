@@ -15,6 +15,7 @@ const Mixer=(()=>{
  }
  function load(i){
   stopAll();reset();id=i;scene=clone(choices()[i]||NOTES.scenes[0]);
+  if(i<NOTES.scenes.length)scene.gameTiming=true;
   Object.assign(options,scene.mix);
   if(scene.dice)S.dice=scene.dice;
   if(scene.speed)S.speed=scene.speed;
@@ -74,7 +75,7 @@ const Mixer=(()=>{
   $('saveScene').onclick=()=>{
    const name=$('sceneName').value.trim();
    if(!name)return toast('Name this scene first.');
-   const copy={name,steps:clone(scene.steps),mix:{...options},speed:S.speed,dice:S.dice||'normal'};
+   const copy={name,steps:clone(scene.steps),gameTiming:!!scene.gameTiming,mix:{...options},speed:S.speed,dice:S.dice||'normal'};
    Studio.saved.scenes.push(copy);
    if(!Studio.persist()){Studio.saved.scenes.pop();return}
    load(choices().length-1);renderCtx();toast('Saved '+name);
@@ -86,7 +87,7 @@ const Mixer=(()=>{
   $('cueAdd').onclick=()=>{
    if(scene.steps.length>=48)return toast('Maximum 48 cues per scene.');
    const next=Math.max(...sceneTimes(scene).map(x=>x.t))+250;
-   scene.steps.push([S.sel,0,Math.min(60000,Math.round(next))]);changed();
+   scene.steps.push([S.sel,0,Math.min(60000,Math.round(next)),0,true]);changed();
   };
   box.oninput=e=>{
    const t=e.target,k=t.dataset.mix;
@@ -97,7 +98,7 @@ const Mixer=(()=>{
    if(d.mix)options[d.mix]=t.type==='checkbox'?t.checked:t.type==='range'||t.type==='number'?Math.max(0,+t.value||0):t.value;
    if(d.mix==='music')box.querySelector('[data-mix=musicAt]').disabled=!t.value;
    else if(d.key!=null)scene.steps[d.key][0]=t.value;
-   else if(d.time!=null)scene.steps[d.time]=[scene.steps[d.time][0],0,Math.min(60000,Math.max(0,Math.round(+t.value)))];
+   else if(d.time!=null)scene.steps[d.time]=[scene.steps[d.time][0],0,Math.min(60000,Math.max(0,Math.round(+t.value))),0,true];
    else return;
    changed();
   };
@@ -138,11 +139,16 @@ const Mixer=(()=>{
   if(!rendered){
    const c=$('mixPlot').getContext('2d');
    c.clearRect(0,0,c.canvas.width,c.canvas.height);c.fillStyle='#8193ae';c.font='13px system-ui';
-   const times=sceneTimes(scene).filter(x=>S.game[x.k]);
-   const total=Math.max(.25,...times.map(x=>x.t/1000+renderV(S.ctxOn==='b'?cur(x.k):S.game[x.k]).length/44100/x.rate));
-   times.forEach(({t,k,rate},i)=>{
+   // Only the layer end times are needed here. Avoid allocating and summing two waveforms per cue.
+   const times=sceneTimes(scene).filter(x=>Object.hasOwn(S.game,x.k)).map(({k,t,rate})=>{
+    const layers=layersOf(S.ctxOn==='b'?cur(k):S.game[k]);
+    const samples=Math.max(1,...layers.map(([delay,p])=>Math.round(delay*44.1)+renderP(p).length));
+    return {start:t/1000,duration:samples/44100/rate}
+   });
+   const total=Math.max(.25,...times.map(x=>x.start+x.duration));
+   times.forEach(({start,duration},i)=>{
     c.fillStyle=['#65d9f4','#ffc36a','#bca5ff'][i%3];
-    c.fillRect(t/1000/total*c.canvas.width,25+(i%5)*20,Math.max(3,renderV(S.ctxOn==='b'?cur(k):S.game[k]).length/44100/rate/total*c.canvas.width),12);
+    c.fillRect(start/total*c.canvas.width,25+(i%5)*20,Math.max(3,duration/total*c.canvas.width),12);
    });
    return;
   }

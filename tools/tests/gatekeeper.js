@@ -60,6 +60,14 @@ const {open,start}=require('./lib');
   if(w.x!==p[p.length-1]||w.x===q||p.some(c=>c<0||c>=D.W)||p.some((c,i)=>i&&Math.abs(c-p[i-1])!==1)||(q<0?w.path.length!==v:![v,v+1].includes(w.path.length)))bad.push([x,d,v,q])}
   return{bad:bad.slice(0,5),turn:D.keeperWalk(7,1,4,null)}});
  ok(!out.walk.bad.length,'the walk is 1 hex a pip, on its row, never ending on the Skiff');ok(out.walk.turn.x===5,'it turns back at the end of its row');
+ // A hit can narrow the rail before a short stride. Include a Skiff on the first legal stop.
+ out.wounded=await page.evaluate(()=>{const D=__astroRush.DBG,bad=[];
+  for(const gem of ['SW','SE'])for(let x=0;x<D.W;x++)for(const d of [-1,1])for(let n=1;n<=6;n++)for(let q=-1;q<D.W;q++){
+   if(x===q)continue;
+   const w=D.keeperWalk(x,d,n,{x:q,y:D.KEEP_Y},[gem]),p=[x,...w.path];
+   if(w.x===q||(gem==='SW'?w.x<3:w.x>D.W-4)||p.some((c,i)=>c<0||c>=D.W||i&&Math.abs(c-p[i-1])!==1))bad.push([gem,x,d,n,q])}
+  return bad.slice(0,5)});
+ ok(!out.wounded.length,'a wounded Gatekeeper finishes inside the new limits and clear of the Skiff');
  // the Gatekeeper's turn: walk 1 hex the way the preview says, warn of its lines
  out.slide=await page.evaluate(async()=>{const A=__astroRush,S=A.S;S.lance=[];A.clearRolls();await A.keeperPhase();S.lance=[];S.ship.hull=4;A.keeper.x=4;A.keeper.step=1;const q=S.ship,said=A.bossAnswer({x:q.x,y:q.y,a:q.alt}).x;await A.keeperPhase();
   return{x:A.keeper.x,said,lance:S.lance.map(l=>({d:l.d,n:l.hexes.length,ys:l.hexes.map(h=>h[1])}))}});

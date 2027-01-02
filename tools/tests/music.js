@@ -29,4 +29,19 @@ const {open}=require('./lib');const path=require('path');
  ok(s.made===1&&s.on===0,'a track still loading is given time '+JSON.stringify(s));
  await page.waitForTimeout(7300);mode='ok';await tap();await page.waitForTimeout(1200);s=await st();
  ok(s.made===2&&s.on===1,'one that never answered is asked for again and plays '+JSON.stringify(s));
+ // Change the selection between native playback starting and the game's promise handler running.
+ for(const mute of [true,false]){
+  const result=await page.evaluate(async mute=>{
+   const native=HTMLMediaElement.prototype.play;__made.length=0;
+   HTMLMediaElement.prototype.play=function(){
+    HTMLMediaElement.prototype.play=native;
+    return native.call(this).then(()=>{if(mute)toggleMusic();else setMusic('keeper')})};
+   setMusic('level');
+   await new Promise(resolve=>setTimeout(resolve,1500));
+   const state=__made.map(a=>a.paused);
+   if(mute)toggleMusic();
+   return state},mute);
+  ok(result.join()===(mute?'true':'true,false'),'pending player stops on '+(mute?'mute':'track change')+' '+result);
+  if(mute){await set('boss');await page.waitForTimeout(900)}
+ }
  const bad=errors.filter(e=>!/401/.test(e));console.log('errors',JSON.stringify(bad));await browser.close();process.exit(fails||bad.length?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -43,7 +43,11 @@ page index.html /
 page 404.html /
 page manual/index.html /manual/
 for f in manual/*.html tools/*.html; do
-  [ "$f" = manual/index.html ] || page "$f" "/$f"
+  case "$f" in
+    manual/index.html) ;;
+    tools/sfx.html) mkdir -p "$out/tools"; cp .github/pages-redirect/workbench.html "$out/$f" ;;
+    *) page "$f" "/$f" ;;
+  esac
 done
 mkdir -p "$out/assets"
 cp assets/banner.png "$out/assets/"

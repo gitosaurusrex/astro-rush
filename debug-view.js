@@ -37,9 +37,9 @@ const A=window.__astroRush,FILE=window.__dvReplay||null,GAME=!FILE&&!!(A&&A.DBG)
    height, the to-hit rolls of the warned laser lines, the approach zone's floor and which pieces can drop salvage */
 const RULES=GAME?(D=>({FIGHT_START:D.FIGHT_START,SPEC:D.SPEC,VERSION:D.VERSION,SECT_NAME:D.SECT_NAME,ZONE_Y:D.ZONE_Y,WALL_Y:D.WALL_Y,SPIRE_Y:D.SPIRE_Y,SPIRES:D.SPIRES,MAXROW:D.MAXROW,W:D.W,L:D.L,COLS:D.COLS,
  OUTER_Y:D.OUTER_Y,INNER_Y:D.INNER_Y,ARENA_Y0:D.ARENA_Y0,KEEP_Y:D.KEEP_Y,SECTIONS:A.SECTIONS,ghostPenalty:D.SALVAGE.ghostPenalty,
- KEEP_WAKE:D.KEEP_WAKE,KEEP_STRIDE:A.TUNE.keeperStride,KEEP_EDGE:DiceFree.EDGE,OM_WAKE_Y:D.OM_WAKE_Y,ROCKET_Y:D.ROCKET_Y,FIRST_FLIGHT:A.TUNE.firstRocketFlight,SEAL_W:D.SEAL_W,ZONE_FLOOR:true,SALV_TYPES:Object.keys(D.SALVAGE.base)}))(A.DBG):FILE.data.rules;
+ KEEP_WAKE:D.KEEP_WAKE,KEEP_STRIDE:A.TUNE.keeperStride,KEEP_EDGE:DiceFree.EDGE,KEEP_RETURN:true,OM_WAKE_Y:D.OM_WAKE_Y,ROCKET_Y:D.ROCKET_Y,FIRST_FLIGHT:A.TUNE.firstRocketFlight,SEAL_W:D.SEAL_W,ZONE_FLOOR:true,SALV_TYPES:Object.keys(D.SALVAGE.base)}))(A.DBG):FILE.data.rules;
 /* replays from before v0.21 carry no spires: they draw with today's layout */
-const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS,SECTIONS}=RULES,SPIRE_Y=RULES.SPIRE_Y??WALL_Y-1,SPIRES=RULES.SPIRES||[0,2,4,6,8],VERSION=GAME?RULES.VERSION:FILE.data.game;
+const {SPEC,SECT_NAME,ZONE_Y,WALL_Y,W,L,COLS}=RULES,SPIRE_Y=RULES.SPIRE_Y??WALL_Y-1,SPIRES=RULES.SPIRES||[0,2,4,6,8],VERSION=GAME?RULES.VERSION:FILE.data.game;
 /* hex geometry, the same as the game's (flat-topped hexes in offset columns; tools/tests/debugview.js compares them) */
 const cube=(x,y)=>{const z=y-(x-(x&1))/2;return[x,-x-z,z]};
 const hexDist=(ax,ay,bx,by)=>{const p=cube(ax,ay),q=cube(bx,by);return Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]),Math.abs(p[2]-q[2]))};
@@ -78,10 +78,8 @@ const odds=n=>n===1?'always':n+'+';
 const needOn=(k,S)=>freeOn(S)?1:NEED&&NEED[k]!=null?NEED[k]+(S.ship.alt>=3?1:0):null;
 /* the Gatekeeper's gems, by the way each one's line runs; stomps: whether this state has the stomp (format 5) */
 const GEM={SW:'left crystal',S:'middle crystal',SE:'right crystal'},stomps=S=>!!S.posts;
-/* the warned laser lines: the Overmind's crossfire (one shared roll across all warned spires) and the Gatekeeper's laser
-   beams (its fan of three since v0.33.0; S.lance in the game's state) */
-const onLine=(l,x,y)=>l.hexes.some(([a,b])=>a===x&&b===y);
-/* the same for the Skiff: in a boss fight, relay beams and the reflected part of a beam pass beneath ALT 3 (DiceFree.strikes) */
+/* The Gatekeeper's stomp and the beams in old replays use S.lance. Against the Overmind,
+   ALT 3 clears relay beams and the reflected part of a beam (DiceFree.strikes). */
 const onSkiff=(l,S)=>{const{x,y,alt}=S.ship,i=l.hexes.findIndex(([a,b])=>a===x&&b===y);return i>=0&&!(freeOn(S)&&alt>2&&(l.relay||l.direct&&i>=l.direct))};
 function warned(S){return[...(S.cf||[]).map(l=>({l,k:'crossfire',nm:`XF ${SECT_NAME[l.sec]}-${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`spire ${SECT_NAME[l.sec]}`})),
  ...(S.lance||[]).map(l=>stomps(S)?{l,k:'stomp',nm:`ST ${l.d}`,from:`the Gatekeeper's ${GEM[l.d]} at ${cn(l.x,KEEP_Y)}`}:({l,k:'laser',nm:`${l.relay?'GR':'GL'} ${l.d}${l.direct?' ↳ '+cn(...l.hexes[l.direct-1]):''}`,from:`the Gatekeeper${l.relay?"'s relay":''} at ${cn(l.x,KEEP_Y)}`}))]}
@@ -158,10 +156,14 @@ function note(e,V,D){let n=note0(e,V,D);const sn=V.sneed&&V.sneed[e.type],ray=V.
  return Object.assign({},n,{t:parts.join(' · ')||'—',ray:ray&&!n.hot})}
 /* the Gatekeeper's next walk: the hexes it can stop on, one each way (keeperWalk in the game); before v0.51.0, its heading */
 function walkTo(S,k,d){let x=k.x;const g=k.gems||['SW','SE'],l=g.includes('SW'),r=g.includes('SE'),e=RULES.KEEP_EDGE||0,lo=l&&!r?e:0,hi=W-1-(r&&!l?e:0);
- const on=()=>{if(x+d<lo||x+d>hi)d=x<lo?1:x>hi?-1:-d;x+=d};for(let n=k.step;n>0;n--)on();if(S.ship.y===k.y&&S.ship.x===x)on();return x}
-const walks=(S,k)=>S.df&&k.step?`walks ${k.step} to ${[...new Set([-1,1].map(d=>cn(walkTo(S,k,d),k.y)))].join(' or ')}`
+ const on=()=>{if(x+d<lo||x+d>hi)d=x<lo?1:x>hi?-1:-d;x+=d};
+ // Replays before v0.54.2 could end a short walk outside a newly narrowed rail.
+ let steps=RULES.KEEP_RETURN?Math.max(k.step,lo-x,x-hi):k.step;
+ for(let n=steps;n>0;n--)on();if(S.ship.y===k.y&&S.ship.x===x){on();steps++}
+ return (RULES.KEEP_RETURN?steps:k.step)+' to '+cn(x,k.y)}
+const walks=(S,k)=>S.df&&k.step?`walks ${[...new Set([-1,1].map(d=>walkTo(S,k,d)))].join(' or ')}`
  :k.dir&&RULES.KEEP_STRIDE?`heads ${k.dir<0?'left (to A)':`right (to ${COLS[W-1]})`}, walks ${RULES.KEEP_STRIDE===6?'d6':`up to ${RULES.KEEP_STRIDE}`} hexes`:'';
-function note0(e,V,D){const{S,s}=D;
+function note0(e,V,D){const{S}=D;
  if(e.type==='turret'||e.type==='flak'){const n=D.need(e);return{t:n?`HITS SKIFF ${n}+`:e.type==='flak'?'ALT 1+ only':'—',hot:!!n}}
  if(e.type==='fighter')return{t:e.wait?'waits to launch':e.hunt>0?`hunts (${e.hunt} more)`:'breaks off'};
  if(e.type==='missile')return{t:'homing · '+(e.fresh?(RULES.FIRST_FLIGHT??2):3)+' hexes next'};
