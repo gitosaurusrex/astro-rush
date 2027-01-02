@@ -84,7 +84,9 @@ const DefeatUnits=(()=>{
    tier(0,shape(w,C))+seam('M148.8 84.6 V208.8 M251.2 84.6 V208.8 M115.5 137 V208.8 M284.5 137 V208.8',C,.45)+
    [-1,1].map(k=>`<polygon points="${pts(tipS(k))}" fill="${D}" ${line(C,1.7)}/><rect x="${k<0?148.6:245.8}" y="149.9" width="5.6" height="61.4" fill="${D}"/>`).join('')+
    `<rect x="180.8" y="46.2" width="38.4" height="166.4" rx="19.2" fill="url(#uvoid)" ${line(C,2.9)}/>`+
-   `<ellipse cx="200" cy="98.7" rx="14.1" ry="33.3" fill="#0b1826" ${line(C,1.4)}/></g>`}
+   `<ellipse cx="200" cy="98.7" rx="14.7" ry="36.9" fill="#0b1826" ${line(C,1.4)}/>`+
+   /* the pilot from above, as on the VICTORY banner, in the dark */
+   `<path d="M192 109 L191.2 94 L194 86 M208 109 L208.8 94 L206 86" fill="none" stroke="#4a4570" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="200" cy="111.5" rx="11.6" ry="6.6" fill="#4a4570"/><ellipse cx="200" cy="108" rx="5.8" ry="6.4" fill="${C}" stroke="#0b1826" stroke-width="1.6"/></g>`}
 
  const DEFS=`<defs><linearGradient id="uvoid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14122a"/><stop offset="1" stop-color="#05040c"/></linearGradient>
 <linearGradient id="ushaft" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd0da"/><stop offset=".2" stop-color="#ff5a7a" stop-opacity=".95"/><stop offset=".6" stop-color="${RED}" stop-opacity=".5"/><stop offset="1" stop-color="${RED}" stop-opacity="0"/></linearGradient>

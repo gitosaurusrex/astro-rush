@@ -4,6 +4,13 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.55.0] - 2027-01-02
+
+### Added
+- **The Skiff has a pilot.** Look through the canopy and someone is flying it, in a white helmet and a pale flight suit, with both hands on the controls. The canopy is clearer and a little taller so you can see in, on every graphics setting. The rest of the Skiff is unchanged. Free look takes you right up to the glass.
+- The pilot is also in the cockpit on the VICTORY banner, and on the DEFEAT banner for a force field or an empty tank.
+- For testing: `?debug&skiff` opens beside the cockpit. Reset view flies back to the game.
+
 ## [0.54.2] - 2027-01-02
 
 ### Fixed
