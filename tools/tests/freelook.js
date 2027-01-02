@@ -31,4 +31,4 @@ const {open,start}=require('./lib');
  const p0=await pv();ok(p0.hud&&p0.guide&&!p0.log&&p0.tick&&p0.sel==='Navicomputer','starts on NAVICOMPUTER, log hidden, ticker shown');
  await page.click('#tabLog');await page.waitForTimeout(500);const p1=await pv();ok(p1.hud&&p1.log&&!p1.guide&&!p1.tick&&p1.sel==='Action log'&&p1.items>0,'ACTION LOG swaps the info box only; controls stay');
  await page.click('#tabHud');await page.waitForTimeout(500);const p2=await pv();ok(p2.hud&&p2.guide&&!p2.log,'NAVICOMPUTER switches back');
- console.log(JSON.stringify({pass:!fail.length,fail,in:in1},null,1));console.log('errors',errors);await browser.close()})();
+ console.log(JSON.stringify({pass:!fail.length,fail,in:in1},null,1));console.log('errors',errors);await browser.close();if(fail.length||errors.length)process.exitCode=1})();

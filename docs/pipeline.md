@@ -9,7 +9,7 @@ How a change moves from an idea to the live game. [Governance](governance.md) co
             ▼
    other open PRs updated against main ─▶ … more PRs land … ─▶ docs sweep PR ─▶ release PR ─▶ owner merges to production
                                                                                                 │
-                                                                        GitHub Pages + Vercel production deploy
+                                                                                    Vercel deploys the live game
                                                                                                 │
                                                                         owner publishes the GitHub Release
 ```
@@ -63,7 +63,7 @@ When the owner decides to release:
 1. The sweep has landed, so the README, codex and workbench match `main`.
 2. The coordinator (or a thread) sets `RELEASED` and the changelog date, drafts release notes (grouped by theme, in `release-notes/<version>.md` in the project's shared files) and opens the release PR `main` → `production`. The **Release check** workflow confirms the version is newer than live and has a changelog entry.
 3. The owner reviews the notes and merges the release PR **with a merge commit**.
-4. **Deploy to GitHub Pages** runs on the push to `production`; Vercel builds its production copy from the same branch.
+4. Vercel deploys the live game from `production`. When the release changes the forwarding site on GitHub Pages, **Forward GitHub Pages to Vercel** runs too.
 5. The owner publishes the GitHub Release: tag `vX.Y.Z` on `production`, named `vX.Y.Z - <release name>`, body from the drafted notes.
 
 Rolling back and the one-time hosting setup are in [Previews and releases](releasing.md).

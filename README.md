@@ -7,10 +7,10 @@
 </p>
 
 <h3 align="center">
-  🚀 <a href="https://gitosaurusrex.github.io/astro-rush/">Play Astro Rush now</a> 🚀
+  🚀 <a href="https://astro-rush.vercel.app/">Play Astro Rush now</a> 🚀
 </h3>
 
-<p align="center"><sub>No download, no sign-up. Best on a laptop or desktop; phones work too. · <a href="https://gitosaurusrex.github.io/astro-rush/manual/">Codex</a> · <a href="CHANGELOG.md">Changelog</a></sub></p>
+<p align="center"><sub>No download, no sign-up. Best on a laptop or desktop; phones work too. · <a href="https://astro-rush.vercel.app/manual/">Codex</a> · <a href="CHANGELOG.md">Changelog</a></sub></p>
 
 ---
 
@@ -28,31 +28,35 @@ Somewhere past the asteroid belt floats **the Bastion**, a walled fortress housi
 
 Each turn you roll the thrust die, **move** your Skiff, take **one shot**, and then the Overmind's forces **fire back**. Against the two bosses the dice stay away: you get a steady 3 thrust a turn, every shot hits, and the board shows how the boss will answer each hex you could stop on. Fight your way through the Bastion's walls and sectors, destroy the **Gatekeeper** halfway in, and knock out the Overmind's crystal spires to win. Run out of shields or fuel and the mission is over.
 
-The Overmind saves its worst for last. Every spire you knock out makes the rest fight harder: more of them fire, their beams start to bounce off mirrors, and the last one hunts you by altitude. How it all works is in [its codex chapter](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html).
+The Gatekeeper fights with its feet. Red hexes mark where it will stomp next, and every one erupts into plasma flares that burn across your way for two turns. Get off the red, fly over the flares, knock out the Pylon that shields it and shoot its three red crystals, each from its own side.
+
+The Overmind saves its worst for last. Every spire you knock out makes the rest fight harder: more of them fire, their beams start to bounce off mirrors, and the last one hunts you by altitude. How it all works is in [its codex chapter](https://astro-rush.vercel.app/manual/overmind.html).
 
 Open **View → Free look** (on a phone, **View** is in the **☰** menu) to pause and orbit the glass deck. Zoom in on the Skiff and tap the camera to save a photo.
 
 Choose **Lite**, **Standard** or **Full** under **Settings → General → Graphics**. Phones start on Standard. Full adds reflections, shadows and finer detail on any device. Lite saves memory. The game asks before it switches, because **Apply and reload** ends your current run; **Cancel** keeps you flying.
 
+On a phone, you can install the game from the browser's menu: **Install app** or **Add to Home screen**. It gets its own icon and opens without the address bar. It still needs an internet connection.
+
 The game teaches as you go: hover anything and the navicomputer explains it, and the must-know rules are under **?** in the top bar. Everything else is in the codex.
 
 ## 📖 The codex
 
-**[The Astro Rush codex](https://gitosaurusrex.github.io/astro-rush/manual/)** is the pilot's manual, and the one place the rules are written down in full. Its screenshots are rendered by the game itself and its numbers are read from it, and it is brought up to date with every release. It opens from the title screen's footer and from the in-game Rules.
+**[The Astro Rush codex](https://astro-rush.vercel.app/manual/)** is the pilot's manual, and the one place the rules are written down in full. Its screenshots are rendered by the game itself and its numbers are read from it, and it is brought up to date with every release. It opens from the title screen's footer and from the in-game Rules.
 
 | Chapter | What's in it |
 |---|---|
-| [Interface](https://gitosaurusrex.github.io/astro-rush/manual/interface.html) | The top bar, the board, the side panel, the scanner, free look and the end screens |
-| [The Bastion](https://gitosaurusrex.github.io/astro-rush/manual/board.html) | The hex board and every region, from deep space to the Overmind's armour |
-| [Flight and altitude](https://gitosaurusrex.github.io/astro-rush/manual/flight.html) | Altitudes, the thrust die, moving, the Somersault, All Range Mode, fuel and shields |
-| [Combat](https://gitosaurusrex.github.io/astro-rush/manual/combat.html) | Your ray gun, the dice, and how the Overmind's forces shoot back |
-| [Units](https://gitosaurusrex.github.io/astro-rush/manual/units.html) | Every piece on the board and its hit table |
-| [Salvage and perks](https://gitosaurusrex.github.io/astro-rush/manual/salvage.html) | What wrecks drop, and the five perks |
-| [Hazards](https://gitosaurusrex.github.io/astro-rush/manual/hazards.html) | Walls, force fields, rams, crossfire, the altitude pulse and running dry |
-| [The Gatekeeper](https://gitosaurusrex.github.io/astro-rush/manual/gatekeeper.html) | The miniboss, its arena, how it walks, its laser beams and its relay |
-| [The Overmind](https://gitosaurusrex.github.io/astro-rush/manual/overmind.html) | Its arena, spires, shields, crossfire, mirrors, rockets and the last spire's pulse |
-| [Missions and scoring](https://gitosaurusrex.github.io/astro-rush/manual/missions.html) | Winning and losing, the debrief, points, levels and two-pilot games |
-| [Controls and settings](https://gitosaurusrex.github.io/astro-rush/manual/controls.html) | Every mouse, touch and keyboard control, and every setting |
+| [Interface](https://astro-rush.vercel.app/manual/interface.html) | The top bar, the board, the side panel, the scanner, free look and the end screens |
+| [The Bastion](https://astro-rush.vercel.app/manual/board.html) | The hex board and every region, from deep space to the Overmind's armour |
+| [Flight and altitude](https://astro-rush.vercel.app/manual/flight.html) | Altitudes, the thrust die, moving, the Somersault, All Range Mode, fuel and shields |
+| [Combat](https://astro-rush.vercel.app/manual/combat.html) | Your ray gun, the dice, and how the Overmind's forces shoot back |
+| [Units](https://astro-rush.vercel.app/manual/units.html) | Every piece on the board and its hit table |
+| [Salvage and perks](https://astro-rush.vercel.app/manual/salvage.html) | What wrecks drop, and the five perks |
+| [Hazards](https://astro-rush.vercel.app/manual/hazards.html) | Walls, force fields, rams, crossfire, plasma flares, the altitude pulse and running dry |
+| [The Gatekeeper](https://astro-rush.vercel.app/manual/gatekeeper.html) | The miniboss, its arena, how it walks, its stomp and its three crystals |
+| [The Overmind](https://astro-rush.vercel.app/manual/overmind.html) | Its arena, spires, shields, crossfire, mirrors, rockets and the last spire's pulse |
+| [Missions and scoring](https://astro-rush.vercel.app/manual/missions.html) | Winning and losing, the debrief, points, levels and two-pilot games |
+| [Controls and settings](https://astro-rush.vercel.app/manual/controls.html) | Every mouse, touch and keyboard control, and every setting |
 
 ## 📸 Screenshots
 
@@ -60,9 +64,9 @@ The game teaches as you go: hover anything and the navicomputer explains it, and
 |---|---|
 | ![The Skiff lined up with a ray turret](assets/screenshot-action.png) | ![The Skiff navigating between fuel drums and turrets](assets/screenshot-sector.png) |
 
-| The Gatekeeper’s laser warnings | The Gatekeeper in Free Look |
+| The Gatekeeper’s stomp | The Gatekeeper in Free Look |
 |---|---|
-| ![Red hexes mark the Gatekeeper’s next laser beams across the Skiff’s movement options, and a gold ring shows where it will walk](assets/screenshot-gatekeeper-arena.png) | ![The Skiff faces the Gatekeeper, a three-legged walking gun with glowing red crystals, in front of the wall](assets/screenshot-gatekeeper-rail.png) |
+| ![Amber plasma flares burn where the Gatekeeper has stomped, red hexes mark its next lines around the Skiff, and a gold ring shows where it will walk](assets/screenshot-gatekeeper-arena.png) | ![The Skiff faces the Gatekeeper, a three-legged walking gun with glowing red crystals, in front of the wall](assets/screenshot-gatekeeper-rail.png) |
 
 ## 🛠️ For developers
 

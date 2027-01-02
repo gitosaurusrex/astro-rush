@@ -4,6 +4,80 @@ All notable changes to Astro Rush are recorded here. Versions follow [semantic v
 
 ## [Unreleased]
 
+## [0.54.2] - 2027-01-02
+
+### Fixed
+- Turning music off while a track loads now stops it. Switching tracks also stops the previous one.
+- The Gatekeeper finishes its walk clear of the edge even when you just broke a side crystal.
+- Older links to the Gatekeeper's attack and the Overmind's shields open the right sections again.
+- The Audio Workbench spaces out simultaneous shots and the turn chime as the game does. Manually timed cues keep their start times.
+- Moving from GitHub Pages? Open the [old Workbench](https://gitosaurusrex.github.io/astro-rush/tools/sfx.html) in the browser you used there. Download your backup and use Import in the [new Workbench](https://astro-rush.vercel.app/tools/sfx.html). Full backups include edits, projects, takes, stars and custom scenes. Back up existing work before replacing it.
+
+## [0.54.1] - 2027-01-01
+
+### Changed
+- **The codex covers the new Gatekeeper fight.** Its chapter is rewritten for the stomp, the plasma flares, the three crystals and the Pylon that keeps its shield up, with a table of what each altitude is for. The Interface, Bastion, Flight, Combat, Units, Hazards, Overmind and Controls chapters follow the same rules, and every affected picture is re-taken.
+- **README.** How to play says what to expect from the Gatekeeper, the screenshots are new, and its links open the game and the codex at [astro-rush.vercel.app](https://astro-rush.vercel.app/).
+- **Sound workbench.** Full notes for **Gatekeeper stomp**, two new scenes (the stomp with its walk, and a crystal destroyed) in place of the old volley, and the laser and mirror notes now speak of the Overmind alone.
+
+## [0.54.0] - 2027-01-01
+
+### Changed
+- **A new Gatekeeper fight.** You found the lone crystal on its rail out of place, and had the idea of a stomp that locks you in. The crystal, its copied beams and the mirrors are gone from this fight. The Gatekeeper now marks three red lines across the arena. When your turn ends it lifts a foreleg while its crystals charge, their glow building the way the Overmind's spires do. The foot slams down as they peak, and the marked hexes erupt.
+- **Every altitude has a job.** ALT 3 flies over the flares, ALT 1 and 2 reach the crystals, and ALT 0 is for the Pylon.
+- **Plasma flares.** Every stomped hex sends up one slim amber flare. They go up in a wave from the Gatekeeper outwards, peak high, settle back and flicker softly, burn through your next two turns, then drop into the floor while the glow on their hex closes. The eruption reaches every altitude, and being on a marked hex then costs a shield. Once settled the flares stand just under ALT 3, so you can fly over them up there. Lower down every flare you fly into costs a shield: cross two and stop in a third and you lose three. So does dropping into one. Staying in one costs nothing unless the next stomp hits it. Your shots pass through them.
+- **Three crystals to destroy.** Each red crystal can only be hit from ALT 1 or 2, along its own line: straight up its column for the middle one, from the lower left for the left one and from the lower right for the right one. A hit shatters that crystal and cancels its line for the turn. Its legs stay whole, so it goes on stomping all three lines. Destroy all three crystals and it falls.
+- **Its shield is its Pylon.** While its Pylon stands, the shield comes back every turn. Destroy the Pylon and the shield drops at once, until the next one rises 2 turns later. If one of its own lines runs into the Pylon, the stomp destroys it for you. It avoids that when it can.
+- **Its feet light the deck.** The red ring under each foot shows only while that foot is on the deck, and goes as the leg lifts.
+- **A cleaner board.** The amber rail and the amber arrows are gone from its arena. The amber circle still marks the hex it will walk to.
+- **Hard from the start.** A gentler setting for level 1 fell in five turns in your playtest, so every level has the full fight.
+
+### Added
+- **A stomp you can hear.** A deep boom with a long tail. Hear it as **Gatekeeper stomp** in the Sound check.
+
+## [0.53.11] - 2027-01-01
+
+### Changed
+- **Astro Rush has a new home: [astro-rush.vercel.app](https://astro-rush.vercel.app/).** You asked for the game to live on Vercel instead of GitHub Pages. Old github.io links, to the game, a codex chapter or a tool, forward to the same page at the new address, and links you share now preview with it. Your settings (sound, speed, graphics, hints and the rest) are saved per web address, so they start from their defaults once at the new one.
+
+### Fixed
+- **The codex's short address.** On Vercel, `/manual` without the final slash opened the codex without its styling or pictures. It now goes to `/manual/`.
+
+## [0.53.10] - 2027-01-01
+
+### Fixed
+- **The debrief holds still while its numbers tally.** You noticed the stat boxes and their rows changing height as the numbers counted up. Each number being counted was picking up the padding and top border of the "Latest" line in the sidebar, which made its box 18 pixels taller until the count finished. The boxes, the rows, the score and the buttons now keep their size and place from the first frame to the last, after a win or a loss. The count itself is the same.
+
+## [0.53.9] - 2027-01-01
+
+### Changed
+- **The Skiff turns before it flies.** You noticed that in the boss fights its nose stayed frozen where it last fired while it flew sideways. In the Gatekeeper and Overmind fights it now swings its nose toward the way it is about to go, lifts off as the turn finishes, and flies nose first. It curves through bends, and banks toward the side it turned to. When it lands it turns to your next target, or keeps its heading if there is none, or if you have already fired. The turn adds about a quarter of a second to a sideways move and up to 0.4 seconds to one straight back. Fast game speed halves that, and Reduce motion turns at once with no wait. Climbs in place keep the nose on the target, and flight in the sectors is unchanged.
+
+## [0.53.8] - 2027-01-01
+
+### Added
+- **Astro Rush installs as an app.** You added it to your Pixel's home screen and got the favicon inside a white circle, and asked whether it was a PWA. It wasn't; now it is. Android's **Install app** gives it an icon whose nebula fills the whole circle, and it opens in its own window without the address bar. The icon is the home screen Skiff drawn a little smaller, so no phone's icon shape cuts off its wing tips. It still needs an internet connection. If you added the old shortcut, remove it and install again.
+
+## [0.53.7] - 2027-01-01
+
+### Changed
+- **The music is equally loud from screen to screen.** You asked for even volume across all audio. The level music was the odd one out: about 10 dB quieter than the title, Gatekeeper and Overmind tracks, so it was easy to miss under the effects. It now matches them. The title music is about 1 dB quieter, Defeat almost 5 dB, and Victory, whose opening brass was the loudest music in the game, almost 9 dB. The Gatekeeper's and the Overmind's are as they were. Only playback levels changed, not the music files.
+- **Similar sound effects are equally loud.** Every pickup, perk and turn-end chime now sits at one level, where they used to differ by up to 5 dB. The sounds that stood out most come down: Scanner sweep (8 dB), Launch (7), Turn end (6), Shield repair (5), Homing rocket launch (5), Explosion (4) and Low fuel (3.5). The special shots, the Deflector, Fuel and the perk sounds come down 1 to 3 dB. Perk used up, by far the quietest, comes up 7 dB and loses a click at its start, and the mirror sounds and Arena powers down come up 2 to 4 dB. Blasts still build from the Explosion to Boss destroyed, and menu ticks stay the quietest. The three braaams in the Overmind's reveal are unchanged; its spire blast and last boom come down 1 to 2 dB to stay level with the other blasts.
+- **iPhones follow the music volume.** Safari on iPhone ignores the volume a page asks a track for, so the music volume slider did nothing there. Music now plays through the same audio path as the effects.
+
+### Fixed
+- **Shots and hits no longer clip.** With no die roll between them, in the boss fights and with die rolls Off, a shot and the hit it made started at the same instant and went as much as 4 dB over full scale, which crackles. The hit now sounds 60 ms after the shot. Breaking one of the Overmind's shields played the same sound twice at once; it plays once. Two guns firing at the same moment are heard one after the other.
+
+## [0.53.6] - 2027-01-01
+
+### Fixed
+- **Music that gets stuck loading comes back.** If a track's download stalled before any of it arrived, the game waited for it until the track changed or you switched the music off and on. Now your next tap or key press asks for it again once 8 seconds have passed, and a track that breaks while it plays restarts the same way.
+
+## [0.53.5] - 2027-01-01
+
+### Removed
+- **The small arrows on the Overmind's hexes.** You asked to get rid of the cyan and amber chevrons that pointed to shielded and open spires, so the arena's hexes now show only where you can fly and what will be hit. Pointing at a hex still puts gold frames round the spires the Overmind would leave open. The Rules sheet, the Overmind's scan card, the codex and the Boss fight playtest no longer mention the arrows.
+
 ## [0.53.4] - 2027-01-01
 
 ### Changed

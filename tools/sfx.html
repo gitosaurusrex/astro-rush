@@ -5,7 +5,7 @@
 <!-- Audit and edit every jsfxr sound effect in Astro Rush. Reads the game's SFX object live from ../index.html, says
      where each sound plays (tools/sfx-notes.js), offers starter sounds (tools/sfx-library.js), and exports code to paste
      back into the game. Edits are kept in this browser's localStorage until exported. Open it from the deployed site
-     (Vercel preview or Pages) or any local web server; opened as a file, use "Load index.html" instead. -->
+     (the live site or a Vercel preview) or any local web server; opened as a file, use "Load index.html" instead. -->
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/riffwave.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsfxr@1.4.1/sfxr.js"></script>
 <script src="../sfx-fx.js"></script>
@@ -259,22 +259,25 @@ function objectAt(src,i){/* the {...} starting at src[i], skipping strings and c
 function litToJSON(t){return t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:"'\w])\/\/[^\n]*/g,'$1').replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,'$1"$2":').replace(/,(\s*[}\]])/g,'$1')}
 function parseSfxBlock(src){const i=src.indexOf('const SFX=');if(i<0)throw new Error('no const SFX= in the file');const text=objectAt(src,src.indexOf('{',i));
  return{text,start:src.indexOf('{',i),obj:JSON.parse(litToJSON(text))}}
-function codeRefs(src,key){/* every sfx(...) call that names this key, with the function it sits in */
- const out=[],lines=src.split('\n');let fn='';
+// Index all sounds in one pass through the source, retaining the surrounding function and snippet.
+function indexRefs(src,keys){
+ const out=Object.fromEntries(keys.map(k=>[k,[]])),lines=src.split('\n');let fn='';
  for(let n=0;n<lines.length;n++){const l=lines[n];const fm=l.match(/(?:async\s+)?function\s+(\w+)\s*\(/g);
-  const re=new RegExp("'"+key+"'",'g');let m;
-  while((m=re.exec(l))){const before=l.slice(0,m.index),call=Math.max(before.lastIndexOf('sfx('),before.lastIndexOf('sfxPlay('));
+  if(l.includes('sfx(')||l.includes('sfxPlay('))for(const m of l.matchAll(/'(\w+)'/g)){
+   const key=m[1];if(!Object.hasOwn(out,key))continue;
+   const before=l.slice(0,m.index),call=Math.max(before.lastIndexOf('sfx('),before.lastIndexOf('sfxPlay('));
    if(call<0||before.slice(call).split('(').length-before.slice(call).split(')').length<1)continue;
    let where=fn;{const own=[...before.matchAll(/function\s+(\w+)\s*\(|(\$\('[\w-]+'\)|\w+)\.(?:addEventListener\('(\w+)'|on(\w+)\s*=)/g)];
     if(own.length){const m=own[own.length-1];where=m[1]?m[1]+'()':`${m[2].replace(/\$\('([\w-]+)'\)/,'#$1')} ${m[3]||m[4]} handler`}else if(fn)where=fn+'()'}
    const s=Math.max(0,call-70),e=Math.min(l.length,m.index+key.length+60);
-   out.push({line:n+1,where,snip:(s>0?'…':'')+l.slice(s,e).trim()+(e<l.length?'…':'')})}
+   out[key].push({line:n+1,where,snip:(s>0?'…':'')+l.slice(s,e).trim()+(e<l.length?'…':'')})}
   if(fm){const last=fm[fm.length-1].match(/function\s+(\w+)/)[1];fn=last}}
  return out}
 /* ---------------- state ---------------- */
-const STORE='astroRush.sfxbench.v1';
+const STORE='astroRush.sfxbench.v1',STUDIO_STORE='astroRush.studio.v2';
 const S={src:'',version:'',from:'',block:null,game:{},edit:{},base:{},keys:[],sel:null,layer:0,hist:{},locks:new Set(),mute:{},solo:{},auto:true,keepVol:true,mut:.05,master:1,refs:{},speed:1,rolled:null,ctxOn:'b',bypass:{}};
-function saveLocal(){try{localStorage.setItem(STORE,JSON.stringify({edit:S.edit,base:S.base,locks:[...S.locks],auto:S.auto,keepVol:S.keepVol,mut:S.mut,master:S.master,sel:S.sel}));$('saved').textContent='Saved locally'}catch(e){$('saved').textContent='Save failed · export a backup';toast('Browser storage full or disabled. Export a backup.')}}
+const editorState=()=>({edit:S.edit,base:S.base,locks:[...S.locks],auto:S.auto,keepVol:S.keepVol,mut:S.mut,master:S.master,sel:S.sel});
+function saveLocal(){try{localStorage.setItem(STORE,JSON.stringify(editorState()));$('saved').textContent='Saved locally'}catch(e){$('saved').textContent='Save failed · export a backup';toast('Browser storage full or disabled. Export a backup.')}}
 function loadLocal(){try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(e){return{}}}
 const cur=k=>S.edit[k]!=null?S.edit[k]:S.game[k];
 const edited=k=>S.edit[k]!=null&&!same(S.edit[k],S.game[k]);
@@ -392,6 +395,7 @@ function parseImport(t){t=t.trim();if(!t)throw new Error('Nothing to import.');
  let o;try{o=JSON.parse(t)}catch(e){/* JS text: every "key:{...}" or "key:[...]" that starts a line (an SFX block, the For Claude text, pasted lines) */
   o={};for(const m of t.matchAll(/^[ \t]*(?:const\s+SFX\s*=\s*\{\s*)?([A-Za-z_$][\w$]*)\s*:\s*(?=[\[{])/gm)){const v=objectAt(t,m.index+m[0].length);o[m[1]]=JSON.parse(litToJSON(v))}
   if(!Object.keys(o).length)throw new Error('No sounds found in that text.')}
+ if(o&&o.format==='astro-rush-workbench')return{backup:o};
  if(o&&o.format==='astro-rush-sfx')return{many:o.sounds};
  if(o&&o.wave_type!=null)return{single:full(o)};
  if(o&&typeof o==='object')return{many:o};throw new Error('That is not a sound.')}
@@ -567,9 +571,9 @@ $('pane-lib').addEventListener('change',e=>{if(e.target.id==='keepVol'){S.keepVo
 /* ---------------- side: play in context ---------------- */
 /* a step is [sound, game waits, sfx() delay, die rolls]: Speed scales the waits, Die rolls the rolls (as in the game since v0.36.0) */
 const DICE={off:0,fast:.5,normal:1,slow:1.5};
-/* the sounds the game plays at double rate on Fast, to match a halved animation (the reflection and the beams keep their pitch) */
-const FAST_RATE=['wallRumble','pulseSweep','laserCharge','mirrorSignal','mirrorDeploy','mirrorRetract'];
-function sceneTimes(sc){return sc.steps.map(([k,w,d=0,r=0])=>({k,rate:FAST_RATE.includes(k)?1/S.speed:1,t:w*S.speed+r*(NOTES.roll||0)*DICE[S.dice||'normal']+d}))}
+function sceneTimes(sc){
+ return FXL.sceneTimes(sc.steps,S.speed,NOTES.roll*DICE[S.dice||'normal'],sc.gameTiming||NOTES.scenes.includes(sc))
+}
 function renderCtx(){const k=S.sel,sc=NOTES.scenes.slice().sort((a,b)=>(b.steps.some(s=>s[0]===k)?1:0)-(a.steps.some(s=>s[0]===k)?1:0));
  $('pane-ctx').innerHTML=`<div id="mixer"></div><p class="note" style="margin:0 0 6px">Hear sounds the way the game strings them together, at its timing. Scenes with <b>${esc(noteOf(k).name)}</b> come first.</p>
  <div class="opt">Play <button data-cw="b" aria-pressed="${S.ctxOn==='b'}">B · your edits</button><button data-cw="a" aria-pressed="${S.ctxOn==='a'}">A · the game</button> Speed <button data-cs="1" aria-pressed="${S.speed===1}">Normal</button><button data-cs="0.5" aria-pressed="${S.speed===.5}">Fast</button> Die rolls ${['off','fast','normal','slow'].map(v=>`<button data-cd="${v}" aria-pressed="${(S.dice||'normal')===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div>`+
@@ -591,22 +595,23 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 /* ---------------- dialogs ---------------- */
 function openExport(){const n=changedKeys().length;let mode='claude';
  const d=$('dlg');d.innerHTML=`<h2>Export</h2><p class="note">${n?`${n} sound${n>1?'s':''} changed: ${changedKeys().map(k=>esc(noteOf(k).name)).join(', ')}.`:'No sounds changed yet: edit one first.'}</p>
- <div class="row seg"><button data-em="claude" aria-selected="true">For Claude</button><button data-em="patch" aria-selected="false">Changes</button><button data-em="block" aria-selected="false">Whole SFX block</button><button data-em="json" aria-selected="false">Backup (.json)</button><span class="sp"></span><button data-ec="copy" class="pri">Copy</button><button data-ec="dl">Download</button><button data-ec="close">Close</button></div>
+ <div class="row seg"><button data-em="claude" aria-selected="true">For Claude</button><button data-em="patch" aria-selected="false">Changes</button><button data-em="block" aria-selected="false">Whole SFX block</button><button data-em="json" aria-selected="false">Sound edits (.json)</button><button data-em="backup" aria-selected="false">Full backup</button><span class="sp"></span><button data-ec="copy" class="pri">Copy</button><button data-ec="dl">Download</button><button data-ec="close">Close</button></div>
  <div class="row"><button data-ec="pack">Download all WAVs (.zip)</button><span class="note" id="packStatus" role="status">Full stereo B · 44.1 kHz · 16-bit · peaks trimmed only if clipping</span></div>
  <p class="note" id="emNote"></p><textarea id="emText" readonly spellcheck="false"></textarea>`;
  const NOTE={patch:'Changed SFX entries and a change log for a developer or coding agent.',claude:'Paste this into the Astro Rush project and Claude updates the game: just the changed sounds, plus a plain list of what changed.',
   block:'The whole const SFX={...}; block from index.html with your changes swapped in and its comments kept: paste it over the old block yourself.',
+  backup:'All saved projects, takes, stars, scenes and current edits. Import asks before replacing local data.',
   json:'Your edits as a file you can Import later, here or in another browser.'};
- const show=()=>{d.querySelectorAll('[data-em]').forEach(b=>b.setAttribute('aria-selected',b.dataset.em===mode));$('emNote').textContent=NOTE[mode];$('emText').value=mode==='patch'?exportPatch():mode==='claude'?exportClaude():mode==='block'?exportBlock():exportJSON()};
+ const show=()=>{d.querySelectorAll('[data-em]').forEach(b=>b.setAttribute('aria-selected',b.dataset.em===mode));$('emNote').textContent=NOTE[mode];$('emText').value=mode==='patch'?exportPatch():mode==='claude'?exportClaude():mode==='block'?exportBlock():mode==='backup'?WorkbenchBackup.exportFile():exportJSON()};
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.em){mode=b.dataset.em;show()}
   if(b.dataset.ec==='pack')Sound.pack(b,$('packStatus'));
   if(b.dataset.ec==='copy')copy($('emText').value);if(b.dataset.ec==='close')d.close();
-  if(b.dataset.ec==='dl')download(mode==='patch'?'astro-rush-changes.txt':mode==='json'?'astro-rush-sfx-edits.json':mode==='block'?'astro-rush-SFX.js':'astro-rush-sfx-for-claude.txt',$('emText').value,'text/plain')};
+  if(b.dataset.ec==='dl')download(mode==='backup'?'astro-rush-workbench.json':mode==='patch'?'astro-rush-changes.txt':mode==='json'?'astro-rush-sfx-edits.json':mode==='block'?'astro-rush-SFX.js':'astro-rush-sfx-for-claude.txt',$('emText').value,'text/plain')};
  show();d.showModal()}
 function openImport(){const d=$('dlg');d.innerHTML=`<h2>Import</h2><p class="note">Paste any of: a backup from Export, the text from <b>For Claude</b>, a whole <code>const SFX={...}</code> block, one or more <code>key:{...},</code> lines, one sound's JSON, or an sfxr.me link. Sounds named by key go into B for those sounds; a single sound without a name goes into B for <b>${esc(noteOf(S.sel).name)}</b>. Nothing changes in the game until you export.</p>
  <div class="row"><label class="note"><input type="file" id="impFile" accept=".json,.txt,.js,application/json,text/plain"> or pick a file</label><span class="sp"></span><button id="impGo" class="pri">Import</button><button id="impX">Close</button></div><textarea id="impText" spellcheck="false" placeholder="Paste here"></textarea><p class="note" id="impErr" style="color:var(--bad)"></p>`;
  $('impFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('impText').value=t)};$('impX').onclick=()=>d.close();
- $('impGo').onclick=()=>{try{const r=parseImport($('impText').value);let n=0,skip=[];
+ $('impGo').onclick=()=>{try{const r=parseImport($('impText').value);if(r.backup){if(WorkbenchBackup.restore(r.backup))d.close();return}let n=0,skip=[];
    if(r.single){if(!validV(r.single))throw Error('Invalid sound parameters.');const k=S.sel;snap(k);clearListen(k);const v=clone(cur(k)),L=Array.isArray(v)?v:null;const p=r.single;if(r.b58&&S.keepVol)p.sound_vol=full(L?L[S.layer][1]:v).sound_vol;if(L)L[S.layer][1]=p;setEdit(k,L||p);n=1}
    else for(const[k,v]of Object.entries(r.many)){if(!Object.hasOwn(S.game,k)||!validV(v)){skip.push(k);continue}snap(k);clearListen(k);setEdit(k,Array.isArray(v)?v.map(([t,p])=>[t,full(p)]):full(v));n++}
    d.close();fixLayer();renderAll();toast(`Imported ${n} sound${n===1?'':'s'}${skip.length?`; skipped ${skip.join(', ')}`:''}`)}catch(e){$('impErr').textContent=e.message}};
@@ -624,7 +629,7 @@ function openHelp(){const d=$('dlg');d.innerHTML=`<h2>Audio Workbench 2.0</h2><d
  <dt>Check it in the mix</dt><dd><b>Scene mix</b> plays the sound with its neighbours at the game's timing (your edits, or the game's). <b>Levels</b> compares every sound's level.</dd>
  <dt>Headroom</dt><dd>Waveforms and Levels show a mono sum before pan and pitch variation. Trim peaks measures a full stereo B render and lowers all its layers together toward −1 dBFS when needed. Overlapping cues can still clip. Check the combined peak in Scene mix.</dd>
  <dt>WAV files</dt><dd>WAV saves B in stereo with all layers and effects. The master level, loop, mute, solo and bypass controls are for auditioning only. Export also offers a ZIP of every sound.</dd>
- <dt>Send it to the game</dt><dd><b>Export → For Claude</b>, copy, and paste it into the project: Claude updates <code>index.html</code>. Your edits stay saved in this browser until you <b>Reset</b> them; <b>Backup</b> saves them to a file.</dd>
+ <dt>Send it to the game</dt><dd><b>Export → For Claude</b>, copy, and paste it into the project: Claude updates <code>index.html</code>. Your edits stay saved in this browser until you <b>Reset</b> them; <b>Full backup</b> saves them with your projects, takes, stars and scenes.</dd>
  <dt>Keys</dt><dd><kbd>Space</kbd> play B · <kbd>A</kbd> play A · <kbd>B</kbd> A then B · <kbd>M</kbd> mutate · <kbd>Z</kbd> undo · <kbd>Shift</kbd>+<kbd>Z</kbd> redo · <kbd>↑</kbd> <kbd>↓</kbd> previous or next sound · <kbd>Esc</kbd> stop</dd>
  <dt>Good to know</dt><dd>Noise-based sounds come out a little different on every render, in the game too. The game renders each sound once per session. Sounds are read from <code>../index.html</code>; open this page from the deployed site or a local web server (opened straight from disk, use <b>Load index.html</b>).</dd></dl>
  <div class="row"><span class="sp"></span><button class="pri" id="hx">Close</button></div>`;$('hx').onclick=()=>d.close();d.showModal()}
@@ -640,7 +645,7 @@ function banner(html,bad){const b=document.createElement('div');b.className='ban
 function useSource(src,from){S.src=src;S.from=from;S.block=parseSfxBlock(src);S.game={};
  for(const[k,v]of Object.entries(S.block.obj))S.game[k]=Array.isArray(v)?v.map(([t,p])=>[t,full(p)]):full(v);
  S.keys=Object.keys(S.game);const vm=src.match(/const VERSION='([^']+)'/);S.version=vm?vm[1]:'?';
- for(const k of S.keys)S.refs[k]=codeRefs(src,k);
+ S.refs=indexRefs(src,S.keys);
  const L=loadLocal();S.edit={};S.base={};for(const[k,v]of Object.entries(L.edit||{}))if(S.game[k]&&validV(v)){S.edit[k]=v;S.base[k]=(L.base||{})[k]}
  S.locks=new Set(L.locks||[]);if(L.auto!=null)S.auto=L.auto;if(L.keepVol!=null)S.keepVol=L.keepVol;if(L.mut)S.mut=L.mut;if(L.master!=null){S.master=L.master;$('master').value=L.master}
  S.sel=S.game[L.sel]?L.sel:S.keys[0];
@@ -660,9 +665,10 @@ function needFile(msg){$('src').innerHTML=`<span class="warn">${esc(msg)}</span>
 <script src="sfx-audio.js"></script>
 <script src="sfx-mixer.js"></script>
 <script src="sfx-studio.js"></script>
+<script src="sfx-backup.js"></script>
 <script>
 if(!J){document.body.innerHTML='<p style="padding:20px">Could not load jsfxr from jsDelivr. Check your connection and reload.</p>'}
 else fetch('../index.html',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(t=>useSource(t,'index.html')).catch(e=>needFile(e.message||'fetch failed'));
-window.__sfxBench={S,sceneTimes,exportClaude,exportBlock,exportJSON,parseImport,stats,renderV,codeRefs,select,useSource,pitchBy,volBy,lengthBy,hzOf,LIBMAP,undo,redo};
+window.__sfxBench={S,sceneTimes,exportClaude,exportBlock,exportJSON,parseImport,stats,renderV,codeRefs:(src,k)=>indexRefs(src,[k])[k],select,useSource,pitchBy,volBy,lengthBy,hzOf,LIBMAP,undo,redo};
 </script>
 </body></html>
